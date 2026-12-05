@@ -37,8 +37,6 @@ nav_order: 3
 
 <ul class="cv-list">
   <li><span><strong>VISHC Ph.D. Fellowship (fully funded)</strong> <span class="cv-place">· VinUni-Illinois Smart Health Center</span></span><span class="cv-date">2025 – present</span></li>
-  <li><span><strong>Top 2, Grand Challenge on Multimedia Verification</strong> <span class="cv-place">· ACM Multimedia</span></span><span class="cv-date">2025</span></li>
-  <li><span><strong>Top 1 (Task 2), Grand Challenge on Detecting Cheapfakes</strong> <span class="cv-place">· ACM ICMR</span></span><span class="cv-date">2024</span></li>
   <li><span><strong>School Scholarships</strong> <span class="cv-place">· University of Science, VNU-HCM</span></span><span class="cv-date">2022, 2024</span></li>
   <li><span><strong>Company Scholarships</strong> <span class="cv-place">· Fossil, GeoComply, U-GO, Sacombank</span></span><span class="cv-date">2022 – 2025</span></li>
 </ul>
