@@ -91,29 +91,7 @@ footer {
 }
 
 // Experience page: institution + role block, dates right-aligned
-.cv-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-.cv-entry .cv-place {
-  color: var(--global-text-color-light);
-}
-.cv-entry .cv-date {
-  flex-shrink: 0;
-  white-space: nowrap;
-  color: var(--global-text-color-light);
-}
-@media (max-width: 576px) {
-  .cv-entry {
-    flex-direction: column;
-    gap: 0;
-  }
-}
-
-// Experience page: one line per entry (service, awards)
+// One line per entry, title left and date right (journal list)
 .cv-list {
   list-style: none;
   padding-left: 0;
@@ -149,4 +127,27 @@ footer {
 // Publication buttons in capitals (ABS, PDF, BIB, CODE)
 .publications ol.bibliography li .links a.btn {
   text-transform: uppercase !important;
+}
+
+// Journal: tag filter bar and tags next to each entry
+.journal-tags {
+  color: var(--global-text-color-light);
+}
+.journal-tags a {
+  color: var(--global-text-color-light);
+}
+.journal-tags a:hover,
+.journal-tags a.active {
+  color: var(--global-theme-color);
+  font-weight: 700;
+}
+.journal-tag {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--global-text-color-light);
+}
+
+// CV page: date badges in the theme blue instead of red
+.cv .badge.danger-color-dark {
+  background-color: var(--global-theme-color) !important;
 }

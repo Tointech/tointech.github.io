@@ -1,0 +1,73 @@
+# Content of the CV page (/cv/), rendered by the al_folio_cv plugin.
+# Sections appear in the order written here (see _includes/cv/render.liquid).
+# No PDF is linked from the CV page on purpose.
+
+cv:
+  name: Anh-Thu Le
+  label: Ph.D. Student in Computer Science, VinUni-Illinois Smart Health Center (VISHC)
+
+  sections:
+    Education:
+      - institution: VinUniversity
+        location: Ha Noi, Viet Nam
+        studyType: Ph.D. in Computer Science
+        start_date: 2025
+        end_date: Present
+        highlights:
+          - "Advised by [Prof. Khoa D. Doan](https://khoadoan.me) and [Prof. Wray Buntine](https://bayesian-models.org)"
+          - VISHC Ph.D. Fellowship (fully funded)
+
+      - institution: University of Science, Viet Nam National University Ho Chi Minh City
+        location: Ho Chi Minh City, Viet Nam
+        studyType: B.S. in Information Technology
+        start_date: 2021
+        end_date: 2025
+
+    Research Experience:
+      - company: Coordinated Science Laboratory, University of Illinois Urbana-Champaign
+        position: Visiting Researcher
+        location: Illinois, USA
+        date: 2026
+        summary: Jun – Aug 2026
+
+      - company: VinUni-Illinois Smart Health Center, VinUniversity
+        position: Research Assistant
+        location: Ha Noi, Viet Nam
+        date: 2025
+        summary: Jun – Sep 2025
+
+      - company: Computer Security Lab, University of Science, VNU-HCM
+        position: Research Assistant
+        location: Ho Chi Minh City, Viet Nam
+        start_date: 2023
+        end_date: 2025
+        summary: Mar 2023 – Jun 2025
+
+    Teaching:
+      - company: VinUniversity
+        position: Teaching Assistant
+        location: Ha Noi, Viet Nam
+        start_date: 2025
+        end_date: Present
+        highlights:
+          - "Machine Learning (COMP3020): Fall 2025, Fall 2026"
+
+    Service:
+      - position: Reviewer
+        summary: To be added
+
+    Honors and Awards:
+      - title: VISHC Ph.D. Fellowship (fully funded)
+        awarder: VinUni-Illinois Smart Health Center
+        date: 2025
+        summary: 2025 – present
+
+      - title: School Scholarships
+        awarder: University of Science, VNU-HCM
+        date: 2024
+        summary: 2022, 2024
+
+      - title: Company Scholarships
+        awarder: Fossil, GeoComply, U-GO, Sacombank
+        date: 2025
+        summary: 2022 – 2025

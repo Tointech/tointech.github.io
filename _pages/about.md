@@ -21,7 +21,7 @@ latest_posts:
   enabled: false
 ---
 
-You can call me **Thu**. I am a Ph.D. student in Computer Science at the **VinUni-Illinois Smart Health Center (VISHC)**, supported by the fully funded VISHC Ph.D. Fellowship and advised by **[Prof. Khoa D. Doan](https://khoadoan.me)** and **[Prof. Wray Buntine](https://bayesian-models.org)**.
+You can call me **Thu**. I am a Ph.D. student in Computer Science at the **VinUni-Illinois Smart Health Center (VISHC)**, supported by the fully funded VISHC Ph.D. Fellowship. I am fortunate to be advised by **[Prof. Khoa D. Doan](https://khoadoan.me)** and **[Prof. Wray Buntine](https://bayesian-models.org)**.
 
 **Research interests:** Medical AI · Vision-Language Models · Reasoning · AI Agents
 
