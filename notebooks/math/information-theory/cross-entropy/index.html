@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/math/information-theory/cross-entropy/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/information-theory">Information theory</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.4.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Cross-Entropy and KL Divergence</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/information-theory/cross-entropy/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/information-theory/cross-entropy/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#information-theory</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Cross-entropy is <em>the</em> loss for classification and language modeling: it scores how well a predicted distribution matches the true one. KL divergence is the “distance” between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/generative-models/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></p> <h2 id="intuition">Intuition</h2> <p>Suppose outcomes really come from a distribution \(p\), but you <em>believe</em> they come from \(q\) and design your expectations (or your code) for \(q\). Your average surprise is then the <strong>cross-entropy</strong> \(H(p, q)\). It can never be lower than the true entropy \(H(p)\) — believing the wrong thing always costs extra surprise.</p> <p>That extra cost is the <strong>KL divergence</strong>: \(\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)\). It is zero only when \(q = p\).</p> <p>In training, \(p\) is the data (often a one-hot label) and \(q\) is the model’s prediction. Minimizing cross-entropy pushes the model’s distribution toward the data’s.</p> <h2 id="the-idea">The idea</h2> <p>For distributions \(p\) (true) and \(q\) (model) over the same outcomes:</p> \[H(p, q) = -\sum_x p(x) \log q(x), \qquad \mathrm{KL}(p \,\Vert\, q) = \sum_x p(x) \log \frac{p(x)}{q(x)} = H(p, q) - H(p).\] <ul> <li>\(\mathrm{KL}(p \,\Vert\, q) \ge 0\), with equality iff \(p = q\) (Gibbs’ inequality).</li> <li> <strong>Not symmetric:</strong> \(\mathrm{KL}(p \,\Vert\, q) \ne \mathrm{KL}(q \,\Vert\, p)\) in general, so it is not a true distance.</li> <li>If \(q(x) = 0\) where \(p(x) &gt; 0\), the KL is infinite: a model must never call a possible outcome impossible.</li> <li>Since \(H(p)\) does not depend on the model, <strong>minimizing cross-entropy over \(q\) = minimizing KL to \(p\)</strong>.</li> </ul> <p><strong>Classification.</strong> With a one-hot label (\(p = 1\) on the true class \(y\), 0 elsewhere), the sum collapses to one term:</p> \[H(p, q) = -\log q(y),\] <p>the negative log-probability the model gave the right answer — exactly the NLL of <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a>. For two classes with predicted \(\hat y = q(1)\) this is the <strong>binary cross-entropy</strong> \(-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]\).</p> <figure class="nb-fig"> <svg viewbox="0 0 560 255" width="560" role="img" aria-label="Bars of a true distribution p and a model q over three outcomes with per-outcome KL contributions"> <line class="ax" x1="50" y1="190" x2="390" y2="190"></line> <rect class="f1" x="60" y="40" width="36" height="150"></rect> <rect class="f2" x="100" y="115" width="36" height="75"></rect> <text class="ts tc" x="78" y="35">0.5</text> <text class="ts tc" x="118" y="110">0.25</text> <text class="tb tc" x="98" y="206">A</text> <text class="ts tc" x="98" y="224">+0.50</text> <rect class="f1" x="170" y="115" width="36" height="75"></rect> <rect class="f2" x="210" y="115" width="36" height="75"></rect> <text class="ts tc" x="188" y="110">0.25</text> <text class="ts tc" x="228" y="110">0.25</text> <text class="tb tc" x="208" y="206">B</text> <text class="ts tc" x="208" y="224">0</text> <rect class="f1" x="280" y="115" width="36" height="75"></rect> <rect class="f2" x="320" y="40" width="36" height="150"></rect> <text class="ts tc" x="298" y="110">0.25</text> <text class="ts tc" x="338" y="35">0.5</text> <text class="tb tc" x="318" y="206">C</text> <text class="ts tc" x="318" y="224">−0.25</text> <text class="ts" x="50" y="224"></text> <text class="ts tc" x="225" y="244">p log₂(p/q) per outcome; sum = KL(p ‖ q) = 0.25 bits</text> <rect class="f1" x="420" y="40" width="14" height="14"></rect> <text class="t" x="440" y="52">p (true)</text> <rect class="f2" x="420" y="64" width="14" height="14"></rect> <text class="t" x="440" y="76">q (model)</text> <text class="ts" x="420" y="112">H(p) = 1.5 bits</text> <text class="ts" x="420" y="132">H(p, q) = 1.75 bits</text> <text class="ts" x="420" y="152">KL = 1.75 − 1.5</text> <text class="ts" x="420" y="172"> = 0.25 bits</text> </svg> <figcaption>Figure 1. True distribution p = (0.5, 0.25, 0.25) and model q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): the model under-predicts A (+0.50) and over-predicts C (−0.25). The terms sum to KL(p ‖ q) = 0.25 bits.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p><strong>Three outcomes (Figure 1), in bits.</strong> \(p = (0.5, 0.25, 0.25)\), \(q = (0.25, 0.25, 0.5)\).</p> <ol> <li>Entropy: \(H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5\) bits.</li> <li>Cross-entropy: \(H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75\) bits.</li> <li>KL: \(1.75 - 1.5 = 0.25\) bits. Directly: \(0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25\). ✓</li> </ol> <p><strong>Asymmetry.</strong> For coins \(p = (0.5, 0.5)\) and \(q = (0.9, 0.1)\): \(\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737\) bits, but \(\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531\) bits.</p> <p><strong>Classification loss, in nats.</strong> The true class is “cat”.</p> <ul> <li>Model gives cat probability 0.7: loss \(= -\ln 0.7 \approx 0.357\).</li> <li>Model gives cat probability 0.1: loss \(= -\ln 0.1 \approx 2.303\).</li> <li>Model gives cat probability 0.001: loss \(\approx 6.91\). Confident mistakes are punished hard.</li> </ul> <p>A uniform guess over 10 classes scores \(\ln 10 \approx 2.30\) — a useful sanity check for the loss at initialization.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> minimizes binary cross-entropy; <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> regression and every neural classifier minimize categorical cross-entropy.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/language-models/">Language Models</a> minimize the cross-entropy of the next token; perplexity is \(e^{H}\) with \(H\) in nats.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>: the VAE loss has a KL term \(\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))\) pulling the encoder toward the prior.</li> <li> <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a>: cross-entropy is the standard choice for anything that outputs probabilities.</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a>: computing \(-\log \mathrm{softmax}\) directly from logits with the log-sum-exp trick avoids \(\log 0\) and overflow — use the fused <code class="language-plaintext highlighter-rouge">cross_entropy(logits, y)</code>, never <code class="language-plaintext highlighter-rouge">log(softmax(logits))</code>.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Argument order matters.</strong> \(\mathrm{KL}(p \,\Vert\, q)\) (forward, “mode-covering”) makes \(q\) spread over everything \(p\) can do; \(\mathrm{KL}(q \,\Vert\, p)\) (reverse, “mode-seeking”) lets \(q\) lock onto one mode. VAEs and variational inference use the reverse form.</li> <li> <strong>Pass logits, not probabilities</strong>, to PyTorch’s <code class="language-plaintext highlighter-rouge">F.cross_entropy</code> — it applies log-softmax itself.</li> <li> <strong>Cross-entropy ≠ accuracy.</strong> The loss can keep falling (more confident correct answers) while accuracy is flat, and vice versa.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 1, chapter 6 (Information theory), sections on relative entropy (KL divergence).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the main lecture notes on logistic regression and softmax regression (generalized linear models), where the cross-entropy loss is derived from maximum likelihood.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: the chapter on linear neural networks for classification, the softmax regression section and its information-theory basics.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a></li> <li><a href="/notebooks/ml/generative-models/gans/">Generative Adversarial Networks</a></li> <li><a href="/notebooks/ml/generative-models/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/information-theory/entropy/"><span>← previous</span>Entropy</a> <a class="nb-next" href="/notebooks/ml/foundations/what-is-machine-learning/"><span>next →</span>What Is Machine Learning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/information-theory">Information theory</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.4.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Cross-Entropy and KL Divergence</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/information-theory/cross-entropy/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/information-theory/cross-entropy/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#information-theory</span> </p> <p class="nb-index-tags"> <a class="nb-index-tag" href="/notebooks/ml/foundations/loss-functions/" title="This note is part of the Loss Functions index"><i class="fa-solid fa-book-open fa-xs"></i> Loss Functions</a> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.5</span><a href="#pitfalls">Pitfalls</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.2.6</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Cross-entropy is <em>the</em> loss for classification and language modeling: it scores how well a predicted distribution matches the true one. KL divergence is the “distance” between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a> · <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></p> <h2 id="intuition"><span class="nb-sec-num">4.2.1</span> Intuition</h2> <p>Suppose outcomes really come from a distribution \(p\), but you <em>believe</em> they come from \(q\) and design your expectations (or your code) for \(q\). Your average surprise is then the <strong>cross-entropy</strong> \(H(p, q)\). It can never be lower than the true entropy \(H(p)\) — believing the wrong thing always costs extra surprise.</p> <p>That extra cost is the <strong>KL divergence</strong>: \(\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)\). It is zero only when \(q = p\).</p> <p>In training, \(p\) is the data (often a one-hot label) and \(q\) is the model’s prediction. Minimizing cross-entropy pushes the model’s distribution toward the data’s.</p> <h2 id="the-idea"><span class="nb-sec-num">4.2.2</span> The idea</h2> <p>For distributions \(p\) (true) and \(q\) (model) over the same outcomes:</p> \[H(p, q) = -\sum_x p(x) \log q(x), \qquad \mathrm{KL}(p \,\Vert\, q) = \sum_x p(x) \log \frac{p(x)}{q(x)} = H(p, q) - H(p).\] <ul> <li>\(\mathrm{KL}(p \,\Vert\, q) \ge 0\), with equality iff \(p = q\) (Gibbs’ inequality).</li> <li> <strong>Not symmetric:</strong> \(\mathrm{KL}(p \,\Vert\, q) \ne \mathrm{KL}(q \,\Vert\, p)\) in general, so it is not a true distance.</li> <li>If \(q(x) = 0\) where \(p(x) &gt; 0\), the KL is infinite: a model must never call a possible outcome impossible.</li> <li>Since \(H(p)\) does not depend on the model, <strong>minimizing cross-entropy over \(q\) = minimizing KL to \(p\)</strong>.</li> </ul> <p><strong>Classification.</strong> With a one-hot label (\(p = 1\) on the true class \(y\), 0 elsewhere), the sum collapses to one term:</p> \[H(p, q) = -\log q(y),\] <p>the negative log-probability the model gave the right answer — exactly the NLL of <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a>. For two classes with predicted \(\hat y = q(1)\) this is the <strong>binary cross-entropy</strong> \(-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]\).</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5]}'></div> <figcaption>Try it: p = (0.5, 0.25, 0.25) and q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): q under-predicts A (+0.50) and over-predicts C (−0.25), so KL(p ‖ q) = 0.25 bits. Here KL(q ‖ p) happens to be 0.25 too; drag any bar and the two separate. Drag a q bar to 0 where p is positive and KL(p ‖ q) becomes infinite.</figcaption> </figure> <h2 id="worked-example"><span class="nb-sec-num">4.2.3</span> Worked example</h2> <p><strong>Three outcomes (the widget’s starting point), in bits.</strong> \(p = (0.5, 0.25, 0.25)\), \(q = (0.25, 0.25, 0.5)\).</p> <ol> <li>Entropy: \(H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5\) bits.</li> <li>Cross-entropy: \(H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75\) bits.</li> <li>KL: \(1.75 - 1.5 = 0.25\) bits. Directly: \(0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25\). ✓</li> </ol> <p><strong>Asymmetry.</strong> For coins \(p = (0.5, 0.5)\) and \(q = (0.9, 0.1)\): \(\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737\) bits, but \(\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531\) bits.</p> <p><strong>Classification loss, in nats.</strong> The true class is “cat”.</p> <ul> <li>Model gives cat probability 0.7: loss \(= -\ln 0.7 \approx 0.357\).</li> <li>Model gives cat probability 0.1: loss \(= -\ln 0.1 \approx 2.303\).</li> <li>Model gives cat probability 0.001: loss \(\approx 6.91\). Confident mistakes are punished hard.</li> </ul> <p>A uniform guess over 10 classes scores \(\ln 10 \approx 2.30\) — a useful sanity check for the loss at initialization.</p> <h2 id="where-it-shows-up"><span class="nb-sec-num">4.2.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> minimizes binary cross-entropy; <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> regression and every neural classifier minimize categorical cross-entropy.</li> <li> <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> minimize the cross-entropy of the next token; perplexity is \(e^{H}\) with \(H\) in nats.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>: the VAE loss has a KL term \(\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))\) pulling the encoder toward the prior.</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a>: computing \(-\log \mathrm{softmax}\) directly from logits with the log-sum-exp trick avoids \(\log 0\) and overflow — use the fused <code class="language-plaintext highlighter-rouge">cross_entropy(logits, y)</code>, never <code class="language-plaintext highlighter-rouge">log(softmax(logits))</code>.</li> </ul> <h2 id="pitfalls"><span class="nb-sec-num">4.2.5</span> Pitfalls</h2> <ul> <li> <strong>Argument order matters.</strong> \(\mathrm{KL}(p \,\Vert\, q)\) (forward, “mode-covering”) makes \(q\) spread over everything \(p\) can do; \(\mathrm{KL}(q \,\Vert\, p)\) (reverse, “mode-seeking”) lets \(q\) lock onto one mode. VAEs and variational inference use the reverse form.</li> <li> <strong>Pass logits, not probabilities</strong>, to PyTorch’s <code class="language-plaintext highlighter-rouge">F.cross_entropy</code> — it applies log-softmax itself.</li> <li> <strong>Cross-entropy ≠ accuracy.</strong> The loss can keep falling (more confident correct answers) while accuracy is flat, and vice versa.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">4.2.6</span> Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 1, chapter 6 (Information theory), sections on relative entropy (KL divergence).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the main lecture notes on logistic regression and softmax regression (generalized linear models), where the cross-entropy loss is derived from maximum likelihood.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: the chapter on linear neural networks for classification, the softmax regression section and its information-theory basics.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a></li> <li><a href="/notebooks/ml/generative-models/gans/">Generative Adversarial Networks</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/information-theory/entropy/"><span>← previous</span>Entropy</a> <a class="nb-next" href="/notebooks/math/information-theory/mutual-information/"><span>next →</span>Mutual Information</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",

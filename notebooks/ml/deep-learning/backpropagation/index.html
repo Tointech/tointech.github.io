@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/deep-learning/backpropagation/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/deep-learning">Deep learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.5.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Backpropagation</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/deep-learning/backpropagation/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/deep-learning/backpropagation/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#optimization</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> needs the derivative of the loss with respect to <em>every</em> weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It is nothing more than the <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> applied in a clever order, and it is what every deep learning framework does when you call <code class="language-plaintext highlighter-rouge">loss.backward()</code>.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian and Hessian</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/recurrent-networks/">Recurrent Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/transformer/">Transformer</a></p> <h2 id="intuition">Intuition</h2> <p>Write the computation as a <strong>graph</strong>: inputs and weights flow through simple operations (multiply, add, ReLU, …) to a single number, the loss. The forward pass computes and <em>stores</em> the value at every node.</p> <p>The backward pass then answers, for every node, “if this value went up a little, how much would the loss go up?”. It starts at the loss (whose gradient with respect to itself is 1) and walks the graph backwards. Each node receives a gradient from above (the <strong>upstream</strong> gradient), multiplies it by its own <strong>local</strong> derivative, and passes the result down to its inputs. No node needs to know anything about the rest of the network: this locality is what makes backprop simple and fast.</p> <p>A few local rules cover most of what you will see:</p> <ul> <li> <strong>add</strong> \(z = a + b\): passes the upstream gradient unchanged to both inputs;</li> <li> <strong>multiply</strong> \(z = a b\): sends \(\text{upstream} \times b\) to \(a\) and \(\text{upstream} \times a\) to \(b\) (it swaps the inputs);</li> <li> <strong>ReLU</strong> \(z = \max(0, a)\): passes the gradient through if \(a &gt; 0\), blocks it (sends 0) otherwise;</li> <li> <strong>fan-out</strong>: if a value feeds several nodes, the gradients coming back from them are <em>added</em>.</li> </ul> <h2 id="the-idea">The idea</h2> <p>Let \(v\) be any intermediate value and let \(c_1, \dots, c_k\) be the nodes that use it. The multivariable chain rule gives</p> \[\frac{\partial L}{\partial v} = \sum_{j=1}^{k} \frac{\partial L}{\partial c_j} \, \frac{\partial c_j}{\partial v} .\] <p>Backprop evaluates this for every node, visiting nodes in <strong>reverse topological order</strong> (every node after all the nodes that use it), so that each \(\partial L / \partial c_j\) is ready when needed. Every node is visited once, so the backward pass costs about the same as the forward pass, a small constant multiple of it (roughly 2× in FLOPs for matrix multiplies).</p> <p><strong>For a dense layer</strong> \(z = W h + b\) with upstream gradient \(\delta = \partial L / \partial z\) (a vector), the local rules become matrix products:</p> \[\frac{\partial L}{\partial W} = \delta \, h^\top, \qquad \frac{\partial L}{\partial b} = \delta, \qquad \frac{\partial L}{\partial h} = W^\top \delta .\] <p>The weight gradient is an outer product of “error at the output” and “activity at the input”; the gradient passed down is the error sent backwards through the transposed weights. For an elementwise activation \(h = \phi(z)\), the gradient is multiplied elementwise: \(\partial L / \partial z = \partial L / \partial h \odot \phi'(z)\).</p> <p><strong>Why backwards?</strong> The loss is one scalar and there are many parameters. Going backwards from the single output gets every parameter’s derivative in one sweep (<em>reverse-mode</em> automatic differentiation). Going forwards would need one sweep per parameter. The price is memory: all forward activations must be kept until the backward pass uses them.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="Computation graph of a tiny network with forward values above each edge and backward gradients below"> <line class="ax" x1="172.0" y1="100.0" x2="254.0" y2="100.0"></line><polygon class="ax fm" points="254.0,100.0 246.0,104.0 246.0,96.0"></polygon> <rect class="c3 fb" x="197.5" y="73" width="45.0" height="19" rx="4"></rect><text class="ts tc" x="220.0" y="87">z = 3</text><rect class="c2 fb" x="201.1" y="107" width="37.8" height="19" rx="4"></rect><text class="ts tc" x="220.0" y="121">−0.5</text> <line class="ax" x1="322.0" y1="100.0" x2="398.0" y2="100.0"></line><polygon class="ax fm" points="398.0,100.0 390.0,104.0 390.0,96.0"></polygon> <rect class="c3 fb" x="337.5" y="73" width="45.0" height="19" rx="4"></rect><text class="ts tc" x="360.0" y="87">h = 3</text><rect class="c2 fb" x="341.1" y="107" width="37.8" height="19" rx="4"></rect><text class="ts tc" x="360.0" y="121">−0.5</text> <line class="ax" x1="442.0" y1="100.0" x2="509.0" y2="100.0"></line><polygon class="ax fm" points="509.0,100.0 501.0,104.0 501.0,96.0"></polygon> <rect class="c3 fb" x="452.8" y="73" width="59.4" height="19" rx="4"></rect><text class="ts tc" x="482.5" y="87">ŷ = 1.5</text><rect class="c2 fb" x="470.8" y="107" width="23.4" height="19" rx="4"></rect><text class="ts tc" x="482.5" y="121">−1</text> <line class="ax" x1="583.0" y1="100.0" x2="612.0" y2="100.0"></line><polygon class="ax fm" points="612.0,100.0 604.0,104.0 604.0,96.0"></polygon> <text class="tb" x="616" y="105">L</text> <rect class="c3 fb" x="583.0" y="73" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="598.0" y="87">0.5</text><rect class="c2 fb" x="583.0" y="107" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="598.0" y="121">1</text> <text class="tb tc" x="40" y="60">x</text> <text class="tb tc" x="40" y="155">w₁</text> <text class="tb tc" x="420" y="205">w₂</text> <text class="tb tc" x="545" y="205">y</text> <line class="ax" x1="52.0" y1="58.0" x2="130.0" y2="92.0"></line><polygon class="ax fm" points="130.0,92.0 121.1,92.5 124.3,85.1"></polygon> <rect class="c3 fb" x="75.0" y="30" width="26.0" height="19" rx="4"></rect><text class="ts tc" x="88.0" y="44">2</text><rect class="c2 fb" x="99.0" y="38" width="46.0" height="19" rx="4"></rect><text class="ts tc" x="122.0" y="52">−0.75</text> <line class="ax" x1="55.0" y1="147.0" x2="130.0" y2="108.0"></line><polygon class="ax fm" points="130.0,108.0 124.7,115.2 121.1,108.1"></polygon> <rect class="c3 fb" x="69.0" y="142" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="84.0" y="156">1.5</text><rect class="c2 fb" x="107.0" y="150" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="122.0" y="164">−1</text> <line class="ax" x1="420.0" y1="186.0" x2="420.0" y2="122.0"></line><polygon class="ax fm" points="420.0,122.0 424.0,130.0 416.0,130.0"></polygon> <rect class="c3 fb" x="380.0" y="150" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="395.0" y="164">0.5</text><rect class="c2 fb" x="435.0" y="150" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="450.0" y="164">−3</text> <line class="ax" x1="545.0" y1="186.0" x2="545.0" y2="122.0"></line><polygon class="ax fm" points="545.0,122.0 549.0,130.0 541.0,130.0"></polygon> <rect class="c3 fb" x="505.0" y="150" width="30.0" height="19" rx="4"></rect><text class="ts tc" x="520.0" y="164">2.5</text> <ellipse class="fm" cx="150" cy="100" rx="22" ry="22"></ellipse><ellipse class="ax" cx="150" cy="100" rx="22" ry="22"></ellipse><text class="t tc" x="150" y="105">×</text> <ellipse class="fm" cx="290" cy="100" rx="36" ry="22"></ellipse><ellipse class="ax" cx="290" cy="100" rx="36" ry="22"></ellipse><text class="t tc" x="290" y="105">ReLU</text> <ellipse class="fm" cx="420" cy="100" rx="22" ry="22"></ellipse><ellipse class="ax" cx="420" cy="100" rx="22" ry="22"></ellipse><text class="t tc" x="420" y="105">×</text> <ellipse class="fm" cx="545" cy="100" rx="36" ry="22"></ellipse><ellipse class="ax" cx="545" cy="100" rx="36" ry="22"></ellipse><text class="t tc" x="545" y="105">½(·−y)²</text> <rect class="c3 fb" x="150" y="222" width="22" height="14" rx="4"></rect><text class="ts" x="178" y="233">forward value</text> <rect class="c2 fb" x="290" y="222" width="22" height="14" rx="4"></rect><text class="ts" x="318" y="233">backward: ∂L/∂(that edge)</text> </svg> <figcaption>Figure 1. Computation graph of ŷ = w₂·ReLU(w₁·x) with loss L = ½(ŷ − y)². Green boxes are values from the forward pass (left to right); orange boxes are gradients ∂L/∂(·) from the backward pass (right to left). Every orange number is the orange number to its right times one local derivative.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p>Take the tiny network of Figure 1 with input \(x = 2\), target \(y = 2.5\) and weights \(w_1 = 1.5\), \(w_2 = 0.5\).</p> <p><strong>Forward pass</strong> (store every value):</p> <ul> <li> \[z = w_1 x = 1.5 \cdot 2 = 3\] </li> <li> \[h = \mathrm{ReLU}(z) = 3\] </li> <li> \[\hat y = w_2 h = 0.5 \cdot 3 = 1.5\] </li> <li> \[L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5\] </li> </ul> <p><strong>Backward pass</strong> (each line = upstream gradient × local derivative):</p> <ul> <li> \[\partial L / \partial \hat y = \hat y - y = -1\] </li> <li>\(\partial L / \partial w_2 = (-1) \cdot h = -3\) and \(\partial L / \partial h = (-1) \cdot w_2 = -0.5\) (multiply node swaps its inputs)</li> <li>\(\partial L / \partial z = (-0.5) \cdot 1 = -0.5\) (ReLU is active because \(z = 3 &gt; 0\))</li> <li>\(\partial L / \partial w_1 = (-0.5) \cdot x = -1\) and \(\partial L / \partial x = (-0.5) \cdot w_1 = -0.75\)</li> </ul> <p><strong>Check numerically.</strong> Nudge \(w_1\) to \(1.501\): then \(\hat y = 0.5 \cdot 3.002 = 1.501\) and \(L = \tfrac12 (0.999)^2 = 0.4990005\), a change of \(-0.0009995 \approx -1 \times 0.001\). Matches.</p> <p><strong>Use it.</strong> One gradient-descent step with \(\eta = 0.1\) gives \(w_1 = 1.5 + 0.1 = 1.6\) and \(w_2 = 0.5 + 0.3 = 0.8\). Now \(\hat y = 0.8 \cdot 3.2 = 2.56\) and \(L = \tfrac12 (0.06)^2 = 0.0018\), down from 0.5.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li>Every <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">neural network</a> trained with <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> or <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a> gets its gradients this way; frameworks (PyTorch, JAX) build the graph automatically.</li> <li> <a class="wikilink" href="/notebooks/ml/deep-learning/recurrent-networks/">Recurrent networks</a> are trained by <em>backpropagation through time</em>: unroll the loop and backprop through the unrolled graph.</li> <li>Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates <a class="wikilink" href="/notebooks/ml/deep-learning/activation-functions/">ReLU</a>, <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> and the residual connections of the <a class="wikilink" href="/notebooks/ml/deep-learning/transformer/">Transformer</a>.</li> <li>Storing activations for the backward pass dominates training memory; see <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a> (backward ≈ 2× forward FLOPs) and <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> (loss scaling keeps tiny fp16 gradients from rounding to zero).</li> <li> <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> and <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> are trained by backprop through very different losses; the machinery is the same.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Forgetting to add at fan-out.</strong> A weight used in several places (shared weights, a residual branch) gets the <em>sum</em> of its gradients; in code, gradients are accumulated with <code class="language-plaintext highlighter-rouge">+=</code>, which is also why PyTorch needs <code class="language-plaintext highlighter-rouge">optimizer.zero_grad()</code> each step.</li> <li> <strong>Not checking gradients.</strong> When writing a backward pass by hand, compare with a centred finite difference \((L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)\) on a few weights.</li> <li> <strong>Thinking backprop is the learning rule.</strong> Backprop only computes gradients; the update is done by the optimizer.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://colah.github.io/posts/2015-08-Backprop/" rel="external nofollow noopener" target="_blank">colah, Calculus on Computational Graphs: Backpropagation</a>: why reverse mode beats forward mode, with clear graph pictures.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n course notes</a>: “Backpropagation, Intuitions” (the add/multiply/max gate rules and staged computation).</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: lecture 1 builds micrograd, a tiny autograd engine, from scratch; the “becoming a backprop ninja” lecture does it by hand for an MLP.</li> <li> <a href="https://www.3blue1brown.com/topics/neural-networks" rel="external nofollow noopener" target="_blank">3Blue1Brown, Neural Networks</a>: the chapters “What is backpropagation really doing?” and “Backpropagation calculus”.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: ch. 6, section 6.5 (Back-Propagation and Other Differentiation Algorithms).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/deep-learning/activation-functions/">Activation Functions</a></li> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/calculus/chain-rule/">Chain Rule</a></li> <li><a href="/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/notebooks/ml/deep-learning/convolutional-networks/">Convolutional Neural Networks</a></li> <li><a href="/notebooks/math/calculus/derivatives/">Derivatives</a></li> <li><a href="/notebooks/ml/deep-learning/embeddings/">Embeddings</a></li> <li><a href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a></li> <li><a href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/notebooks/math/calculus/jacobian-hessian/">Jacobian and Hessian</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></li> <li><a href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a></li> <li><a href="/notebooks/ml/deep-learning/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> <li><a href="/notebooks/ml/deep-learning/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/deep-learning/activation-functions/"><span>← previous</span>Activation Functions</a> <a class="nb-next" href="/notebooks/ml/deep-learning/normalization/"><span>next →</span>Initialization and Normalization</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/deep-learning">Neural network basics</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.5.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Backpropagation</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/deep-learning/backpropagation/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/deep-learning/backpropagation/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#optimization</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.5</span><a href="#pitfalls">Pitfalls</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.3.6</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> needs the derivative of the loss with respect to <em>every</em> weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It is nothing more than the <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> applied in a clever order, and it is what every deep learning framework does when you call <code class="language-plaintext highlighter-rouge">loss.backward()</code>.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Gradients</a> · <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a> · <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">RNN</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a></p> <h2 id="intuition"><span class="nb-sec-num">5.3.1</span> Intuition</h2> <p>Write the computation as a <strong>graph</strong>: inputs and weights flow through simple operations (multiply, add, ReLU, …) to a single number, the loss. The forward pass computes and <em>stores</em> the value at every node.</p> <p>The backward pass then answers, for every node, “if this value went up a little, how much would the loss go up?”. It starts at the loss (whose gradient with respect to itself is 1) and walks the graph backwards. Each node receives a gradient from above (the <strong>upstream</strong> gradient), multiplies it by its own <strong>local</strong> derivative, and passes the result down to its inputs. No node needs to know anything about the rest of the network: this locality is what makes backprop simple and fast.</p> <p>A few local rules cover most of what you will see:</p> <ul> <li> <strong>add</strong> \(z = a + b\): passes the upstream gradient unchanged to both inputs;</li> <li> <strong>multiply</strong> \(z = a b\): sends \(\text{upstream} \times b\) to \(a\) and \(\text{upstream} \times a\) to \(b\) (it swaps the inputs);</li> <li> <strong>ReLU</strong> \(z = \max(0, a)\): passes the gradient through if \(a &gt; 0\), blocks it (sends 0) otherwise;</li> <li> <strong>fan-out</strong>: if a value feeds several nodes, the gradients coming back from them are <em>added</em>.</li> </ul> <h2 id="the-idea"><span class="nb-sec-num">5.3.2</span> The idea</h2> <p>Let \(v\) be any intermediate value and let \(c_1, \dots, c_k\) be the nodes that use it. The multivariable chain rule gives</p> \[\frac{\partial L}{\partial v} = \sum_{j=1}^{k} \frac{\partial L}{\partial c_j} \, \frac{\partial c_j}{\partial v} .\] <p>Backprop evaluates this for every node, visiting nodes in <strong>reverse topological order</strong> (every node after all the nodes that use it), so that each \(\partial L / \partial c_j\) is ready when needed. Every node is visited once, so the backward pass costs about the same as the forward pass, a small constant multiple of it (roughly 2× in FLOPs for matrix multiplies).</p> <p><strong>For a dense layer</strong> \(z = W h + b\) with upstream gradient \(\delta = \partial L / \partial z\) (a vector), the local rules become matrix products:</p> \[\frac{\partial L}{\partial W} = \delta \, h^\top, \qquad \frac{\partial L}{\partial b} = \delta, \qquad \frac{\partial L}{\partial h} = W^\top \delta .\] <p>The weight gradient is an outer product of “error at the output” and “activity at the input”; the gradient passed down is the error sent backwards through the transposed weights. For an elementwise activation \(h = \phi(z)\), the gradient is multiplied elementwise: \(\partial L / \partial z = \partial L / \partial h \odot \phi'(z)\).</p> <p><strong>Why backwards?</strong> The loss is one scalar and there are many parameters. Going backwards from the single output gets every parameter’s derivative in one sweep (<em>reverse-mode</em> automatic differentiation). Going forwards would need one sweep per parameter. The price is memory: all forward activations must be kept until the backward pass uses them.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div> <figcaption>Try it: the computation graph of ŷ = w₂·ReLU(w₁x + b₁) with loss L = ½(ŷ − y)². Green boxes are forward values (left to right), orange boxes are gradients ∂L/∂(·) from the backward pass (right to left); click an edge to see its orange number written as upstream gradient × local derivative. Drag b₁ negative until the ReLU switches off and watch the gradients of w₁ and b₁ drop to zero.</figcaption> </figure> <h2 id="worked-example"><span class="nb-sec-num">5.3.3</span> Worked example</h2> <p>Take the tiny network of the figure (its starting values) with input \(x = 2\), target \(y = 2.5\), weights \(w_1 = 1.5\), \(w_2 = 0.5\) and bias \(b_1 = 0\).</p> <p><strong>Forward pass</strong> (store every value):</p> <ul> <li> \[z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3\] </li> <li> \[h = \mathrm{ReLU}(z) = 3\] </li> <li> \[\hat y = w_2 h = 0.5 \cdot 3 = 1.5\] </li> <li> \[L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5\] </li> </ul> <p><strong>Backward pass</strong> (each line = upstream gradient × local derivative):</p> <ul> <li> \[\partial L / \partial \hat y = \hat y - y = -1\] </li> <li>\(\partial L / \partial w_2 = (-1) \cdot h = -3\) and \(\partial L / \partial h = (-1) \cdot w_2 = -0.5\) (multiply node swaps its inputs)</li> <li>\(\partial L / \partial z = (-0.5) \cdot 1 = -0.5\) (ReLU is active because \(z = 3 &gt; 0\)), and \(\partial L / \partial b_1 = \partial L / \partial z = -0.5\) (the add node passes it on unchanged)</li> <li>\(\partial L / \partial w_1 = (-0.5) \cdot x = -1\) and \(\partial L / \partial x = (-0.5) \cdot w_1 = -0.75\)</li> </ul> <p><strong>Check numerically.</strong> Nudge \(w_1\) to \(1.501\): then \(\hat y = 0.5 \cdot 3.002 = 1.501\) and \(L = \tfrac12 (0.999)^2 = 0.4990005\), a change of \(-0.0009995 \approx -1 \times 0.001\). Matches. Whenever you write a backward pass by hand, run this check on a few weights, preferably with the centred difference \((L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)\) (the widget reports it for \(w_1\)).</p> <p><strong>Use it.</strong> One gradient-descent step with \(\eta = 0.1\) gives \(w_1 = 1.5 + 0.1 = 1.6\) and \(w_2 = 0.5 + 0.3 = 0.8\). Now \(\hat y = 0.8 \cdot 3.2 = 2.56\) and \(L = \tfrac12 (0.06)^2 = 0.0018\), down from 0.5.</p> <h2 id="where-it-shows-up"><span class="nb-sec-num">5.3.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/architectures/recurrent-networks/">Recurrent networks</a> are trained by <em>backpropagation through time</em>: unroll the loop and backprop through the unrolled graph.</li> <li>Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates <a class="wikilink" href="/notebooks/ml/deep-learning/activation-functions/">ReLU</a>, <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> and the <a class="wikilink" href="/notebooks/ml/deep-learning/residual-connections/">residual connections</a> of ResNets and the <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>.</li> <li>Storing activations for the backward pass dominates training memory; see <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a> (backward ≈ 2× forward FLOPs) and <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> (loss scaling keeps tiny fp16 gradients from rounding to zero).</li> </ul> <h2 id="pitfalls"><span class="nb-sec-num">5.3.5</span> Pitfalls</h2> <ul> <li> <strong>Forgetting to add at fan-out.</strong> A weight used in several places (shared weights, a residual branch) gets the <em>sum</em> of its gradients; in code, gradients are accumulated with <code class="language-plaintext highlighter-rouge">+=</code>, which is also why PyTorch needs <code class="language-plaintext highlighter-rouge">optimizer.zero_grad()</code> each step.</li> <li> <strong>Thinking backprop is the learning rule.</strong> Backprop only computes gradients; the update is done by the optimizer.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">5.3.6</span> Learn more</h2> <ul> <li> <a href="https://colah.github.io/posts/2015-08-Backprop/" rel="external nofollow noopener" target="_blank">colah, Calculus on Computational Graphs: Backpropagation</a>: why reverse mode beats forward mode, with clear graph pictures.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n course notes</a>: “Backpropagation, Intuitions” (the add/multiply/max gate rules and staged computation).</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: lecture 1 builds micrograd, a tiny autograd engine, from scratch; the “becoming a backprop ninja” lecture does it by hand for an MLP.</li> <li> <a href="https://www.3blue1brown.com/topics/neural-networks" rel="external nofollow noopener" target="_blank">3Blue1Brown, Neural Networks</a>: the chapters “What is backpropagation really doing?” and “Backpropagation calculus”.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: ch. 6, section 6.5 (Back-Propagation and Other Differentiation Algorithms).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/deep-learning/activation-functions/">Activation Functions</a></li> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/calculus/chain-rule/">Chain Rule</a></li> <li><a href="/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a></li> <li><a href="/notebooks/math/calculus/derivatives/">Derivatives</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a></li> <li><a href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></li> <li><a href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a></li> <li><a href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/deep-learning/activation-functions/"><span>← previous</span>Activation Functions</a> <a class="nb-next" href="/notebooks/ml/deep-learning/normalization/"><span>next →</span>Initialization and Normalization</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",

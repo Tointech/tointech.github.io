@@ -1,0 +1,629 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>CLIP · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="CLIP · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/vision-multimodal/clip/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="CLIP · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/ml/vision-multimodal/clip/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "CLIP",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/vision-multimodal/clip/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/vision-multimodal">Vision and multimodal</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.10.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">CLIP</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/vision-multimodal/clip/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/vision-multimodal/clip/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#multimodal</span><span class="nb-tag">#vision</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.5</span><a href="#pitfalls">Pitfalls</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.3.6</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A supervised classifier only knows the 1,000 classes it was trained on. CLIP learns from 400 million image–caption pairs scraped from the web, putting images and text into one shared embedding space. Afterwards you can classify into <em>any</em> set of classes by writing them as sentences, retrieve images with text queries, and reuse its image encoder as the eyes of <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a>.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> · <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/llms/tokenization/">Tokenization</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> · <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></p> <h2 id="intuition"><span class="nb-sec-num">10.3.1</span> Intuition</h2> <p>Captions on the web are noisy but free labels: a photo posted with “my golden retriever catching a frisbee” says a lot about what is in it. Instead of predicting the caption word by word (slow to learn), CLIP plays a matching game. Take a batch of \(N\) images and their \(N\) captions, shuffle the captions, and ask the model to put them back: which caption belongs to which image? This is <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> where the two “views” of a thing are a picture and a sentence.</p> <p>Once images and sentences share a space, a class name is just another sentence. To recognise a dog, embed “a photo of a dog”, “a photo of a cat”, … and pick the caption closest to the image. No training images of those classes are needed: <strong>zero-shot classification</strong>.</p> <h2 id="the-idea"><span class="nb-sec-num">10.3.2</span> The idea</h2> <p><strong>Dual encoders.</strong> An image encoder \(f_I\) (a ResNet or a <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-transformer/">ViT</a>) and a text encoder \(f_T\) (a <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>; its output at the end-of-text token summarises the caption). Linear maps \(W_I, W_T\) project both into a shared \(d\)-dimensional space, followed by L2 normalisation:</p> \[u_i = \frac{W_I f_I(x_i)}{\lVert W_I f_I(x_i) \rVert}, \qquad v_j = \frac{W_T f_T(t_j)}{\lVert W_T f_T(t_j) \rVert}, \qquad \ell_{ij} = \frac{u_i^\top v_j}{\tau} .\] <p>\(u_i^\top v_j\) is the <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a> of image \(i\) and caption \(j\); the \(N \times N\) matrix of logits has the true pairs on its diagonal.</p> <p><strong>Symmetric InfoNCE.</strong> Classify the right caption for each image (softmax over a row) <em>and</em> the right image for each caption (softmax over a column), and average:</p> \[\mathcal{L} = \frac{1}{2N} \sum_{i=1}^{N} \left[ -\log \frac{e^{\ell_{ii}}}{\sum_{j} e^{\ell_{ij}}} \;-\; \log \frac{e^{\ell_{ii}}}{\sum_{j} e^{\ell_{ji}}} \right] .\] <p>In code this is two cross-entropy calls on the same logit matrix with labels \(0, 1, \dots, N-1\), once along rows and once along columns.</p> <p><strong>Learned temperature.</strong> \(\tau\) is a trainable parameter (stored as a log-scale), initialised at 0.07 and clipped so that \(1/\tau \le 100\). Trained CLIP models sit at that limit, so logits are cosines times 100.</p> <p><strong>Scale.</strong> The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767 negative captions), and a 63M-parameter text Transformer with a BPE vocabulary of about 49k tokens and a maximum of 76 tokens per caption. The best image encoder was a ViT-L/14 at 336 pixels.</p> <p><strong>Zero-shot classification.</strong> For classes \(c = 1, \dots, C\) embed a prompt such as “a photo of a {class}.” to get \(v_c\); then</p> \[p(y = c \mid x) = \frac{\exp(u^\top v_c / \tau)}{\sum_{c'=1}^{C} \exp(u^\top v_{c'} / \tau)} .\] <p>This is exactly a linear <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> classifier whose weight vectors are written by the text encoder. Averaging the embeddings of several templates (“a photo of a {class}.”, “a blurry photo of a {class}.”, …) is called prompt ensembling and adds a few points of accuracy. Zero-shot CLIP ViT-L/14@336 reached 76.2% top-1 on ImageNet, matching a ResNet-50 trained on the 1.28M labelled ImageNet images, without using any of them.</p> <p><strong>Medical variants.</strong> The same recipe has been applied to medical data: CLIP-style models trained on radiographs paired with report text, and on histopathology images paired with captions from textbooks, papers and educational material. They give zero-shot tile classification and text-to-image search in a domain where web CLIP knows little.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="CLIP: N captions through a text encoder and N images through an image encoder give an N by N similarity matrix whose diagonal holds the true pairs"> <text class="t" x="20" y="34">N captions</text> <line class="ax" x1="92" y1="30" x2="116" y2="30"></line><path class="ax" d="M109,26 L116,30 L109,34"></path> <rect class="fm" x="120" y="12" width="140" height="36"></rect><text class="t tc" x="190" y="35">text encoder</text> <path class="ax" d="M260,30 H405 V64"></path><path class="ax" d="M401,57 L405,64 L409,57"></path> <text class="t" x="20" y="164">N images</text> <line class="ax" x1="86" y1="160" x2="116" y2="160"></line><path class="ax" d="M109,156 L116,160 L109,164"></path> <rect class="fm" x="120" y="142" width="140" height="36"></rect><text class="t tc" x="190" y="165">image encoder</text> <line class="ax" x1="260" y1="160" x2="286" y2="160"></line><path class="ax" d="M279,156 L286,160 L279,164"></path> <text class="t tc" x="355" y="80">T₁</text><text class="t tc" x="405" y="80">T₂</text><text class="t tc" x="455" y="80">T₃</text> <text class="t tc" x="306" y="114">I₁</text><text class="t tc" x="306" y="164">I₂</text><text class="t tc" x="306" y="214">I₃</text> <rect class="f3" x="330" y="88" width="50" height="50" fill-opacity="0.5"></rect><rect class="fm" x="380" y="88" width="50" height="50"></rect><rect class="fm" x="430" y="88" width="50" height="50"></rect> <rect class="fm" x="330" y="138" width="50" height="50"></rect><rect class="f3" x="380" y="138" width="50" height="50" fill-opacity="0.5"></rect><rect class="fm" x="430" y="138" width="50" height="50"></rect> <rect class="fm" x="330" y="188" width="50" height="50"></rect><rect class="fm" x="380" y="188" width="50" height="50"></rect><rect class="f3" x="430" y="188" width="50" height="50" fill-opacity="0.5"></rect> <path class="cm" d="M330,88 H480 V238 H330 Z M380,88 V238 M430,88 V238 M330,138 H480 M330,188 H480"></path> <text class="ts tc" x="355" y="117">I₁·T₁</text><text class="ts tc" x="405" y="117">I₁·T₂</text><text class="ts tc" x="455" y="117">I₁·T₃</text> <text class="ts tc" x="355" y="167">I₂·T₁</text><text class="ts tc" x="405" y="167">I₂·T₂</text><text class="ts tc" x="455" y="167">I₂·T₃</text> <text class="ts tc" x="355" y="217">I₃·T₁</text><text class="ts tc" x="405" y="217">I₃·T₂</text><text class="ts tc" x="455" y="217">I₃·T₃</text> <text class="ts" x="495" y="110">green = true pairs</text> <text class="ts" x="495" y="140">rows: image → text</text> <text class="ts" x="495" y="160">columns: text → image</text> <text class="ts" x="495" y="190">loss = mean of both</text> <text class="ts" x="495" y="205">cross-entropies</text> </svg> <figcaption>Figure 1. CLIP training. Both encoders map into one space; the N × N matrix of cosine similarities (divided by τ) is classified along rows and along columns, with the diagonal as the correct answer. Every off-diagonal cell is a negative.</figcaption> </figure> <h2 id="worked-example"><span class="nb-sec-num">10.3.3</span> Worked example</h2> <p><strong>Training loss.</strong> Three images (dog, cat, tiger) and their captions (“a dog catching a frisbee”, “a cat asleep on a sofa”, “a tiger in tall grass”). Typical CLIP cosines are small, around 0.1 to 0.35. With \(\tau = 0.05\) the logits are \(20 \times\) the cosines:</p> \[S = \begin{pmatrix} 0.32 &amp; 0.18 &amp; 0.12 \\ 0.20 &amp; 0.30 &amp; 0.15 \\ 0.10 &amp; 0.24 &amp; 0.28 \end{pmatrix} \;\Rightarrow\; \frac{S}{\tau} = \begin{pmatrix} 6.4 &amp; 3.6 &amp; 2.4 \\ 4.0 &amp; 6.0 &amp; 3.0 \\ 2.0 &amp; 4.8 &amp; 5.6 \end{pmatrix} .\] <ol> <li> <strong>Image → text (rows).</strong> Row softmaxes put \(0.927\), \(0.844\), \(0.677\) on the diagonal. Losses \(-\log p\): \(0.076, 0.170, 0.390\); mean \(0.212\). The tiger image is hardest: the cat caption takes 0.304 of its probability.</li> <li> <strong>Text → image (columns).</strong> Column 1: \(e^{6.4} = 601.8\) out of \(601.8 + 54.6 + 7.4 = 663.8\), so \(p = 0.907\). The diagonal probabilities are \(0.907, 0.718, 0.897\); losses \(0.098, 0.331, 0.109\); mean \(0.179\). Here the cat caption is hardest, because the tiger image also matches it.</li> <li> <strong>Symmetric loss:</strong> \((0.212 + 0.179)/2 = 0.196\), against \(\log 3 = 1.099\) at chance.</li> </ol> <p><strong>Zero-shot.</strong> A new dog image has cosines \((0.31, 0.26, 0.17)\) with “a photo of a dog / cat / car”. With the trained scale \(1/\tau = 100\) the logits are \((31, 26, 17)\) and</p> \[p = \frac{(1,\ e^{-5},\ e^{-14})}{1 + e^{-5} + e^{-14}} = (0.993,\ 0.007,\ 0.000) .\] <p>A gap of only 0.05 in cosine becomes 99% confidence. At the initial \(\tau = 0.07\) the same cosines give \((0.615, 0.301, 0.083)\): same ranking, very different calibration.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog photo","cat photo","tiger photo","car photo"],"cols":["a dog catching a frisbee","a cat asleep on a sofa","a tiger in tall grass","a red car on a street"],"sim":[[0.32,0.18,0.12,0.08],[0.20,0.30,0.15,0.09],[0.10,0.24,0.28,0.07],[0.06,0.08,0.05,0.29]],"temperature":0.05,"title_rows":"images","title_cols":"captions"}'></div> <figcaption>Try it: the worked example plus a car. Click the tiger row to see the cat caption compete. Lower the temperature to 0.01 (trained CLIP) and every row becomes near one-hot; raise it to 0.07 (CLIP at initialisation) and the loss climbs toward chance.</figcaption> </figure> <h2 id="where-it-shows-up"><span class="nb-sec-num">10.3.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> such as LLaVA use CLIP’s ViT as the image encoder and feed its patch features to a language model.</li> <li> <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> over images: embed a text query, find the nearest image embeddings by <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a>, and give them to the model.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> for text-to-image generation condition on CLIP-style text embeddings, and CLIP similarity is used to filter web image–text datasets.</li> <li> <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a>: pathology CLIP models score each tile of a slide against class prompts, and the tile scores are aggregated into a slide-level prediction.</li> </ul> <h2 id="pitfalls"><span class="nb-sec-num">10.3.5</span> Pitfalls</h2> <ul> <li> <strong>Prompt sensitivity.</strong> “dog” versus “a photo of a dog.” changes accuracy; ambiguous class names (a “crane” bird or machine, a “boxer” dog or athlete) need context in the prompt.</li> <li> <strong>Weak compositionality.</strong> CLIP embeddings behave partly like a bag of concepts: counting, spatial relations (“left of”) and negation are unreliable.</li> <li> <strong>Domain shift.</strong> Web captions rarely describe H&amp;E-stained tissue; generic CLIP zero-shot on histology is weak and prompts need the domain’s vocabulary (or a domain-specific model).</li> <li> <strong>Small batches.</strong> The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">10.3.6</span> Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/2103.00020" rel="external nofollow noopener" target="_blank">Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)</a>: Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: the posts “Contrastive Representation Learning” and “Generalized Visual Language Models” place CLIP among related methods.</li> <li> <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">Chen et al., SimCLR</a>: the image-only contrastive recipe CLIP’s loss generalises.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a></li> <li><a href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/vision-multimodal/contrastive-learning/"><span>← previous</span>Contrastive Learning</a> <a class="nb-next" href="/notebooks/ml/vision-multimodal/vision-language-models/"><span>next →</span>Vision-Language Models</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/distance-measures/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-ai-systems",
+          title: 'AI Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

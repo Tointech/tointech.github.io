@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/foundations/what-is-machine-learning/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/foundations">Foundations</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">What Is Machine Learning</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/foundations/what-is-machine-learning/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/foundations/what-is-machine-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#foundations</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Some functions are too messy to write by hand: “is this email spam?”, “what is this house worth?”, “which word comes next?”. Machine learning writes them for us by fitting a flexible function to examples. Every later note in this part is a choice of <em>model</em>, <em>loss</em> or <em>optimizer</em> inside the loop described here.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a> · <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></p> <h2 id="intuition">Intuition</h2> <p>Think of a student preparing for an exam with a pile of solved past problems. They do not memorise the answers; they adjust their way of thinking until it reproduces the answers, and then hope it also works on <em>new</em> problems. Machine learning is the same, with three ingredients:</p> <ol> <li> <strong>Data</strong>: examples, usually pairs (input, answer).</li> <li> <strong>A model</strong>: a family of functions with adjustable knobs (parameters).</li> <li> <strong>A learning rule</strong>: a way to turn the knobs so the model’s answers match the data, measured by a <strong>loss</strong>.</li> </ol> <p>The real goal is the last part of the analogy: doing well on problems you have <em>not</em> seen. That is called <strong>generalization</strong>.</p> <h2 id="the-idea">The idea</h2> <p><strong>Supervised learning.</strong> We get a training set of \(n\) labelled pairs</p> \[\mathcal{D} = \{(x_1, y_1), \dots, (x_n, y_n)\}, \qquad x_i \in \mathbb{R}^d,\] <p>drawn from an unknown distribution \(p(x, y)\). Each \(x_i\) is a feature <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">vector</a>; \(y_i\) is a number (<strong>regression</strong>) or a class (<strong>classification</strong>). A model \(h_\theta\) with parameters \(\theta\) makes a prediction \(\hat{y} = h_\theta(x)\), and a <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">loss</a> \(\ell(\hat{y}, y) \ge 0\) says how bad it is.</p> <p>What we would <em>like</em> to minimise is the <strong>risk</strong>, the expected loss on fresh data:</p> \[R(\theta) = \mathbb{E}_{(x, y) \sim p}\big[\ell(h_\theta(x), y)\big].\] <p>We cannot compute it (we do not know \(p\)), so we minimise its sample average, the <strong>empirical risk</strong>:</p> \[\hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).\] <p>This recipe is <strong>empirical risk minimisation (ERM)</strong>. Training = solving \(\min_\theta \hat{R}(\theta)\), usually with <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a>; the gap between \(\hat{R}\) and \(R\) is the subject of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference"> <rect class="fm" x="20" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="80" y="63">Data</text> <text class="ts tc" x="80" y="83">(xᵢ, yᵢ)</text> <rect class="fm" x="160" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="220" y="63">Model h_θ</text> <text class="ts tc" x="220" y="83">ŷ = h_θ(x)</text> <rect class="fm" x="300" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="360" y="63">Loss</text> <text class="ts tc" x="360" y="83">L(ŷ, y)</text> <rect class="fm" x="440" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="500" y="63">Update θ</text> <text class="ts tc" x="500" y="83">θ ← θ − η∇L</text> <line class="ax" x1="140" y1="68" x2="160" y2="68"></line> <path class="ax" d="M152,72 L160,68 L152,64"></path> <line class="ax" x1="280" y1="68" x2="300" y2="68"></line> <path class="ax" d="M292,72 L300,68 L292,64"></path> <line class="ax" x1="420" y1="68" x2="440" y2="68"></line> <path class="ax" d="M432,72 L440,68 L432,64"></path> <path class="c1 dash" d="M500,96 L500,130 L220,130 L220,104"></path> <polygon class="f1" points="220,97 216,106 224,106"></polygon> <text class="ts tc" x="360" y="146">repeat until the loss stops falling (training)</text> <rect class="fm" x="160" y="170" width="120" height="40" rx="8"></rect> <text class="tb tc" x="220" y="195">trained h_θ</text> <line class="c2" x1="70" y1="190" x2="152" y2="190"></line> <polygon class="f2" points="160,190 152,194 152,186"></polygon> <text class="t" x="20" y="194">new x</text> <line class="c2" x1="280" y1="190" x2="362" y2="190"></line> <polygon class="f2" points="370,190 362,194 362,186"></polygon> <text class="t" x="378" y="194">prediction ŷ</text> <text class="ts tc" x="560" y="194">(inference)</text> <text class="ts tc" x="300" y="22">Supervised learning: fit θ on labelled pairs, then predict on new inputs</text> </svg> <figcaption>Figure 1. The supervised-learning loop. Training repeats model → loss → update over labelled pairs (blue dashed loop); afterwards the frozen model maps a new input to a prediction (orange).</figcaption> </figure> <p><strong>The other two settings.</strong> In <strong>unsupervised learning</strong> there are no labels: we look for structure in \(x\) alone, such as clusters (<a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a>) or directions of variation (<a class="wikilink" href="/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a>). In <strong>reinforcement learning</strong> an agent acts and only gets a reward signal (<a class="wikilink" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a>).</p> <h2 id="worked-example">Worked example</h2> <p>Predict a flat’s price \(y\) (in 100k €) from its size \(x\) (in 100 m²) with a line \(h_\theta(x) = \theta_0 + \theta_1 x\) and squared loss. Training data: \((1, 2), (2, 4), (3, 5)\).</p> <p>Try \(\theta = (0, 2)\): predictions \(2, 4, 6\), errors \(0, 0, 1\), so</p> \[\hat{R} = \tfrac{1}{3}(0^2 + 0^2 + 1^2) = 0.333.\] <p>Try \(\theta = (0.5, 1.5)\): predictions \(2, 3.5, 5\), errors \(0, -0.5, 0\), so \(\hat{R} = \tfrac{1}{3}(0.25) = 0.083\). Better.</p> <p>The best line (solved exactly in <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>) is \(\theta = (0.667, 1.5)\) with \(\hat{R} = 0.056\). Learning is just this search, done automatically, in millions of dimensions. Whether \(\theta\) also predicts a fourth flat well is the generalization question.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> chooses \(\ell\); the choice encodes what “good” means (and a noise model).</li> <li> <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>, <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> and <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> are choices of \(h_\theta\).</li> <li> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> and <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> solve the minimisation.</li> <li> <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> estimate the true risk \(R\) honestly.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/language-models/">Language Models</a> are supervised learning on text: \(x\) = the context, \(y\) = the next token.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li>Low training loss is not the goal; low loss on <em>new</em> data is. See <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>.</li> <li>ERM assumes training and test data come from the same \(p(x, y)\). If the world shifts (new users, new camera), the guarantees go with it.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the opening of Part I (supervised learning setup, hypotheses, the housing example).</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 8 “When Models Meet Data”: data, models, empirical risk minimisation.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 5 “Machine Learning Basics”, section 5.1 (learning algorithms: task, performance, experience).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 2 “Statistical Learning”: prediction vs inference, supervised vs unsupervised.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/information-theory/cross-entropy/"><span>← previous</span>Cross-Entropy and KL Divergence</a> <a class="nb-next" href="/notebooks/ml/foundations/loss-functions/"><span>next →</span>Loss Functions</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/foundations">Foundations</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">What Is Machine Learning</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/foundations/what-is-machine-learning/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/foundations/what-is-machine-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#foundations</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Some functions are too messy to write by hand: “is this email spam?”, “what is this house worth?”, “which word comes next?”. Machine learning writes them for us by fitting a flexible function to examples. Every later note in this part is a choice of <em>model</em>, <em>loss</em> or <em>optimizer</em> inside the loop described here.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a> · <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></p> <h2 id="intuition"><span class="nb-sec-num">1.1.1</span> Intuition</h2> <p>Think of a student preparing for an exam with a pile of solved past problems. They do not memorise the answers; they adjust their way of thinking until it reproduces the answers, and then hope it also works on <em>new</em> problems. Machine learning is the same, with three ingredients:</p> <ol> <li> <strong>Data</strong>: examples, usually pairs (input, answer).</li> <li> <strong>A model</strong>: a family of functions with adjustable knobs (parameters).</li> <li> <strong>A learning rule</strong>: a way to turn the knobs so the model’s answers match the data, measured by a <strong>loss</strong>.</li> </ol> <p>The real goal is the last part of the analogy: doing well on problems you have <em>not</em> seen. That is called <strong>generalization</strong>.</p> <h2 id="the-idea"><span class="nb-sec-num">1.1.2</span> The idea</h2> <p><strong>Supervised learning.</strong> We get a training set of \(n\) labelled pairs</p> \[\mathcal{D} = \{(x_1, y_1), \dots, (x_n, y_n)\}, \qquad x_i \in \mathbb{R}^d,\] <p>drawn from an unknown distribution \(p(x, y)\). Each \(x_i\) is a feature <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">vector</a>; \(y_i\) is a number (<strong>regression</strong>) or a class (<strong>classification</strong>). A model \(h_\theta\) with parameters \(\theta\) makes a prediction \(\hat{y} = h_\theta(x)\), and a <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">loss</a> \(\ell(\hat{y}, y) \ge 0\) says how bad it is.</p> <p>What we would <em>like</em> to minimise is the <strong>risk</strong>, the expected loss on fresh data:</p> \[R(\theta) = \mathbb{E}_{(x, y) \sim p}\big[\ell(h_\theta(x), y)\big].\] <p>We cannot compute it (we do not know \(p\)), so we minimise its sample average, the <strong>empirical risk</strong>:</p> \[\hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).\] <p>This recipe is <strong>empirical risk minimisation (ERM)</strong>. Training = solving \(\min_\theta \hat{R}(\theta)\), usually with <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a>; the gap between \(\hat{R}\) and \(R\) is the subject of <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>. ERM also quietly assumes that training and test data come from the same \(p(x, y)\): if the world shifts (new users, a new camera), the guarantees go with it.</p> <p>The same template covers far more than tables of numbers: a <a class="wikilink" href="/notebooks/ml/llms/language-models/">language model</a> is supervised learning on text, with \(x\) = the context so far and \(y\) = the next token.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference"> <rect class="fm" x="20" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="80" y="63">Data</text> <text class="ts tc" x="80" y="83">(xᵢ, yᵢ)</text> <rect class="fm" x="160" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="220" y="63">Model h_θ</text> <text class="ts tc" x="220" y="83">ŷ = h_θ(x)</text> <rect class="fm" x="300" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="360" y="63">Loss</text> <text class="ts tc" x="360" y="83">L(ŷ, y)</text> <rect class="fm" x="440" y="40" width="120" height="56" rx="8"></rect> <text class="tb tc" x="500" y="63">Update θ</text> <text class="ts tc" x="500" y="83">θ ← θ − η∇L</text> <line class="ax" x1="140" y1="68" x2="160" y2="68"></line> <path class="ax" d="M152,72 L160,68 L152,64"></path> <line class="ax" x1="280" y1="68" x2="300" y2="68"></line> <path class="ax" d="M292,72 L300,68 L292,64"></path> <line class="ax" x1="420" y1="68" x2="440" y2="68"></line> <path class="ax" d="M432,72 L440,68 L432,64"></path> <path class="c1 dash" d="M500,96 L500,130 L220,130 L220,104"></path> <polygon class="f1" points="220,97 216,106 224,106"></polygon> <text class="ts tc" x="360" y="146">repeat until the loss stops falling (training)</text> <rect class="fm" x="160" y="170" width="120" height="40" rx="8"></rect> <text class="tb tc" x="220" y="195">trained h_θ</text> <line class="c2" x1="70" y1="190" x2="152" y2="190"></line> <polygon class="f2" points="160,190 152,194 152,186"></polygon> <text class="t" x="20" y="194">new x</text> <line class="c2" x1="280" y1="190" x2="362" y2="190"></line> <polygon class="f2" points="370,190 362,194 362,186"></polygon> <text class="t" x="378" y="194">prediction ŷ</text> <text class="ts tc" x="560" y="194">(inference)</text> <text class="ts tc" x="300" y="22">Supervised learning: fit θ on labelled pairs, then predict on new inputs</text> </svg> <figcaption>Figure 1. The supervised-learning loop. Training repeats model → loss → update over labelled pairs (blue dashed loop); afterwards the frozen model maps a new input to a prediction (orange).</figcaption> </figure> <p><strong>The other two settings.</strong> In <strong>unsupervised learning</strong> there are no labels: we look for structure in \(x\) alone, such as clusters (<a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a>) or directions of variation (<a class="wikilink" href="/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a>). In <strong>reinforcement learning</strong> an agent acts and only gets a reward signal (<a class="wikilink" href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a>).</p> <h2 id="worked-example"><span class="nb-sec-num">1.1.3</span> Worked example</h2> <p>Predict a flat’s price \(y\) (in 100k €) from its size \(x\) (in 100 m²) with a line \(h_\theta(x) = \theta_0 + \theta_1 x\) and squared loss. Training data: \((1, 2), (2, 4), (3, 5)\).</p> <p>Try \(\theta = (0, 2)\): predictions \(2, 4, 6\), errors \(0, 0, 1\), so</p> \[\hat{R} = \tfrac{1}{3}(0^2 + 0^2 + 1^2) = 0.333.\] <p>Try \(\theta = (0.5, 1.5)\): predictions \(2, 3.5, 5\), errors \(0, -0.5, 0\), so \(\hat{R} = \tfrac{1}{3}(0.25) = 0.083\). Better.</p> <p>The best line (solved exactly in <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>) is \(\theta = (0.667, 1.5)\) with \(\hat{R} = 0.056\). Learning is just this search, done automatically, in millions of dimensions. Whether \(\theta\) also predicts a fourth flat well is the generalization question.</p> <h2 id="learn-more"><span class="nb-sec-num">1.1.4</span> Learn more</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the opening of Part I (supervised learning setup, hypotheses, the housing example).</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 8 “When Models Meet Data”: data, models, empirical risk minimisation.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 5 “Machine Learning Basics”, section 5.1 (learning algorithms: task, performance, experience).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 2 “Statistical Learning”: prediction vs inference, supervised vs unsupervised.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/information-theory/mutual-information/"><span>← previous</span>Mutual Information</a> <a class="nb-next" href="/notebooks/ml/foundations/loss-functions/"><span>next →</span>Loss Functions</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",

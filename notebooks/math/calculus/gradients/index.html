@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/math/calculus/gradients/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/calculus">Calculus</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.2.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Partial Derivatives and Gradients</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/calculus/gradients/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/calculus/gradients/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#calculus</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, “take a step against the gradient”.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/derivatives/">Derivatives</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> · <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian and Hessian</a> · <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></p> <h2 id="intuition">Intuition</h2> <p>Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:</p> <ul> <li>A <strong>partial derivative</strong> is the slope you feel walking due east (only \(x\) changes) or due north (only \(y\) changes).</li> <li>The <strong>gradient</strong> combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.</li> <li>Walking <strong>against</strong> the gradient is the fastest way down — that is gradient descent.</li> </ul> <h2 id="the-idea">The idea</h2> <p>For \(f(x_1, \dots, x_n)\), the partial derivative with respect to \(x_i\) treats all other variables as constants:</p> \[\frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(\dots, x_i + h, \dots) - f(\dots, x_i, \dots)}{h}.\] <p>The <strong>gradient</strong> is the vector of all partial derivatives:</p> \[\nabla f(\mathbf{x}) = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n} \right).\] <p>The one-variable linear approximation becomes a <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a>:</p> \[f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.\] <p>So the slope in a unit direction \(\mathbf{u}\) (the <strong>directional derivative</strong>) is \(\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta\). It is largest when \(\mathbf{u}\) points along \(\nabla f\) (steepest ascent, slope \(\lVert \nabla f \rVert\)), zero along the contour line, and most negative along \(-\nabla f\).</p> <figure class="nb-fig"> <svg viewbox="0 0 460 285" width="460" role="img" aria-label="Contours of f(x,y)=x^2+3y^2 with gradient arrows perpendicular to the contours"> <line class="grid" x1="14" y1="140" x2="446" y2="140"></line> <line class="grid" x1="230" y1="269.6" x2="230" y2="10.4"></line> <path class="cm" d="M278,140 L277.9,138.2 L277.6,136.4 L277.1,134.6 L276.4,132.8 L275.5,131.1 L274.3,129.4 L273,127.7 L271.6,126.1 L269.9,124.6 L268.1,123.1 L266.1,121.7 L263.9,120.4 L261.6,119.2 L259.2,118 L256.7,117 L254,116 L251.2,115.1 L248.4,114.4 L245.4,113.8 L242.4,113.2 L239.4,112.8 L236.3,112.5 L233.1,112.3 L230,112.3 L226.9,112.3 L223.7,112.5 L220.6,112.8 L217.6,113.2 L214.6,113.8 L211.6,114.4 L208.8,115.1 L206,116 L203.3,117 L200.8,118 L198.4,119.2 L196.1,120.4 L193.9,121.7 L191.9,123.1 L190.1,124.6 L188.4,126.1 L187,127.7 L185.7,129.4 L184.5,131.1 L183.6,132.8 L182.9,134.6 L182.4,136.4 L182.1,138.2 L182,140 L182.1,141.8 L182.4,143.6 L182.9,145.4 L183.6,147.2 L184.5,148.9 L185.7,150.6 L187,152.3 L188.4,153.9 L190.1,155.4 L191.9,156.9 L193.9,158.3 L196.1,159.6 L198.4,160.8 L200.8,162 L203.3,163 L206,164 L208.8,164.9 L211.6,165.6 L214.6,166.2 L217.6,166.8 L220.6,167.2 L223.7,167.5 L226.9,167.7 L230,167.7 L233.1,167.7 L236.3,167.5 L239.4,167.2 L242.4,166.8 L245.4,166.2 L248.4,165.6 L251.2,164.9 L254,164 L256.7,163 L259.2,162 L261.6,160.8 L263.9,159.6 L266.1,158.3 L268.1,156.9 L269.9,155.4 L271.6,153.9 L273,152.3 L274.3,150.6 L275.5,148.9 L276.4,147.2 L277.1,145.4 L277.6,143.6 L277.9,141.8 L278,140"></path> <text class="ts" x="281" y="137">1</text> <path class="cm" d="M326,140 L325.8,136.4 L325.2,132.8 L324.2,129.2 L322.7,125.7 L320.9,122.2 L318.7,118.8 L316.1,115.5 L313.1,112.3 L309.8,109.2 L306.2,106.3 L302.2,103.5 L297.9,100.8 L293.3,98.3 L288.4,96 L283.3,93.9 L278,92 L272.5,90.3 L266.7,88.8 L260.9,87.5 L254.8,86.5 L248.7,85.6 L242.5,85 L236.3,84.7 L230,84.6 L223.7,84.7 L217.5,85 L211.3,85.6 L205.2,86.5 L199.1,87.5 L193.3,88.8 L187.5,90.3 L182,92 L176.7,93.9 L171.6,96 L166.7,98.3 L162.1,100.8 L157.8,103.5 L153.8,106.3 L150.2,109.2 L146.9,112.3 L143.9,115.5 L141.3,118.8 L139.1,122.2 L137.3,125.7 L135.8,129.2 L134.8,132.8 L134.2,136.4 L134,140 L134.2,143.6 L134.8,147.2 L135.8,150.8 L137.3,154.3 L139.1,157.8 L141.3,161.2 L143.9,164.5 L146.9,167.7 L150.2,170.8 L153.8,173.7 L157.8,176.5 L162.1,179.2 L166.7,181.7 L171.6,184 L176.7,186.1 L182,188 L187.5,189.7 L193.3,191.2 L199.1,192.5 L205.2,193.5 L211.3,194.4 L217.5,195 L223.7,195.3 L230,195.4 L236.3,195.3 L242.5,195 L248.7,194.4 L254.8,193.5 L260.9,192.5 L266.7,191.2 L272.5,189.7 L278,188 L283.3,186.1 L288.4,184 L293.3,181.7 L297.9,179.2 L302.2,176.5 L306.2,173.7 L309.8,170.8 L313.1,167.7 L316.1,164.5 L318.7,161.2 L320.9,157.8 L322.7,154.3 L324.2,150.8 L325.2,147.2 L325.8,143.6 L326,140"></path> <text class="ts" x="329" y="137">4</text> <path class="cm" d="M374,140 L373.7,134.6 L372.8,129.1 L371.2,123.8 L369.1,118.5 L366.4,113.3 L363,108.2 L359.1,103.2 L354.7,98.4 L349.7,93.8 L344.2,89.4 L338.3,85.2 L331.8,81.2 L324.9,77.5 L317.7,74 L310,70.9 L302,68 L293.7,65.4 L285.1,63.2 L276.3,61.3 L267.3,59.7 L258.1,58.5 L248.8,57.6 L239.4,57 L230,56.9 L220.6,57 L211.2,57.6 L201.9,58.5 L192.7,59.7 L183.7,61.3 L174.9,63.2 L166.3,65.4 L158,68 L150,70.9 L142.3,74 L135.1,77.5 L128.2,81.2 L121.7,85.2 L115.8,89.4 L110.3,93.8 L105.3,98.4 L100.9,103.2 L97,108.2 L93.6,113.3 L90.9,118.5 L88.8,123.8 L87.2,129.1 L86.3,134.6 L86,140 L86.3,145.4 L87.2,150.9 L88.8,156.2 L90.9,161.5 L93.6,166.7 L97,171.8 L100.9,176.8 L105.3,181.6 L110.3,186.2 L115.8,190.6 L121.7,194.8 L128.2,198.8 L135.1,202.5 L142.3,206 L150,209.1 L158,212 L166.3,214.6 L174.9,216.8 L183.7,218.7 L192.7,220.3 L201.9,221.5 L211.2,222.4 L220.6,223 L230,223.1 L239.4,223 L248.8,222.4 L258.1,221.5 L267.3,220.3 L276.3,218.7 L285.1,216.8 L293.7,214.6 L302,212 L310,209.1 L317.7,206 L324.9,202.5 L331.8,198.8 L338.3,194.8 L344.2,190.6 L349.7,186.2 L354.7,181.6 L359.1,176.8 L363,171.8 L366.4,166.7 L369.1,161.5 L371.2,156.2 L372.8,150.9 L373.7,145.4 L374,140"></path> <text class="ts" x="377" y="137">9</text> <path class="cm" d="M422,140 L421.6,132.7 L420.4,125.5 L418.3,118.4 L415.5,111.3 L411.8,104.4 L407.4,97.6 L402.2,91 L396.3,84.6 L389.6,78.4 L382.3,72.5 L374.4,66.9 L365.8,61.6 L356.6,56.7 L346.9,52.1 L336.7,47.8 L326,44 L314.9,40.6 L303.5,37.6 L291.7,35 L279.7,32.9 L267.5,31.3 L255.1,30.1 L242.6,29.4 L230,29.1 L217.4,29.4 L204.9,30.1 L192.5,31.3 L180.3,32.9 L168.3,35 L156.5,37.6 L145.1,40.6 L134,44 L123.3,47.8 L113.1,52.1 L103.4,56.7 L94.2,61.6 L85.6,66.9 L77.7,72.5 L70.4,78.4 L63.7,84.6 L57.8,91 L52.6,97.6 L48.2,104.4 L44.5,111.3 L41.7,118.4 L39.6,125.5 L38.4,132.7 L38,140 L38.4,147.3 L39.6,154.5 L41.7,161.6 L44.5,168.7 L48.2,175.6 L52.6,182.4 L57.8,189 L63.7,195.4 L70.4,201.6 L77.7,207.5 L85.6,213.1 L94.2,218.4 L103.4,223.3 L113.1,227.9 L123.3,232.2 L134,236 L145.1,239.4 L156.5,242.4 L168.3,245 L180.3,247.1 L192.5,248.7 L204.9,249.9 L217.4,250.6 L230,250.9 L242.6,250.6 L255.1,249.9 L267.5,248.7 L279.7,247.1 L291.7,245 L303.5,242.4 L314.9,239.4 L326,236 L336.7,232.2 L346.9,227.9 L356.6,223.3 L365.8,218.4 L374.4,213.1 L382.3,207.5 L389.6,201.6 L396.3,195.4 L402.2,189 L407.4,182.4 L411.8,175.6 L415.5,168.7 L418.3,161.6 L420.4,154.5 L421.6,147.3 L422,140"></path> <text class="ts" x="425" y="137">16</text> <line class="c2 thick" x1="278" y1="92" x2="285.1" y2="70.8"></line> <polygon class="f2" points="287.6,63.2 288.5,71.9 281.7,69.7"></polygon> <circle class="f2" cx="278" cy="92" r="3"></circle> <line class="c2 thick" x1="134" y1="140" x2="122.8" y2="140"></line> <polygon class="f2" points="114.8,140 122.8,136.4 122.8,143.6"></polygon> <circle class="f2" cx="134" cy="140" r="3"></circle> <line class="c2 thick" x1="230" y1="223.1" x2="230" y2="265"></line> <polygon class="f2" points="230,273 226.4,265 233.6,265"></polygon> <circle class="f2" cx="230" cy="223.1" r="3"></circle> <line class="c2 thick" x1="350" y1="186" x2="368.7" y2="207.5"></line> <polygon class="f2" points="374,213.5 366,209.9 371.5,205.1"></polygon> <circle class="f2" cx="350" cy="186" r="3"></circle> <line class="c2 thick" x1="86" y1="78" x2="62.1" y2="47.2"></line> <polygon class="f2" points="57.2,40.9 64.9,45 59.3,49.4"></polygon> <circle class="f2" cx="86" cy="78" r="3"></circle> <line class="c3 thick" x1="278" y1="92" x2="270.9" y2="113.2"></line> <polygon class="f3" points="268.4,120.8 267.5,112.1 274.3,114.3"></polygon> <circle class="f1" cx="230" cy="140" r="4"></circle> <text class="ts" x="236" y="156">minimum</text> <text class="f2" x="293.6" y="65.2" font-size="12" text-anchor="start">∇f(1, 1) = (2, 6)</text> <text class="f3" x="262.4" y="124.8" font-size="12" text-anchor="end">−∇f</text> </svg> <figcaption>Figure 1. Contours of f(x, y) = x² + 3y² (levels 1, 4, 9, 16). Each orange gradient arrow is perpendicular to its contour and points uphill; arrows are longer where contours are packed tighter. The green arrow −∇f at (1, 1) is the steepest-descent step. Arrows drawn at 0.1 × their true length.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p>Let \(f(x, y) = x^2 + 3y^2\) (Figure 1) at the point \((1, 1)\), where \(f = 4\).</p> <ol> <li>Partial derivatives: \(\partial f / \partial x = 2x = 2\) and \(\partial f / \partial y = 6y = 6\), so \(\nabla f(1, 1) = (2, 6)\).</li> <li>Steepness: \(\lVert \nabla f \rVert = \sqrt{4 + 36} = \sqrt{40} \approx 6.32\). Moving east only gives slope \((2, 6)\cdot(1, 0) = 2\); the \(y\) direction is three times steeper.</li> <li>Perpendicular to the contour: the contour \(x^2 + 3y^2 = 4\) at \((1, 1)\) has tangent direction \((3, -1)\), and \((2, 6) \cdot (3, -1) = 6 - 6 = 0\). ✓</li> <li>One gradient-descent step with \(\eta = 0.1\): \((1, 1) - 0.1\,(2, 6) = (0.8, 0.4)\), and \(f(0.8, 0.4) = 0.64 + 0.48 = 1.12\), down from \(4\).</li> <li>Numerical check of a partial: \(\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2\). ✓</li> </ol> <p><strong>An ML gradient.</strong> For mean squared error \(L(\mathbf{w}) = \frac1n \lVert X\mathbf{w} - \mathbf{y} \rVert^2\) in <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>, the gradient is \(\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y})\): the residuals, sent back through the features.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> repeats \(\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)\); <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> estimates \(\nabla L\) from a mini-batch.</li> <li> <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> is an efficient way to get \(\nabla L\) for all weights of a network at once, via the <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a>.</li> <li> <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian and Hessian</a>: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).</li> <li> <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a> reshape the raw gradient (averaging it, rescaling each coordinate) before stepping.</li> <li>Elongated contours like the ones in Figure 1 are why plain gradient descent zig-zags — see <a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a> and the Hessian’s eigenvalues.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>The gradient is a local direction, not a destination.</strong> At \((1, 1)\) the direction \(-\nabla f = (-2, -6)\) does not point at the minimum \((0, 0)\) (that would be \((-1, -1)\)); it is mostly “go down in \(y\)”. With \(\eta = 0.4\) the step lands at \((0.2, -1.4)\) and \(f\) rises to \(5.92\) — overshooting.</li> <li> <strong>Units and scales matter.</strong> If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate. Normalizing inputs makes contours rounder.</li> <li> <strong>Shapes.</strong> \(\nabla_{\mathbf{w}} L\) always has the same shape as \(\mathbf{w}\) — a handy sanity check.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.</li> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/" rel="external nofollow noopener" target="_blank">CS229 cheatsheets</a>: “Linear algebra and calculus refresher”, the matrix-calculus part (gradient, Hessian).</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 4, section 4.3 (Gradient-Based Optimization).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a></li> <li><a href="/notebooks/math/calculus/chain-rule/">Chain Rule</a></li> <li><a href="/notebooks/math/calculus/derivatives/">Derivatives</a></li> <li><a href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/notebooks/math/calculus/jacobian-hessian/">Jacobian and Hessian</a></li> <li><a href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/math/calculus/taylor-series/">Taylor Series</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/calculus/derivatives/"><span>← previous</span>Derivatives</a> <a class="nb-next" href="/notebooks/math/calculus/chain-rule/"><span>next →</span>Chain Rule</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/calculus">Calculus</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.2.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Partial Derivatives and Gradients</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/calculus/gradients/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/calculus/gradients/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#calculus</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.5</span><a href="#pitfalls">Pitfalls</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.2.6</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, “take a step against the gradient”.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/derivatives/">Derivatives</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> · <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a> · <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange Multipliers</a> · <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></p> <h2 id="intuition"><span class="nb-sec-num">2.2.1</span> Intuition</h2> <p>Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:</p> <ul> <li>A <strong>partial derivative</strong> is the slope you feel walking due east (only \(x\) changes) or due north (only \(y\) changes).</li> <li>The <strong>gradient</strong> combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.</li> <li>Walking <strong>against</strong> the gradient is the fastest way down — that is gradient descent.</li> </ul> <h2 id="the-idea"><span class="nb-sec-num">2.2.2</span> The idea</h2> <p>For \(f(x_1, \dots, x_n)\), the partial derivative with respect to \(x_i\) treats all other variables as constants:</p> \[\frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(\dots, x_i + h, \dots) - f(\dots, x_i, \dots)}{h}.\] <p>The <strong>gradient</strong> is the vector of all partial derivatives:</p> \[\nabla f(\mathbf{x}) = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n} \right).\] <p>The one-variable linear approximation becomes a <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product</a>:</p> \[f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.\] <p>So the slope in a unit direction \(\mathbf{u}\) (the <strong>directional derivative</strong>) is \(\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta\). It is largest when \(\mathbf{u}\) points along \(\nabla f\) (steepest ascent, slope \(\lVert \nabla f \rVert\)), zero along the contour line, and most negative along \(-\nabla f\).</p> <figure class="nb-fig"> <svg viewbox="0 0 460 285" width="460" role="img" aria-label="Contours of f(x,y)=x^2+3y^2 with gradient arrows perpendicular to the contours"> <line class="grid" x1="14" y1="140" x2="446" y2="140"></line> <line class="grid" x1="230" y1="269.6" x2="230" y2="10.4"></line> <path class="cm" d="M278,140 L277.9,138.2 L277.6,136.4 L277.1,134.6 L276.4,132.8 L275.5,131.1 L274.3,129.4 L273,127.7 L271.6,126.1 L269.9,124.6 L268.1,123.1 L266.1,121.7 L263.9,120.4 L261.6,119.2 L259.2,118 L256.7,117 L254,116 L251.2,115.1 L248.4,114.4 L245.4,113.8 L242.4,113.2 L239.4,112.8 L236.3,112.5 L233.1,112.3 L230,112.3 L226.9,112.3 L223.7,112.5 L220.6,112.8 L217.6,113.2 L214.6,113.8 L211.6,114.4 L208.8,115.1 L206,116 L203.3,117 L200.8,118 L198.4,119.2 L196.1,120.4 L193.9,121.7 L191.9,123.1 L190.1,124.6 L188.4,126.1 L187,127.7 L185.7,129.4 L184.5,131.1 L183.6,132.8 L182.9,134.6 L182.4,136.4 L182.1,138.2 L182,140 L182.1,141.8 L182.4,143.6 L182.9,145.4 L183.6,147.2 L184.5,148.9 L185.7,150.6 L187,152.3 L188.4,153.9 L190.1,155.4 L191.9,156.9 L193.9,158.3 L196.1,159.6 L198.4,160.8 L200.8,162 L203.3,163 L206,164 L208.8,164.9 L211.6,165.6 L214.6,166.2 L217.6,166.8 L220.6,167.2 L223.7,167.5 L226.9,167.7 L230,167.7 L233.1,167.7 L236.3,167.5 L239.4,167.2 L242.4,166.8 L245.4,166.2 L248.4,165.6 L251.2,164.9 L254,164 L256.7,163 L259.2,162 L261.6,160.8 L263.9,159.6 L266.1,158.3 L268.1,156.9 L269.9,155.4 L271.6,153.9 L273,152.3 L274.3,150.6 L275.5,148.9 L276.4,147.2 L277.1,145.4 L277.6,143.6 L277.9,141.8 L278,140"></path> <text class="ts" x="281" y="137">1</text> <path class="cm" d="M326,140 L325.8,136.4 L325.2,132.8 L324.2,129.2 L322.7,125.7 L320.9,122.2 L318.7,118.8 L316.1,115.5 L313.1,112.3 L309.8,109.2 L306.2,106.3 L302.2,103.5 L297.9,100.8 L293.3,98.3 L288.4,96 L283.3,93.9 L278,92 L272.5,90.3 L266.7,88.8 L260.9,87.5 L254.8,86.5 L248.7,85.6 L242.5,85 L236.3,84.7 L230,84.6 L223.7,84.7 L217.5,85 L211.3,85.6 L205.2,86.5 L199.1,87.5 L193.3,88.8 L187.5,90.3 L182,92 L176.7,93.9 L171.6,96 L166.7,98.3 L162.1,100.8 L157.8,103.5 L153.8,106.3 L150.2,109.2 L146.9,112.3 L143.9,115.5 L141.3,118.8 L139.1,122.2 L137.3,125.7 L135.8,129.2 L134.8,132.8 L134.2,136.4 L134,140 L134.2,143.6 L134.8,147.2 L135.8,150.8 L137.3,154.3 L139.1,157.8 L141.3,161.2 L143.9,164.5 L146.9,167.7 L150.2,170.8 L153.8,173.7 L157.8,176.5 L162.1,179.2 L166.7,181.7 L171.6,184 L176.7,186.1 L182,188 L187.5,189.7 L193.3,191.2 L199.1,192.5 L205.2,193.5 L211.3,194.4 L217.5,195 L223.7,195.3 L230,195.4 L236.3,195.3 L242.5,195 L248.7,194.4 L254.8,193.5 L260.9,192.5 L266.7,191.2 L272.5,189.7 L278,188 L283.3,186.1 L288.4,184 L293.3,181.7 L297.9,179.2 L302.2,176.5 L306.2,173.7 L309.8,170.8 L313.1,167.7 L316.1,164.5 L318.7,161.2 L320.9,157.8 L322.7,154.3 L324.2,150.8 L325.2,147.2 L325.8,143.6 L326,140"></path> <text class="ts" x="329" y="137">4</text> <path class="cm" d="M374,140 L373.7,134.6 L372.8,129.1 L371.2,123.8 L369.1,118.5 L366.4,113.3 L363,108.2 L359.1,103.2 L354.7,98.4 L349.7,93.8 L344.2,89.4 L338.3,85.2 L331.8,81.2 L324.9,77.5 L317.7,74 L310,70.9 L302,68 L293.7,65.4 L285.1,63.2 L276.3,61.3 L267.3,59.7 L258.1,58.5 L248.8,57.6 L239.4,57 L230,56.9 L220.6,57 L211.2,57.6 L201.9,58.5 L192.7,59.7 L183.7,61.3 L174.9,63.2 L166.3,65.4 L158,68 L150,70.9 L142.3,74 L135.1,77.5 L128.2,81.2 L121.7,85.2 L115.8,89.4 L110.3,93.8 L105.3,98.4 L100.9,103.2 L97,108.2 L93.6,113.3 L90.9,118.5 L88.8,123.8 L87.2,129.1 L86.3,134.6 L86,140 L86.3,145.4 L87.2,150.9 L88.8,156.2 L90.9,161.5 L93.6,166.7 L97,171.8 L100.9,176.8 L105.3,181.6 L110.3,186.2 L115.8,190.6 L121.7,194.8 L128.2,198.8 L135.1,202.5 L142.3,206 L150,209.1 L158,212 L166.3,214.6 L174.9,216.8 L183.7,218.7 L192.7,220.3 L201.9,221.5 L211.2,222.4 L220.6,223 L230,223.1 L239.4,223 L248.8,222.4 L258.1,221.5 L267.3,220.3 L276.3,218.7 L285.1,216.8 L293.7,214.6 L302,212 L310,209.1 L317.7,206 L324.9,202.5 L331.8,198.8 L338.3,194.8 L344.2,190.6 L349.7,186.2 L354.7,181.6 L359.1,176.8 L363,171.8 L366.4,166.7 L369.1,161.5 L371.2,156.2 L372.8,150.9 L373.7,145.4 L374,140"></path> <text class="ts" x="377" y="137">9</text> <path class="cm" d="M422,140 L421.6,132.7 L420.4,125.5 L418.3,118.4 L415.5,111.3 L411.8,104.4 L407.4,97.6 L402.2,91 L396.3,84.6 L389.6,78.4 L382.3,72.5 L374.4,66.9 L365.8,61.6 L356.6,56.7 L346.9,52.1 L336.7,47.8 L326,44 L314.9,40.6 L303.5,37.6 L291.7,35 L279.7,32.9 L267.5,31.3 L255.1,30.1 L242.6,29.4 L230,29.1 L217.4,29.4 L204.9,30.1 L192.5,31.3 L180.3,32.9 L168.3,35 L156.5,37.6 L145.1,40.6 L134,44 L123.3,47.8 L113.1,52.1 L103.4,56.7 L94.2,61.6 L85.6,66.9 L77.7,72.5 L70.4,78.4 L63.7,84.6 L57.8,91 L52.6,97.6 L48.2,104.4 L44.5,111.3 L41.7,118.4 L39.6,125.5 L38.4,132.7 L38,140 L38.4,147.3 L39.6,154.5 L41.7,161.6 L44.5,168.7 L48.2,175.6 L52.6,182.4 L57.8,189 L63.7,195.4 L70.4,201.6 L77.7,207.5 L85.6,213.1 L94.2,218.4 L103.4,223.3 L113.1,227.9 L123.3,232.2 L134,236 L145.1,239.4 L156.5,242.4 L168.3,245 L180.3,247.1 L192.5,248.7 L204.9,249.9 L217.4,250.6 L230,250.9 L242.6,250.6 L255.1,249.9 L267.5,248.7 L279.7,247.1 L291.7,245 L303.5,242.4 L314.9,239.4 L326,236 L336.7,232.2 L346.9,227.9 L356.6,223.3 L365.8,218.4 L374.4,213.1 L382.3,207.5 L389.6,201.6 L396.3,195.4 L402.2,189 L407.4,182.4 L411.8,175.6 L415.5,168.7 L418.3,161.6 L420.4,154.5 L421.6,147.3 L422,140"></path> <text class="ts" x="425" y="137">16</text> <line class="c2 thick" x1="278" y1="92" x2="285.1" y2="70.8"></line> <polygon class="f2" points="287.6,63.2 288.5,71.9 281.7,69.7"></polygon> <circle class="f2" cx="278" cy="92" r="3"></circle> <line class="c2 thick" x1="134" y1="140" x2="122.8" y2="140"></line> <polygon class="f2" points="114.8,140 122.8,136.4 122.8,143.6"></polygon> <circle class="f2" cx="134" cy="140" r="3"></circle> <line class="c2 thick" x1="230" y1="223.1" x2="230" y2="265"></line> <polygon class="f2" points="230,273 226.4,265 233.6,265"></polygon> <circle class="f2" cx="230" cy="223.1" r="3"></circle> <line class="c2 thick" x1="350" y1="186" x2="368.7" y2="207.5"></line> <polygon class="f2" points="374,213.5 366,209.9 371.5,205.1"></polygon> <circle class="f2" cx="350" cy="186" r="3"></circle> <line class="c2 thick" x1="86" y1="78" x2="62.1" y2="47.2"></line> <polygon class="f2" points="57.2,40.9 64.9,45 59.3,49.4"></polygon> <circle class="f2" cx="86" cy="78" r="3"></circle> <line class="c3 thick" x1="278" y1="92" x2="270.9" y2="113.2"></line> <polygon class="f3" points="268.4,120.8 267.5,112.1 274.3,114.3"></polygon> <circle class="f1" cx="230" cy="140" r="4"></circle> <text class="ts" x="236" y="156">minimum</text> <text class="f2" x="293.6" y="65.2" font-size="12" text-anchor="start">∇f(1, 1) = (2, 6)</text> <text class="f3" x="262.4" y="124.8" font-size="12" text-anchor="end">−∇f</text> </svg> <figcaption>Figure 1. Contours of f(x, y) = x² + 3y² (levels 1, 4, 9, 16). Each orange gradient arrow is perpendicular to its contour and points uphill; arrows are longer where contours are packed tighter. The green arrow −∇f at (1, 1) is the steepest-descent step. Arrows drawn at 0.1 × their true length.</figcaption> </figure> <h2 id="worked-example"><span class="nb-sec-num">2.2.3</span> Worked example</h2> <p>Let \(f(x, y) = x^2 + 3y^2\) (Figure 1) at the point \((1, 1)\), where \(f = 4\).</p> <ol> <li>Partial derivatives: \(\partial f / \partial x = 2x = 2\) and \(\partial f / \partial y = 6y = 6\), so \(\nabla f(1, 1) = (2, 6)\).</li> <li>Steepness: \(\lVert \nabla f \rVert = \sqrt{4 + 36} = \sqrt{40} \approx 6.32\). Moving east only gives slope \((2, 6)\cdot(1, 0) = 2\); the \(y\) direction is three times steeper.</li> <li>Perpendicular to the contour: the contour \(x^2 + 3y^2 = 4\) at \((1, 1)\) has tangent direction \((3, -1)\), and \((2, 6) \cdot (3, -1) = 6 - 6 = 0\). ✓</li> <li>One gradient-descent step with \(\eta = 0.1\): \((1, 1) - 0.1\,(2, 6) = (0.8, 0.4)\), and \(f(0.8, 0.4) = 0.64 + 0.48 = 1.12\), down from \(4\).</li> <li>Numerical check of a partial: \(\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2\). ✓</li> </ol> <figure class="nb-fig"> <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div> <figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as in step 4. Click farther out to start elsewhere, and push η past 1/3 to see the overshooting described below.</figcaption> </figure> <p><strong>An ML gradient.</strong> For mean squared error \(L(\mathbf{w}) = \frac1n \lVert X\mathbf{w} - \mathbf{y} \rVert^2\) in <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>, the gradient is \(\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y})\): the residuals, sent back through the features.</p> <h2 id="where-it-shows-up"><span class="nb-sec-num">2.2.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> repeats \(\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)\); <a class="wikilink" href="/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> estimates \(\nabla L\) from a mini-batch.</li> <li> <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> is an efficient way to get \(\nabla L\) for all weights of a network at once, via the <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a>.</li> <li> <a class="wikilink" href="/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a>: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).</li> <li> <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a> reshape the raw gradient (averaging it, rescaling each coordinate) before stepping.</li> <li>Elongated contours like the ones in Figure 1 are why plain gradient descent zig-zags — see <a class="wikilink" href="/notebooks/ml/optimization/convexity/">Convexity</a> and the Hessian’s eigenvalues.</li> </ul> <h2 id="pitfalls"><span class="nb-sec-num">2.2.5</span> Pitfalls</h2> <ul> <li> <strong>The gradient is a local direction, not a destination.</strong> At \((1, 1)\) the direction \(-\nabla f = (-2, -6)\) does not point at the minimum \((0, 0)\) (that would be \((-1, -1)\)); it is mostly “go down in \(y\)”. With \(\eta = 0.4\) the step lands at \((0.2, -1.4)\) and \(f\) rises to \(5.92\) — overshooting. In the steep \(y\) direction any \(\eta &gt; 2/6 = 1/3\) makes the iterates grow instead of shrink.</li> <li> <strong>Units and scales matter.</strong> If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate. Normalizing inputs makes contours rounder.</li> <li> <strong>Shapes.</strong> \(\nabla_{\mathbf{w}} L\) always has the same shape as \(\mathbf{w}\) — a handy sanity check.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">2.2.6</span> Learn more</h2> <ul> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.</li> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/" rel="external nofollow noopener" target="_blank">CS229 cheatsheets</a>: “Linear algebra and calculus refresher”, the matrix-calculus part (gradient, Hessian).</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 4, section 4.3 (Gradient-Based Optimization).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a></li> <li><a href="/notebooks/math/calculus/chain-rule/">Chain Rule</a></li> <li><a href="/notebooks/math/calculus/constrained-optimization/">Constrained Optimization and Lagrange Multipliers</a></li> <li><a href="/notebooks/math/calculus/derivatives/">Derivatives</a></li> <li><a href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a></li> <li><a href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/math/calculus/taylor-series/">Taylor Series</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/calculus/derivatives/"><span>← previous</span>Derivatives</a> <a class="nb-next" href="/notebooks/math/calculus/chain-rule/"><span>next →</span>Chain Rule</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",

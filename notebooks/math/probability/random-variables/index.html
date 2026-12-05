@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/math/probability/random-variables/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.3.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Random Variables and Distributions</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/probability/random-variables/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/probability/random-variables/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#probability</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) do not output one answer — they output a probability distribution over answers. Random variables and distributions are the language for all of that.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/derivatives/">Derivatives</a> (a density is the derivative of the CDF) · <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> (random vectors)<br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a></p> <h2 id="intuition">Intuition</h2> <p>A <strong>random variable</strong> is a number whose value depends on chance: the sum of two dice, tomorrow’s temperature, the next token a language model emits (as an index into the vocabulary). Before the experiment you do not know the value, but you know how likely each value is. That “how likely” table or curve is the <strong>distribution</strong>.</p> <p>There are two flavours:</p> <ul> <li> <strong>Discrete</strong> (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.</li> <li> <strong>Continuous</strong> (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in <strong>intervals</strong>, as an area under a density curve.</li> </ul> <h2 id="the-idea">The idea</h2> <p><strong>Discrete.</strong> A probability mass function (PMF) \(p(x) = P(X = x)\) with</p> \[p(x) \ge 0, \qquad \sum_x p(x) = 1 .\] <p><strong>Continuous.</strong> A probability density function (PDF) \(p(x) \ge 0\) with \(\int p(x)\,dx = 1\), and</p> \[P(a \le X \le b) = \int_a^b p(x)\, dx .\] <p>A density can be larger than 1 (it is probability <em>per unit</em> of \(x\)); only areas are probabilities.</p> <p><strong>CDF.</strong> For both kinds, \(F(x) = P(X \le x)\) rises from 0 to 1. For continuous variables \(p(x) = F'(x)\) — the density is the slope of the CDF.</p> <p><strong>Several variables.</strong> A joint distribution \(p(x, y)\) describes two variables together. From it:</p> <ul> <li> <strong>Marginal:</strong> \(p(x) = \sum_y p(x, y)\) (sum out what you don’t care about).</li> <li> <strong>Conditional:</strong> \(p(y \mid x) = p(x, y) / p(x)\) (zoom in on the cases where \(X = x\)).</li> <li> <strong>Independence:</strong> \(p(x, y) = p(x)\,p(y)\), i.e. knowing \(x\) tells you nothing about \(y\).</li> </ul> <p>Common named distributions: <strong>Bernoulli</strong> (one coin flip, parameter \(p\)), <strong>categorical</strong> (one roll of a \(K\)-sided die — a classifier’s output), <strong>uniform</strong>, <strong>exponential</strong> (\(p(x) = \lambda e^{-\lambda x}\)), and the <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a>.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 245" width="600" role="img" aria-label="Left: bar chart of the sum of two dice. Right: exponential density with shaded area between 0.5 and 1.5"> <line class="ax" x1="30" y1="200" x2="260" y2="200"></line> <rect class="f1" x="34" y="175" width="16" height="25"></rect> <text class="ts tc" x="42" y="214">2</text> <rect class="f1" x="54" y="150" width="16" height="50"></rect> <text class="ts tc" x="62" y="214">3</text> <rect class="f1" x="74" y="125" width="16" height="75"></rect> <text class="ts tc" x="82" y="214">4</text> <rect class="f1" x="94" y="100" width="16" height="100"></rect> <text class="ts tc" x="102" y="214">5</text> <rect class="f1" x="114" y="75" width="16" height="125"></rect> <text class="ts tc" x="122" y="214">6</text> <rect class="f2" x="134" y="50" width="16" height="150"></rect> <text class="ts tc" x="142" y="214">7</text> <rect class="f1" x="154" y="75" width="16" height="125"></rect> <text class="ts tc" x="162" y="214">8</text> <rect class="f1" x="174" y="100" width="16" height="100"></rect> <text class="ts tc" x="182" y="214">9</text> <rect class="f1" x="194" y="125" width="16" height="75"></rect> <text class="ts tc" x="202" y="214">10</text> <rect class="f1" x="214" y="150" width="16" height="50"></rect> <text class="ts tc" x="222" y="214">11</text> <rect class="f1" x="234" y="175" width="16" height="25"></rect> <text class="ts tc" x="242" y="214">12</text> <text class="ts tc" x="142" y="234">sum of two dice</text> <text class="ts tc" x="142" y="42">6/36</text> <text class="ts tc" x="34" y="169">1/36</text> <text class="tb" x="30" y="22">PMF: probability per value</text> <line class="ax" x1="320" y1="200" x2="592" y2="200"></line> <line class="ax" x1="320" y1="200" x2="320" y2="35"></line> <path class="fm cm thin" d="M360,200 L360,109 L362.8,112.1 L365.5,115.1 L368.3,118 L371,120.7 L373.8,123.4 L376.6,126 L379.3,128.5 L382.1,131 L384.8,133.3 L387.6,135.6 L390.3,137.7 L393.1,139.8 L395.9,141.9 L398.6,143.9 L401.4,145.8 L404.1,147.6 L406.9,149.4 L409.7,151.1 L412.4,152.7 L415.2,154.4 L417.9,155.9 L420.7,157.4 L423.4,158.8 L426.2,160.2 L429,161.6 L431.7,162.9 L434.5,164.1 L437.2,165.4 L440,166.5 L440,200 Z"></path> <path class="c1 thick" d="M320,50 L324.5,58.2 L328.9,65.9 L333.4,73.2 L337.9,80.1 L342.4,86.6 L346.8,92.8 L351.3,98.6 L355.8,104.1 L360.3,109.3 L364.7,114.3 L369.2,118.9 L373.7,123.3 L378.2,127.5 L382.6,131.4 L387.1,135.2 L391.6,138.7 L396.1,142 L400.5,145.2 L405,148.2 L409.5,151 L414,153.7 L418.4,156.2 L422.9,158.6 L427.4,160.8 L431.9,162.9 L436.3,165 L440.8,166.9 L445.3,168.7 L449.8,170.4 L454.2,172 L458.7,173.5 L463.2,175 L467.7,176.3 L472.1,177.6 L476.6,178.8 L481.1,180 L485.6,181.1 L490,182.1 L494.5,183.1 L499,184 L503.5,184.9 L507.9,185.7 L512.4,186.5 L516.9,187.2 L521.4,187.9 L525.8,188.6 L530.3,189.2 L534.8,189.8 L539.3,190.3 L543.7,190.8 L548.2,191.3 L552.7,191.8 L557.2,192.3 L561.6,192.7 L566.1,193.1 L570.6,193.5 L575.1,193.8 L579.5,194.1 L584,194.5"></path> <text class="ts tc" x="320" y="214">0</text> <text class="ts tc" x="400" y="214">1</text> <text class="ts tc" x="480" y="214">2</text> <text class="ts tc" x="560" y="214">3</text> <text class="ts tc" x="312" y="54">1</text> <text class="tb tc" x="400" y="173">0.38</text> <text class="f1" x="372" y="105" font-size="13" text-anchor="start">p(x) = e⁻ˣ</text> <text class="tb" x="320" y="22">PDF: probability = area</text> </svg> <figcaption>Figure 1. Left: the PMF of the sum of two fair dice — 7 is most likely (6 of 36 outcomes). Right: the exponential density p(x) = e⁻ˣ; the probability that X lands between 0.5 and 1.5 is the shaded area, ≈ 0.38.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p><strong>Two dice.</strong> Let \(S\) be the sum of two fair dice. There are \(36\) equally likely outcomes.</p> <ol> <li>\(P(S = 7)\): the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — \(6/36 = 1/6\).</li> <li>CDF: \(P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6\).</li> <li>Conditional: given the first die shows 3, \(S = 7\) needs the second to be 4, so \(P(S = 7 \mid D_1 = 3) = 1/6\) — the same as \(P(S = 7)\). Knowing one die does not change the chance of a 7.</li> <li>But \(P(S = 12 \mid D_1 = 3) = 0\), while \(P(S = 12) = 1/36\): \(S\) and \(D_1\) are <strong>not</strong> independent.</li> </ol> <p><strong>Exponential.</strong> With \(p(x) = e^{-x}\) for \(x \ge 0\):</p> \[P(0.5 \le X \le 1.5) = \int_{0.5}^{1.5} e^{-x}\,dx = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834 .\] <p>And \(p(0) = 1\) while \(P(X = 0) = 0\): density is not probability.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> outputs a Bernoulli distribution over two classes; <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> outputs a categorical distribution over \(K\) classes.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/language-models/">Language Models</a> are conditional distributions \(p(\text{next token} \mid \text{previous tokens})\), and generating text is sampling from them.</li> <li> <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> is the conditional-probability rule above, turned around.</li> <li> <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> picks the parameters of a distribution that make the observed data most probable.</li> <li> <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> and <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> describe data with mixtures and chains of simple distributions.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Density ≠ probability.</strong> A Gaussian with \(\sigma = 0.1\) has peak density about 4; that is fine.</li> <li> <strong>Independence is a strong assumption.</strong> Naive Bayes and i.i.d. training data assume it; real data (time series, duplicated examples) often violate it.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the parts on random variables, probability mass functions, continuous distributions and joint distributions.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 3, sections 3.2–3.9 (random variables through common distributions).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the probability theory review handout that accompanies the lecture notes.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/probability/bayes-theorem/">Bayes' Theorem</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/calculus/taylor-series/"><span>← previous</span>Taylor Series</a> <a class="nb-next" href="/notebooks/math/probability/expectation-variance/"><span>next →</span>Expectation and Variance</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ I.3.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Random Variables and Distributions</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/probability/random-variables/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/probability/random-variables/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#probability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.3</span><a href="#worked-example">Worked example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.5</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) do not output one answer — they output a probability distribution over answers. Random variables and distributions are the language for all of that.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/derivatives/">Derivatives</a> (a density is the derivative of the CDF) · <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> (random vectors)<br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></p> <h2 id="intuition"><span class="nb-sec-num">3.1.1</span> Intuition</h2> <p>A <strong>random variable</strong> is a number whose value depends on chance: the sum of two dice, tomorrow’s temperature, the next token a language model emits (as an index into the vocabulary). Before the experiment you do not know the value, but you know how likely each value is. That “how likely” table or curve is the <strong>distribution</strong>.</p> <p>There are two flavours:</p> <ul> <li> <strong>Discrete</strong> (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.</li> <li> <strong>Continuous</strong> (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in <strong>intervals</strong>, as an area under a density curve.</li> </ul> <h2 id="the-idea"><span class="nb-sec-num">3.1.2</span> The idea</h2> <p><strong>Discrete.</strong> A probability mass function (PMF) \(p(x) = P(X = x)\) with</p> \[p(x) \ge 0, \qquad \sum_x p(x) = 1 .\] <p><strong>Continuous.</strong> A probability density function (PDF) \(p(x) \ge 0\) with \(\int p(x)\,dx = 1\), and</p> \[P(a \le X \le b) = \int_a^b p(x)\, dx .\] <p>A density can be larger than 1 (it is probability <em>per unit</em> of \(x\)); only areas are probabilities.</p> <p><strong>CDF.</strong> For both kinds, \(F(x) = P(X \le x)\) rises from 0 to 1. For continuous variables \(p(x) = F'(x)\) — the density is the slope of the CDF.</p> <p><strong>Several variables.</strong> A joint distribution \(p(x, y)\) describes two variables together. From it:</p> <ul> <li> <strong>Marginal:</strong> \(p(x) = \sum_y p(x, y)\) (sum out what you don’t care about).</li> <li> <strong>Conditional:</strong> \(p(y \mid x) = p(x, y) / p(x)\) (zoom in on the cases where \(X = x\)).</li> <li> <strong>Independence:</strong> \(p(x, y) = p(x)\,p(y)\), i.e. knowing \(x\) tells you nothing about \(y\). It is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.</li> </ul> <p>Common named distributions: <strong>Bernoulli</strong> (one coin flip, parameter \(p\)), <strong>categorical</strong> (one roll of a \(K\)-sided die — a classifier’s output), <strong>uniform</strong>, <strong>exponential</strong> (\(p(x) = \lambda e^{-\lambda x}\)), and the <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a>.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 245" width="600" role="img" aria-label="Left: bar chart of the sum of two dice. Right: exponential density with shaded area between 0.5 and 1.5"> <line class="ax" x1="30" y1="200" x2="260" y2="200"></line> <rect class="f1" x="34" y="175" width="16" height="25"></rect> <text class="ts tc" x="42" y="214">2</text> <rect class="f1" x="54" y="150" width="16" height="50"></rect> <text class="ts tc" x="62" y="214">3</text> <rect class="f1" x="74" y="125" width="16" height="75"></rect> <text class="ts tc" x="82" y="214">4</text> <rect class="f1" x="94" y="100" width="16" height="100"></rect> <text class="ts tc" x="102" y="214">5</text> <rect class="f1" x="114" y="75" width="16" height="125"></rect> <text class="ts tc" x="122" y="214">6</text> <rect class="f2" x="134" y="50" width="16" height="150"></rect> <text class="ts tc" x="142" y="214">7</text> <rect class="f1" x="154" y="75" width="16" height="125"></rect> <text class="ts tc" x="162" y="214">8</text> <rect class="f1" x="174" y="100" width="16" height="100"></rect> <text class="ts tc" x="182" y="214">9</text> <rect class="f1" x="194" y="125" width="16" height="75"></rect> <text class="ts tc" x="202" y="214">10</text> <rect class="f1" x="214" y="150" width="16" height="50"></rect> <text class="ts tc" x="222" y="214">11</text> <rect class="f1" x="234" y="175" width="16" height="25"></rect> <text class="ts tc" x="242" y="214">12</text> <text class="ts tc" x="142" y="234">sum of two dice</text> <text class="ts tc" x="142" y="42">6/36</text> <text class="ts tc" x="34" y="169">1/36</text> <text class="tb" x="30" y="22">PMF: probability per value</text> <line class="ax" x1="320" y1="200" x2="592" y2="200"></line> <line class="ax" x1="320" y1="200" x2="320" y2="35"></line> <path class="fm cm thin" d="M360,200 L360,109 L362.8,112.1 L365.5,115.1 L368.3,118 L371,120.7 L373.8,123.4 L376.6,126 L379.3,128.5 L382.1,131 L384.8,133.3 L387.6,135.6 L390.3,137.7 L393.1,139.8 L395.9,141.9 L398.6,143.9 L401.4,145.8 L404.1,147.6 L406.9,149.4 L409.7,151.1 L412.4,152.7 L415.2,154.4 L417.9,155.9 L420.7,157.4 L423.4,158.8 L426.2,160.2 L429,161.6 L431.7,162.9 L434.5,164.1 L437.2,165.4 L440,166.5 L440,200 Z"></path> <path class="c1 thick" d="M320,50 L324.5,58.2 L328.9,65.9 L333.4,73.2 L337.9,80.1 L342.4,86.6 L346.8,92.8 L351.3,98.6 L355.8,104.1 L360.3,109.3 L364.7,114.3 L369.2,118.9 L373.7,123.3 L378.2,127.5 L382.6,131.4 L387.1,135.2 L391.6,138.7 L396.1,142 L400.5,145.2 L405,148.2 L409.5,151 L414,153.7 L418.4,156.2 L422.9,158.6 L427.4,160.8 L431.9,162.9 L436.3,165 L440.8,166.9 L445.3,168.7 L449.8,170.4 L454.2,172 L458.7,173.5 L463.2,175 L467.7,176.3 L472.1,177.6 L476.6,178.8 L481.1,180 L485.6,181.1 L490,182.1 L494.5,183.1 L499,184 L503.5,184.9 L507.9,185.7 L512.4,186.5 L516.9,187.2 L521.4,187.9 L525.8,188.6 L530.3,189.2 L534.8,189.8 L539.3,190.3 L543.7,190.8 L548.2,191.3 L552.7,191.8 L557.2,192.3 L561.6,192.7 L566.1,193.1 L570.6,193.5 L575.1,193.8 L579.5,194.1 L584,194.5"></path> <text class="ts tc" x="320" y="214">0</text> <text class="ts tc" x="400" y="214">1</text> <text class="ts tc" x="480" y="214">2</text> <text class="ts tc" x="560" y="214">3</text> <text class="ts tc" x="312" y="54">1</text> <text class="tb tc" x="400" y="173">0.38</text> <text class="f1" x="372" y="105" font-size="13" text-anchor="start">p(x) = e⁻ˣ</text> <text class="tb" x="320" y="22">PDF: probability = area</text> </svg> <figcaption>Figure 1. Left: the PMF of the sum of two fair dice — 7 is most likely (6 of 36 outcomes). Right: the exponential density p(x) = e⁻ˣ; the probability that X lands between 0.5 and 1.5 is the shaded area, ≈ 0.38.</figcaption> </figure> <h2 id="worked-example"><span class="nb-sec-num">3.1.3</span> Worked example</h2> <p><strong>Two dice.</strong> Let \(S\) be the sum of two fair dice. There are \(36\) equally likely outcomes.</p> <ol> <li>\(P(S = 7)\): the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — \(6/36 = 1/6\).</li> <li>CDF: \(P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6\).</li> <li>Conditional: given the first die shows 3, \(S = 7\) needs the second to be 4, so \(P(S = 7 \mid D_1 = 3) = 1/6\) — the same as \(P(S = 7)\). Knowing one die does not change the chance of a 7.</li> <li>But \(P(S = 12 \mid D_1 = 3) = 0\), while \(P(S = 12) = 1/36\): \(S\) and \(D_1\) are <strong>not</strong> independent.</li> </ol> <p><strong>Exponential.</strong> With \(p(x) = e^{-x}\) for \(x \ge 0\):</p> \[P(0.5 \le X \le 1.5) = \int_{0.5}^{1.5} e^{-x}\,dx = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834 .\] <p>And \(p(0) = 1\) while \(P(X = 0) = 0\): density is not probability. (A Gaussian with \(\sigma = 0.1\) even has peak density about 4; that is fine.)</p> <h2 id="where-it-shows-up"><span class="nb-sec-num">3.1.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> outputs a Bernoulli distribution over two classes; <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> outputs a categorical distribution over \(K\) classes.</li> <li> <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> are conditional distributions \(p(\text{next token} \mid \text{previous tokens})\), and generating text is sampling from them.</li> <li> <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> is the conditional-probability rule above, turned around.</li> <li> <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> picks the parameters of a distribution that make the observed data most probable.</li> <li> <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> and <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> describe data with mixtures and chains of simple distributions.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">3.1.5</span> Learn more</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the parts on random variables, probability mass functions, continuous distributions and joint distributions.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chapter 6 (Probability and Distributions), sections on discrete and continuous probabilities and on sum rule, product rule and Bayes.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 3, sections 3.2–3.9 (random variables through common distributions).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the probability theory review handout that accompanies the lecture notes.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/probability/bayes-theorem/">Bayes' Theorem</a></li> <li><a href="/notebooks/ml/llms/decoding/">Decoding and Sampling</a></li> <li><a href="/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/calculus/constrained-optimization/"><span>← previous</span>Constrained Optimization and Lagrange Multipliers</a> <a class="nb-next" href="/notebooks/math/probability/expectation-variance/"><span>next →</span>Expectation and Variance</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",

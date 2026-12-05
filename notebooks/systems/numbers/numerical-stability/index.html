@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/numbers/numerical-stability/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">AI Systems</a> / <a href="/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.1.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Numerical Stability</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/numbers/numerical-stability/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/numbers/numerical-stability/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#numerics</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns <code class="language-plaintext highlighter-rouge">NaN</code> three hours into a training run. Numerically stable rewrites — above all the log-sum-exp trick — are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></p> <h2 id="intuition">Intuition</h2> <p>Floats fail in three ways:</p> <ul> <li> <strong>Overflow:</strong> a result is bigger than the largest float and becomes <code class="language-plaintext highlighter-rouge">inf</code> (then <code class="language-plaintext highlighter-rouge">inf − inf</code> or <code class="language-plaintext highlighter-rouge">inf / inf</code> gives <code class="language-plaintext highlighter-rouge">NaN</code>).</li> <li> <strong>Underflow:</strong> a result is closer to 0 than the smallest float and becomes exactly 0 (then <code class="language-plaintext highlighter-rouge">log 0 = −inf</code>, <code class="language-plaintext highlighter-rouge">0/0 = NaN</code>).</li> <li> <strong>Cancellation:</strong> subtracting two nearly equal numbers wipes out the significant digits they shared.</li> </ul> <p>The cure is almost never “use more bits”. It is to <strong>rewrite the formula so intermediate values stay moderate</strong>, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.</p> <h2 id="the-idea">The idea</h2> <p>For logits \(z \in \mathbb{R}^K\) and \(m = \max_j z_j\):</p> \[\mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} ,\] <p>because the factor \(e^{-m}\) cancels. After the shift every exponent is \(\le 0\) (no overflow) and the largest term is \(e^0 = 1\) (the sum is at least 1, so no division by 0). The same shift gives the stable <strong>log-sum-exp</strong>:</p> \[\mathrm{LSE}(z) = \log \sum_j e^{z_j} = m + \log \sum_j e^{z_j - m} .\] <p>Everything in classification follows from it:</p> <ul> <li>log-softmax: \(\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)\),</li> <li> <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> loss for true class \(y\): \(-\log p_y = \mathrm{LSE}(z) - z_y\) — never form \(p\) and then take its log,</li> <li>binary case (<a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>): \(\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)\), computed as \(-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)\).</li> </ul> <p>LSE is a <strong>smooth maximum</strong>: \(\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K\) (Figure 2).</p> <figure class="nb-fig"> <svg viewbox="0 0 620 200" width="620" role="img" aria-label="Naive softmax overflows to NaN; subtracting the max gives correct probabilities"> <text class="tb tc" x="80" y="18">logits z</text> <text class="tb tc" x="235" y="18">z − max(z)</text> <text class="tb tc" x="390" y="18">exp(·)</text> <text class="tb tc" x="545" y="18">÷ sum → softmax</text> <text class="ts" x="20" y="46">naive</text> <rect class="cm" x="20" y="56" width="40" height="24"></rect> <text class="t tc" x="40.0" y="72">1000</text> <rect class="cm" x="60" y="56" width="40" height="24"></rect> <text class="t tc" x="80.0" y="72">1001</text> <rect class="cm" x="100" y="56" width="40" height="24"></rect> <text class="t tc" x="120.0" y="72">1002</text> <line class="ax" x1="142" y1="68" x2="322" y2="68"></line> <polygon class="fm" points="328,68 321,64 321,72"></polygon> <polygon class="ax" points="328,68 321,64 321,72"></polygon> <text class="ts tc" x="235.0" y="60">exp(1000) &gt; 1.8×10³⁰⁸</text> <rect class="c2 thick" x="330" y="56" width="40" height="24"></rect> <text class="t tc" x="350.0" y="72">inf</text> <rect class="c2 thick" x="370" y="56" width="40" height="24"></rect> <text class="t tc" x="390.0" y="72">inf</text> <rect class="c2 thick" x="410" y="56" width="40" height="24"></rect> <text class="t tc" x="430.0" y="72">inf</text> <line class="ax" x1="452" y1="68" x2="477" y2="68"></line> <polygon class="fm" points="483,68 476,64 476,72"></polygon> <polygon class="ax" points="483,68 476,64 476,72"></polygon> <text class="ts tc" x="467.5" y="60">inf / inf</text> <rect class="c2 thick" x="485" y="56" width="40" height="24"></rect> <text class="t tc" x="505.0" y="72">NaN</text> <rect class="c2 thick" x="525" y="56" width="40" height="24"></rect> <text class="t tc" x="545.0" y="72">NaN</text> <rect class="c2 thick" x="565" y="56" width="40" height="24"></rect> <text class="t tc" x="585.0" y="72">NaN</text> <text class="ts" x="20" y="130">shifted (log-sum-exp trick)</text> <rect class="cm" x="20" y="140" width="40" height="24"></rect> <text class="t tc" x="40.0" y="156">1000</text> <rect class="cm" x="60" y="140" width="40" height="24"></rect> <text class="t tc" x="80.0" y="156">1001</text> <rect class="cm" x="100" y="140" width="40" height="24"></rect> <text class="t tc" x="120.0" y="156">1002</text> <line class="ax" x1="142" y1="152" x2="167" y2="152"></line> <polygon class="fm" points="173,152 166,148 166,156"></polygon> <polygon class="ax" points="173,152 166,148 166,156"></polygon> <text class="ts tc" x="157.5" y="144">− 1002</text> <rect class="c1" x="175" y="140" width="40" height="24"></rect> <text class="t tc" x="195.0" y="156">−2</text> <rect class="c1" x="215" y="140" width="40" height="24"></rect> <text class="t tc" x="235.0" y="156">−1</text> <rect class="c1" x="255" y="140" width="40" height="24"></rect> <text class="t tc" x="275.0" y="156">0</text> <line class="ax" x1="297" y1="152" x2="322" y2="152"></line> <polygon class="fm" points="328,152 321,148 321,156"></polygon> <polygon class="ax" points="328,152 321,148 321,156"></polygon> <rect class="c1" x="330" y="140" width="40" height="24"></rect> <text class="t tc" x="350.0" y="156">0.135</text> <rect class="c1" x="370" y="140" width="40" height="24"></rect> <text class="t tc" x="390.0" y="156">0.368</text> <rect class="c1" x="410" y="140" width="40" height="24"></rect> <text class="t tc" x="430.0" y="156">1</text> <line class="ax" x1="452" y1="152" x2="477" y2="152"></line> <polygon class="fm" points="483,152 476,148 476,156"></polygon> <polygon class="ax" points="483,152 476,148 476,156"></polygon> <text class="ts tc" x="467.5" y="144">÷ 1.503</text> <rect class="c3 thick" x="485" y="140" width="40" height="24"></rect> <text class="t tc" x="505.0" y="156">0.090</text> <rect class="c3 thick" x="525" y="140" width="40" height="24"></rect> <text class="t tc" x="545.0" y="156">0.245</text> <rect class="c3 thick" x="565" y="140" width="40" height="24"></rect> <text class="t tc" x="585.0" y="156">0.665</text> <text class="ts" x="20" y="190">Largest exponent is now e⁰ = 1, so nothing overflows; at least one term is 1, so the sum is ≥ 1 and never 0.</text> </svg> <figcaption>Figure 1. Softmax of the logits (1000, 1001, 1002). The naive version overflows even in fp64 and returns NaN (orange). Subtracting the max first gives the exact answer (green), because softmax is unchanged by a constant shift.</figcaption> </figure> <figure class="nb-fig"> <svg viewbox="0 0 420 250" width="420" role="img" aria-label="log(e^x + 1) is a smooth version of max(x, 0)"> <text class="ts tc" x="50.0" y="226">-4</text> <text class="ts tc" x="135.0" y="226">-2</text> <text class="ts tc" x="220.0" y="226">0</text> <text class="ts tc" x="305.0" y="226">2</text> <text class="ts tc" x="390.0" y="226">4</text> <line class="grid" x1="50" y1="210.0" x2="390" y2="210.0"></line> <text class="ts" x="36" y="214.0">0</text> <line class="grid" x1="50" y1="167.8" x2="390" y2="167.8"></line> <text class="ts" x="36" y="171.8">1</text> <line class="grid" x1="50" y1="125.6" x2="390" y2="125.6"></line> <text class="ts" x="36" y="129.6">2</text> <line class="grid" x1="50" y1="83.3" x2="390" y2="83.3"></line> <text class="ts" x="36" y="87.3">3</text> <line class="grid" x1="50" y1="41.1" x2="390" y2="41.1"></line> <text class="ts" x="36" y="45.1">4</text> <line class="ax" x1="50" y1="210" x2="390" y2="210"></line> <line class="ax" x1="220.0" y1="210" x2="220.0" y2="20"></line> <path class="c2 thick dash" d="M50.0,210.0 L220.0,210.0 L390.0,41.1"></path> <path class="c1 thick" d="M50.0,209.2 L58.5,209.1 L67.0,208.9 L75.5,208.6 L84.0,208.3 L92.5,207.9 L101.0,207.5 L109.5,207.0 L118.0,206.3 L126.5,205.6 L135.0,204.6 L143.5,203.5 L152.0,202.2 L160.5,200.7 L169.0,198.9 L177.5,196.8 L186.0,194.3 L194.5,191.5 L203.0,188.3 L211.5,184.7 L220.0,180.7 L228.5,176.3 L237.0,171.5 L245.5,166.2 L254.0,160.6 L262.5,154.6 L271.0,148.2 L279.5,141.6 L288.0,134.7 L296.5,127.5 L305.0,120.2 L313.5,112.7 L322.0,105.0 L330.5,97.2 L339.0,89.3 L347.5,81.3 L356.0,73.2 L364.5,65.1 L373.0,56.9 L381.5,48.6 L390.0,40.3"></path> <line class="c3 thick" x1="220.0" y1="210.0" x2="220.0" y2="180.7"></line> <text class="ts" x="226.0" y="192.7">gap = log 2</text> <text class="t" x="271.0" y="58.0">log(eˣ + e⁰)</text> <text class="t" x="330.5" y="129.8">max(x, 0)</text> <text class="t tc" x="220.0" y="242">x</text> </svg> <figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also the softplus function.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p><strong>Softmax of \(z = (1000, 1001, 1002)\).</strong></p> <ol> <li>Naive: \(e^{1000}\) overflows even in fp64, whose largest exponent argument is about \(\log(1.8 \times 10^{308}) \approx 709.8\). All three terms are <code class="language-plaintext highlighter-rouge">inf</code>, and <code class="language-plaintext highlighter-rouge">inf/inf = NaN</code>. (The thresholds are about 88.7 in fp32 and only 11.1 in fp16.)</li> <li>Shift: \(m = 1002\), so \(z - m = (-2, -1, 0)\).</li> <li>Exponentiate: \((e^{-2}, e^{-1}, e^{0}) = (0.1353, 0.3679, 1)\); the sum is \(1.5032\).</li> <li>Divide: \(\mathrm{softmax}(z) = (0.0900, 0.2447, 0.6652)\).</li> <li>Loss if the true class is the first one: \(\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076\), so \(-\log p_1 = 1002.4076 - 1000 = 2.4076\) (check: \(-\log 0.0900 = 2.408\)).</li> </ol> <p>The mirror problem: for \(z = (-1000, -1001, -1002)\) every \(e^{z_j}\) underflows to 0 and the naive softmax is \(0/0\) = <code class="language-plaintext highlighter-rouge">NaN</code>; the shifted version gives the same \((0.6652, 0.2447, 0.0900)\) in reverse.</p> <p><strong>Sequence probabilities.</strong> A <a class="wikilink" href="/notebooks/ml/generative-models/language-models/">Language Models</a> gives each of 1000 tokens probability 0.1. The product \(0.1^{1000} = 10^{-1000}\) underflows to 0 even in fp64 (smallest positive value \(\approx 5 \times 10^{-324}\)). The sum of logs, \(1000 \log 0.1 = -2302.59\), is perfectly representable — always work with log-probabilities.</p> <p><strong>Sigmoid in fp32.</strong> For \(x = -100\), the naive \(1/(1 + e^{100})\) overflows the denominator (\(e^{100} \approx 2.7 \times 10^{43}\)), returns 0, and \(\log 0 = -\infty\). The stable form gives \(\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0\).</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> and <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a>: PyTorch’s <code class="language-plaintext highlighter-rouge">cross_entropy</code> takes logits and applies log-softmax internally; KL divergences are computed from log-probabilities.</li> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>: use <code class="language-plaintext highlighter-rouge">BCEWithLogitsLoss</code> (stable \(\log \sigma\)) instead of a sigmoid followed by <code class="language-plaintext highlighter-rouge">BCELoss</code>.</li> <li> <a class="wikilink" href="/notebooks/ml/deep-learning/attention/">Attention</a> and <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a>: softmax over each row of scores is computed in blocks with a <em>running</em> maximum and running sum — the “online softmax”, the same shift applied incrementally.</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> keeps softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16; <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> adds an \(\epsilon\) inside the square root to avoid dividing by 0.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">VAEs</a> predict \(\log \sigma^2\) rather than \(\sigma^2\), so the variance is always positive and exponentiated only when needed.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Computing variance as \(\mathbb{E}[x^2] - \mathbb{E}[x]^2\).</strong> For data like \(10^4 + \text{noise}\) both terms are about \(10^8\) and their difference is mostly rounding error (catastrophic cancellation). Subtract the mean first (two-pass or Welford’s algorithm).</li> <li> <strong><code class="language-plaintext highlighter-rouge">log(1 + x)</code> and <code class="language-plaintext highlighter-rouge">exp(x) - 1</code> for tiny \(x\).</strong> In fp64, <code class="language-plaintext highlighter-rouge">log(1 + 1e-17)</code> is exactly 0 because \(1 + 10^{-17}\) rounds to 1; use <code class="language-plaintext highlighter-rouge">log1p</code> and <code class="language-plaintext highlighter-rouge">expm1</code>.</li> <li> <strong>Clamping instead of fixing.</strong> <code class="language-plaintext highlighter-rouge">log(p + 1e-8)</code> hides the problem and biases the loss; compute from logits instead.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 4 (Numerical Computation), section 4.1 (Overflow and Underflow): the softmax shift explained in two paragraphs.</li> <li> <a href="https://cs231n.github.io/linear-classify/" rel="external nofollow noopener" target="_blank">CS231n notes, Linear Classification</a>: the “Practical issues: Numeric stability” box for the softmax classifier.</li> <li> <a href="https://arxiv.org/abs/2205.14135" rel="external nofollow noopener" target="_blank">FlashAttention (Dao et al.)</a>: section 3.1 shows how the max-shifted softmax is computed block by block.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/deep-learning/attention/">Attention</a></li> <li><a href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a></li> <li><a href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/numbers/floating-point/"><span>← previous</span>Floating-Point Numbers</a> <a class="nb-next" href="/notebooks/systems/numbers/mixed-precision/"><span>next →</span>Mixed-Precision Training</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">AI Systems</a> / <a href="/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.1.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Numerical Stability</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/numbers/numerical-stability/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/numbers/numerical-stability/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#numerics</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.1</span><a href="#intuition">Intuition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.2</span><a href="#the-idea">The idea</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.3</span><a href="#worked-examples">Worked examples</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.4</span><a href="#where-it-shows-up">Where it shows up</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.5</span><a href="#pitfalls">Pitfalls</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.2.6</span><a href="#learn-more">Learn more</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns <code class="language-plaintext highlighter-rouge">NaN</code> three hours into a training run. Numerically stable rewrites — above all the log-sum-exp trick — are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></p> <h2 id="intuition"><span class="nb-sec-num">1.2.1</span> Intuition</h2> <p>Floats fail in three ways:</p> <ul> <li> <strong>Overflow:</strong> a result is bigger than the largest float and becomes <code class="language-plaintext highlighter-rouge">inf</code> (then <code class="language-plaintext highlighter-rouge">inf − inf</code> or <code class="language-plaintext highlighter-rouge">inf / inf</code> gives <code class="language-plaintext highlighter-rouge">NaN</code>).</li> <li> <strong>Underflow:</strong> a result is closer to 0 than the smallest float and becomes exactly 0 (then <code class="language-plaintext highlighter-rouge">log 0 = −inf</code>, <code class="language-plaintext highlighter-rouge">0/0 = NaN</code>).</li> <li> <strong>Cancellation:</strong> subtracting two nearly equal numbers wipes out the significant digits they shared.</li> </ul> <p>The cure is almost never “use more bits”. It is to <strong>rewrite the formula so intermediate values stay moderate</strong>, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.</p> <h2 id="the-idea"><span class="nb-sec-num">1.2.2</span> The idea</h2> <p>For logits \(z \in \mathbb{R}^K\) and \(m = \max_j z_j\):</p> \[\mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} ,\] <p>because the factor \(e^{-m}\) cancels. After the shift every exponent is \(\le 0\) (no overflow) and the largest term is \(e^0 = 1\) (the sum is at least 1, so no division by 0). The same shift gives the stable <strong>log-sum-exp</strong>:</p> \[\mathrm{LSE}(z) = \log \sum_j e^{z_j} = m + \log \sum_j e^{z_j - m} .\] <p>Everything in classification follows from it:</p> <ul> <li>log-softmax: \(\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)\),</li> <li> <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a> loss for true class \(y\): \(-\log p_y = \mathrm{LSE}(z) - z_y\) — never form \(p\) and then take its log,</li> <li>binary case (<a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Sigmoid</a>): \(\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)\), computed as \(-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)\).</li> </ul> <p>LSE is a <strong>smooth maximum</strong>: \(\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K\) (Figure 2).</p> <figure class="nb-fig"> <svg viewbox="0 0 620 200" width="620" role="img" aria-label="Naive softmax overflows to NaN; subtracting the max gives correct probabilities"> <text class="tb tc" x="80" y="18">logits z</text> <text class="tb tc" x="235" y="18">z − max(z)</text> <text class="tb tc" x="390" y="18">exp(·)</text> <text class="tb tc" x="545" y="18">÷ sum → softmax</text> <text class="ts" x="20" y="46">naive</text> <rect class="cm" x="20" y="56" width="40" height="24"></rect> <text class="t tc" x="40.0" y="72">1000</text> <rect class="cm" x="60" y="56" width="40" height="24"></rect> <text class="t tc" x="80.0" y="72">1001</text> <rect class="cm" x="100" y="56" width="40" height="24"></rect> <text class="t tc" x="120.0" y="72">1002</text> <line class="ax" x1="142" y1="68" x2="322" y2="68"></line> <polygon class="fm" points="328,68 321,64 321,72"></polygon> <polygon class="ax" points="328,68 321,64 321,72"></polygon> <text class="ts tc" x="235.0" y="60">exp(1000) &gt; 1.8×10³⁰⁸</text> <rect class="c2 thick" x="330" y="56" width="40" height="24"></rect> <text class="t tc" x="350.0" y="72">inf</text> <rect class="c2 thick" x="370" y="56" width="40" height="24"></rect> <text class="t tc" x="390.0" y="72">inf</text> <rect class="c2 thick" x="410" y="56" width="40" height="24"></rect> <text class="t tc" x="430.0" y="72">inf</text> <line class="ax" x1="452" y1="68" x2="477" y2="68"></line> <polygon class="fm" points="483,68 476,64 476,72"></polygon> <polygon class="ax" points="483,68 476,64 476,72"></polygon> <text class="ts tc" x="467.5" y="60">inf / inf</text> <rect class="c2 thick" x="485" y="56" width="40" height="24"></rect> <text class="t tc" x="505.0" y="72">NaN</text> <rect class="c2 thick" x="525" y="56" width="40" height="24"></rect> <text class="t tc" x="545.0" y="72">NaN</text> <rect class="c2 thick" x="565" y="56" width="40" height="24"></rect> <text class="t tc" x="585.0" y="72">NaN</text> <text class="ts" x="20" y="130">shifted (log-sum-exp trick)</text> <rect class="cm" x="20" y="140" width="40" height="24"></rect> <text class="t tc" x="40.0" y="156">1000</text> <rect class="cm" x="60" y="140" width="40" height="24"></rect> <text class="t tc" x="80.0" y="156">1001</text> <rect class="cm" x="100" y="140" width="40" height="24"></rect> <text class="t tc" x="120.0" y="156">1002</text> <line class="ax" x1="142" y1="152" x2="167" y2="152"></line> <polygon class="fm" points="173,152 166,148 166,156"></polygon> <polygon class="ax" points="173,152 166,148 166,156"></polygon> <text class="ts tc" x="157.5" y="144">− 1002</text> <rect class="c1" x="175" y="140" width="40" height="24"></rect> <text class="t tc" x="195.0" y="156">−2</text> <rect class="c1" x="215" y="140" width="40" height="24"></rect> <text class="t tc" x="235.0" y="156">−1</text> <rect class="c1" x="255" y="140" width="40" height="24"></rect> <text class="t tc" x="275.0" y="156">0</text> <line class="ax" x1="297" y1="152" x2="322" y2="152"></line> <polygon class="fm" points="328,152 321,148 321,156"></polygon> <polygon class="ax" points="328,152 321,148 321,156"></polygon> <rect class="c1" x="330" y="140" width="40" height="24"></rect> <text class="t tc" x="350.0" y="156">0.135</text> <rect class="c1" x="370" y="140" width="40" height="24"></rect> <text class="t tc" x="390.0" y="156">0.368</text> <rect class="c1" x="410" y="140" width="40" height="24"></rect> <text class="t tc" x="430.0" y="156">1</text> <line class="ax" x1="452" y1="152" x2="477" y2="152"></line> <polygon class="fm" points="483,152 476,148 476,156"></polygon> <polygon class="ax" points="483,152 476,148 476,156"></polygon> <text class="ts tc" x="467.5" y="144">÷ 1.503</text> <rect class="c3 thick" x="485" y="140" width="40" height="24"></rect> <text class="t tc" x="505.0" y="156">0.090</text> <rect class="c3 thick" x="525" y="140" width="40" height="24"></rect> <text class="t tc" x="545.0" y="156">0.245</text> <rect class="c3 thick" x="565" y="140" width="40" height="24"></rect> <text class="t tc" x="585.0" y="156">0.665</text> <text class="ts" x="20" y="190">Largest exponent is now e⁰ = 1, so nothing overflows; at least one term is 1, so the sum is ≥ 1 and never 0.</text> </svg> <figcaption>Figure 1. Softmax of the logits (1000, 1001, 1002). The naive version overflows even in fp64 and returns NaN (orange). Subtracting the max first gives the exact answer (green), because softmax is unchanged by a constant shift.</figcaption> </figure> <figure class="nb-fig"> <svg viewbox="0 0 420 250" width="420" role="img" aria-label="log(e^x + 1) is a smooth version of max(x, 0)"> <text class="ts tc" x="50.0" y="226">-4</text> <text class="ts tc" x="135.0" y="226">-2</text> <text class="ts tc" x="220.0" y="226">0</text> <text class="ts tc" x="305.0" y="226">2</text> <text class="ts tc" x="390.0" y="226">4</text> <line class="grid" x1="50" y1="210.0" x2="390" y2="210.0"></line> <text class="ts" x="36" y="214.0">0</text> <line class="grid" x1="50" y1="167.8" x2="390" y2="167.8"></line> <text class="ts" x="36" y="171.8">1</text> <line class="grid" x1="50" y1="125.6" x2="390" y2="125.6"></line> <text class="ts" x="36" y="129.6">2</text> <line class="grid" x1="50" y1="83.3" x2="390" y2="83.3"></line> <text class="ts" x="36" y="87.3">3</text> <line class="grid" x1="50" y1="41.1" x2="390" y2="41.1"></line> <text class="ts" x="36" y="45.1">4</text> <line class="ax" x1="50" y1="210" x2="390" y2="210"></line> <line class="ax" x1="220.0" y1="210" x2="220.0" y2="20"></line> <path class="c2 thick dash" d="M50.0,210.0 L220.0,210.0 L390.0,41.1"></path> <path class="c1 thick" d="M50.0,209.2 L58.5,209.1 L67.0,208.9 L75.5,208.6 L84.0,208.3 L92.5,207.9 L101.0,207.5 L109.5,207.0 L118.0,206.3 L126.5,205.6 L135.0,204.6 L143.5,203.5 L152.0,202.2 L160.5,200.7 L169.0,198.9 L177.5,196.8 L186.0,194.3 L194.5,191.5 L203.0,188.3 L211.5,184.7 L220.0,180.7 L228.5,176.3 L237.0,171.5 L245.5,166.2 L254.0,160.6 L262.5,154.6 L271.0,148.2 L279.5,141.6 L288.0,134.7 L296.5,127.5 L305.0,120.2 L313.5,112.7 L322.0,105.0 L330.5,97.2 L339.0,89.3 L347.5,81.3 L356.0,73.2 L364.5,65.1 L373.0,56.9 L381.5,48.6 L390.0,40.3"></path> <line class="c3 thick" x1="220.0" y1="210.0" x2="220.0" y2="180.7"></line> <text class="ts" x="226.0" y="192.7">gap = log 2</text> <text class="t" x="271.0" y="58.0">log(eˣ + e⁰)</text> <text class="t" x="330.5" y="129.8">max(x, 0)</text> <text class="t tc" x="220.0" y="242">x</text> </svg> <figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also the softplus function.</figcaption> </figure> <h2 id="worked-examples"><span class="nb-sec-num">1.2.3</span> Worked examples</h2> <p><strong>Softmax of \(z = (1000, 1001, 1002)\).</strong> Figure 1 shows the steps; two details it leaves out:</p> <ul> <li> <em>Where overflow starts.</em> The largest argument \(e^x\) can take is about \(\log(1.8 \times 10^{308}) \approx 709.8\) in fp64, 88.7 in fp32 and only 11.1 in fp16, so in 16 bits even modest logits overflow without the shift.</li> <li> <em>The loss comes for free.</em> If the true class is the first one, \(\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076\) and \(-\log p_1 = 1002.4076 - 1000 = 2.4076\) (check: \(-\log 0.0900 = 2.408\)), without ever forming \(p_1\).</li> </ul> <p>The mirror problem: for \(z = (-1000, -1001, -1002)\) every \(e^{z_j}\) underflows to 0 and the naive softmax is \(0/0\) = <code class="language-plaintext highlighter-rouge">NaN</code>; the shifted version gives the same \((0.6652, 0.2447, 0.0900)\) in reverse.</p> <p><strong>Sequence probabilities.</strong> A <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Model</a> gives each of 1000 tokens probability 0.1. The product \(0.1^{1000} = 10^{-1000}\) underflows to 0 even in fp64 (smallest positive value \(\approx 5 \times 10^{-324}\)). The sum of logs, \(1000 \log 0.1 = -2302.59\), is perfectly representable — always work with log-probabilities.</p> <p><strong>Sigmoid in fp32.</strong> For \(x = -100\), the naive \(1/(1 + e^{100})\) overflows the denominator (\(e^{100} \approx 2.7 \times 10^{43}\)), returns 0, and \(\log 0 = -\infty\). The stable form gives \(\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0\).</p> <h2 id="where-it-shows-up"><span class="nb-sec-num">1.2.4</span> Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> and <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a>: PyTorch’s <code class="language-plaintext highlighter-rouge">cross_entropy</code> takes logits and applies log-softmax internally; KL divergences are computed from log-probabilities.</li> <li> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>: use <code class="language-plaintext highlighter-rouge">BCEWithLogitsLoss</code> (stable \(\log \sigma\)) instead of a sigmoid followed by <code class="language-plaintext highlighter-rouge">BCELoss</code>.</li> <li> <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> and <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a>: softmax over each row of scores is computed in blocks with a <em>running</em> maximum and running sum — the “online softmax”, the same shift applied incrementally.</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> keeps softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16; <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Layer Normalization</a> adds an \(\epsilon\) inside the square root to avoid dividing by 0.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">VAEs</a> predict \(\log \sigma^2\) rather than \(\sigma^2\), so the variance is always positive and exponentiated only when needed.</li> </ul> <h2 id="pitfalls"><span class="nb-sec-num">1.2.5</span> Pitfalls</h2> <ul> <li> <strong>Computing variance as \(\mathbb{E}[x^2] - \mathbb{E}[x]^2\).</strong> For data like \(10^4 + \text{noise}\) both terms are about \(10^8\) and their difference is mostly rounding error (catastrophic cancellation). Subtract the mean first (two-pass or Welford’s algorithm).</li> <li> <strong><code class="language-plaintext highlighter-rouge">log(1 + x)</code> and <code class="language-plaintext highlighter-rouge">exp(x) - 1</code> for tiny \(x\).</strong> In fp64, <code class="language-plaintext highlighter-rouge">log(1 + 1e-17)</code> is exactly 0 because \(1 + 10^{-17}\) rounds to 1; use <code class="language-plaintext highlighter-rouge">log1p</code> and <code class="language-plaintext highlighter-rouge">expm1</code>.</li> <li> <strong>Clamping instead of fixing.</strong> <code class="language-plaintext highlighter-rouge">log(p + 1e-8)</code> hides the problem and biases the loss; compute from logits instead.</li> </ul> <h2 id="learn-more"><span class="nb-sec-num">1.2.6</span> Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 4 (Numerical Computation), section 4.1 (Overflow and Underflow): the softmax shift explained in two paragraphs.</li> <li> <a href="https://cs231n.github.io/linear-classify/" rel="external nofollow noopener" target="_blank">CS231n notes, Linear Classification</a>: the “Practical issues: Numeric stability” box for the softmax classifier.</li> <li> <a href="https://arxiv.org/abs/2205.14135" rel="external nofollow noopener" target="_blank">FlashAttention (Dao et al.)</a>: section 3.1 shows how the max-shifted softmax is computed block by block.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a></li> <li><a href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/numbers/floating-point/"><span>← previous</span>Floating-Point Numbers</a> <a class="nb-next" href="/notebooks/systems/numbers/mixed-precision/"><span>next →</span>Mixed-Precision Training</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -115,6 +115,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
             },},{id: "notebooks-derivatives",
           title: 'Derivatives',
           description: "",
@@ -125,8 +130,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks-jacobian-and-hessian",
-          title: 'Jacobian and Hessian',
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
@@ -145,6 +150,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -195,46 +205,61 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks-map-estimation",
-          title: 'MAP Estimation',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/math/probability/map-estimation/";
-            },},{id: "notebooks-maximum-likelihood-estimation",
-          title: 'Maximum Likelihood Estimation',
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
             },},{id: "notebooks-random-variables-and-distributions",
           title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
             },},{id: "notebooks-activation-functions",
           title: 'Activation Functions',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks-attention",
-          title: 'Attention',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/attention/";
             },},{id: "notebooks-backpropagation",
           title: 'Backpropagation',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks-convolutional-neural-networks",
-          title: 'Convolutional Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
-            },},{id: "notebooks-embeddings",
-          title: 'Embeddings',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
             },},{id: "notebooks-neural-networks",
           title: 'Neural Networks',
           description: "",
@@ -245,21 +270,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks-positional-encoding",
-          title: 'Positional Encoding',
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
-            },},{id: "notebooks-recurrent-neural-networks",
-          title: 'Recurrent Neural Networks',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
-            },},{id: "notebooks-transformer",
-          title: 'Transformer',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
             },},{id: "notebooks-cosine-similarity",
           title: 'Cosine Similarity',
           description: "",
@@ -275,6 +290,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
             },},{id: "notebooks-overfitting-and-generalization",
           title: 'Overfitting and Generalization',
           description: "",
@@ -315,11 +335,56 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
             },},{id: "notebooks-language-models",
           title: 'Language Models',
           description: "",
           section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/generative-models/language-models/";
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
             },},{id: "notebooks-machine-learning",
           title: 'Machine Learning',
           description: "",
@@ -405,6 +470,31 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
             },},{id: "notebooks-ai-systems",
           title: 'AI Systems',
           description: "",
@@ -425,11 +515,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks-tensor-cores",
-          title: 'Tensor Cores',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
             },},{id: "notebooks-floating-point-numbers",
           title: 'Floating-Point Numbers',
           description: "",
@@ -450,6 +535,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
             },},{id: "notebooks-data-parallelism",
           title: 'Data Parallelism',
           description: "",
@@ -460,6 +550,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
             },},{id: "notebooks-kv-cache",
           title: 'KV Cache',
           description: "",
