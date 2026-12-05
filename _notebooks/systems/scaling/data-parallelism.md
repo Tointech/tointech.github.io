@@ -8,14 +8,14 @@ aliases: [DDP, FSDP, ZeRO]
 ---
 > **Why it matters.** The simplest way to train on many GPUs is to give each one a copy of the model and a different slice of the batch, then average the gradients. Data parallelism is how almost every large run gets its throughput, and its sharded form (ZeRO / FSDP) is how a model whose 16 bytes/parameter of training state exceeds one GPU still trains.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[Model Parallelism]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[Model Parallelism]] · [[Collective Communication]]
 {: .nb-path}
 
 *Not written yet — outline below.*
 
 ## To write
 - Plain data parallelism (PyTorch DDP): $$p$$ replicas, each computes gradients on $$B/p$$ examples; an all-reduce averages them, so the update equals one [[Mini-batch]] [[SGD]] step on the full batch $$B$$.
-- The all-reduce: a ring all-reduce sends and receives about $$2\frac{p-1}{p}$$ times the gradient size per GPU, nearly independent of $$p$$; overlapping it with the backward pass by bucketing gradients.
+- The all-reduce (see [[Collective Communication]]): a ring all-reduce sends and receives about $$2\frac{p-1}{p}$$ times the gradient size per GPU, nearly independent of $$p$$; overlapping it with the backward pass by bucketing gradients.
 - ZeRO stages: shard optimizer state (stage 1), plus gradients (stage 2), plus parameters (stage 3, = PyTorch FSDP); memory per GPU goes from $$16N$$ toward $$16N/p$$ bytes at the cost of extra all-gathers.
 - Worked example idea: a 7B model (112 GB of training state) on 8 GPUs with ZeRO-3 → 14 GB of state per GPU, plus activations.
 - Limits: global batch size grows with $$p$$ (with optimization consequences), and per-GPU activations do not shrink — gradient accumulation and activation checkpointing help.

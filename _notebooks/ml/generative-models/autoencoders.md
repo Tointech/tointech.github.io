@@ -2,13 +2,13 @@
 title: Autoencoders and VAEs
 status: seed
 updated: 2026-12-05
-order: 2
+order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
 ---
 > **Why it matters.** An autoencoder squeezes data through a small bottleneck and learns to rebuild it, which gives compact learned features; the variational autoencoder (VAE) turns that bottleneck into a probability distribution you can sample from, making it a true generative model. VAE-style latent spaces are also where modern image diffusion models (latent diffusion) do their work.
 
-**Builds on:** [[Neural Networks]] · [[Principal Component Analysis]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[KL Divergence]]<br>**Leads to:** [[Generative Adversarial Networks]] · [[Diffusion Models]]
+**Builds on:** [[Neural Networks]] · [[Principal Component Analysis]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[KL Divergence]]<br>**Leads to:** [[Generative Adversarial Networks]] · [[Diffusion Models]] · [[Contrastive Learning]]
 {: .nb-path}
 
 *Not written yet — outline below.*

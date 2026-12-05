@@ -8,7 +8,7 @@ aliases: [Model Parallelism]
 ---
 > **Why it matters.** When a single layer's matrices or a model's activations no longer fit on one GPU — or when one GPU per replica would be too slow — you split the model itself. Tensor parallelism splits each matrix multiplication across GPUs; pipeline parallelism splits the stack of layers. Together with data parallelism they form the "3D parallelism" used to train the largest Transformers.
 
-**Builds on:** [[Matrix Multiplication]] · [[Transformer]] · [[How a GPU Works]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]]<br>**Leads to:** [[FlashAttention]] · [[KV Cache]]
+**Builds on:** [[Matrix Multiplication]] · [[Transformer]] · [[How a GPU Works]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]]<br>**Leads to:** [[FlashAttention]] · [[KV Cache]] · [[Collective Communication]]
 {: .nb-path}
 
 *Not written yet — outline below.*

@@ -86,3 +86,4 @@ layout: notebook-book
   {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
+{% if content contains 'nb-widget' %}<script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url }}"></script>{% endif %}

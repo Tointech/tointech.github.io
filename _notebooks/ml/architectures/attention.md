@@ -2,7 +2,7 @@
 title: Attention
 status: leaf
 updated: 2026-12-05
-order: 8
+order: 4
 tags: [deep-learning, nlp]
 ---
 > **Why it matters.** The meaning of a word depends on other words, sometimes far away: in "the animal didn't cross the street because it was too tired", *it* refers to *animal*. Attention lets every token look directly at every other token and pull in information from the relevant ones, with weights learned from data. It replaced the step-by-step memory of [[RNN|recurrent networks]] and is the core operation of the [[Transformer]].
@@ -117,6 +117,11 @@ The stable way gives the same row for "sat": subtract the max 2.828 to get expon
 - sat: $$0.045 \cdot (0,1) + 0.768 \cdot (1,0) + 0.187 \cdot (1,1) = (0.955, 0.232)$$
 
 The output for "sat" is now close to the value of "cat", $$(1, 0)$$: the verb has pulled in information about its subject.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div>
+<figcaption>Try it: the scaled scores QKᵀ/√2 from step 1 of the worked example. Hover a row to see its softmax weights; the row for "sat" should read 0.045, 0.768, 0.187. Turn on the causal mask: "the" can now only attend to itself (weight 1), and "cat" renormalises over "the" and "cat" to 0.20 and 0.80.</figcaption>
+</figure>
 
 ## Where it shows up
 - The [[Transformer]] is built from multi-head self-attention plus an MLP, repeated many times.

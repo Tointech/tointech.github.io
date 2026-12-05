@@ -70,6 +70,11 @@ $$
 <figcaption>Figure 1. The normal density with its 1σ, 2σ and 3σ bands (darker = closer to the mean). They contain about 68.3%, 95.4% and 99.7% of the probability.</figcaption>
 </figure>
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gaussian" data-config='{"mu":0,"sigma":1}'></div>
+<figcaption>Try it: move μ and the whole bell slides without changing shape. Double σ and the curve gets twice as wide and half as tall (peak 1/(σ√2π)), because the area must stay 1; the ±1σ and ±2σ bands still hold about 68% and 95% of it.</figcaption>
+</figure>
+
 **Multivariate.** For a vector $$\mathbf{x} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$ and covariance matrix $$\Sigma$$:
 
 $$

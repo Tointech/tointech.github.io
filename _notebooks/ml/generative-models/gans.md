@@ -2,7 +2,7 @@
 title: Generative Adversarial Networks
 status: seed
 updated: 2026-12-05
-order: 3
+order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
 ---

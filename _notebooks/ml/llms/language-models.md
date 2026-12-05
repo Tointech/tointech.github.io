@@ -1,0 +1,141 @@
+---
+title: Language Models
+status: leaf
+updated: 2026-12-05
+order: 1
+tags: [llms, nlp]
+aliases: [Language Model, Next-Token Prediction, Perplexity]
+---
+> **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: *what comes next?* Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
+
+**Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[KV Cache]]
+{: .nb-path}
+
+## Intuition
+Cover the end of a sentence and guess the next word: "the cat sat on the ...". You would not name one word with certainty; you would spread your belief over *mat*, *floor*, *sofa*, ... A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.
+
+The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can *write* text by playing the game against itself, one token at a time.
+
+## The idea
+**The chain rule of probability.** Text is a sequence of tokens $$x_1, \dots, x_T$$ from a vocabulary of size $$V$$ (see [[Tokenization]]). Any joint distribution can be written exactly as
+
+$$
+p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_{<t}) .
+$$
+
+No assumption is made here: it is just the definition of conditional probability applied $$T - 1$$ times. All the modelling is in how we compute each factor. An *n-gram* model truncates the history to the last $$n - 1$$ tokens and counts; an [[RNN]] squeezes the history into a hidden state; a decoder-only [[Transformer]] looks at the whole prefix with causal [[Attention]].
+
+**The model.** At position $$t$$ the network turns the prefix into a vector $$h_t \in \mathbb{R}^d$$, multiplies by an output matrix to get one logit per vocabulary entry, and applies a [[Softmax]]:
+
+$$
+p_\theta(x_t = v \mid x_{<t}) = \operatorname{softmax}(W_{\text{out}}\, h_t)_v , \qquad W_{\text{out}} \in \mathbb{R}^{V \times d}.
+$$
+
+**The loss.** Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
+
+$$
+\mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t}) .
+$$
+
+This is the [[Cross-Entropy]] between the data distribution and the model, measured in nats per token (bits if you use $$\log_2$$). Its floor is the entropy of language itself, not zero.
+
+**Teacher forcing.** Inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position $$t$$ from seeing tokens after $$t$$, all $$T$$ predictions are computed in *one* parallel forward pass, always conditioning on the true prefix rather than on the model's own guesses.
+
+**Perplexity.** The exponential of the loss,
+
+$$
+\mathrm{PPL} = \exp(\mathcal{L}) = \Big( \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t}) \Big)^{-1/T},
+$$
+
+is the inverse geometric mean of the probabilities given to the true tokens. Read it as "the model is as uncertain as if it were choosing uniformly among PPL tokens". A uniform model over $$V$$ tokens has $$\mathcal{L} = \log V$$ and $$\mathrm{PPL} = V$$; with GPT-2's $$V = 50{,}257$$ that is a loss of 10.82 nats, which is roughly where a freshly initialized model starts.
+
+**Autoregressive generation.** To write text, sample from the model's own predictions and feed them back:
+
+1. start with a prompt $$x_{1:t}$$;
+2. compute $$p_\theta(\cdot \mid x_{1:t})$$ and pick a token $$x_{t+1}$$ from it (greedily or by sampling, see [[Decoding and Sampling]]);
+3. append it and repeat until an end-of-text token or a length limit.
+
+Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix ([[KV Cache]]) makes each step cheap.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 270" width="600" role="img" aria-label="The sentence the cat sat on the mat unrolled into six next-token predictions: inputs shifted right by one, targets on top with the probability the model gives each">
+<text class="ts" x="8" y="22">target</text><text class="ts" x="8" y="48">p(target)</text><text class="ts" x="8" y="66">−log p</text><text class="ts" x="8" y="232">input</text>
+<rect class="fm" x="80" y="8" width="60" height="22" rx="4"/><text class="t tc" x="110" y="24">the</text>
+<text class="t tc" x="110" y="48">0.20</text><text class="ts tc" x="110" y="66">1.61</text>
+<rect class="f2" x="104" y="81.5" width="12" height="22.5"/>
+<line class="ax" x1="110" y1="140" x2="110" y2="110"/><polygon class="f1" points="106,114 114,114 110,106"/>
+<line class="ax" x1="110" y1="216" x2="110" y2="180"/><polygon class="f1" points="106,184 114,184 110,176"/>
+<rect class="fb" x="80" y="216" width="60" height="24" rx="4"/><rect class="c1" x="80" y="216" width="60" height="24" rx="4"/><text class="t tc" x="110" y="233">‹bos›</text>
+<rect class="fm" x="162" y="8" width="60" height="22" rx="4"/><text class="t tc" x="192" y="24">cat</text>
+<text class="t tc" x="192" y="48">0.10</text><text class="ts tc" x="192" y="66">2.30</text>
+<rect class="f2" x="186" y="71.8" width="12" height="32.2"/>
+<line class="ax" x1="192" y1="140" x2="192" y2="110"/><polygon class="f1" points="188,114 196,114 192,106"/>
+<line class="ax" x1="192" y1="216" x2="192" y2="180"/><polygon class="f1" points="188,184 196,184 192,176"/>
+<rect class="fb" x="162" y="216" width="60" height="24" rx="4"/><rect class="c1" x="162" y="216" width="60" height="24" rx="4"/><text class="t tc" x="192" y="233">the</text>
+<rect class="fm" x="244" y="8" width="60" height="22" rx="4"/><text class="t tc" x="274" y="24">sat</text>
+<text class="t tc" x="274" y="48">0.40</text><text class="ts tc" x="274" y="66">0.92</text>
+<rect class="f2" x="268" y="91.2" width="12" height="12.8"/>
+<line class="ax" x1="274" y1="140" x2="274" y2="110"/><polygon class="f1" points="270,114 278,114 274,106"/>
+<line class="ax" x1="274" y1="216" x2="274" y2="180"/><polygon class="f1" points="270,184 278,184 274,176"/>
+<rect class="fb" x="244" y="216" width="60" height="24" rx="4"/><rect class="c1" x="244" y="216" width="60" height="24" rx="4"/><text class="t tc" x="274" y="233">cat</text>
+<rect class="fm" x="326" y="8" width="60" height="22" rx="4"/><text class="t tc" x="356" y="24">on</text>
+<text class="t tc" x="356" y="48">0.60</text><text class="ts tc" x="356" y="66">0.51</text>
+<rect class="f2" x="350" y="96.8" width="12" height="7.2"/>
+<line class="ax" x1="356" y1="140" x2="356" y2="110"/><polygon class="f1" points="352,114 360,114 356,106"/>
+<line class="ax" x1="356" y1="216" x2="356" y2="180"/><polygon class="f1" points="352,184 360,184 356,176"/>
+<rect class="fb" x="326" y="216" width="60" height="24" rx="4"/><rect class="c1" x="326" y="216" width="60" height="24" rx="4"/><text class="t tc" x="356" y="233">sat</text>
+<rect class="fm" x="408" y="8" width="60" height="22" rx="4"/><text class="t tc" x="438" y="24">the</text>
+<text class="t tc" x="438" y="48">0.70</text><text class="ts tc" x="438" y="66">0.36</text>
+<rect class="f2" x="432" y="99.0" width="12" height="5.0"/>
+<line class="ax" x1="438" y1="140" x2="438" y2="110"/><polygon class="f1" points="434,114 442,114 438,106"/>
+<line class="ax" x1="438" y1="216" x2="438" y2="180"/><polygon class="f1" points="434,184 442,184 438,176"/>
+<rect class="fb" x="408" y="216" width="60" height="24" rx="4"/><rect class="c1" x="408" y="216" width="60" height="24" rx="4"/><text class="t tc" x="438" y="233">on</text>
+<rect class="fm" x="490" y="8" width="60" height="22" rx="4"/><text class="t tc" x="520" y="24">mat</text>
+<text class="t tc" x="520" y="48">0.25</text><text class="ts tc" x="520" y="66">1.39</text>
+<rect class="f2" x="514" y="84.6" width="12" height="19.4"/>
+<line class="ax" x1="520" y1="140" x2="520" y2="110"/><polygon class="f1" points="516,114 524,114 520,106"/>
+<line class="ax" x1="520" y1="216" x2="520" y2="180"/><polygon class="f1" points="516,184 524,184 520,176"/>
+<rect class="fb" x="490" y="216" width="60" height="24" rx="4"/><rect class="c1" x="490" y="216" width="60" height="24" rx="4"/><text class="t tc" x="520" y="233">the</text>
+<rect class="fm" x="74" y="140" width="482" height="36" rx="6"/><rect class="c3" x="74" y="140" width="482" height="36" rx="6"/>
+<text class="t tc" x="315" y="163">causal Transformer: position t sees only inputs 1…t</text>
+<text class="ts" x="80" y="262">loss = mean of the orange bars = 1.18 nats · perplexity = exp(1.18) ≈ 3.26</text>
+</svg><figcaption>Figure 1. One training sequence gives six prediction problems at once. Inputs are the targets shifted right by one; the causal mask makes each position see only its prefix. Orange bars are the per-token losses −log p; their mean is the training loss.</figcaption>
+</figure>
+
+## Worked example
+Score the sentence "the cat sat on the mat" (six tokens) under a model that gives these probabilities to the true next tokens (Figure 1):
+
+| t | prefix | target | $$p_\theta(x_t \mid x_{<t})$$ | $$-\log p$$ |
+|---|---|---|---|---|
+| 1 | ‹bos› | the | 0.20 | 1.609 |
+| 2 | the | cat | 0.10 | 2.303 |
+| 3 | the cat | sat | 0.40 | 0.916 |
+| 4 | the cat sat | on | 0.60 | 0.511 |
+| 5 | ... sat on | the | 0.70 | 0.357 |
+| 6 | ... on the | mat | 0.25 | 1.386 |
+
+1. **Joint probability** (chain rule): $$0.20 \times 0.10 \times 0.40 \times 0.60 \times 0.70 \times 0.25 = 0.00084$$.
+2. **Total negative log-likelihood**: $$1.609 + 2.303 + 0.916 + 0.511 + 0.357 + 1.386 = 7.082 = -\log 0.00084$$.
+3. **Loss** (mean per token): $$7.082 / 6 = 1.180$$ nats.
+4. **Perplexity**: $$e^{1.180} = 3.26$$. Check: the geometric mean of the six probabilities is $$0.00084^{1/6} = 0.307 = 1/3.26$$.
+
+So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: "cat" after "the" (many nouns are possible) and the first token, while "the" after "sat on" is cheap. Function words are easy; content words carry the information.
+
+## Where it shows up
+- [[Tokenization]] decides what a "token" is, and therefore what $$V$$, the loss per token and the perplexity mean; compare models by bits per byte when tokenizers differ.
+- [[Pretraining and Scaling Laws]]: this loss falls as a smooth power law in model size, data and compute.
+- [[Decoding and Sampling]] turns the next-token distribution into text: greedy, beam search, temperature, top-k, top-p.
+- [[Fine-Tuning and LoRA]] and [[RLHF and DPO]] keep the same model but change the data or the objective, so it follows instructions and preferences.
+- [[KV Cache]] and [[Inference Serving]] exist because generation is one sequential forward pass per token.
+
+## Pitfalls
+- **Perplexities are not comparable across tokenizers.** A tokenizer with longer tokens has fewer, harder predictions per sentence; the same model quality gives a different per-token perplexity.
+- **Off-by-one in the targets.** Logits at position $$t$$ predict token $$t+1$$; forgetting the shift trains a model to copy its input and reach a near-zero loss.
+- **Low loss is not good generation.** Teacher forcing always conditions on true prefixes; at generation time errors compound, and the most likely sequence is often bland and repetitive.
+
+## Learn more
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.
+- [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): "makemore" (bigram to MLP character models, with the loss and sampling loop) and "Let's build GPT".
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): assignment 1 builds the tokenizer, Transformer LM, cross-entropy loss and training loop yourself.
+- [Deep Learning book](https://www.deeplearningbook.org/), ch. 10 (sequence modeling) for RNN language models and teacher forcing.
+- [GPT-3 paper (Brown et al., 2020)](https://arxiv.org/abs/2005.14165): what plain next-token prediction can do at scale.

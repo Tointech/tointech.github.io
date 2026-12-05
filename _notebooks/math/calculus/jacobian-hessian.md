@@ -8,7 +8,7 @@ aliases: [Jacobian, Hessian]
 ---
 > **Why it matters.** The Jacobian is the derivative of a vector-valued function (a whole layer), so backpropagation is a chain of Jacobian products; the Hessian is the curvature of the loss, which explains why training is fast in some directions and painfully slow in others.
 
-**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Leads to:** [[Taylor Series]] · [[Backpropagation]] · [[Convexity]] · [[Momentum and Adam]]
+**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Leads to:** [[Taylor Series]] · [[Matrix Calculus]] · [[Backpropagation]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 *Not written yet — outline below.*

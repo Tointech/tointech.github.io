@@ -1,0 +1,117 @@
+---
+title: CLIP
+status: leaf
+updated: 2026-12-05
+order: 3
+tags: [multimodal, vision]
+aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
+---
+> **Why it matters.** A supervised classifier only knows the 1,000 classes it was trained on. CLIP learns from 400 million image–caption pairs scraped from the web, putting images and text into one shared embedding space. Afterwards you can classify into *any* set of classes by writing them as sentences, retrieve images with text queries, and reuse its image encoder as the eyes of [[Vision-Language Models]].
+
+**Builds on:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Leads to:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]]
+{: .nb-path}
+
+## Intuition
+Captions on the web are noisy but free labels: a photo posted with "my golden retriever catching a frisbee" says a lot about what is in it. Instead of predicting the caption word by word (slow to learn), CLIP plays a matching game. Take a batch of $$N$$ images and their $$N$$ captions, shuffle the captions, and ask the model to put them back: which caption belongs to which image? This is [[Contrastive Learning]] where the two "views" of a thing are a picture and a sentence.
+
+Once images and sentences share a space, a class name is just another sentence. To recognise a dog, embed "a photo of a dog", "a photo of a cat", ... and pick the caption closest to the image. No training images of those classes are needed: **zero-shot classification**.
+
+## The idea
+**Dual encoders.** An image encoder $$f_I$$ (a ResNet or a [[ViT]]) and a text encoder $$f_T$$ (a [[Transformer]]; its output at the end-of-text token summarises the caption). Linear maps $$W_I, W_T$$ project both into a shared $$d$$-dimensional space, followed by L2 normalisation:
+
+$$
+u_i = \frac{W_I f_I(x_i)}{\lVert W_I f_I(x_i) \rVert}, \qquad v_j = \frac{W_T f_T(t_j)}{\lVert W_T f_T(t_j) \rVert}, \qquad \ell_{ij} = \frac{u_i^\top v_j}{\tau} .
+$$
+
+$$u_i^\top v_j$$ is the [[Cosine Similarity]] of image $$i$$ and caption $$j$$; the $$N \times N$$ matrix of logits has the true pairs on its diagonal.
+
+**Symmetric InfoNCE.** Classify the right caption for each image (softmax over a row) *and* the right image for each caption (softmax over a column), and average:
+
+$$
+\mathcal{L} = \frac{1}{2N} \sum_{i=1}^{N} \left[ -\log \frac{e^{\ell_{ii}}}{\sum_{j} e^{\ell_{ij}}} \;-\; \log \frac{e^{\ell_{ii}}}{\sum_{j} e^{\ell_{ji}}} \right] .
+$$
+
+In code this is two cross-entropy calls on the same logit matrix with labels $$0, 1, \dots, N-1$$, once along rows and once along columns.
+
+**Learned temperature.** $$\tau$$ is a trainable parameter (stored as a log-scale), initialised at 0.07 and clipped so that $$1/\tau \le 100$$. Trained CLIP models sit at that limit, so logits are cosines times 100.
+
+**Scale.** The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767 negative captions), and a 63M-parameter text Transformer with a BPE vocabulary of about 49k tokens and a maximum of 76 tokens per caption. The best image encoder was a ViT-L/14 at 336 pixels.
+
+**Zero-shot classification.** For classes $$c = 1, \dots, C$$ embed a prompt such as "a photo of a {class}." to get $$v_c$$; then
+
+$$
+p(y = c \mid x) = \frac{\exp(u^\top v_c / \tau)}{\sum_{c'=1}^{C} \exp(u^\top v_{c'} / \tau)} .
+$$
+
+This is exactly a linear [[Softmax]] classifier whose weight vectors are written by the text encoder. Averaging the embeddings of several templates ("a photo of a {class}.", "a blurry photo of a {class}.", ...) is called prompt ensembling and adds a few points of accuracy. Zero-shot CLIP ViT-L/14@336 reached 76.2% top-1 on ImageNet, matching a ResNet-50 trained on the 1.28M labelled ImageNet images, without using any of them.
+
+**Medical variants.** The same recipe has been applied to medical data: CLIP-style models trained on radiographs paired with report text, and on histopathology images paired with captions from textbooks, papers and educational material. They give zero-shot tile classification and text-to-image search in a domain where web CLIP knows little.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 250" width="640" role="img" aria-label="CLIP: N captions through a text encoder and N images through an image encoder give an N by N similarity matrix whose diagonal holds the true pairs">
+<text class="t" x="20" y="34">N captions</text>
+<line class="ax" x1="92" y1="30" x2="116" y2="30"/><path class="ax" d="M109,26 L116,30 L109,34"/>
+<rect class="fm" x="120" y="12" width="140" height="36"/><text class="t tc" x="190" y="35">text encoder</text>
+<path class="ax" d="M260,30 H405 V64"/><path class="ax" d="M401,57 L405,64 L409,57"/>
+<text class="t" x="20" y="164">N images</text>
+<line class="ax" x1="86" y1="160" x2="116" y2="160"/><path class="ax" d="M109,156 L116,160 L109,164"/>
+<rect class="fm" x="120" y="142" width="140" height="36"/><text class="t tc" x="190" y="165">image encoder</text>
+<line class="ax" x1="260" y1="160" x2="286" y2="160"/><path class="ax" d="M279,156 L286,160 L279,164"/>
+<text class="t tc" x="355" y="80">T₁</text><text class="t tc" x="405" y="80">T₂</text><text class="t tc" x="455" y="80">T₃</text>
+<text class="t tc" x="306" y="114">I₁</text><text class="t tc" x="306" y="164">I₂</text><text class="t tc" x="306" y="214">I₃</text>
+<rect class="f3" x="330" y="88" width="50" height="50" fill-opacity="0.5"/><rect class="fm" x="380" y="88" width="50" height="50"/><rect class="fm" x="430" y="88" width="50" height="50"/>
+<rect class="fm" x="330" y="138" width="50" height="50"/><rect class="f3" x="380" y="138" width="50" height="50" fill-opacity="0.5"/><rect class="fm" x="430" y="138" width="50" height="50"/>
+<rect class="fm" x="330" y="188" width="50" height="50"/><rect class="fm" x="380" y="188" width="50" height="50"/><rect class="f3" x="430" y="188" width="50" height="50" fill-opacity="0.5"/>
+<path class="cm" d="M330,88 H480 V238 H330 Z M380,88 V238 M430,88 V238 M330,138 H480 M330,188 H480"/>
+<text class="ts tc" x="355" y="117">I₁·T₁</text><text class="ts tc" x="405" y="117">I₁·T₂</text><text class="ts tc" x="455" y="117">I₁·T₃</text>
+<text class="ts tc" x="355" y="167">I₂·T₁</text><text class="ts tc" x="405" y="167">I₂·T₂</text><text class="ts tc" x="455" y="167">I₂·T₃</text>
+<text class="ts tc" x="355" y="217">I₃·T₁</text><text class="ts tc" x="405" y="217">I₃·T₂</text><text class="ts tc" x="455" y="217">I₃·T₃</text>
+<text class="ts" x="495" y="110">green = true pairs</text>
+<text class="ts" x="495" y="140">rows: image → text</text>
+<text class="ts" x="495" y="160">columns: text → image</text>
+<text class="ts" x="495" y="190">loss = mean of both</text>
+<text class="ts" x="495" y="205">cross-entropies</text>
+</svg>
+<figcaption>Figure 1. CLIP training. Both encoders map into one space; the N × N matrix of cosine similarities (divided by τ) is classified along rows and along columns, with the diagonal as the correct answer. Every off-diagonal cell is a negative.</figcaption>
+</figure>
+
+## Worked example
+**Training loss.** Three images (dog, cat, tiger) and their captions ("a dog catching a frisbee", "a cat asleep on a sofa", "a tiger in tall grass"). Typical CLIP cosines are small, around 0.1 to 0.35. With $$\tau = 0.05$$ the logits are $$20 \times$$ the cosines:
+
+$$
+S = \begin{pmatrix} 0.32 & 0.18 & 0.12 \\ 0.20 & 0.30 & 0.15 \\ 0.10 & 0.24 & 0.28 \end{pmatrix} \;\Rightarrow\; \frac{S}{\tau} = \begin{pmatrix} 6.4 & 3.6 & 2.4 \\ 4.0 & 6.0 & 3.0 \\ 2.0 & 4.8 & 5.6 \end{pmatrix} .
+$$
+
+1. **Image → text (rows).** Row softmaxes put $$0.927$$, $$0.844$$, $$0.677$$ on the diagonal. Losses $$-\log p$$: $$0.076, 0.170, 0.390$$; mean $$0.212$$. The tiger image is hardest: the cat caption takes 0.304 of its probability.
+2. **Text → image (columns).** Column 1: $$e^{6.4} = 601.8$$ out of $$601.8 + 54.6 + 7.4 = 663.8$$, so $$p = 0.907$$. The diagonal probabilities are $$0.907, 0.718, 0.897$$; losses $$0.098, 0.331, 0.109$$; mean $$0.179$$. Here the cat caption is hardest, because the tiger image also matches it.
+3. **Symmetric loss:** $$(0.212 + 0.179)/2 = 0.196$$, against $$\log 3 = 1.099$$ at chance.
+
+**Zero-shot.** A new dog image has cosines $$(0.31, 0.26, 0.17)$$ with "a photo of a dog / cat / car". With the trained scale $$1/\tau = 100$$ the logits are $$(31, 26, 17)$$ and
+
+$$
+p = \frac{(1,\ e^{-5},\ e^{-14})}{1 + e^{-5} + e^{-14}} = (0.993,\ 0.007,\ 0.000) .
+$$
+
+A gap of only 0.05 in cosine becomes 99% confidence. At the initial $$\tau = 0.07$$ the same cosines give $$(0.615, 0.301, 0.083)$$: same ranking, very different calibration.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog photo","cat photo","tiger photo","car photo"],"cols":["a dog catching a frisbee","a cat asleep on a sofa","a tiger in tall grass","a red car on a street"],"sim":[[0.32,0.18,0.12,0.08],[0.20,0.30,0.15,0.09],[0.10,0.24,0.28,0.07],[0.06,0.08,0.05,0.29]],"temperature":0.05,"title_rows":"images","title_cols":"captions"}'></div>
+<figcaption>Try it: the worked example plus a car. Click the tiger row to see the cat caption compete. Lower the temperature to 0.01 (trained CLIP) and every row becomes near one-hot; raise it to 0.07 (CLIP at initialisation) and the loss climbs toward chance.</figcaption>
+</figure>
+
+## Where it shows up
+- [[Vision-Language Models]] such as LLaVA use CLIP's ViT as the image encoder and feed its patch features to a language model.
+- [[Retrieval-Augmented Generation]] over images: embed a text query, find the nearest image embeddings by [[Cosine Similarity]], and give them to the model.
+- [[Diffusion Models]] for text-to-image generation condition on CLIP-style text embeddings, and CLIP similarity is used to filter web image–text datasets.
+- [[Multiple Instance Learning]]: pathology CLIP models score each tile of a slide against class prompts, and the tile scores are aggregated into a slide-level prediction.
+
+## Pitfalls
+- **Prompt sensitivity.** "dog" versus "a photo of a dog." changes accuracy; ambiguous class names (a "crane" bird or machine, a "boxer" dog or athlete) need context in the prompt.
+- **Weak compositionality.** CLIP embeddings behave partly like a bag of concepts: counting, spatial relations ("left of") and negation are unreliable.
+- **Domain shift.** Web captions rarely describe H&E-stained tissue; generic CLIP zero-shot on histology is weak and prompts need the domain's vocabulary (or a domain-specific model).
+- **Small batches.** The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task.
+
+## Learn more
+- [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts "Contrastive Representation Learning" and "Generalized Visual Language Models" place CLIP among related methods.
+- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): the image-only contrastive recipe CLIP's loss generalises.

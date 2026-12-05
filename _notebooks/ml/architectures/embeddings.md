@@ -2,13 +2,13 @@
 title: Embeddings
 status: leaf
 updated: 2026-12-05
-order: 7
+order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
 ---
 > **Why it matters.** Networks compute with vectors, but words, users, products and image patches are discrete things. An embedding maps each discrete item to a learned vector so that similar items get similar vectors. It is the first layer of every language model, and "find the nearest embedding" is the core of search, recommendation and retrieval.
 
-**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Leads to:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]]
+**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Leads to:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]]
 {: .nb-path}
 
 ## Intuition
@@ -77,6 +77,7 @@ $$
 - The [[Transformer]] and [[Language Models]] start with an embedding lookup and often end with the same matrix as the output layer.
 - Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]].
 - [[Autoencoders and VAEs]] learn embeddings (latent codes) of whole images.
+- [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
 
 ## Pitfalls
 - **Reading too much into analogies.** king − man + woman ≈ queen works for some relations and some embeddings; it is a striking illustration, not a reliable law.

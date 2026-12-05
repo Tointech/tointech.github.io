@@ -8,7 +8,7 @@ aliases: [Counting FLOPs]
 ---
 > **Why it matters.** Before you train or serve a model you should know, within a factor of two, how many FLOPs it needs, how many bytes it occupies, and how long that will take on your GPUs. A few multiplications answer "does a 7B model fit on one GPU?", "how many GPU-days is this run?" and "why is generation slow?" — and they explain why sharding, FlashAttention and the KV cache exist.
 
-**Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[FlashAttention]] · [[KV Cache]]
+**Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Intuition
@@ -132,6 +132,11 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
 5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores. That second number is why [[FlashAttention]] never materializes the score matrix.
 6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>
+<figcaption>Try it: the 7B model of step 6, serving a batch of 16 requests of 4096 tokens: 0.5 MiB per token, 32 GiB of cache on top of 14 GB of weights. Cut the KV heads from 32 to 8 (grouped-query attention) or the bytes from 2 to 1 (fp8 cache) and see how many more requests or tokens fit in 80 GB.</figcaption>
+</figure>
 
 ## Where it shows up
 - [[Data Parallelism]]: the 16 bytes/parameter of training state is what [[ZeRO]] and [[FSDP]] shard across GPUs.

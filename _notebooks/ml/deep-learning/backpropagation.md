@@ -7,7 +7,7 @@ tags: [deep-learning, optimization]
 ---
 > **Why it matters.** [[Gradient Descent]] needs the derivative of the loss with respect to *every* weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It is nothing more than the [[Chain Rule]] applied in a clever order, and it is what every deep learning framework does when you call `loss.backward()`.
 
-**Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[RNN]] · [[Transformer]]
+**Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]]
 {: .nb-path}
 
 ## Intuition
@@ -98,7 +98,7 @@ Take the tiny network of Figure 1 with input $$x = 2$$, target $$y = 2.5$$ and w
 ## Where it shows up
 - Every [[Neural Networks|neural network]] trained with [[SGD]] or [[Adam]] gets its gradients this way; frameworks (PyTorch, JAX) build the graph automatically.
 - [[RNN|Recurrent networks]] are trained by *backpropagation through time*: unroll the loop and backprop through the unrolled graph.
-- Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates [[Activation Functions|ReLU]], [[Initialization and Normalization]] and the residual connections of the [[Transformer]].
+- Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates [[Activation Functions|ReLU]], [[Initialization and Normalization]] and the [[Residual Connections|residual connections]] of ResNets and the [[Transformer]].
 - Storing activations for the backward pass dominates training memory; see [[FLOPs and Memory of a Transformer]] (backward ≈ 2× forward FLOPs) and [[Mixed-Precision Training]] (loss scaling keeps tiny fp16 gradients from rounding to zero).
 - [[Policy Gradients]] and [[Diffusion Models]] are trained by backprop through very different losses; the machinery is the same.
 

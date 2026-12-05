@@ -5,10 +5,11 @@ updated: 2026-12-05
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
+parents: [Loss Functions]
 ---
 > **Why it matters.** Cross-entropy is *the* loss for classification and language modeling: it scores how well a predicted distribution matches the true one. KL divergence is the "distance" between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.
 
-**Builds on:** [[Entropy]] · [[Maximum Likelihood Estimation]]<br>**Leads to:** [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]]
+**Builds on:** [[Entropy]] · [[Maximum Likelihood Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]]
 {: .nb-path}
 
 ## Intuition

@@ -8,7 +8,7 @@ aliases: [Layer Normalization, Batch Normalization]
 ---
 > **Why it matters.** A deep network trains only if signals and gradients keep a sensible scale as they pass through many layers. Careful weight initialization sets that scale at step 0; normalization layers (BatchNorm, LayerNorm) keep it there during training, and LayerNorm sits in every [[Transformer]] block.
 
-**Builds on:** [[Expectation and Variance]] · [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[CNN]] · [[Transformer]]
+**Builds on:** [[Expectation and Variance]] · [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[Residual Connections]] · [[Dropout]] · [[CNN]] · [[Transformer]]
 {: .nb-path}
 
 *Not written yet — outline below.*

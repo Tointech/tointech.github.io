@@ -2,7 +2,7 @@
 title: Positional Encoding
 status: leaf
 updated: 2026-12-05
-order: 9
+order: 5
 tags: [deep-learning, nlp]
 ---
 > **Why it matters.** [[Attention]] treats its input as a *set*: shuffle the tokens and the outputs are shuffled the same way, nothing else changes. So without extra help, "dog bites man" and "man bites dog" look identical to a Transformer. A positional encoding adds a position-dependent vector to each token embedding so that order becomes visible.

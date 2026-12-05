@@ -8,7 +8,7 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 ---
 > **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, "take a step against the gradient".
 
-**Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian and Hessian]] · [[Gradient Descent]]
+**Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian and Hessian]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## Intuition

@@ -2,7 +2,7 @@
 title: Recurrent Neural Networks
 status: seed
 updated: 2026-12-05
-order: 6
+order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
 ---

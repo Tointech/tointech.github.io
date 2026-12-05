@@ -2,12 +2,12 @@
 title: Transformer
 status: leaf
 updated: 2026-12-05
-order: 10
+order: 6
 tags: [deep-learning, nlp]
 ---
 > **Why it matters.** The Transformer is the architecture behind GPT, BERT, vision transformers and most modern diffusion models. It is a simple stack of identical blocks, each combining [[Attention]] with a small MLP, and it processes all tokens of a sequence in parallel, which makes it fast on GPUs and lets it scale to billions of parameters.
 
-**Builds on:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Backpropagation]]<br>**Leads to:** [[Language Models]] · [[Diffusion Models]] · [[FLOPs and Memory of a Transformer]]
+**Builds on:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Residual Connections]] · [[Backpropagation]]<br>**Leads to:** [[Language Models]] · [[Vision Transformer]] · [[Diffusion Models]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
 
 ## Intuition
@@ -16,7 +16,7 @@ Each token starts as a vector (its [[Embedding]] plus its position) and travels 
 1. **Communicate.** Multi-head self-attention lets each token gather information from the other tokens ("which noun does *it* refer to?").
 2. **Compute.** An MLP then processes each token *on its own*, turning the gathered information into new features.
 
-Both steps are wrapped in a **residual connection**: a block does not overwrite the token's vector, it *adds* an update to it. Think of a shared notepad per token (the "residual stream") that every layer reads from and writes a little more on. Residuals give gradients a direct path from the loss to the first layer, which is what makes stacks of 12, 48 or 100+ blocks trainable.
+Both steps are wrapped in a **[[Residual Connections|residual connection]]**: a block does not overwrite the token's vector, it *adds* an update to it. Think of a shared notepad per token (the "residual stream") that every layer reads from and writes a little more on. Residuals give gradients a direct path from the loss to the first layer, which is what makes stacks of 12, 48 or 100+ blocks trainable.
 
 ## The idea
 One block of the original (post-norm) Transformer maps token vectors $$X \in \mathbb{R}^{n \times d}$$ to new ones of the same shape:
@@ -97,7 +97,7 @@ Two observations: the MLP holds about two thirds of the block's parameters, and 
 
 ## Where it shows up
 - [[Language Models]] are decoder-only Transformers trained on next-token prediction.
-- [[Diffusion Models]] increasingly use Transformer backbones on image patches, and vision transformers treat a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]).
+- [[Diffusion Models]] increasingly use Transformer backbones on image patches, and the [[Vision Transformer]] treats a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]).
 - [[FLOPs and Memory of a Transformer]] turns the parameter count above into training cost (about 6 FLOPs per parameter per token); [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
 - Training at scale relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
 

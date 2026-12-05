@@ -7,7 +7,7 @@ tags: [information-theory]
 ---
 > **Why it matters.** Entropy measures how uncertain a distribution is — how surprised you expect to be by the outcome. It is the yardstick behind the cross-entropy loss used to train classifiers and language models, the information gain used to grow decision trees, and the entropy bonus that keeps reinforcement-learning policies exploring.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Cross-Entropy and KL Divergence]] · [[Decision Trees and Ensembles]] · [[Language Models]]
+**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Decision Trees and Ensembles]] · [[Language Models]]
 {: .nb-path}
 
 ## Intuition
@@ -68,6 +68,11 @@ $$
 3. **Fair die:** $$H = \log_2 6 \approx 2.585$$ bits ($$= \ln 6 \approx 1.792$$ nats).
 4. **Three outcomes with probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$:** $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits — no code can do better on average.
 5. **A classifier's output** $$(0.7, 0.2, 0.1)$$ has entropy $$\approx 0.80$$ nats ($$1.16$$ bits), against a maximum of $$\ln 3 \approx 1.10$$ nats for 3 classes: fairly confident, not certain.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["A","B","C"],"logits":[-0.357,-1.609,-2.303],"temperature":1}'></div>
+<figcaption>Try it: the logits are the logs of the classifier output in example 5, so at T = 1 the bars read (0.7, 0.2, 0.1) with entropy about 0.80 nats (1.16 bits). Raise the temperature and the entropy climbs toward its maximum ln 3 ≈ 1.10 nats (1.58 bits), the uniform distribution; lower it toward 0 and the entropy drops to 0 as one outcome becomes certain.</figcaption>
+</figure>
 
 ## Where it shows up
 - [[Cross-Entropy and KL Divergence]]: cross-entropy is the average surprise when you *expect* one distribution but data come from another; entropy is its lower bound.

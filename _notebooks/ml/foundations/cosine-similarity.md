@@ -8,7 +8,7 @@ parents: [Distance Measures]
 ---
 > **Why it matters.** When vectors encode *meaning* (documents, sentence embeddings, image features), their direction carries the signal and their length is mostly noise (document length, word frequency). Cosine similarity compares directions only, which is why it is the default score for semantic search, retrieval and contrastive learning.
 
-**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Leads to:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]]
+**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Leads to:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
 ## Intuition
@@ -89,7 +89,8 @@ Check the identity: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707,
 - [[Embeddings]]: nearest-neighbour search over word, sentence and image embeddings usually ranks by cosine.
 - [[Attention]] scores a query against keys with a dot product; with normalized queries and keys it is exactly cosine (times a temperature).
 - [[k-Nearest Neighbors]] on text or embeddings often uses cosine instead of Euclidean distance.
-- Contrastive learning (e.g. CLIP-style image-text training) pushes cosine similarity up for matching pairs and down for the rest.
+- [[Contrastive Learning]] (e.g. [[CLIP]]'s image-text training) pushes cosine similarity up for matching pairs and down for the rest.
+- [[Retrieval-Augmented Generation]] ranks document chunks by cosine similarity to the question's embedding before handing the best ones to the language model.
 - Weight vectors in [[Neural Networks]] are sometimes compared with cosine to see whether two units learned the same feature.
 
 ## Pitfalls

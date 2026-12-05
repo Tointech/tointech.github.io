@@ -8,7 +8,7 @@ aliases: [Expectation, Variance]
 ---
 > **Why it matters.** A training loss is an expectation (the average loss over the data distribution), and a mini-batch gradient is a noisy estimate of one. Variance tells you how noisy: it explains why bigger batches give smoother training, why we normalize activations, and the bias–variance tradeoff in generalization.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Dot Product and Norms]]<br>**Leads to:** [[Gaussian Distribution]] · [[Entropy]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]]
+**Builds on:** [[Random Variables and Distributions]] · [[Dot Product and Norms]]<br>**Leads to:** [[Gaussian Distribution]] · [[Sampling and Monte Carlo]] · [[Entropy]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]]
 {: .nb-path}
 
 ## Intuition

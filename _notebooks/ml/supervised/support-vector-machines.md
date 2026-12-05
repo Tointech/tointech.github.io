@@ -8,7 +8,7 @@ aliases: [SVM]
 ---
 > **Why it matters.** Among all lines that separate two classes, the SVM picks the one with the widest margin, which tends to generalize well; with the kernel trick it draws non-linear boundaries while still solving a convex problem. It was the state of the art before deep learning and is still the cleanest example of margins, duality and kernels.
 
-**Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]]
+**Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]]
 {: .nb-path}
 
 *Not written yet — outline below.*

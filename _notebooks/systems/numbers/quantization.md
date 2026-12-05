@@ -8,7 +8,7 @@ aliases: [int8, int4]
 ---
 > **Why it matters.** When a language model generates text one token at a time, the GPU spends most of its time *reading weights from memory*, not multiplying. Storing weights in 8 or 4 bits instead of 16 cuts that traffic and the memory footprint by 2–4×: a 70B model drops from about 140 GB in bf16 to about 36 GB in 4-bit, small enough for one 80 GB GPU. Quantization is how most open models are actually served and run on laptops.
 
-**Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Language Models]]<br>**Leads to:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[KV Cache]]
+**Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Language Models]]<br>**Leads to:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Intuition
@@ -112,6 +112,11 @@ $$
 4. Errors $$x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)$$, all within $$s/2 = 0.01$$.
 
 **Add one outlier**, $$25.4$$. Now $$s = 25.4/127 = 0.2$$, $$q = (3,\ -7,\ 0,\ 13,\ 127)$$ and $$\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)$$. Errors grow tenfold (up to $$0.09$$), and the small weight $$0.047$$ becomes exactly 0. Fixes: smaller groups (the outlier only ruins its own group), keeping outliers in higher precision (LLM.int8()), or rotating/rescaling weights before quantizing.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div>
+<figcaption>Try it: a bell-shaped weight vector quantised with absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow quickly: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels, as in the worked example.</figcaption>
+</figure>
 
 **Memory and speed for a 7B model.**
 

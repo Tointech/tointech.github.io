@@ -123,6 +123,11 @@ In many dimensions, a quadratic bowl has a different curvature along each eigenv
 <figcaption>Figure 1. Gradient descent on L(x, y) = ½x² + 5y² (curvatures 1 and 10), 40 steps from the same start. With η = 0.03 (blue) the steep y-direction settles quickly but the shallow x-direction crawls (factor 0.97 per step). With η = 0.19 (orange) x shrinks by 0.81 per step, but y flips sign each step (factor −0.9) and zig-zags across the valley. Any η above 2/10 = 0.2 diverges.</figcaption>
 </figure>
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"start":[-4,2.5]}'></div>
+<figcaption>Try it: the same bowl as Figure 1, L = ½(x² + 10y²). At η = 0.19 the path zig-zags across the steep y-direction; lower η to 0.03 and it stops zig-zagging but crawls along x; push η just past 0.2 and it diverges. Then, at a small η, raise the momentum to 0.9 and watch the shallow direction get covered much faster. Click the plot to start somewhere else.</figcaption>
+</figure>
+
 The algorithm in full:
 
 1. Initialise $$\theta_0$$ (randomly for neural networks, zeros are fine for linear models).

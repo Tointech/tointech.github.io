@@ -8,7 +8,7 @@ aliases: [Softmax Regression]
 ---
 > **Why it matters.** Whenever a model must choose one of $$K$$ options (an image class, the next token out of 100k, which word to attend to), it produces $$K$$ raw scores and needs a probability distribution over them. Softmax is that conversion, and with cross-entropy it gives the simplest gradient in deep learning: predicted minus true.
 
-**Builds on:** [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Entropy]] · [[Loss Functions]]<br>**Leads to:** [[Attention]] · [[Language Models]] · [[Neural Networks]] · [[Numerical Stability]]
+**Builds on:** [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Entropy]] · [[Loss Functions]]<br>**Leads to:** [[Attention]] · [[Language Models]] · [[Neural Networks]] · [[Numerical Stability]] · [[Decoding and Sampling]]
 {: .nb-path}
 
 ## Intuition
@@ -106,6 +106,11 @@ Logits for (cat, dog, bird): $$z = (2.0, 1.0, 0.1)$$, true class *cat*.
 
 With temperature $$T = 0.5$$ the logits double to $$(4, 2, 0.2)$$ and $$p = (0.864, 0.117, 0.019)$$; with $$T = 2$$ they halve and $$p = (0.502, 0.304, 0.194)$$.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","bird"],"logits":[2.0,1.0,0.1],"temperature":1}'></div>
+<figcaption>Try it: these are the logits of the worked example. Check p = (0.66, 0.24, 0.10) at T = 1, then set the temperature to 0.5 and to 2 to reproduce the other two results. Raise all three logits by the same amount and nothing changes (only differences matter); drag one logit far ahead of the others and watch the entropy fall toward 0.</figcaption>
+</figure>
+
 ## Computing it safely: the log-sum-exp trick
 
 $$e^{z}$$ overflows quickly in [[Floating-Point Numbers|floating point]]: in float64 for $$z > 709.8$$, in float32 for $$z > 88.7$$. Take logits $$z = (1000, 1001, 1002)$$. The naive formula computes $$e^{1000} = \infty$$ for every term and returns $$\infty / \infty$$ = NaN.
@@ -123,7 +128,7 @@ For the loss, never compute $$\log(\operatorname{softmax}(z))$$ in two steps; us
 ## Where it shows up
 
 - [[Attention]] turns query-key scores into weights over positions with a softmax (scaled by $$1/\sqrt{d}$$ to keep the logits from growing with dimension).
-- [[Language Models]] put a softmax over the whole vocabulary at every step; sampling temperature is the $$T$$ above.
+- [[Language Models]] put a softmax over the whole vocabulary at every step; sampling temperature is the $$T$$ above, and [[Decoding and Sampling]] adds top-k and top-p cut-offs on top of it.
 - [[Neural Networks]] for classification end in a linear layer plus softmax plus cross-entropy.
 - [[Numerical Stability]]: the log-sum-exp trick and fused softmax kernels.
 - Knowledge distillation trains a small model on a big model's softmax outputs at a raised temperature.

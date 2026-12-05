@@ -8,7 +8,7 @@ aliases: [Cross-Validation]
 ---
 > **Why it matters.** Training error is optimistic, so we need held-out data to estimate how a model will do on new inputs, and a second held-out set to choose hyperparameters without fooling ourselves.
 
-**Builds on:** [[Overfitting and Generalization]] · [[Regularization]]<br>**Leads to:** [[k-Nearest Neighbors]] · [[Decision Trees and Ensembles]] · [[Stochastic Gradient Descent]]
+**Builds on:** [[Overfitting and Generalization]] · [[Regularization]]<br>**Leads to:** [[Evaluation Metrics]] · [[k-Nearest Neighbors]] · [[Decision Trees and Ensembles]] · [[Stochastic Gradient Descent]]
 {: .nb-path}
 
 *Not written yet — outline below.*
