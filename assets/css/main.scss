@@ -36,14 +36,14 @@
  * Site customizations (Anh-Thu Le)
  ******************************************************************************/
 
-// Blue theme
+// Green theme
 :root {
-  --global-theme-color: #1a5fb4;
-  --global-hover-color: #0b3d7a;
+  --global-theme-color: #2e7d32;
+  --global-hover-color: #1b5e20;
 }
 html[data-theme="dark"] {
-  --global-theme-color: #62a0ea;
-  --global-hover-color: #99c1f1;
+  --global-theme-color: #66bb6a;
+  --global-hover-color: #a5d6a7;
 }
 
 // No footer bar
@@ -75,7 +75,7 @@ footer {
   font-weight: 500;
 }
 
-// Links inside bio and news text stay blue (theme sets strong/span text color)
+// Links inside bio and news text stay in the theme colour (theme sets strong/span text color)
 .post article .clearfix a,
 .post article .clearfix a strong,
 .news a,
