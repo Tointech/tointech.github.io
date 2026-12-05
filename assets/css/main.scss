@@ -932,3 +932,8 @@ html[data-theme="dark"] .nb-widget {
   border: 1px solid var(--global-divider-color);
   border-radius: 0.25rem;
 }
+
+// About page: smaller social icons (email, GitHub, Scholar, ...)
+.social .contact-icons {
+  font-size: 2rem !important;
+}
