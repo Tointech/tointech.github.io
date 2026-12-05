@@ -36,14 +36,14 @@
  * Site customizations (Anh-Thu Le)
  ******************************************************************************/
 
-// Green theme
+// Blue theme
 :root {
-  --global-theme-color: #2e7d32;
-  --global-hover-color: #1b5e20;
+  --global-theme-color: #1a5fb4;
+  --global-hover-color: #0b3d7a;
 }
 html[data-theme="dark"] {
-  --global-theme-color: #66bb6a;
-  --global-hover-color: #a5d6a7;
+  --global-theme-color: #62a0ea;
+  --global-hover-color: #99c1f1;
 }
 
 // No footer bar
