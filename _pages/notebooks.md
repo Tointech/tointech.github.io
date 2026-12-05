@@ -1,5 +1,6 @@
 ---
-layout: page
+layout: notebook-book
+description: A linked study book of mathematics, machine learning and AI systems.
 permalink: /notebooks/
 title: notebooks
 nav: true
@@ -11,6 +12,11 @@ nav_order: 5
 {% assign cats = site.data.notebooks.categories %}
 {% assign statuses = site.data.notebooks.statuses %}
 {% assign total = 0 %}{% for part in book %}{% assign total = total | plus: part.count %}{% endfor %}
+
+<header class="post-header nb-book-header">
+  <h1 class="post-title">{{ site.data.notebooks.book_title | default: 'Notebook' }}</h1>
+  <p class="post-description">{{ site.data.notebooks.book_intro }}</p>
+</header>
 
 <div class="nb-top">
   <aside class="nb-cats">

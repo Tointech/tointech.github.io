@@ -1,0 +1,65 @@
+<!doctype html>
+{%- comment -%}
+  Standalone layout for the notebook (/notebooks/ and every note), so it can be shared on its own:
+  same theme, math, fonts and dark mode as the site, but its own slim "Notebook" bar instead of the
+  personal navbar and footer. Bar links come from site.data.notebook_book (one per part).
+{%- endcomment -%}
+<html lang="{{ site.lang }}">
+  <head>
+    {% include head.liquid %}
+  </head>
+
+  <body class="notebook-book {% if site.navbar_fixed %}fixed-top-nav{% endif %} sticky-bottom-footer">
+    <header>
+      <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
+        <div class="container">
+          <a class="navbar-brand title nbk-brand" href="{{ '/notebooks/' | relative_url }}">
+            <i class="fa-solid fa-book-open"></i> <span class="font-weight-bold">{{ site.data.notebooks.book_title | default: 'Notebook' }}</span>
+          </a>
+          <button
+            class="navbar-toggler collapsed navbar-toggler-main"
+            type="button"
+            data-nav-toggle="navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar top-bar"></span>
+            <span class="icon-bar middle-bar"></span>
+            <span class="icon-bar bottom-bar"></span>
+          </button>
+          <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav">
+            <ul class="navbar-nav navbar-menu-list flex-nowrap">
+              <li class="nav-item {% if page.url == '/notebooks/' %}active{% endif %}">
+                <a class="nav-link" href="{{ '/notebooks/' | relative_url }}">contents</a>
+              </li>
+              {% for part in site.data.notebook_book %}
+                {% if part.hub %}
+                  <li class="nav-item {% if page.category == part.key %}active{% endif %}">
+                    <a class="nav-link" href="{{ part.hub.url | relative_url }}">{{ part.label | downcase }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+              {% if site.enable_darkmode %}
+                <li class="toggle-container">
+                  <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme">
+                    <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+                    <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+                    <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+                  </button>
+                </li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <div class="container mt-5" role="main">
+      {{ content }}
+    </div>
+
+    {% include scripts.liquid %}
+  </body>
+</html>

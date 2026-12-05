@@ -281,4 +281,33 @@ module Notebooks
       html << "</ol>"
     end
   end
+
+  # The notebook is shared on its own: on its pages the browser tab and link previews read
+  # "<note> · Notebook" instead of "<note> | <site owner>".
+  module ShareTitles
+    module_function
+
+    def apply(item)
+      return unless item.output && item.data["layout"].to_s.start_with?("notebook") && item.url.start_with?("/notebooks/")
+
+      book = item.site.data.dig("notebooks", "book_title") || "Notebook"
+      title = item.data["title"].to_s
+      full = item.url == "/notebooks/" || title.empty? || title.casecmp?("notebooks") ? book : "#{title} · #{book}"
+      esc = CGI.escapeHTML(full)
+      out = item.output
+      out = out.sub(%r{<title>.*?</title>}m, "<title>#{esc}</title>")
+      out = out.sub(/(<meta property="og:site_name" content=")[^"]*(")/, "\\1#{CGI.escapeHTML(book)}\\2")
+      out = out.sub(/(<meta property="og:title" content=")[^"]*(")/, "\\1#{esc}\\2")
+      out = out.sub(/(<meta name="twitter:title" content=")[^"]*(")/, "\\1#{esc}\\2")
+      item.output = out
+    end
+  end
+end
+
+Jekyll::Hooks.register :documents, :post_render do |doc|
+  Notebooks::ShareTitles.apply(doc)
+end
+
+Jekyll::Hooks.register :pages, :post_render do |page|
+  Notebooks::ShareTitles.apply(page)
 end
