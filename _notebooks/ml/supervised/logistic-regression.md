@@ -123,6 +123,11 @@ Let $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$, so the boundary is
 
 Now $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ and $$p = \sigma(0.823) = 0.695$$: the point is classified correctly and the loss dropped to $$0.364$$. The boundary moved toward the class-0 points, just enough to include this one.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="logistic" data-config='{"dim":2,"w":[1,1],"b":-3}'></div>
+<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the worked example; the point (1, 1.5) is one of the ringed, misclassified points. Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
+</figure>
+
 ## Where it shows up
 
 - [[Softmax]] generalizes the sigmoid to $$K$$ classes; with two classes, softmax is the sigmoid of the difference of the two scores.

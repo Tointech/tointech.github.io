@@ -8,7 +8,7 @@ aliases: [Lagrange Multipliers]
 ---
 > **Why it matters.** Many problems are "make this as small as possible, but stay on these rules": a unit-length direction of maximum variance, a probability vector that sums to 1, a classifier whose margin constraints all hold. Lagrange multipliers turn such constrained problems into ordinary "set the gradient to zero" problems, and their dual view is the heart of support vector machines.
 
-**Builds on:** [[Partial Derivatives and Gradients]] · [[Jacobian and Hessian]] · [[Taylor Series]]<br>**Leads to:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
+**Builds on:** [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Taylor Series]]<br>**Leads to:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
 {: .nb-path}
 
 *Not written yet — outline below.*

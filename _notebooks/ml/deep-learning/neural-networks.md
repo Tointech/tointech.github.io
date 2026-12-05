@@ -32,9 +32,9 @@ $$
 
 Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. The last layer is chosen to fit the task: raw outputs for regression with squared loss, a sigmoid for binary classification, a [[Softmax]] with cross-entropy for $$k$$ classes. In code, a batch of inputs is stacked into a matrix $$X$$ (one row per example) and a layer is one matrix product, $$H = \phi(X W^{(1)\top} + b^{(1)})$$, which is why GPUs are so good at this.
 
-**How expressive is it?** The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. In practice, *deeper* networks reach the same accuracy with far fewer neurons, because they can reuse intermediate features.
+**How expressive is it?** The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights. In practice, *deeper* networks reach the same accuracy with far fewer neurons, because they can reuse intermediate features.
 
-**Training.** Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]].
+**Training.** Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 244" width="520" role="img" aria-label="A two-layer network with two inputs, two ReLU hidden units and one output, weights written on the edges, which computes XOR">
@@ -74,17 +74,16 @@ In the hidden space the four inputs map to only three points, $$(0,0)$$, $$(1,0)
 
 **Counting parameters.** An MLP for MNIST digits with 784 inputs, 128 hidden units and 10 outputs has $$784 \cdot 128 + 128 = 100{,}480$$ parameters in the first layer and $$128 \cdot 10 + 10 = 1{,}290$$ in the second: 101,770 in total. Almost all of them sit in the big first weight matrix.
 
+**Watch one learn.** Hand-picked weights are fine for XOR; in practice gradient descent finds them. Below, a small network learns its own features for three toy datasets.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="neural-net" data-config='{"data":"circles","hidden":4,"activation":"tanh","lr":0.5}'></div>
+<figcaption>Try it: a 2 → m → 1 network trained live by gradient descent on the cross-entropy loss. Press Train and watch the decision regions bend around the data. Then set m = 2 on the circles (it cannot enclose the centre), switch to ReLU (the boundary becomes piecewise linear), or raise the learning rate until training gets unstable.</figcaption>
+</figure>
+
 ## Where it shows up
-- [[Backpropagation]] computes the gradient of the loss with respect to every weight of the network in one backward pass.
-- [[Activation Functions]] (ReLU, GELU, sigmoid, tanh) and [[Initialization and Normalization]] decide whether deep stacks train at all.
 - [[CNN|Convolutional networks]] and [[RNN|recurrent networks]] are MLPs with weights shared across space or time.
 - Every [[Transformer]] block contains an MLP applied to each token separately, holding about two thirds of the block's parameters.
-- [[Autoencoders and VAEs]] and [[Policy Gradients]] use MLPs as encoders, decoders and policies.
-
-## Pitfalls
-- **Forgetting the nonlinearity.** A stack of linear layers is one linear layer.
-- **Applying softmax twice.** Most libraries' cross-entropy losses expect raw scores (logits) and apply the softmax internally.
-- **Thinking width alone is enough.** The universal approximation theorem says nothing about how many neurons are needed or whether SGD will find the weights.
 
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (neurons, layers, representational power).

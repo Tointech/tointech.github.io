@@ -8,7 +8,7 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 ---
 > **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, "take a step against the gradient".
 
-**Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian and Hessian]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
+**Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## Intuition
@@ -85,17 +85,22 @@ Let $$f(x, y) = x^2 + 3y^2$$ (Figure 1) at the point $$(1, 1)$$, where $$f = 4$$
 4. One gradient-descent step with $$\eta = 0.1$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, and $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, down from $$4$$.
 5. Numerical check of a partial: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div>
+<figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as in step 4. Click farther out to start elsewhere, and push η past 1/3 to see the overshooting described below.</figcaption>
+</figure>
+
 **An ML gradient.** For mean squared error $$L(\mathbf{w}) = \frac1n \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$ in [[Linear Regression]], the gradient is $$\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y})$$: the residuals, sent back through the features.
 
 ## Where it shows up
 - [[Gradient Descent]] repeats $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] estimates $$\nabla L$$ from a mini-batch.
 - [[Backpropagation]] is an efficient way to get $$\nabla L$$ for all weights of a network at once, via the [[Chain Rule]].
-- [[Jacobian and Hessian]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
+- [[Jacobian, Hessian and Matrix Calculus]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
 - [[Momentum and Adam]] reshape the raw gradient (averaging it, rescaling each coordinate) before stepping.
 - Elongated contours like the ones in Figure 1 are why plain gradient descent zig-zags — see [[Convexity]] and the Hessian's eigenvalues.
 
 ## Pitfalls
-- **The gradient is a local direction, not a destination.** At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting.
+- **The gradient is a local direction, not a destination.** At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink.
 - **Units and scales matter.** If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate. Normalizing inputs makes contours rounder.
 - **Shapes.** $$\nabla_{\mathbf{w}} L$$ always has the same shape as $$\mathbf{w}$$ — a handy sanity check.
 

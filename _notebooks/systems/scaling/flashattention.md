@@ -15,10 +15,15 @@ tags: [scaling, attention]
 ## To write
 - The problem: naive attention computes $$S = QK^\top$$, $$P = \mathrm{softmax}(S)$$, $$O = PV$$ as separate kernels; $$S$$ and $$P$$ are $$n \times n$$ and make round trips through HBM — a memory-bound pattern on the [[Roofline Model|roofline]].
 - Tiling: load blocks of $$Q$$, $$K$$, $$V$$ into SRAM, compute a block of scores, and immediately use it — the $$n \times n$$ matrix is never stored.
-- Online softmax: keep a running max $$m$$ and running sum $$\ell$$ per row and rescale earlier partial outputs by $$e^{m_{\text{old}} - m_{\text{new}}}$$ — the same max-shift trick as [[Log-Sum-Exp]], applied incrementally; the result is exact, not an approximation.
+- Online softmax: keep a running max $$m$$ and running sum $$\ell$$ per row and rescale earlier partial outputs by $$e^{m_{\text{old}} - m_{\text{new}}}$$ — the same max-shift trick as [[Numerical Stability|Log-Sum-Exp]], applied incrementally; the result is exact, not an approximation.
 - Backward pass: recompute the score blocks from $$Q$$, $$K$$ and the saved row statistics instead of storing $$P$$ — more FLOPs, far fewer bytes, faster overall.
-- Worked example idea: HBM bytes moved by naive vs tiled attention for $$n = 4096$$, $$d_{\text{head}} = 128$$, one head, and the activation memory saved per layer (the 86 GB example in [[Counting FLOPs]]).
+- Worked example idea: HBM bytes moved by naive vs tiled attention for $$n = 4096$$, $$d_{\text{head}} = 128$$, one head, and the activation memory saved per layer (the 86 GB example in [[FLOPs and Memory of a Transformer|Counting FLOPs]]).
 - Figure idea: the $$n \times n$$ score matrix split into tiles, with one $$Q$$-block row sweeping over $$K/V$$ blocks while $$m$$ and $$\ell$$ update.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="flash-tiling" data-config='{"n":1024,"d":64,"block":128}'></div>
+<figcaption>Try it: one attention head with N = 1024 and d = 64, computed tile by tile. Press Step to load one K/V block and fill one tile of scores for the current Q block; the N × N matrix is never written to HBM. Change the block size: bigger blocks cut the K/V re-reads, until the tiles no longer fit in the SM’s fast memory.</figcaption>
+</figure>
 
 ## Learn more
 - [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): the IO-aware analysis, the tiled algorithm with online softmax, and the recomputation in the backward pass.

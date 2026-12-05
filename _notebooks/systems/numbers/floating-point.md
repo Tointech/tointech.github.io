@@ -104,60 +104,20 @@ $$
 | fp8 E4M3 | 1/4/3 | 448 | $$2^{-6}$$ | $$2^{-3}$$ | 7 GB |
 | fp8 E5M2 | 1/5/2 | 57,344 | $$2^{-14}$$ | $$2^{-2}$$ | 7 GB |
 
+Because the mantissa has a fixed number of bits, every power of two starts a new block with the same number of evenly spaced values: the **absolute** gap doubles at each power of two, the **relative** gap stays about $$\varepsilon$$. Near 0 the subnormals take over and the gap stops shrinking.
+
 <figure class="nb-fig">
-<svg viewBox="0 0 600 115" width="600" role="img" aria-label="Representable numbers of a toy float format with 2 mantissa bits">
-<line class="ax" x1="30" y1="60" x2="590" y2="60"/>
-<line class="ax" x1="30" y1="60" x2="30" y2="66"/>
-<text class="ts tc" x="30" y="80">0</text>
-<line class="ax" x1="100" y1="60" x2="100" y2="66"/>
-<text class="ts tc" x="100" y="80">1</text>
-<line class="ax" x1="170" y1="60" x2="170" y2="66"/>
-<text class="ts tc" x="170" y="80">2</text>
-<line class="ax" x1="240" y1="60" x2="240" y2="66"/>
-<text class="ts tc" x="240" y="80">3</text>
-<line class="ax" x1="310" y1="60" x2="310" y2="66"/>
-<text class="ts tc" x="310" y="80">4</text>
-<line class="ax" x1="380" y1="60" x2="380" y2="66"/>
-<text class="ts tc" x="380" y="80">5</text>
-<line class="ax" x1="450" y1="60" x2="450" y2="66"/>
-<text class="ts tc" x="450" y="80">6</text>
-<line class="ax" x1="520" y1="60" x2="520" y2="66"/>
-<text class="ts tc" x="520" y="80">7</text>
-<line class="ax" x1="590" y1="60" x2="590" y2="66"/>
-<text class="ts tc" x="590" y="80">8</text>
-<circle class="f1" cx="47.5" cy="60" r="3.5"/>
-<circle class="f1" cx="51.9" cy="60" r="3.5"/>
-<circle class="f1" cx="56.2" cy="60" r="3.5"/>
-<circle class="f1" cx="60.6" cy="60" r="3.5"/>
-<circle class="f1" cx="65.0" cy="60" r="3.5"/>
-<circle class="f1" cx="73.8" cy="60" r="3.5"/>
-<circle class="f1" cx="82.5" cy="60" r="3.5"/>
-<circle class="f1" cx="91.2" cy="60" r="3.5"/>
-<circle class="f2" cx="100.0" cy="60" r="3.5"/>
-<circle class="f1" cx="117.5" cy="60" r="3.5"/>
-<circle class="f1" cx="135.0" cy="60" r="3.5"/>
-<circle class="f1" cx="152.5" cy="60" r="3.5"/>
-<circle class="f2" cx="170.0" cy="60" r="3.5"/>
-<circle class="f1" cx="205.0" cy="60" r="3.5"/>
-<circle class="f1" cx="240.0" cy="60" r="3.5"/>
-<circle class="f1" cx="275.0" cy="60" r="3.5"/>
-<circle class="f2" cx="310.0" cy="60" r="3.5"/>
-<circle class="f1" cx="380.0" cy="60" r="3.5"/>
-<circle class="f1" cx="450.0" cy="60" r="3.5"/>
-<circle class="f1" cx="520.0" cy="60" r="3.5"/>
-<path class="c2" d="M100.0,44 L100.0,40 L117.5,40 L117.5,44"/>
-<text class="ts tc" x="108.8" y="34">gap 0.25</text>
-<path class="c2" d="M170.0,44 L170.0,40 L205.0,40 L205.0,44"/>
-<text class="ts tc" x="187.5" y="34">gap 0.5</text>
-<path class="c2" d="M310.0,44 L310.0,40 L380.0,40 L380.0,44"/>
-<text class="ts tc" x="345.0" y="34">gap 1</text>
-<text class="ts" x="30" y="104">0.25 0.3125 … : the same 4 steps per power of two, so gaps double each time</text>
-</svg>
-<figcaption>Figure 2. Every number a toy float with 2 mantissa bits can represent between 0.25 and 7. Each power of two (orange) starts a new block of 4 equally spaced values, so the gap doubles from block to block: absolute spacing grows, relative spacing stays the same. Real formats behave the same way with more points per block.</figcaption>
+<div class="nb-widget" data-widget="number-line" data-config='{"formats":["bf16","fp16"],"around":256}'></div>
+<figcaption>Try it: every tick is a number the format can store, in a window around 256. Left of 256 bf16 has a gap of 1, right of it 2; fp16 has 8× more values everywhere. Slide the magnitude up toward 65,504 and fp16 runs out of range while bf16 continues; slide it below 2⁻¹⁴ and fp16’s gap stops shrinking (subnormals). Choose fp8 E5M2 and E4M3 near 1–8 to see the blocks with only 4 or 8 values each.</figcaption>
 </figure>
 
-## Worked example
+## Worked examples
 **1. Encode −6.25 in fp32.** $$6.25 = 1.5625 \times 2^2$$ and $$0.5625 = 0.1001_2$$. So: sign 1; exponent $$2 + 127 = 129 = 10000001_2$$; mantissa $$1001$$ followed by 19 zeros. The 32 bits are `1 10000001 10010000000000000000000` = `0xC0C80000`.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="float-bits" data-config='{"format":"fp32","value":-6.25}'></div>
+<figcaption>Try it: the bits of −6.25 in fp32, as computed above. Type 0.1 to see the rounding error of example 2, switch the format to bf16 and type 257 or 1.001 (examples 3 and 4), or type 1e-8 in fp16 (example 5). Click any bit to flip it: the exponent bits jump by powers of two, the last mantissa bit moves by one gap.</figcaption>
+</figure>
 
 **2. 0.1 is not representable.** In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, so it gets rounded: fp32 stores $$0.100000001490116\ldots$$ and fp64 stores $$0.1000000000000000055511\ldots$$ That is why, in Python (fp64), `0.1 + 0.2` gives `0.30000000000000004` and `0.1 + 0.2 == 0.3` is `False`.
 
@@ -170,14 +130,12 @@ $$
 ## Where it shows up
 - [[Mixed-Precision Training]] computes in bf16/fp16 but keeps fp32 master weights (example 4) and, for fp16, scales the loss so small gradients do not underflow (example 5).
 - [[Numerical Stability]]: $$e^{x}$$ overflows fp32 already for $$x > 88.7$$, so softmax and cross-entropy need the log-sum-exp trick.
-- [[Quantization]] goes below 8-bit floats to int8/int4 grids for inference.
-- [[Tensor Cores]] multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.
+- [[How a GPU Works#Tensor Cores|Tensor Cores]] multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.
 - [[FLOPs and Memory of a Transformer]]: bytes per parameter (4, 2 or 1) directly set how many GPUs a model needs; [[Momentum and Adam|Adam]] states are usually kept in fp32.
 
 ## Pitfalls
 - **Never test floats with `==`.** Compare with a tolerance, e.g. $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
 - **Float addition is not associative.** In fp32, $$(10^8 + 1) - 10^8 = 0$$ but $$(10^8 - 10^8) + 1 = 1$$ (the gap between floats near $$10^8$$ is 8). Different reduction orders on a GPU therefore give slightly different results run to run.
-- **fp16 ≠ bf16.** Same 16 bits, opposite trade-off: fp16 has more precision but overflows at 65,504; bf16 has fp32's range but only 2–3 significant digits.
 
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation): overflow, underflow and conditioning in ML terms.

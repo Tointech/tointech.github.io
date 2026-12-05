@@ -8,7 +8,7 @@ aliases: [Random Variable, Probability Distribution]
 ---
 > **Why it matters.** Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) do not output one answer — they output a probability distribution over answers. Random variables and distributions are the language for all of that.
 
-**Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]]
+**Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
 
 ## Intuition
@@ -40,7 +40,7 @@ A density can be larger than 1 (it is probability *per unit* of $$x$$); only are
 
 - **Marginal:** $$p(x) = \sum_y p(x, y)$$ (sum out what you don't care about).
 - **Conditional:** $$p(y \mid x) = p(x, y) / p(x)$$ (zoom in on the cases where $$X = x$$).
-- **Independence:** $$p(x, y) = p(x)\,p(y)$$, i.e. knowing $$x$$ tells you nothing about $$y$$.
+- **Independence:** $$p(x, y) = p(x)\,p(y)$$, i.e. knowing $$x$$ tells you nothing about $$y$$. It is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.
 
 Common named distributions: **Bernoulli** (one coin flip, parameter $$p$$), **categorical** (one roll of a $$K$$-sided die — a classifier's output), **uniform**, **exponential** ($$p(x) = \lambda e^{-\lambda x}$$), and the [[Gaussian Distribution|Gaussian]].
 
@@ -103,7 +103,7 @@ $$
 P(0.5 \le X \le 1.5) = \int_{0.5}^{1.5} e^{-x}\,dx = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834 .
 $$
 
-And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability.
+And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (A Gaussian with $$\sigma = 0.1$$ even has peak density about 4; that is fine.)
 
 ## Where it shows up
 - [[Logistic Regression]] outputs a Bernoulli distribution over two classes; [[Softmax]] outputs a categorical distribution over $$K$$ classes.
@@ -111,10 +111,6 @@ And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability.
 - [[Bayes' Theorem]] is the conditional-probability rule above, turned around.
 - [[Maximum Likelihood Estimation]] picks the parameters of a distribution that make the observed data most probable.
 - [[Gaussian Mixture Models and EM]] and [[Diffusion Models]] describe data with mixtures and chains of simple distributions.
-
-## Pitfalls
-- **Density ≠ probability.** A Gaussian with $$\sigma = 0.1$$ has peak density about 4; that is fine.
-- **Independence is a strong assumption.** Naive Bayes and i.i.d. training data assume it; real data (time series, duplicated examples) often violate it.
 
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on random variables, probability mass functions, continuous distributions and joint distributions.

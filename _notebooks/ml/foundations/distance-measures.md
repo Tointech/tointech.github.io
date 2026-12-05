@@ -108,6 +108,13 @@ $$
 
 so normalizing embeddings and then using L2 gives the same neighbour ranking as cosine. Mahalanobis distance is Euclidean distance after "whitening" the data with $$\Sigma^{-1/2}$$, and Euclidean distance itself is Mahalanobis with $$\Sigma = I$$.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>
+<figcaption>Figure 2. The same data, the same query, three answers. With k = 3 the Euclidean neighbours (inside the dashed circle) vote orange, 2 to 1; switch the distance to Manhattan and the ball becomes a diamond, the neighbours change and the vote goes green; switch to cosine and only the direction from the origin counts, so the three nearest are blue points pointing the same way, however far out they lie. Drag the query around, and turn on the decision regions to see each measure carve up the plane differently.</figcaption>
+</figure>
+
+Two cautions apply to all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). And in very high dimensions all pairwise distances become similar, so "nearest" carries less information.
+
 ## Worked example
 
 Take $$x = (1, 2)$$ and $$y = (4, 6)$$, so the difference is $$(3, 4)$$ (Figure 1, right).
@@ -126,12 +133,6 @@ In general $$\lVert v \rVert_\infty \le \lVert v \rVert_2 \le \lVert v \rVert_1$
 - [[Embeddings]] are compared with [[Cosine Similarity]] for retrieval and semantic search.
 - [[Attention]] scores queries against keys with a (scaled) dot product.
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$, a similarity built from Euclidean distance.
-
-## Pitfalls
-
-- Unscaled features: a feature measured in thousands drowns one measured in fractions. Standardize first (see [[Euclidean Distance]]).
-- In very high dimensions all pairwise distances become similar, so "nearest" carries less information.
-- Cosine ignores magnitude entirely, which is wrong when magnitude means something (counts, intensities).
 
 ## Learn more
 

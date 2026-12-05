@@ -21,6 +21,11 @@ aliases: [Model Parallelism]
 - Combining TP × PP × DP (and sequence/context parallelism for long inputs); a worked example idea: how 8-way TP within a node and 4 pipeline stages divide a 70B model's 140 GB of bf16 weights.
 - Figure idea: one MLP block split over 2 GPUs (column then row split, one all-reduce), next to a 4-stage pipeline timeline with the bubble shaded.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="parallelism" data-config='{"params_b":70,"gpus":8,"strategy":"tp"}'></div>
+<figcaption>Try it: a 70B model split 8 ways with tensor parallelism still holds 140 GB of training state per GPU, so real runs combine it with pipeline stages and ZeRO across nodes. Compare tensor and pipeline parallelism: both divide the weights, but tensor parallelism also splits activations, while a pipeline stage keeps several micro-batches in flight.</figcaption>
+</figure>
+
 ## Learn more
 - [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): intra-layer (tensor) parallelism of Transformer MLP and attention blocks.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the tensor, sequence, context and pipeline parallelism sections, and how to combine them.

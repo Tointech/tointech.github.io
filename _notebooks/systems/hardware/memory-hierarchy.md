@@ -18,7 +18,7 @@ aliases: [HBM, SRAM, Memory Bandwidth]
 - Bandwidth vs latency: bandwidth is bytes per second once data streams; latency is the wait for the first byte; GPUs hide latency with many warps but cannot hide a lack of bandwidth.
 - Locality and tiling: load a tile into shared memory once and reuse it many times; for a tiled matmul, larger tiles mean more FLOPs per byte read from HBM.
 - Access patterns: coalesced reads (neighbouring threads read neighbouring addresses) vs strided reads; why tensor layout and `.contiguous()` matter.
-- Worked example idea: a 7B-parameter model in [[bf16]] is 14 GB; reading it once from HBM at about 2.0 TB/s takes about 7 ms, so batch-1 decoding on one A100 tops out near 140 tokens/s no matter how fast the math is.
+- Worked example idea: a 7B-parameter model in [[Floating-Point Numbers|bf16]] is 14 GB; reading it once from HBM at about 2.0 TB/s takes about 7 ms, so batch-1 decoding on one A100 tops out near 140 tokens/s no matter how fast the math is.
 - Figure idea: a pyramid (registers → SRAM → L2 → HBM → host DRAM) with sizes on one side and bandwidths on the other.
 
 ## Learn more

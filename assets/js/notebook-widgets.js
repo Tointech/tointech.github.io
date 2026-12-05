@@ -2,6 +2,11 @@
 //   <div class="nb-widget" data-widget="sampling" data-config='{"temperature": 0.8}'></div>
 // and this script draws its controls and SVG. Colours come from the .nb-fig classes (c1/f1 …),
 // so every widget follows light and dark mode. Nothing is sent anywhere.
+//
+// This file is the core: helpers, the registry and some widgets. More widgets live in
+// notebook-widgets-*.js and register themselves with
+//   NBWidgets.register("name", function (root, config, H) { ... })   // H = the helpers below
+// All files are loaded with `defer`, so they run before the widgets are drawn on DOMContentLoaded.
 (function () {
   var SVGNS = "http://www.w3.org/2000/svg";
   var CHIP_CLASSES = ["nbw-c0", "nbw-c1", "nbw-c2", "nbw-c3", "nbw-c4", "nbw-c5"];
@@ -1250,6 +1255,32 @@
         " · dark band μ ± σ holds 68.3% of the probability, light band μ ± 2σ holds 95.4% · the area under the curve is always 1";
     }
     draw();
+  };
+
+  // ---------- registry for the other widget files ----------
+  window.NBWidgets = {
+    register: function (name, fn) {
+      W[name] = fn;
+    },
+    helpers: {
+      svgEl: svgEl,
+      htmlEl: htmlEl,
+      text: text,
+      clear: clear,
+      makeSvg: makeSvg,
+      controls: controls,
+      slider: slider,
+      toggle: toggle,
+      button: button,
+      readout: readout,
+      softmax: softmax,
+      pct: pct,
+      fmtNum: fmtNum,
+      fmtBytes: fmtBytes,
+      rng: rng,
+      bars: bars,
+      CHIP_CLASSES: CHIP_CLASSES,
+    },
   };
 
   // ---------- boot ----------

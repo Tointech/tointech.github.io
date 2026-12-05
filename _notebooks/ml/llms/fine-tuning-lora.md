@@ -86,8 +86,6 @@ Memory: the frozen bf16 base takes about 13.5 GB and the adapters with their Ada
 </figure>
 
 ## Where it shows up
-- [[RLHF and DPO]] start from an SFT model, and are often run with LoRA adapters as well.
-- [[In-Context Learning]] is the zero-training alternative: put the examples in the prompt instead of in the weights.
 - [[Vision-Language Models]] like LLaVA fine-tune the LLM (fully or with LoRA) on image–instruction data after training a projector.
 - [[Quantization]]: QLoRA trains adapters on a 4-bit base; merged LoRA weights can be quantized for serving.
 - [[Inference Serving]] systems batch requests that use different LoRA adapters on one shared base model.

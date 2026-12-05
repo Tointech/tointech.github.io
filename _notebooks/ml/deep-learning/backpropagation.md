@@ -42,44 +42,16 @@ The weight gradient is an outer product of "error at the output" and "activity a
 **Why backwards?** The loss is one scalar and there are many parameters. Going backwards from the single output gets every parameter's derivative in one sweep (*reverse-mode* automatic differentiation). Going forwards would need one sweep per parameter. The price is memory: all forward activations must be kept until the backward pass uses them.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 640 250" width="640" role="img" aria-label="Computation graph of a tiny network with forward values above each edge and backward gradients below">
-<line class="ax" x1="172.0" y1="100.0" x2="254.0" y2="100.0"/><polygon class="ax fm" points="254.0,100.0 246.0,104.0 246.0,96.0"/>
-<rect class="c3 fb" x="197.5" y="73" width="45.0" height="19" rx="4"/><text class="ts tc" x="220.0" y="87">z = 3</text><rect class="c2 fb" x="201.1" y="107" width="37.8" height="19" rx="4"/><text class="ts tc" x="220.0" y="121">−0.5</text>
-<line class="ax" x1="322.0" y1="100.0" x2="398.0" y2="100.0"/><polygon class="ax fm" points="398.0,100.0 390.0,104.0 390.0,96.0"/>
-<rect class="c3 fb" x="337.5" y="73" width="45.0" height="19" rx="4"/><text class="ts tc" x="360.0" y="87">h = 3</text><rect class="c2 fb" x="341.1" y="107" width="37.8" height="19" rx="4"/><text class="ts tc" x="360.0" y="121">−0.5</text>
-<line class="ax" x1="442.0" y1="100.0" x2="509.0" y2="100.0"/><polygon class="ax fm" points="509.0,100.0 501.0,104.0 501.0,96.0"/>
-<rect class="c3 fb" x="452.8" y="73" width="59.4" height="19" rx="4"/><text class="ts tc" x="482.5" y="87">ŷ = 1.5</text><rect class="c2 fb" x="470.8" y="107" width="23.4" height="19" rx="4"/><text class="ts tc" x="482.5" y="121">−1</text>
-<line class="ax" x1="583.0" y1="100.0" x2="612.0" y2="100.0"/><polygon class="ax fm" points="612.0,100.0 604.0,104.0 604.0,96.0"/>
-<text class="tb" x="616" y="105">L</text>
-<rect class="c3 fb" x="583.0" y="73" width="30.0" height="19" rx="4"/><text class="ts tc" x="598.0" y="87">0.5</text><rect class="c2 fb" x="583.0" y="107" width="30.0" height="19" rx="4"/><text class="ts tc" x="598.0" y="121">1</text>
-<text class="tb tc" x="40" y="60">x</text>
-<text class="tb tc" x="40" y="155">w₁</text>
-<text class="tb tc" x="420" y="205">w₂</text>
-<text class="tb tc" x="545" y="205">y</text>
-<line class="ax" x1="52.0" y1="58.0" x2="130.0" y2="92.0"/><polygon class="ax fm" points="130.0,92.0 121.1,92.5 124.3,85.1"/>
-<rect class="c3 fb" x="75.0" y="30" width="26.0" height="19" rx="4"/><text class="ts tc" x="88.0" y="44">2</text><rect class="c2 fb" x="99.0" y="38" width="46.0" height="19" rx="4"/><text class="ts tc" x="122.0" y="52">−0.75</text>
-<line class="ax" x1="55.0" y1="147.0" x2="130.0" y2="108.0"/><polygon class="ax fm" points="130.0,108.0 124.7,115.2 121.1,108.1"/>
-<rect class="c3 fb" x="69.0" y="142" width="30.0" height="19" rx="4"/><text class="ts tc" x="84.0" y="156">1.5</text><rect class="c2 fb" x="107.0" y="150" width="30.0" height="19" rx="4"/><text class="ts tc" x="122.0" y="164">−1</text>
-<line class="ax" x1="420.0" y1="186.0" x2="420.0" y2="122.0"/><polygon class="ax fm" points="420.0,122.0 424.0,130.0 416.0,130.0"/>
-<rect class="c3 fb" x="380.0" y="150" width="30.0" height="19" rx="4"/><text class="ts tc" x="395.0" y="164">0.5</text><rect class="c2 fb" x="435.0" y="150" width="30.0" height="19" rx="4"/><text class="ts tc" x="450.0" y="164">−3</text>
-<line class="ax" x1="545.0" y1="186.0" x2="545.0" y2="122.0"/><polygon class="ax fm" points="545.0,122.0 549.0,130.0 541.0,130.0"/>
-<rect class="c3 fb" x="505.0" y="150" width="30.0" height="19" rx="4"/><text class="ts tc" x="520.0" y="164">2.5</text>
-<ellipse class="fm" cx="150" cy="100" rx="22" ry="22"/><ellipse class="ax" cx="150" cy="100" rx="22" ry="22"/><text class="t tc" x="150" y="105">×</text>
-<ellipse class="fm" cx="290" cy="100" rx="36" ry="22"/><ellipse class="ax" cx="290" cy="100" rx="36" ry="22"/><text class="t tc" x="290" y="105">ReLU</text>
-<ellipse class="fm" cx="420" cy="100" rx="22" ry="22"/><ellipse class="ax" cx="420" cy="100" rx="22" ry="22"/><text class="t tc" x="420" y="105">×</text>
-<ellipse class="fm" cx="545" cy="100" rx="36" ry="22"/><ellipse class="ax" cx="545" cy="100" rx="36" ry="22"/><text class="t tc" x="545" y="105">½(·−y)²</text>
-<rect class="c3 fb" x="150" y="222" width="22" height="14" rx="4"/><text class="ts" x="178" y="233">forward value</text>
-<rect class="c2 fb" x="290" y="222" width="22" height="14" rx="4"/><text class="ts" x="318" y="233">backward: ∂L/∂(that edge)</text>
-</svg>
-<figcaption>Figure 1. Computation graph of ŷ = w₂·ReLU(w₁·x) with loss L = ½(ŷ − y)². Green boxes are values from the forward pass (left to right); orange boxes are gradients ∂L/∂(·) from the backward pass (right to left). Every orange number is the orange number to its right times one local derivative.</figcaption>
+<div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div>
+<figcaption>Try it: the computation graph of ŷ = w₂·ReLU(w₁x + b₁) with loss L = ½(ŷ − y)². Green boxes are forward values (left to right), orange boxes are gradients ∂L/∂(·) from the backward pass (right to left); click an edge to see its orange number written as upstream gradient × local derivative. Drag b₁ negative until the ReLU switches off and watch the gradients of w₁ and b₁ drop to zero.</figcaption>
 </figure>
 
 ## Worked example
-Take the tiny network of Figure 1 with input $$x = 2$$, target $$y = 2.5$$ and weights $$w_1 = 1.5$$, $$w_2 = 0.5$$.
+Take the tiny network of the figure (its starting values) with input $$x = 2$$, target $$y = 2.5$$, weights $$w_1 = 1.5$$, $$w_2 = 0.5$$ and bias $$b_1 = 0$$.
 
 **Forward pass** (store every value):
 
-- $$z = w_1 x = 1.5 \cdot 2 = 3$$
+- $$z = w_1 x + b_1 = 1.5 \cdot 2 + 0 = 3$$
 - $$h = \mathrm{ReLU}(z) = 3$$
 - $$\hat y = w_2 h = 0.5 \cdot 3 = 1.5$$
 - $$L = \tfrac12 (\hat y - y)^2 = \tfrac12 (1.5 - 2.5)^2 = 0.5$$
@@ -88,23 +60,20 @@ Take the tiny network of Figure 1 with input $$x = 2$$, target $$y = 2.5$$ and w
 
 - $$\partial L / \partial \hat y = \hat y - y = -1$$
 - $$\partial L / \partial w_2 = (-1) \cdot h = -3$$ and $$\partial L / \partial h = (-1) \cdot w_2 = -0.5$$ (multiply node swaps its inputs)
-- $$\partial L / \partial z = (-0.5) \cdot 1 = -0.5$$ (ReLU is active because $$z = 3 > 0$$)
+- $$\partial L / \partial z = (-0.5) \cdot 1 = -0.5$$ (ReLU is active because $$z = 3 > 0$$), and $$\partial L / \partial b_1 = \partial L / \partial z = -0.5$$ (the add node passes it on unchanged)
 - $$\partial L / \partial w_1 = (-0.5) \cdot x = -1$$ and $$\partial L / \partial x = (-0.5) \cdot w_1 = -0.75$$
 
-**Check numerically.** Nudge $$w_1$$ to $$1.501$$: then $$\hat y = 0.5 \cdot 3.002 = 1.501$$ and $$L = \tfrac12 (0.999)^2 = 0.4990005$$, a change of $$-0.0009995 \approx -1 \times 0.001$$. Matches.
+**Check numerically.** Nudge $$w_1$$ to $$1.501$$: then $$\hat y = 0.5 \cdot 3.002 = 1.501$$ and $$L = \tfrac12 (0.999)^2 = 0.4990005$$, a change of $$-0.0009995 \approx -1 \times 0.001$$. Matches. Whenever you write a backward pass by hand, run this check on a few weights, preferably with the centred difference $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (the widget reports it for $$w_1$$).
 
 **Use it.** One gradient-descent step with $$\eta = 0.1$$ gives $$w_1 = 1.5 + 0.1 = 1.6$$ and $$w_2 = 0.5 + 0.3 = 0.8$$. Now $$\hat y = 0.8 \cdot 3.2 = 2.56$$ and $$L = \tfrac12 (0.06)^2 = 0.0018$$, down from 0.5.
 
 ## Where it shows up
-- Every [[Neural Networks|neural network]] trained with [[SGD]] or [[Adam]] gets its gradients this way; frameworks (PyTorch, JAX) build the graph automatically.
 - [[RNN|Recurrent networks]] are trained by *backpropagation through time*: unroll the loop and backprop through the unrolled graph.
 - Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates [[Activation Functions|ReLU]], [[Initialization and Normalization]] and the [[Residual Connections|residual connections]] of ResNets and the [[Transformer]].
 - Storing activations for the backward pass dominates training memory; see [[FLOPs and Memory of a Transformer]] (backward ≈ 2× forward FLOPs) and [[Mixed-Precision Training]] (loss scaling keeps tiny fp16 gradients from rounding to zero).
-- [[Policy Gradients]] and [[Diffusion Models]] are trained by backprop through very different losses; the machinery is the same.
 
 ## Pitfalls
 - **Forgetting to add at fan-out.** A weight used in several places (shared weights, a residual branch) gets the *sum* of its gradients; in code, gradients are accumulated with `+=`, which is also why PyTorch needs `optimizer.zero_grad()` each step.
-- **Not checking gradients.** When writing a backward pass by hand, compare with a centred finite difference $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ on a few weights.
 - **Thinking backprop is the learning rule.** Backprop only computes gradients; the update is done by the optimizer.
 
 ## Learn more

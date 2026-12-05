@@ -127,26 +127,18 @@ Attention adds a term that does not involve parameters: the scores $$QK^\top$$ a
 Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\text{head}} = 128$$, and a vocabulary of $$V = 32{,}000$$.
 
 1. **Parameters.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B in the layers, plus $$32{,}000 \cdot 4096 \approx 0.13$$B for the input embedding (another 0.13B if the output layer is separate): about 6.6–6.7B. Below we round to $$N = 7 \times 10^9$$.
-2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[ZeRO]]) or the model split ([[Model Parallelism]]).
+2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[Data Parallelism|ZeRO]]) or the model split ([[Tensor and Pipeline Parallelism|Model Parallelism]]).
 3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days — roughly 7.6 days on 1,024 A100s.
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
 5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores. That second number is why [[FlashAttention]] never materializes the score matrix.
-6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has.
+6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has. In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms, decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>
 <figcaption>Try it: the 7B model of step 6, serving a batch of 16 requests of 4096 tokens: 0.5 MiB per token, 32 GiB of cache on top of 14 GB of weights. Cut the KV heads from 32 to 8 (grouped-query attention) or the bytes from 2 to 1 (fp8 cache) and see how many more requests or tokens fit in 80 GB.</figcaption>
 </figure>
 
-## Where it shows up
-- [[Data Parallelism]]: the 16 bytes/parameter of training state is what [[ZeRO]] and [[FSDP]] shard across GPUs.
-- [[Model Parallelism]]: when weights or activations do not fit on one GPU, layers or matrices are split, and the FLOP count tells you how much communication you can hide.
-- [[FlashAttention]] removes the $$O(n_{\text{ctx}}^2)$$ attention-score memory and its HBM traffic, without changing the FLOPs.
-- [[KV Cache]]: the per-token formula above sets the batch size and context length you can serve; [[Quantization]] of weights and cache shrinks the bytes.
-- [[Roofline Model]]: training matmuls are compute-bound (high FLOPs per byte), while batch-1 decoding is memory-bound (about 2 FLOPs per 2-byte weight read).
-
 ## Pitfalls
-- **FLOPs vs FLOP/s.** FLOPs is an amount of work, FLOP/s a rate; time = FLOPs / (achieved FLOP/s), and achieved is well below peak.
 - **6ND is a floor.** Activation recomputation (checkpointing) adds another forward pass (about $$8ND$$), and long contexts add the attention term.
 - **GB vs GiB.** $$10^9$$ vs $$2^{30}$$ bytes differ by 7%; GPU memory is usually quoted in GB, tools often print GiB.
 

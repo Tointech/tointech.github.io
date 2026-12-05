@@ -60,7 +60,10 @@ module Notebooks
           anchor = Regexp.last_match(2)
           label = Regexp.last_match(3)
           target = lookup(name)
-          text = (label || (target ? target.data["title"] : name)).to_s.strip
+          # Shown text: the label if given; a link through an alias shows the alias as written
+          # ([[bf16]] reads "bf16"); a link by title or file name shows the note's title.
+          via_alias = target && Array(target.data["aliases"]).any? { |a| a.to_s.strip.casecmp?(name) }
+          text = (label || (target && !via_alias ? target.data["title"] : name)).to_s.strip
           if target
             targets << target unless target == doc
             hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
@@ -283,6 +286,54 @@ module Notebooks
     end
   end
 
+  # Book-style contents at the top of every note, built from the note's own h2/h3 headings (kramdown gives
+  # them ids) and put where the layout leaves the <!-- nb-page-toc --> marker. Sections are numbered from the
+  # note's place in the book (note 9.4 -> sections 9.4.1, 9.4.2; subsections 9.4.1.1), and the same numbers
+  # are added to the headings in the text.
+  module PageToc
+    module_function
+
+    MARK = "<!-- nb-page-toc -->"
+
+    def apply(item)
+      return unless item.output&.include?(MARK)
+
+      out = item.output
+      a = out.index('<article class="post-content">')
+      b = a && out.index("</article>", a)
+      body = a && b ? out[a...b] : ""
+      heads = body.scan(%r{<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>}m)
+      if heads.count { |h| h[0] == "2" } < 2
+        item.output = out.sub(MARK, "")
+        return
+      end
+
+      base = item.data["book_num"].to_s.split(".", 2)[1]
+      prefix = base ? "#{base}." : ""
+      n2 = 0
+      n3 = 0
+      rows = +""
+      numbered = body.gsub(%r{<h([23]) id="([^"]+)"([^>]*)>(.*?)</h\1>}m) do
+        level, id, attrs, inner = Regexp.last_match.captures
+        if level == "2"
+          n2 += 1
+          n3 = 0
+          num = "#{prefix}#{n2}"
+        else
+          n3 += 1
+          num = "#{prefix}#{[n2, 1].max}.#{n3}"
+        end
+        label = inner.gsub(/<[^>]+>/, "").strip
+        rows << %(<li class="nb-toc-l#{level}"><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
+        rows << %(<a href="##{id}">#{label}</a><span class="nb-toc-dots"></span></div></li>)
+        %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{num}</span> #{inner}</h#{level}>)
+      end
+      toc = %(<nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list">#{rows}</ol></nav>)
+      item.output = out[0...a] + numbered + out[b..].to_s
+      item.output = item.output.sub(MARK, toc)
+    end
+  end
+
   # The notebook is shared on its own: on its pages the browser tab and link previews read
   # "<note> · AI Notebook" instead of "<note> | <site owner>".
   module ShareTitles
@@ -306,6 +357,7 @@ module Notebooks
 end
 
 Jekyll::Hooks.register :documents, :post_render do |doc|
+  Notebooks::PageToc.apply(doc)
   Notebooks::ShareTitles.apply(doc)
 end
 

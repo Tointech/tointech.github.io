@@ -1,6 +1,8 @@
 # Settings for the notebooks page (/notebooks/).
 # The notebook has its own slim top bar (no personal navbar), so it can be shared on its own.
 book_title: AI Notebook
+# Extra interactive-figure files, assets/js/notebook-widgets-<name>.js, loaded after the core on notes that use widgets.
+widget_files: [math, ml, dl, systems]
 bar_title: Notebook
 book_icon: fa-solid fa-circle-nodes
 # A category is a top-level folder in _notebooks/. Add one here to give it a name and graph colour;

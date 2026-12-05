@@ -49,62 +49,8 @@ so [[Maximum Likelihood Estimation]] of $$\theta$$ is exactly least squares.
 "Linear" means linear in $$\theta$$, not in $$x$$: features like $$x^2$$ or $$\sin x$$ are allowed, which is how the polynomial fits in [[Overfitting and Generalization]] were made.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 520 276" width="520" role="img" aria-label="Least-squares line through four points with vertical residuals and their squares">
-<line class="grid" x1="60" y1="250" x2="60" y2="25.6"/>
-<line class="grid" x1="94" y1="250" x2="94" y2="25.6"/>
-<line class="grid" x1="128" y1="250" x2="128" y2="25.6"/>
-<line class="grid" x1="162" y1="250" x2="162" y2="25.6"/>
-<line class="grid" x1="196" y1="250" x2="196" y2="25.6"/>
-<line class="grid" x1="43" y1="250" x2="206.2" y2="250"/>
-<line class="grid" x1="43" y1="216" x2="206.2" y2="216"/>
-<line class="grid" x1="43" y1="182" x2="206.2" y2="182"/>
-<line class="grid" x1="43" y1="148" x2="206.2" y2="148"/>
-<line class="grid" x1="43" y1="114" x2="206.2" y2="114"/>
-<line class="grid" x1="43" y1="80" x2="206.2" y2="80"/>
-<line class="grid" x1="43" y1="46" x2="206.2" y2="46"/>
-<line class="ax" x1="43" y1="250" x2="209.6" y2="250"/>
-<line class="ax" x1="60" y1="250" x2="60" y2="18.8"/>
-<text class="ts tc" x="94" y="264">1</text>
-<text class="ts tc" x="128" y="264">2</text>
-<text class="ts tc" x="162" y="264">3</text>
-<text class="ts tc" x="196" y="264">4</text>
-<text class="ts tc" x="50" y="220">1</text>
-<text class="ts tc" x="50" y="186">2</text>
-<text class="ts tc" x="50" y="152">3</text>
-<text class="ts tc" x="50" y="118">4</text>
-<text class="ts tc" x="50" y="84">5</text>
-<text class="ts tc" x="50" y="50">6</text>
-<text class="ts tc" x="60" y="264">0</text>
-<rect class="fm" x="60" y="216" width="3.4" height="3.4"/>
-<rect class="fm" x="94" y="148" width="23.8" height="23.8"/>
-<rect class="fm" x="128" y="124.2" width="57.8" height="57.8"/>
-<rect class="fm" x="162" y="46" width="30.6" height="30.6"/>
-<path class="c1 thick" d="M43,243.2 L198.4,25.6"/>
-<line class="c2 thick dash" x1="60" y1="216" x2="60" y2="219.4"/>
-<circle class="f2" cx="60" cy="216" r="4.5"/>
-<circle class="f1" cx="60" cy="219.4" r="2.5"/>
-<line class="c2 thick dash" x1="94" y1="148" x2="94" y2="171.8"/>
-<circle class="f2" cx="94" cy="148" r="4.5"/>
-<circle class="f1" cx="94" cy="171.8" r="2.5"/>
-<line class="c2 thick dash" x1="128" y1="182" x2="128" y2="124.2"/>
-<circle class="f2" cx="128" cy="182" r="4.5"/>
-<circle class="f1" cx="128" cy="124.2" r="2.5"/>
-<line class="c2 thick dash" x1="162" y1="46" x2="162" y2="76.6"/>
-<circle class="f2" cx="162" cy="46" r="4.5"/>
-<circle class="f1" cx="162" cy="76.6" r="2.5"/>
-<text class="ts" x="68" y="231.7">+0.1</text>
-<text class="ts" x="64" y="163.9">+0.7</text>
-<text class="ts" x="136" y="157.1">−1.7</text>
-<text class="ts" x="132" y="65.3">+0.9</text>
-<text class="t" x="180.7" y="34.1" text-anchor="end">ŷ = 0.9 + 1.4x</text>
-<text class="tb" x="290" y="60">residuals rᵢ = yᵢ − ŷᵢ</text>
-<text class="t" x="290" y="82">squared: 0.01, 0.49, 2.89, 0.81</text>
-<text class="t" x="290" y="104">sum = 4.20 (grey area)</text>
-<text class="t" x="290" y="126">MSE = 4.20 / 4 = 1.05</text>
-<text class="ts" x="290" y="160">No other line has a smaller</text>
-<text class="ts" x="290" y="175">total grey area.</text>
-</svg>
-<figcaption>Figure 1. Least squares on the four points of the worked example. Orange dashes are the residuals; each grey square has area rᵢ², and the fitted line ŷ = 0.9 + 1.4x is the one that makes the total grey area as small as possible.</figcaption>
+<div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div>
+<figcaption>Figure 1. Least squares on the four points of the worked example. Orange dashes are the residuals and each grey square has area rᵢ²; the fitted line ŷ = 0.9 + 1.4x makes the total grey area as small as possible (MSE 1.05). Try it: drag a point and the line re-fits instantly; drag (2, 2) far down and watch one outlier tilt the whole line, because its square grows quadratically. Click to add points, double-click to remove them, and raise the degree to fit a polynomial, which is still linear regression on the features 1, x, x², …</figcaption>
 </figure>
 
 ## Worked example
@@ -129,17 +75,10 @@ Shortcut for one feature: slope $$= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\
 
 ## Where it shows up
 
-- [[Logistic Regression]] keeps the linear score $$\theta^\top x$$ and passes it through a sigmoid for classification.
-- [[Regularization]]: ridge regression adds $$\lambda \lVert \theta \rVert^2$$, giving $$(X^\top X + \lambda I)^{-1} X^\top y$$.
-- [[Gradient Descent]] is the scalable alternative to the normal equations.
+- [[Regularization]]: ridge regression adds $$\lambda \lVert \theta \rVert^2$$, giving $$(X^\top X + \lambda I)^{-1} X^\top y$$. It also cures the main numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable (in code, use a least-squares solver based on QR or the SVD, never an explicit inverse).
 - [[Neural Networks]] end in a linear layer; a network is linear regression on learned features.
 - [[Principal Component Analysis]] also minimizes squared error, but perpendicular to a subspace rather than vertically.
-
-## Pitfalls
-
-- Correlated features make $$X^\top X$$ nearly singular, so $$\hat\theta$$ becomes unstable; use ridge or a least-squares solver (QR, SVD), not an explicit inverse.
-- Outliers pull the line hard because errors are squared; see robust losses in [[Loss Functions]].
-- A good fit does not imply causation, and extrapolating far beyond the data range is risky.
+- Outliers pull the line hard because errors are squared (try it in Figure 1); the robust losses in [[Loss Functions]] limit their pull.
 
 ## Learn more
 

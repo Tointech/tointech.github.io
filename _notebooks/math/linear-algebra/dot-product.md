@@ -30,34 +30,8 @@ where $$\theta$$ is the angle between the arrows. The first form is how you comp
 - **Projection.** The length of the shadow of $$\mathbf{b}$$ on the direction of $$\mathbf{a}$$ is $$\mathbf{a} \cdot \mathbf{b} / \lVert \mathbf{a} \rVert$$.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 500 245" width="500" role="img" aria-label="Vectors a and b with a 45 degree angle and the projection of b onto a">
-<line class="ax" x1="40" y1="220" x2="256" y2="220"/>
-<line class="ax" x1="40" y1="220" x2="40" y2="40"/>
-<text class="ts tc" x="100" y="236">1</text>
-<text class="ts tc" x="160" y="236">2</text>
-<text class="ts tc" x="220" y="236">3</text>
-<text class="ts tc" x="28" y="164">1</text>
-<text class="ts tc" x="28" y="104">2</text>
-<line class="cm dash" x1="100" y1="100" x2="130" y2="190"/>
-<path class="cm thin" d="M123.2,192.3 L120.9,185.4 L127.7,183.2"/>
-<path class="ax" d="M79.8,206.7 L79.3,205.1 L78.6,203.5 L77.9,201.9 L77.1,200.3 L76.3,198.8 L75.4,197.3 L74.4,195.9 L73.4,194.5 L72.3,193.1 L71.2,191.8 L70,190.6 L68.7,189.4 L67.4,188.2 L66.1,187.1 L64.7,186 L63.3,185 L61.8,184.1 L60.3,183.2 L58.8,182.4"/>
-<text class="t" x="81.1" y="186.7">θ</text>
-<line class="c1 thick" x1="40" y1="220" x2="211.5" y2="162.8"/>
-<polygon class="f1" points="220,160 212.7,166.7 210.2,159"/>
-<line class="c2 thick" x1="40" y1="220" x2="96" y2="108"/>
-<polygon class="f2" points="100,100 99.6,109.9 92.4,106.2"/>
-<line class="c3 thick" x1="40" y1="220" x2="130" y2="190"/>
-<text class="f1" x="226" y="164" font-size="13" text-anchor="start">a = (3, 1)</text>
-<text class="f2" x="106" y="96" font-size="13" text-anchor="start">b = (1, 2)</text>
-<text class="f3" x="136" y="208" font-size="12" text-anchor="start">projection of b on a</text>
-<text class="t" x="300" y="60">a·b = 3·1 + 1·2 = 5</text>
-<text class="t" x="300" y="82">‖a‖ = √10,  ‖b‖ = √5</text>
-<text class="t" x="300" y="104">cos θ = 5 / √50 ≈ 0.707</text>
-<text class="tb" x="300" y="126">θ = 45°</text>
-<text class="ts" x="300" y="148">length of projection</text>
-<text class="ts" x="300" y="170">= a·b / ‖a‖ = 5/√10 ≈ 1.58</text>
-</svg>
-<figcaption>Figure 1. a = (3, 1) and b = (1, 2) make a 45° angle. The green segment is the shadow (projection) of b on a; its length is a·b / ‖a‖ ≈ 1.58.</figcaption>
+<div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true}'></div>
+<figcaption>Try it: a = (3, 1) and b = (1, 2) give a·b = 5 at a 45° angle; the green arrow is the projection of b on a, (1.5, 0.5), of length a·b / ‖a‖ ≈ 1.58. Press “b ⟂ a” and the dot product drops to 0; drag b past 90° and it turns negative, with the shadow pointing backwards.</figcaption>
 </figure>
 
 A **norm** $$\lVert \mathbf{x} \rVert$$ measures size. The three you meet in ML are
@@ -87,23 +61,21 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. The distance between two points is 
 <text class="ts" x="250" y="170">Each curve is a “unit circle”</text>
 <text class="ts" x="250" y="186">for a different way to measure length.</text>
 </svg>
-<figcaption>Figure 2. All points with norm 1 under three norms. L1 has corners on the axes — that is why an L1 penalty pushes weights to exactly zero (sparsity).</figcaption>
+<figcaption>Figure 1. All points with norm 1 under three norms. L1 has corners on the axes — that is why an L1 penalty pushes weights to exactly zero (sparsity).</figcaption>
 </figure>
 
 ## Worked example
-Take $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$ (Figure 1).
+Take $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$ (the widget's starting point).
 
-1. Dot product: $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$.
-2. Lengths: $$\lVert \mathbf{a} \rVert = \sqrt{10} \approx 3.162$$, $$\lVert \mathbf{b} \rVert = \sqrt{5} \approx 2.236$$.
-3. Angle: $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, so $$\theta = 45°$$.
-4. Projection of $$\mathbf{b}$$ on $$\mathbf{a}$$: length $$5/\sqrt{10} \approx 1.58$$; as a vector, $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
-5. Norms of $$\mathbf{a}$$: $$\lVert \mathbf{a} \rVert_1 = 4$$, $$\lVert \mathbf{a} \rVert_2 \approx 3.16$$, $$\lVert \mathbf{a} \rVert_\infty = 3$$ (always $$\ge$$ in this order).
-6. Distance: $$\mathbf{a} - \mathbf{b} = (2, -1)$$, so $$\lVert \mathbf{a} - \mathbf{b} \rVert = \sqrt{5} \approx 2.24$$.
-7. Orthogonality check: $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, so $$(-1, 3)$$ is perpendicular to $$\mathbf{a}$$ (it is the direction of the dashed line in Figure 1).
+1. Dot product and angle: $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$, and $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, so $$\theta = 45°$$.
+2. Projection of $$\mathbf{b}$$ on $$\mathbf{a}$$: length $$5/\sqrt{10} \approx 1.58$$; as a vector, $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
+3. Norms of $$\mathbf{a}$$: $$\lVert \mathbf{a} \rVert_1 = 4$$, $$\lVert \mathbf{a} \rVert_2 \approx 3.16$$, $$\lVert \mathbf{a} \rVert_\infty = 3$$ (always $$\ge$$ in this order).
+4. Distance through dot products: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2 = 10 - 10 + 5 = 5$$, matching $$\mathbf{a} - \mathbf{b} = (2, -1)$$ directly.
+5. Orthogonality check: $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, so $$(-1, 3)$$ is perpendicular to $$\mathbf{a}$$ (the direction of the dashed drop line in the widget).
 
 ## Where it shows up
 - [[Cosine Similarity]] is the dot product of two vectors divided by their lengths — the standard similarity for [[Embeddings]].
-- [[Euclidean Distance]] is the L2 norm of a difference; it expands into dot products: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2$$.
+- [[Euclidean Distance]] is the L2 norm of a difference, and it expands into dot products as in step 4 — which is how nearest-neighbour search on normalized embeddings reduces to a dot product.
 - [[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$.
 - [[Matrices|Matrix multiplication]] is a table of dot products: entry $$(i, j)$$ is row $$i$$ dotted with column $$j$$.
 - [[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss.

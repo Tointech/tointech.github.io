@@ -18,7 +18,11 @@ tags: [generative-models, deep-learning]
 - Why this is a [[VAE]] with many latent layers: the ELBO view, and why it simplifies to noise prediction.
 - Sampling: DDPM ancestral sampling vs DDIM (deterministic, fewer steps); the score-function view $$\nabla_x \log p(x)$$.
 - Conditioning: a text encoder (often [[CLIP]]'s) plus classifier-free guidance for text-to-image; latent diffusion runs the process in a VAE latent space.
-- Figure idea: a 1-D data density (two bumps) blurring into a single Gaussian as $$t$$ grows, with the reverse arrows.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="diffusion" data-config='{"schedule":"linear","t":200}'></div>
+<figcaption>Try it: the forward process on a 2-D two-moons dataset. Slide t from 0 to 1000 and the moons dissolve into a standard Gaussian; compare how fast the linear and cosine schedules remove the signal (ᾱ_t, right).</figcaption>
+</figure>
 
 ## Learn more
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): the forward/reverse processes, the loss derivation, DDIM and guidance.

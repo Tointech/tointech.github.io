@@ -79,7 +79,6 @@ $$
 - [[Decision Trees and Ensembles]]: a split is chosen to maximize information gain, the drop in label entropy after the split.
 - [[Language Models]]: the loss per token is measured in nats (or bits); perplexity $$= e^{\text{loss}}$$ is the "effective number of choices" per token.
 - [[Policy Gradients]] often add an entropy bonus so the policy does not become deterministic too early.
-- [[Softmax]] with a temperature: high temperature → high-entropy (flatter) output distribution, low temperature → low entropy.
 
 ## Pitfalls
 - **Bits vs. nats.** Losses in PyTorch use natural logs; information-theory books often use bits. Divide nats by $$\ln 2$$ to get bits.

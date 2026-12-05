@@ -21,6 +21,11 @@ aliases: [RNN]
 - The bottleneck: one fixed-size vector must summarize the whole past, and steps cannot be computed in parallel; [[Attention]] removes both limits.
 - Figure idea: the RNN cell drawn folded (with a loop) and unrolled over 4 time steps.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="rnn-unroll" data-config='{"rho":0.9,"T":30,"tanh":true}'></div>
+<figcaption>Try it: backpropagation through time in an RNN with 8 hidden units and W = ρ·(orthogonal matrix). The gradient norm at step t is at most ρ^(T−t) (dashed): move ρ just below or above 1 and see it vanish or explode over 30 steps; switch off tanh to see the pure geometric rate.</figcaption>
+</figure>
+
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 10 (Sequence Modeling: Recurrent and Recursive Nets).
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): lectures and notes on recurrent networks, vanishing gradients and LSTMs.

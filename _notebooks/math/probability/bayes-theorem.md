@@ -8,13 +8,13 @@ aliases: [Bayes]
 ---
 > **Why it matters.** We usually know how likely the evidence is under each hypothesis ("if the patient is sick, the test is positive 99% of the time"), but we want the reverse ("given a positive test, how likely is the patient sick?"). Bayes' theorem turns one into the other. It is the rule behind Bayesian inference, MAP estimation, naive Bayes classifiers and the E-step of EM.
 
-**Builds on:** [[Random Variables and Distributions]]<br>**Leads to:** [[Maximum Likelihood Estimation]] · [[MAP Estimation]] · [[Gaussian Mixture Models and EM]]
+**Builds on:** [[Random Variables and Distributions]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Gaussian Mixture Models and EM]]
 {: .nb-path}
 
 ## Intuition
 Start with a belief (the **prior**), see some evidence, and update. How much you update depends on how much more likely the evidence is under one hypothesis than under the other.
 
-The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (Figure 1).
+The classic surprise: a good test for a rare disease. Even with a positive result, you are probably healthy — because healthy people are so numerous that their few false positives outnumber the true positives from the rare sick people. Counting people instead of juggling percentages makes this obvious (see the widget below).
 
 ## The idea
 From the definition of conditional probability, $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Divide by $$P(B)$$:
@@ -35,47 +35,8 @@ p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\ma
 $$
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 305" width="560" role="img" aria-label="Tree of 10,000 people split by disease and test result; only 99 of 594 positives are sick">
-<rect class="ax fb" x="15" y="102" width="90" height="36" rx="6"/>
-<text class="tb tc" x="60" y="117">10,000</text>
-<text class="ts tc" x="60" y="132">people</text>
-<line class="ax" x1="105" y1="112" x2="200" y2="60"/>
-<text class="ts tc" x="140" y="74">1%</text>
-<line class="ax" x1="105" y1="128" x2="200" y2="180"/>
-<text class="ts tc" x="140" y="172">99%</text>
-<rect class="ax fb" x="200" y="42" width="100" height="36" rx="6"/>
-<text class="tb tc" x="250" y="57">100</text>
-<text class="ts tc" x="250" y="72">sick</text>
-<rect class="ax fb" x="200" y="162" width="100" height="36" rx="6"/>
-<text class="tb tc" x="250" y="177">9,900</text>
-<text class="ts tc" x="250" y="192">healthy</text>
-<line class="ax" x1="300" y1="54" x2="420" y2="30"/>
-<text class="ts tc" x="360" y="30">99%</text>
-<line class="ax" x1="300" y1="66" x2="420" y2="90"/>
-<text class="ts tc" x="360" y="92">1%</text>
-<line class="ax" x1="300" y1="174" x2="420" y2="150"/>
-<text class="ts tc" x="360" y="152">5%</text>
-<line class="ax" x1="300" y1="186" x2="420" y2="210"/>
-<text class="ts tc" x="360" y="214">95%</text>
-<rect class="fm c2 thick" x="420" y="12" width="120" height="36" rx="6"/>
-<text class="tb tc" x="480" y="27">99</text>
-<text class="ts tc" x="480" y="42">sick, test +</text>
-<rect class="ax fb" x="420" y="72" width="120" height="36" rx="6"/>
-<text class="tb tc" x="480" y="87">1</text>
-<text class="ts tc" x="480" y="102">sick, test −</text>
-<rect class="fm c2 thick" x="420" y="132" width="120" height="36" rx="6"/>
-<text class="tb tc" x="480" y="147">495</text>
-<text class="ts tc" x="480" y="162">healthy, test +</text>
-<rect class="ax fb" x="420" y="192" width="120" height="36" rx="6"/>
-<text class="tb tc" x="480" y="207">9,405</text>
-<text class="ts tc" x="480" y="222">healthy, test −</text>
-<rect class="f2" x="40" y="262" width="83.3" height="18"/>
-<rect class="fm cm thin" x="123.3" y="262" width="416.7" height="18"/>
-<text class="ts tc" x="81.7" y="296">99 sick</text>
-<text class="ts tc" x="331.7" y="275">495 healthy</text>
-<text class="t" x="40" y="254">All 594 positive tests:  P(sick ∣ +) = 99 / 594 = 1/6 ≈ 16.7%</text>
-</svg>
-<figcaption>Figure 1. 10,000 people, 1% prevalence, a test with 99% sensitivity and a 5% false-positive rate. Of the 594 positive tests, only 99 come from sick people: P(sick ∣ +) = 1/6.</figcaption>
+<div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000}'></div>
+<figcaption>Try it: 1% prevalence, a test with 99% sensitivity and a 5% false-positive rate (95% specificity). Per 10,000 people, 99 sick and 495 healthy people test positive, so P(sick ∣ +) = 99/594 = 1/6. Raise the specificity to 99.9% or the prior to 20% and watch the posterior jump.</figcaption>
 </figure>
 
 ## Worked example
@@ -86,7 +47,7 @@ A disease affects 1% of people. The test catches 99% of sick people (sensitivity
 3. Evidence: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
 4. Posterior: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
 
-The same with counts (Figure 1): of 10,000 people, 100 are sick and 99 of them test positive; 9,900 are healthy and 495 of them test positive. So $$99 / (99 + 495) = 99/594 = 1/6$$.
+The same with counts (the widget's readout): of 10,000 people, 100 are sick and 99 of them test positive; 9,900 are healthy and 495 of them test positive. So $$99 / (99 + 495) = 99/594 = 1/6$$.
 
 **A second, independent positive test.** Yesterday's posterior is today's prior, $$P(D) = 1/6$$:
 
@@ -97,8 +58,7 @@ $$
 Two positives take you from 1% to about 80%. Evidence accumulates by repeated multiplication — which is why we work with log-probabilities, where it becomes addition.
 
 ## Where it shows up
-- [[MAP Estimation]] maximizes the posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$; a Gaussian prior on the weights becomes L2 [[Regularization]].
-- [[Maximum Likelihood Estimation]] is the special case that ignores the prior (or uses a flat one).
+- [[Maximum Likelihood and MAP Estimation]]: MAP maximizes the posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$, and a Gaussian prior on the weights becomes L2 [[Regularization]]; maximum likelihood is the special case with a flat prior.
 - [[Gaussian Mixture Models and EM]]: the E-step computes, with Bayes' rule, the probability that each point came from each cluster.
 - [[Logistic Regression]] can be derived as the posterior $$P(y = 1 \mid \mathbf{x})$$ of a generative model with Gaussian class-conditionals and shared covariance.
 - [[Autoencoders and VAEs]]: the encoder approximates the intractable posterior $$p(\mathbf{z} \mid \mathbf{x})$$.

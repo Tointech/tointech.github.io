@@ -34,34 +34,8 @@ $$
 This "linear approximation" is the single idea behind gradient-based learning.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 480 250" width="480" role="img" aria-label="Parabola x squared with its tangent line at x=1 (slope 2) and a secant line (slope 3)">
-<line class="ax" x1="12" y1="230" x2="372" y2="230"/>
-<line class="ax" x1="60" y1="242" x2="60" y2="30"/>
-<text class="ts tc" x="180" y="246">1</text>
-<text class="ts tc" x="300" y="246">2</text>
-<line class="ax" x1="56" y1="190" x2="60" y2="190"/>
-<text class="ts tc" x="50" y="194">1</text>
-<line class="ax" x1="56" y1="150" x2="60" y2="150"/>
-<text class="ts tc" x="50" y="154">2</text>
-<line class="ax" x1="56" y1="110" x2="60" y2="110"/>
-<text class="ts tc" x="50" y="114">3</text>
-<line class="ax" x1="56" y1="70" x2="60" y2="70"/>
-<text class="ts tc" x="50" y="74">4</text>
-<path class="c1 thick" d="M18,225.1 L23.2,226.2 L28.4,227.2 L33.6,228.1 L38.7,228.7 L43.9,229.3 L49.1,229.7 L54.3,229.9 L59.5,230 L64.7,229.9 L69.9,229.7 L75.1,229.4 L80.2,228.9 L85.4,228.2 L90.6,227.4 L95.8,226.4 L101,225.3 L106.2,224.1 L111.4,222.7 L116.5,221.1 L121.7,219.4 L126.9,217.6 L132.1,215.6 L137.3,213.4 L142.5,211.1 L147.7,208.7 L152.8,206.1 L158,203.3 L163.2,200.4 L168.4,197.4 L173.6,194.2 L178.8,190.8 L184,187.3 L189.2,183.7 L194.3,179.9 L199.5,175.9 L204.7,171.8 L209.9,167.6 L215.1,163.2 L220.3,158.6 L225.5,154 L230.6,149.1 L235.8,144.1 L241,139 L246.2,133.7 L251.4,128.2 L256.6,122.7 L261.8,116.9 L266.9,111 L272.1,105 L277.3,98.8 L282.5,92.5 L287.7,86 L292.9,79.4 L298.1,72.6 L303.3,65.6 L308.4,58.5 L313.6,51.3 L318.8,43.9 L324,36.4"/>
-<path class="c2 thick" d="M96,246 L348,78"/>
-<path class="c3 dash" d="M132,238 L330,40"/>
-<line class="cm dash" x1="180" y1="190" x2="300" y2="190"/>
-<line class="cm dash" x1="300" y1="190" x2="300" y2="70"/>
-<text class="ts tc" x="240" y="205">h = 1</text>
-<text class="ts" x="306" y="130">f(2) − f(1) = 3</text>
-<circle class="f1" cx="180" cy="190" r="4.5"/>
-<circle class="f3" cx="300" cy="70" r="4"/>
-<text class="f1" x="272" y="81.6" font-size="13" text-anchor="end">f(x) = x²</text>
-<text class="f2" x="352" y="82" font-size="12" text-anchor="start">tangent, slope 2</text>
-<text class="f3" x="334" y="44" font-size="12" text-anchor="start">secant, slope 3</text>
-<text class="ts" x="186" y="208">(1, 1)</text>
-</svg>
-<figcaption>Figure 1. f(x) = x². The secant through x = 1 and x = 2 has slope (4 − 1)/1 = 3. As the second point slides toward x = 1, the slope approaches the tangent's slope f′(1) = 2.</figcaption>
+<div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>
+<figcaption>Try it: for f(x) = x² at x = 1, the secant to x + h = 2 has slope (4 − 1)/1 = 3. Slide h toward 0 (from either side) and the orange secant turns into the green tangent of slope f′(1) = 2. Then pick |x|, set x = 0 and compare small positive and negative h.</figcaption>
 </figure>
 
 The rules you need (each follows from the limit):
@@ -74,7 +48,7 @@ The rules you need (each follows from the limit):
 ## Worked example
 **1. The limit, numerically.** For $$f(x) = x^2$$ at $$x = 1$$, compute $$\frac{f(1 + h) - f(1)}{h}$$:
 
-- $$h = 1$$: $$(4 - 1)/1 = 3$$ (the secant in Figure 1)
+- $$h = 1$$: $$(4 - 1)/1 = 3$$ (the widget's starting secant)
 - $$h = 0.1$$: $$(1.21 - 1)/0.1 = 2.1$$
 - $$h = 0.01$$: $$(1.0201 - 1)/0.01 = 2.01$$
 
@@ -97,7 +71,7 @@ The values approach $$2$$, and indeed $$f'(x) = 2x$$ gives $$f'(1) = 2$$. (Exact
 
 ## Pitfalls
 - **Zero derivative does not mean minimum.** $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
-- **Not every function is differentiable everywhere.** $$\lvert x \rvert$$ and ReLU have a kink at 0; in practice frameworks just pick a value (a "subgradient") there.
+- **Not every function is differentiable everywhere.** $$\lvert x \rvert$$ and ReLU have a kink at 0: the quotient is $$+1$$ for every $$h > 0$$ and $$-1$$ for every $$h < 0$$, so there is no single limit. In practice frameworks just pick a value (a "subgradient") there.
 - **Finite differences are for checking, not training.** They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny.
 
 ## Learn more

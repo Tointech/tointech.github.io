@@ -41,6 +41,11 @@ $$
 - **Encoder-only** (BERT, ViT): no mask, every token sees every other; used for classification and representations.
 - **Encoder–decoder** (the original 2017 model, T5): the decoder adds a cross-attention sublayer whose keys and values come from the encoder output; used for translation.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
+<figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
+</figure>
+
 Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack.
 
 <figure class="nb-fig">
@@ -96,7 +101,6 @@ Two observations: the MLP holds about two thirds of the block's parameters, and 
 **GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 blocks, vocabulary 50,257, context 1,024): the same formula gives 7,087,872 per block and 85,054,464 for 12 blocks. Add 38,597,376 token embeddings, 786,432 learned position embeddings and 1,536 for the final LayerNorm: **124,439,808**, the "124M" model (the output layer reuses the token embedding matrix, so it adds nothing).
 
 ## Where it shows up
-- [[Language Models]] are decoder-only Transformers trained on next-token prediction.
 - [[Diffusion Models]] increasingly use Transformer backbones on image patches, and the [[Vision Transformer]] treats a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]).
 - [[FLOPs and Memory of a Transformer]] turns the parameter count above into training cost (about 6 FLOPs per parameter per token); [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
 - Training at scale relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].

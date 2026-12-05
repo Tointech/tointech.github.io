@@ -31,7 +31,7 @@ $$
 
 which lets libraries compute all pairwise distances with one matrix multiplication; and, for unit vectors, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, which ties it to [[Cosine Similarity]].
 
-The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest.
+The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest. Keep the two apart, though: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
 
 **Weak spot 1: scale.** Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
 
@@ -127,16 +127,9 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 ## Where it shows up
 
 - [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.
-- [[k-Nearest Neighbors]] and [[k-Means Clustering]] use it to find neighbours and nearest centroids.
 - [[Principal Component Analysis]] finds the subspace that minimizes squared Euclidean reconstruction error.
 - [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$; the margin is a Euclidean distance too.
 - [[Gaussian Mixture Models and EM]]: an isotropic Gaussian density depends on $$x$$ only through $$\lVert x - \mu \rVert^2$$.
-
-## Pitfalls
-
-- Forgetting to standardize features (the example above).
-- Using raw pixels or raw word counts in high dimensions and trusting the nearest neighbour.
-- Mixing up $$d$$ and $$d^2$$: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
 
 ## Learn more
 

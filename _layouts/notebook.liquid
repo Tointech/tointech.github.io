@@ -44,6 +44,8 @@ layout: notebook-book
     <p class="nb-seed-banner">{{ status.icon }} <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p>
   {% endif %}
 
+  <!-- nb-page-toc -->
+
   <article class="post-content">
     {{ content }}
   </article>
@@ -86,4 +88,9 @@ layout: notebook-book
   {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
-{% if content contains 'nb-widget' %}<script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url }}"></script>{% endif %}
+{% if content contains 'nb-widget' %}
+  <script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url }}"></script>
+  {% for part in site.data.notebooks.widget_files %}
+    <script defer src="{{ '/assets/js/notebook-widgets-' | append: part | append: '.js' | relative_url }}"></script>
+  {% endfor %}
+{% endif %}

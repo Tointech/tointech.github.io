@@ -897,3 +897,38 @@ html[data-theme="dark"] .nb-widget {
     font-weight: 600;
   }
 }
+
+// Book-style contents at the top of each note (built in _plugins/notebooks.rb)
+.nb-page-toc {
+  margin: 0.2rem 0 1.8rem;
+  .nb-toc-list {
+    padding-left: 0;
+  }
+  .nb-toc-l3 .nb-toc-row {
+    padding-left: 1.6rem;
+    font-size: 0.9rem;
+  }
+  .nb-toc-num {
+    min-width: 3.4rem;
+  }
+  a {
+    color: var(--global-text-color) !important;
+  }
+  a:hover {
+    color: var(--global-theme-color) !important;
+  }
+}
+.nb-sec-num {
+  margin-right: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.nbw-ctl select,
+.nbw-ctl input[type="text"],
+.nbw-ctl input[type="number"] {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.82rem;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.25rem;
+}

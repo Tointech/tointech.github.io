@@ -20,11 +20,11 @@ So we keep two copies of the weights: an **fp32 master copy** that receives the 
 One training step (Figure 1):
 
 1. Cast the fp32 master weights to bf16 (or fp16).
-2. Forward pass with 16-bit inputs; [[Tensor Cores]] accumulate the dot products in fp32. Reductions that are sensitive (softmax, normalization statistics, the loss) run in fp32 ([[Numerical Stability]]).
+2. Forward pass with 16-bit inputs; [[How a GPU Works#Tensor Cores|Tensor Cores]] accumulate the dot products in fp32. Reductions that are sensitive (softmax, normalization statistics, the loss) run in fp32 ([[Numerical Stability]]).
 3. fp16 only: multiply the loss by a scale $$S$$ (e.g. $$2^{16}$$) before backpropagating. By the [[Chain Rule]], every gradient is multiplied by $$S$$ too, which lifts tiny gradients into fp16's range.
 4. Backward pass in 16 bits gives gradients $$S\, \nabla L$$.
 5. Unscale in fp32: $$g = (S \nabla L)/S$$. If any value is `inf`/`NaN`, skip this step and halve $$S$$; after many good steps (e.g. 2000), double $$S$$ (**dynamic loss scaling**).
-6. Update the fp32 master weights with the optimizer, whose states ([[Adam]]'s $$m$$ and $$v$$) are also fp32.
+6. Update the fp32 master weights with the optimizer, whose states ([[Momentum and Adam|Adam]]'s $$m$$ and $$v$$) are also fp32.
 
 With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so gradients rarely underflow. That is the main reason bf16 replaced fp16 for large-model training on A100/H100-class GPUs.
 
@@ -67,39 +67,8 @@ With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so 
 </figure>
 
 <figure class="nb-fig">
-<svg viewBox="0 0 620 215" width="620" role="img" aria-label="Loss scaling shifts gradients into the fp16 representable range">
-<rect class="fm" x="215.0" y="30" width="350.0" height="140"/>
-<line class="ax" x1="40" y1="170" x2="600" y2="170"/>
-<line class="ax" x1="75.0" y1="170" x2="75.0" y2="174"/>
-<text class="ts tc" x="75.0" y="186">-40</text>
-<line class="ax" x1="145.0" y1="170" x2="145.0" y2="174"/>
-<text class="ts tc" x="145.0" y="186">-32</text>
-<line class="ax" x1="215.0" y1="170" x2="215.0" y2="174"/>
-<text class="ts tc" x="215.0" y="186">-24</text>
-<line class="ax" x1="285.0" y1="170" x2="285.0" y2="174"/>
-<text class="ts tc" x="285.0" y="186">-16</text>
-<line class="ax" x1="355.0" y1="170" x2="355.0" y2="174"/>
-<text class="ts tc" x="355.0" y="186">-8</text>
-<line class="ax" x1="425.0" y1="170" x2="425.0" y2="174"/>
-<text class="ts tc" x="425.0" y="186">0</text>
-<line class="ax" x1="495.0" y1="170" x2="495.0" y2="174"/>
-<text class="ts tc" x="495.0" y="186">8</text>
-<line class="ax" x1="565.0" y1="170" x2="565.0" y2="174"/>
-<text class="ts tc" x="565.0" y="186">16</text>
-<text class="t tc" x="320.0" y="204">log₂ of gradient magnitude</text>
-<path class="c2 thick" d="M40.0,170.0 L45.8,170.0 L51.7,170.0 L57.5,170.0 L63.3,170.0 L69.2,170.0 L75.0,170.0 L80.8,169.9 L86.7,169.8 L92.5,169.7 L98.3,169.5 L104.2,169.2 L110.0,168.6 L115.8,167.7 L121.7,166.4 L127.5,164.5 L133.3,161.7 L139.2,158.0 L145.0,152.9 L150.8,146.5 L156.7,138.6 L162.5,129.1 L168.3,118.2 L174.2,106.2 L180.0,93.6 L185.8,81.0 L191.7,69.1 L197.5,58.8 L203.3,50.8 L209.2,45.7 L215.0,44.0 L220.8,45.7 L226.7,50.8 L232.5,58.8 L238.3,69.1 L244.2,81.0 L250.0,93.6 L255.8,106.2 L261.7,118.2 L267.5,129.1 L273.3,138.6 L279.2,146.5 L285.0,152.9 L290.8,158.0 L296.7,161.7 L302.5,164.5 L308.3,166.4 L314.2,167.7 L320.0,168.6 L325.8,169.2 L331.7,169.5 L337.5,169.7 L343.3,169.8 L349.2,169.9 L355.0,170.0 L360.8,170.0 L366.7,170.0 L372.5,170.0 L378.3,170.0 L384.2,170.0 L390.0,170.0 L395.8,170.0 L401.7,170.0 L407.5,170.0 L413.3,170.0 L419.2,170.0 L425.0,170.0 L430.8,170.0 L436.7,170.0 L442.5,170.0 L448.3,170.0 L454.2,170.0 L460.0,170.0 L465.8,170.0 L471.7,170.0 L477.5,170.0 L483.3,170.0 L489.2,170.0 L495.0,170.0 L500.8,170.0 L506.7,170.0 L512.5,170.0 L518.3,170.0 L524.2,170.0 L530.0,170.0 L535.8,170.0 L541.7,170.0 L547.5,170.0 L553.3,170.0 L559.2,170.0 L565.0,170.0 L570.8,170.0 L576.7,170.0 L582.5,170.0 L588.3,170.0 L594.2,170.0 L600.0,170.0"/>
-<path class="c1 thick dash" d="M180.0,170.0 L185.8,170.0 L191.7,170.0 L197.5,170.0 L203.3,170.0 L209.2,170.0 L215.0,170.0 L220.8,169.9 L226.7,169.8 L232.5,169.7 L238.3,169.5 L244.2,169.2 L250.0,168.6 L255.8,167.7 L261.7,166.4 L267.5,164.5 L273.3,161.7 L279.2,158.0 L285.0,152.9 L290.8,146.5 L296.7,138.6 L302.5,129.1 L308.3,118.2 L314.2,106.2 L320.0,93.6 L325.8,81.0 L331.7,69.1 L337.5,58.8 L343.3,50.8 L349.2,45.7 L355.0,44.0 L360.8,45.7 L366.7,50.8 L372.5,58.8 L378.3,69.1 L384.2,81.0 L390.0,93.6 L395.8,106.2 L401.7,118.2 L407.5,129.1 L413.3,138.6 L419.2,146.5 L425.0,152.9 L430.8,158.0 L436.7,161.7 L442.5,164.5 L448.3,166.4 L454.2,167.7 L460.0,168.6 L465.8,169.2 L471.7,169.5 L477.5,169.7 L483.3,169.8 L489.2,169.9 L495.0,170.0 L500.8,170.0 L506.7,170.0 L512.5,170.0 L518.3,170.0 L524.2,170.0 L530.0,170.0 L535.8,170.0 L541.7,170.0 L547.5,170.0 L553.3,170.0 L559.2,170.0 L565.0,170.0 L570.8,170.0 L576.7,170.0 L582.5,170.0 L588.3,170.0 L594.2,170.0 L600.0,170.0"/>
-<line class="cm dash" x1="215.0" y1="30" x2="215.0" y2="170"/>
-<line class="cm dash" x1="302.5" y1="30" x2="302.5" y2="170"/>
-<line class="cm dash" x1="565.0" y1="30" x2="565.0" y2="170"/>
-<text class="ts tc" x="215.0" y="24">2⁻²⁴ smallest</text>
-<text class="ts tc" x="302.5" y="42">2⁻¹⁴ normal</text>
-<text class="ts tc" x="565.0" y="24">65,504 ≈ 2¹⁶</text>
-<text class="ts" x="48.8" y="70">flushed</text><text class="ts" x="48.8" y="83">to zero</text>
-<text class="t" x="118.8" y="62.9">raw grads</text>
-<text class="t" x="398.8" y="62.9">× S = 2¹⁶</text>
-</svg>
-<figcaption>Figure 2. Why fp16 needs loss scaling (illustrative distribution). fp16 can represent magnitudes only in the shaded window, from 2⁻²⁴ to 65,504. If raw gradients (orange) are centred near 2⁻²⁴, half of them flush to zero. Multiplying the loss by S = 2¹⁶ shifts every log₂ magnitude right by 16 (blue), into the window.</figcaption>
+<div class="nb-widget" data-widget="loss-scaling" data-config='{"scale":1}'></div>
+<figcaption>Try it: an illustrative histogram of gradient magnitudes (one bar per power of two) against what fp16 can store. Unscaled, more than half of the gradients flush to zero. Raise the loss scale S: every bar moves right by log₂ S; around 2¹²–2¹⁶ almost nothing underflows, and by 2²⁴ the largest gradients overflow to inf, which is the signal for dynamic loss scaling to halve S. Switch to bf16 and nothing is lost at any scale.</figcaption>
 </figure>
 
 ## Worked example
@@ -124,9 +93,7 @@ With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so 
 Surprise: the parameter-related memory is the *same* 16 bytes per parameter (112 GB for a 7B model). The wins are elsewhere: activations are half the size, and the matmuls run on Tensor Cores — on an A100, roughly 312 TFLOP/s in bf16 versus roughly 19.5 TFLOP/s in plain fp32.
 
 ## Where it shows up
-- [[Tensor Cores]] are what make 16-bit (and fp8) matmuls fast; they multiply in low precision and accumulate in fp32.
-- [[FLOPs and Memory of a Transformer]]: the 16 bytes per parameter above is the starting point for every "will it fit?" calculation.
-- [[Data Parallelism]] all-reduces gradients across GPUs, often in bf16 to halve the communication; ZeRO/FSDP shard the fp32 master weights and Adam states.
+- [[Data Parallelism]] all-reduces gradients across GPUs, often in bf16 to halve the communication; ZeRO/FSDP shard the fp32 master weights and Adam states, the 12 of the 16 bytes per parameter above.
 - [[Quantization]] pushes the same idea further for inference: no master copy is needed, so weights can drop to int8 or int4.
 - fp8 training on H100-class GPUs uses the same recipe with per-tensor scale factors — loss scaling generalized to every tensor.
 

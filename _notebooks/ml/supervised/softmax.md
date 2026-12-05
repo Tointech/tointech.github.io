@@ -130,7 +130,6 @@ For the loss, never compute $$\log(\operatorname{softmax}(z))$$ in two steps; us
 - [[Attention]] turns query-key scores into weights over positions with a softmax (scaled by $$1/\sqrt{d}$$ to keep the logits from growing with dimension).
 - [[Language Models]] put a softmax over the whole vocabulary at every step; sampling temperature is the $$T$$ above, and [[Decoding and Sampling]] adds top-k and top-p cut-offs on top of it.
 - [[Neural Networks]] for classification end in a linear layer plus softmax plus cross-entropy.
-- [[Numerical Stability]]: the log-sum-exp trick and fused softmax kernels.
 - Knowledge distillation trains a small model on a big model's softmax outputs at a raised temperature.
 
 ## Pitfalls

@@ -124,9 +124,7 @@ The output for "sat" is now close to the value of "cat", $$(1, 0)$$: the verb ha
 </figure>
 
 ## Where it shows up
-- The [[Transformer]] is built from multi-head self-attention plus an MLP, repeated many times.
 - Attention by itself ignores word order (shuffle the tokens and the outputs just shuffle along), which is why [[Positional Encoding]] is needed.
-- [[Language Models]] use causal (masked) self-attention so each token only sees the past.
 - [[FlashAttention]] computes exactly the same result without ever storing the $$n \times n$$ score matrix; the [[KV Cache]] stores past keys and values so generating each new token costs $$O(n d)$$ instead of recomputing everything.
 - Cross-attention (queries from one sequence, keys and values from another) is how text prompts steer [[Diffusion Models]].
 

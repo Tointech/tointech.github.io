@@ -21,6 +21,11 @@ aliases: [PCA]
 - Choosing the number of components: explained-variance ratio; standardize features first.
 - Worked example: PCA of a 2 x 2 covariance matrix by hand.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="pca" data-config='{"rho":0.8,"sx":2,"sy":1,"n":60}'></div>
+<figcaption>Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption>
+</figure>
+
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 10 "Dimensionality Reduction with Principal Component Analysis".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on principal components analysis.

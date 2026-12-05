@@ -115,7 +115,6 @@ Note that DPO only cares about the *relative* change: both responses may become 
 ## Where it shows up
 - [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
 - [[LLM Agents and Tool Use]]: preference and RL fine-tuning teach models when to call tools and how to format calls.
-- [[Fine-Tuning and LoRA]]: DPO and RLHF are usually run on top of an SFT model, often with LoRA adapters.
 - [[Policy Gradients]]: PPO with a KL penalty is the classic RLHF optimizer; GRPO and other variants drop the value network.
 
 ## Pitfalls

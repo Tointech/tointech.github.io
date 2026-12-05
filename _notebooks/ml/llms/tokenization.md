@@ -97,7 +97,7 @@ The merges discovered morphology on their own: a stem "low", a suffix "est". Tha
 - **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it.
 
 ## Where it shows up
-- [[Language Models]]: $$V$$ sets the size of the output softmax and the embedding table; loss per token depends on what a token is.
+- [[Language Models]]: $$V$$ sets the size of the output softmax and the embedding table.
 - [[Pretraining and Scaling Laws]] count data in tokens, so "20 tokens per parameter" depends on the tokenizer.
 - [[Decoding and Sampling]] operates over tokens, so a sampled "word" may be several sampling steps.
 - [[Vision Transformer]]s tokenize images too: fixed-size patches play the role of subwords.

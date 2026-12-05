@@ -8,7 +8,7 @@ aliases: [Eigenvalues, Eigenvectors]
 ---
 > **Why it matters.** A matrix can look like a confusing mix of stretching and shearing, but almost always it has a few special directions where it acts like plain multiplication by a number. Finding them explains what [[PCA]] keeps, why some optimization problems are slow (the [[Hessian]]'s eigenvalues), and whether repeated multiplications in a deep or recurrent network blow up or vanish.
 
-**Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian and Hessian]] · [[Convexity]]
+**Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
 {: .nb-path}
 
 ## Intuition
@@ -74,6 +74,11 @@ with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagona
 <figcaption>Figure 1. The symmetric matrix A = [2 1; 1 2] turns the unit circle into an ellipse. Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) is stretched ×3, v₂ along (1, −1) is kept ×1. The ellipse's axes are exactly the eigen-directions. A generic vector such as e₁ (orange) changes direction.</figcaption>
 </figure>
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,1],[1,2]],"show_eigen":true}'></div>
+<figcaption>Try it: for A = [2 1; 1 2] the green dashed lines are the eigen-directions (1, 1) and (1, −1); along them A only stretches, by λ = 3 and λ = 1. Change an entry and watch the lines turn; the eigenvalues always add up to the trace and multiply to det A. The rotation preset has no real eigenvector, and the shear keeps only one direction.</figcaption>
+</figure>
+
 ## Worked example
 Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
@@ -86,13 +91,13 @@ Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
 ## Where it shows up
 - [[PCA]]: the principal components are the eigenvectors of the data's covariance matrix; each eigenvalue is the variance captured along that direction.
-- [[Jacobian and Hessian|Hessian]]: its eigenvalues are the curvatures of the loss along the eigen-directions. All positive means a local minimum; a large ratio (condition number) makes [[Gradient Descent]] zig-zag.
+- [[Jacobian, Hessian and Matrix Calculus|Hessian]]: its eigenvalues are the curvatures of the loss along the eigen-directions. All positive means a local minimum; a large ratio (condition number) makes [[Gradient Descent]] zig-zag.
 - [[Convexity]]: a twice-differentiable function is convex exactly when its Hessian has no negative eigenvalues anywhere.
 - [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$ — exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
 - [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix.
 
 ## Pitfalls
-- **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$).
+- **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$); a shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has the repeated eigenvalue 1 but only one eigen-direction (try both in the widget).
 - **Eigenvectors are only defined up to scale.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ are the same eigen-direction; libraries return unit-length ones with an arbitrary sign.
 - **For non-symmetric matrices**, eigenvectors need not be orthogonal; use the [[SVD]] when you want orthogonal directions.
 

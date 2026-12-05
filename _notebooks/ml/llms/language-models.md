@@ -8,7 +8,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 ---
 > **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: *what comes next?* Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[KV Cache]]
+**Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
 
 ## Intuition
@@ -30,6 +30,11 @@ No assumption is made here: it is just the definition of conditional probability
 $$
 p_\theta(x_t = v \mid x_{<t}) = \operatorname{softmax}(W_{\text{out}}\, h_t)_v , \qquad W_{\text{out}} \in \mathbb{R}^{V \times d}.
 $$
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["mat","floor","sofa","roof"],"logits":[2.5,1.6,1.2,-0.5],"temperature":1}'></div>
+<figcaption>Try it: the last step of a language model for the prefix “the cat sat on the”, shrunk to four candidate tokens. The network only outputs logits; the softmax turns them into a distribution. If the true next token is “mat”, the training loss at this position is −log p(mat): raise its logit and the loss falls, but only by taking probability away from the others. (Keep T = 1 here; temperature belongs to decoding.)</figcaption>
+</figure>
 
 **The loss.** Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
 
@@ -121,15 +126,8 @@ Score the sentence "the cat sat on the mat" (six tokens) under a model that give
 
 So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: "cat" after "the" (many nouns are possible) and the first token, while "the" after "sat on" is cheap. Function words are easy; content words carry the information.
 
-## Where it shows up
-- [[Tokenization]] decides what a "token" is, and therefore what $$V$$, the loss per token and the perplexity mean; compare models by bits per byte when tokenizers differ.
-- [[Pretraining and Scaling Laws]]: this loss falls as a smooth power law in model size, data and compute.
-- [[Decoding and Sampling]] turns the next-token distribution into text: greedy, beam search, temperature, top-k, top-p.
-- [[Fine-Tuning and LoRA]] and [[RLHF and DPO]] keep the same model but change the data or the objective, so it follows instructions and preferences.
-- [[KV Cache]] and [[Inference Serving]] exist because generation is one sequential forward pass per token.
-
 ## Pitfalls
-- **Perplexities are not comparable across tokenizers.** A tokenizer with longer tokens has fewer, harder predictions per sentence; the same model quality gives a different per-token perplexity.
+- **Perplexities are not comparable across tokenizers.** [[Tokenization]] decides what a "token" is. A tokenizer with longer tokens has fewer, harder predictions per sentence, so the same model quality gives a different per-token perplexity; compare models by bits per byte instead.
 - **Off-by-one in the targets.** Logits at position $$t$$ predict token $$t+1$$; forgetting the shift trains a model to copy its input and reach a near-zero loss.
 - **Low loss is not good generation.** Teacher forcing always conditions on true prefixes; at generation time errors compound, and the most likely sequence is often bland and repetitive.
 

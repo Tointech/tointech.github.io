@@ -104,7 +104,6 @@ An A100 delivers roughly 312 TFLOP/s in bf16 at peak; at a realistic 40% utiliza
 ## Where it shows up
 - [[FLOPs and Memory of a Transformer]] derives $$6ND$$ and the memory a run needs; [[Data Parallelism]] and [[Mixed Precision]] are how you actually spend $$10^{21}$$+ FLOPs.
 - [[Tokenization]]: "tokens" in $$D$$ depend on the tokenizer, so token counts from different models are not directly comparable.
-- [[Fine-Tuning and LoRA]] starts from the pretrained model; fine-tuning compute is tiny next to pretraining.
 - [[In-Context Learning]] and other abilities appear as pretraining loss falls; scaling laws predict loss well, but specific downstream skills less reliably.
 
 ## Pitfalls

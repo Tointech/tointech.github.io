@@ -72,11 +72,8 @@ $$
 **Size.** A vocabulary of 50,000 tokens with $$d = 768$$ has $$50{,}000 \times 768 = 38.4$$ million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.
 
 ## Where it shows up
-- [[Attention]] compares embedded tokens with dot products to decide which tokens to mix together.
-- [[Positional Encoding]] adds a position vector to each token embedding, since the lookup itself ignores word order.
-- The [[Transformer]] and [[Language Models]] start with an embedding lookup and often end with the same matrix as the output layer.
+- The [[Transformer]] and [[Language Models]] start with an embedding lookup and often reuse the same matrix as the output layer (weight tying).
 - Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]].
-- [[Autoencoders and VAEs]] learn embeddings (latent codes) of whole images.
 - [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
 
 ## Pitfalls

@@ -8,7 +8,7 @@ aliases: [Taylor Expansion]
 ---
 > **Why it matters.** Near any point, a smooth function looks like a polynomial: a line (gradient), then a parabola (curvature). Almost every argument about why an optimizer works — or which learning rate is safe — starts from this local approximation.
 
-**Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Jacobian and Hessian]]<br>**Leads to:** [[Gradient Descent]] · [[Convexity]] · [[Momentum and Adam]]
+**Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]]<br>**Leads to:** [[Gradient Descent]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 *Not written yet — outline below.*

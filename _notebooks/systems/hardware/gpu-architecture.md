@@ -4,24 +4,24 @@ status: leaf
 updated: 2026-12-05
 order: 1
 tags: [hardware, gpu]
-aliases: [GPU, CUDA]
+aliases: [GPU, CUDA, Tensor Cores]
 ---
 > **Why it matters.** Deep learning became practical when people moved [[Matrix Multiplication|matrix multiplications]] from CPUs to GPUs, which run tens of thousands of simple threads at once. Knowing what is inside a GPU — many small processors (SMs) sharing a large but comparatively slow memory (HBM) — explains why matmuls are fast, why elementwise ops are "free" in FLOPs but not in time, and why tricks like kernel fusion and [[FlashAttention]] matter.
 
-**Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[Tensor Cores]]
+**Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]]
 {: .nb-path}
 
 ## Intuition
 A CPU is a handful of very smart workers: each core runs one stream of instructions as fast as possible, with big caches and branch predictors to avoid ever waiting. A GPU is a stadium full of people with calculators: each one is slow and simple, but they all do the *same* operation on *different* numbers at the same time.
 
-That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of independent multiply-adds, and an activation such as [[ReLU]] is the same tiny function applied to every element. The GPU's job is to keep all those calculators busy — and the hard part, it turns out, is not the arithmetic but **getting the numbers to them fast enough**.
+That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of independent multiply-adds, and an activation such as [[Activation Functions|ReLU]] is the same tiny function applied to every element. The GPU's job is to keep all those calculators busy — and the hard part, it turns out, is not the arithmetic but **getting the numbers to them fast enough**.
 
 ## The idea
 **Hardware.** A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cache and off-chip **high-bandwidth memory (HBM)**. Approximate numbers for an NVIDIA A100 80GB (SXM):
 
-- 108 SMs; each has 64 FP32 cores, 4 [[Tensor Cores]], a 256 KB register file and up to 192 KB of combined L1 cache / shared memory.
+- 108 SMs; each has 64 FP32 cores, 4 Tensor Cores (below), a 256 KB register file and up to 192 KB of combined L1 cache / shared memory.
 - 40 MB L2 cache shared by all SMs; 80 GB of HBM2e at about 2.0 TB/s.
-- Peak about 19.5 TFLOP/s in FP32 on the ordinary cores, but about 312 TFLOP/s in [[bf16]] on the Tensor Cores (dense matmul).
+- Peak about 19.5 TFLOP/s in FP32 on the ordinary cores, but about 312 TFLOP/s in [[Floating-Point Numbers|bf16]] on the Tensor Cores (dense matmul).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Block diagram of a GPU: SMs around an L2 cache, HBM stacks on the package, and the inside of one SM">
@@ -196,22 +196,31 @@ add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 thread
 
 **Hiding latency.** A read from HBM takes hundreds of clock cycles. Instead of waiting, an SM keeps many warps resident (up to 2048 threads per SM on an A100) and switches to a warp whose data has arrived. This works only if there is plenty of parallel work — one reason GPUs like big batches.
 
-## Worked example
-**Launching the kernel.** Add two vectors of $$n = 2^{20} = 1{,}048{,}576$$ elements with 256 threads per block:
+## Tensor Cores
+Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: units inside each SM that multiply small matrix tiles in a single instruction. A warp issues one *matrix multiply-accumulate* $$D = AB + C$$ on a tile — for example $$16 \times 16 \times 16$$ with $$A, B$$ in fp16 — while the accumulator $$C, D$$ is usually kept in fp32.
 
-- blocks $$= 2^{20} / 256 = 4096$$; warps per block $$= 256 / 32 = 8$$;
-- on 108 SMs that is $$4096 / 108 \approx 38$$ blocks per SM over the run, a few at a time.
+- **Why they are so fast.** On an A100, each SM's 4 Tensor Cores together do 1024 dense fp16/bf16 multiply-adds per clock, against 64 on its FP32 cores: 16× more. Over 108 SMs at about 1.4 GHz that is roughly 312 TFLOP/s versus 19.5 TFLOP/s (approximate peaks).
+- **Low precision in, fp32 out.** Inputs are fp16, [[Floating-Point Numbers|bf16]], TF32 or int8 (fp8 too on H100-class GPUs); the products are summed in fp32, because adding thousands of terms in bf16 would lose most digits. This is the hardware half of [[Mixed-Precision Training]]; int8/fp8 paths serve [[Quantization]].
+- **Shapes matter.** Dimensions that are multiples of 8 or 16 (better 64) map onto whole tiles; anything else is padded or falls back to slower paths. That is why vocabularies get padded, e.g. GPT-2's 50,257 tokens to 50,304 = 64 × 786.
+- **You rarely program them directly.** cuBLAS/cuDNN matmuls and convolutions use them when inputs are 16-bit (PyTorch `autocast`), or TF32 for fp32 matmuls when enabled; custom kernels reach them through warp-level `mma` / WMMA instructions or Triton tiles staged through shared memory.
 
-**Where does the time go?** Now take $$n = 10^8$$ elements in [[bf16]] (2 bytes each). The kernel reads $$a$$ and $$b$$ and writes $$c$$: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ bytes $$= 0.6$$ GB, and does $$10^8$$ additions.
+Only matrix multiplications fit this mould. Softmax, normalization, activations and residual adds run on the ordinary cores, and as the example below shows, their real limit is memory anyway.
+
+## Worked example: where does the time go?
+Take the vector add above with $$n = 10^8$$ elements in [[Floating-Point Numbers|bf16]] (2 bytes each). The kernel reads $$a$$ and $$b$$ and writes $$c$$: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ bytes $$= 0.6$$ GB, and does $$10^8$$ additions.
 
 - Memory time on an A100: $$0.6 \text{ GB} / 2.0 \text{ TB/s} = 0.3$$ ms.
 - Math time even on the FP32 cores: $$10^8 / 19.5 \times 10^{12} \approx 5\ \mu\text{s}$$.
 
-The arithmetic is **60× faster** than moving the data, so the kernel runs at about $$10^8 / 0.3\text{ ms} \approx 0.33$$ TFLOP/s — roughly 0.1% of the Tensor Core peak. Elementwise ops are limited by memory bandwidth, not by FLOPs; the [[Roofline Model]] turns this into a rule.
+The arithmetic is **60× faster** than moving the data, so the kernel runs at about $$10^8 / 0.3\text{ ms} \approx 0.33$$ TFLOP/s — roughly 0.1% of the Tensor Core peak. Elementwise ops are limited by memory bandwidth, not by FLOPs; the [[Arithmetic Intensity and the Roofline Model|Roofline Model]] turns this into a rule.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"add","size":67108864}'></div>
+<figcaption>Try it: the elementwise add sits far down the bandwidth slope at about 0.1% of the Tensor Core peak. Switch the operation to a matmul and raise its size to watch it climb onto the flat compute roof; switch the GPU to see that an H100 speeds up memory-bound kernels only by its bandwidth ratio (about 1.7×), not by its FLOP ratio.</figcaption>
+</figure>
 
 ## Where it shows up
-- [[Neural Networks]] and the [[Transformer]] spend most FLOPs in [[Matrix Multiplication|matmuls]], which run on [[Tensor Cores]]; that is why GPU peak numbers are quoted for matmul in 16-bit formats and why [[Mixed-Precision Training]] is standard.
-- Elementwise layers ([[Activation Functions]], residual adds, [[Layer Normalization]], [[Softmax]]) are bandwidth-bound; compilers *fuse* them into one kernel so data is read from HBM once.
+- Elementwise layers ([[Activation Functions]], residual adds, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) are bandwidth-bound; compilers *fuse* them into one kernel so data is read from HBM once.
 - [[FlashAttention]] computes [[Attention]] tile by tile in shared memory (SRAM) so the $$n \times n$$ score matrix never goes to HBM.
 - Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Cache]] from HBM for every step, so it is limited by HBM bandwidth.
 - One GPU's 80 GB is not enough for big models: [[Data Parallelism]] and [[Tensor and Pipeline Parallelism]] split work across GPUs linked by NVLink.

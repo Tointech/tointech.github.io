@@ -17,7 +17,7 @@ aliases: [All-Reduce, NCCL]
 - The primitives on $$p$$ GPUs: broadcast, reduce, all-reduce, all-gather, reduce-scatter and all-to-all (used to route tokens in mixture-of-experts models).
 - All-reduce = reduce-scatter followed by all-gather; the ring algorithm sends about $$2\frac{p-1}{p} N$$ bytes per GPU for an $$N$$-byte buffer, almost independent of $$p$$.
 - A simple cost model: time $$\approx \alpha + \text{bytes} / \beta$$ (latency plus bandwidth), and why fast links inside a node (NVLink) and slower ones between nodes (InfiniBand or Ethernet) shape where each kind of parallelism is placed.
-- Which collective each strategy uses: [[DDP]] all-reduces gradients, [[ZeRO]]/[[FSDP]] all-gather weights and reduce-scatter gradients, tensor parallelism all-reduces activations twice per layer.
+- Which collective each strategy uses: [[Data Parallelism|DDP]] all-reduces gradients, [[Data Parallelism|ZeRO]]/[[Data Parallelism|FSDP]] all-gather weights and reduce-scatter gradients, tensor parallelism all-reduces activations twice per layer.
 - Worked example idea: all-reducing the bf16 gradients of a 7B model (14 GB) on 8 GPUs moves about $$2 \cdot \tfrac{7}{8} \cdot 14 \approx 24.5$$ GB per GPU per step, and how bucketing overlaps this with the backward pass.
 - Figure idea: four GPUs in a ring, with the chunks of a reduce-scatter then an all-gather moving one hop per step.
 

@@ -155,9 +155,7 @@ Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 
 
 ## Where it shows up
 - [[Linear Regression]] and [[Logistic Regression]] are fit by GD when the data are large or no closed form exists.
-- [[Stochastic Gradient Descent]] replaces the exact gradient by a cheap estimate from a mini-batch; this is what is actually run in practice.
-- [[Momentum and Adam]] fix the zig-zag in Figure 1 by averaging gradients and rescaling each coordinate.
-- [[Backpropagation]] is the algorithm that computes $$\nabla_\theta L$$ for a [[Neural Networks|neural network]] efficiently.
+- [[Backpropagation]] is the algorithm that computes $$\nabla_\theta L$$ for a [[Neural Networks|neural network]] efficiently; [[Stochastic Gradient Descent]] replaces the exact gradient by a cheap mini-batch estimate, which is what is actually run in practice.
 - [[Convexity]] is the condition under which GD is guaranteed to find the global minimum; [[Policy Gradients]] run the same idea uphill (gradient *ascent*) on expected reward.
 
 ## Pitfalls

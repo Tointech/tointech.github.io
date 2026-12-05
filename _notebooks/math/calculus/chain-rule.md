@@ -7,7 +7,7 @@ tags: [calculus]
 ---
 > **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation — the algorithm that trains every deep network — is the chain rule, organised cleverly.
 
-**Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian and Hessian]] · [[Backpropagation]] · [[Neural Networks]]
+**Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Intuition
@@ -105,7 +105,6 @@ A gradient step with $$\eta = 0.01$$ moves $$w$$ to $$3 - 0.08 = 2.92$$ and $$b$
 - [[Backpropagation]] is the backward pass above, run on graphs with millions of nodes. Reusing each node's gradient (instead of re-deriving every path) makes it cost about as much as the forward pass.
 - [[Neural Networks]]: the gradient of a layer's weights is "gradient from above × local derivative of the layer", e.g. $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ for $$\mathbf{z} = W\mathbf{x}$$.
 - [[Recurrent Neural Networks]]: the chain through time multiplies many Jacobians — the root of vanishing and exploding gradients.
-- [[Jacobian and Hessian]]: the vector chain rule is a product of Jacobians.
 - [[VAE|VAEs]] rely on the reparameterization trick so that the chain rule can pass through random sampling.
 
 ## Pitfalls

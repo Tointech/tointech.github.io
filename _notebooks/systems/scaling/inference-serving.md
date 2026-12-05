@@ -15,7 +15,7 @@ aliases: [Continuous Batching, Speculative Decoding]
 
 ## To write
 - The metrics: time to first token (set by prefill), time per output token (set by decode), throughput in tokens per second per GPU, and cost per million tokens.
-- Why batching is nearly free during decode: each step reads all weights once whatever the batch size, so until the step becomes compute-bound ([[Roofline Model]]) more sequences per step means more tokens for the same time.
+- Why batching is nearly free during decode: each step reads all weights once whatever the batch size, so until the step becomes compute-bound ([[Arithmetic Intensity and the Roofline Model|Roofline Model]]) more sequences per step means more tokens for the same time.
 - Static vs continuous (iteration-level) batching: finished sequences leave and new ones join at every step, instead of the whole batch waiting for its longest member; paged [[KV Cache]] memory (vLLM's PagedAttention) to avoid fragmentation.
 - Speculative decoding: a small draft model proposes $$k$$ tokens, the large model checks them all in one forward pass, and an accept/reject rule keeps the output distribution exactly that of the large model.
 - Worked example idea: a 7B model in bf16 on one A100 80GB, batch 1 vs batch 32: roughly the same ~7 ms per step (weights dominate), so about 32× more tokens per second, until the KV cache runs out of memory.

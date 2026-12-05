@@ -105,8 +105,6 @@ The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 
 
 ## Where it shows up
 
-- [[Linear Regression]]: squared loss, solved in closed form.
-- [[Logistic Regression]] and [[Softmax]]: cross-entropy on probabilities; the gradient is the clean "prediction minus target".
 - [[Support Vector Machines]] use the hinge loss $$\max(0, 1 - y s)$$ on a score $$s$$ and a label $$y \in \{-1, +1\}$$.
 - [[Regularization]] adds a penalty on the weights to the loss.
 - [[Language Models]] minimise next-token cross-entropy; its exponential is the perplexity.
@@ -114,7 +112,6 @@ The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 
 ## Pitfalls
 
 - MSE depends on units (metres vs millimetres changes it by a factor $$10^6$$); compare models on the same scale.
-- Feeding probabilities into MSE for classification gives weak gradients on confident mistakes; use cross-entropy on logits.
 - The loss you train on need not be the metric you report (accuracy, F1, BLEU); it is a smooth stand-in for it.
 
 ## Learn more

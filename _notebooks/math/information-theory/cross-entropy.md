@@ -9,7 +9,7 @@ parents: [Loss Functions]
 ---
 > **Why it matters.** Cross-entropy is *the* loss for classification and language modeling: it scores how well a predicted distribution matches the true one. KL divergence is the "distance" between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.
 
-**Builds on:** [[Entropy]] · [[Maximum Likelihood Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]]
+**Builds on:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]]
 {: .nb-path}
 
 ## Intuition
@@ -41,42 +41,12 @@ $$
 the negative log-probability the model gave the right answer — exactly the NLL of [[Maximum Likelihood Estimation]]. For two classes with predicted $$\hat y = q(1)$$ this is the **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 255" width="560" role="img" aria-label="Bars of a true distribution p and a model q over three outcomes with per-outcome KL contributions">
-<line class="ax" x1="50" y1="190" x2="390" y2="190"/>
-<rect class="f1" x="60" y="40" width="36" height="150"/>
-<rect class="f2" x="100" y="115" width="36" height="75"/>
-<text class="ts tc" x="78" y="35">0.5</text>
-<text class="ts tc" x="118" y="110">0.25</text>
-<text class="tb tc" x="98" y="206">A</text>
-<text class="ts tc" x="98" y="224">+0.50</text>
-<rect class="f1" x="170" y="115" width="36" height="75"/>
-<rect class="f2" x="210" y="115" width="36" height="75"/>
-<text class="ts tc" x="188" y="110">0.25</text>
-<text class="ts tc" x="228" y="110">0.25</text>
-<text class="tb tc" x="208" y="206">B</text>
-<text class="ts tc" x="208" y="224">0</text>
-<rect class="f1" x="280" y="115" width="36" height="75"/>
-<rect class="f2" x="320" y="40" width="36" height="150"/>
-<text class="ts tc" x="298" y="110">0.25</text>
-<text class="ts tc" x="338" y="35">0.5</text>
-<text class="tb tc" x="318" y="206">C</text>
-<text class="ts tc" x="318" y="224">−0.25</text>
-<text class="ts" x="50" y="224"></text>
-<text class="ts tc" x="225" y="244">p log₂(p/q) per outcome; sum = KL(p ‖ q) = 0.25 bits</text>
-<rect class="f1" x="420" y="40" width="14" height="14"/>
-<text class="t" x="440" y="52">p (true)</text>
-<rect class="f2" x="420" y="64" width="14" height="14"/>
-<text class="t" x="440" y="76">q (model)</text>
-<text class="ts" x="420" y="112">H(p) = 1.5 bits</text>
-<text class="ts" x="420" y="132">H(p, q) = 1.75 bits</text>
-<text class="ts" x="420" y="152">KL = 1.75 − 1.5</text>
-<text class="ts" x="420" y="172">     = 0.25 bits</text>
-</svg>
-<figcaption>Figure 1. True distribution p = (0.5, 0.25, 0.25) and model q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): the model under-predicts A (+0.50) and over-predicts C (−0.25). The terms sum to KL(p ‖ q) = 0.25 bits.</figcaption>
+<div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5]}'></div>
+<figcaption>Try it: p = (0.5, 0.25, 0.25) and q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): q under-predicts A (+0.50) and over-predicts C (−0.25), so KL(p ‖ q) = 0.25 bits. Here KL(q ‖ p) happens to be 0.25 too; drag any bar and the two separate. Drag a q bar to 0 where p is positive and KL(p ‖ q) becomes infinite.</figcaption>
 </figure>
 
 ## Worked example
-**Three outcomes (Figure 1), in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
+**Three outcomes (the widget's starting point), in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
 
 1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits.
 2. Cross-entropy: $$H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75$$ bits.
@@ -98,7 +68,6 @@ A uniform guess over 10 classes scores $$\ln 10 \approx 2.30$$ — a useful sani
 - [[Logistic Regression]] minimizes binary cross-entropy; [[Softmax]] regression and every neural classifier minimize categorical cross-entropy.
 - [[Language Models]] minimize the cross-entropy of the next token; perplexity is $$e^{H}$$ with $$H$$ in nats.
 - [[Autoencoders and VAEs]]: the VAE loss has a KL term $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ pulling the encoder toward the prior.
-- [[Loss Functions]]: cross-entropy is the standard choice for anything that outputs probabilities.
 - [[Numerical Stability]]: computing $$-\log \mathrm{softmax}$$ directly from logits with the log-sum-exp trick avoids $$\log 0$$ and overflow — use the fused `cross_entropy(logits, y)`, never `log(softmax(logits))`.
 
 ## Pitfalls

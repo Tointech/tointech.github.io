@@ -22,6 +22,11 @@ parents: [Distance Measures]
 - Limits: assumes round, similar-size clusters; sensitive to scaling; compare with the soft assignments of [[Gaussian Mixture Models and EM|GMMs]].
 - Worked example: one full iteration on six 1D points by hand.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="kmeans" data-config='{"k":4,"seed":1}'></div>
+<figcaption>Try it: press Step to run one assign-then-update iteration of Lloyd's algorithm and watch the centres move (dashed trails) while the objective J never goes up; Run iterates until the assignments stop changing. Then press New random init a few times: some starts put two centres in one blob and converge to a clearly worse J, a local optimum. k-means++ initialisation makes such starts rarer.</figcaption>
+</figure>
+
 ## Learn more
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on clustering and the k-means algorithm.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on K-means clustering.

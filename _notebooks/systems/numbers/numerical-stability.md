@@ -36,8 +36,8 @@ $$
 Everything in classification follows from it:
 
 - log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
-- [[Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$ — never form $$p$$ and then take its log,
-- binary case ([[Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
+- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$ — never form $$p$$ and then take its log,
+- binary case ([[Logistic Regression|Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
 
 LSE is a **smooth maximum**: $$\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K$$ (Figure 2).
 
@@ -145,18 +145,15 @@ LSE is a **smooth maximum**: $$\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \
 <figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also the softplus function.</figcaption>
 </figure>
 
-## Worked example
-**Softmax of $$z = (1000, 1001, 1002)$$.**
+## Worked examples
+**Softmax of $$z = (1000, 1001, 1002)$$.** Figure 1 shows the steps; two details it leaves out:
 
-1. Naive: $$e^{1000}$$ overflows even in fp64, whose largest exponent argument is about $$\log(1.8 \times 10^{308}) \approx 709.8$$. All three terms are `inf`, and `inf/inf = NaN`. (The thresholds are about 88.7 in fp32 and only 11.1 in fp16.)
-2. Shift: $$m = 1002$$, so $$z - m = (-2, -1, 0)$$.
-3. Exponentiate: $$(e^{-2}, e^{-1}, e^{0}) = (0.1353, 0.3679, 1)$$; the sum is $$1.5032$$.
-4. Divide: $$\mathrm{softmax}(z) = (0.0900, 0.2447, 0.6652)$$.
-5. Loss if the true class is the first one: $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$, so $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$).
+- *Where overflow starts.* The largest argument $$e^x$$ can take is about $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and only 11.1 in fp16, so in 16 bits even modest logits overflow without the shift.
+- *The loss comes for free.* If the true class is the first one, $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$ and $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$), without ever forming $$p_1$$.
 
 The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
 
-**Sequence probabilities.** A [[Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
+**Sequence probabilities.** A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
 
 **Sigmoid in fp32.** For $$x = -100$$, the naive $$1/(1 + e^{100})$$ overflows the denominator ($$e^{100} \approx 2.7 \times 10^{43}$$), returns 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$.
 
@@ -164,7 +161,7 @@ The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflo
 - [[Softmax]] and [[Cross-Entropy and KL Divergence]]: PyTorch's `cross_entropy` takes logits and applies log-softmax internally; KL divergences are computed from log-probabilities.
 - [[Logistic Regression]]: use `BCEWithLogitsLoss` (stable $$\log \sigma$$) instead of a sigmoid followed by `BCELoss`.
 - [[Attention]] and [[FlashAttention]]: softmax over each row of scores is computed in blocks with a *running* maximum and running sum — the "online softmax", the same shift applied incrementally.
-- [[Mixed-Precision Training]] keeps softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16; [[Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
+- [[Mixed-Precision Training]] keeps softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16; [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
 - [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
 
 ## Pitfalls

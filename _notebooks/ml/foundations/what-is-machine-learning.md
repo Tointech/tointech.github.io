@@ -43,7 +43,9 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]].
+This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it.
+
+The same template covers far more than tables of numbers: a [[Language Models|language model]] is supervised learning on text, with $$x$$ = the context so far and $$y$$ = the next token.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">
@@ -97,19 +99,6 @@ $$
 Try $$\theta = (0.5, 1.5)$$: predictions $$2, 3.5, 5$$, errors $$0, -0.5, 0$$, so $$\hat{R} = \tfrac{1}{3}(0.25) = 0.083$$. Better.
 
 The best line (solved exactly in [[Linear Regression]]) is $$\theta = (0.667, 1.5)$$ with $$\hat{R} = 0.056$$. Learning is just this search, done automatically, in millions of dimensions. Whether $$\theta$$ also predicts a fourth flat well is the generalization question.
-
-## Where it shows up
-
-- [[Loss Functions]] chooses $$\ell$$; the choice encodes what "good" means (and a noise model).
-- [[Linear Regression]], [[Logistic Regression]] and [[Neural Networks]] are choices of $$h_\theta$$.
-- [[Gradient Descent]] and [[Stochastic Gradient Descent]] solve the minimisation.
-- [[Train, Validation and Test Sets]] estimate the true risk $$R$$ honestly.
-- [[Language Models]] are supervised learning on text: $$x$$ = the context, $$y$$ = the next token.
-
-## Pitfalls
-
-- Low training loss is not the goal; low loss on *new* data is. See [[Overfitting and Generalization]].
-- ERM assumes training and test data come from the same $$p(x, y)$$. If the world shifts (new users, new camera), the guarantees go with it.
 
 ## Learn more
 

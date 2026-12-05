@@ -8,7 +8,7 @@ aliases: [Monte Carlo]
 ---
 > **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterised loss, REINFORCE, and every time a language model samples its next token.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
+**Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
 
 *Not written yet — outline below.*

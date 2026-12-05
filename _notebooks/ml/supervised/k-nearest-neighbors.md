@@ -22,6 +22,11 @@ parents: [Distance Measures]
 - Cost: $$O(nd)$$ per query; approximate nearest-neighbour indexes for large-scale vector search.
 - Worked example: classify one point from five labelled neighbours by hand.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="knn" data-config='{"k":5,"metric":"euclidean","regions":true,"layout":"blobs"}'></div>
+<figcaption>Try it: click anywhere to classify that point by a vote of its k nearest neighbours (lines). With k = 1 the coloured decision regions are jagged islands around single points (high variance); slide k up to 15 and they become smooth (higher bias). Change the distance measure and the regions change shape too.</figcaption>
+</figure>
+
 ## Learn more
 - [CS231n notes: Image Classification](https://cs231n.github.io/classification/): nearest neighbour and kNN classifiers, with validation for choosing $$k$$.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2, section 2.2.3 (the classification setting, K-nearest neighbors).
