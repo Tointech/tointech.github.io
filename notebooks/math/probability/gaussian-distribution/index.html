@@ -1,0 +1,534 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Gaussian Distribution · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Gaussian Distribution · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/math/probability/gaussian-distribution/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Gaussian Distribution · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/math/probability/gaussian-distribution/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Gaussian Distribution",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/math/probability/gaussian-distribution/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">AI Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <a href="/notebooks/">notebooks</a> / <a href="/notebooks/#math">Mathematics</a> / <a href="/notebooks/#math/probability">probability</a> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title"> <span class="nb-book-num">I.3.4</span>Gaussian Distribution</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/math/probability/gaussian-distribution/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/math/probability/gaussian-distribution/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#probability</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The bell curve is the default model of noise: measurement error, the spread of features, the initial weights of a network, the noise added in diffusion models. Assuming Gaussian noise is also the hidden reason the squared-error loss is everywhere.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> · <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a> · <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> · <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></p> <h2 id="intuition">Intuition</h2> <p>Add up many small, independent random effects and the total tends to look like a bell curve, whatever the individual effects look like (the <strong>central limit theorem</strong>). Heights, test scores and sensor noise are sums of many small causes, so they come out roughly Gaussian.</p> <p>The bell is described by just two numbers: where its centre is (the mean \(\mu\)) and how wide it is (the standard deviation \(\sigma\)). Nearly all the mass sits within 3 standard deviations of the centre.</p> <h2 id="the-idea">The idea</h2> <p>The density of \(X \sim \mathcal{N}(\mu, \sigma^2)\) is</p> \[p(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left( -\frac{(x - \mu)^2}{2\sigma^2} \right).\] <ul> <li>\(\mathbb{E}[X] = \mu\) and \(\operatorname{Var}(X) = \sigma^2\).</li> <li>The exponent is a <strong>squared distance</strong> from the mean, measured in units of \(\sigma\). The front factor just makes the area equal 1; the peak height is \(1/(\sigma\sqrt{2\pi})\).</li> <li> <strong>Standardizing:</strong> \(Z = (X - \mu)/\sigma\) is standard normal \(\mathcal{N}(0, 1)\). The <strong>z-score</strong> says “how many σ from the mean”.</li> <li> <strong>68–95–99.7 rule:</strong> \(P(\lvert Z \rvert \le 1) \approx 68.3\%\), \(P(\lvert Z \rvert \le 2) \approx 95.4\%\), \(P(\lvert Z \rvert \le 3) \approx 99.7\%\).</li> <li> <strong>Closed under sums and scaling:</strong> if \(X \sim \mathcal{N}(\mu_1, \sigma_1^2)\) and \(Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\) are independent, then \(aX + bY \sim \mathcal{N}(a\mu_1 + b\mu_2,\ a^2\sigma_1^2 + b^2\sigma_2^2)\).</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 520 285" width="520" role="img" aria-label="Bell curve with the bands within 1, 2 and 3 standard deviations covering 68, 95 and 99.7 percent"> <path class="fm" d="M74,200 L74,198.2 L77.1,197.9 L80.3,197.6 L83.4,197.2 L86.5,196.8 L89.6,196.3 L92.8,195.8 L95.9,195.2 L99,194.5 L102.1,193.8 L105.3,192.9 L108.4,192 L111.5,190.9 L114.6,189.8 L117.8,188.5 L120.9,187.1 L124,185.6 L127.1,183.9 L130.3,182.1 L133.4,180.2 L136.5,178 L139.6,175.7 L142.8,173.3 L145.9,170.7 L149,167.8 L152.2,164.9 L155.3,161.7 L158.4,158.3 L161.5,154.8 L164.7,151.1 L167.8,147.2 L170.9,143.2 L174,139 L177.2,134.6 L180.3,130.2 L183.4,125.6 L186.5,120.9 L189.7,116.1 L192.8,111.3 L195.9,106.5 L199,101.6 L202.2,96.7 L205.3,91.9 L208.4,87.1 L211.5,82.4 L214.7,77.8 L217.8,73.4 L220.9,69.2 L224.1,65.1 L227.2,61.3 L230.3,57.7 L233.4,54.4 L236.6,51.4 L239.7,48.8 L242.8,46.4 L245.9,44.5 L249.1,42.9 L252.2,41.7 L255.3,40.9 L258.4,40.5 L261.6,40.5 L264.7,40.9 L267.8,41.7 L270.9,42.9 L274.1,44.5 L277.2,46.4 L280.3,48.8 L283.4,51.4 L286.6,54.4 L289.7,57.7 L292.8,61.3 L295.9,65.1 L299.1,69.2 L302.2,73.4 L305.3,77.8 L308.5,82.4 L311.6,87.1 L314.7,91.9 L317.8,96.7 L321,101.6 L324.1,106.5 L327.2,111.3 L330.3,116.1 L333.5,120.9 L336.6,125.6 L339.7,130.2 L342.8,134.6 L346,139 L349.1,143.2 L352.2,147.2 L355.3,151.1 L358.5,154.8 L361.6,158.3 L364.7,161.7 L367.8,164.9 L371,167.8 L374.1,170.7 L377.2,173.3 L380.4,175.7 L383.5,178 L386.6,180.2 L389.7,182.1 L392.9,183.9 L396,185.6 L399.1,187.1 L402.2,188.5 L405.4,189.8 L408.5,190.9 L411.6,192 L414.7,192.9 L417.9,193.8 L421,194.5 L424.1,195.2 L427.2,195.8 L430.4,196.3 L433.5,196.8 L436.6,197.2 L439.7,197.6 L442.9,197.9 L446,198.2 L446,200 Z"></path> <path class="fm" d="M136,200 L136,178.4 L139.1,176.1 L142.3,173.7 L145.4,171.1 L148.6,168.3 L151.7,165.3 L154.8,162.1 L158,158.8 L161.1,155.3 L164.3,151.6 L167.4,147.7 L170.5,143.7 L173.7,139.5 L176.8,135.1 L179.9,130.7 L183.1,126.1 L186.2,121.4 L189.4,116.6 L192.5,111.8 L195.6,106.9 L198.8,102 L201.9,97.1 L205.1,92.2 L208.2,87.4 L211.3,82.7 L214.5,78.1 L217.6,73.7 L220.8,69.4 L223.9,65.3 L227,61.5 L230.2,57.9 L233.3,54.5 L236.5,51.5 L239.6,48.8 L242.7,46.5 L245.9,44.5 L249,42.9 L252.2,41.7 L255.3,40.9 L258.4,40.5 L261.6,40.5 L264.7,40.9 L267.8,41.7 L271,42.9 L274.1,44.5 L277.3,46.5 L280.4,48.8 L283.5,51.5 L286.7,54.5 L289.8,57.9 L293,61.5 L296.1,65.3 L299.2,69.4 L302.4,73.7 L305.5,78.1 L308.7,82.7 L311.8,87.4 L314.9,92.2 L318.1,97.1 L321.2,102 L324.4,106.9 L327.5,111.8 L330.6,116.6 L333.8,121.4 L336.9,126.1 L340.1,130.7 L343.2,135.1 L346.3,139.5 L349.5,143.7 L352.6,147.7 L355.7,151.6 L358.9,155.3 L362,158.8 L365.2,162.1 L368.3,165.3 L371.4,168.3 L374.6,171.1 L377.7,173.7 L380.9,176.1 L384,178.4 L384,200 Z"></path> <path class="fm" d="M198,200 L198,103.2 L201.2,98.3 L204.4,93.3 L207.5,88.4 L210.7,83.6 L213.9,79 L217.1,74.4 L220.3,70.1 L223.4,65.9 L226.6,62 L229.8,58.3 L233,54.9 L236.2,51.8 L239.3,49 L242.5,46.6 L245.7,44.6 L248.9,43 L252.1,41.7 L255.2,40.9 L258.4,40.5 L261.6,40.5 L264.8,40.9 L267.9,41.7 L271.1,43 L274.3,44.6 L277.5,46.6 L280.7,49 L283.8,51.8 L287,54.9 L290.2,58.3 L293.4,62 L296.6,65.9 L299.7,70.1 L302.9,74.4 L306.1,79 L309.3,83.6 L312.5,88.4 L315.6,93.3 L318.8,98.3 L322,103.2 L322,200 Z"></path> <path class="c1 thick" d="M18.2,199.9 L22.3,199.9 L26.3,199.9 L30.4,199.8 L34.5,199.8 L38.5,199.7 L42.6,199.7 L46.6,199.6 L50.7,199.5 L54.8,199.3 L58.8,199.2 L62.9,199 L67,198.7 L71,198.5 L75.1,198.1 L79.2,197.7 L83.2,197.3 L87.3,196.7 L91.3,196.1 L95.4,195.3 L99.5,194.4 L103.5,193.4 L107.6,192.2 L111.7,190.9 L115.7,189.4 L119.8,187.6 L123.9,185.7 L127.9,183.5 L132,181.1 L136.1,178.4 L140.1,175.4 L144.2,172.1 L148.2,168.6 L152.3,164.7 L156.4,160.5 L160.4,156 L164.5,151.3 L168.6,146.2 L172.6,140.9 L176.7,135.3 L180.8,129.5 L184.8,123.5 L188.9,117.3 L192.9,111.1 L197,104.8 L201.1,98.4 L205.1,92.1 L209.2,85.9 L213.3,79.9 L217.3,74.1 L221.4,68.5 L225.5,63.4 L229.5,58.6 L233.6,54.3 L237.6,50.5 L241.7,47.2 L245.8,44.6 L249.8,42.6 L253.9,41.2 L258,40.5 L262,40.5 L266.1,41.2 L270.2,42.6 L274.2,44.6 L278.3,47.2 L282.4,50.5 L286.4,54.3 L290.5,58.6 L294.5,63.4 L298.6,68.5 L302.7,74.1 L306.7,79.9 L310.8,85.9 L314.9,92.1 L318.9,98.4 L323,104.8 L327.1,111.1 L331.1,117.3 L335.2,123.5 L339.2,129.5 L343.3,135.3 L347.4,140.9 L351.4,146.2 L355.5,151.3 L359.6,156 L363.6,160.5 L367.7,164.7 L371.8,168.6 L375.8,172.1 L379.9,175.4 L383.9,178.4 L388,181.1 L392.1,183.5 L396.1,185.7 L400.2,187.6 L404.3,189.4 L408.3,190.9 L412.4,192.2 L416.5,193.4 L420.5,194.4 L424.6,195.3 L428.7,196.1 L432.7,196.7 L436.8,197.3 L440.8,197.7 L444.9,198.1 L449,198.5 L453,198.7 L457.1,199 L461.2,199.2 L465.2,199.3 L469.3,199.5 L473.4,199.6 L477.4,199.7 L481.5,199.7 L485.5,199.8 L489.6,199.8 L493.7,199.9 L497.7,199.9 L501.8,199.9"></path> <line class="ax" x1="12" y1="200" x2="508" y2="200"></line> <line class="ax" x1="74" y1="200" x2="74" y2="204"></line> <text class="ts tc" x="74" y="217">μ−3σ</text> <line class="ax" x1="136" y1="200" x2="136" y2="204"></line> <text class="ts tc" x="136" y="217">μ−2σ</text> <line class="ax" x1="198" y1="200" x2="198" y2="204"></line> <text class="ts tc" x="198" y="217">μ−σ</text> <line class="ax" x1="260" y1="200" x2="260" y2="204"></line> <text class="ts tc" x="260" y="217">μ</text> <line class="ax" x1="322" y1="200" x2="322" y2="204"></line> <text class="ts tc" x="322" y="217">μ+σ</text> <line class="ax" x1="384" y1="200" x2="384" y2="204"></line> <text class="ts tc" x="384" y="217">μ+2σ</text> <line class="ax" x1="446" y1="200" x2="446" y2="204"></line> <text class="ts tc" x="446" y="217">μ+3σ</text> <line class="cm" x1="198" y1="236" x2="322" y2="236"></line> <line class="cm" x1="198" y1="232" x2="198" y2="240"></line> <line class="cm" x1="322" y1="232" x2="322" y2="240"></line> <rect class="fb" x="238" y="227" width="44" height="16"></rect> <text class="ts tc" x="260" y="240">68.3%</text> <line class="cm" x1="136" y1="256" x2="384" y2="256"></line> <line class="cm" x1="136" y1="252" x2="136" y2="260"></line> <line class="cm" x1="384" y1="252" x2="384" y2="260"></line> <rect class="fb" x="238" y="247" width="44" height="16"></rect> <text class="ts tc" x="260" y="260">95.4%</text> <line class="cm" x1="74" y1="276" x2="446" y2="276"></line> <line class="cm" x1="74" y1="272" x2="74" y2="280"></line> <line class="cm" x1="446" y1="272" x2="446" y2="280"></line> <rect class="fb" x="238" y="267" width="44" height="16"></rect> <text class="ts tc" x="260" y="280">99.7%</text> <text class="ts" x="282.6" y="42.4">peak 1/(σ√(2π))</text> </svg> <figcaption>Figure 1. The normal density with its 1σ, 2σ and 3σ bands (darker = closer to the mean). They contain about 68.3%, 95.4% and 99.7% of the probability.</figcaption> </figure> <p><strong>Multivariate.</strong> For a vector \(\mathbf{x} \in \mathbb{R}^d\) with mean \(\boldsymbol\mu\) and covariance matrix \(\Sigma\):</p> \[p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) \right).\] <p>Its contours are ellipses whose axes are the <a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">eigenvectors</a> of \(\Sigma\), with half-widths proportional to \(\sqrt{\lambda_i}\).</p> <h2 id="worked-example">Worked example</h2> <p>Adult heights in some population: \(\mu = 170\) cm, \(\sigma = 10\) cm.</p> <ol> <li>\(P(160 \le X \le 180)\): that is \(\mu \pm 1\sigma\), so about <strong>68.3%</strong>.</li> <li>Someone 190 cm tall has z-score \((190 - 170)/10 = 2\). \(P(X &gt; 190) = (1 - 0.954)/2 \approx\) <strong>2.3%</strong> (exactly 2.28%).</li> <li>Peak density: \(p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399\) per cm — about 4% of people are within ±0.5 cm of 170.</li> <li>The average height of 25 random people is \(\mathcal{N}(170, 10^2/25)\), i.e. \(\sigma = 2\) cm: a 25-person average is almost always (95%) between 166 and 174 cm.</li> </ol> <p><strong>Why squared error comes from Gaussians.</strong> Suppose \(y = f(\mathbf{x}) + \varepsilon\) with \(\varepsilon \sim \mathcal{N}(0, \sigma^2)\). The negative log-density of one observation is</p> \[-\log p(y \mid \mathbf{x}) = \frac{(y - f(\mathbf{x}))^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).\] <p>The second term does not depend on \(f\), so maximizing the likelihood is the same as minimizing the squared error. That is <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>’s loss, derived.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a>: squared loss = Gaussian negative log-likelihood (above); see <a class="wikilink" href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a>.</li> <li> <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> model data as a weighted sum of several Gaussians.</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> use a Gaussian prior on the latent code and the reparameterization \(\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon\).</li> <li> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> add Gaussian noise step by step and learn to remove it.</li> <li> <a class="wikilink" href="/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>: weights are often initialized from \(\mathcal{N}(0, \sigma^2)\) with \(\sigma^2 \propto 1/\text{fan-in}\).</li> <li> <a class="wikilink" href="/notebooks/math/probability/map-estimation/">MAP Estimation</a>: a Gaussian prior on weights gives L2 regularization (weight decay).</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Not everything is Gaussian.</strong> Heavy-tailed data (incomes, gradient norms, activation outliers in LLMs) produce far more extreme values than the 99.7% rule suggests; squared loss is then sensitive to outliers.</li> <li> <strong>Variance vs. standard deviation.</strong> \(\mathcal{N}(0, 4)\) usually means variance 4 (\(\sigma = 2\)), but <code class="language-plaintext highlighter-rouge">torch.normal(mean, std)</code> and <code class="language-plaintext highlighter-rouge">np.random.normal(loc, scale)</code> take the standard deviation.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the part on the normal distribution (and the central limit theorem).</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chapter 6, section 6.5 (Gaussian Distribution) — marginals, conditionals, sums and linear transformations.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chapter 3, section 3.9.3 (Gaussian Distribution).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: the main lecture notes, the probabilistic interpretation of least squares (chapter 1) and Gaussian discriminant analysis.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/notebooks/ml/foundations/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a></li> <li><a href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/notebooks/math/probability/map-estimation/">MAP Estimation</a></li> <li><a href="/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a></li> <li><a href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/math/probability/bayes-theorem/"><span>← previous</span>Bayes' Theorem</a> <a class="nb-next" href="/notebooks/math/probability/maximum-likelihood/"><span>next →</span>Maximum Likelihood Estimation</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-ai-notebook",
+          title: "ai notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-and-hessian",
+          title: 'Jacobian and Hessian',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-map-estimation",
+          title: 'MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/map-estimation/";
+            },},{id: "notebooks-maximum-likelihood-estimation",
+          title: 'Maximum Likelihood Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/attention/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/distance-measures/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/language-models/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-ai-systems",
+          title: 'AI Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-tensor-cores",
+          title: 'Tensor Cores',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>FLOPs and Memory of a Transformer · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="FLOPs and Memory of a Transformer · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/scaling/transformer-flops-memory/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="FLOPs and Memory of a Transformer · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/systems/scaling/transformer-flops-memory/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "FLOPs and Memory of a Transformer",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/scaling/transformer-flops-memory/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">AI Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <a href="/notebooks/">notebooks</a> / <a href="/notebooks/#systems">AI Systems</a> / <a href="/notebooks/#systems/scaling">scaling</a> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title"> <span class="nb-book-num">III.3.1</span>FLOPs and Memory of a Transformer</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/scaling/transformer-flops-memory/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/scaling/transformer-flops-memory/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#transformer</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Before you train or serve a model you should know, within a factor of two, how many FLOPs it needs, how many bytes it occupies, and how long that will take on your GPUs. A few multiplications answer “does a 7B model fit on one GPU?”, “how many GPU-days is this run?” and “why is generation slow?” — and they explain why sharding, FlashAttention and the KV cache exist.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/transformer/">Transformer</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/matrices/">Matrices</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a> · <a class="wikilink" href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a> · <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></p> <h2 id="intuition">Intuition</h2> <p>A Transformer is almost entirely <a class="wikilink" href="/notebooks/math/linear-algebra/matrices/">matrix multiplications</a>. Multiplying an \(m \times k\) matrix by a \(k \times n\) matrix takes \(mkn\) multiply-adds, i.e. \(2mkn\) FLOPs. When one token passes through a linear layer with weight matrix \(W\), every weight is used in exactly one multiply-add. So the rule of thumb is simply: <strong>2 FLOPs per parameter per token</strong> for the forward pass.</p> <p>Memory is bookkeeping too: count the <strong>bytes per parameter</strong> for everything you must keep (weights, gradients, optimizer state), then add the activations and caches that grow with batch size and sequence length.</p> <h2 id="the-idea">The idea</h2> <p><strong>Parameters.</strong> With model width \(d\), \(L\) layers, an MLP of width \(4d\) and vocabulary \(V\), each layer has four \(d \times d\) attention projections and two \(d \times 4d\) MLP matrices (Figure 1):</p> \[N \approx L \cdot (4d^2 + 8d^2) + Vd = 12 L d^2 + Vd ,\] <p>ignoring biases and norms (they are \(O(d)\), negligible). Gated MLPs (SwiGLU) use three matrices of width about \(\tfrac{8}{3}d\), which keeps the same \(8d^2\).</p> <figure class="nb-fig"> <svg viewbox="0 0 500 200" width="500" role="img" aria-label="Weight matrices of one Transformer layer drawn as d by d squares"> <text class="tb" x="20" y="24">attention: 4 × (d × d)</text> <rect class="f1" fill-opacity="0.35" x="20" y="40" width="36" height="36"></rect> <rect class="ax" x="20" y="40" width="36" height="36"></rect> <text class="t tc" x="38.0" y="63.0">Q</text> <rect class="f1" fill-opacity="0.35" x="66" y="40" width="36" height="36"></rect> <rect class="ax" x="66" y="40" width="36" height="36"></rect> <text class="t tc" x="84.0" y="63.0">K</text> <rect class="f1" fill-opacity="0.35" x="112" y="40" width="36" height="36"></rect> <rect class="ax" x="112" y="40" width="36" height="36"></rect> <text class="t tc" x="130.0" y="63.0">V</text> <rect class="f1" fill-opacity="0.35" x="158" y="40" width="36" height="36"></rect> <rect class="ax" x="158" y="40" width="36" height="36"></rect> <text class="t tc" x="176.0" y="63.0">O</text> <text class="tb" x="230" y="24">MLP: (d × 4d) + (4d × d)</text> <rect class="f2" fill-opacity="0.35" x="230" y="40" width="144" height="36"></rect> <path class="ax thin" stroke-opacity="0.4" d="M266,40v36 M302,40v36 M338,40v36"></path> <rect class="ax" x="230" y="40" width="144" height="36"></rect> <text class="t tc" x="302" y="63.0">W_up</text> <rect class="f2" fill-opacity="0.35" x="394" y="40" width="36" height="144"></rect> <path class="ax thin" stroke-opacity="0.4" d="M394,76h36 M394,112h36 M394,148h36"></path> <rect class="ax" x="394" y="40" width="36" height="144"></rect> <text class="t" x="438" y="117">W_down</text> <text class="ts" x="20" y="100">each square = d × d = d² weights</text> <text class="t" x="20" y="136">4d² + 8d² = 12d² parameters per layer</text> <text class="ts" x="20" y="156">d = 4096, 32 layers: 12 · 4096² · 32 ≈ 6.4 B</text> <text class="ts" x="20" y="174">+ embeddings 32,000 × 4096 ≈ 0.13 B</text> </svg> <figcaption>Figure 1. One Transformer layer in units of d × d: four attention projections (blue) and an MLP whose up- and down-projections are four squares each (orange). Twelve squares, so about 12d² parameters per layer.</figcaption> </figure> <p><strong>Compute.</strong> Per token, the forward pass costs about \(2N\) FLOPs. The backward pass costs about twice that, because each linear layer needs two matmuls of the same size: one for the gradient with respect to its input (to keep <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> going) and one for the gradient with respect to its weights. Hence, for training on \(D\) tokens:</p> \[C_{\text{train}} \approx 6 N D .\] <p>Attention adds a term that does not involve parameters: the scores \(QK^\top\) and the weighted sum with \(V\) each cost about \(2 n_{\text{ctx}} d\) FLOPs per token per layer, so the forward pass gets an extra \(4 L\, n_{\text{ctx}}\, d\) per token. Relative to \(2N \approx 24 L d^2\) this is \(n_{\text{ctx}} / (6d)\): small for short contexts, dominant for very long ones.</p> <p><strong>Memory.</strong> Bytes per parameter:</p> <ul> <li> <em>Inference in bf16:</em> 2 bytes per parameter (weights only), plus the <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>.</li> <li> <em>Training with <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">mixed precision</a> and <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a>:</em> bf16 weights (2) + bf16 gradients (2) + fp32 master weights (4) + Adam first moment \(m\) (4) + second moment \(v\) (4) \(= 16\) bytes per parameter.</li> <li> <em>Activations</em> saved for the backward pass grow with batch size \(b\), sequence length \(s\) and \(L\). A commonly used estimate for 16-bit training is about \(34\, s b d\) bytes per layer, plus \(5\, a s^2 b\) bytes if the \(a\) heads’ attention-score matrices are stored.</li> <li> <em>KV cache</em> at inference: for each token and layer, keep one key and one value vector per KV head: \(2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})\) bytes per token.</li> </ul> <p><strong>Utilization.</strong> Model FLOPs utilization (MFU) is the achieved \(6N \times\) (tokens per second) divided by the GPU’s peak FLOP/s. Well-tuned large runs often land somewhere around 30–50%.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 195" width="640" role="img" aria-label="Memory of a 7B model: 16 GB for inference, 112 GB for training state"> <text class="t" x="10" y="59">inference, bf16</text> <rect class="f1" fill-opacity="0.35" x="170.0" y="40" width="49.0" height="28"></rect> <rect class="ax thin" x="170.0" y="40" width="49.0" height="28"></rect> <text class="ts tc" x="194.5" y="58">weights 14</text> <rect class="f2" fill-opacity="0.6" x="219.0" y="40" width="7.4" height="28"></rect> <rect class="ax thin" x="219.0" y="40" width="7.4" height="28"></rect> <text class="tb" x="232.3" y="59">16.1 GB</text> <text class="ts" x="276.4" y="34">+ KV cache 2.1 (4096 tokens)</text> <text class="t" x="10" y="119">training, Adam</text> <rect class="f1" fill-opacity="0.35" x="170.0" y="100" width="49.0" height="28"></rect> <rect class="ax thin" x="170.0" y="100" width="49.0" height="28"></rect> <text class="ts tc" x="194.5" y="118">W 14</text> <rect class="f2" fill-opacity="0.35" x="219.0" y="100" width="49.0" height="28"></rect> <rect class="ax thin" x="219.0" y="100" width="49.0" height="28"></rect> <text class="ts tc" x="243.5" y="118">grad 14</text> <rect class="f3" fill-opacity="0.45" x="268.0" y="100" width="98.0" height="28"></rect> <rect class="ax thin" x="268.0" y="100" width="98.0" height="28"></rect> <text class="ts tc" x="317.0" y="118">fp32 copy 28</text> <rect class="f3" fill-opacity="0.3" x="366.0" y="100" width="98.0" height="28"></rect> <rect class="ax thin" x="366.0" y="100" width="98.0" height="28"></rect> <text class="ts tc" x="415.0" y="118">Adam m 28</text> <rect class="f3" fill-opacity="0.15" x="464.0" y="100" width="98.0" height="28"></rect> <rect class="ax thin" x="464.0" y="100" width="98.0" height="28"></rect> <text class="ts tc" x="513.0" y="118">Adam v 28</text> <text class="tb" x="568.0" y="119">112 GB</text> <line class="ax" x1="170" y1="150" x2="590.0" y2="150"></line> <line class="ax" x1="170.0" y1="150" x2="170.0" y2="155"></line> <text class="ts tc" x="170.0" y="168">0</text> <line class="ax" x1="240.0" y1="150" x2="240.0" y2="155"></line> <text class="ts tc" x="240.0" y="168">20</text> <line class="ax" x1="310.0" y1="150" x2="310.0" y2="155"></line> <text class="ts tc" x="310.0" y="168">40</text> <line class="ax" x1="380.0" y1="150" x2="380.0" y2="155"></line> <text class="ts tc" x="380.0" y="168">60</text> <line class="ax" x1="450.0" y1="150" x2="450.0" y2="155"></line> <text class="ts tc" x="450.0" y="168">80</text> <line class="ax" x1="520.0" y1="150" x2="520.0" y2="155"></line> <text class="ts tc" x="520.0" y="168">100</text> <line class="ax" x1="590.0" y1="150" x2="590.0" y2="155"></line> <text class="ts tc" x="590.0" y="168">120</text> <text class="ts tc" x="380.0" y="186">GB (excluding activations)</text> <line class="c2 thick dash" x1="450.0" y1="20" x2="450.0" y2="150"></line> <text class="ts" x="332.0" y="90">one A100 80GB →</text> </svg> <figcaption>Figure 2. A 7B-parameter model. Serving it in bf16 needs 14 GB of weights plus the KV cache; training it with mixed-precision Adam needs 16 bytes per parameter = 112 GB before any activations — more than one 80 GB GPU holds.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p>Take a 7B-class model with \(d = 4096\), \(L = 32\), \(32\) heads of size \(d_{\text{head}} = 128\), and a vocabulary of \(V = 32{,}000\).</p> <ol> <li> <strong>Parameters.</strong> \(12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4\)B in the layers, plus \(32{,}000 \cdot 4096 \approx 0.13\)B for the input embedding (another 0.13B if the output layer is separate): about 6.6–6.7B. Below we round to \(N = 7 \times 10^9\).</li> <li> <strong>Weights.</strong> In bf16: \(7 \times 10^9 \times 2 \text{ B} = 14\) GB. Training state: \(7 \times 10^9 \times 16 \text{ B} = 112\) GB, which already exceeds one A100 80GB, so the optimizer state must be sharded (<a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a>) or the model split (<a class="wikilink" href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a>).</li> <li> <strong>Training compute</strong> for \(D = 2 \times 10^{12}\) tokens: \(6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}\) FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about \(1.25 \times 10^{14}\) FLOP/s, so the run needs about \(6.7 \times 10^8\) GPU-seconds \(\approx 7{,}800\) GPU-days — roughly 7.6 days on 1,024 A100s.</li> <li> <strong>Attention overhead</strong> at \(n_{\text{ctx}} = 4096\): \(4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9\) extra FLOPs per token, versus \(2N \approx 1.4 \times 10^{10}\): about 15% more.</li> <li> <strong>Activations</strong> for one 4096-token sequence (\(b = 1\)): \(34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18\) GB, plus \(5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86\) GB if every layer stored its attention scores. That second number is why <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> never materializes the score matrix.</li> <li> <strong>Generation.</strong> The KV cache costs \(2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288\) bytes \(= 0.5\) MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has.</li> </ol> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a>: the 16 bytes/parameter of training state is what <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a> and <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a> shard across GPUs.</li> <li> <a class="wikilink" href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a>: when weights or activations do not fit on one GPU, layers or matrices are split, and the FLOP count tells you how much communication you can hide.</li> <li> <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> removes the \(O(n_{\text{ctx}}^2)\) attention-score memory and its HBM traffic, without changing the FLOPs.</li> <li> <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a>: the per-token formula above sets the batch size and context length you can serve; <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> of weights and cache shrinks the bytes.</li> <li> <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a>: training matmuls are compute-bound (high FLOPs per byte), while batch-1 decoding is memory-bound (about 2 FLOPs per 2-byte weight read).</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>FLOPs vs FLOP/s.</strong> FLOPs is an amount of work, FLOP/s a rate; time = FLOPs / (achieved FLOP/s), and achieved is well below peak.</li> <li> <strong>6ND is a floor.</strong> Activation recomputation (checkpointing) adds another forward pass (about \(8ND\)), and long contexts add the attention term.</li> <li> <strong>GB vs GiB.</strong> \(10^9\) vs \(2^{30}\) bytes differ by 7%; GPU memory is usually quoted in GB, tools often print GiB.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: the lecture on resource accounting (counting FLOPs and memory for training).</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the chapter on Transformer math (parameter, FLOP and memory counts) and the one on inference.</li> <li> <a href="https://kipp.ly/transformer-inference-arithmetic/" rel="external nofollow noopener" target="_blank">kipply, Transformer Inference Arithmetic</a>: KV cache size, memory-bound vs compute-bound decoding, with worked numbers.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: the section on memory usage in training (weights, gradients, optimizer states, activations).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a></li> <li><a href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a></li> <li><a href="/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a></li> <li><a href="/notebooks/systems/hardware/tensor-cores/">Tensor Cores</a></li> <li><a href="/notebooks/ml/deep-learning/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/hardware/tensor-cores/"><span>← previous</span>Tensor Cores</a> <a class="nb-next" href="/notebooks/systems/scaling/data-parallelism/"><span>next →</span>Data Parallelism</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-ai-notebook",
+          title: "ai notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-and-hessian",
+          title: 'Jacobian and Hessian',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-map-estimation",
+          title: 'MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/map-estimation/";
+            },},{id: "notebooks-maximum-likelihood-estimation",
+          title: 'Maximum Likelihood Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/attention/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/distance-measures/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/language-models/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-ai-systems",
+          title: 'AI Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-tensor-cores",
+          title: 'Tensor Cores',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

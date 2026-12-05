@@ -1,0 +1,534 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Floating-Point Numbers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Floating-Point Numbers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/numbers/floating-point/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Floating-Point Numbers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/systems/numbers/floating-point/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Floating-Point Numbers",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/numbers/floating-point/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <i class="fa-solid fa-circle-nodes"></i> <span class="font-weight-bold">AI Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <a href="/notebooks/">notebooks</a> / <a href="/notebooks/#systems">AI Systems</a> / <a href="/notebooks/#systems/numbers">numbers</a> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title"> <span class="nb-book-num">III.1.1</span>Floating-Point Numbers</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/numbers/floating-point/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/numbers/floating-point/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#hardware</span> </p> </header> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Every weight, activation and gradient in a neural network is a floating-point number, and the format you pick decides how much memory the model takes, how fast the GPU runs, and whether training quietly diverges. Knowing what fp32, fp16, bf16 and fp8 can and cannot represent explains why LLMs train in bf16, why fp16 needs loss scaling, and why some updates silently vanish.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/hardware/tensor-cores/">Tensor Cores</a></p> <h2 id="intuition">Intuition</h2> <p>A float is <strong>scientific notation in base 2 with a fixed number of digits</strong>. Just as \(6.25 = 6.25 \times 10^0\), in binary \(6.25 = 110.01_2 = 1.1001_2 \times 2^2\). The computer stores three things:</p> <ul> <li>a <strong>sign</strong> (+ or −),</li> <li>an <strong>exponent</strong> (here 2): <em>where the point floats</em>, which sets the <strong>range</strong> (how big or small a number can be),</li> <li>a <strong>mantissa</strong> (here \(1001\), the digits after the leading 1): the significant digits, which set the <strong>precision</strong>.</li> </ul> <p>Because the number of significant digits is fixed, floats have a roughly constant <em>relative</em> error: they are dense near 0 and sparse for big numbers. Between 1 and 2 there are as many floats as between 1024 and 2048.</p> <h2 id="the-idea">The idea</h2> <p>A normal float with sign bit \(s\), exponent field \(E\) (\(k\) bits) and mantissa field \(f\) (\(p\) bits) stores</p> \[x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .\] <ul> <li>The leading 1 is implicit (“hidden bit”), so \(p\) stored bits give \(p+1\) bits of precision.</li> <li>\(E\) all zeros encodes 0 and the tiny <em>subnormal</em> numbers; \(E\) all ones encodes \(\pm\infty\) and NaN.</li> <li> <strong>Machine epsilon</strong> \(\varepsilon = 2^{-p}\) is the gap between 1 and the next float. Rounding any real number to the nearest float has relative error at most \(\varepsilon/2\), and \(1 + \delta\) rounds back to exactly 1 when \(\delta &lt; \varepsilon/2\).</li> <li> <strong>Range</strong> comes from the exponent: the largest value is just under \(2^{\text{bias}+1}\), the smallest normal value is \(2^{1-\text{bias}}\).</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 630 335" width="630" role="img" aria-label="Bit layouts of fp32, fp16, bf16 and two fp8 formats"> <text class="tb" x="4" y="40">fp32</text> <rect class="f2" fill-opacity="0.35" x="60" y="24" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="59">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="24" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="59">exp 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="24" width="368" height="22"></rect> <text class="ts tc" x="388.0" y="59">mantissa 23</text> <path class="ax thin" stroke-opacity="0.3" d="M76,24v22 M92,24v22 M108,24v22 M124,24v22 M140,24v22 M156,24v22 M172,24v22 M188,24v22 M204,24v22 M220,24v22 M236,24v22 M252,24v22 M268,24v22 M284,24v22 M300,24v22 M316,24v22 M332,24v22 M348,24v22 M364,24v22 M380,24v22 M396,24v22 M412,24v22 M428,24v22 M444,24v22 M460,24v22 M476,24v22 M492,24v22 M508,24v22 M524,24v22 M540,24v22 M556,24v22"></path> <rect class="ax" x="60" y="24" width="512" height="22"></rect> <text class="ts" x="60" y="74">range ±3.4×10³⁸ · ε = 2⁻²³ ≈ 1.2×10⁻⁷ (~7 digits)</text> <text class="tb" x="4" y="122">fp16</text> <rect class="f2" fill-opacity="0.35" x="60" y="106" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="141">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="106" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="141">exp 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="106" width="160" height="22"></rect> <text class="ts tc" x="236.0" y="141">mantissa 10</text> <path class="ax thin" stroke-opacity="0.3" d="M76,106v22 M92,106v22 M108,106v22 M124,106v22 M140,106v22 M156,106v22 M172,106v22 M188,106v22 M204,106v22 M220,106v22 M236,106v22 M252,106v22 M268,106v22 M284,106v22 M300,106v22"></path> <rect class="ax" x="60" y="106" width="256" height="22"></rect> <text class="ts" x="328" y="122">range ±65,504 · ε = 2⁻¹⁰ ≈ 9.8×10⁻⁴ (~3 digits)</text> <text class="tb" x="4" y="178">bf16</text> <rect class="f2" fill-opacity="0.35" x="60" y="162" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="197">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="162" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="197">exp 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="162" width="112" height="22"></rect> <text class="ts tc" x="260.0" y="197">mantissa 7</text> <path class="ax thin" stroke-opacity="0.3" d="M76,162v22 M92,162v22 M108,162v22 M124,162v22 M140,162v22 M156,162v22 M172,162v22 M188,162v22 M204,162v22 M220,162v22 M236,162v22 M252,162v22 M268,162v22 M284,162v22 M300,162v22"></path> <rect class="ax" x="60" y="162" width="256" height="22"></rect> <text class="ts" x="328" y="178">range ±3.4×10³⁸ · ε = 2⁻⁷ ≈ 7.8×10⁻³ (~2 digits)</text> <text class="tb" x="4" y="234">fp8</text> <text class="ts" x="4" y="248">E4M3</text> <rect class="f2" fill-opacity="0.35" x="60" y="218" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="253">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="218" width="64" height="22"></rect> <text class="ts tc" x="108.0" y="253">exp 4</text> <rect class="f1" fill-opacity="0.35" x="140" y="218" width="48" height="22"></rect> <text class="ts tc" x="164.0" y="253">3</text> <path class="ax thin" stroke-opacity="0.3" d="M76,218v22 M92,218v22 M108,218v22 M124,218v22 M140,218v22 M156,218v22 M172,218v22"></path> <rect class="ax" x="60" y="218" width="128" height="22"></rect> <text class="ts" x="200" y="234">range ±448 · ε = 2⁻³ = 0.125</text> <text class="tb" x="4" y="290">fp8</text> <text class="ts" x="4" y="304">E5M2</text> <rect class="f2" fill-opacity="0.35" x="60" y="274" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="309">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="274" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="309">exp 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="274" width="32" height="22"></rect> <text class="ts tc" x="172.0" y="309">2</text> <path class="ax thin" stroke-opacity="0.3" d="M76,274v22 M92,274v22 M108,274v22 M124,274v22 M140,274v22 M156,274v22 M172,274v22"></path> <rect class="ax" x="60" y="274" width="128" height="22"></rect> <text class="ts" x="200" y="290">range ±57,344 · ε = 2⁻² = 0.25</text> <rect class="f2" fill-opacity="0.35" x="60" y="4" width="10" height="10"></rect> <text class="ts" x="74" y="13">sign</text> <rect class="f3" fill-opacity="0.35" x="110" y="4" width="10" height="10"></rect> <text class="ts" x="124" y="13">exponent (sets the range)</text> <rect class="f1" fill-opacity="0.35" x="270" y="4" width="10" height="10"></rect> <text class="ts" x="284" y="13">mantissa (sets the precision)</text> </svg> <figcaption>Figure 1. Bit layouts, one box per bit. bf16 keeps fp32's 8 exponent bits (same range) but only 7 mantissa bits; fp16 trades range for precision. fp8 comes in two flavours: E4M3 (more precision, used for weights and activations) and E5M2 (more range, used for gradients).</figcaption> </figure> <table> <thead> <tr> <th>format</th> <th>bits (s/e/m)</th> <th>largest value</th> <th>smallest normal</th> <th>\(\varepsilon\)</th> <th>bytes per 7B params</th> </tr> </thead> <tbody> <tr> <td>fp32</td> <td>1/8/23</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-23} \approx 1.2 \times 10^{-7}\)</td> <td>28 GB</td> </tr> <tr> <td>fp16</td> <td>1/5/10</td> <td>65,504</td> <td>\(\approx 6.1 \times 10^{-5}\)</td> <td>\(2^{-10} \approx 9.8 \times 10^{-4}\)</td> <td>14 GB</td> </tr> <tr> <td>bf16</td> <td>1/8/7</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-7} \approx 7.8 \times 10^{-3}\)</td> <td>14 GB</td> </tr> <tr> <td>fp8 E4M3</td> <td>1/4/3</td> <td>448</td> <td>\(2^{-6}\)</td> <td>\(2^{-3}\)</td> <td>7 GB</td> </tr> <tr> <td>fp8 E5M2</td> <td>1/5/2</td> <td>57,344</td> <td>\(2^{-14}\)</td> <td>\(2^{-2}\)</td> <td>7 GB</td> </tr> </tbody> </table> <figure class="nb-fig"> <svg viewbox="0 0 600 115" width="600" role="img" aria-label="Representable numbers of a toy float format with 2 mantissa bits"> <line class="ax" x1="30" y1="60" x2="590" y2="60"></line> <line class="ax" x1="30" y1="60" x2="30" y2="66"></line> <text class="ts tc" x="30" y="80">0</text> <line class="ax" x1="100" y1="60" x2="100" y2="66"></line> <text class="ts tc" x="100" y="80">1</text> <line class="ax" x1="170" y1="60" x2="170" y2="66"></line> <text class="ts tc" x="170" y="80">2</text> <line class="ax" x1="240" y1="60" x2="240" y2="66"></line> <text class="ts tc" x="240" y="80">3</text> <line class="ax" x1="310" y1="60" x2="310" y2="66"></line> <text class="ts tc" x="310" y="80">4</text> <line class="ax" x1="380" y1="60" x2="380" y2="66"></line> <text class="ts tc" x="380" y="80">5</text> <line class="ax" x1="450" y1="60" x2="450" y2="66"></line> <text class="ts tc" x="450" y="80">6</text> <line class="ax" x1="520" y1="60" x2="520" y2="66"></line> <text class="ts tc" x="520" y="80">7</text> <line class="ax" x1="590" y1="60" x2="590" y2="66"></line> <text class="ts tc" x="590" y="80">8</text> <circle class="f1" cx="47.5" cy="60" r="3.5"></circle> <circle class="f1" cx="51.9" cy="60" r="3.5"></circle> <circle class="f1" cx="56.2" cy="60" r="3.5"></circle> <circle class="f1" cx="60.6" cy="60" r="3.5"></circle> <circle class="f1" cx="65.0" cy="60" r="3.5"></circle> <circle class="f1" cx="73.8" cy="60" r="3.5"></circle> <circle class="f1" cx="82.5" cy="60" r="3.5"></circle> <circle class="f1" cx="91.2" cy="60" r="3.5"></circle> <circle class="f2" cx="100.0" cy="60" r="3.5"></circle> <circle class="f1" cx="117.5" cy="60" r="3.5"></circle> <circle class="f1" cx="135.0" cy="60" r="3.5"></circle> <circle class="f1" cx="152.5" cy="60" r="3.5"></circle> <circle class="f2" cx="170.0" cy="60" r="3.5"></circle> <circle class="f1" cx="205.0" cy="60" r="3.5"></circle> <circle class="f1" cx="240.0" cy="60" r="3.5"></circle> <circle class="f1" cx="275.0" cy="60" r="3.5"></circle> <circle class="f2" cx="310.0" cy="60" r="3.5"></circle> <circle class="f1" cx="380.0" cy="60" r="3.5"></circle> <circle class="f1" cx="450.0" cy="60" r="3.5"></circle> <circle class="f1" cx="520.0" cy="60" r="3.5"></circle> <path class="c2" d="M100.0,44 L100.0,40 L117.5,40 L117.5,44"></path> <text class="ts tc" x="108.8" y="34">gap 0.25</text> <path class="c2" d="M170.0,44 L170.0,40 L205.0,40 L205.0,44"></path> <text class="ts tc" x="187.5" y="34">gap 0.5</text> <path class="c2" d="M310.0,44 L310.0,40 L380.0,40 L380.0,44"></path> <text class="ts tc" x="345.0" y="34">gap 1</text> <text class="ts" x="30" y="104">0.25 0.3125 … : the same 4 steps per power of two, so gaps double each time</text> </svg> <figcaption>Figure 2. Every number a toy float with 2 mantissa bits can represent between 0.25 and 7. Each power of two (orange) starts a new block of 4 equally spaced values, so the gap doubles from block to block: absolute spacing grows, relative spacing stays the same. Real formats behave the same way with more points per block.</figcaption> </figure> <h2 id="worked-example">Worked example</h2> <p><strong>1. Encode −6.25 in fp32.</strong> \(6.25 = 1.5625 \times 2^2\) and \(0.5625 = 0.1001_2\). So: sign 1; exponent \(2 + 127 = 129 = 10000001_2\); mantissa \(1001\) followed by 19 zeros. The 32 bits are <code class="language-plaintext highlighter-rouge">1 10000001 10010000000000000000000</code> = <code class="language-plaintext highlighter-rouge">0xC0C80000</code>.</p> <p><strong>2. 0.1 is not representable.</strong> In binary \(0.1 = 0.0001100110011\ldots_2\) repeats forever, so it gets rounded: fp32 stores \(0.100000001490116\ldots\) and fp64 stores \(0.1000000000000000055511\ldots\) That is why, in Python (fp64), <code class="language-plaintext highlighter-rouge">0.1 + 0.2</code> gives <code class="language-plaintext highlighter-rouge">0.30000000000000004</code> and <code class="language-plaintext highlighter-rouge">0.1 + 0.2 == 0.3</code> is <code class="language-plaintext highlighter-rouge">False</code>.</p> <p><strong>3. Precision: π in three formats.</strong> fp32 stores \(3.1415927\); fp16 and bf16 both store \(3.140625\). Integers are exact in fp32 only up to \(2^{24} = 16{,}777{,}216\) (so \(16{,}777{,}217\) becomes \(16{,}777{,}216\)), and in bf16 only up to 256 (so 257 becomes 256).</p> <p><strong>4. A lost weight update.</strong> A weight \(w = 1.0\) receives an update of \(0.001\). In bf16 the gap above 1 is \(\varepsilon = 2^{-7} = 0.0078125\), and \(0.001 &lt; \varepsilon/2 = 0.0039\), so \(1.0 + 0.001\) rounds to exactly \(1.0\): the update vanishes. In fp32 the same sum is \(1.001\). This is why <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> keeps an fp32 master copy of the weights.</p> <p><strong>5. fp16 range traps.</strong> \(300 \times 300 = 90{,}000 &gt; 65{,}504\) overflows to <code class="language-plaintext highlighter-rouge">inf</code>. At the other end, the smallest fp16 subnormal is \(2^{-24} \approx 6.0 \times 10^{-8}\), so a gradient of \(10^{-8}\) — or Adam’s default \(\epsilon = 10^{-8}\) — rounds to 0.</p> <h2 id="where-it-shows-up">Where it shows up</h2> <ul> <li> <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> computes in bf16/fp16 but keeps fp32 master weights (example 4) and, for fp16, scales the loss so small gradients do not underflow (example 5).</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a>: \(e^{x}\) overflows fp32 already for \(x &gt; 88.7\), so softmax and cross-entropy need the log-sum-exp trick.</li> <li> <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> goes below 8-bit floats to int8/int4 grids for inference.</li> <li> <a class="wikilink" href="/notebooks/systems/hardware/tensor-cores/">Tensor Cores</a> multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.</li> <li> <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>: bytes per parameter (4, 2 or 1) directly set how many GPUs a model needs; <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a> states are usually kept in fp32.</li> </ul> <h2 id="pitfalls">Pitfalls</h2> <ul> <li> <strong>Never test floats with <code class="language-plaintext highlighter-rouge">==</code>.</strong> Compare with a tolerance, e.g. \(\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)\).</li> <li> <strong>Float addition is not associative.</strong> In fp32, \((10^8 + 1) - 10^8 = 0\) but \((10^8 - 10^8) + 1 = 1\) (the gap between floats near \(10^8\) is 8). Different reduction orders on a GPU therefore give slightly different results run to run.</li> <li> <strong>fp16 ≠ bf16.</strong> Same 16 bits, opposite trade-off: fp16 has more precision but overflows at 65,504; bf16 has fp32’s range but only 2–3 significant digits.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 4 (Numerical Computation): overflow, underflow and conditioning in ML terms.</li> <li> <a href="https://arxiv.org/abs/1710.03740" rel="external nofollow noopener" target="_blank">Mixed Precision Training (Micikevicius et al.)</a>: sections on fp16 range, master weights and loss scaling, with gradient histograms.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: the lecture on resource accounting covers fp32/fp16/bf16/fp8 and their memory cost.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/notebooks/systems/hardware/tensor-cores/">Tensor Cores</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/reinforcement-learning/policy-gradients/"><span>← previous</span>Policy Gradients</a> <a class="nb-next" href="/notebooks/systems/numbers/numerical-stability/"><span>next →</span>Numerical Stability</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-ai-notebook",
+          title: "ai notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-and-hessian",
+          title: 'Jacobian and Hessian',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-map-estimation",
+          title: 'MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/map-estimation/";
+            },},{id: "notebooks-maximum-likelihood-estimation",
+          title: 'Maximum Likelihood Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/attention/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/embeddings/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/recurrent-networks/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/transformer/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/distance-measures/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/language-models/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-ai-systems",
+          title: 'AI Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-tensor-cores",
+          title: 'Tensor Cores',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/tensor-cores/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
