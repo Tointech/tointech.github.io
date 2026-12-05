@@ -1,6 +1,7 @@
 # Settings for the notebooks page (/notebooks/).
 # The notebook has its own slim top bar (no personal navbar), so it can be shared on its own.
 book_title: AI Notebook
+bar_title: Notebook
 book_icon: fa-solid fa-circle-nodes
 # A category is a top-level folder in _notebooks/. Add one here to give it a name and graph colour;
 # folders not listed here still work and use their folder name and a grey colour.
