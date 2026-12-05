@@ -11,4 +11,4 @@ Where things live:
 - `_data/socials.yml`: email, GitHub, Google Scholar links
 - `assets/img/prof_pic.jpg`: profile photo
 
-Local preview: `bundle install && bundle exec jekyll serve`, then open http://localhost:4000/thule.github.io/
+Local preview: `bundle install && bundle exec jekyll serve`, then open http://localhost:4000/
