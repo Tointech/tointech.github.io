@@ -12,27 +12,66 @@ layout: default
     {% endif %}
   </nav>
 
-  <header class="post-header">
-    <h1 class="post-title">{{ page.title }}</h1>
-    <p class="nb-meta">
-      {% if status %}<span title="{{ status.label }}">{{ status.icon }} {{ page.status }}</span> &middot;{% endif %}
-      updated {{ page.updated | default: page.date | date: '%b %d, %Y' }}
-      {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
-    </p>
-  </header>
+  <div class="nb-note-grid">
+    <div class="nb-note-main">
+      <header class="post-header">
+        <h1 class="post-title">{{ page.title }}</h1>
+        <p class="nb-meta">
+          {% if status %}<span title="{{ status.label }}">{{ status.icon }} {{ page.status }}</span> &middot;{% endif %}
+          updated {{ page.updated | default: page.date | date: '%b %d, %Y' }}
+          {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
+        </p>
+      </header>
 
-  <article class="post-content">
-    {{ content }}
-  </article>
+      <article class="post-content">
+        {{ content }}
+      </article>
 
-  {% if page.backlinks.size > 0 %}
-    <section class="nb-backlinks">
-      <h2>Linked from</h2>
-      <ul>
-        {% for b in page.backlinks %}
-          <li><a href="{{ b.url | relative_url }}">{{ b.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
+      {% if page.backlinks.size > 0 %}
+        <section class="nb-backlinks">
+          <h2>Linked from</h2>
+          <ul>
+            {% for b in page.backlinks %}
+              <li><a href="{{ b.url | relative_url }}">{{ b.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="nb-side">
+      <div class="nb-side-head">
+        <span>Local graph</span>
+        <span class="nb-depth" role="group" aria-label="How many steps away to show">
+          <button type="button" data-depth="1" title="Direct links">1</button>
+          <button type="button" data-depth="2" title="Links of links">2</button>
+        </span>
+      </div>
+      <div class="nb-graph nb-local" id="nb-local" aria-label="Notes linked to this note">
+        <div class="nb-tip" hidden></div>
+      </div>
+      <a class="nb-side-all" href="{{ '/notebooks/' | relative_url }}">Full graph →</a>
+    </aside>
+  </div>
 </div>
+
+{% assign d3 = site.third_party_libraries.d3 %}
+{% assign d3_url = d3.url.js | replace: '{{version}}', d3.version %}
+<script defer src="{{ d3_url }}" integrity="{{ d3.integrity.js }}" crossorigin="anonymous"></script>
+<script defer src="{{ '/assets/js/notebook-graph.js' | relative_url }}"></script>
+<script>
+  window.addEventListener("load", function () {
+    var box = document.getElementById("nb-local");
+    if (!box || !window.NBLocalGraph) return;
+    fetch("{{ '/notebooks/graph.json' | relative_url }}")
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (graph) {
+        window.NBLocalGraph(box, graph, {{ page.url | jsonify }}, {{ site.data.notebooks.categories | jsonify }});
+      })
+      .catch(function () {
+        box.parentNode.hidden = true;
+      });
+  });
+</script>

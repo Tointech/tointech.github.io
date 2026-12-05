@@ -371,7 +371,64 @@ html[data-theme="dark"] .nb-dot {
   }
 }
 
-// A single note page
+// A single note page: note on the left, local graph in a sticky sidebar on the right
+.nb-note-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 1.75rem;
+  align-items: start;
+}
+.nb-side {
+  position: sticky;
+  top: 5rem;
+}
+.nb-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--global-text-color-light);
+}
+.nb-depth button {
+  min-width: 1.6rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--global-divider-color);
+  background: transparent;
+  color: var(--global-text-color-light);
+  font-size: 0.75rem;
+  line-height: 1.4rem;
+  cursor: pointer;
+}
+.nb-depth button:first-child {
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+.nb-depth button:last-child {
+  border-left: none;
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+.nb-depth button.active {
+  background: var(--global-theme-color);
+  border-color: var(--global-theme-color);
+  color: #fff;
+}
+.nb-graph.nb-local {
+  height: 260px;
+}
+.nb-side-all {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 991px) {
+  .nb-note-grid {
+    grid-template-columns: 1fr;
+  }
+  .nb-side {
+    position: static;
+  }
+}
 .nb-crumbs {
   font-size: 0.85rem;
   color: var(--global-text-color-light);
