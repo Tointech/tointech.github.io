@@ -82,6 +82,7 @@ footer {
 .news a strong,
 .post-header .desc a {
   color: var(--global-theme-color) !important;
+  font-weight: 700;
 }
 .post article .clearfix a:hover,
 .news a:hover,
@@ -143,4 +144,9 @@ footer {
     flex-direction: column;
     gap: 0;
   }
+}
+
+// Publication buttons in capitals (ABS, PDF, BIB, CODE)
+.publications .links .btn {
+  text-transform: uppercase;
 }
