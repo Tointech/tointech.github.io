@@ -150,10 +150,3 @@ footer {
 .publications ol.bibliography li .links a.btn {
   text-transform: uppercase !important;
 }
-
-// Bold text in the bio and news is always blue, linked or not
-.post article .clearfix strong,
-.news strong {
-  color: var(--global-theme-color) !important;
-  font-weight: 700;
-}
