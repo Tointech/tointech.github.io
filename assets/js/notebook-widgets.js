@@ -1261,6 +1261,7 @@
   window.NBWidgets = {
     register: function (name, fn) {
       W[name] = fn;
+      if (booted) boot(); // a widget file that runs after the first pass draws its own widgets
     },
     helpers: {
       svgEl: svgEl,
@@ -1284,11 +1285,16 @@
   };
 
   // ---------- boot ----------
+  // Widget files load with `defer`, in order, and may run after this one has started, so a widget whose
+  // file has not registered yet is simply left for later; register() draws it once its code arrives.
+  var booted = false;
   function boot() {
+    booted = true;
     document.querySelectorAll(".nb-widget[data-widget]").forEach(function (el) {
       if (el.getAttribute("data-ready")) return;
-      el.setAttribute("data-ready", "1");
       var name = el.getAttribute("data-widget");
+      if (!W[name]) return;
+      el.setAttribute("data-ready", "1");
       var cfg = {};
       try {
         cfg = JSON.parse(el.getAttribute("data-config") || "{}");
@@ -1296,18 +1302,21 @@
         el.textContent = "Widget config is not valid JSON.";
         return;
       }
-      if (!W[name]) {
-        el.textContent = "Unknown widget: " + name;
-        return;
-      }
       try {
-        W[name](el, cfg);
+        W[name](el, cfg, window.NBWidgets.helpers);
       } catch (e) {
         el.textContent = "This interactive figure could not be drawn.";
         if (window.console) console.error(e);
       }
     });
   }
+  // Anything still missing once the page has fully loaded is a real error (e.g. a misspelt name).
+  window.addEventListener("load", function () {
+    boot();
+    document.querySelectorAll(".nb-widget[data-widget]:not([data-ready])").forEach(function (el) {
+      el.textContent = "Unknown widget: " + el.getAttribute("data-widget");
+    });
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
