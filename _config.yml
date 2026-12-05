@@ -203,6 +203,9 @@ collections:
   journal:
     output: true
     permalink: /journal/:name/
+  notebooks:
+    output: true
+    permalink: /notebooks/:path/
   news:
     defaults:
       layout: post
@@ -310,6 +313,12 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  - scope:
+      path: ""
+      type: notebooks
+    values:
+      layout: notebook
+      render_with_liquid: false
 
 sass:
   style: compressed

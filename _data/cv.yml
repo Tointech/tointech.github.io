@@ -1,7 +1,7 @@
 # Content of the CV page (/cv/). Rendered by _includes/cv/render.liquid.
 # Sections appear in the order written here. Each entry can have:
 #   title     bold first line (degree, position, award)
-#   org       second line (university, lab, awarder)
+#   org       second line (university, lab, awarder); Markdown allowed, e.g. `Lab Name` for blue code style
 #   location  shown in grey after org
 #   dates     free text, right-aligned (e.g. "Jun – Aug 2026")
 #   url       optional link on the title
@@ -26,7 +26,7 @@ cv:
 
     Research Experience:
       - title: Visiting Researcher
-        org: Coordinated Science Laboratory, University of Illinois Urbana-Champaign
+        org: "`Coordinated Science Laboratory`, University of Illinois Urbana-Champaign"
         location: Illinois, USA
         dates: Jun – Aug 2026
 

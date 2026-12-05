@@ -31,7 +31,7 @@
             </div>
             {% if entry.org or entry.location %}
               <div class="cv-sub">
-                {{ entry.org }}
+                {{ entry.org | markdownify | remove: '<p>' | remove: '</p>' | strip }}
                 {%- if entry.org and entry.location %} · {% endif -%}
                 {%- if entry.location %}<span class="cv-loc">{{ entry.location }}</span>{% endif %}
               </div>
