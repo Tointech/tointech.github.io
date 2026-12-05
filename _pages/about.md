@@ -25,6 +25,6 @@ You can call me **Thu**. I am a Ph.D. student in Computer Science at the **VinUn
 
 **Research interests:** Medical AI, Vision-Language Models, Reasoning, AI Agents
 
-**Personal interests:** coffee, sports: running, basketball, ..., outdoor activities
+**Personal interests:** coffee, sports, outdoor activities
 
 Feel free to reach out at leanhthunk [at] gmail [dot] com.
