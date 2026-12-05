@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://tointech.github.io/sitemap.xml
