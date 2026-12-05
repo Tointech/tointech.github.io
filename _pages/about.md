@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Ph.D. Student in Computer Science · <a href='https://smarthealth.vinuni.edu.vn/'>VISHC</a>
+subtitle: Ph.D. Student in Computer Science · VISHC
 
 profile:
   align: right
