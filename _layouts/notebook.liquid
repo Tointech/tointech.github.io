@@ -13,9 +13,18 @@ layout: default
   </nav>
 
   <header class="post-header">
-    <h1 class="post-title">{{ page.title }}</h1>
+    <div class="nb-title-row">
+      <h1 class="post-title">{% if page.book_num %}<span class="nb-book-num">{{ page.book_num }}</span>{% endif %}{{ page.title }}</h1>
+      {% unless page.status == 'seed' or page.hub %}
+        {% assign rv = site.data.notebooks.read %}
+        <button type="button" class="nb-review" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
+          <span class="nb-review-box" aria-hidden="true"></span>
+          <span class="nb-review-label">Mark as read</span>
+        </button>
+      {% endunless %}
+    </div>
     <p class="nb-meta">
-      {% if status %}<span title="{{ status.label }}">{{ status.icon }} {{ page.status }}</span> &middot;{% endif %}
+      {% if status %}<span title="{{ status.label }}"{% unless page.status == 'seed' or page.hub %} data-review-url="{{ page.url }}"{% endunless %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
       updated {{ page.updated | default: page.date | date: '%b %d, %Y' }}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
     </p>
@@ -27,6 +36,10 @@ layout: default
       </p>
     {% endif %}
   </header>
+
+  {% if page.status == 'seed' %}
+    <p class="nb-seed-banner">{{ status.icon }} <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p>
+  {% endif %}
 
   <article class="post-content">
     {{ content }}
@@ -41,10 +54,10 @@ layout: default
       <h2>In this index</h2>
       <ul>
         {% for c in page.children %}
-          <li>
+          <li{% unless c.status == 'seed' %} data-review-url="{{ c.url }}"{% endunless %}>
             <a href="{{ c.url | relative_url }}">{{ c.title }}</a>
             {% assign st = site.data.notebooks.statuses[c.status] %}
-            {% if st %}<span title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
+            {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
           </li>
         {% endfor %}
       </ul>
@@ -61,4 +74,12 @@ layout: default
       </ul>
     </section>
   {% endif %}
+
+  {% if page.prev_note or page.next_note %}
+    <nav class="nb-pager" aria-label="Previous and next note">
+      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}"><span>← previous</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
+      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}"><span>next →</span>{{ page.next_note.title }}</a>{% endif %}
+    </nav>
+  {% endif %}
 </div>
+<script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>

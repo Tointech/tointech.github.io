@@ -1,0 +1,228 @@
+---
+title: How a GPU Works
+status: leaf
+updated: 2026-12-05
+order: 1
+tags: [hardware, gpu]
+aliases: [GPU, CUDA]
+---
+> **Why it matters.** Deep learning became practical when people moved [[Matrix Multiplication|matrix multiplications]] from CPUs to GPUs, which run tens of thousands of simple threads at once. Knowing what is inside a GPU — many small processors (SMs) sharing a large but comparatively slow memory (HBM) — explains why matmuls are fast, why elementwise ops are "free" in FLOPs but not in time, and why tricks like kernel fusion and [[FlashAttention]] matter.
+
+**Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[Tensor Cores]]
+{: .nb-path}
+
+## Intuition
+A CPU is a handful of very smart workers: each core runs one stream of instructions as fast as possible, with big caches and branch predictors to avoid ever waiting. A GPU is a stadium full of people with calculators: each one is slow and simple, but they all do the *same* operation on *different* numbers at the same time.
+
+That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of independent multiply-adds, and an activation such as [[ReLU]] is the same tiny function applied to every element. The GPU's job is to keep all those calculators busy — and the hard part, it turns out, is not the arithmetic but **getting the numbers to them fast enough**.
+
+## The idea
+**Hardware.** A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cache and off-chip **high-bandwidth memory (HBM)**. Approximate numbers for an NVIDIA A100 80GB (SXM):
+
+- 108 SMs; each has 64 FP32 cores, 4 [[Tensor Cores]], a 256 KB register file and up to 192 KB of combined L1 cache / shared memory.
+- 40 MB L2 cache shared by all SMs; 80 GB of HBM2e at about 2.0 TB/s.
+- Peak about 19.5 TFLOP/s in FP32 on the ordinary cores, but about 312 TFLOP/s in [[bf16]] on the Tensor Cores (dense matmul).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 300" width="640" role="img" aria-label="Block diagram of a GPU: SMs around an L2 cache, HBM stacks on the package, and the inside of one SM">
+<rect class="ax" x="10" y="20" width="390" height="250" rx="6"/>
+<text class="ts" x="16" y="14">GPU package (A100, simplified)</text>
+<rect class="f3" fill-opacity="0.3" x="20" y="45" width="40" height="55"/>
+<text class="ts tc" x="40" y="76">HBM</text>
+<rect class="f3" fill-opacity="0.3" x="20" y="115" width="40" height="55"/>
+<text class="ts tc" x="40" y="146">HBM</text>
+<rect class="f3" fill-opacity="0.3" x="20" y="185" width="40" height="55"/>
+<text class="ts tc" x="40" y="216">HBM</text>
+<rect class="f3" fill-opacity="0.3" x="350" y="45" width="40" height="55"/>
+<text class="ts tc" x="370" y="76">HBM</text>
+<rect class="f3" fill-opacity="0.3" x="350" y="115" width="40" height="55"/>
+<text class="ts tc" x="370" y="146">HBM</text>
+<rect class="f3" fill-opacity="0.3" x="350" y="185" width="40" height="55"/>
+<text class="ts tc" x="370" y="216">HBM</text>
+<rect class="ax thick" x="70" y="30" width="270" height="230"/>
+<rect class="f1" fill-opacity="0.3" x="82" y="42" width="36" height="26"/>
+<text class="ts tc" x="100.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="126" y="42" width="36" height="26"/>
+<text class="ts tc" x="144.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="170" y="42" width="36" height="26"/>
+<text class="ts tc" x="188.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="214" y="42" width="36" height="26"/>
+<text class="ts tc" x="232.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="258" y="42" width="36" height="26"/>
+<text class="ts tc" x="276.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="302" y="42" width="36" height="26"/>
+<text class="ts tc" x="320.0" y="59">SM</text>
+<rect class="f1" fill-opacity="0.3" x="82" y="74" width="36" height="26"/>
+<text class="ts tc" x="100.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="126" y="74" width="36" height="26"/>
+<text class="ts tc" x="144.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="170" y="74" width="36" height="26"/>
+<text class="ts tc" x="188.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="214" y="74" width="36" height="26"/>
+<text class="ts tc" x="232.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="258" y="74" width="36" height="26"/>
+<text class="ts tc" x="276.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="302" y="74" width="36" height="26"/>
+<text class="ts tc" x="320.0" y="91">SM</text>
+<rect class="f1" fill-opacity="0.3" x="82" y="186" width="36" height="26"/>
+<text class="ts tc" x="100.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="126" y="186" width="36" height="26"/>
+<text class="ts tc" x="144.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="170" y="186" width="36" height="26"/>
+<text class="ts tc" x="188.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="214" y="186" width="36" height="26"/>
+<text class="ts tc" x="232.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="258" y="186" width="36" height="26"/>
+<text class="ts tc" x="276.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="302" y="186" width="36" height="26"/>
+<text class="ts tc" x="320.0" y="203">SM</text>
+<rect class="f1" fill-opacity="0.3" x="82" y="218" width="36" height="26"/>
+<text class="ts tc" x="100.0" y="235">SM</text>
+<rect class="f1" fill-opacity="0.3" x="126" y="218" width="36" height="26"/>
+<text class="ts tc" x="144.0" y="235">SM</text>
+<rect class="f1" fill-opacity="0.3" x="170" y="218" width="36" height="26"/>
+<text class="ts tc" x="188.0" y="235">SM</text>
+<rect class="f1" fill-opacity="0.3" x="214" y="218" width="36" height="26"/>
+<text class="ts tc" x="232.0" y="235">SM</text>
+<rect class="f1" fill-opacity="0.3" x="258" y="218" width="36" height="26"/>
+<text class="ts tc" x="276.0" y="235">SM</text>
+<rect class="f1" fill-opacity="0.3" x="302" y="218" width="36" height="26"/>
+<text class="ts tc" x="320.0" y="235">SM</text>
+<rect class="f2" fill-opacity="0.3" x="82" y="112" width="246" height="66"/>
+<text class="t tc" x="205" y="142">L2 cache</text>
+<text class="ts tc" x="205" y="160">40 MB, shared by all SMs</text>
+<path class="cm dash" d="M338,42 L440,20 M338,68 L440,270"/>
+<rect class="ax thick" x="440" y="20" width="190" height="250"/>
+<text class="tb" x="450" y="40">one SM</text>
+<rect class="fm" x="450" y="54" width="170" height="32"/>
+<text class="t tc" x="535.0" y="75">4 warp schedulers</text>
+<rect class="f1" fill-opacity="0.3" x="450" y="96" width="170" height="32"/>
+<text class="t tc" x="535.0" y="117">64 FP32 cores</text>
+<rect class="f2" fill-opacity="0.3" x="450" y="138" width="170" height="32"/>
+<text class="t tc" x="535.0" y="159">4 Tensor Cores</text>
+<rect class="fm" x="450" y="180" width="170" height="32"/>
+<text class="t tc" x="535.0" y="201">registers 256 KB</text>
+<rect class="f3" fill-opacity="0.3" x="450" y="222" width="170" height="32"/>
+<text class="t tc" x="535.0" y="243">L1 / shared 192 KB</text>
+<text class="ts" x="16" y="290">HBM ↔ L2 ↔ SMs: ~2 TB/s total from 80 GB of HBM2e</text>
+</svg>
+<figcaption>Figure 1. A GPU is many SMs (blue, 24 of A100's 108 drawn) sharing an L2 cache (orange) and off-chip HBM (green). Each SM has its own cores, Tensor Cores, registers and fast shared memory; everything an SM computes on must first travel in from HBM.</figcaption>
+</figure>
+
+**Software (CUDA's model).** You write a **kernel**: a function that every thread runs on its own piece of data. Threads are organized in a hierarchy:
+
+- a **warp** = 32 threads that execute the same instruction in lockstep (SIMT: single instruction, multiple threads);
+- a **block** = up to 1024 threads that run on one SM and can share its shared memory;
+- a **grid** = all the blocks of one kernel launch, spread over all SMs.
+
+Each thread finds its element from its block and thread index. A vector-add kernel in CUDA C++:
+
+```cuda
+__global__ void add(const float* a, const float* b, float* c, int n) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;   // global index of this thread
+  if (i < n) c[i] = a[i] + b[i];
+}
+add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 threads each
+```
+
+<figure class="nb-fig">
+<svg viewBox="0 0 610 158" width="610" role="img" aria-label="CUDA thread hierarchy: grid of blocks, block of warps, warp of 32 threads">
+<text class="tb" x="20" y="20">grid (one kernel launch)</text>
+<rect class="f1" fill-opacity="0.3" x="20" y="32" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="60" y="32" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="100" y="32" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="140" y="32" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="20" y="66" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="60" y="66" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="100" y="66" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="140" y="66" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="20" y="100" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="60" y="100" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="100" y="100" width="34" height="28"/>
+<rect class="f1" fill-opacity="0.3" x="140" y="100" width="34" height="28"/>
+<text class="ts" x="20" y="148">4096 blocks, spread over 108 SMs</text>
+<line class="c1" x1="184" y1="80" x2="216" y2="80"/>
+<polygon class="f1" points="224,80 215,75 215,85"/>
+<text class="tb" x="232" y="20">one block = 256 threads</text>
+<rect class="f2" fill-opacity="0.3" x="232" y="32.0" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="44.5" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="57.0" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="69.5" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="82.0" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="94.5" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="107.0" width="150" height="10"/>
+<rect class="f2" fill-opacity="0.3" x="232" y="119.5" width="150" height="10"/>
+<text class="ts" x="232" y="148">= 8 warps, run on one SM</text>
+<line class="c1" x1="392" y1="80" x2="424" y2="80"/>
+<polygon class="f1" points="432,80 423,75 423,85"/>
+<text class="tb" x="440" y="20">one warp = 32 threads</text>
+<line class="c3" x1="442" y1="40" x2="442" y2="120"/>
+<line class="c3" x1="447" y1="40" x2="447" y2="120"/>
+<line class="c3" x1="452" y1="40" x2="452" y2="120"/>
+<line class="c3" x1="457" y1="40" x2="457" y2="120"/>
+<line class="c3" x1="462" y1="40" x2="462" y2="120"/>
+<line class="c3" x1="467" y1="40" x2="467" y2="120"/>
+<line class="c3" x1="472" y1="40" x2="472" y2="120"/>
+<line class="c3" x1="477" y1="40" x2="477" y2="120"/>
+<line class="c3" x1="482" y1="40" x2="482" y2="120"/>
+<line class="c3" x1="487" y1="40" x2="487" y2="120"/>
+<line class="c3" x1="492" y1="40" x2="492" y2="120"/>
+<line class="c3" x1="497" y1="40" x2="497" y2="120"/>
+<line class="c3" x1="502" y1="40" x2="502" y2="120"/>
+<line class="c3" x1="507" y1="40" x2="507" y2="120"/>
+<line class="c3" x1="512" y1="40" x2="512" y2="120"/>
+<line class="c3" x1="517" y1="40" x2="517" y2="120"/>
+<line class="c3" x1="522" y1="40" x2="522" y2="120"/>
+<line class="c3" x1="527" y1="40" x2="527" y2="120"/>
+<line class="c3" x1="532" y1="40" x2="532" y2="120"/>
+<line class="c3" x1="537" y1="40" x2="537" y2="120"/>
+<line class="c3" x1="542" y1="40" x2="542" y2="120"/>
+<line class="c3" x1="547" y1="40" x2="547" y2="120"/>
+<line class="c3" x1="552" y1="40" x2="552" y2="120"/>
+<line class="c3" x1="557" y1="40" x2="557" y2="120"/>
+<line class="c3" x1="562" y1="40" x2="562" y2="120"/>
+<line class="c3" x1="567" y1="40" x2="567" y2="120"/>
+<line class="c3" x1="572" y1="40" x2="572" y2="120"/>
+<line class="c3" x1="577" y1="40" x2="577" y2="120"/>
+<line class="c3" x1="582" y1="40" x2="582" y2="120"/>
+<line class="c3" x1="587" y1="40" x2="587" y2="120"/>
+<line class="c3" x1="592" y1="40" x2="592" y2="120"/>
+<line class="c3" x1="597" y1="40" x2="597" y2="120"/>
+<text class="ts" x="440" y="136">same instruction,</text>
+<text class="ts" x="440" y="148">32 different elements</text>
+</svg>
+<figcaption>Figure 2. The CUDA thread hierarchy for a vector add of 2²⁰ elements: 4096 blocks of 256 threads; each block is 8 warps; each warp runs one instruction on 32 elements at once.</figcaption>
+</figure>
+
+**Hiding latency.** A read from HBM takes hundreds of clock cycles. Instead of waiting, an SM keeps many warps resident (up to 2048 threads per SM on an A100) and switches to a warp whose data has arrived. This works only if there is plenty of parallel work — one reason GPUs like big batches.
+
+## Worked example
+**Launching the kernel.** Add two vectors of $$n = 2^{20} = 1{,}048{,}576$$ elements with 256 threads per block:
+
+- blocks $$= 2^{20} / 256 = 4096$$; warps per block $$= 256 / 32 = 8$$;
+- on 108 SMs that is $$4096 / 108 \approx 38$$ blocks per SM over the run, a few at a time.
+
+**Where does the time go?** Now take $$n = 10^8$$ elements in [[bf16]] (2 bytes each). The kernel reads $$a$$ and $$b$$ and writes $$c$$: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ bytes $$= 0.6$$ GB, and does $$10^8$$ additions.
+
+- Memory time on an A100: $$0.6 \text{ GB} / 2.0 \text{ TB/s} = 0.3$$ ms.
+- Math time even on the FP32 cores: $$10^8 / 19.5 \times 10^{12} \approx 5\ \mu\text{s}$$.
+
+The arithmetic is **60× faster** than moving the data, so the kernel runs at about $$10^8 / 0.3\text{ ms} \approx 0.33$$ TFLOP/s — roughly 0.1% of the Tensor Core peak. Elementwise ops are limited by memory bandwidth, not by FLOPs; the [[Roofline Model]] turns this into a rule.
+
+## Where it shows up
+- [[Neural Networks]] and the [[Transformer]] spend most FLOPs in [[Matrix Multiplication|matmuls]], which run on [[Tensor Cores]]; that is why GPU peak numbers are quoted for matmul in 16-bit formats and why [[Mixed-Precision Training]] is standard.
+- Elementwise layers ([[Activation Functions]], residual adds, [[Layer Normalization]], [[Softmax]]) are bandwidth-bound; compilers *fuse* them into one kernel so data is read from HBM once.
+- [[FlashAttention]] computes [[Attention]] tile by tile in shared memory (SRAM) so the $$n \times n$$ score matrix never goes to HBM.
+- Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Cache]] from HBM for every step, so it is limited by HBM bandwidth.
+- One GPU's 80 GB is not enough for big models: [[Data Parallelism]] and [[Tensor and Pipeline Parallelism]] split work across GPUs linked by NVLink.
+
+## Pitfalls
+- **GPU calls are asynchronous.** Python returns before the kernel finishes; time code with `torch.cuda.synchronize()` (or CUDA events), or you measure only the launch.
+- **Tiny kernels are overhead-bound.** Each launch costs a few microseconds of CPU/driver time; many small ops on small tensors leave the GPU idle. Bigger batches, fusion and CUDA graphs help.
+- **Warp divergence.** If threads in one warp take different `if` branches, the warp runs both branches one after the other.
+
+## Learn more
+- [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute vs memory bandwidth vs overhead, and operator fusion — the best first read.
+- [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on GPU architecture and CUDA programming (SIMD/SIMT, warps, latency hiding).
+- [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/): the "Programming Model" chapter (kernels, thread hierarchy, memory hierarchy) and the hardware implementation chapter (SIMT, warps).
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): its GPU chapter, on how SMs, HBM and NVLink set the limits for LLM training and inference.

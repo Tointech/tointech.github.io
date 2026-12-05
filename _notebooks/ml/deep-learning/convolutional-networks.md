@@ -1,0 +1,27 @@
+---
+title: Convolutional Neural Networks
+status: seed
+updated: 2026-12-05
+order: 5
+tags: [deep-learning, vision]
+aliases: [CNN]
+---
+> **Why it matters.** An image has millions of pixels, and a fully connected layer on it would need billions of weights. A convolutional layer slides one small filter across the image, sharing weights across positions, which builds in the fact that a cat is a cat wherever it appears. CNNs powered the deep learning breakthrough in vision and remain the backbone of many image and diffusion models.
+
+**Builds on:** [[Neural Networks]] · [[Backpropagation]] · [[Dot Product]] · [[Initialization and Normalization]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
+{: .nb-path}
+
+*Not written yet — outline below.*
+
+## To write
+- The convolution (really cross-correlation) of an image with a $$k \times k$$ filter: each output pixel is a [[Dot Product]] between the filter and one image patch.
+- Weight sharing and locality: parameter count of a 3×3 conv with $$C_{\text{in}}$$ inputs and $$C_{\text{out}}$$ outputs is $$9 C_{\text{in}} C_{\text{out}} + C_{\text{out}}$$, independent of image size.
+- Stride, padding, output size $$\lfloor (n + 2p - k)/s \rfloor + 1$$; pooling; the growing receptive field.
+- Architectures in one line each: LeNet, AlexNet, VGG, ResNet (residual connections), U-Net.
+- Worked example idea: a vertical-edge filter $$(-1, 0, 1)$$ applied to a 1-D or 5×5 image by hand.
+- Figure idea: a 3×3 filter sliding over a 5×5 grid, producing a 3×3 output map.
+
+## Learn more
+- [CS231n course notes](https://cs231n.github.io/): "Convolutional Neural Networks: Architectures, Convolution / Pooling Layers".
+- [Deep Learning book](https://www.deeplearningbook.org/): ch. 9 (Convolutional Networks).
+- [Understanding Deep Learning](https://udlbook.github.io/udlbook/): ch. 10 (Convolutional networks) and ch. 11 (Residual networks).

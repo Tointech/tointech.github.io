@@ -1,0 +1,103 @@
+---
+title: Eigenvalues and Eigenvectors
+status: leaf
+updated: 2026-12-05
+order: 5
+tags: [linear-algebra]
+aliases: [Eigenvalues, Eigenvectors]
+---
+> **Why it matters.** A matrix can look like a confusing mix of stretching and shearing, but almost always it has a few special directions where it acts like plain multiplication by a number. Finding them explains what [[PCA]] keeps, why some optimization problems are slow (the [[Hessian]]'s eigenvalues), and whether repeated multiplications in a deep or recurrent network blow up or vanish.
+
+**Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian and Hessian]] · [[Convexity]]
+{: .nb-path}
+
+## Intuition
+Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line — the matrix only stretches them (or shrinks, or flips them). Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
+
+If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
+
+## The idea
+A nonzero vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with eigenvalue $$\lambda$$ if
+
+$$
+A\mathbf{v} = \lambda \mathbf{v}.
+$$
+
+Rewrite it as $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. A nonzero solution exists only if $$A - \lambda I$$ squashes space, i.e.
+
+$$
+\det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
+$$
+
+Solve for $$\lambda$$, then for each $$\lambda$$ solve for $$\mathbf{v}$$. Useful checks: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
+
+For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) everything is as nice as possible: the eigenvalues are real and the eigenvectors can be chosen orthonormal, so
+
+$$
+A = Q \Lambda Q^\top ,
+$$
+
+with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. Read right to left: rotate into the eigenvector axes, stretch each axis by its $$\lambda$$, rotate back.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 330" width="520" role="img" aria-label="The matrix maps the unit circle to an ellipse; eigenvectors keep their direction">
+<line class="ax" x1="23.8" y1="165" x2="326.2" y2="165"/>
+<line class="ax" x1="175" y1="316.2" x2="175" y2="13.8"/>
+<line class="cm dash" x1="32.2" y1="307.8" x2="317.8" y2="22.2"/>
+<line class="cm dash" x1="82.6" y1="72.6" x2="267.4" y2="257.4"/>
+<path class="cm" d="M217,165 L216.9,162.3 L216.6,159.5 L216.2,156.8 L215.6,154.1 L214.8,151.5 L213.8,148.9 L212.7,146.4 L211.4,144 L209.9,141.7 L208.3,139.4 L206.6,137.3 L204.7,135.3 L202.7,133.4 L200.6,131.7 L198.3,130.1 L196,128.6 L193.6,127.3 L191.1,126.2 L188.5,125.2 L185.9,124.4 L183.2,123.8 L180.5,123.4 L177.7,123.1 L175,123 L172.3,123.1 L169.5,123.4 L166.8,123.8 L164.1,124.4 L161.5,125.2 L158.9,126.2 L156.4,127.3 L154,128.6 L151.7,130.1 L149.4,131.7 L147.3,133.4 L145.3,135.3 L143.4,137.3 L141.7,139.4 L140.1,141.7 L138.6,144 L137.3,146.4 L136.2,148.9 L135.2,151.5 L134.4,154.1 L133.8,156.8 L133.4,159.5 L133.1,162.3 L133,165 L133.1,167.7 L133.4,170.5 L133.8,173.2 L134.4,175.9 L135.2,178.5 L136.2,181.1 L137.3,183.6 L138.6,186 L140.1,188.3 L141.7,190.6 L143.4,192.7 L145.3,194.7 L147.3,196.6 L149.4,198.3 L151.7,199.9 L154,201.4 L156.4,202.7 L158.9,203.8 L161.5,204.8 L164.1,205.6 L166.8,206.2 L169.5,206.6 L172.3,206.9 L175,207 L177.7,206.9 L180.5,206.6 L183.2,206.2 L185.9,205.6 L188.5,204.8 L191.1,203.8 L193.6,202.7 L196,201.4 L198.3,199.9 L200.6,198.3 L202.7,196.6 L204.7,194.7 L206.6,192.7 L208.3,190.6 L209.9,188.3 L211.4,186 L212.7,183.6 L213.8,181.1 L214.8,178.5 L215.6,175.9 L216.2,173.2 L216.6,170.5 L216.9,167.7 L217,165"/>
+<path class="c1" d="M259,123 L261.6,117.6 L263.8,112.4 L265.6,107.4 L267,102.7 L268,98.2 L268.7,94.1 L268.9,90.2 L268.7,86.6 L268.2,83.4 L267.2,80.5 L265.8,78 L264.1,75.9 L262,74.2 L259.5,72.8 L256.6,71.8 L253.4,71.3 L249.8,71.1 L245.9,71.3 L241.8,72 L237.3,73 L232.6,74.4 L227.6,76.2 L222.4,78.4 L217,81 L211.4,83.9 L205.7,87.2 L199.8,90.8 L193.8,94.7 L187.8,99 L181.7,103.5 L175.5,108.2 L169.4,113.3 L163.3,118.5 L157.2,123.9 L151.2,129.5 L145.3,135.3 L139.5,141.2 L133.9,147.2 L128.5,153.3 L123.3,159.4 L118.2,165.5 L113.5,171.7 L109,177.8 L104.7,183.8 L100.8,189.8 L97.2,195.7 L93.9,201.4 L91,207 L88.4,212.4 L86.2,217.6 L84.4,222.6 L83,227.3 L82,231.8 L81.3,235.9 L81.1,239.8 L81.3,243.4 L81.8,246.6 L82.8,249.5 L84.2,252 L85.9,254.1 L88,255.8 L90.5,257.2 L93.4,258.2 L96.6,258.7 L100.2,258.9 L104.1,258.7 L108.2,258 L112.7,257 L117.4,255.6 L122.4,253.8 L127.6,251.6 L133,249 L138.6,246.1 L144.3,242.8 L150.2,239.2 L156.2,235.3 L162.2,231 L168.3,226.5 L174.5,221.8 L180.6,216.7 L186.7,211.5 L192.8,206.1 L198.8,200.5 L204.7,194.7 L210.5,188.8 L216.1,182.8 L221.5,176.7 L226.7,170.6 L231.8,164.5 L236.5,158.3 L241,152.2 L245.3,146.2 L249.2,140.2 L252.8,134.3 L256.1,128.6 L259,123"/>
+<line class="c3 thick" x1="175" y1="165" x2="257.7" y2="82.3"/>
+<polygon class="f3" points="264.1,75.9 260.6,85.1 254.9,79.4"/>
+<line class="c1 thick" x1="175" y1="165" x2="199" y2="141"/>
+<polygon class="f1" points="204.7,135.3 201.6,143.5 196.5,138.4"/>
+<line class="c3 thick" x1="175" y1="165" x2="198.3" y2="188.3"/>
+<polygon class="f3" points="204.7,194.7 195.5,191.2 201.2,185.5"/>
+<line class="c2 thin" x1="175" y1="165" x2="251.8" y2="126.6"/>
+<polygon class="f2" points="259,123 253.5,129.8 250.2,123.4"/>
+<line class="c2 thick" x1="175" y1="165" x2="209" y2="165"/>
+<polygon class="f2" points="217,165 209,168.6 209,161.4"/>
+<text class="f3" x="270.1" y="77.9" font-size="12" text-anchor="start">Av₁ = 3v₁</text>
+<text class="f3" x="216.7" y="200.7" font-size="12" text-anchor="start">Av₂ = 1·v₂</text>
+<text class="f2" x="265" y="127" font-size="12" text-anchor="start">Ae₁ = (2, 1)</text>
+<text class="f1" x="196.7" y="133.3" font-size="12" text-anchor="end">v₁</text>
+<text class="t" x="350" y="50">A = [ 2  1 ]</text>
+<text class="t" x="373" y="68">[ 1  2 ]</text>
+<text class="ts" x="350" y="100">unit circle (grey) →</text>
+<text class="ts" x="350" y="116">ellipse (blue)</text>
+<text class="ts" x="350" y="144">green: eigenvectors stay</text>
+<text class="ts" x="350" y="160">on their dashed line,</text>
+<text class="ts" x="350" y="176">only stretched (×3, ×1)</text>
+<text class="ts" x="350" y="204">orange: e₁ = (1, 0) is</text>
+<text class="ts" x="350" y="220">knocked off its line</text>
+</svg>
+<figcaption>Figure 1. The symmetric matrix A = [2 1; 1 2] turns the unit circle into an ellipse. Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) is stretched ×3, v₂ along (1, −1) is kept ×1. The ellipse's axes are exactly the eigen-directions. A generic vector such as e₁ (orange) changes direction.</figcaption>
+</figure>
+
+## Worked example
+Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
+
+1. Characteristic equation: $$\det(A - \lambda I) = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3) = 0$$, so $$\lambda_1 = 3$$, $$\lambda_2 = 1$$.
+2. Checks: trace $$= 2 + 2 = 4 = 3 + 1$$ and $$\det A = 4 - 1 = 3 = 3 \cdot 1$$. ✓
+3. Eigenvector for $$\lambda = 3$$: $$(A - 3I)\mathbf{v} = \mathbf{0}$$ gives $$-v_1 + v_2 = 0$$, so $$\mathbf{v}_1 = (1, 1)$$. Check: $$A(1, 1) = (3, 3) = 3\,(1, 1)$$. ✓
+4. Eigenvector for $$\lambda = 1$$: $$v_1 + v_2 = 0$$, so $$\mathbf{v}_2 = (1, -1)$$. Check: $$A(1, -1) = (1, -1)$$. ✓
+5. Not an eigenvector: $$A(1, 0) = (2, 1)$$, which is not a multiple of $$(1, 0)$$.
+6. Powers become easy. Write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**.
+
+## Where it shows up
+- [[PCA]]: the principal components are the eigenvectors of the data's covariance matrix; each eigenvalue is the variance captured along that direction.
+- [[Jacobian and Hessian|Hessian]]: its eigenvalues are the curvatures of the loss along the eigen-directions. All positive means a local minimum; a large ratio (condition number) makes [[Gradient Descent]] zig-zag.
+- [[Convexity]]: a twice-differentiable function is convex exactly when its Hessian has no negative eigenvalues anywhere.
+- [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$ — exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
+- [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix.
+
+## Pitfalls
+- **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$).
+- **Eigenvectors are only defined up to scale.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ are the same eigen-direction; libraries return unit-length ones with an arbitrary sign.
+- **For non-symmetric matrices**, eigenvectors need not be orthogonal; use the [[SVD]] when you want orthogonal directions.
+
+## Learn more
+- [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 14, "Eigenvectors and eigenvalues" (and chapter 13, "Change of basis", just before it).
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 4 (Matrix Decompositions), sections on eigenvalues/eigenvectors and eigendecomposition.
+- [Deep Learning book](https://www.deeplearningbook.org/): chapter 2, section 2.7 (Eigendecomposition).
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chapter 6, "Eigenvalues and Eigenvectors".

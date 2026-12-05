@@ -6,32 +6,49 @@
 # page backgrounds; `color` is for light mode, `color_dark` for dark mode. Only these three are safe
 # side by side in a graph. If you add more categories, prefer subfolders inside these three,
 # or reuse grey for a fourth.
-# `chapters:` sets the order of subfolders in the hub's table of contents (others follow A–Z).
+# `chapters:` sets the order of subfolders (chapters of the book; others follow A–Z), and
+# `chapter_titles:` optionally names a chapter (default: the folder name, e.g. deep-learning -> Deep learning).
+# Parts follow the order of the categories below.
 categories:
   math:
     label: Mathematics
     color: "#257de0"
     color_dark: "#338ced"
-    chapters: [linear-algebra, calculus, probability]
+    chapters: [linear-algebra, calculus, probability, information-theory]
+    chapter_titles:
+      probability: Probability and statistics
   ml:
     label: Machine Learning
     color: "#f47230"
     color_dark: "#e76624"
-    chapters: [foundations, optimization, deep-learning]
-  cs:
-    label: Computer Science
+    chapters: [foundations, supervised, unsupervised, optimization, deep-learning, generative-models, reinforcement-learning]
+    chapter_titles:
+      supervised: Supervised learning
+      unsupervised: Unsupervised learning
+  systems:
+    label: AI Systems
     color: "#00b894"
     color_dark: "#00a888"
-    chapters: [algorithms]
+    chapters: [numbers, hardware, scaling]
+    chapter_titles:
+      numbers: Numbers and precision
+      scaling: Training and serving at scale
 
-# `status:` in a note's header. Use it to see what still needs work when reviewing.
+# `status:` in a note's header, set by you:
+#   seed  a planned note, not written yet (outline only); shown muted in the book
+#   leaf  a written note
+# "tree" (read) is not a status you set: each reader ticks "Mark as read" on a note,
+# and the tick is saved only in their own browser (localStorage).
 statuses:
   seed:
     icon: 🌱
-    label: seed, rough notes
-  growing:
-    icon: 🌿
-    label: growing, being filled in
-  evergreen:
-    icon: 🌳
-    label: evergreen, reviewed and complete
+    short: seed
+    label: "seed: not written yet"
+  leaf:
+    icon: 🍃
+    short: leaf
+    label: "leaf: written"
+read:
+  icon: 🌳
+  short: tree
+  label: "tree: read by you (saved in this browser)"

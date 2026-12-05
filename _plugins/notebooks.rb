@@ -13,7 +13,10 @@ require "cgi"
 # - Each note gets `backlinks` (notes that link to it).
 # - A hub note (`hub: true`) gets `toc_html`: a book-style table of contents of its category,
 #   chapters = subfolders (order from `chapters:` in _data/notebooks.yml, else A–Z),
-#   sections = notes (order from `order:` in the note, else A–Z), with members nested under their index.
+#   sections = notes (order from `order:` in the note, else A–Z), with members nested under an index
+#   note of the same chapter.
+# - site.data["notebook_book"] is the same structure for every category (a "part", ordered as in
+#   _data/notebooks.yml), used for the book-style list on /notebooks/.
 # - site.data["notebook_graph"] holds nodes and links for the graph on /notebooks/:
 #     kind "link"    a [[link]] or parent relation between two notes (drawn once)
 #     kind "hub"     faint line from a note to its category hub, if not linked already
@@ -117,8 +120,22 @@ module Notebooks
         doc.data["children"] = summaries(sorted(@children[doc].uniq))
       end
 
+      # The whole notebook read as a book: parts (categories) -> chapters (subfolders) -> numbered notes.
+      site.data["notebook_book"] = book(docs)
+      # Book number ("II.4.1") and previous / next note in reading order.
+      by_url = docs.to_h { |d| [d.url, d] }
+      reading = site.data["notebook_book"].flat_map do |part|
+        part["chapters"].flat_map { |ch| ch["entries"].map { |e| [part, ch, e] } }
+      end
+      reading.each_with_index do |(part, ch, e), i|
+        doc = by_url[e["url"]]
+        doc.data["book_num"] = "#{part['num']}.#{e['num']}"
+        doc.data["book_chapter"] = "#{part['num']}.#{ch['num']} #{ch['title']}"
+        doc.data["prev_note"] = i.positive? ? reading[i - 1][2].slice("title", "url") : nil
+        doc.data["next_note"] = reading[i + 1] && reading[i + 1][2].slice("title", "url")
+      end
       docs.select { |d| d.data["hub"] }.each do |hub|
-        hub.data["toc_html"] = toc_html(hub, docs.select { |d| d.data["category"] == hub.data["category"] && !d.data["hub"] })
+        hub.data["toc_html"] = toc_html(@trees[hub.data["category"]] || [])
       end
 
       site.data["notebook_graph"] = {
@@ -130,6 +147,7 @@ module Notebooks
             "category" => doc.data["category"],
             "subcategory" => doc.data["subcategory"],
             "hub" => doc.data["hub"] ? true : false,
+            "status" => doc.data["status"],
             "degree" => degree[doc.url],
           }
         end + ghost_nodes,
@@ -157,43 +175,107 @@ module Notebooks
       s.empty? ? "General" : s[0].upcase + s[1..]
     end
 
-    # Book-style contents for a hub: numbered chapters (subfolders), sections and nested members.
-    def toc_html(hub, docs)
-      category = hub.data["category"]
+    ROMAN = %w[I II III IV V VI VII VIII IX X].freeze
+
+    # Parts in the order of _data/notebooks.yml (others A–Z). Each part holds its numbered chapters;
+    # each chapter a flat list of entries (depth 1 = section, 2+ = members nested under an index note).
+    def book(docs)
+      config = @site.data.dig("notebooks", "categories") || {}
+      order = config.keys.map(&:to_s)
+      @trees = {}
+      cats = docs.map { |d| d.data["category"].to_s }.uniq.sort_by { |c| [order.index(c) || 999, c] }
+      cats.each_with_index.map do |cat, i|
+        notes = docs.select { |d| d.data["category"].to_s == cat }
+        hub = notes.find { |d| d.data["hub"] }
+        tree = chapter_tree(cat, notes.reject { |d| d.data["hub"] })
+        @trees[cat] = tree
+        c = config[cat] || {}
+        chapters = tree.map do |ch|
+          entries = flatten(ch["sections"], 1)
+          ch.reject { |k, _| k == "sections" }.merge("entries" => entries, "count" => entries.size)
+        end
+        {
+          "key" => cat, "num" => ROMAN[i] || (i + 1).to_s, "label" => c["label"] || cat,
+          "color" => c["color"] || "#888", "color_dark" => c["color_dark"] || c["color"] || "#888",
+          "hub" => hub && { "title" => hub.data["title"], "url" => hub.url },
+          "count" => chapters.sum { |ch| ch["count"] }, "chapters" => chapters,
+        }
+      end
+    end
+
+    def chapter_tree(category, docs)
       chapter_order = Array(@site.data.dig("notebooks", "categories", category, "chapters")).map(&:to_s)
       chapters = docs.group_by { |d| d.data["subcategory"].to_s }
       keys = chapters.keys.sort_by { |k| [k.empty? ? 1 : 0, chapter_order.index(k) || 999, k] }
       in_category = docs.to_h { |d| [d, true] }
-
-      html = +%(<nav class="nb-toc" aria-label="Contents"><h2>Contents</h2><ol class="nb-toc-list">)
-      keys.each_with_index do |key, i|
+      seen = {}
+      tree = keys.each_with_index.map do |key, i|
         num = (i + 1).to_s
-        # A note is listed under its index when that index is in this category; otherwise at chapter level.
-        top = sorted(chapters[key].reject { |d| @parents[d].any? { |p| in_category[p] } })
-        href = "#{@base}/notebooks/##{category}#{key.empty? ? '' : "/#{key}"}"
-        html << %(<li class="nb-toc-chapter"><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
-        html << %(<a class="nb-toc-title" href="#{href}">#{CGI.escapeHTML(humanize(key))}</a></div>)
-        html << sections(top, num, in_category, {})
+        # A note is listed under its index when that index is in the same chapter; otherwise at chapter level
+        # (the index still lists it under "In this index", and the note shows the index tag).
+        top = sorted(chapters[key].reject { |d| @parents[d].any? { |p| same_chapter?(p, d, in_category) } })
+        {
+          "key" => key, "num" => num, "title" => @site.data.dig("notebooks", "categories", category, "chapter_titles", key) || humanize(key),
+          "filter" => key.empty? ? category : "#{category}/#{key}",
+          "sections" => section_tree(top, num, in_category, seen),
+        }
+      end
+      # Notes whose indexes only point at each other (a cycle) would be lost: list them at chapter level.
+      tree.each do |ch|
+        left = sorted(chapters[ch["key"]].reject { |d| seen[d] })
+        ch["sections"] += section_tree(left, "#{ch['num']}.x", in_category, seen) unless left.empty?
+      end
+      tree
+    end
+
+    def section_tree(notes, prefix, in_category, seen)
+      notes.reject { |d| seen[d] }.each { |d| seen[d] = true }.each_with_index.map do |doc, i|
+        num = "#{prefix}.#{i + 1}"
+        members = sorted(@children[doc].uniq.select { |c| same_chapter?(doc, c, in_category) && !seen[c] })
+        { "doc" => doc, "num" => num, "sections" => section_tree(members, num, in_category, seen) }
+      end
+    end
+
+    def same_chapter?(a, b, in_category)
+      in_category[a] && in_category[b] && a.data["subcategory"].to_s == b.data["subcategory"].to_s
+    end
+
+    def flatten(sections, depth)
+      sections.flat_map do |s|
+        d = s["doc"]
+        text = ([d.data["title"]] + Array(d.data["aliases"]) + Array(d.data["tags"])).join(" ").downcase
+        [{
+          "title" => d.data["title"], "url" => d.url, "num" => s["num"], "depth" => depth,
+          "status" => d.data["status"], "updated" => d.data["updated"], "text" => text,
+        }] + flatten(s["sections"], depth + 1)
+      end
+    end
+
+    # Book-style contents for a hub: numbered chapters (subfolders), sections and nested members.
+    def toc_html(tree)
+      html = +%(<nav class="nb-toc" aria-label="Contents"><h2>Contents</h2><ol class="nb-toc-list">)
+      tree.each do |ch|
+        html << %(<li class="nb-toc-chapter"><div class="nb-toc-row"><span class="nb-toc-num">#{ch['num']}</span>)
+        html << %(<a class="nb-toc-title" href="#{@base}/notebooks/##{ch['filter']}">#{CGI.escapeHTML(ch['title'])}</a></div>)
+        html << sections_html(ch["sections"])
         html << "</li>"
       end
       html << "</ol></nav>"
     end
 
-    def sections(notes, prefix, in_category, seen)
-      return "" if notes.empty?
+    def sections_html(sections)
+      return "" if sections.empty?
 
       html = +"<ol>"
-      notes.each_with_index do |doc, i|
-        next if seen[doc]
-
-        seen[doc] = true
-        num = "#{prefix}.#{i + 1}"
-        status = @site.data.dig("notebooks", "statuses", doc.data["status"].to_s, "icon")
-        html << %(<li><div class="nb-toc-row"><span class="nb-toc-num">#{num}</span>)
+      sections.each do |s|
+        doc = s["doc"]
+        st = doc.data["status"].to_s
+        info = @site.data.dig("notebooks", "statuses", st) || {}
+        review = st == "seed" ? "" : %( data-review-url="#{doc.url}")
+        html << %(<li><div class="nb-toc-row#{st == 'seed' ? ' nb-seed' : ''}"#{review}><span class="nb-toc-num">#{s['num']}</span>)
         html << %(<a href="#{@base}#{doc.url}">#{CGI.escapeHTML(doc.data['title'].to_s)}</a>)
-        html << %(<span class="nb-toc-dots"></span><span class="nb-toc-status">#{status}</span></div>)
-        members = sorted(@children[doc].uniq.select { |c| in_category[c] })
-        html << sections(members, num, in_category, seen)
+        html << %(<span class="nb-toc-dots"></span><span class="nb-toc-status" title="#{CGI.escapeHTML(info['label'].to_s)}">#{info['icon']}</span></div>)
+        html << sections_html(s["sections"])
         html << "</li>"
       end
       html << "</ol>"

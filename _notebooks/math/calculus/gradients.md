@@ -1,0 +1,106 @@
+---
+title: Partial Derivatives and Gradients
+status: leaf
+updated: 2026-12-05
+order: 2
+tags: [calculus]
+aliases: [Gradient, Gradients, Partial Derivatives]
+---
+> **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, "take a step against the gradient".
+
+**Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian and Hessian]] · [[Gradient Descent]]
+{: .nb-path}
+
+## Intuition
+Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:
+
+- A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
+- The **gradient** combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.
+- Walking **against** the gradient is the fastest way down — that is gradient descent.
+
+## The idea
+For $$f(x_1, \dots, x_n)$$, the partial derivative with respect to $$x_i$$ treats all other variables as constants:
+
+$$
+\frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(\dots, x_i + h, \dots) - f(\dots, x_i, \dots)}{h}.
+$$
+
+The **gradient** is the vector of all partial derivatives:
+
+$$
+\nabla f(\mathbf{x}) = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n} \right).
+$$
+
+The one-variable linear approximation becomes a [[Dot Product]]:
+
+$$
+f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
+$$
+
+So the slope in a unit direction $$\mathbf{u}$$ (the **directional derivative**) is $$\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta$$. It is largest when $$\mathbf{u}$$ points along $$\nabla f$$ (steepest ascent, slope $$\lVert \nabla f \rVert$$), zero along the contour line, and most negative along $$-\nabla f$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 460 285" width="460" role="img" aria-label="Contours of f(x,y)=x^2+3y^2 with gradient arrows perpendicular to the contours">
+<line class="grid" x1="14" y1="140" x2="446" y2="140"/>
+<line class="grid" x1="230" y1="269.6" x2="230" y2="10.4"/>
+<path class="cm" d="M278,140 L277.9,138.2 L277.6,136.4 L277.1,134.6 L276.4,132.8 L275.5,131.1 L274.3,129.4 L273,127.7 L271.6,126.1 L269.9,124.6 L268.1,123.1 L266.1,121.7 L263.9,120.4 L261.6,119.2 L259.2,118 L256.7,117 L254,116 L251.2,115.1 L248.4,114.4 L245.4,113.8 L242.4,113.2 L239.4,112.8 L236.3,112.5 L233.1,112.3 L230,112.3 L226.9,112.3 L223.7,112.5 L220.6,112.8 L217.6,113.2 L214.6,113.8 L211.6,114.4 L208.8,115.1 L206,116 L203.3,117 L200.8,118 L198.4,119.2 L196.1,120.4 L193.9,121.7 L191.9,123.1 L190.1,124.6 L188.4,126.1 L187,127.7 L185.7,129.4 L184.5,131.1 L183.6,132.8 L182.9,134.6 L182.4,136.4 L182.1,138.2 L182,140 L182.1,141.8 L182.4,143.6 L182.9,145.4 L183.6,147.2 L184.5,148.9 L185.7,150.6 L187,152.3 L188.4,153.9 L190.1,155.4 L191.9,156.9 L193.9,158.3 L196.1,159.6 L198.4,160.8 L200.8,162 L203.3,163 L206,164 L208.8,164.9 L211.6,165.6 L214.6,166.2 L217.6,166.8 L220.6,167.2 L223.7,167.5 L226.9,167.7 L230,167.7 L233.1,167.7 L236.3,167.5 L239.4,167.2 L242.4,166.8 L245.4,166.2 L248.4,165.6 L251.2,164.9 L254,164 L256.7,163 L259.2,162 L261.6,160.8 L263.9,159.6 L266.1,158.3 L268.1,156.9 L269.9,155.4 L271.6,153.9 L273,152.3 L274.3,150.6 L275.5,148.9 L276.4,147.2 L277.1,145.4 L277.6,143.6 L277.9,141.8 L278,140"/>
+<text class="ts" x="281" y="137">1</text>
+<path class="cm" d="M326,140 L325.8,136.4 L325.2,132.8 L324.2,129.2 L322.7,125.7 L320.9,122.2 L318.7,118.8 L316.1,115.5 L313.1,112.3 L309.8,109.2 L306.2,106.3 L302.2,103.5 L297.9,100.8 L293.3,98.3 L288.4,96 L283.3,93.9 L278,92 L272.5,90.3 L266.7,88.8 L260.9,87.5 L254.8,86.5 L248.7,85.6 L242.5,85 L236.3,84.7 L230,84.6 L223.7,84.7 L217.5,85 L211.3,85.6 L205.2,86.5 L199.1,87.5 L193.3,88.8 L187.5,90.3 L182,92 L176.7,93.9 L171.6,96 L166.7,98.3 L162.1,100.8 L157.8,103.5 L153.8,106.3 L150.2,109.2 L146.9,112.3 L143.9,115.5 L141.3,118.8 L139.1,122.2 L137.3,125.7 L135.8,129.2 L134.8,132.8 L134.2,136.4 L134,140 L134.2,143.6 L134.8,147.2 L135.8,150.8 L137.3,154.3 L139.1,157.8 L141.3,161.2 L143.9,164.5 L146.9,167.7 L150.2,170.8 L153.8,173.7 L157.8,176.5 L162.1,179.2 L166.7,181.7 L171.6,184 L176.7,186.1 L182,188 L187.5,189.7 L193.3,191.2 L199.1,192.5 L205.2,193.5 L211.3,194.4 L217.5,195 L223.7,195.3 L230,195.4 L236.3,195.3 L242.5,195 L248.7,194.4 L254.8,193.5 L260.9,192.5 L266.7,191.2 L272.5,189.7 L278,188 L283.3,186.1 L288.4,184 L293.3,181.7 L297.9,179.2 L302.2,176.5 L306.2,173.7 L309.8,170.8 L313.1,167.7 L316.1,164.5 L318.7,161.2 L320.9,157.8 L322.7,154.3 L324.2,150.8 L325.2,147.2 L325.8,143.6 L326,140"/>
+<text class="ts" x="329" y="137">4</text>
+<path class="cm" d="M374,140 L373.7,134.6 L372.8,129.1 L371.2,123.8 L369.1,118.5 L366.4,113.3 L363,108.2 L359.1,103.2 L354.7,98.4 L349.7,93.8 L344.2,89.4 L338.3,85.2 L331.8,81.2 L324.9,77.5 L317.7,74 L310,70.9 L302,68 L293.7,65.4 L285.1,63.2 L276.3,61.3 L267.3,59.7 L258.1,58.5 L248.8,57.6 L239.4,57 L230,56.9 L220.6,57 L211.2,57.6 L201.9,58.5 L192.7,59.7 L183.7,61.3 L174.9,63.2 L166.3,65.4 L158,68 L150,70.9 L142.3,74 L135.1,77.5 L128.2,81.2 L121.7,85.2 L115.8,89.4 L110.3,93.8 L105.3,98.4 L100.9,103.2 L97,108.2 L93.6,113.3 L90.9,118.5 L88.8,123.8 L87.2,129.1 L86.3,134.6 L86,140 L86.3,145.4 L87.2,150.9 L88.8,156.2 L90.9,161.5 L93.6,166.7 L97,171.8 L100.9,176.8 L105.3,181.6 L110.3,186.2 L115.8,190.6 L121.7,194.8 L128.2,198.8 L135.1,202.5 L142.3,206 L150,209.1 L158,212 L166.3,214.6 L174.9,216.8 L183.7,218.7 L192.7,220.3 L201.9,221.5 L211.2,222.4 L220.6,223 L230,223.1 L239.4,223 L248.8,222.4 L258.1,221.5 L267.3,220.3 L276.3,218.7 L285.1,216.8 L293.7,214.6 L302,212 L310,209.1 L317.7,206 L324.9,202.5 L331.8,198.8 L338.3,194.8 L344.2,190.6 L349.7,186.2 L354.7,181.6 L359.1,176.8 L363,171.8 L366.4,166.7 L369.1,161.5 L371.2,156.2 L372.8,150.9 L373.7,145.4 L374,140"/>
+<text class="ts" x="377" y="137">9</text>
+<path class="cm" d="M422,140 L421.6,132.7 L420.4,125.5 L418.3,118.4 L415.5,111.3 L411.8,104.4 L407.4,97.6 L402.2,91 L396.3,84.6 L389.6,78.4 L382.3,72.5 L374.4,66.9 L365.8,61.6 L356.6,56.7 L346.9,52.1 L336.7,47.8 L326,44 L314.9,40.6 L303.5,37.6 L291.7,35 L279.7,32.9 L267.5,31.3 L255.1,30.1 L242.6,29.4 L230,29.1 L217.4,29.4 L204.9,30.1 L192.5,31.3 L180.3,32.9 L168.3,35 L156.5,37.6 L145.1,40.6 L134,44 L123.3,47.8 L113.1,52.1 L103.4,56.7 L94.2,61.6 L85.6,66.9 L77.7,72.5 L70.4,78.4 L63.7,84.6 L57.8,91 L52.6,97.6 L48.2,104.4 L44.5,111.3 L41.7,118.4 L39.6,125.5 L38.4,132.7 L38,140 L38.4,147.3 L39.6,154.5 L41.7,161.6 L44.5,168.7 L48.2,175.6 L52.6,182.4 L57.8,189 L63.7,195.4 L70.4,201.6 L77.7,207.5 L85.6,213.1 L94.2,218.4 L103.4,223.3 L113.1,227.9 L123.3,232.2 L134,236 L145.1,239.4 L156.5,242.4 L168.3,245 L180.3,247.1 L192.5,248.7 L204.9,249.9 L217.4,250.6 L230,250.9 L242.6,250.6 L255.1,249.9 L267.5,248.7 L279.7,247.1 L291.7,245 L303.5,242.4 L314.9,239.4 L326,236 L336.7,232.2 L346.9,227.9 L356.6,223.3 L365.8,218.4 L374.4,213.1 L382.3,207.5 L389.6,201.6 L396.3,195.4 L402.2,189 L407.4,182.4 L411.8,175.6 L415.5,168.7 L418.3,161.6 L420.4,154.5 L421.6,147.3 L422,140"/>
+<text class="ts" x="425" y="137">16</text>
+<line class="c2 thick" x1="278" y1="92" x2="285.1" y2="70.8"/>
+<polygon class="f2" points="287.6,63.2 288.5,71.9 281.7,69.7"/>
+<circle class="f2" cx="278" cy="92" r="3"/>
+<line class="c2 thick" x1="134" y1="140" x2="122.8" y2="140"/>
+<polygon class="f2" points="114.8,140 122.8,136.4 122.8,143.6"/>
+<circle class="f2" cx="134" cy="140" r="3"/>
+<line class="c2 thick" x1="230" y1="223.1" x2="230" y2="265"/>
+<polygon class="f2" points="230,273 226.4,265 233.6,265"/>
+<circle class="f2" cx="230" cy="223.1" r="3"/>
+<line class="c2 thick" x1="350" y1="186" x2="368.7" y2="207.5"/>
+<polygon class="f2" points="374,213.5 366,209.9 371.5,205.1"/>
+<circle class="f2" cx="350" cy="186" r="3"/>
+<line class="c2 thick" x1="86" y1="78" x2="62.1" y2="47.2"/>
+<polygon class="f2" points="57.2,40.9 64.9,45 59.3,49.4"/>
+<circle class="f2" cx="86" cy="78" r="3"/>
+<line class="c3 thick" x1="278" y1="92" x2="270.9" y2="113.2"/>
+<polygon class="f3" points="268.4,120.8 267.5,112.1 274.3,114.3"/>
+<circle class="f1" cx="230" cy="140" r="4"/>
+<text class="ts" x="236" y="156">minimum</text>
+<text class="f2" x="293.6" y="65.2" font-size="12" text-anchor="start">∇f(1, 1) = (2, 6)</text>
+<text class="f3" x="262.4" y="124.8" font-size="12" text-anchor="end">−∇f</text>
+</svg>
+<figcaption>Figure 1. Contours of f(x, y) = x² + 3y² (levels 1, 4, 9, 16). Each orange gradient arrow is perpendicular to its contour and points uphill; arrows are longer where contours are packed tighter. The green arrow −∇f at (1, 1) is the steepest-descent step. Arrows drawn at 0.1 × their true length.</figcaption>
+</figure>
+
+## Worked example
+Let $$f(x, y) = x^2 + 3y^2$$ (Figure 1) at the point $$(1, 1)$$, where $$f = 4$$.
+
+1. Partial derivatives: $$\partial f / \partial x = 2x = 2$$ and $$\partial f / \partial y = 6y = 6$$, so $$\nabla f(1, 1) = (2, 6)$$.
+2. Steepness: $$\lVert \nabla f \rVert = \sqrt{4 + 36} = \sqrt{40} \approx 6.32$$. Moving east only gives slope $$(2, 6)\cdot(1, 0) = 2$$; the $$y$$ direction is three times steeper.
+3. Perpendicular to the contour: the contour $$x^2 + 3y^2 = 4$$ at $$(1, 1)$$ has tangent direction $$(3, -1)$$, and $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓
+4. One gradient-descent step with $$\eta = 0.1$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, and $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, down from $$4$$.
+5. Numerical check of a partial: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
+
+**An ML gradient.** For mean squared error $$L(\mathbf{w}) = \frac1n \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$ in [[Linear Regression]], the gradient is $$\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y})$$: the residuals, sent back through the features.
+
+## Where it shows up
+- [[Gradient Descent]] repeats $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] estimates $$\nabla L$$ from a mini-batch.
+- [[Backpropagation]] is an efficient way to get $$\nabla L$$ for all weights of a network at once, via the [[Chain Rule]].
+- [[Jacobian and Hessian]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
+- [[Momentum and Adam]] reshape the raw gradient (averaging it, rescaling each coordinate) before stepping.
+- Elongated contours like the ones in Figure 1 are why plain gradient descent zig-zags — see [[Convexity]] and the Hessian's eigenvalues.
+
+## Pitfalls
+- **The gradient is a local direction, not a destination.** At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting.
+- **Units and scales matter.** If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate. Normalizing inputs makes contours rounder.
+- **Shapes.** $$\nabla_{\mathbf{w}} L$$ always has the same shape as $$\mathbf{w}$$ — a handy sanity check.
+
+## Learn more
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).
+- [CS229](https://cs229.stanford.edu/): the main lecture notes, chapter 1 on linear regression and the LMS / gradient-descent update.
+- [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", the matrix-calculus part (gradient, Hessian).
+- [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3 (Gradient-Based Optimization).

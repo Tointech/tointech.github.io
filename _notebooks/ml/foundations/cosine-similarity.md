@@ -1,15 +1,105 @@
 ---
 title: Cosine Similarity
-status: seed
+status: leaf
 updated: 2026-12-05
-tags: [foundations]
+order: 7
+tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
-## In one line
-The cosine of the angle between two vectors: $$\cos(x, y) = \dfrac{x \cdot y}{\lVert x \rVert \, \lVert y \rVert}$$, from −1 (opposite) to 1 (same direction).
+> **Why it matters.** When vectors encode *meaning* (documents, sentence embeddings, image features), their direction carries the signal and their length is mostly noise (document length, word frequency). Cosine similarity compares directions only, which is why it is the default score for semantic search, retrieval and contrastive learning.
 
-## Key ideas
-- Compares direction only, not length; common for text and image embeddings.
-- For unit-length vectors, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, so it ranks neighbours the same way as [[Euclidean Distance]].
-- The dot products in [[Attention]] are an unnormalised version of it.
-- Cosine distance $$1 - \cos(x, y)$$ is not a true metric: it can break the triangle inequality.
+**Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Leads to:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]]
+{: .nb-path}
+
+## Intuition
+
+Two arrows from the origin are "similar" if they point the same way, however long they are. A one-page article about cats and a ten-page article about cats have word-count vectors of very different lengths but nearly the same direction; cosine calls them near-identical, while Euclidean distance calls them far apart.
+
+The score is the cosine of the angle between the arrows: $$1$$ for the same direction, $$0$$ for perpendicular (unrelated), $$-1$$ for opposite.
+
+## The idea
+
+For non-zero $$x, y \in \mathbb{R}^d$$,
+
+$$
+\cos(x, y) = \frac{x^\top y}{\lVert x \rVert_2 \, \lVert y \rVert_2} = \frac{\sum_i x_i y_i}{\sqrt{\sum_i x_i^2}\,\sqrt{\sum_i y_i^2}} \in [-1, 1].
+$$
+
+It comes straight from the geometric form of the dot product, $$x^\top y = \lVert x \rVert \lVert y \rVert \cos\theta$$ ([[Dot Product and Norms]]). Equivalently, normalize both vectors to unit length, $$\hat{x} = x / \lVert x \rVert$$, and take the dot product: $$\cos(x, y) = \hat{x}^\top \hat{y}$$.
+
+Key properties:
+
+- **Scale invariant**: $$\cos(a x, b y) = \cos(x, y)$$ for any $$a, b > 0$$.
+- **Link to Euclidean distance**: for unit vectors, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. So after normalization, ranking by cosine and ranking by [[Euclidean Distance]] give the same neighbours.
+- **Cosine distance** $$1 - \cos(x, y)$$ is handy but is *not* a true metric (it can break the triangle inequality); the angle $$\arccos(\cos(x, y))$$ is.
+- With non-negative features (counts, TF-IDF) the value lies in $$[0, 1]$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 256" width="580" role="img" aria-label="Vectors a, b and c: b points the same way as a but is longer; c is close to a but points elsewhere">
+<line class="ax" x1="40" y1="236" x2="380" y2="236"/>
+<line class="ax" x1="50" y1="246" x2="50" y2="36"/>
+<line class="c1 thick" x1="50" y1="236" x2="154" y2="184"/>
+<polygon class="f1" points="162,180 156,188 151.9,180"/>
+<line class="c2 thick" x1="50" y1="236" x2="322.3" y2="72.6"/>
+<polygon class="f2" points="330,68 324.6,76.5 320,68.8"/>
+<line class="c3 thick" x1="50" y1="236" x2="102" y2="132"/>
+<polygon class="f3" points="106,124 106,134.1 98,130"/>
+<text class="t" x="168" y="194">a = (2, 1)</text>
+<text class="t" x="306" y="58">b = (5, 3)</text>
+<text class="t" x="76" y="114">c = (1, 2)</text>
+<path class="c2 thick" d="M184.2,168.9 L183.9,168.4 L183.6,167.8 L183.3,167.3 L183.1,166.8 L182.8,166.2 L182.5,165.7 L182.2,165.2 L181.9,164.6 L181.6,164.1 L181.3,163.6 L181.1,163 L180.8,162.5 L180.5,162 L180.2,161.4 L179.9,160.9 L179.5,160.4 L179.2,159.9 L178.9,159.3 L178.6,158.8"/>
+<text class="ts" x="174" y="148" text-anchor="end">4.4°</text>
+<path class="c3 thick" d="M103.7,209.2 L102.7,207.4 L101.7,205.6 L100.7,203.9 L99.5,202.2 L98.4,200.5 L97.1,198.9 L95.9,197.3 L94.5,195.8 L93.1,194.3 L91.7,192.9 L90.2,191.5 L88.7,190.1 L87.1,188.9 L85.5,187.6 L83.8,186.5 L82.1,185.3 L80.4,184.3 L78.6,183.3 L76.8,182.3"/>
+<text class="ts" x="97.8" y="192.2">36.9°</text>
+<line class="cm dash" x1="162" y1="180" x2="330" y2="68"/>
+<line class="cm dash" x1="162" y1="180" x2="106" y2="124"/>
+<text class="tb" x="400" y="40">compared with a</text>
+<text class="t" x="400" y="66">b: cos = 0.997</text>
+<text class="t" x="400" y="82">    ‖a − b‖ = 3.61</text>
+<text class="t" x="400" y="112">c: cos = 0.800</text>
+<text class="t" x="400" y="128">    ‖a − c‖ = 1.41</text>
+<text class="ts" x="400" y="160">Cosine: b is nearer.</text>
+<text class="ts" x="400" y="176">Euclidean: c is nearer.</text>
+</svg>
+<figcaption>Figure 1. Cosine similarity looks only at the angle: b is almost parallel to a (4.4°), so cos ≈ 1, even though its tip is far away. Euclidean distance looks at the tips (dashed): c is closer, although it points 36.9° away.</figcaption>
+</figure>
+
+## Worked example
+
+Word counts over the vocabulary (*learning*, *model*, *cat*):
+
+- A, a short note: $$(1, 1, 0)$$;
+- B, a long paper on the same topic: $$(10, 10, 1)$$;
+- C, a note about cats: $$(0, 1, 1)$$.
+
+A vs B: $$A^\top B = 10 + 10 + 0 = 20$$, $$\lVert A \rVert = \sqrt{2} = 1.414$$, $$\lVert B \rVert = \sqrt{201} = 14.18$$, so
+
+$$
+\cos(A, B) = \frac{20}{1.414 \times 14.18} = 0.998.
+$$
+
+A vs C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, so $$\cos(A, C) = 1/2 = 0.5$$.
+
+Euclidean distance says the opposite: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ but $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Cosine puts the long paper next to the note (right topic); Euclidean puts the cat note next to it (similar length).
+
+Check the identity: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ has squared length $$1$$.
+
+## Where it shows up
+
+- [[Embeddings]]: nearest-neighbour search over word, sentence and image embeddings usually ranks by cosine.
+- [[Attention]] scores a query against keys with a dot product; with normalized queries and keys it is exactly cosine (times a temperature).
+- [[k-Nearest Neighbors]] on text or embeddings often uses cosine instead of Euclidean distance.
+- Contrastive learning (e.g. CLIP-style image-text training) pushes cosine similarity up for matching pairs and down for the rest.
+- Weight vectors in [[Neural Networks]] are sometimes compared with cosine to see whether two units learned the same feature.
+
+## Pitfalls
+
+- Undefined for a zero vector; add a small $$\epsilon$$ to the denominator in code.
+- If magnitude carries information (ratings, intensities), cosine throws it away; consider the raw dot product or Euclidean distance.
+- Embeddings that all share a large common component look similar to each other; subtract the mean first ("centering") to make cosine more discriminative.
+
+## Learn more
+
+- [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 3 "Analytic Geometry", the section "Angles and Orthogonality".
+- [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): the chapter on dot products and duality, for the geometric picture.
+- [CS224n](https://web.stanford.edu/class/cs224n/): the word-vector lectures, where word similarity and analogies are measured with cosine.
