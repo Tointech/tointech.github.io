@@ -14,7 +14,7 @@
       <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
         <div class="container">
           <a class="navbar-brand title nbk-brand" href="{{ '/notebooks/' | relative_url }}">
-            <i class="fa-solid fa-book-open"></i> <span class="font-weight-bold">{{ site.data.notebooks.book_title | default: 'Notebook' }}</span>
+            <i class="{{ site.data.notebooks.book_icon | default: 'fa-solid fa-circle-nodes' }}"></i> <span class="font-weight-bold">{{ site.data.notebooks.book_title | default: 'AI Notebook' }}</span>
           </a>
           <button
             class="navbar-toggler collapsed navbar-toggler-main"

@@ -283,14 +283,14 @@ module Notebooks
   end
 
   # The notebook is shared on its own: on its pages the browser tab and link previews read
-  # "<note> · Notebook" instead of "<note> | <site owner>".
+  # "<note> · AI Notebook" instead of "<note> | <site owner>".
   module ShareTitles
     module_function
 
     def apply(item)
       return unless item.output && item.data["layout"].to_s.start_with?("notebook") && item.url.start_with?("/notebooks/")
 
-      book = item.site.data.dig("notebooks", "book_title") || "Notebook"
+      book = item.site.data.dig("notebooks", "book_title") || "AI Notebook"
       title = item.data["title"].to_s
       full = item.url == "/notebooks/" || title.empty? || title.casecmp?("notebooks") ? book : "#{title} · #{book}"
       esc = CGI.escapeHTML(full)

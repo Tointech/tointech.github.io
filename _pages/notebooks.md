@@ -1,8 +1,8 @@
 ---
 layout: notebook-book
-description: A linked study book of mathematics, machine learning and AI systems.
+description: A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.
 permalink: /notebooks/
-title: notebooks
+title: ai notebook
 nav: true
 nav_order: 5
 ---
@@ -14,7 +14,7 @@ nav_order: 5
 {% assign total = 0 %}{% for part in book %}{% assign total = total | plus: part.count %}{% endfor %}
 
 <header class="post-header nb-book-header">
-  <h1 class="post-title">{{ site.data.notebooks.book_title | default: 'Notebook' }}</h1>
+  <h1 class="post-title">{{ site.data.notebooks.book_title | default: 'AI Notebook' }}</h1>
   <p class="post-description">{{ site.data.notebooks.book_intro }}</p>
 </header>
 
