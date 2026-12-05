@@ -26,7 +26,7 @@
         {% endif %}
       {% endif %}
       {%- if entry.achievement -%}
-        <div class="achievement">{{ entry.achievement }}</div>
+        <div class="achievement"{% if entry.achievement_note %} title="{{ entry.achievement_note }}"{% endif %}>{{ entry.achievement }}</div>
       {%- endif -%}
       {% if entry.preview %}
         {%- comment -%}
