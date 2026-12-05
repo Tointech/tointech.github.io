@@ -131,6 +131,7 @@ module Notebooks
         doc = by_url[e["url"]]
         doc.data["book_num"] = "#{part['num']}.#{e['num']}"
         doc.data["book_chapter"] = "#{part['num']}.#{ch['num']} #{ch['title']}"
+        doc.data["book_chapter_title"] = ch["title"]
         doc.data["prev_note"] = i.positive? ? reading[i - 1][2].slice("title", "url") : nil
         doc.data["next_note"] = reading[i + 1] && reading[i + 1][2].slice("title", "url")
       end

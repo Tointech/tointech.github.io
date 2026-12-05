@@ -415,9 +415,15 @@ html[data-theme="dark"] .nb-dot {
 
 // A single note page
 .nb-crumbs {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   font-size: 0.85rem;
   color: var(--global-text-color-light);
   text-transform: lowercase;
+}
+.nb-crumbs .nb-book-num {
+  text-transform: none;
 }
 .nb-meta {
   font-size: 0.85rem;
@@ -584,12 +590,9 @@ html[data-theme="dark"] .nb-fig {
   color: var(--global-text-color);
 }
 .nb-book-num {
-  margin-right: 0.6rem;
-  font-size: 0.6em;
-  font-weight: 400;
+  flex-shrink: 0;
   color: var(--global-text-color-light);
   font-variant-numeric: tabular-nums;
-  vertical-align: middle;
 }
 .nb-pager {
   display: flex;
@@ -617,9 +620,6 @@ html[data-theme="dark"] .nb-fig {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-}
-.nb-title-row .post-title {
-  margin-bottom: 0.3rem;
 }
 .nb-title-row .nb-review {
   flex-shrink: 0;

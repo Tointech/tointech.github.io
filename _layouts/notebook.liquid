@@ -5,16 +5,19 @@ layout: notebook-book
 {% assign status = site.data.notebooks.statuses[page.status] %}
 <div class="post notebook-note">
   <nav class="nb-crumbs">
-    <a href="{{ '/notebooks/' | relative_url }}">notebooks</a>
-    / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}">{{ cat.label | default: page.category }}</a>
-    {% if page.subcategory %}
-      / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}/{{ page.subcategory }}">{{ page.subcategory | replace: '-', ' ' }}</a>
-    {% endif %}
+    <span>
+      <a href="{{ '/notebooks/' | relative_url }}">notebook</a>
+      / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}">{{ cat.label | default: page.category }}</a>
+      {% if page.subcategory %}
+        / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}/{{ page.subcategory }}">{{ page.book_chapter_title | default: page.subcategory | replace: '-', ' ' }}</a>
+      {% endif %}
+    </span>
+    {% if page.book_num %}<span class="nb-book-num" title="Section number in the notebook">§ {{ page.book_num }}</span>{% endif %}
   </nav>
 
   <header class="post-header">
     <div class="nb-title-row">
-      <h1 class="post-title">{% if page.book_num %}<span class="nb-book-num">{{ page.book_num }}</span>{% endif %}{{ page.title }}</h1>
+      <h1 class="post-title">{{ page.title }}</h1>
       {% unless page.status == 'seed' or page.hub %}
         {% assign rv = site.data.notebooks.read %}
         <button type="button" class="nb-review" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
