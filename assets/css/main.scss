@@ -147,7 +147,52 @@ footer {
   color: var(--global-text-color-light);
 }
 
-// CV page: date badges in the theme blue instead of red
-.cv .badge.danger-color-dark {
-  background-color: var(--global-theme-color) !important;
+// CV page (_includes/cv/render.liquid): simple sections, dates right-aligned
+.cv-simple .cv-section {
+  margin-bottom: 2rem;
+}
+.cv-simple h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--global-theme-color);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+.cv-simple .cv-item {
+  margin-bottom: 0.9rem;
+}
+.cv-simple .cv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.cv-simple .cv-title {
+  font-weight: 700;
+}
+.cv-simple .cv-dates {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  color: var(--global-text-color-light);
+}
+.cv-simple .cv-sub {
+  color: var(--global-text-color);
+}
+.cv-simple .cv-loc {
+  color: var(--global-text-color-light);
+}
+.cv-simple .cv-points {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.cv-simple .cv-points li {
+  margin: 0.1rem 0;
+}
+@media (max-width: 576px) {
+  .cv-simple .cv-head {
+    flex-direction: column;
+    gap: 0;
+  }
 }
