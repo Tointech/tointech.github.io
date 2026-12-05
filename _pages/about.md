@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Ph.D. Student in Computer Science · VinUni-Illinois Smart Health Center (VISHC)
+subtitle: Ph.D. Student in Computer Science · <a href='https://smarthealth.vinuni.edu.vn/'>VISHC</a>
 
 profile:
   align: right

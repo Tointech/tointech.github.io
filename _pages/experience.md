@@ -8,24 +8,38 @@ nav_order: 3
 
 ## Education
 
-<ul class="cv-list">
-  <li><span><strong>Ph.D. in Computer Science</strong> <span class="cv-place">· VinUniversity, Viet Nam</span></span><span class="cv-date">2025 – present</span></li>
-  <li><span><strong>B.S. in Information Technology</strong> <span class="cv-place">· University of Science, VNU-HCM, Viet Nam</span></span><span class="cv-date">2021 – 2025</span></li>
-</ul>
+<div class="cv-entry">
+  <div><strong>VinUniversity</strong><br><em class="cv-place">Ph.D. in Computer Science · Ha Noi, Viet Nam</em></div>
+  <div class="cv-date">2025 – present</div>
+</div>
+<div class="cv-entry">
+  <div><strong>University of Science, Viet Nam National University Ho Chi Minh City</strong><br><em class="cv-place">B.S. in Information Technology · Ho Chi Minh City, Viet Nam</em></div>
+  <div class="cv-date">Sep 2021 – May 2025</div>
+</div>
 
 ## Research Experience
 
-<ul class="cv-list">
-  <li><span><strong>Visiting Researcher</strong> <span class="cv-place">· Coordinated Science Laboratory, University of Illinois Urbana-Champaign, USA</span></span><span class="cv-date">Jun 2026 – Aug 2026</span></li>
-  <li><span><strong>Research Assistant</strong> <span class="cv-place">· VinUni-Illinois Smart Health Center, Viet Nam</span></span><span class="cv-date">Jun 2025 – Sep 2025</span></li>
-  <li><span><strong>Research Assistant</strong> <span class="cv-place">· Computer Security Lab, University of Science, VNU-HCM, Viet Nam</span></span><span class="cv-date">Mar 2023 – Jun 2025</span></li>
-</ul>
+<div class="cv-entry">
+  <div><strong>Coordinated Science Laboratory, University of Illinois Urbana-Champaign</strong><br><em class="cv-place">Visiting Researcher · Illinois, USA</em></div>
+  <div class="cv-date">Jun 2026 – Aug 2026</div>
+</div>
+<div class="cv-entry">
+  <div><strong>VinUni-Illinois Smart Health Center, VinUniversity</strong><br><em class="cv-place">Research Assistant · Ha Noi, Viet Nam</em></div>
+  <div class="cv-date">Jun 2025 – Sep 2025</div>
+</div>
+<div class="cv-entry">
+  <div><strong>Computer Security Lab, University of Science, VNU-HCM</strong><br><em class="cv-place">Research Assistant · Ho Chi Minh City, Viet Nam</em></div>
+  <div class="cv-date">Mar 2023 – Jun 2025</div>
+</div>
 
 ## Teaching
 
-<ul class="cv-list">
-  <li><span><strong>Teaching Assistant, Machine Learning</strong> <span class="cv-place">· VinUniversity</span></span><span class="cv-date">2025 – present</span></li>
-</ul>
+<div class="cv-entry">
+  <div><strong>VinUniversity</strong><br><em class="cv-place">Teaching Assistant · Ha Noi, Viet Nam</em></div>
+  <div class="cv-date"></div>
+</div>
+
+- Machine Learning (COMP3020): Fall 2025, Fall 2026
 
 ## Service
 
