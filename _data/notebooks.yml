@@ -2,7 +2,6 @@
 # The notebook has its own slim top bar (no personal navbar), so it can be shared on its own.
 book_title: AI Notebook
 book_icon: fa-solid fa-circle-nodes
-book_intro: "A comprehensive, linked notebook on AI: the mathematics behind it, machine learning from the first principles to Transformers and generative models, and the systems that run it (bits, GPUs, precision and scale). Read it in order like a book, or follow the links and the graph. 🌱 seed = not written yet · 🍃 leaf = written · 🌳 tree = you marked it as read (saved only in your browser)."
 # A category is a top-level folder in _notebooks/. Add one here to give it a name and graph colour;
 # folders not listed here still work and use their folder name and a grey colour.
 #

@@ -15,7 +15,6 @@ nav_order: 5
 
 <header class="post-header nb-book-header">
   <h1 class="post-title">{{ site.data.notebooks.book_title | default: 'AI Notebook' }}</h1>
-  <p class="post-description">{{ site.data.notebooks.book_intro }}</p>
 </header>
 
 <div class="nb-top">
