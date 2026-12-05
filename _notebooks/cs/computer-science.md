@@ -4,10 +4,6 @@ status: evergreen
 updated: 2026-12-05
 hub: true
 ---
-Map of the computer science notes.
+Map of the computer science notes. The contents below are built automatically: each subfolder is a chapter, and notes inside an index sit under it.
 
-## Algorithms
-- [[Big-O Notation]]
-
-## Used in
-- [[Machine Learning]]
+See also: [[Machine Learning]] · [[Mathematics]]

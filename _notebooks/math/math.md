@@ -4,16 +4,6 @@ status: evergreen
 updated: 2026-12-05
 hub: true
 ---
-Map of the math notes. Start here and follow the links.
+Map of the math notes. The contents below are built automatically: each subfolder is a chapter, and notes inside an index sit under it.
 
-## Linear algebra
-- [[Matrices]]
-
-## Calculus
-- [[Chain Rule]]
-
-## Probability
-- [[Bayes' Theorem]]
-
-## Used in
-- [[Machine Learning]]
+See also: [[Machine Learning]] · [[Computer Science]]

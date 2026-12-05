@@ -401,3 +401,89 @@ html[data-theme="dark"] .nb-dot {
   font-size: 1rem;
   color: var(--global-text-color-light);
 }
+
+// Index tags on a note ("part of Distance Measures") and the member list on an index note
+.nb-index-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: -0.25rem;
+}
+.nb-index-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--global-theme-color);
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  color: var(--global-theme-color) !important;
+  text-decoration: none !important;
+}
+.nb-index-tag:hover {
+  background: var(--global-theme-color);
+  color: #fff !important;
+}
+.nb-members {
+  margin-top: 2rem;
+}
+.nb-members h2,
+.nb-toc h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+// Book-style table of contents on hub notes
+.nb-toc {
+  margin-top: 2rem;
+}
+.nb-toc ol {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.nb-toc ol ol {
+  padding-left: 1.6rem;
+}
+.nb-toc-list > li > ol {
+  padding-left: 0.4rem;
+}
+.nb-toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.12rem 0;
+}
+.nb-toc-num {
+  min-width: 2.6rem;
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+.nb-toc-chapter {
+  margin-top: 0.9rem;
+}
+.nb-toc-chapter > .nb-toc-row {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.nb-toc-chapter > .nb-toc-row .nb-toc-num {
+  color: var(--global-theme-color);
+  font-size: 1.05rem;
+}
+.nb-toc-title {
+  color: var(--global-text-color) !important;
+}
+.nb-toc-dots {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--global-text-color-light);
+  opacity: 0.6;
+  transform: translateY(-0.3em);
+}
+.nb-toc-status {
+  min-width: 1.2rem;
+  text-align: right;
+}

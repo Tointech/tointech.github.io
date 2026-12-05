@@ -19,11 +19,37 @@ layout: default
       updated {{ page.updated | default: page.date | date: '%b %d, %Y' }}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
     </p>
+    {% if page.parent_notes.size > 0 %}
+      <p class="nb-index-tags">
+        {% for p in page.parent_notes %}
+          <a class="nb-index-tag" href="{{ p.url | relative_url }}" title="This note is part of the {{ p.title }} index"><i class="fa-solid fa-book-open fa-xs"></i> {{ p.title }}</a>
+        {% endfor %}
+      </p>
+    {% endif %}
   </header>
 
   <article class="post-content">
     {{ content }}
   </article>
+
+  {% if page.toc_html %}
+    {{ page.toc_html }}
+  {% endif %}
+
+  {% if page.children.size > 0 and page.hub != true %}
+    <section class="nb-members">
+      <h2>In this index</h2>
+      <ul>
+        {% for c in page.children %}
+          <li>
+            <a href="{{ c.url | relative_url }}">{{ c.title }}</a>
+            {% assign st = site.data.notebooks.statuses[c.status] %}
+            {% if st %}<span title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 
   {% if page.backlinks.size > 0 %}
     <section class="nb-backlinks">

@@ -6,19 +6,23 @@
 # page backgrounds; `color` is for light mode, `color_dark` for dark mode. Only these three are safe
 # side by side in a graph. If you add more categories, prefer subfolders inside these three,
 # or reuse grey for a fourth.
+# `chapters:` sets the order of subfolders in the hub's table of contents (others follow A–Z).
 categories:
   math:
     label: Mathematics
     color: "#257de0"
     color_dark: "#338ced"
+    chapters: [linear-algebra, calculus, probability]
   ml:
     label: Machine Learning
     color: "#f47230"
     color_dark: "#e76624"
+    chapters: [foundations, optimization, deep-learning]
   cs:
     label: Computer Science
     color: "#00b894"
     color_dark: "#00a888"
+    chapters: [algorithms]
 
 # `status:` in a note's header. Use it to see what still needs work when reviewing.
 statuses:
