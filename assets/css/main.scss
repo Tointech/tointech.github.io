@@ -1142,3 +1142,10 @@ html[data-theme="dark"] .nb-widget {
     display: none;
   }
 }
+
+// Outline brain icon (inline SVG) in the notebook top bar and progress bar
+.nb-icon {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}

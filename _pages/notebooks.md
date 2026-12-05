@@ -76,7 +76,7 @@ nav_order: 5
 
 <div class="nb-prog-wrap">
   <button type="button" class="nb-prog" id="nb-progress" aria-expanded="false" aria-controls="nb-history" title="Your reading progress, saved in this browser. Click for your history." hidden>
-    <span class="nb-prog-label"><i class="fa-solid fa-brain"></i> Your progress</span>
+    <span class="nb-prog-label">{{ site.data.notebooks.book_icon_svg }} Your progress</span>
     <span class="nb-prog-bar" id="nb-prog-bar"></span>
     <span class="nb-prog-count" id="nb-prog-count"></span>
     <i class="fa-solid fa-chevron-down nb-prog-chev"></i>
