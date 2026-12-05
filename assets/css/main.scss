@@ -147,8 +147,8 @@ footer {
 }
 
 // Publication buttons in capitals (ABS, PDF, BIB, CODE)
-.publications .links .btn {
-  text-transform: uppercase;
+.publications ol.bibliography li .links a.btn {
+  text-transform: uppercase !important;
 }
 
 // Bold text in the bio and news is always blue, linked or not

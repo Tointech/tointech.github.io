@@ -7,7 +7,7 @@ first_name: Anh-Thu
 middle_name:
 last_name: Le
 contact_note: >
-  Email is the best way to reach me.
+  <em>&ldquo;Everything happens for a reason.&rdquo;</em>
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
   Anh-Thu Le — Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), working on Medical AI.
 footer_text: >
