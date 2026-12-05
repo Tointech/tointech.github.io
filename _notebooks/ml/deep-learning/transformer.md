@@ -8,7 +8,7 @@ tags: [deep-learning]
 A network made of stacked [[Attention]] and feed-forward layers, with residual connections and layer normalisation.
 
 ## Key ideas
-- No recurrence: all positions are processed in parallel, with positional encodings for order.
+- No recurrence: all positions are processed in parallel, with [[Positional Encoding|positional encodings]] for order.
 - Trained with [[Backpropagation]] and a variant of [[Gradient Descent]].
 
 ## Sources

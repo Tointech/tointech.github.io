@@ -7,7 +7,10 @@
 # - [[note-file-name]], [[Note Title]], [[note|shown text]] and [[note#Heading]]
 #   become links to that note. Unknown targets render as grey "missing" text.
 # - Each note gets `backlinks` (notes that link to it).
-# - site.data["notebook_graph"] holds nodes and links for the graph on /notebooks/.
+# - site.data["notebook_graph"] holds nodes and links for the graph on /notebooks/:
+#     kind "link"    a [[link]] between two notes (either direction, drawn once)
+#     kind "hub"     faint line from a note to its category hub (`hub: true`), if not linked already
+#     kind "missing" a [[link]] to a note that does not exist yet (ghost node)
 module Notebooks
   WIKILINK = /\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]+))?\]\]/.freeze
 
@@ -34,7 +37,8 @@ module Notebooks
       end
 
       backlinks = Hash.new { |h, k| h[k] = [] }
-      links = []
+      pairs = {}    # undirected note-to-note links, keyed by sorted pair of urls
+      missing = {}  # unresolved [[targets]]: name => list of source urls
 
       docs.each do |doc|
         targets = []
@@ -49,19 +53,43 @@ module Notebooks
             hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
             %(<a class="wikilink" href="#{base}#{target.url}#{hash}">#{text}</a>)
           else
+            (missing[name] ||= []) << doc.url
             %(<span class="wikilink-missing" title="No note yet">#{text}</span>)
           end
         end
         targets.uniq.each do |target|
-          links << { "source" => doc.url, "target" => target.url }
           backlinks[target] << doc
+          key = [doc.url, target.url].sort
+          pairs[key] = { "source" => key[0], "target" => key[1], "kind" => "link" }
         end
       end
 
       degree = Hash.new(0)
-      links.each do |l|
-        degree[l["source"]] += 1
-        degree[l["target"]] += 1
+      pairs.each_key do |a, b|
+        degree[a] += 1
+        degree[b] += 1
+      end
+
+      # Faint structural link from every note to its category hub, when not already linked.
+      hubs = docs.select { |d| d.data["hub"] }.group_by { |d| d.data["category"] }
+      structural = []
+      docs.each do |doc|
+        next if doc.data["hub"]
+
+        Array(hubs[doc.data["category"]]).each do |hub|
+          key = [doc.url, hub.url].sort
+          next if pairs.key?(key)
+
+          structural << { "source" => doc.url, "target" => hub.url, "kind" => "hub" }
+        end
+      end
+
+      ghost_nodes = []
+      ghost_links = []
+      missing.each do |name, sources|
+        id = "missing:#{name.downcase}"
+        ghost_nodes << { "id" => id, "title" => name, "missing" => true, "degree" => sources.uniq.size }
+        sources.uniq.each { |src| ghost_links << { "source" => src, "target" => id, "kind" => "missing" } }
       end
 
       docs.each do |doc|
@@ -80,8 +108,8 @@ module Notebooks
             "hub" => doc.data["hub"] ? true : false,
             "degree" => degree[doc.url],
           }
-        end,
-        "links" => links,
+        end + ghost_nodes,
+        "links" => pairs.values + structural + ghost_links,
       }
     end
   end

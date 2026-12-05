@@ -1,16 +1,24 @@
 # Settings for the notebooks page (/notebooks/).
 # A category is a top-level folder in _notebooks/. Add one here to give it a name and graph colour;
 # folders not listed here still work and use their folder name and a grey colour.
+#
+# Colours: a colour-blind-safe set, checked against the light (#ffffff) and dark (#1c1c1d)
+# page backgrounds; `color` is for light mode, `color_dark` for dark mode. Only these three are safe
+# side by side in a graph. If you add more categories, prefer subfolders inside these three,
+# or reuse grey for a fourth.
 categories:
   math:
     label: Mathematics
-    color: "#1a5fb4"
+    color: "#257de0"
+    color_dark: "#338ced"
   ml:
     label: Machine Learning
-    color: "#2ec27e"
+    color: "#f47230"
+    color_dark: "#e76624"
   cs:
     label: Computer Science
-    color: "#e66100"
+    color: "#00b894"
+    color_dark: "#00a888"
 
 # `status:` in a note's header. Use it to see what still needs work when reviewing.
 statuses:

@@ -17,7 +17,7 @@ nav_order: 5
     {% for group in by_cat %}
       {% assign c = cats[group.name] %}
       <a href="#{{ group.name }}" class="nb-cat" data-filter="{{ group.name }}">
-        <span class="nb-dot" style="background: {{ c.color | default: '#888' }}"></span>{{ c.label | default: group.name }}
+        <span class="nb-dot" style="--c: {{ c.color | default: '#888' }}; --cd: {{ c.color_dark | default: c.color | default: '#888' }}"></span>{{ c.label | default: group.name }}
         <span class="nb-count">{{ group.size }}</span>
       </a>
       {% assign subs = group.items | where_exp: "n", "n.subcategory" | group_by: "subcategory" | sort: "name" %}
@@ -29,7 +29,14 @@ nav_order: 5
     {% endfor %}
   </aside>
 
-  <div class="nb-graph" id="nb-graph" aria-label="Graph of linked notes"></div>
+  <div class="nb-graph" id="nb-graph" aria-label="Graph of linked notes">
+    <div class="nb-tip" id="nb-tip" hidden></div>
+    <div class="nb-graph-legend">
+      <span><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" stroke-width="1.5" /></svg> link</span>
+      <span><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" /></svg> in category</span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.5" /></svg> not written yet</span>
+    </div>
+  </div>
 </div>
 
 <div class="nb-list-head">
@@ -46,7 +53,7 @@ nav_order: 5
     {% if n.subcategory %}{% assign key = n.category | append: '/' | append: n.subcategory %}{% endif %}
     <li data-key="{{ key }}" data-text="{{ n.title | downcase }} {{ n.tags | join: ' ' | downcase }}">
       <span class="nb-item">
-        <span class="nb-dot" style="background: {{ c.color | default: '#888' }}"></span>
+        <span class="nb-dot" style="--c: {{ c.color | default: '#888' }}; --cd: {{ c.color_dark | default: c.color | default: '#888' }}"></span>
         <a href="{{ n.url | relative_url }}">{{ n.title }}</a>
         {% if n.hub %}<span class="nb-hub">hub</span>{% endif %}
         <span class="nb-where">{{ c.label | default: n.category }}{% if n.subcategory %} › {{ n.subcategory | replace: '-', ' ' }}{% endif %}</span>
