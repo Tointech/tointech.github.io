@@ -11,7 +11,7 @@ aliases: [Supervised Learning]
 **Builds on:** [[Vectors]] · [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]]<br>**Leads to:** [[Loss Functions]] · [[Overfitting and Generalization]] · [[Linear Regression]] · [[Gradient Descent]]
 {: .nb-path}
 
-## Intuition
+## Data, a model and a learning rule
 
 Think of a student preparing for an exam with a pile of solved past problems. They do not memorise the answers; they adjust their way of thinking until it reproduces the answers, and then hope it also works on *new* problems. Machine learning is the same, with three ingredients:
 
@@ -21,7 +21,7 @@ Think of a student preparing for an exam with a pile of solved past problems. Th
 
 The real goal is the last part of the analogy: doing well on problems you have *not* seen. That is called **generalization**.
 
-## The idea
+## Learning as risk minimisation
 
 **Supervised learning.** We get a training set of $$n$$ labelled pairs
 
@@ -44,8 +44,6 @@ $$
 $$
 
 This recipe is **empirical risk minimisation (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it.
-
-The same template covers far more than tables of numbers: a [[Language Models|language model]] is supervised learning on text, with $$x$$ = the context so far and $$y$$ = the next token.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">
@@ -84,9 +82,21 @@ The same template covers far more than tables of numbers: a [[Language Models|la
 <figcaption>Figure 1. The supervised-learning loop. Training repeats model → loss → update over labelled pairs (blue dashed loop); afterwards the frozen model maps a new input to a prediction (orange).</figcaption>
 </figure>
 
-**The other two settings.** In **unsupervised learning** there are no labels: we look for structure in $$x$$ alone, such as clusters ([[k-Means Clustering]]) or directions of variation ([[Principal Component Analysis]]). In **reinforcement learning** an agent acts and only gets a reward signal ([[Markov Decision Processes]]).
+The same template covers far more than tables of numbers: a [[Language Models|language model]] is supervised learning on text, with $$x$$ = the context so far and $$y$$ = the next token.
 
-## Worked example
+## Why the average is a good stand-in
+
+Fix a parameter $$\theta$$ *before* looking at the data. Then the $$n$$ losses $$\ell(h_\theta(x_i), y_i)$$ are independent draws of one random variable whose mean is $$R(\theta)$$. Their average therefore has ([[Expectation and Variance]])
+
+$$
+\mathbb{E}\big[\hat{R}(\theta)\big] = R(\theta), \qquad \operatorname{Var}\big[\hat{R}(\theta)\big] = \frac{\operatorname{Var}[\ell]}{n}.
+$$
+
+The empirical risk is an unbiased estimate of the risk, and its error shrinks like $$1/\sqrt{n}$$: with $$n = 10{,}000$$ examples its standard deviation is 1% of the loss's own spread. This is the law of large numbers, and it is the whole justification for ERM.
+
+There is a catch. Training does not use a fixed $$\theta$$: it *searches* for the one with the smallest $$\hat{R}$$ on these very examples, so it also exploits their noise. The trained model's training error is therefore too optimistic, and how much depends on how flexible the model is. That is the subject of [[Overfitting and Generalization]].
+
+## Fitting a price line by hand
 
 Predict a flat's price $$y$$ (in 100k €) from its size $$x$$ (in 100 m²) with a line $$h_\theta(x) = \theta_0 + \theta_1 x$$ and squared loss. Training data: $$(1, 2), (2, 4), (3, 5)$$.
 
@@ -99,6 +109,24 @@ $$
 Try $$\theta = (0.5, 1.5)$$: predictions $$2, 3.5, 5$$, errors $$0, -0.5, 0$$, so $$\hat{R} = \tfrac{1}{3}(0.25) = 0.083$$. Better.
 
 The best line (solved exactly in [[Linear Regression]]) is $$\theta = (0.667, 1.5)$$ with $$\hat{R} = 0.056$$. Learning is just this search, done automatically, in millions of dimensions. Whether $$\theta$$ also predicts a fourth flat well is the generalization question.
+
+## Three sources of error
+
+Let $$R^\ast$$ be the lowest risk any function could reach (the noise sets a floor). The model we actually ship, $$\tilde\theta$$, falls short of it for three separate reasons. Write $$\theta_{\mathcal{H}}$$ for the best parameter in our model family (lowest true risk) and $$\hat\theta$$ for the exact minimizer of the empirical risk. Adding and subtracting gives an exact identity:
+
+$$
+R(\tilde\theta) - R^\ast = \underbrace{R(\theta_{\mathcal{H}}) - R^\ast}_{\text{approximation}} + \underbrace{R(\hat\theta) - R(\theta_{\mathcal{H}})}_{\text{estimation}} + \underbrace{R(\tilde\theta) - R(\hat\theta)}_{\text{optimization}}.
+$$
+
+- **Approximation error**: the family cannot express the truth (a line cannot draw a wave). Fix: a bigger or better model.
+- **Estimation error**: finite data make $$\hat{R}$$ differ from $$R$$, so the ERM winner is not the true winner. Fix: more data or [[Regularization]].
+- **Optimization error**: the optimizer stopped before reaching $$\hat\theta$$ (or, for non-convex models, found another point). Fix: better optimization or more steps.
+
+Most practical decisions trade one term against another: a bigger model cuts approximation error but raises estimation error, and a fixed compute budget splits between model size (approximation) and training steps (optimization).
+
+## Beyond labels
+
+In **unsupervised learning** there are no labels: we look for structure in $$x$$ alone, such as clusters ([[k-Means Clustering]]) or directions of variation ([[Principal Component Analysis]]). In **reinforcement learning** an agent acts and only gets a reward signal ([[Markov Decision Processes]]).
 
 ## Learn more
 

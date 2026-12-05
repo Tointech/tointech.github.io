@@ -11,11 +11,9 @@ aliases: [Sigmoid]
 **Builds on:** [[Dot Product and Norms]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Softmax]] · [[Neural Networks]] · [[Support Vector Machines]] · [[Gradient Descent]]
 {: .nb-path}
 
-## Intuition
+## From a score to a probability
 
 Compute a score as in [[Linear Regression]]: large positive means "surely class 1", large negative "surely class 0". A score can be any real number, but a probability must lie in $$[0, 1]$$, so pass it through an S-shaped squashing function, the **sigmoid**. The set of inputs where the score is exactly 0 (probability 0.5) is a straight line (a hyperplane): the **decision boundary**.
-
-## The idea
 
 **Model.** For input $$x$$ (with $$x_0 = 1$$ for the bias) and label $$y \in \{0, 1\}$$,
 
@@ -25,21 +23,7 @@ $$
 
 Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z)$$, and $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. Its inverse is the log-odds, $$z = \log\frac{p}{1 - p}$$, so the model says "the log-odds are linear in $$x$$".
 
-**Decision rule.** Predict 1 when $$p \ge 0.5$$, which is the same as $$\theta^\top x \ge 0$$. The boundary $$\theta^\top x = 0$$ is linear in $$x$$.
-
-**Loss.** Treat $$y$$ as a Bernoulli variable with parameter $$p$$; the negative log-likelihood ([[Maximum Likelihood Estimation]]) is the binary [[Cross-Entropy and KL Divergence|cross-entropy]]:
-
-$$
-\ell(\theta) = -\big[y \log p + (1 - y)\log(1 - p)\big].
-$$
-
-**Gradient.** Thanks to $$\sigma' = \sigma(1-\sigma)$$, everything cancels to
-
-$$
-\nabla_\theta \ell = (p - y)\, x,
-$$
-
-"error times input", the same form as linear regression's gradient. There is no closed-form solution, but the loss is convex in $$\theta$$, so [[Gradient Descent]] finds the global minimum.
+**Decision rule.** Predict 1 when $$p \ge 0.5$$, which is the same as $$\theta^\top x \ge 0$$. The boundary $$\theta^\top x = 0$$ is linear in $$x$$. The 0.5 threshold is a choice, though: with imbalanced classes or unequal costs of the two errors, pick the threshold on validation data.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 252" width="600" role="img" aria-label="Sigmoid curve with threshold at z = 0, and a linear decision boundary separating two classes in 2D">
@@ -108,10 +92,62 @@ $$
 <text class="tb tc" x="450" y="20">Boundary θᵀx = 0 in input space</text>
 <text class="t tc" x="450" y="242">x₁</text>
 </svg>
-<figcaption>Figure 1. Left: the sigmoid squashes the score z = θᵀx into a probability; predicting 1 when σ(z) ≥ 0.5 is the same as z ≥ 0 (shaded). Right: with θ = (−3, 1, 1) the boundary z = 0 is the line x₁ + x₂ = 3 (orange); dashed lines are where p = 0.1 and p = 0.9. The ringed point (1, 1.5) is the worked example.</figcaption>
+<figcaption>Figure 1. Left: the sigmoid squashes the score z = θᵀx into a probability; predicting 1 when σ(z) ≥ 0.5 is the same as z ≥ 0 (shaded). Right: with θ = (−3, 1, 1) the boundary z = 0 is the line x₁ + x₂ = 3 (orange); dashed lines are where p = 0.1 and p = 0.9. The ringed point (1, 1.5) is worked by hand below.</figcaption>
 </figure>
 
-## Worked example
+## Where the sigmoid comes from
+
+The sigmoid is not an arbitrary squashing function. For any two-class problem, [[Bayes' Theorem]] gives
+
+$$
+P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0},
+$$
+
+where $$\pi_k$$ are the class priors (divide top and bottom by the numerator to see it). So the true posterior is *always* the sigmoid of the log-odds $$a(x)$$. Logistic regression makes one assumption: that $$a(x)$$ is linear in $$x$$. That holds exactly, for example, when both classes are Gaussian with a shared covariance: the quadratic terms of the two log-densities cancel and only a linear term is left.
+
+## Cross-entropy from the Bernoulli likelihood
+
+Treat $$y$$ as a Bernoulli variable with parameter $$p$$: $$P(y \mid x) = p^{y}(1 - p)^{1 - y}$$, which is $$p$$ when $$y = 1$$ and $$1 - p$$ when $$y = 0$$. Its negative log-likelihood ([[Maximum Likelihood Estimation]]) is the binary [[Cross-Entropy and KL Divergence|cross-entropy]]:
+
+$$
+\ell(\theta) = -\big[y \log p + (1 - y)\log(1 - p)\big].
+$$
+
+It is near 0 when the model gives the true label a probability near 1, and grows without limit as that probability goes to 0 ([[Loss Functions]] compares it with squared error).
+
+## The gradient, step by step
+
+Take one example and follow the [[Chain Rule]] through $$\theta \to z \to p \to \ell$$:
+
+$$
+\frac{\partial \ell}{\partial \theta} = \frac{\partial \ell}{\partial p} \cdot \frac{dp}{dz} \cdot \frac{\partial z}{\partial \theta}.
+$$
+
+**Loss with respect to the probability.** Differentiate the two log terms and put them over a common denominator:
+
+$$
+\frac{\partial \ell}{\partial p} = -\frac{y}{p} + \frac{1 - y}{1 - p} = \frac{-y(1 - p) + (1 - y)p}{p(1 - p)} = \frac{p - y}{p(1 - p)}.
+$$
+
+**Probability with respect to the score.** Write $$\sigma(z) = (1 + e^{-z})^{-1}$$ and differentiate:
+
+$$
+\sigma'(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big) = p(1 - p).
+$$
+
+**Score with respect to the weights.** $$z = \theta^\top x$$, so $$\partial z / \partial \theta = x$$.
+
+Multiply the three factors. The $$p(1 - p)$$ cancels:
+
+$$
+\nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
+$$
+
+"Error times input", the same form as linear regression's gradient. A quicker check: substituting $$p = \sigma(z)$$ into the loss gives $$\ell = \log(1 + e^{z}) - yz$$, whose derivative in $$z$$ is $$\sigma(z) - y$$ directly. (This form never computes $$\log p$$, which would underflow for very negative $$z$$; it is what the fused "BCE with logits" functions in libraries use.) Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
+
+**Why the cancellation matters.** The sigmoid is flat at both ends: $$p(1 - p)$$ is tiny when $$p$$ is near 0 or 1. Had we used squared error $$(p - y)^2$$ on the probability, the gradient in $$z$$ would be $$2(p - y)\,p(1 - p)$$ and keep that small factor. For a confidently wrong prediction, $$p = 0.01$$ with $$y = 1$$, that gives $$-0.0196$$, while cross-entropy gives $$p - y = -0.99$$, fifty times larger. The log in the cross-entropy exactly undoes the flatness of the sigmoid, so the model learns fastest from the mistakes it is most sure of ([[Loss Functions]]).
+
+## One gradient step by hand
 
 Let $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$, so the boundary is $$x_1 + x_2 = 3$$ (Figure 1, right). Take the example $$x = (1, 1.5)$$ with true label $$y = 1$$.
 
@@ -125,22 +161,28 @@ Now $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ and $$p = \sigma(0.823) = 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="logistic" data-config='{"dim":2,"w":[1,1],"b":-3}'></div>
-<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the worked example; the point (1, 1.5) is one of the ringed, misclassified points. Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
+<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the step by hand above; the point (1, 1.5) is one of the ringed, misclassified points. Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
 </figure>
 
-## Where it shows up
+## Convex, so gradient descent finds the optimum
+
+Differentiate the gradient $$(\sigma(\theta^\top x) - y)\,x$$ once more: only $$\sigma$$ depends on $$\theta$$, so each example contributes $$p(1 - p)\, x x^\top$$ to the [[Hessian]]:
+
+$$
+H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
+$$
+
+For any direction $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, so the loss is [[Convexity|convex]] in $$\theta$$: no bad local minima. There is no closed-form solution (setting $$X^\top(p - y) = 0$$ gives equations that are nonlinear in $$\theta$$), but [[Gradient Descent]] reaches the global minimum. Since $$p(1 - p) \le \tfrac14$$, the curvature is never larger than that of the fixed quadratic with Hessian $$\frac{1}{4n} X^\top X$$, so a learning rate below $$2$$ divided by that matrix's largest eigenvalue is safe (see [[Gradient Descent]]). Classical solvers instead use Newton's method, $$\theta \leftarrow \theta - H^{-1}\nabla$$; each Newton step solves a weighted least-squares problem with weights $$S$$, which is why it is also called iteratively reweighted least squares.
+
+One exception: if the classes are perfectly separable, there is no finite minimum. Scaling $$\theta$$ up keeps the boundary in place but makes every prediction more confident, so the loss keeps falling as $$\lVert \theta \rVert \to \infty$$ and the weights grow without bound. [[Regularization]] restores a finite optimum.
+
+## One neuron, many descendants
 
 - [[Softmax]] generalizes the sigmoid to $$K$$ classes; with two classes, softmax is the sigmoid of the difference of the two scores.
 - [[Neural Networks]]: a single neuron with a sigmoid is logistic regression; a network is logistic regression on learned features.
 - [[Support Vector Machines]] use the same linear boundary but a hinge loss that cares only about the margin.
 - [[Language Models]] and [[Attention]] rely on the same "score, then normalize to probabilities" pattern.
 - Binary classifiers everywhere (click prediction, medical risk scores) are still often logistic regression, because the weights are easy to interpret as log-odds.
-
-## Pitfalls
-
-- If the classes are perfectly separable, the weights grow without bound (the loss keeps falling as $$\lVert \theta \rVert \to \infty$$); add [[Regularization]].
-- Computing $$\log \sigma(z)$$ naively underflows for very negative $$z$$; libraries use a fused "BCE with logits" that works directly on $$z$$.
-- The 0.5 threshold is a choice: with imbalanced classes or unequal costs, pick the threshold on validation data.
 
 ## Learn more
 

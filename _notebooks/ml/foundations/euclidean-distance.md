@@ -11,11 +11,9 @@ parents: [Distance Measures]
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Leads to:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
-## Intuition
+## Pythagoras in d dimensions
 
 It is the length of the straight line between two points, Pythagoras' theorem applied once per coordinate: walk the difference along each axis, square the legs, add them up, take the square root. Every coordinate counts equally, and big differences count more than small ones because they are squared.
-
-## The idea
 
 For $$x, y \in \mathbb{R}^d$$,
 
@@ -23,19 +21,7 @@ $$
 d(x, y) = \lVert x - y \rVert_2 = \sqrt{\sum_{i=1}^{d} (x_i - y_i)^2}.
 $$
 
-It is a true metric (non-negative, symmetric, triangle inequality) and it is the L2 [[Dot Product and Norms|norm]] of the difference vector. Two identities are used all the time:
-
-$$
-\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
-$$
-
-which lets libraries compute all pairwise distances with one matrix multiplication; and, for unit vectors, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, which ties it to [[Cosine Similarity]].
-
-The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest. Keep the two apart, though: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
-
-**Weak spot 1: scale.** Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
-
-**Weak spot 2: dimension.** For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
+It is a true metric (non-negative, symmetric, triangle inequality) and it is the L2 [[Dot Product and Norms|norm]] of the difference vector.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 268" width="600" role="img" aria-label="Left: Euclidean distance as the hypotenuse of a right triangle. Right: relative contrast between nearest and farthest neighbour shrinks with dimension">
@@ -113,18 +99,40 @@ The **squared** distance is usually what is minimized (it is smooth and its grad
 <figcaption>Figure 1. Left: in 2D the Euclidean distance is the hypotenuse, √(3² + 4²) = 5; in d dimensions you just add more squared legs. Right: for 1000 uniform random points in the unit cube, the gap between the farthest and the nearest point (relative to the nearest) falls from about 130 in 2D to about 0.12 in 1000D, so "nearest" means less and less.</figcaption>
 </figure>
 
-## Worked example
+For example, $$x = (1, 2)$$ and $$y = (4, 6)$$ have differences $$3$$ and $$4$$, so $$d = \sqrt{9 + 16} = 5$$.
 
-**Basic.** $$x = (1, 2)$$, $$y = (4, 6)$$: differences $$3$$ and $$4$$, so $$d = \sqrt{9 + 16} = 5$$. With the identity: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, so $$5 + 52 - 32 = 25 = 5^2$$.
+## Two identities: dot products and cosine
 
-**Units flip the neighbour.** Three people as (height, income in k€): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Who is closest to A?
+Two identities are used all the time. The first expands the square:
+
+$$
+\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
+$$
+
+which lets libraries compute all pairwise distances with one matrix multiplication; and, for unit vectors, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, which ties it to [[Cosine Similarity]].
+
+Check the first one on the example above: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, so $$5 + 52 - 32 = 25 = 5^2$$.
+
+## Squared or not squared
+
+The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest. Keep the two apart, though: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
+
+## Weak spot 1: units decide the neighbour
+
+Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
+
+Three people as (height, income in k€): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Who is closest to A?
 
 - Height in centimetres: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. Answer: C.
 - Height in metres, (1.70, 50) etc.: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. Answer: B.
 
 Nothing about the people changed, only the units. Standardizing removes this arbitrariness.
 
-## Where it shows up
+## Weak spot 2: high dimensions
+
+For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
+
+## Euclidean distance inside ML
 
 - [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] finds the subspace that minimizes squared Euclidean reconstruction error.

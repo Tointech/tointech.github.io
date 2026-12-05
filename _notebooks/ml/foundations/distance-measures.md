@@ -12,11 +12,11 @@ tags: [foundations, geometry]
 
 This is an index note: the notes that use a distance measure are listed below it.
 
-## Intuition
+## Closeness depends on what you measure
 
 Ask "how far is the café?" and you get different answers on foot through a street grid (Manhattan), as the crow flies (Euclidean) or "it's the same direction as the station" (cosine). None is wrong; each measures a different notion of closeness. In ML the right one depends on what the features mean: magnitudes (use a norm of the difference), or only directions (use an angle).
 
-## The idea
+## What makes a distance a metric
 
 A **distance** (metric) $$d(x, y)$$ must satisfy, for all $$x, y, z$$:
 
@@ -30,6 +30,8 @@ $$
 \lVert x - y \rVert_p = \Big(\sum_{i=1}^d \lvert x_i - y_i \rvert^p\Big)^{1/p}, \qquad p = 1 \text{ (Manhattan)},\ 2 \text{ (Euclidean)},\ \infty \text{ (max)}.
 $$
 
+## A catalogue of measures
+
 | Measure | Formula | Metric? | Use it when |
 |---|---|---|---|
 | [[Euclidean Distance]] (L2) | $$\sqrt{\sum_i (x_i - y_i)^2}$$ | yes | features are comparable and standardized; geometry matters (k-means, kNN) |
@@ -39,6 +41,17 @@ $$
 | Dot product | $$x^\top y$$ | no | length should count (popularity, confidence); attention scores, recommender systems |
 | Mahalanobis | $$\sqrt{(x - y)^\top \Sigma^{-1} (x - y)}$$ | yes ($$\Sigma$$ positive definite) | features are correlated or on different scales; outlier detection under a [[Gaussian Distribution]] |
 | Hamming | number of positions where $$x_i \ne y_i$$ | yes | binary codes, strings of equal length, hashes |
+
+## Three distances between two points
+
+Take $$x = (1, 2)$$ and $$y = (4, 6)$$, so the difference is $$(3, 4)$$ (Figure 1, right).
+
+- Euclidean: $$\sqrt{3^2 + 4^2} = 5$$.
+- Manhattan: $$3 + 4 = 7$$.
+- Chebyshev: $$\max(3, 4) = 4$$.
+- Cosine: $$x^\top y = 4 + 12 = 16$$, $$\lVert x \rVert = \sqrt{5}$$, $$\lVert y \rVert = \sqrt{52}$$, so $$\cos = 16 / \sqrt{260} = 0.992$$: nearly the same direction, even though the points are 5 units apart.
+
+In general $$\lVert v \rVert_\infty \le \lVert v \rVert_2 \le \lVert v \rVert_1$$, here $$4 \le 5 \le 7$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 262" width="600" role="img" aria-label="Unit balls of the L1, L2 and L-infinity norms, and the three distances between two points">
@@ -100,7 +113,9 @@ $$
 <figcaption>Figure 1. Left: the "unit circle" depends on the norm: a diamond for L1, a circle for L2, a square for L∞. Right: from x to y the straight line (blue) has L2 length 5, the city-block path (orange, dashed) has L1 length 7, and L∞ keeps only the longest leg (green), 4.</figcaption>
 </figure>
 
-**How they relate.** For unit-length vectors, squared Euclidean distance and cosine similarity carry the same information,
+## How the measures relate
+
+For unit-length vectors, squared Euclidean distance and cosine similarity carry the same information,
 
 $$
 \lVert u - v \rVert^2 = 2 - 2\cos(u, v),
@@ -113,20 +128,11 @@ so normalizing embeddings and then using L2 gives the same neighbour ranking as 
 <figcaption>Figure 2. The same data, the same query, three answers. With k = 3 the Euclidean neighbours (inside the dashed circle) vote orange, 2 to 1; switch the distance to Manhattan and the ball becomes a diamond, the neighbours change and the vote goes green; switch to cosine and only the direction from the origin counts, so the three nearest are blue points pointing the same way, however far out they lie. Drag the query around, and turn on the decision regions to see each measure carve up the plane differently.</figcaption>
 </figure>
 
+## Two cautions: scale and dimension
+
 Two cautions apply to all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). And in very high dimensions all pairwise distances become similar, so "nearest" carries less information.
 
-## Worked example
-
-Take $$x = (1, 2)$$ and $$y = (4, 6)$$, so the difference is $$(3, 4)$$ (Figure 1, right).
-
-- Euclidean: $$\sqrt{3^2 + 4^2} = 5$$.
-- Manhattan: $$3 + 4 = 7$$.
-- Chebyshev: $$\max(3, 4) = 4$$.
-- Cosine: $$x^\top y = 4 + 12 = 16$$, $$\lVert x \rVert = \sqrt{5}$$, $$\lVert y \rVert = \sqrt{52}$$, so $$\cos = 16 / \sqrt{260} = 0.992$$: nearly the same direction, even though the points are 5 units apart.
-
-In general $$\lVert v \rVert_\infty \le \lVert v \rVert_2 \le \lVert v \rVert_1$$, here $$4 \le 5 \le 7$$.
-
-## Where it shows up
+## Distances inside ML methods
 
 - [[k-Nearest Neighbors]] predicts from the closest training points; changing the distance changes the neighbours.
 - [[k-Means Clustering]] assigns points to the nearest centroid under squared Euclidean distance.

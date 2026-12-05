@@ -11,34 +11,44 @@ aliases: [Expectation, Variance]
 **Builds on:** [[Random Variables and Distributions]] · [[Dot Product and Norms]]<br>**Leads to:** [[Gaussian Distribution]] · [[Sampling and Monte Carlo]] · [[Entropy]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]]
 {: .nb-path}
 
-## Intuition
+## Balance point and spread
 - The **expectation** (mean) is the balance point of the distribution: if the PMF were weights on a ruler, it is where the ruler balances. It is also the long-run average of many independent draws.
 - The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data — "a typical distance from the mean".
 
 Two distributions can have the same mean and very different spreads (Figure 1).
 
-## The idea
+## Defining mean and variance
 For a discrete random variable, the expectation is a probability-weighted average (a [[Dot Product]] of values and probabilities); for a continuous one it is an integral:
 
 $$
 \mathbb{E}[X] = \sum_x x\, p(x) \qquad \text{or} \qquad \mathbb{E}[X] = \int x\, p(x)\, dx .
 $$
 
-More generally, $$\mathbb{E}[g(X)] = \sum_x g(x)\, p(x)$$. The **variance** is
+More generally, $$\mathbb{E}[g(X)] = \sum_x g(x)\, p(x)$$: weight each value of $$g$$ by how likely its input is. The **variance** is the expected squared distance from the mean $$\mu = \mathbb{E}[X]$$, and the **standard deviation** is its square root:
 
 $$
-\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}[X^2] - \mu^2, \qquad \mu = \mathbb{E}[X], \qquad \sigma = \sqrt{\operatorname{Var}(X)} .
+\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big], \qquad \sigma = \sqrt{\operatorname{Var}(X)} .
 $$
 
-Rules worth memorizing:
+Why squared distance and not absolute distance? Squares make the algebra clean: as the sections below show, the variances of independent variables simply add, and no other common measure of spread does that.
 
-- **Linearity (always):** $$\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$$, even if $$X, Y$$ are dependent.
-- **Scaling:** $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$ — shifting does not change spread.
-- **Sums:** $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$$, where $$\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)]$$; the covariance term vanishes for independent variables.
-- **Averages:** the mean of $$n$$ independent copies, $$\bar X = \frac1n \sum_i X_i$$, has $$\mathbb{E}[\bar X] = \mu$$ and $$\operatorname{Var}(\bar X) = \sigma^2 / n$$. Averaging $$n$$ samples shrinks the noise by $$\sqrt{n}$$.
+To compute a variance, expand the square and use linearity (proved below):
 
-For a random vector, the **covariance matrix** $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$ collects all pairwise covariances; it is symmetric, so its [[Eigenvalues and Eigenvectors|eigenvectors]] give the directions of greatest spread.
+$$
+\mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}\big[X^2 - 2\mu X + \mu^2\big]
+$$
 
+$$
+= \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2
+$$
+
+$$
+= \mathbb{E}[X^2] - \mu^2 .
+$$
+
+"Mean of the square minus square of the mean." Since a variance cannot be negative, this also proves $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$. More generally $$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$ unless $$g$$ is linear, and for $$g(x) = x^2$$ the gap is exactly the variance.
+
+### Two dice with the same mean
 <figure class="nb-fig">
 <svg viewBox="0 0 560 245" width="560" role="img" aria-label="Two distributions with the same mean 3.5 but different spread">
 <line class="ax" x1="20" y1="190" x2="244" y2="190"/>
@@ -93,7 +103,6 @@ For a random vector, the **covariance matrix** $$\Sigma_{ij} = \operatorname{Cov
 <figcaption>Figure 1. Two dice with the same mean 3.5. The fair die spreads its mass evenly (σ ≈ 1.71); the "peaked" die puts 80% of its mass on 3 and 4 (σ ≈ 0.81). The green bars show one standard deviation on each side of the mean.</figcaption>
 </figure>
 
-## Worked example
 **Fair die.** $$p(x) = 1/6$$ for $$x = 1, \dots, 6$$.
 
 1. Mean: $$\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5$$ — a value the die can never show.
@@ -105,21 +114,121 @@ For a random vector, the **covariance matrix** $$\Sigma_{ij} = \operatorname{Cov
 1. Mean: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, so $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ and $$\sigma \approx 0.81$$.
 
-**Averaging.** The average of 4 fair-die rolls still has mean 3.5 but variance $$(35/12)/4 = 35/48 \approx 0.73$$. The average of 100 rolls has $$\sigma \approx 1.71/10 = 0.17$$. This is exactly why a mini-batch of 100 examples gives a gradient about 10 times less noisy than a single example.
+## Linearity of expectation
+**Claim:** $$\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$$ for *any* $$X, Y$$, dependent or not.
 
-**Linearity.** The expected sum of two dice is $$3.5 + 3.5 = 7$$ — no need to list the 36 outcomes.
+The proof for a sum uses only the joint distribution $$p(x, y)$$ and marginalization (from [[Random Variables and Distributions]]):
 
-## Where it shows up
+$$
+\mathbb{E}[X + Y] = \sum_{x, y} (x + y)\, p(x, y)
+$$
+
+$$
+= \sum_x x \sum_y p(x, y) \; + \; \sum_y y \sum_x p(x, y)
+$$
+
+$$
+= \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
+$$
+
+The simplest use: the expected sum of two dice is $$3.5 + 3.5 = 7$$ — no need to list the 36 outcomes.
+
+Constants come out of the sum the same way. Independence was never used, and that is what makes linearity so powerful.
+
+**Example.** Shuffle $$n$$ hats and hand them back at random. How many people get their own hat, on average? Let $$I_k = 1$$ if person $$k$$ gets their own hat, else 0. Each has $$\mathbb{E}[I_k] = P(\text{own hat}) = 1/n$$. The $$I_k$$ are dependent, but linearity does not care:
+
+$$
+\mathbb{E}\Big[\sum_{k=1}^n I_k\Big] = \sum_{k=1}^n \frac1n = 1 ,
+$$
+
+for every $$n$$. Writing a count as a sum of indicators and taking expectations term by term is a standard trick.
+
+## Variance of a sum
+Variance is *not* linear. Write $$A = X - \mu_X$$ and $$B = Y - \mu_Y$$ for the centred variables. The sum $$X + Y$$ minus its mean is $$A + B$$, so
+
+$$
+\operatorname{Var}(X + Y) = \mathbb{E}\big[(A + B)^2\big] = \mathbb{E}[A^2] + \mathbb{E}[B^2] + 2\,\mathbb{E}[AB]
+$$
+
+$$
+= \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).
+$$
+
+The **covariance** $$\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y$$ is positive when $$X$$ and $$Y$$ tend to be above their means together, and negative when one tends to be above while the other is below.
+
+The same centring gives the scaling rule. $$aX + c$$ minus its mean is $$a(X - \mu)$$, so $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$. Shifting does not change spread; scaling by $$a$$ scales the standard deviation by $$\lvert a \rvert$$.
+
+**Why independence removes the cross term.** If $$p(x, y) = p(x)\,p(y)$$, the double sum factorizes:
+
+$$
+\mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .
+$$
+
+So $$\operatorname{Cov}(X, Y) = 0$$ and **the variances of independent variables add**: $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$$. Standard deviations do not add. They combine like the sides of a right triangle, $$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$, because independent errors partly cancel.
+
+The converse is false: zero covariance does not imply independence. Take $$X$$ uniform on $$\{-1, 0, 1\}$$ and $$Y = X^2$$. Then $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]$$, so the covariance is 0, yet $$Y$$ is completely determined by $$X$$. Covariance only sees *linear* association.
+
+For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ variances on the diagonal and $$n(n - 1)$$ covariances off it, all of which vanish under independence.
+
+## Averaging shrinks noise
+Let $$X_1, \dots, X_n$$ be independent copies of $$X$$ (mean $$\mu$$, variance $$\sigma^2$$) and $$\bar X = \frac1n \sum_i X_i$$. By linearity, $$\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu$$. By the scaling rule and then additivity,
+
+$$
+\operatorname{Var}(\bar X) = \frac{1}{n^2} \operatorname{Var}\Big(\sum_i X_i\Big) = \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n} .
+$$
+
+The standard deviation falls as $$\sigma / \sqrt{n}$$: 100 samples give 10 times less noise, and the next factor of 10 costs 10,000 samples. This $$1/\sqrt{n}$$ law governs mini-batch gradients, Monte Carlo estimates and the error bars on benchmark scores. With correlated samples (duplicated data, consecutive video frames) the covariance terms survive and averaging helps less.
+
+With dice: the average of 4 fair-die rolls still has mean 3.5 but variance $$(35/12)/4 = 35/48 \approx 0.73$$. The average of 100 rolls has $$\sigma \approx 1.71/10 = 0.17$$. This is exactly why a mini-batch of 100 examples gives a gradient about 10 times less noisy than a single example.
+
+### Why the sample variance divides by n − 1
+From data you do not know $$\mu$$, so you measure spread around the sample mean $$\bar X$$ instead. Split $$X_i - \bar X = (X_i - \mu) - (\bar X - \mu)$$, expand the square, and use $$\sum_i (X_i - \mu) = n(\bar X - \mu)$$:
+
+$$
+\sum_i (X_i - \bar X)^2 = \sum_i (X_i - \mu)^2 - 2(\bar X - \mu) \cdot n(\bar X - \mu) + n(\bar X - \mu)^2
+$$
+
+$$
+= \sum_i (X_i - \mu)^2 - n(\bar X - \mu)^2 .
+$$
+
+Take expectations. The first sum has expectation $$n\sigma^2$$; the second term has $$n \cdot \sigma^2/n = \sigma^2$$ (previous section). So
+
+$$
+\mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .
+$$
+
+$$\bar X$$ sits in the middle of the data by construction, so distances to it are slightly too small on average. Dividing by $$n - 1$$ instead of $$n$$ removes this bias. The maximum-likelihood variance in [[Maximum Likelihood and MAP Estimation]] divides by $$n$$ and is too small by exactly the factor $$(n-1)/n$$.
+
+In code: NumPy's `np.var` divides by $$n$$ by default, PyTorch's `torch.var` by $$n - 1$$.
+
+## Why weight initialization divides by the fan-in
+A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initialization the weights $$w_i$$ are independent, with mean 0 and variance $$s^2$$, and independent of the inputs. Then:
+
+1. Each term has mean $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ and variance $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
+2. The terms are uncorrelated (for $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), so their variances add: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
+3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). After a few layers the activations overflow.
+4. Choosing $$s^2 = 1/n$$ keeps $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0. A ReLU zeroes half of a symmetric input, halving $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate.
+
+The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors with independent unit-variance entries has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
+
+## Covariance matrices
+For a random vector $$\mathbf{X} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$, the **covariance matrix** collects all pairwise covariances, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, or in one formula $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. The diagonal holds the variances of the coordinates.
+
+What is it for? It gives the variance in **every direction** at once. Project onto a vector $$\mathbf{w}$$: the projection $$\mathbf{w}^\top \mathbf{X}$$ is an ordinary random number, and
+
+$$
+\operatorname{Var}(\mathbf{w}^\top \mathbf{X}) = \mathbb{E}\big[\big(\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)\big)^2\big] = \mathbb{E}\big[\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top \mathbf{w}\big] = \mathbf{w}^\top \Sigma\, \mathbf{w} .
+$$
+
+Two consequences. First, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ for every $$\mathbf{w}$$ (it is a variance), so $$\Sigma$$ is symmetric positive semi-definite. Second, the unit direction with the most spread maximizes $$\mathbf{w}^\top \Sigma \mathbf{w}$$; that is the top [[Eigenvalues and Eigenvectors|eigenvector]] of $$\Sigma$$, and the spread along it is the top eigenvalue. This is what [[Principal Component Analysis]] computes, and it is the geometry behind the elliptical contours of the multivariate [[Gaussian Distribution]].
+
+## Expectations across ML
 - [[Loss Functions]]: the quantity we really want to minimize is the expected loss $$\mathbb{E}_{(x, y)}[\ell(f(x), y)]$$; the training loss is its sample average.
 - [[Stochastic Gradient Descent]]: a mini-batch gradient is an unbiased estimate of the full gradient with variance $$\propto 1/B$$ for batch size $$B$$.
 - [[Overfitting and Generalization|Bias-Variance Tradeoff]]: expected test error splits into bias², variance and noise.
 - [[Initialization and Normalization]]: weight initializations are chosen so activations keep roughly constant variance from layer to layer; batch/layer norm rescale activations to mean 0, variance 1.
 - [[Entropy]] is an expectation too: the average surprise $$\mathbb{E}[-\log p(X)]$$.
-
-## Pitfalls
-- **$$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$$** in general. For example $$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$$ — the gap is exactly the variance.
-- **Sample variance:** dividing by $$n - 1$$ instead of $$n$$ gives an unbiased estimate from data; NumPy's `np.var` divides by $$n$$ by default, PyTorch's `torch.var` by $$n - 1$$.
-- **Variances add, standard deviations do not** (for independent variables).
 
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on expectation and variance, and on the sum of random variables.

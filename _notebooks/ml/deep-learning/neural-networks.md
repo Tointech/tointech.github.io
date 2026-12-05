@@ -11,14 +11,14 @@ aliases: [MLP, Multilayer Perceptron]
 **Builds on:** [[Matrices]] · [[Logistic Regression]] · [[Softmax]] · [[Loss Functions]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
-## Intuition
+## Neurons, layers and learned features
 A single **neuron** is a tiny linear model: take a weighted sum of the inputs, add a bias, and pass the result through a nonlinearity (for example, set negatives to zero). It answers one simple question about the input, such as "is it brighter on the left than on the right?".
 
 A **layer** is many neurons looking at the same input in parallel, each asking a different question. A **multilayer perceptron (MLP)** feeds the answers of one layer as the input of the next, so later layers ask questions about the answers to earlier questions. Nobody designs these questions: the weights are tuned by gradient descent to make the loss small, and useful features emerge.
 
-The nonlinearity is essential. Without it, two layers collapse into one: $$W^{(2)}(W^{(1)} x) = (W^{(2)} W^{(1)}) x$$ is still a single linear map, no matter how many layers you stack.
+The nonlinearity between the layers is essential, and depth is what makes the features reusable; both are explained below.
 
-## The idea
+## The multilayer perceptron
 A two-layer MLP with input $$x \in \mathbb{R}^{d}$$, hidden width $$m$$ and $$k$$ outputs computes
 
 $$
@@ -32,9 +32,8 @@ $$
 
 Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. The last layer is chosen to fit the task: raw outputs for regression with squared loss, a sigmoid for binary classification, a [[Softmax]] with cross-entropy for $$k$$ classes. In code, a batch of inputs is stacked into a matrix $$X$$ (one row per example) and a layer is one matrix product, $$H = \phi(X W^{(1)\top} + b^{(1)})$$, which is why GPUs are so good at this.
 
-**How expressive is it?** The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights. In practice, *deeper* networks reach the same accuracy with far fewer neurons, because they can reuse intermediate features.
-
-**Training.** Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
+## XOR: what one hidden layer buys
+**XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ separated XOR at threshold $$\tfrac12$$: we need $$s(1,0) > \tfrac12$$ and $$s(0,1) > \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b > 1$$; and $$s(0,0) < \tfrac12$$ and $$s(1,1) < \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b < 1$$. Contradiction.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 244" width="520" role="img" aria-label="A two-layer network with two inputs, two ReLU hidden units and one output, weights written on the edges, which computes XOR">
@@ -54,9 +53,6 @@ Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} +
 <figcaption>Figure 1. A 2-2-1 network that computes XOR. Each hidden unit is a ReLU of a weighted sum; numbers on edges are weights. h₁ = ReLU(x₁ + x₂) counts the ones, h₂ = ReLU(x₁ + x₂ − 1) fires only when both inputs are 1, and ŷ = h₁ − 2h₂ subtracts that case away.</figcaption>
 </figure>
 
-## Worked example
-**XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ separated XOR at threshold $$\tfrac12$$: we need $$s(1,0) > \tfrac12$$ and $$s(0,1) > \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b > 1$$; and $$s(0,0) < \tfrac12$$ and $$s(1,1) < \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b < 1$$. Contradiction.
-
 **One hidden layer fixes it.** Use the weights in Figure 1:
 
 $$
@@ -72,6 +68,82 @@ $$
 
 In the hidden space the four inputs map to only three points, $$(0,0)$$, $$(1,0)$$ and $$(2,1)$$, and the two XOR=1 inputs land on the same point. A straight line now separates the classes: that is what "learning features" means.
 
+**Remove the ReLUs and it breaks again.** Without $$\phi$$ the two layers collapse to $$W = W^{(2)} W^{(1)} = (1 - 2,\ 1 - 2) = (-1, -1)$$ and $$b = W^{(2)} b^{(1)} = 1 \cdot 0 + (-2) \cdot (-1) = 2$$, so $$\hat y = 2 - x_1 - x_2$$. On the four inputs that gives 2, 1, 1, 0: a plane, and no threshold on a plane computes XOR. The ReLU is what lets $$h_2$$ stay at 0 for three inputs and switch on only for $$(1, 1)$$.
+
+## Why the nonlinearity is essential
+The XOR collapse is no accident. Remove $$\phi$$ from any network and two linear layers compute
+
+$$
+W^{(2)}\big(W^{(1)} x + b^{(1)}\big) + b^{(2)} = \underbrace{W^{(2)} W^{(1)}}_{W} \, x + \underbrace{W^{(2)} b^{(1)} + b^{(2)}}_{b} ,
+$$
+
+which is one linear layer with weights $$W$$ and bias $$b$$. By induction, any number of stacked linear layers is still one linear map. Depth without nonlinearity buys nothing, and it can even cost something: $$W = W^{(2)} W^{(1)}$$ has rank at most the narrowest hidden width, so a thin middle layer only *restricts* the map.
+
+With ReLU, each hidden unit splits the input space with a hyperplane ($$w_j^\top x + b_j = 0$$) and is linear on each side. The whole network is therefore **piecewise linear**: the hyperplanes cut the input space into regions, and inside each region the network is an ordinary linear function. Learning means placing the cuts and choosing the slopes.
+
+## Width versus depth
+The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
+
+Depth matters because composition *multiplies* pieces while width only *adds* them. For a scalar input, a single hidden layer of $$m$$ ReLUs has at most $$m$$ kinks, so at most $$m + 1$$ linear pieces. Now take the "tent" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, which rises from 0 to 1 on $$[0, \tfrac12]$$ and falls back on $$[\tfrac12, 1]$$. It maps $$[0, 1]$$ onto itself twice, so feeding its output into another copy of $$g$$ doubles the number of teeth:
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 190" width="560" role="img" aria-label="The tent map g and its compositions g of g and g of g of g on the interval 0 to 1, with 2, 4 and 8 linear pieces">
+<line class="ax" x1="30" y1="130" x2="180" y2="130"/><line class="ax" x1="30" y1="30" x2="30" y2="130"/>
+<path class="c1 thick" d="M30.0,130.0 L105.0,30.0 L180.0,130.0"/>
+<text class="ts" x="26" y="144">0</text><text class="ts" x="176" y="144">1</text><text class="ts" x="18" y="34">1</text>
+<text class="t tc" x="105.0" y="164">g(x): 2 ReLUs, 2 pieces</text>
+<line class="ax" x1="215" y1="130" x2="365" y2="130"/><line class="ax" x1="215" y1="30" x2="215" y2="130"/>
+<path class="c1 thick" d="M215.0,130.0 L252.5,30.0 L290.0,130.0 L327.5,30.0 L365.0,130.0"/>
+<text class="ts" x="211" y="144">0</text><text class="ts" x="361" y="144">1</text><text class="ts" x="203" y="34">1</text>
+<text class="t tc" x="290.0" y="164">g(g(x)): 4 ReLUs, 4 pieces</text>
+<line class="ax" x1="400" y1="130" x2="550" y2="130"/><line class="ax" x1="400" y1="30" x2="400" y2="130"/>
+<path class="c1 thick" d="M400.0,130.0 L418.8,30.0 L437.5,130.0 L456.2,30.0 L475.0,130.0 L493.8,30.0 L512.5,130.0 L531.2,30.0 L550.0,130.0"/>
+<text class="ts" x="396" y="144">0</text><text class="ts" x="546" y="144">1</text><text class="ts" x="388" y="34">1</text>
+<text class="t tc" x="475.0" y="164">g(g(g(x))): 6 ReLUs, 8 pieces</text>
+<text class="ts" x="30" y="18">each extra layer of 2 ReLUs doubles the number of linear pieces</text>
+</svg>
+<figcaption>Figure 2. Depth multiplies, width adds. The tent map g(x) = 2·ReLU(x) − 4·ReLU(x − ½) folds [0, 1] onto itself. Composing it k times costs only 2k ReLU units but gives 2ᵏ linear pieces; a single hidden layer needs at least 2ᵏ − 1 units for the same function, because each unit adds at most one kink.</figcaption>
+</figure>
+
+So $$k$$ layers of 2 units each make $$2^k$$ pieces, while one hidden layer needs at least $$2^k - 1$$ units for the same function. With $$k = 20$$ that is 40 units against about a million. Real data are not sawtooth functions, but the lesson carries over: deeper networks build complex functions by reusing intermediate features (edges → textures → parts → objects in an image model), and in practice they reach the same accuracy with far fewer parameters than wide shallow ones.
+
+## Initialisation: why the scale of the weights matters
+Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. Take one layer $$z = W h$$ whose weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma^2$$, and independent of the input $$h \in \mathbb{R}^{n}$$. One output coordinate is a sum of $$n$$ terms:
+
+$$
+z_i = \sum_{j=1}^{n} W_{ij} h_j .
+$$
+
+Each term has mean $$\mathbb{E}[W_{ij}]\,\mathbb{E}[h_j] = 0$$ and variance
+
+$$
+\mathrm{Var}(W_{ij} h_j) = \mathbb{E}[W_{ij}^2]\, \mathbb{E}[h_j^2] = \sigma^2\, \mathbb{E}[h_j^2] .
+$$
+
+The terms are uncorrelated (each contains a different weight with mean 0), so their variances add:
+
+$$
+\mathrm{Var}(z_i) = n \sigma^2 \, \mathbb{E}[h_j^2] .
+$$
+
+If $$h = \mathrm{ReLU}(z')$$ for a previous pre-activation $$z'$$ that is symmetric around 0, ReLU zeroes half of it, so $$\mathbb{E}[h_j^2] = \tfrac12 \mathrm{Var}(z')$$. Putting the two together, each layer multiplies the variance by a fixed factor:
+
+$$
+\mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
+$$
+
+After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric series, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
+
+- $$\sigma^2 = 1/n$$: factor ½ per layer; the signal's mean square falls to about $$10^{-15}$$.
+- $$\sigma = 0.01$$ ("small random numbers"): factor 0.026 per layer; the output is numerically zero.
+- $$\sigma = 1$$: factor 256 per layer; the values overflow float32.
+- $$\sigma^2 = 2/n$$: factor exactly 1; the mean square stays near its starting value at every depth.
+
+The last choice is **He (Kaiming) initialisation**, the default for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialisation, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialisation only fixes the start of training; [[Initialization and Normalization|normalization layers]] and [[Residual Connections|residual connections]] keep activations well-scaled throughout, and [[Backpropagation]] shows the same geometric effect on gradients.
+
+## Training it, and how big it gets
+Pick a loss, then minimise it over all weights with [[SGD]]. The gradients with respect to every weight in every layer are computed by [[Backpropagation]]. One trap: most libraries' cross-entropy losses expect raw scores (logits) and apply the sigmoid or softmax internally, so do not add one yourself.
+
 **Counting parameters.** An MLP for MNIST digits with 784 inputs, 128 hidden units and 10 outputs has $$784 \cdot 128 + 128 = 100{,}480$$ parameters in the first layer and $$128 \cdot 10 + 10 = 1{,}290$$ in the second: 101,770 in total. Almost all of them sit in the big first weight matrix.
 
 **Watch one learn.** Hand-picked weights are fine for XOR; in practice gradient descent finds them. Below, a small network learns its own features for three toy datasets.
@@ -81,9 +153,7 @@ In the hidden space the four inputs map to only three points, $$(0,0)$$, $$(1,0)
 <figcaption>Try it: a 2 → m → 1 network trained live by gradient descent on the cross-entropy loss. Press Train and watch the decision regions bend around the data. Then set m = 2 on the circles (it cannot enclose the centre), switch to ReLU (the boundary becomes piecewise linear), or raise the learning rate until training gets unstable.</figcaption>
 </figure>
 
-## Where it shows up
-- [[CNN|Convolutional networks]] and [[RNN|recurrent networks]] are MLPs with weights shared across space or time.
-- Every [[Transformer]] block contains an MLP applied to each token separately, holding about two thirds of the block's parameters.
+The same building block reappears everywhere: [[CNN|convolutional networks]] and [[RNN|recurrent networks]] are MLPs with weights shared across space or time, and every [[Transformer]] block contains an MLP applied to each token separately, holding about two thirds of the block's parameters.
 
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (neurons, layers, representational power).

@@ -11,13 +11,13 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 **Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
 
-## Intuition
+## The guessing game
 Cover the end of a sentence and guess the next word: "the cat sat on the ...". You would not name one word with certainty; you would spread your belief over *mat*, *floor*, *sofa*, ... A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.
 
 The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can *write* text by playing the game against itself, one token at a time.
 
-## The idea
-**The chain rule of probability.** Text is a sequence of tokens $$x_1, \dots, x_T$$ from a vocabulary of size $$V$$ (see [[Tokenization]]). Any joint distribution can be written exactly as
+## Text as a chain of next-token predictions
+Text is a sequence of tokens $$x_1, \dots, x_T$$ from a vocabulary of size $$V$$ (see [[Tokenization]]). By the **chain rule of probability**, any joint distribution can be written exactly as
 
 $$
 p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_{<t}) .
@@ -25,7 +25,8 @@ $$
 
 No assumption is made here: it is just the definition of conditional probability applied $$T - 1$$ times. All the modelling is in how we compute each factor. An *n-gram* model truncates the history to the last $$n - 1$$ tokens and counts; an [[RNN]] squeezes the history into a hidden state; a decoder-only [[Transformer]] looks at the whole prefix with causal [[Attention]].
 
-**The model.** At position $$t$$ the network turns the prefix into a vector $$h_t \in \mathbb{R}^d$$, multiplies by an output matrix to get one logit per vocabulary entry, and applies a [[Softmax]]:
+## From a prefix to a distribution
+At position $$t$$ the network turns the prefix into a vector $$h_t \in \mathbb{R}^d$$, multiplies by an output matrix to get one logit per vocabulary entry, and applies a [[Softmax]]:
 
 $$
 p_\theta(x_t = v \mid x_{<t}) = \operatorname{softmax}(W_{\text{out}}\, h_t)_v , \qquad W_{\text{out}} \in \mathbb{R}^{V \times d}.
@@ -36,7 +37,16 @@ $$
 <figcaption>Try it: the last step of a language model for the prefix “the cat sat on the”, shrunk to four candidate tokens. The network only outputs logits; the softmax turns them into a distribution. If the true next token is “mat”, the training loss at this position is −log p(mat): raise its logit and the loss falls, but only by taking probability away from the others. (Keep T = 1 here; temperature belongs to decoding.)</figcaption>
 </figure>
 
-**The loss.** Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
+**What the gradient does.** Write $$z = W_{\text{out}} h_t$$ for the logits and $$\ell_t = -\log p_\theta(x_t \mid x_{<t})$$ for the loss at one position. Softmax and cross-entropy together have the simplest gradient there is (derived in [[Softmax]]):
+
+$$
+\frac{\partial \ell_t}{\partial z_v} = p_\theta(v \mid x_{<t}) - \mathbb{1}[v = x_t] .
+$$
+
+The true token's logit is pushed up by $$1 - p$$, and every other logit is pushed down by exactly the probability it received. In the widget's starting state the probabilities are 0.578 (mat), 0.235 (floor), 0.158 (sofa) and 0.029 (roof); if "mat" is correct, its logit gets a push of 0.422 upward, "floor" 0.235 downward, and so on. A confident correct prediction ($$p \to 1$$) produces almost no gradient; a confident wrong one produces the largest.
+
+## The loss: next-token cross-entropy
+Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
 
 $$
 \mathcal{L}(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t}) .
@@ -44,23 +54,20 @@ $$
 
 This is the [[Cross-Entropy]] between the data distribution and the model, measured in nats per token (bits if you use $$\log_2$$). Its floor is the entropy of language itself, not zero.
 
-**Teacher forcing.** Inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position $$t$$ from seeing tokens after $$t$$, all $$T$$ predictions are computed in *one* parallel forward pass, always conditioning on the true prefix rather than on the model's own guesses.
-
-**Perplexity.** The exponential of the loss,
+**What the loss can reach.** Let $$p^*$$ be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Add and subtract $$\sum_v p^*(v) \log p^*(v)$$:
 
 $$
-\mathrm{PPL} = \exp(\mathcal{L}) = \Big( \prod_{t=1}^{T} p_\theta(x_t \mid x_{<t}) \Big)^{-1/T},
+H(p^*, p_\theta) = -\sum_v p^*(v) \log p^*(v) + \sum_v p^*(v) \log \frac{p^*(v)}{p_\theta(v)}
 $$
 
-is the inverse geometric mean of the probabilities given to the true tokens. Read it as "the model is as uncertain as if it were choosing uniformly among PPL tokens". A uniform model over $$V$$ tokens has $$\mathcal{L} = \log V$$ and $$\mathrm{PPL} = V$$; with GPT-2's $$V = 50{,}257$$ that is a loss of 10.82 nats, which is roughly where a freshly initialized model starts.
+$$
+= H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta) .
+$$
 
-**Autoregressive generation.** To write text, sample from the model's own predictions and feed them back:
+The first term, the entropy of the text itself, does not depend on $$\theta$$. The second, the [[KL Divergence]], is at least 0 and equals 0 only when $$p_\theta = p^*$$. So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: "the cat sat on the ..." genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap.
 
-1. start with a prompt $$x_{1:t}$$;
-2. compute $$p_\theta(\cdot \mid x_{1:t})$$ and pick a token $$x_{t+1}$$ from it (greedily or by sampling, see [[Decoding and Sampling]]);
-3. append it and repeat until an end-of-text token or a length limit.
-
-Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix ([[KV Cache]]) makes each step cheap.
+## Teacher forcing: every position in one pass
+In **teacher forcing**, inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position $$t$$ from seeing tokens after $$t$$, all $$T$$ predictions are computed in *one* parallel forward pass, always conditioning on the true prefix rather than on the model's own guesses.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 270" width="600" role="img" aria-label="The sentence the cat sat on the mat unrolled into six next-token predictions: inputs shifted right by one, targets on top with the probability the model gives each">
@@ -107,7 +114,36 @@ Training is parallel over positions; generation is inherently sequential, one fo
 </svg><figcaption>Figure 1. One training sequence gives six prediction problems at once. Inputs are the targets shifted right by one; the causal mask makes each position see only its prefix. Orange bars are the per-token losses −log p; their mean is the training loss.</figcaption>
 </figure>
 
-## Worked example
+Two things follow from this set-up. First, the shift must be right: logits at position $$t$$ predict token $$t+1$$, and forgetting the shift trains a model to copy its input and reach a near-zero loss. Second, a low training loss does not guarantee good generation: the model is only ever trained on true prefixes, but at generation time it conditions on its *own* earlier choices, so errors can compound (this mismatch is called *exposure bias*), and the most likely sequence is often bland and repetitive.
+
+## Perplexity: the loss as a number of choices
+The **perplexity** is the exponential of the loss. Why that particular transformation? Follow the algebra, writing $$p_t = p_\theta(x_t \mid x_{<t})$$:
+
+$$
+\mathrm{PPL} = \exp(\mathcal{L}) = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p_t \Big)
+$$
+
+$$
+= \prod_{t=1}^{T} \exp\Big( -\frac{1}{T} \log p_t \Big) = \prod_{t=1}^{T} p_t^{-1/T}
+$$
+
+$$
+= \Big( \prod_{t=1}^{T} p_t \Big)^{-1/T} .
+$$
+
+The last line is one over the *geometric mean* of the probabilities given to the true tokens. If the model gave every true token probability $$1/k$$, the geometric mean would be $$1/k$$ and the perplexity exactly $$k$$. So read it as "the model is as uncertain as if it were choosing uniformly among PPL tokens", an *effective branching factor*. A uniform model over $$V$$ tokens has $$\mathcal{L} = \log V$$ and $$\mathrm{PPL} = V$$; with GPT-2's $$V = 50{,}257$$ that is a loss of 10.82 nats, which is roughly where a freshly initialized model starts.
+
+**Reading loss and perplexity together.** Losses of 1, 2 and 3 nats per token mean perplexities of 2.7, 7.4 and 20.1. Because $$\mathrm{PPL} = e^{\mathcal{L}}$$, an improvement of 0.1 nats always divides the perplexity by $$e^{0.1} \approx 1.105$$, about 10%, wherever you are on the curve. The base of the logarithm does not matter: a loss in bits, $$\mathcal{L}_2 = \mathcal{L} / \ln 2$$, gives the same perplexity as $$2^{\mathcal{L}_2}$$.
+
+**Comparing across tokenizers: bits per byte.** Perplexities are *not* comparable across tokenizers. [[Tokenization]] decides what a "token" is: a tokenizer with longer tokens has fewer, harder predictions per sentence, so the same model quality gives a different per-token perplexity. The fix is to normalize by something tokenizer-free, such as the number of bytes of text. If a text of $$B$$ bytes is $$T$$ tokens long,
+
+$$
+\text{bits per byte} = \frac{T \cdot \mathcal{L}}{B \cdot \ln 2} .
+$$
+
+For example, a loss of 2.0 nats per token with about 4 bytes per token is $$2.0 / (4 \cdot 0.693) \approx 0.72$$ bits per byte.
+
+## Scoring a sentence by hand
 Score the sentence "the cat sat on the mat" (six tokens) under a model that gives these probabilities to the true next tokens (Figure 1):
 
 | t | prefix | target | $$p_\theta(x_t \mid x_{<t})$$ | $$-\log p$$ |
@@ -126,10 +162,14 @@ Score the sentence "the cat sat on the mat" (six tokens) under a model that give
 
 So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: "cat" after "the" (many nouns are possible) and the first token, while "the" after "sat on" is cheap. Function words are easy; content words carry the information.
 
-## Pitfalls
-- **Perplexities are not comparable across tokenizers.** [[Tokenization]] decides what a "token" is. A tokenizer with longer tokens has fewer, harder predictions per sentence, so the same model quality gives a different per-token perplexity; compare models by bits per byte instead.
-- **Off-by-one in the targets.** Logits at position $$t$$ predict token $$t+1$$; forgetting the shift trains a model to copy its input and reach a near-zero loss.
-- **Low loss is not good generation.** Teacher forcing always conditions on true prefixes; at generation time errors compound, and the most likely sequence is often bland and repetitive.
+## Generating text, one token at a time
+To write text (*autoregressive generation*), sample from the model's own predictions and feed them back:
+
+1. start with a prompt $$x_{1:t}$$;
+2. compute $$p_\theta(\cdot \mid x_{1:t})$$ and pick a token $$x_{t+1}$$ from it (greedily or by sampling, see [[Decoding and Sampling]]);
+3. append it and repeat until an end-of-text token or a length limit.
+
+Training is parallel over positions; generation is inherently sequential, one forward pass per new token. Caching the keys and values of the prefix ([[KV Cache]]) makes each step cheap.
 
 ## Learn more
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the lectures on language models (n-grams, RNN LMs, perplexity) and on Transformers.

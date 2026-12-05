@@ -10,7 +10,7 @@ tags: [deep-learning, optimization]
 **Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]]
 {: .nb-path}
 
-## Intuition
+## Gradients flow backwards through a graph
 Write the computation as a **graph**: inputs and weights flow through simple operations (multiply, add, ReLU, ...) to a single number, the loss. The forward pass computes and *stores* the value at every node.
 
 The backward pass then answers, for every node, "if this value went up a little, how much would the loss go up?". It starts at the loss (whose gradient with respect to itself is 1) and walks the graph backwards. Each node receives a gradient from above (the **upstream** gradient), multiplies it by its own **local** derivative, and passes the result down to its inputs. No node needs to know anything about the rest of the network: this locality is what makes backprop simple and fast.
@@ -22,32 +22,10 @@ A few local rules cover most of what you will see:
 - **ReLU** $$z = \max(0, a)$$: passes the gradient through if $$a > 0$$, blocks it (sends 0) otherwise;
 - **fan-out**: if a value feeds several nodes, the gradients coming back from them are *added*.
 
-## The idea
-Let $$v$$ be any intermediate value and let $$c_1, \dots, c_k$$ be the nodes that use it. The multivariable chain rule gives
+A weight used in several places (shared weights, a residual branch) therefore gets the *sum* of its gradients. In code, gradients are accumulated with `+=`, which is also why PyTorch needs `optimizer.zero_grad()` each step.
 
-$$
-\frac{\partial L}{\partial v} = \sum_{j=1}^{k} \frac{\partial L}{\partial c_j} \, \frac{\partial c_j}{\partial v} .
-$$
-
-Backprop evaluates this for every node, visiting nodes in **reverse topological order** (every node after all the nodes that use it), so that each $$\partial L / \partial c_j$$ is ready when needed. Every node is visited once, so the backward pass costs about the same as the forward pass, a small constant multiple of it (roughly 2× in FLOPs for matrix multiplies).
-
-**For a dense layer** $$z = W h + b$$ with upstream gradient $$\delta = \partial L / \partial z$$ (a vector), the local rules become matrix products:
-
-$$
-\frac{\partial L}{\partial W} = \delta \, h^\top, \qquad \frac{\partial L}{\partial b} = \delta, \qquad \frac{\partial L}{\partial h} = W^\top \delta .
-$$
-
-The weight gradient is an outer product of "error at the output" and "activity at the input"; the gradient passed down is the error sent backwards through the transposed weights. For an elementwise activation $$h = \phi(z)$$, the gradient is multiplied elementwise: $$\partial L / \partial z = \partial L / \partial h \odot \phi'(z)$$.
-
-**Why backwards?** The loss is one scalar and there are many parameters. Going backwards from the single output gets every parameter's derivative in one sweep (*reverse-mode* automatic differentiation). Going forwards would need one sweep per parameter. The price is memory: all forward activations must be kept until the backward pass uses them.
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div>
-<figcaption>Try it: the computation graph of ŷ = w₂·ReLU(w₁x + b₁) with loss L = ½(ŷ − y)². Green boxes are forward values (left to right), orange boxes are gradients ∂L/∂(·) from the backward pass (right to left); click an edge to see its orange number written as upstream gradient × local derivative. Drag b₁ negative until the ReLU switches off and watch the gradients of w₁ and b₁ drop to zero.</figcaption>
-</figure>
-
-## Worked example
-Take the tiny network of the figure (its starting values) with input $$x = 2$$, target $$y = 2.5$$, weights $$w_1 = 1.5$$, $$w_2 = 0.5$$ and bias $$b_1 = 0$$.
+## Backprop on a tiny network by hand
+Take the tiny network $$\hat y = w_2 \, \mathrm{ReLU}(w_1 x + b_1)$$ (the widget below shows the same graph) with input $$x = 2$$, target $$y = 2.5$$, weights $$w_1 = 1.5$$, $$w_2 = 0.5$$ and bias $$b_1 = 0$$.
 
 **Forward pass** (store every value):
 
@@ -65,16 +43,89 @@ Take the tiny network of the figure (its starting values) with input $$x = 2$$, 
 
 **Check numerically.** Nudge $$w_1$$ to $$1.501$$: then $$\hat y = 0.5 \cdot 3.002 = 1.501$$ and $$L = \tfrac12 (0.999)^2 = 0.4990005$$, a change of $$-0.0009995 \approx -1 \times 0.001$$. Matches. Whenever you write a backward pass by hand, run this check on a few weights, preferably with the centred difference $$(L(w + \epsilon) - L(w - \epsilon))/(2\epsilon)$$ (the widget reports it for $$w_1$$).
 
-**Use it.** One gradient-descent step with $$\eta = 0.1$$ gives $$w_1 = 1.5 + 0.1 = 1.6$$ and $$w_2 = 0.5 + 0.3 = 0.8$$. Now $$\hat y = 0.8 \cdot 3.2 = 2.56$$ and $$L = \tfrac12 (0.06)^2 = 0.0018$$, down from 0.5.
+**Use it.** One gradient-descent step with $$\eta = 0.1$$ gives $$w_1 = 1.5 + 0.1 = 1.6$$ and $$w_2 = 0.5 + 0.3 = 0.8$$. Now $$\hat y = 0.8 \cdot 3.2 = 2.56$$ and $$L = \tfrac12 (0.06)^2 = 0.0018$$, down from 0.5. Note the division of labour: backprop only computed the gradients; the update rule belongs to the optimizer ([[Gradient Descent]], [[Adam]]).
 
-## Where it shows up
-- [[RNN|Recurrent networks]] are trained by *backpropagation through time*: unroll the loop and backprop through the unrolled graph.
-- Repeated multiplication by local derivatives is why gradients vanish or explode in deep stacks, which motivates [[Activation Functions|ReLU]], [[Initialization and Normalization]] and the [[Residual Connections|residual connections]] of ResNets and the [[Transformer]].
-- Storing activations for the backward pass dominates training memory; see [[FLOPs and Memory of a Transformer]] (backward ≈ 2× forward FLOPs) and [[Mixed-Precision Training]] (loss scaling keeps tiny fp16 gradients from rounding to zero).
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="backprop" data-config='{"x":2,"w1":1.5,"b1":0,"w2":0.5,"y":2.5,"backward":true}'></div>
+<figcaption>Try it: the computation graph of ŷ = w₂·ReLU(w₁x + b₁) with loss L = ½(ŷ − y)². Green boxes are forward values (left to right), orange boxes are gradients ∂L/∂(·) from the backward pass (right to left); click an edge to see its orange number written as upstream gradient × local derivative. Drag b₁ negative until the ReLU switches off and watch the gradients of w₁ and b₁ drop to zero.</figcaption>
+</figure>
 
-## Pitfalls
-- **Forgetting to add at fan-out.** A weight used in several places (shared weights, a residual branch) gets the *sum* of its gradients; in code, gradients are accumulated with `+=`, which is also why PyTorch needs `optimizer.zero_grad()` each step.
-- **Thinking backprop is the learning rule.** Backprop only computes gradients; the update is done by the optimizer.
+## The chain rule on a graph
+Let $$v$$ be any intermediate value and let $$c_1, \dots, c_k$$ be the nodes that use it. The multivariable chain rule gives
+
+$$
+\frac{\partial L}{\partial v} = \sum_{j=1}^{k} \frac{\partial L}{\partial c_j} \, \frac{\partial c_j}{\partial v} .
+$$
+
+Backprop evaluates this for every node, visiting nodes in **reverse topological order** (every node after all the nodes that use it), so that each $$\partial L / \partial c_j$$ is ready when needed. Every node is visited once, so the backward pass costs a small constant multiple of the forward pass (about 2× in FLOPs for matrix multiplies, as shown below).
+
+## Vector–Jacobian products
+Real nodes take and return vectors, so it pays to write the same rule with matrices. A node maps $$x \in \mathbb{R}^{n}$$ to $$y = f(x) \in \mathbb{R}^{m}$$. Its [[Jacobian]] $$J = \partial y / \partial x$$ is the $$m \times n$$ matrix with entries $$J_{ij} = \partial y_i / \partial x_j$$. For the scalar loss $$L$$, the chain rule for one input coordinate reads
+
+$$
+\frac{\partial L}{\partial x_j} = \sum_{i=1}^{m} \frac{\partial L}{\partial y_i} \, \frac{\partial y_i}{\partial x_j} ,
+$$
+
+and stacking all $$j$$ gives
+
+$$
+\frac{\partial L}{\partial x} = J^\top \frac{\partial L}{\partial y} .
+$$
+
+This is a **vector–Jacobian product** (VJP): the upstream gradient (a vector) times the node's Jacobian. A network of $$L$$ layers chains them,
+
+$$
+\frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_L^\top \, \frac{\partial L}{\partial y_L} ,
+$$
+
+and backprop evaluates this product from the right. Every step is then a matrix times a *vector*; going from the left would multiply Jacobian *matrices* together, which is far more expensive.
+
+The key practical point: **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the intuition (add, multiply, ReLU) are VJPs of tiny nodes.
+
+## A dense layer: shape bookkeeping
+For $$z = W h + b$$ with $$W \in \mathbb{R}^{m \times n}$$ and upstream gradient $$\delta = \partial L / \partial z \in \mathbb{R}^{m}$$, write one coordinate: $$z_i = \sum_j W_{ij} h_j + b_i$$. The weight $$W_{ij}$$ appears only in $$z_i$$, with slope $$h_j$$; the input $$h_j$$ appears in every $$z_i$$, with slope $$W_{ij}$$. Hence
+
+$$
+\frac{\partial L}{\partial W_{ij}} = \delta_i \, h_j , \qquad \frac{\partial L}{\partial h_j} = \sum_i \delta_i W_{ij} ,
+$$
+
+which in matrix form is
+
+$$
+\frac{\partial L}{\partial W} = \delta \, h^\top \ (m \times n), \qquad \frac{\partial L}{\partial b} = \delta \ (m), \qquad \frac{\partial L}{\partial h} = W^\top \delta \ (n) .
+$$
+
+A gradient always has the shape of the variable it belongs to, and that alone nearly forces the formulas: the only way to make an $$m \times n$$ matrix from $$\delta$$ ($$m$$) and $$h$$ ($$n$$) is the outer product $$\delta h^\top$$. Read it as "error at the output times activity at the input": a weight changes a lot only if its input was active *and* its output was wrong. (The derivation is done entry by entry, with a figure, in [[Matrix Calculus]].)
+
+For an elementwise activation $$h = \phi(z)$$, the gradient is multiplied elementwise: $$\partial L / \partial z = \partial L / \partial h \odot \phi'(z)$$. At the top of a classifier, softmax and cross-entropy combine into the simplest VJP of all, $$\partial L / \partial \text{logits} = p - y$$ (predicted minus one-hot target, see [[Softmax]]); that vector is the first $$\delta$$ of the backward pass.
+
+**Mini-batches.** In code, a batch of $$B$$ inputs is stored as rows, $$H \in \mathbb{R}^{B \times n}$$, and the layer is $$Z = H W^\top + b$$. With $$\Delta = \partial L / \partial Z \in \mathbb{R}^{B \times m}$$ (one $$\delta$$ per row):
+
+$$
+\frac{\partial L}{\partial W} = \Delta^\top H = \sum_{b=1}^{B} \delta_b h_b^\top , \qquad \frac{\partial L}{\partial b} = \sum_{b=1}^{B} \delta_b , \qquad \frac{\partial L}{\partial H} = \Delta W .
+$$
+
+The weight gradient sums the per-example outer products, because the same $$W$$ is used by every example (fan-out again). Check shapes: $$\Delta^\top H$$ is $$(m \times B)(B \times n) = m \times n$$, and $$\Delta W$$ is $$(B \times m)(m \times n) = B \times n$$.
+
+**Where the "2×" comes from.** The forward product $$H W^\top$$ costs about $$2Bnm$$ FLOPs. The backward pass needs two products of the same size, $$\Delta^\top H$$ for the weights and $$\Delta W$$ for the input, so it costs about $$4Bnm$$: twice the forward pass. This is the factor behind "training costs 6 FLOPs per parameter per token" in [[FLOPs and Memory of a Transformer]].
+
+## Why backwards, and what it costs in memory
+The loss is one scalar and there are many parameters. Going backwards from the single output gets every parameter's derivative in one sweep (*reverse-mode* automatic differentiation). Going forwards would need one sweep per parameter. The price is memory: all forward activations must be kept until the backward pass uses them. *Activation checkpointing* trades compute for memory: it stores only some activations and recomputes the others during the backward pass.
+
+Those stored activations, not the weights, usually dominate training memory; see [[FLOPs and Memory of a Transformer]]. Gradients can also be tiny, which is why [[Mixed-Precision Training]] scales the loss up so that fp16 gradients do not round to zero.
+
+## Vanishing and exploding gradients
+For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$L$$ layers the scale is $$\rho^L$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
+
+The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialisation sets the weight scale so the per-layer factor is 1 on average (derived in [[Neural Networks]]); normalization rescales activations at every layer ([[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
+
+$$
+\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,
+$$
+
+so the upstream gradient always reaches $$x$$ unchanged through the identity term, however small $$J_f$$ is.
+
+Recurrent networks are trained by *backpropagation through time*: unroll the loop over the sequence and backprop through the unrolled graph. In an [[RNN]] the *same* matrix is therefore multiplied at every time step, so the gradient behaves like powers of that matrix and grows or shrinks with the magnitude of its largest [[Eigenvalues|eigenvalue]].
 
 ## Learn more
 - [colah, Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/): why reverse mode beats forward mode, with clear graph pictures.

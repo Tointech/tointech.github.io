@@ -11,50 +11,10 @@ aliases: [RLHF, DPO, Preference Optimization]
 **Builds on:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]
 {: .nb-path}
 
-## Intuition
+## Judging is easier than writing
 Picture training a dog with treats instead of with demonstrations. First, learn what earns a treat: show people pairs of answers to the same prompt, ask which one they prefer, and fit a **reward model** that scores answers the way they do. Then let the model practise: it generates answers, the reward model scores them, and [[Policy Gradients|reinforcement learning]] makes high-scoring answers more likely. A leash keeps it from drifting too far from the SFT model, otherwise it finds strange text that fools the reward model.
 
 DPO's insight is that the leash and the reward are tied together mathematically, so the reward model and the RL loop can be skipped: one can directly raise the probability of the preferred answer relative to the rejected one.
-
-## The idea
-**Step 1, SFT.** Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$.
-
-**Step 2, reward model.** Data: prompts $$x$$ with a preferred answer $$y_w$$ ("win") and a rejected one $$y_l$$ ("lose"). The Bradley–Terry model says the preference probability depends only on the difference of scores:
-
-$$
-P(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big), \qquad \sigma(z) = \frac{1}{1 + e^{-z}} .
-$$
-
-The reward model $$r_\phi$$ (usually the SFT model with a scalar head) is trained by [[Maximum Likelihood Estimation|maximum likelihood]], i.e. [[Logistic Regression]] on score differences: $$\mathcal{L}_{\text{RM}} = -\log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big)$$.
-
-**Step 3, RL.** Maximize reward while staying close to the reference:
-
-$$
-\max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
-$$
-
-Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning.
-
-**DPO (Rafailov et al., 2023).** The KL-regularized objective above has a closed-form optimum, $$\pi^*(y \mid x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y \mid x) \exp\big(r(x, y) / \beta\big)$$. Solve it for the reward:
-
-$$
-r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) .
-$$
-
-Plug this into Bradley–Terry. The intractable $$\beta \log Z(x)$$ is the same for $$y_w$$ and $$y_l$$ and cancels in the difference, leaving a loss on the policy alone:
-
-$$
-\mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
-$$
-
-Term by term:
-
-- $$\pi_\theta(y \mid x)$$ is the probability the model being trained gives the whole response, a product over its tokens; in practice we sum token log-probabilities, exactly as in the [[Language Models]] loss.
-- $$\pi_{\text{ref}}(y \mid x)$$ is the same quantity under the frozen SFT model. It is computed once and never updated.
-- $$\hat r(y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ is the **implicit reward**: how much more likely the policy has made $$y$$ than the reference did. The language model *is* the reward model.
-- $$\beta$$ (typically 0.1 to 0.5) plays the role of the KL strength: small $$\beta$$ lets the policy move far from the reference.
-- $$\hat r(y_w) - \hat r(y_l)$$ is the margin; $$-\log \sigma(\cdot)$$ is the logistic loss, so DPO is binary classification of "which answer is preferred" with the policy's log-ratios as the logit.
-- The gradient is $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: push up the winner, push down the loser, weighted by how wrong the current implicit rewards are.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 270" width="640" role="img" aria-label="RLHF pipeline: SFT model, reward model trained on preference pairs, then PPO with a KL penalty. DPO uses the same preference pairs to update the SFT model directly with a classification loss">
@@ -95,10 +55,117 @@ Term by term:
 <figcaption>Figure 1. Both methods start from the SFT model and use the same human comparisons. RLHF first fits a reward model, then runs PPO with sampling and a KL penalty to the reference; DPO uses the pairs directly in one supervised loss whose implicit KL anchor is the SFT model.</figcaption>
 </figure>
 
-## Worked example
-**Reward model.** For one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$. Predicted preference $$\sigma(0.8) = 0.690$$; loss $$-\log 0.690 = 0.371$$. With equal scores it would be $$\log 2 = 0.693$$, a coin flip.
+## Step 1: supervised fine-tuning
+Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$.
 
-**DPO, one step.** Take $$\beta = 0.1$$ and summed log-probabilities
+## Step 2: a reward model from comparisons
+Data: prompts $$x$$ with a preferred answer $$y_w$$ ("win") and a rejected one $$y_l$$ ("lose"). We want a scalar score $$r(x, y)$$, but people give only comparisons. The **Bradley–Terry** model connects the two. Give each answer a "strength" $$e^{r}$$ and say an answer wins with probability proportional to its strength:
+
+$$
+P(y_w \succ y_l \mid x) = \frac{e^{r(x, y_w)}}{e^{r(x, y_w)} + e^{r(x, y_l)}} = \frac{1}{1 + e^{-(r(x, y_w) - r(x, y_l))}} = \sigma\big(r(x, y_w) - r(x, y_l)\big) .
+$$
+
+(The middle step divides top and bottom by $$e^{r(x, y_w)}$$.) Only the *difference* of rewards matters, so rewards are defined up to a constant per prompt: adding $$c(x)$$ to every answer for prompt $$x$$ changes nothing. Remember this; it is what makes DPO possible.
+
+The reward model $$r_\phi$$ (usually the SFT model with a scalar head instead of the vocabulary output) is trained by [[Maximum Likelihood Estimation|maximum likelihood]] on the comparisons, which is [[Logistic Regression]] on score differences:
+
+$$
+\mathcal{L}_{\text{RM}}(\phi) = -\,\mathbb{E}_{(x, y_w, y_l)} \Big[ \log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \Big] .
+$$
+
+For example, if for one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$, the predicted preference is $$\sigma(0.8) = 0.690$$ and the loss $$-\log 0.690 = 0.371$$. With equal scores it would be $$\log 2 = 0.693$$, a coin flip.
+
+## Step 3: RL with a KL leash
+Maximize reward while staying close to the reference:
+
+$$
+\max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
+$$
+
+Why the KL term: the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Without the leash the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers. $$\beta$$ sets the exchange rate: how many nats of divergence one unit of reward is worth.
+
+Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. In practice the KL is applied per token, as a penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ on each sampled token, with the reward model's score added at the last token. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning.
+
+Even with the leash, **reward hacking** is the main failure: the policy exploits reward-model errors (longer answers, flattery, confident tone). The KL penalty, a held-out reward model and length controls are the usual defences.
+
+PPO with a KL penalty is the classic RLHF optimizer ([[Policy Gradients]]); GRPO and other variants drop the value network.
+
+## The optimal policy is a tilted reference
+DPO starts from a fact about step 3: for a fixed reward $$r$$, its best policy has a closed form. Fix one prompt $$x$$ (dropped from the notation) and write the objective as a sum over all possible responses $$y$$:
+
+$$
+J(\pi) = \sum_y \pi(y)\, r(y) - \beta \sum_y \pi(y) \log \frac{\pi(y)}{\pi_{\text{ref}}(y)} .
+$$
+
+Pull out $$-\beta$$ and combine the two sums:
+
+$$
+J(\pi) = -\beta \sum_y \pi(y) \left[ \log \frac{\pi(y)}{\pi_{\text{ref}}(y)} - \frac{r(y)}{\beta} \right] = -\beta \sum_y \pi(y) \log \frac{\pi(y)}{\pi_{\text{ref}}(y)\, e^{r(y)/\beta}} .
+$$
+
+The denominator $$\pi_{\text{ref}}(y)\, e^{r(y)/\beta}$$ is not a distribution, because it does not sum to 1. Normalize it:
+
+$$
+Z = \sum_y \pi_{\text{ref}}(y)\, e^{r(y)/\beta}, \qquad \pi^*(y) = \frac{1}{Z}\, \pi_{\text{ref}}(y)\, e^{r(y)/\beta} .
+$$
+
+Substitute $$\pi_{\text{ref}}(y)\, e^{r(y)/\beta} = Z\, \pi^*(y)$$ and split the log:
+
+$$
+J(\pi) = -\beta \sum_y \pi(y) \log \frac{\pi(y)}{\pi^*(y)} + \beta \log Z \sum_y \pi(y) = -\beta\, \mathrm{KL}(\pi \,\Vert\, \pi^*) + \beta \log Z .
+$$
+
+$$\beta \log Z$$ does not depend on $$\pi$$, and a [[KL Divergence]] is never negative and is zero only when the two distributions are equal. So $$J$$ is maximized exactly at $$\pi = \pi^*$$:
+
+$$
+\pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\big(r(x, y) / \beta\big) .
+$$
+
+In words: **take the reference model and tilt it toward high reward**, multiplying each answer's probability by $$e^{r/\beta}$$. Small $$\beta$$ tilts hard; large $$\beta$$ barely moves from $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ sums over every possible response, an astronomically large set.
+
+**A tilted optimum by hand.** One prompt with three possible answers, reference probabilities $$\pi_{\text{ref}} = (0.5, 0.3, 0.2)$$ and rewards $$r = (0, 1, 2)$$. With $$\beta = 1$$:
+
+1. Tilt: $$\pi_{\text{ref}} \cdot e^{r} = (0.5,\ 0.3 \cdot 2.718,\ 0.2 \cdot 7.389) = (0.5,\ 0.815,\ 1.478)$$.
+2. Normalize: $$Z = 2.793$$, so $$\pi^* = (0.179, 0.292, 0.529)$$. The best answer went from 20% to 53%, but the worst keeps 18%: the KL leash stops it from going to zero.
+3. Recover the rewards: $$\beta \log (\pi^* / \pi_{\text{ref}}) = (-1.027, -0.027, 0.973)$$. These are the true rewards minus the same constant $$\beta \log Z = 1.027$$, so every *difference* of rewards is exact. That constant is what cancels in DPO.
+
+With $$\beta = 0.5$$ the tilt is $$e^{2r}$$ and $$\pi^* = (0.037, 0.163, 0.801)$$; with $$\beta = 10$$ it is $$(0.465, 0.308, 0.227)$$, almost the reference.
+
+## Deriving the DPO loss
+**DPO (Rafailov et al., 2023)** turns the formula around. Take logs and solve for the reward:
+
+$$
+\log \pi^*(y \mid x) = \log \pi_{\text{ref}}(y \mid x) + \frac{r(x, y)}{\beta} - \log Z(x)
+$$
+
+$$
+r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) .
+$$
+
+Every reward function corresponds to an optimal policy, and this line gives the reward back from the policy. Now plug it into Bradley–Terry. The intractable $$\beta \log Z(x)$$ is a per-prompt constant, the same for $$y_w$$ and $$y_l$$, so it cancels in the difference (this is the shift invariance noted in step 2):
+
+$$
+r(x, y_w) - r(x, y_l) = \beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} .
+$$
+
+Finally, instead of fitting a reward model and then finding its optimal policy, parameterize the policy directly as $$\pi_\theta$$ and fit it by maximum likelihood on the preferences, exactly like the reward model's loss but with this difference as the logit:
+
+$$
+\mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
+$$
+
+If the policy reaches the minimum, its implicit reward fits the preferences as well as the best reward model could, and the policy is by construction the KL-regularized optimum for that reward. Steps 2 and 3 have collapsed into one supervised loss.
+
+## Reading the DPO loss
+- $$\pi_\theta(y \mid x)$$ is the probability the model being trained gives the whole response, a product over its tokens; in practice we sum token log-probabilities, exactly as in the [[Language Models]] loss.
+- $$\pi_{\text{ref}}(y \mid x)$$ is the same quantity under the frozen SFT model. It is computed once and never updated.
+- $$\hat r(y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ is the **implicit reward**: how much more likely the policy has made $$y$$ than the reference did. The language model *is* the reward model.
+- $$\beta$$ (typically 0.1 to 0.5) plays the role of the KL strength: small $$\beta$$ lets the policy move far from the reference.
+- $$\hat r(y_w) - \hat r(y_l)$$ is the margin; $$-\log \sigma(\cdot)$$ is the logistic loss, so DPO is binary classification of "which answer is preferred" with the policy's log-ratios as the logit.
+- The gradient is $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: push up the winner, push down the loser, weighted by how wrong the current implicit rewards are.
+
+## One DPO step by hand
+Take $$\beta = 0.1$$ and summed log-probabilities
 
 | | $$\log \pi_\theta$$ | $$\log \pi_{\text{ref}}$$ | log-ratio | implicit reward $$\hat r$$ |
 |---|---|---|---|---|
@@ -112,15 +179,15 @@ Term by term:
 
 Note that DPO only cares about the *relative* change: both responses may become less likely in absolute terms as long as the rejected one drops faster.
 
-## Where it shows up
+## What the DPO loss does not tell you
+- **The loss is not a quality metric.** A low loss means the policy separates the training pairs, not that its sampled answers are better; evaluate generations.
+- **Its data is off-policy.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small.
+
+## Beyond chat: reasoning and agents
+The same machinery trains more than chat behaviour.
+
 - [[Reasoning and Chain-of-Thought]]: reasoning models are trained with RL on verifiable rewards (is the final answer correct?), the same policy-gradient machinery with a programmatic reward instead of a learned one.
 - [[LLM Agents and Tool Use]]: preference and RL fine-tuning teach models when to call tools and how to format calls.
-- [[Policy Gradients]]: PPO with a KL penalty is the classic RLHF optimizer; GRPO and other variants drop the value network.
-
-## Pitfalls
-- **Reward hacking.** The policy exploits reward-model errors (longer answers, flattery, confident tone). The KL penalty, a held-out reward model and length controls are the usual defences.
-- **Treating the DPO loss as a quality metric.** A low loss means the policy separates the training pairs, not that its sampled answers are better; evaluate generations.
-- **Off-policy data.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small.
 
 ## Learn more
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): the three-step SFT, reward model, PPO pipeline and its human evaluations.

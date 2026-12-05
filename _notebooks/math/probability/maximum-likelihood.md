@@ -11,12 +11,12 @@ aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estim
 **Builds on:** [[Random Variables and Distributions]] · [[Derivatives]] · [[Gaussian Distribution]] · [[Bayes' Theorem]]<br>**Leads to:** [[Loss Functions]] · [[Regularization]] · [[Logistic Regression]] · [[Linear Regression]] · [[Cross-Entropy and KL Divergence]]
 {: .nb-path}
 
-## Intuition
+## Which parameter makes the data most probable?
 You flip a coin 10 times and get 7 heads. What is the coin's probability of heads? Your gut says 0.7. Maximum likelihood makes that gut feeling a method: try every possible value of $$\theta$$, ask "how probable would my exact data be if this were the truth?", and pick the value that makes the data most probable.
 
 A coin with $$\theta = 0.5$$ could produce 7 heads, but a coin with $$\theta = 0.7$$ produces it more than twice as often (see the widget below).
 
-## The idea
+## The likelihood and the negative log-likelihood
 A model $$p(x \mid \theta)$$ assigns probabilities to data, given parameters $$\theta$$. For i.i.d. data $$x_1, \dots, x_n$$, the **likelihood** is the probability of the whole dataset, viewed as a function of $$\theta$$:
 
 $$
@@ -32,6 +32,8 @@ $$
 
 Set the [[Derivatives|derivative]] to zero when a closed form exists; otherwise run [[Gradient Descent]] on the NLL. That second option is exactly what training a neural network is.
 
+Always work with log-likelihoods in code: $$0.5^{10\,000}$$ underflows to 0 in floating point, while $$10\,000 \log 0.5$$ is just $$-6931.5$$.
+
 The likelihood is **not** a probability distribution over $$\theta$$ (it need not integrate to 1): "the likelihood of $$\theta = 0.7$$" is not "the probability that $$\theta = 0.7$$". Turning it into one requires a prior — the MAP section below.
 
 <figure class="nb-fig">
@@ -39,8 +41,8 @@ The likelihood is **not** a probability distribution over $$\theta$$ (it need no
 <figcaption>Try it: with 7 heads in 10 flips the likelihood θ⁷(1 − θ)³ peaks at θ̂ = 0.7, where the data are 2.3 times more probable than under a fair coin (0.00222 vs 0.00098). Raise n while keeping k/n = 0.7 and the curve narrows; switch on the log-likelihood to see the shape that the NLL loss has.</figcaption>
 </figure>
 
-## Worked example
-**Coin.** Data: 7 heads, 3 tails. Model: Bernoulli with parameter $$\theta$$.
+## A coin: the MLE is the empirical frequency
+Data: 7 heads, 3 tails. Model: Bernoulli with parameter $$\theta$$.
 
 1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (the order of flips is fixed, so no binomial coefficient is needed — it would not move the maximum anyway).
 2. Compare: $$L(0.5) = 0.5^{10} \approx 0.000977$$ and $$L(0.7) = 0.7^7 \cdot 0.3^3 \approx 0.0824 \cdot 0.027 \approx 0.00222$$.
@@ -49,12 +51,64 @@ The likelihood is **not** a probability distribution over $$\theta$$ (it need no
 
 In general, $$\hat\theta = k / n$$ for $$k$$ heads in $$n$$ flips: the MLE is the empirical frequency.
 
-**Gaussian.** Data $$\{2, 4, 6\}$$, model $$\mathcal{N}(\mu, \sigma^2)$$. The NLL is $$\sum_i \frac{(x_i - \mu)^2}{2\sigma^2} + \frac{n}{2}\log(2\pi\sigma^2)$$. Setting derivatives to zero gives
+## How sure is the estimate?
+The widget shows the likelihood curve getting narrower as $$n$$ grows. The width of the peak is the uncertainty of the estimate, and the curvature of the log-likelihood measures it. For the coin,
 
-- $$\hat\mu = $$ the sample mean $$= (2 + 4 + 6)/3 = 4$$,
-- $$\hat\sigma^2 = \frac1n \sum_i (x_i - \hat\mu)^2 = (4 + 0 + 4)/3 \approx 2.67$$ (divides by $$n$$, not $$n - 1$$: the MLE variance is slightly biased).
+$$
+\ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
+$$
 
-The $$\mu$$ part is minimizing squared error — the link between Gaussians and [[Linear Regression]].
+At $$\hat\theta = k/n$$ this simplifies to $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: the curvature grows in proportion to $$n$$. Near its peak the log-likelihood is roughly a parabola, so the likelihood is roughly a Gaussian bell whose standard deviation is $$1/\sqrt{-\ell''(\hat\theta)}$$:
+
+$$
+\text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
+$$
+
+With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 1. With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
+
+## A Gaussian: the mean, the variance and squared error
+Data $$\{2, 4, 6\}$$, model $$\mathcal{N}(\mu, \sigma^2)$$ with both parameters unknown. Write $$v = \sigma^2$$ to keep the algebra short. From the density in [[Gaussian Distribution]], one point has $$-\log p(x_i) = \frac{(x_i - \mu)^2}{2v} + \frac12 \log(2\pi v)$$, so the NLL of $$n$$ points is
+
+$$
+\mathrm{NLL}(\mu, v) = \frac{1}{2v} \sum_{i=1}^n (x_i - \mu)^2 + \frac{n}{2} \log(2\pi v) .
+$$
+
+**The mean.** Only the first term contains $$\mu$$. Its derivative is
+
+$$
+\frac{\partial\, \mathrm{NLL}}{\partial \mu} = -\frac{1}{v} \sum_i (x_i - \mu) = 0
+\;\Rightarrow\; \sum_i x_i = n\mu
+\;\Rightarrow\; \hat\mu = \frac1n \sum_i x_i .
+$$
+
+Here $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Notice that $$v$$ dropped out: whatever the noise level, the best $$\mu$$ is the one that minimizes $$\sum_i (x_i - \mu)^2$$, the **squared error**. That is the whole reason squared error is "the" regression loss: it is the Gaussian NLL with the constant parts removed.
+
+**The variance.** Differentiate with respect to $$v$$, set to zero, and multiply through by $$2v^2$$:
+
+$$
+\frac{\partial\, \mathrm{NLL}}{\partial v} = -\frac{1}{2v^2} \sum_i (x_i - \hat\mu)^2 + \frac{n}{2v} = 0
+\;\Rightarrow\; -\sum_i (x_i - \hat\mu)^2 + n v = 0
+\;\Rightarrow\; \hat v = \frac1n \sum_i (x_i - \hat\mu)^2 .
+$$
+
+Here $$\hat\sigma^2 = (4 + 0 + 4)/3 \approx 2.67$$. The two terms pull in opposite directions: a larger $$v$$ shrinks the squared-error term but grows $$\log v$$, and the optimum is the average squared error. The MLE divides by $$n$$, not $$n - 1$$, so it is biased low by the factor $$(n-1)/n$$ (derived in [[Expectation and Variance]]); the unbiased estimate here is $$8/2 = 4$$. MLE is not guaranteed to be unbiased, only to become correct as $$n \to \infty$$.
+
+## Where loss functions come from
+In supervised learning we do not model the inputs $$\mathbf{x}$$, only the label given the input: a model $$p(y \mid \mathbf{x}, \theta)$$. By the product rule, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, and $$p(\mathbf{x})$$ does not depend on $$\theta$$, so maximizing the likelihood of the pairs means minimizing the **conditional NLL**
+
+$$
+-\sum_{i=1}^n \log p(y_i \mid \mathbf{x}_i, \theta) .
+$$
+
+Choosing the loss is choosing the noise model $$p(y \mid \mathbf{x})$$:
+
+- **Gaussian noise → squared error.** $$y = f_\theta(\mathbf{x}) + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ means $$p(y \mid \mathbf{x}) = \mathcal{N}(f_\theta(\mathbf{x}), \sigma^2)$$. Replace $$\mu$$ by $$f_\theta(\mathbf{x}_i)$$ in the derivation above: the NLL is $$\frac{1}{2\sigma^2} \sum_i (y_i - f_\theta(\mathbf{x}_i))^2 + \text{const}$$, the mean squared error of [[Linear Regression]].
+- **Laplace noise → absolute error.** With $$p(y \mid \mathbf{x}) \propto \exp(-\lvert y - f_\theta(\mathbf{x}) \rvert / b)$$, the NLL is $$\frac1b \sum_i \lvert y_i - f_\theta(\mathbf{x}_i) \rvert + \text{const}$$. Heavier tails mean outliers cost less, which is why L1 loss is more robust.
+- **Bernoulli → binary cross-entropy.** For $$y \in \{0, 1\}$$ with predicted $$\hat y = P(y = 1 \mid \mathbf{x})$$, the probability of the observed label is $$\hat y^{\,y} (1 - \hat y)^{1 - y}$$ (it picks $$\hat y$$ when $$y = 1$$ and $$1 - \hat y$$ when $$y = 0$$). Its negative log is $$-\big[y \log \hat y + (1 - y) \log (1 - \hat y)\big]$$, the loss of [[Logistic Regression]].
+- **Categorical → cross-entropy.** For $$K$$ classes with predicted probabilities $$\mathbf{q} = \operatorname{softmax}(\mathbf{z})$$, the NLL of label $$y$$ is $$-\log q_y$$, the loss of [[Softmax]] classifiers.
+- **Sequences → next-token loss.** A [[Language Models|language model]] factorizes $$p(x_1, \dots, x_T) = \prod_t p(x_t \mid x_{<t})$$ with the chain rule, so its NLL is the sum of next-token cross-entropies.
+
+Why is maximizing likelihood a sensible goal at all? Averaged over the data, the NLL is the cross-entropy between the data distribution and the model, so MLE drives the model's distribution toward the data's in the sense of the KL divergence. The derivation is in [[Cross-Entropy and KL Divergence]].
 
 ## MAP: adding a prior
 MLE trusts the data completely, which goes wrong on small data: three heads in three flips gives $$\hat\theta = 1$$, a model that calls tails impossible. **Maximum a posteriori (MAP)** estimation adds a prior $$p(\theta)$$ and maximizes the posterior from [[Bayes' Theorem]]:
@@ -71,7 +125,8 @@ $$
 
 The negative log-prior is a penalty on parameters the prior finds unlikely — a regularizer.
 
-**Coin with a Beta prior.** The prior $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ has the same form as the likelihood, as if you had already seen $$\alpha - 1$$ heads and $$\beta - 1$$ tails. Multiplying by $$\theta^k (1 - \theta)^{n - k}$$ gives the posterior $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, whose peak is
+### A Beta prior on the coin: add-one smoothing
+The prior $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ has the same form as the likelihood, as if you had already seen $$\alpha - 1$$ heads and $$\beta - 1$$ tails. Multiplying by $$\theta^k (1 - \theta)^{n - k}$$ gives the posterior $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, whose peak is
 
 $$
 \hat\theta_{\text{MAP}} = \frac{k + \alpha - 1}{n + \alpha + \beta - 2}.
@@ -84,7 +139,12 @@ With $$\text{Beta}(2, 2)$$ and 3 heads in 3 flips: $$\hat\theta_{\text{MAP}} = (
 <figcaption>Try it: 3 heads in 3 flips. The likelihood (blue) peaks at θ = 1; the Beta(2, 2) prior (green) pulls the posterior Beta(5, 2) (orange) back to a MAP estimate of 4/5. Raise n and k together and the MAP slides onto the MLE; raise α and β and the prior holds it near 0.5 longer.</figcaption>
 </figure>
 
-**Gaussian prior = L2 regularization.** Put a prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights $$\mathbf{w}$$: then $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. With Gaussian noise of variance $$\sigma^2$$ the NLL is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Multiply the MAP objective by $$2\sigma^2$$:
+MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior — for the coin above, $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
+
+A prior is a modeling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
+
+### A Gaussian prior is weight decay
+Put a prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights $$\mathbf{w}$$: then $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. With Gaussian noise of variance $$\sigma^2$$ the NLL is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Multiply the MAP objective by $$2\sigma^2$$:
 
 $$
 \hat{\mathbf{w}}_{\text{MAP}} = \arg\min_{\mathbf{w}} \; \sum_i \big(y_i - f_{\mathbf{w}}(\mathbf{x}_i)\big)^2 + \lambda \lVert \mathbf{w} \rVert^2, \qquad \lambda = \sigma^2 / \tau^2 .
@@ -92,18 +152,10 @@ $$
 
 A tighter prior (small $$\tau$$) means stronger weight decay. A Laplace prior $$p(w) \propto e^{-\lvert w \rvert / b}$$ gives an L1 penalty instead, which pushes weights to exactly zero.
 
-MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior — for the coin above, $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
-
-## Where it shows up
-- [[Loss Functions]]: squared error = Gaussian NLL; binary cross-entropy = Bernoulli NLL; categorical cross-entropy = categorical NLL.
-- [[Logistic Regression]] is trained by maximizing the Bernoulli likelihood of the labels; [[Softmax]] regression does the same with a categorical distribution.
-- [[Language Models]] are trained with next-token NLL — MLE over a huge corpus.
-- [[Cross-Entropy and KL Divergence]]: the average NLL is the cross-entropy between the data distribution and the model, so MLE = minimizing KL to the data.
-- [[Regularization]]: weight decay and L1 penalties are MAP with Gaussian and Laplace priors; [[Gaussian Mixture Models and EM]] maximize a likelihood with hidden variables.
-
-## Pitfalls
-- **Always use log-likelihoods in code.** $$0.5^{10\,000}$$ underflows to 0 in floating point; $$10\,000 \log 0.5$$ is just $$-6931.5$$.
-- **A prior is a modeling choice.** With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
+## Likelihood across ML
+- [[Loss Functions]] collects the losses derived above and compares them in practice; [[Logistic Regression]], [[Softmax]] and [[Language Models]] are all trained by minimizing a conditional NLL.
+- [[Regularization]]: weight decay and L1 penalties are MAP with Gaussian and Laplace priors.
+- [[Gaussian Mixture Models and EM]] maximize a likelihood with hidden variables, where no closed form exists and EM climbs the likelihood step by step.
 
 ## Learn more
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on parameter estimation — maximum likelihood, then maximum a posteriori with Beta priors.

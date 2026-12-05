@@ -11,12 +11,12 @@ aliases: [Mixed Precision]
 **Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Backpropagation]] · [[Momentum and Adam]]<br>**Leads to:** [[Quantization]] · [[Tensor Cores]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]]
 {: .nb-path}
 
-## Intuition
+## A pocket calculator and a ledger in ink
 Think of a careful accountant who does rough arithmetic on a pocket calculator but keeps the ledger in ink. The many intermediate computations (matrix multiplies in the forward and backward pass) tolerate 2–3 significant digits. The **ledger** — the weights themselves, which receive millions of tiny updates — does not: in bf16, $$1.0 + 0.001$$ rounds back to $$1.0$$, so a 16-bit-only model can simply stop learning.
 
 So we keep two copies of the weights: an **fp32 master copy** that receives the updates, and a **16-bit copy** used for computation. With fp16 there is a second problem — its small range — fixed by **loss scaling**.
 
-## The idea
+## One mixed-precision training step
 One training step (Figure 1):
 
 1. Cast the fp32 master weights to bf16 (or fp16).
@@ -66,24 +66,30 @@ With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so 
 <figcaption>Figure 1. One mixed-precision step. The expensive matrix math (orange) runs in 16 bits; the master weights, loss and optimizer update (blue) stay in fp32. The loss scale S is needed for fp16, usually not for bf16.</figcaption>
 </figure>
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="loss-scaling" data-config='{"scale":1}'></div>
-<figcaption>Try it: an illustrative histogram of gradient magnitudes (one bar per power of two) against what fp16 can store. Unscaled, more than half of the gradients flush to zero. Raise the loss scale S: every bar moves right by log₂ S; around 2¹²–2¹⁶ almost nothing underflows, and by 2²⁴ the largest gradients overflow to inf, which is the signal for dynamic loss scaling to halve S. Switch to bf16 and nothing is lost at any scale.</figcaption>
-</figure>
-
-## Worked example
-**1. The lost update.** A weight $$w = 1.0$$ gets an update of $$5 \times 10^{-4}$$ at each of 100 steps.
+## Why the master weights must be fp32
+A weight $$w = 1.0$$ gets an update of $$5 \times 10^{-4}$$ at each of 100 steps.
 
 - Pure bf16: the gap above 1.0 is $$2^{-7} = 0.0078$$, half of that is $$0.0039 > 0.0005$$, so every sum rounds back to 1.0. After 100 steps, $$w = 1.0$$ — no learning.
 - fp32 master: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 gives 1.0499964). Cast to bf16 for the next forward pass it is 1.046875 — the computation copy is coarse, but the progress is kept.
 
-**2. Loss scaling in fp16.** A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so it becomes 0.
+**The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16; keep optimizer states in fp32.
+
+## Loss scaling: rescuing small fp16 gradients
+A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so it becomes 0.
 
 - With $$S = 1024$$: $$1.024 \times 10^{-5}$$ is a subnormal in fp16, stored as $$1.0252 \times 10^{-5}$$; unscaled in fp32 it is $$1.0012 \times 10^{-8}$$ (0.1% error).
 - With $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ is a normal fp16 number; unscaled it is $$0.99972 \times 10^{-8}$$ (0.03% error).
 - But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow — the step is skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
 
-**3. Memory per parameter with Adam.**
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="loss-scaling" data-config='{"scale":1}'></div>
+<figcaption>Try it: an illustrative histogram of gradient magnitudes (one bar per power of two) against what fp16 can store. Unscaled, more than half of the gradients flush to zero. Raise the loss scale S: every bar moves right by log₂ S; around 2¹²–2¹⁶ almost nothing underflows, and by 2²⁴ the largest gradients overflow to inf, which is the signal for dynamic loss scaling to halve S. Switch to bf16 and nothing is lost at any scale.</figcaption>
+</figure>
+
+**bf16 is not more accurate than fp16.** bf16 has less precision (8 vs 11 significant bits); it wins on range and stability, not on accuracy per value.
+
+## Memory: still 16 bytes per parameter
+Bytes per parameter when training with [[Momentum and Adam|Adam]]:
 
 | | weights | grads | master copy | Adam $$m, v$$ | total |
 |---|---|---|---|---|---|
@@ -92,15 +98,13 @@ With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so 
 
 Surprise: the parameter-related memory is the *same* 16 bytes per parameter (112 GB for a 7B model). The wins are elsewhere: activations are half the size, and the matmuls run on Tensor Cores — on an A100, roughly 312 TFLOP/s in bf16 versus roughly 19.5 TFLOP/s in plain fp32.
 
-## Where it shows up
+## Reductions stay in fp32
+Summing thousands of bf16 numbers in bf16 loses most digits; softmax, norms, the loss and gradient accumulation across micro-batches should be fp32.
+
+## Beyond bf16: sharding, quantization and fp8
 - [[Data Parallelism]] all-reduces gradients across GPUs, often in bf16 to halve the communication; ZeRO/FSDP shard the fp32 master weights and Adam states, the 12 of the 16 bytes per parameter above.
 - [[Quantization]] pushes the same idea further for inference: no master copy is needed, so weights can drop to int8 or int4.
 - fp8 training on H100-class GPUs uses the same recipe with per-tensor scale factors — loss scaling generalized to every tensor.
-
-## Pitfalls
-- **Casting the optimizer state to 16 bits.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16; keep optimizer states in fp32.
-- **Doing reductions in 16 bits.** Summing thousands of bf16 numbers in bf16 loses most digits; softmax, norms, the loss and gradient accumulation across micro-batches should be fp32.
-- **Assuming bf16 always beats fp16.** bf16 has less precision (8 vs 11 significant bits); it wins on range and stability, not on accuracy per value.
 
 ## Learn more
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): the original recipe — fp32 master weights, loss scaling, fp32 accumulation — with the gradient histogram that motivates scaling.

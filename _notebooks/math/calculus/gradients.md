@@ -11,33 +11,14 @@ aliases: [Gradient, Gradients, Partial Derivatives]
 **Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
 
-## Intuition
+## The loss as a landscape
 Picture the loss as a hilly landscape over the parameter plane, drawn as a contour map (lines of equal height). Standing at one spot:
 
 - A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
 - The **gradient** combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.
 - Walking **against** the gradient is the fastest way down — that is gradient descent.
 
-## The idea
-For $$f(x_1, \dots, x_n)$$, the partial derivative with respect to $$x_i$$ treats all other variables as constants:
-
-$$
-\frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(\dots, x_i + h, \dots) - f(\dots, x_i, \dots)}{h}.
-$$
-
-The **gradient** is the vector of all partial derivatives:
-
-$$
-\nabla f(\mathbf{x}) = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n} \right).
-$$
-
-The one-variable linear approximation becomes a [[Dot Product]]:
-
-$$
-f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
-$$
-
-So the slope in a unit direction $$\mathbf{u}$$ (the **directional derivative**) is $$\nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert \cos\theta$$. It is largest when $$\mathbf{u}$$ points along $$\nabla f$$ (steepest ascent, slope $$\lVert \nabla f \rVert$$), zero along the contour line, and most negative along $$-\nabla f$$.
+The rest of this note turns each of these three sentences into a short derivation, using the running example $$f(x, y) = x^2 + 3y^2$$ (Figure 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 460 285" width="460" role="img" aria-label="Contours of f(x,y)=x^2+3y^2 with gradient arrows perpendicular to the contours">
@@ -76,33 +57,94 @@ So the slope in a unit direction $$\mathbf{u}$$ (the **directional derivative**)
 <figcaption>Figure 1. Contours of f(x, y) = x² + 3y² (levels 1, 4, 9, 16). Each orange gradient arrow is perpendicular to its contour and points uphill; arrows are longer where contours are packed tighter. The green arrow −∇f at (1, 1) is the steepest-descent step. Arrows drawn at 0.1 × their true length.</figcaption>
 </figure>
 
-## Worked example
-Let $$f(x, y) = x^2 + 3y^2$$ (Figure 1) at the point $$(1, 1)$$, where $$f = 4$$.
+## Partial derivatives and the gradient
+For $$f(x_1, \dots, x_n)$$, the partial derivative with respect to $$x_i$$ treats all other variables as constants:
 
-1. Partial derivatives: $$\partial f / \partial x = 2x = 2$$ and $$\partial f / \partial y = 6y = 6$$, so $$\nabla f(1, 1) = (2, 6)$$.
-2. Steepness: $$\lVert \nabla f \rVert = \sqrt{4 + 36} = \sqrt{40} \approx 6.32$$. Moving east only gives slope $$(2, 6)\cdot(1, 0) = 2$$; the $$y$$ direction is three times steeper.
-3. Perpendicular to the contour: the contour $$x^2 + 3y^2 = 4$$ at $$(1, 1)$$ has tangent direction $$(3, -1)$$, and $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓
-4. One gradient-descent step with $$\eta = 0.1$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, and $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, down from $$4$$.
-5. Numerical check of a partial: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
+$$
+\frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(\dots, x_i + h, \dots) - f(\dots, x_i, \dots)}{h}.
+$$
+
+The **gradient** is the vector of all partial derivatives:
+
+$$
+\nabla f(\mathbf{x}) = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n} \right).
+$$
+
+For $$f(x, y) = x^2 + 3y^2$$ at $$(1, 1)$$, where $$f = 4$$: $$\partial f / \partial x = 2x = 2$$ (treat $$3y^2$$ as a constant) and $$\partial f / \partial y = 6y = 6$$, so $$\nabla f(1, 1) = (2, 6)$$. A numerical check of the first partial: $$\frac{f(1.001, 1) - f(1, 1)}{0.001} = \frac{4.002001 - 4}{0.001} = 2.001 \approx 2$$. ✓
+
+## The linear approximation is a dot product
+The one-variable linear approximation becomes a [[Dot Product]]:
+
+$$
+f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
+$$
+
+Why a dot product? Make the move $$\mathbf{h} = (h_1, h_2)$$ in two legs, one coordinate at a time. The first leg changes only $$x_1$$, by $$h_1$$, so by the one-variable approximation $$f$$ changes by about $$\frac{\partial f}{\partial x_1} h_1$$. The second leg changes only $$x_2$$, so $$f$$ changes by about $$\frac{\partial f}{\partial x_2} h_2$$ (the partial is taken at a point only $$h_1$$ away, which for small steps and a smooth $$f$$ is essentially the same value). Add the legs:
+
+$$
+\Delta f \approx \frac{\partial f}{\partial x_1} h_1 + \frac{\partial f}{\partial x_2} h_2 = \nabla f \cdot \mathbf{h} .
+$$
+
+With $$n$$ variables there are $$n$$ legs and $$n$$ terms. So each partial derivative is an exchange rate ("loss per unit of $$x_i$$"), and the total change is the sum of the exchange rates times the amounts moved. Check at $$(1, 1)$$, where $$\nabla f = (2, 6)$$: the move $$\mathbf{h} = (0.01, 0.02)$$ is predicted to change $$f$$ by $$2 \cdot 0.01 + 6 \cdot 0.02 = 0.14$$, and indeed $$f(1.01, 1.02) = 1.0201 + 3.1212 = 4.1413$$, up by $$0.1413$$.
+
+## Why the gradient points uphill
+Walk from $$\mathbf{x}$$ in a unit direction $$\mathbf{u}$$ ($$\lVert \mathbf{u} \rVert = 1$$). After a distance $$t$$ you are at $$\mathbf{x} + t\mathbf{u}$$, and the approximation with $$\mathbf{h} = t\mathbf{u}$$ gives $$f(\mathbf{x} + t\mathbf{u}) \approx f(\mathbf{x}) + t\, \nabla f \cdot \mathbf{u}$$. The slope you feel, change in $$f$$ per unit distance, is the **directional derivative**
+
+$$
+D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert\, \lVert \mathbf{u} \rVert \cos\theta = \lVert \nabla f \rVert \cos\theta ,
+$$
+
+where $$\theta$$ is the angle between $$\mathbf{u}$$ and the gradient. Only $$\cos\theta$$ depends on the direction you choose, so:
+
+- $$\theta = 0$$ ($$\mathbf{u}$$ along $$\nabla f$$): the largest possible slope, $$\lVert \nabla f \rVert$$. This is **steepest ascent**, and it is the Cauchy–Schwarz inequality of [[Dot Product and Norms]] in action: $$\nabla f \cdot \mathbf{u}$$ can never exceed $$\lVert \nabla f \rVert$$.
+- $$\theta = 180°$$ ($$\mathbf{u}$$ along $$-\nabla f$$): the most negative slope, $$-\lVert \nabla f \rVert$$. **Steepest descent**, the direction of [[Gradient Descent]].
+- $$\theta = 90°$$: slope 0. You are walking along the contour.
+
+At $$(1, 1)$$: east gives slope $$(2, 6)\cdot(1, 0) = 2$$, north gives 6, the diagonal $$(1, 1)/\sqrt2$$ gives $$(2 + 6)/\sqrt2 \approx 5.66$$, and the gradient direction gives $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, more than any other unit direction. The $$y$$ direction is three times steeper than the $$x$$ direction, so the gradient is mostly "go up in $$y$$".
+
+"Steepest" here means per unit of Euclidean (L2) step length. If step size is measured differently, the steepest direction changes: with the L∞ norm (every coordinate may move by at most $$\epsilon$$) the best step is $$-\epsilon\, \mathrm{sign}(\nabla f)$$, one way to see the per-coordinate rescaling in [[Momentum and Adam|Adam]].
+
+### Why the gradient is perpendicular to the contours
+A contour is a curve on which $$f$$ is constant. If you walk along it, $$f$$ does not change, so the slope in the tangent direction $$\mathbf{t}$$ is 0. By the formula above, $$\nabla f \cdot \mathbf{t} = 0$$: the gradient is orthogonal to every direction along the contour. Check with numbers: the contour $$x^2 + 3y^2 = 4$$ at $$(1, 1)$$ has tangent direction $$(3, -1)$$, and $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓ It also explains Figure 1's spacing: where contours are packed tightly, a small step crosses many levels, so the slope $$\lVert \nabla f \rVert$$ is large.
+
+## Stepping against the gradient
+One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, and $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, down from $$4$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div>
-<figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as in step 4. Click farther out to start elsewhere, and push η past 1/3 to see the overshooting described below.</figcaption>
+<figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as computed above. Click farther out to start elsewhere, and push η past 1/3 to see the overshooting described below.</figcaption>
 </figure>
 
-**An ML gradient.** For mean squared error $$L(\mathbf{w}) = \frac1n \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$ in [[Linear Regression]], the gradient is $$\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y})$$: the residuals, sent back through the features.
+The gradient is a local direction, not a destination. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
 
-## Where it shows up
+Units and scales matter for the same reason. If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate and the contours are long thin ellipses. Normalizing inputs makes contours rounder.
+
+## The least-squares gradient, derived
+Mean squared error in [[Linear Regression]]: the data matrix $$X$$ has one example per row ($$\mathbf{x}_i^\top$$, with entries $$x_{ij}$$), the targets are $$\mathbf{y}$$, and the weights are $$\mathbf{w}$$. Define the residuals $$r_i = \mathbf{x}_i^\top \mathbf{w} - y_i$$ (prediction minus target). Then
+
+$$
+L(\mathbf{w}) = \frac1n \sum_{i=1}^{n} r_i^2 .
+$$
+
+Take one partial derivative at a time, as the definition says. The residual $$r_i = \sum_j x_{ij} w_j - y_i$$ depends on $$w_j$$ with slope $$x_{ij}$$, and $$\frac{d}{dr} r^2 = 2r$$, so
+
+$$
+\frac{\partial L}{\partial w_j} = \frac1n \sum_{i=1}^{n} 2\, r_i\, x_{ij} .
+$$
+
+The sum $$\sum_i x_{ij} r_i$$ is column $$j$$ of $$X$$ dotted with the residual vector $$\mathbf{r}$$, i.e. entry $$j$$ of $$X^\top \mathbf{r}$$. Stacking all $$j$$:
+
+$$
+\nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}).
+$$
+
+In words: the residuals, sent back through the features. A weight gets a large gradient when its feature is large exactly where the errors are large. The shapes check out: $$X^\top$$ is $$d \times n$$ and $$\mathbf{r}$$ has $$n$$ entries, so the gradient has $$d$$ entries, like $$\mathbf{w}$$. (A gradient always has the same shape as the thing it differentiates with respect to — a handy sanity check.) With numbers: points $$(0, 1), (1, 2), (2, 4)$$, rows $$\mathbf{x}_i = (1, x_i)$$ (the 1 multiplies the intercept), and $$\mathbf{w} = (0, 0)$$ give $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ and $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Both negative: raise the intercept and the slope. (This dataset reappears in [[Jacobian, Hessian and Matrix Calculus]], where the same gradient is derived from a matrix identity and set to zero.)
+
+## What the rest of the book builds on the gradient
 - [[Gradient Descent]] repeats $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] estimates $$\nabla L$$ from a mini-batch.
 - [[Backpropagation]] is an efficient way to get $$\nabla L$$ for all weights of a network at once, via the [[Chain Rule]].
 - [[Jacobian, Hessian and Matrix Calculus]]: stack gradients of several outputs into a Jacobian; take the gradient of the gradient to get the Hessian (curvature).
-- [[Momentum and Adam]] reshape the raw gradient (averaging it, rescaling each coordinate) before stepping.
-- Elongated contours like the ones in Figure 1 are why plain gradient descent zig-zags — see [[Convexity]] and the Hessian's eigenvalues.
-
-## Pitfalls
-- **The gradient is a local direction, not a destination.** At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink.
-- **Units and scales matter.** If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate. Normalizing inputs makes contours rounder.
-- **Shapes.** $$\nabla_{\mathbf{w}} L$$ always has the same shape as $$\mathbf{w}$$ — a handy sanity check.
+- [[Momentum and Adam]] reshape the raw gradient (averaging it, rescaling each coordinate) before stepping; [[Convexity]] says when following it is guaranteed to find the minimum.
 
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), sections 5.2 (partial differentiation and gradients) and 5.3 (gradients of vector-valued functions).

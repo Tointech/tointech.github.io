@@ -10,27 +10,63 @@ tags: [calculus]
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
-## Intuition
+## Rates multiply
 Rates of change multiply. If a gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$.
 
-For a composition $$z = f(u)$$ with $$u = g(x)$$: wiggle $$x$$ a little, $$u$$ wiggles $$g'(x)$$ times as much, and that wiggle in $$u$$ makes $$z$$ wiggle $$f'(u)$$ times as much again.
-
-## The idea
-**One variable:**
+For a composition $$z = f(u)$$ with $$u = g(x)$$: wiggle $$x$$ a little, $$u$$ wiggles $$g'(x)$$ times as much, and that wiggle in $$u$$ makes $$z$$ wiggle $$f'(u)$$ times as much again:
 
 $$
 \frac{dz}{dx} = \frac{dz}{du} \cdot \frac{du}{dx}, \qquad \text{i.e.} \qquad \big(f(g(x))\big)' = f'(g(x))\, g'(x).
 $$
 
-**Many paths.** If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
+### Why: compose the tangent lines
+The gear picture becomes a two-line derivation if you replace each function by its tangent line ([[Derivatives]]). Nudge $$x$$ by a small $$h$$. The inner function moves by
+
+$$
+\Delta u = g(x + h) - g(x) \approx g'(x)\, h .
+$$
+
+The outer function sees its input move by $$\Delta u$$, so it moves by
+
+$$
+\Delta z \approx f'(u)\, \Delta u \approx f'(u)\, g'(x)\, h .
+$$
+
+The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x)$$. Put differently, the tangent line of a composition is the composition of the tangent lines, and composing two "multiply by a number" maps multiplies the numbers. (A fully rigorous proof also handles the case where $$\Delta u$$ is exactly 0, but this is the whole idea.)
+
+### Example: sin(x²)
+$$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
+
+## Many paths: add them up
+If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
 
 $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
 $$
 
-**Vectors.** For $$\mathbf{x} \to \mathbf{u} = g(\mathbf{x}) \to \mathbf{z} = f(\mathbf{u})$$, the derivatives are Jacobian [[Matrices]], and the chain rule is a matrix product: $$J_{f \circ g} = J_f \, J_g$$. The sum over paths above is exactly what matrix multiplication computes.
+The same nudge argument explains the sum. Nudging $$x$$ by $$h$$ moves every $$u_j$$ by about $$\frac{\partial u_j}{\partial x} h$$. Then $$z$$, a function of all the $$u_j$$, changes by the gradient dotted with those moves ([[Partial Derivatives and Gradients]]): $$\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j$$. Small effects through different routes simply add, because to first order they do not interact.
 
-**Computation graphs.** Write the calculation as a graph: inputs on the left, each node a simple operation, the loss on the right. Then:
+Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a weight is used in two places (shared weights, residual connections), its gradient is the sum of both contributions.
+
+## Vectors: a product of Jacobians
+Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
+
+Apply the many-paths rule to one output $$z_i$$ and one input $$x_j$$. The paths go through each of the $$k$$ intermediate coordinates $$u_l$$:
+
+$$
+\frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
+$$
+
+The sum over paths is *literally* the row-times-column formula of matrix multiplication, so
+
+$$
+J_{f \circ g} = J_f \, J_g .
+$$
+
+This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices. The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$; the order matters too, since $$J_f J_g$$ is not $$J_g J_f$$ (usually it does not even have valid shapes).
+
+## The backward pass on a computation graph
+Write the calculation as a graph: inputs on the left, each node a simple operation, the loss on the right. Then:
 
 - **Forward pass:** compute every node's value, left to right.
 - **Backward pass:** start with $$\partial L / \partial L = 1$$ and move right to left. At each node, multiply the incoming gradient by the node's **local derivative** and pass it to its inputs. Where a variable feeds several nodes, **add** the gradients that come back.
@@ -82,10 +118,8 @@ $$
 <figcaption>Figure 1. The computation graph of L = (w·x + b − y)² with w = 3, x = 2, b = 1, y = 5. Values flow forward; gradients (orange) flow backward, each one the gradient to its right times a local derivative.</figcaption>
 </figure>
 
-## Worked example
-**1. One variable.** $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓
-
-**2. A tiny model (Figure 1).** Prediction $$z = w x + b$$, squared loss $$L = (z - y)^2$$, with $$w = 3$$, $$x = 2$$, $$b = 1$$, target $$y = 5$$.
+### A tiny model by hand
+Figure 1 in numbers. Prediction $$z = w x + b$$, squared loss $$L = (z - y)^2$$, with $$w = 3$$, $$x = 2$$, $$b = 1$$, target $$y = 5$$.
 
 Forward: $$u = w x = 6$$, $$z = u + b = 7$$, $$L = (7 - 5)^2 = 4$$.
 
@@ -99,18 +133,65 @@ Check $$\partial L / \partial w$$ numerically: with $$w = 3.001$$, $$z = 7.002$$
 
 A gradient step with $$\eta = 0.01$$ moves $$w$$ to $$3 - 0.08 = 2.92$$ and $$b$$ to $$1 - 0.04 = 0.96$$: the prediction drops toward the target, as it should.
 
-**3. Sum over paths.** If $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$.
+## Forward mode and reverse mode: why backprop is cheap
+Take a network as a chain $$\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L$$, with Jacobians $$J_1, J_2, J_3$$ and a scalar loss at the end. The vector chain rule gives the gradient as one long product:
 
-## Where it shows up
-- [[Backpropagation]] is the backward pass above, run on graphs with millions of nodes. Reusing each node's gradient (instead of re-deriving every path) makes it cost about as much as the forward pass.
+$$
+\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{h}_3}\; J_3\; J_2\; J_1 .
+$$
+
+Matrix multiplication is associative, so the brackets can go anywhere and the answer is the same. The **cost** is not. Say every layer has width $$d$$, so each $$J$$ is $$d \times d$$, and the first factor $$\partial L / \partial \mathbf{h}_3$$ is a $$1 \times d$$ row (one output, $$d$$ inputs).
+
+- **Reverse mode** multiplies from the left, starting at the loss: row times $$J_3$$ is again a row, which times $$J_2$$ is again a row, and so on. Each step is a **vector–Jacobian product** of about $$d^2$$ multiply-adds, $$3d^2$$ in total.
+- **Forward mode** multiplies from the right, starting at the input: $$J_2 J_1$$ is a full $$d \times d$$ matrix ($$d^3$$ multiply-adds), then $$J_3 (J_2 J_1)$$ another $$d^3$$. Only the last step shrinks back to a row.
+
+For $$d = 1000$$ that is $$3 \times 10^6$$ versus about $$2 \times 10^9$$ operations. The general rule: forward mode costs about one pass **per input** you want derivatives for, reverse mode about one pass **per output**. A loss has one output and millions or billions of inputs (the parameters), so reverse mode wins by that factor. [[Backpropagation]] is reverse mode.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Reverse mode multiplies a row vector by a square Jacobian and gets a row vector; forward mode multiplies two square Jacobians and gets a square matrix">
+<text class="tb" x="20" y="22">Reverse mode: start from the loss end</text>
+<rect class="f2" fill-opacity="0.25" x="20" y="66" width="70" height="10"/>
+<rect class="c2" x="20" y="66" width="70" height="10"/>
+<text class="ts tc" x="55" y="96">∂L/∂h₃ (1×d)</text>
+<text class="t tc" x="108" y="76">×</text>
+<rect class="fm cm thin" x="126" y="36" width="70" height="70"/>
+<text class="t tc" x="161" y="76">J₃</text>
+<text class="ts tc" x="161" y="122">d×d</text>
+<text class="t tc" x="216" y="76">=</text>
+<rect class="f2" fill-opacity="0.25" x="236" y="66" width="70" height="10"/>
+<rect class="c2" x="236" y="66" width="70" height="10"/>
+<text class="ts tc" x="271" y="96">∂L/∂h₂ (1×d)</text>
+<text class="t" x="330" y="66">d² multiply-adds;</text>
+<text class="t" x="330" y="84">the result is again a row,</text>
+<text class="t" x="330" y="102">so every step costs d².</text>
+<text class="tb" x="20" y="152">Forward mode: start from the input end</text>
+<rect class="fm cm thin" x="20" y="166" width="70" height="70"/>
+<text class="t tc" x="55" y="206">J₂</text>
+<text class="t tc" x="108" y="206">×</text>
+<rect class="fm cm thin" x="126" y="166" width="70" height="70"/>
+<text class="t tc" x="161" y="206">J₁</text>
+<text class="t tc" x="216" y="206">=</text>
+<rect class="f1" fill-opacity="0.18" x="236" y="166" width="70" height="70"/>
+<rect class="c1" x="236" y="166" width="70" height="70"/>
+<text class="t tc" x="271" y="206">J₂J₁</text>
+<text class="t" x="330" y="190">d³ multiply-adds;</text>
+<text class="t" x="330" y="208">the result is a full d×d</text>
+<text class="t" x="330" y="226">matrix for the next step.</text>
+</svg>
+<figcaption>Figure 2. The same chain ∂L/∂h₃ · J₃ · J₂ · J₁, multiplied in two orders. Starting from the scalar loss (top) keeps a thin row vector at every step; starting from the input (bottom) builds full square matrices, d times more work per step.</figcaption>
+</figure>
+
+Two practical consequences:
+
+- **The backward pass costs about twice the forward pass.** A linear layer's backward step does two matrix products of the forward one's size: one for the gradient of its input and one for the gradient of its weights ([[Jacobian, Hessian and Matrix Calculus]]). That is the origin of the usual estimate of about 6 FLOPs per parameter per training token: 2 forward, 4 backward ([[FLOPs and Memory of a Transformer]]).
+- **Reverse mode pays in memory.** The local derivatives depend on the forward values (the $$\times$$ node in Figure 1 needs $$x$$ and $$w$$), so the forward pass must store its activations until the backward pass reaches them. Activation memory, not parameter memory, often limits batch size; recomputing some activations instead of storing them (activation checkpointing) trades compute back for memory.
+
+Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as Hessian–vector products; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
+
+## Long chains in real networks
 - [[Neural Networks]]: the gradient of a layer's weights is "gradient from above × local derivative of the layer", e.g. $$\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top$$ for $$\mathbf{z} = W\mathbf{x}$$.
 - [[Recurrent Neural Networks]]: the chain through time multiplies many Jacobians — the root of vanishing and exploding gradients.
 - [[VAE|VAEs]] rely on the reparameterization trick so that the chain rule can pass through random sampling.
-
-## Pitfalls
-- **Forgetting the inner derivative.** $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
-- **Forgetting to add over paths.** If a weight is used in two places (shared weights, residual connections), its gradient is the sum of both contributions.
-- **Order of Jacobians.** For vectors, $$J_f J_g$$ is not $$J_g J_f$$; check the shapes.
 
 ## Learn more
 - [colah's blog](https://colah.github.io/): "Calculus on Computational Graphs: Backpropagation" — the clearest picture of forward vs. reverse mode and summing over paths.

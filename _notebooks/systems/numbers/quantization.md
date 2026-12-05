@@ -11,41 +11,108 @@ aliases: [int8, int4]
 **Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Language Models]]<br>**Leads to:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
-## Intuition
+## Rounding onto a ruler with few marks
 Quantization is **rounding onto a ruler with few marks**. An int8 ruler has 256 marks, int4 only 16. You choose where the ruler sits (its scale, and possibly an offset) so that it covers the values you care about, then snap every number to its nearest mark. You store the small integer plus one shared scale per tensor, row or group.
 
 Neural network weights are mostly small and bell-shaped, so a well-placed ruler loses little. The enemy is **outliers**: one huge value stretches the ruler so much that all the ordinary values fall onto the same few marks (try the outlier switch in the widget below).
 
-## The idea
-**Affine (asymmetric) quantization** to $$b$$ bits, with scale $$s > 0$$ and integer zero-point $$z$$:
+## Scale and zero-point
+The general recipe maps a real number $$x$$ to a $$b$$-bit integer $$q$$ with a **scale** $$s > 0$$ (the real-valued width of one step of the ruler) and an integer **zero-point** $$z$$ (the integer that stands for the real number 0):
 
 $$
 q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .
 $$
 
-**Symmetric absmax** quantization, the common choice for weights, sets $$z = 0$$ and $$s = \max_i \lvert x_i \rvert / (2^{b-1} - 1)$$, so int8 uses levels $$-127 \dots 127$$ and int4 uses $$-7 \dots 7$$.
+Read it left to right: divide by the step size to count steps, round to a whole number of steps, shift by $$z$$, and clip to the integers that fit in $$b$$ bits. Dequantizing undoes the shift and the division. Only the rounding and the clipping lose information.
 
-- **Error:** for values inside the range, $$\lvert x - \hat{x} \rvert \le s/2$$. The step $$s$$ grows with the largest value, so outliers hurt everyone sharing that scale.
-- **Granularity:** one scale per tensor (cheapest, least accurate), per output channel (row), or per **group** of e.g. 128 consecutive weights (standard for 4-bit). Each fp16 scale per 128 weights costs $$16/128 = 0.125$$ extra bits per weight.
-- **What gets quantized:** *weight-only* (e.g. W4A16: int4 weights, dequantized to bf16 just before the matmul) speeds up memory-bound decoding; *weights and activations* (W8A8) also lets the matmul itself run on integer or fp8 [[How a GPU Works#Tensor Cores|Tensor Cores]].
-- **When:** *post-training quantization* (PTQ) quantizes a trained model, often with a small calibration set; *quantization-aware training* (QAT) simulates rounding during training so the model learns to tolerate it.
+### Symmetric (absmax) quantization
+If the values are roughly centred on 0, as weights are, set $$z = 0$$ and make the ruler symmetric. The largest magnitude must land on the last level $$2^{b-1} - 1$$, so
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div>
-<figcaption>Try it: a bell-shaped weight vector quantised with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption>
-</figure>
+$$
+s = \frac{\max_i \lvert x_i \rvert}{2^{b-1} - 1} ,
+$$
 
-## Worked example
-**int8 absmax on four weights** $$x = (0.513,\ -1.309,\ 0.047,\ 2.54)$$.
+and int8 uses levels $$-127 \dots 127$$, int4 uses $$-7 \dots 7$$. (The extra level $$-128$$ or $$-8$$ is left unused, so that the grid is symmetric and 0 sits exactly in the middle.) This is the scheme of the worked example and the widget below.
+
+### int8 absmax on four weights, by hand
+Take four weights $$x = (0.513,\ -1.309,\ 0.047,\ 2.54)$$:
 
 1. Scale: $$s = 2.54 / 127 = 0.02$$.
 2. Divide and round: $$x/s = (25.65,\ -65.45,\ 2.35,\ 127) \to q = (26,\ -65,\ 2,\ 127)$$, stored as int8.
 3. Dequantize: $$\hat{x} = s\,q = (0.52,\ -1.30,\ 0.04,\ 2.54)$$.
 4. Errors $$x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)$$, all within $$s/2 = 0.01$$.
 
-**Add one outlier**, $$25.4$$. Now $$s = 25.4/127 = 0.2$$, $$q = (3,\ -7,\ 0,\ 13,\ 127)$$ and $$\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)$$. Errors grow tenfold (up to $$0.09$$), and the small weight $$0.047$$ becomes exactly 0. Fixes: smaller groups (the outlier only ruins its own group), keeping outliers in higher precision (LLM.int8()), or rotating/rescaling weights before quantizing.
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div>
+<figcaption>Try it: a bell-shaped weight vector quantised with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption>
+</figure>
 
-**Memory and speed for a 7B model.**
+### Asymmetric quantization: when the range is lopsided
+Symmetric scaling wastes levels when the values are not centred. Suppose a tensor ranges over $$[-0.3,\ 1.0]$$, as mostly-positive activations after a nonlinearity might. Absmax int8 gives $$s = 1.0/127 = 0.00787$$, and the values only use the levels from $$-38$$ to $$127$$: about 35% of the ruler is never used.
+
+Asymmetric quantization fits the ruler to $$[x_{\min}, x_{\max}]$$ instead. With unsigned levels $$0 \dots 2^b - 1$$:
+
+$$
+s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \qquad z = \mathrm{round}\!\left(-\frac{x_{\min}}{s}\right) .
+$$
+
+For the example: $$s = 1.3/255 = 0.00510$$ (a 1.54× finer step) and $$z = \mathrm{round}(58.85) = 59$$. Check the ends: $$-0.3 \mapsto -59 + 59 = 0$$ and $$1.0 \mapsto 196 + 59 = 255$$.
+
+The zero-point is an *integer* on purpose: then the real number 0 maps to $$q = z$$ and back to exactly 0. Zeros are everywhere (padding, ReLU outputs, masked entries), and they must not turn into small nonzero values.
+
+The price is extra arithmetic. In a dot product, $$\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)$$ expands into the integer product plus cross terms with $$z$$. So in practice weights are usually symmetric and only activations sometimes get a zero-point.
+
+## How large is the error?
+Inside the range, rounding moves each value by at most half a step: $$\lvert x - \hat{x} \rvert \le s/2$$. If the rounding error is spread evenly over $$[-s/2, s/2]$$, its mean square is
+
+$$
+\mathbb{E}\big[(x - \hat x)^2\big] = \frac{1}{s} \int_{-s/2}^{s/2} e^2 \, de = \frac{s^2}{12} .
+$$
+
+Each extra bit doubles the number of levels, halves $$s$$ and divides the mean squared error by 4. Going from int8 to int4 makes the step $$127/7 \approx 18$$ times larger, about 330 times the mean squared error. Values outside the range are clipped instead, and their error can be much larger. Choosing the range is a trade between rounding error (wide range) and clipping error (narrow range); calibration methods pick it from sample data.
+
+Integer grids are evenly spaced. fp8 (E4M3) and 4-bit float formats are the alternative: their levels are spaced logarithmically, like all [[Floating-Point Numbers|floats]], dense near 0 where most weights are and sparse in the tails.
+
+## Granularity: per-tensor, per-channel, per-group
+The step $$s$$ is set by the largest value that shares it, so the fewer values share a scale, the smaller the step. But more scales cost memory and arithmetic. The options for a weight matrix $$W$$ with $$y_j = \sum_i W_{ji} x_i$$:
+
+**Per-tensor:** one scale for the whole matrix. Cheapest, least accurate.
+
+**Per-output-channel:** one scale $$s_j$$ per row. This one is almost free, because the scale factors out of the sum:
+
+$$
+y_j \approx \sum_i s_j\, q_{ji}\, x_i = s_j \sum_i q_{ji}\, x_i .
+$$
+
+That is one multiplication per output, after the dot product. A scale per *input* channel would not factor out like this, since every term in the sum would have its own scale.
+
+**Per-group:** one scale per block of e.g. 128 consecutive weights along a row. The scale changes inside the sum, so the kernel multiplies each group's partial sum by its scale (or dequantizes the weights to bf16 first). This is the standard for 4-bit, where per-channel scales lose too much. An fp16 scale per 128 weights costs $$16/128 = 0.125$$ extra bits per weight.
+
+## Weight-only versus weights and activations
+**Weight-only** (e.g. W4A16: int4 weights, bf16 activations). The weights are dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in FLOPs, but the bytes read from HBM shrink 4×. That is exactly what helps memory-bound decoding at small batch ([[Arithmetic Intensity and the Roofline Model|Roofline Model]]); at large batch the dequantization is extra work and the gain fades.
+
+**Weights and activations** (W8A8, int8 or fp8). With per-channel weight scales $$s_j$$ and a per-token activation scale $$s_t$$, both scales factor out:
+
+$$
+y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .
+$$
+
+The sum is a pure integer dot product, accumulated in int32 on integer [[How a GPU Works#Tensor Cores|Tensor Cores]] at roughly twice the bf16 rate, and rescaled once. This helps compute-bound work such as prefill and large-batch serving. The hard part is the activations, because of outliers (next section).
+
+## Why outliers hurt, and the fixes
+An outlier inflates $$s$$ for every value sharing its scale. Append one outlier, $$25.4$$, to the four weights above. Then $$s = 25.4/127 = 0.2$$, $$q = (3,\ -7,\ 0,\ 13,\ 127)$$ and $$\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)$$. Errors grow tenfold (up to $$0.09$$), and the small weight $$0.047$$ becomes exactly 0. With smaller groups that put the outlier in a group of its own, the other four weights would keep their step of 0.02; the other fixes are below.
+
+Large Transformers have a worse version in their *activations*: beyond a few billion parameters, a handful of hidden dimensions carry values far larger than all the others, in most tokens and most layers (LLM.int8()). A per-token int8 scale then has to cover those few channels, and the ordinary channels get only a few levels.
+
+The main fixes:
+
+- **Keep outliers apart.** LLM.int8() does the few outlier dimensions in fp16 and the rest in int8.
+- **Move the difficulty from activations to weights.** For any positive vector $$c$$, $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$ exactly. Dividing the outlier channels of $$X$$ by large $$c_i$$ and multiplying the matching rows of $$W$$ by them flattens the activations, and weights (with per-channel scales) absorb it easily. This is the idea of SmoothQuant.
+- **Rotate.** Multiplying by an orthogonal matrix $$R$$ and its transpose, $$XW = (XR)(R^\top W)$$, spreads one large channel over many, so no single value dominates.
+- **Compensate the rounding.** For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.
+
+## A 7B model in 16, 8 and 4 bits
+Weight memory of a 7B-parameter model:
 
 | format | bits per weight | weights |
 |---|---|---|
@@ -55,14 +122,12 @@ $$
 
 At batch size 1, generating each token reads every weight once. On an A100 80GB with roughly 2.0 TB/s of memory bandwidth, that is at least $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms per token in bf16, but about $$1.8$$ ms in 4-bit — up to ~4× faster, before counting the [[KV Cache]].
 
-## Where it shows up
-- [[KV Cache]] quantization (int8 or fp8 keys and values) shrinks the other big memory consumer in long-context serving.
-- [[How a GPU Works#Tensor Cores|Tensor Cores]] on recent GPUs run int8 and fp8 matmuls at roughly twice their bf16 throughput, which W8A8 and fp8 inference exploit.
-- [[Floating-Point Numbers]]: fp8 (E4M3) and 4-bit float formats are alternatives to integer grids, with levels spaced logarithmically instead of evenly.
+[[KV Cache]] quantization (int8 or fp8 keys and values) shrinks the other big memory consumer in long-context serving.
 
-## Pitfalls
-- **Quantizing activations like weights.** Activations of large Transformers have a few channels with values 100× larger than the rest; per-tensor int8 activations then fail, which motivated LLM.int8() and its successors.
-- **Judging by perplexity alone.** Small perplexity changes can hide larger drops on reasoning, math or long-context tasks; evaluate on what you care about.
+## Post-training quantization or quantization-aware training
+*Post-training quantization* (PTQ) quantizes a trained model, often with a small calibration set to choose ranges. It is cheap and is how most open LLMs are quantized. *Quantization-aware training* (QAT) simulates the rounding in the forward pass during training (passing gradients straight through the rounding), so the model learns weights that tolerate it. It costs a training run and works better at very low bit widths.
+
+Whatever the method, judge it by more than perplexity. Small perplexity changes can hide larger drops on reasoning, math or long-context tasks; evaluate on what you care about.
 
 ## Learn more
 - [LLM.int8() (Dettmers et al.)](https://arxiv.org/abs/2208.07339): absmax/zero-point quantization explained clearly, and why outlier features break naive int8 in large Transformers.

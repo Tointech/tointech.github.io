@@ -10,7 +10,7 @@ tags: [deep-learning, nlp]
 **Builds on:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Residual Connections]] · [[Backpropagation]]<br>**Leads to:** [[Language Models]] · [[Vision Transformer]] · [[Diffusion Models]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
 
-## Intuition
+## Communicate, then compute
 Each token starts as a vector (its [[Embedding]] plus its position) and travels up a stack of blocks. Every block does two things:
 
 1. **Communicate.** Multi-head self-attention lets each token gather information from the other tokens ("which noun does *it* refer to?").
@@ -18,7 +18,7 @@ Each token starts as a vector (its [[Embedding]] plus its position) and travels 
 
 Both steps are wrapped in a **[[Residual Connections|residual connection]]**: a block does not overwrite the token's vector, it *adds* an update to it. Think of a shared notepad per token (the "residual stream") that every layer reads from and writes a little more on. Residuals give gradients a direct path from the loss to the first layer, which is what makes stacks of 12, 48 or 100+ blocks trainable.
 
-## The idea
+## One block, written out
 One block of the original (post-norm) Transformer maps token vectors $$X \in \mathbb{R}^{n \times d}$$ to new ones of the same shape:
 
 $$
@@ -28,25 +28,6 @@ $$
 - $$\mathrm{MHA}$$: multi-head self-attention, $$h$$ heads of width $$d/h$$, followed by an output projection $$W_O$$ (see [[Attention]]).
 - $$\mathrm{MLP}(z) = W_2 \, \phi(W_1 z + b_1) + b_2$$, applied to every token separately, with hidden width $$d_{ff} = 4d$$ and $$\phi$$ = ReLU or GELU (see [[Activation Functions]]).
 - $$\mathrm{LN}$$: [[Layer Normalization]], which rescales each token vector to mean 0 and variance 1 over its $$d$$ features, then applies a learned scale $$\gamma$$ and shift $$\beta$$.
-
-Most models since GPT-2 use the **pre-norm** variant, which normalises *before* each sublayer and leaves the residual path untouched; it trains more stably for deep stacks:
-
-$$
-X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
-$$
-
-**The whole model.** Token embeddings plus [[Positional Encoding]] → $$N$$ blocks → final LayerNorm → a linear layer to vocabulary size → [[Softmax]]. Three families use the same block:
-
-- **Decoder-only** (GPT, Llama): causal mask, trained to predict the next token; this is the standard [[Language Model]].
-- **Encoder-only** (BERT, ViT): no mask, every token sees every other; used for classification and representations.
-- **Encoder–decoder** (the original 2017 model, T5): the decoder adds a cross-attention sublayer whose keys and values come from the encoder output; used for translation.
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
-<figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
-</figure>
-
-Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 460 492" width="460" role="img" aria-label="Transformer block: self-attention, add and norm, feed-forward MLP, add and norm, with residual connections, repeated N times">
@@ -84,10 +65,90 @@ Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying 
 <figcaption>Figure 1. A (post-norm) Transformer block, repeated N times inside the dashed box. The same token vectors feed the queries, keys and values of self-attention; the green residual paths add each sublayer's input to its output before LayerNorm. A decoder-only language model puts a linear layer and softmax on top.</figcaption>
 </figure>
 
-## Worked example
 **LayerNorm by hand.** One token vector $$x = (1, 2, 3, 6)$$ (with $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$): mean $$\mu = 12/4 = 3$$; variance $$\sigma^2 = (4 + 1 + 0 + 9)/4 = 3.5$$; $$\sigma = 1.871$$. Output $$(x - \mu)/\sigma = (-1.069, -0.535, 0, 1.604)$$, which has mean 0 and variance 1 whatever the scale of $$x$$.
 
-**Counting parameters** for one block of the original base model, $$d = 512$$, $$d_{ff} = 2048$$:
+## The residual stream
+Write the block in its residual form, one sublayer at a time. Let $$x_\ell$$ be a token's vector after $$\ell$$ sublayers (attention and MLP each count as one), and $$f_\ell$$ the $$\ell$$-th sublayer. Each sublayer *adds* to the vector:
+
+$$
+x_\ell = x_{\ell-1} + f_\ell(x_{\ell-1}) .
+$$
+
+Unroll it from the embedding $$x_0$$ to the top:
+
+$$
+x_L = x_0 + f_1(x_0) + f_2(x_1) + \cdots + f_L(x_{L-1}) .
+$$
+
+The final vector is the embedding plus the sum of every sublayer's contribution. This "residual stream" view explains a lot:
+
+- **A shared bus.** Any sublayer can read what any earlier one wrote, without it being rewritten by the layers in between. Attention heads move information *between* the streams of different tokens; MLPs transform information *within* one stream.
+- **A direct gradient path.** Differentiating the sum, $$\partial x_L / \partial x_\ell$$ is the identity plus terms through later sublayers, so the loss gradient reaches every layer undiminished through the identity (the residual case in [[Backpropagation]]).
+- **Small edits.** Each sublayer makes an incremental change to a vector it does not own; removing one middle layer of a trained model often hurts less than you would expect.
+- **A fixed width.** All layers share the same $$d$$-dimensional stream. The model width $$d$$ is the bottleneck through which every layer communicates.
+
+## Pre-norm, post-norm and RMSNorm
+Where the LayerNorm sits decides whether the identity path is really clean.
+
+**Post-norm** (the original, Figure 1) puts LN *on* the residual path: $$x \leftarrow \mathrm{LN}(x + f(x))$$. The stream is renormalized after every sublayer, so the gradient travelling down the residual path passes through $$2N$$ LayerNorm Jacobians. In practice post-norm stacks are fragile: at initialization the gradients near the output are large, and deep models often diverge unless the learning rate is warmed up slowly.
+
+**Pre-norm** (GPT-2 and almost every model since) normalizes only the *copy* that a sublayer reads, and adds the result to an un-normalized stream:
+
+$$
+X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
+$$
+
+Now the stream is exactly the sum of the previous section, and the identity path from the loss to the embedding contains no normalization at all; deep pre-norm stacks train stably. Two side effects: the stream's norm grows with depth (it is a sum of updates), so each later update is relatively smaller, and a **final LayerNorm** is needed before the output layer.
+
+**RMSNorm** drops the mean subtraction and the shift $$\beta$$:
+
+$$
+\mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
+$$
+
+It is slightly cheaper and works as well in practice; Llama and most recent LLMs use it. For the vector above, $$\sqrt{(1 + 4 + 9 + 36)/4} = \sqrt{12.5} = 3.536$$ and the output is $$(0.283, 0.566, 0.849, 1.697)$$: rescaled, but not centred.
+
+## The MLP: width 4d, GELU and SwiGLU
+The attention sublayer mixes tokens; the MLP is where each token's features are actually transformed, and it holds most of the parameters. A useful picture: in $$W_2\,\phi(W_1 z)$$, each of the $$d_{ff}$$ rows of $$W_1$$ is a pattern detector ("key") applied to the token, and when detector $$j$$ fires, column $$j$$ of $$W_2$$ (a "value") is added to the residual stream. The original width $$d_{ff} = 4d$$ (2,048 for $$d = 512$$) is a convention that works well, not a law. GPT-2 and BERT use GELU, a smooth version of ReLU.
+
+Most current LLMs (Llama, PaLM and many others) use a **gated** MLP, SwiGLU:
+
+$$
+\mathrm{MLP}(z) = W_2 \big( \mathrm{SiLU}(W_1 z) \odot W_3 z \big), \qquad \mathrm{SiLU}(u) = u \, \sigma(u) .
+$$
+
+The branch $$\mathrm{SiLU}(W_1 z)$$ acts as a gate that decides, per hidden unit, how much of the linear branch $$W_3 z$$ passes through. At equal parameter count it gives a lower loss than a plain ReLU or GELU MLP. It has *three* matrices instead of two, so to keep the parameter count of the $$4d$$ MLP ($$2 \cdot d \cdot 4d = 8d^2$$) the hidden width shrinks:
+
+$$
+3 \, d \, d_{ff} = 8 d^2 \quad \Rightarrow \quad d_{ff} = \tfrac{8}{3} d .
+$$
+
+Llama 2 7B has $$d = 4096$$, so $$\tfrac83 d \approx 10{,}923$$, rounded up to $$d_{ff} = 11{,}008 = 43 \times 256$$ for efficient matrix shapes.
+
+A modern (Llama-style) block thus combines everything: pre-RMSNorm, attention with [[Positional Encoding|RoPE]] on the queries and keys and grouped-query [[Attention|key/value sharing]], a SwiGLU MLP, and no bias vectors.
+
+## From blocks to a model
+Token embeddings plus [[Positional Encoding]] → $$N$$ blocks → final LayerNorm → a linear layer to vocabulary size → [[Softmax]]. Three families use the same block:
+
+- **Decoder-only** (GPT, Llama): causal mask, trained to predict the next token; this is the standard [[Language Model]]. The mask is essential: without it a decoder can "predict" the next token by looking at it, the training loss looks great, and generation is garbage.
+- **Encoder-only** (BERT, ViT): no mask, every token sees every other; used for classification and representations. The [[Vision Transformer]] treats a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]), and [[Diffusion Models]] increasingly use Transformer backbones on image patches.
+- **Encoder–decoder** (the original 2017 model, T5): the decoder adds a cross-attention sublayer whose keys and values come from the encoder output; used for translation.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
+<figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
+</figure>
+
+Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
+
+## Counting parameters: 12d² per layer
+Ignore biases and norms (they are $$O(d)$$). Attention has four $$d \times d$$ projections, $$4d^2$$; the MLP has two $$d \times 4d$$ matrices, $$8d^2$$. So one block has about $$12 d^2$$ parameters, and a model with $$N$$ blocks and vocabulary $$V$$ has about
+
+$$
+12 N d^2 + V d .
+$$
+
+Exact counts for one block of the original base model, $$d = 512$$, $$d_{ff} = 2048$$:
 
 | part | formula | parameters |
 |---|---|---|
@@ -96,19 +157,19 @@ Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying 
 | two LayerNorms ($$\gamma, \beta$$ each) | $$2 \cdot 2d$$ | 2,048 |
 | **block total** | | **3,152,384** |
 
-Two observations: the MLP holds about two thirds of the block's parameters, and the count does not depend on the sequence length $$n$$ (only compute does). The base model's 6 encoder layers contain $$6 \times 3{,}152{,}384 \approx 18.9$$ million parameters.
+The rule gives $$12 \cdot 512^2 = 3{,}145{,}728$$, within 0.2%. The MLP holds about two thirds of the block, and the count does not depend on the sequence length $$n$$ (only compute does: attention compute and memory grow as $$n^2$$). The base model's 6 encoder layers contain $$6 \times 3{,}152{,}384 \approx 18.9$$ million parameters.
 
-**GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 blocks, vocabulary 50,257, context 1,024): the same formula gives 7,087,872 per block and 85,054,464 for 12 blocks. Add 38,597,376 token embeddings, 786,432 learned position embeddings and 1,536 for the final LayerNorm: **124,439,808**, the "124M" model (the output layer reuses the token embedding matrix, so it adds nothing).
+**GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 blocks, vocabulary 50,257, context 1,024): the same formula gives 7,087,872 per block and 85,054,464 for 12 blocks. Add 38,597,376 token embeddings, 786,432 learned position embeddings and 1,536 for the final LayerNorm: **124,439,808**, the "124M" model (the output layer reuses the token embedding matrix, so it adds nothing). The rule $$12 N d^2 + V d$$ gives 123.5M.
 
-## Where it shows up
-- [[Diffusion Models]] increasingly use Transformer backbones on image patches, and the [[Vision Transformer]] treats a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]).
-- [[FLOPs and Memory of a Transformer]] turns the parameter count above into training cost (about 6 FLOPs per parameter per token); [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
-- Training at scale relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
+**Llama 2 7B** (a modern block: $$d = 4096$$, 32 blocks, SwiGLU with $$d_{ff} = 11{,}008$$, RMSNorm, no biases, vocabulary 32,000, separate input and output matrices):
 
-## Pitfalls
-- **Leaking the future.** A decoder without the causal mask can "predict" the next token by looking at it; training loss looks great, generation is garbage.
-- **Post-norm in deep stacks.** The original layout often diverges without a careful warm-up; pre-norm is the safer default.
-- **Forgetting the quadratic term.** Parameters do not grow with context length, but attention compute and memory grow as $$n^2$$.
+- attention: $$4 \cdot 4096^2 = 67{,}108{,}864$$
+- SwiGLU MLP: $$3 \cdot 4096 \cdot 11{,}008 = 135{,}266{,}304$$
+- two RMSNorms: $$2 \cdot 4096 = 8{,}192$$
+- block: 202,383,360; times 32 blocks: 6,476,267,520
+- input embeddings and output layer: $$2 \cdot 32{,}000 \cdot 4096 = 262{,}144{,}000$$; final norm 4,096
+
+Total **6,738,415,616**, the "7B" model. The rule gives $$12 \cdot 32 \cdot 4096^2 + 2 V d \approx 6.70$$B, within 0.5%. [[FLOPs and Memory of a Transformer]] turns such counts into training cost (about 6 FLOPs per parameter per token), and [[FlashAttention]] and the [[KV Cache]] make the attention part fast in training and generation.
 
 ## Learn more
 - [Jay Alammar, The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): the whole post, the best first read.

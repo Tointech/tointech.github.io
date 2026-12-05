@@ -8,16 +8,12 @@ aliases: [SGD, Mini-batch]
 ---
 > **Why it matters.** The exact gradient of a training loss is an average over *every* example, and with millions of examples one exact step costs a full pass over the data. Stochastic gradient descent estimates the gradient from a small random **mini-batch** instead, so it takes thousands of cheap, noisy steps in the time [[Gradient Descent]] takes one. It is how essentially every deep network is trained.
 
-**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]]
+**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]]
 {: .nb-path}
 
-## Intuition
-Imagine estimating the average height in a country. You do not need to measure everyone: measuring 100 random people gives a good, if slightly noisy, answer, and it is 100,000 times cheaper. The full-data gradient is also just an average (of per-example gradients), so a random sample estimates it well.
+## A gradient is an average, so sample it
 
-The price is noise. Each step points *roughly* downhill rather than exactly downhill, so the path wobbles. Early in training this hardly matters, because you are far from the minimum and any downhill-ish step helps. Near the minimum the noise keeps the parameters jittering around it, which is why the learning rate is usually decreased over time.
-
-## The idea
-Most training losses are averages over $$N$$ examples:
+Imagine estimating the average height in a country. You do not need to measure everyone: measuring 100 random people gives a good, if slightly noisy, answer, and it is 100,000 times cheaper. The full-data gradient is also just an average, so a random sample estimates it well. Most training losses average over $$N$$ examples:
 
 $$
 L(\theta) = \frac{1}{N} \sum_{i=1}^{N} \ell_i(\theta), \qquad \nabla L(\theta) = \frac{1}{N} \sum_{i=1}^{N} \nabla \ell_i(\theta),
@@ -29,21 +25,45 @@ $$
 \hat g = \frac{1}{b} \sum_{i \in B} \nabla \ell_i(\theta), \qquad \theta \leftarrow \theta - \eta \, \hat g .
 $$
 
-Two facts make this work:
+In practice the data are shuffled once per **epoch** (one pass over the data) and cut into consecutive mini-batches. The shuffle matters: if the data are sorted (say, all cats then all dogs), consecutive mini-batches are not random samples and training can oscillate badly. "SGD" in papers almost always means mini-batch SGD; the original version uses $$b = 1$$.
 
-- **Unbiased.** If $$B$$ is drawn uniformly at random, $$\mathbb{E}[\hat g] = \nabla L(\theta)$$: on average the step is the true gradient step (see [[Expectation]]).
-- **Variance shrinks with batch size.** If the per-example gradients have variance $$\sigma^2$$ and the batch is sampled with replacement, $$\mathrm{Var}[\hat g] = \sigma^2 / b$$. Quadrupling the batch only halves the noise's standard deviation, while costing four times as much compute per step.
+The price is noise. Each step points *roughly* downhill rather than exactly downhill, so the path wobbles. Two facts make the trade worth it: the estimate is right on average, and its noise shrinks in a predictable way with $$b$$.
 
-In practice the data are shuffled once per **epoch** (one pass over the data) and cut into consecutive mini-batches. "SGD" in papers almost always means mini-batch SGD; the original version uses $$b = 1$$.
+## Why the mini-batch gradient is unbiased
 
-**Learning-rate schedules.** With a constant $$\eta$$, SGD converges to a *noise ball* around the minimum whose size grows with $$\eta$$. Decaying $$\eta$$ (step decay, cosine decay, or $$\eta_t \propto 1/t$$ in theory) shrinks the ball. Deep learning schedules usually also start with a short **warm-up** where $$\eta$$ ramps up from near zero.
+Draw one index $$i$$ uniformly from $$\{1, \dots, N\}$$. Each example has probability $$1/N$$, so the expected gradient is ([[Expectation and Variance|expectation]])
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":1,"steps":60}'></div>
-<figcaption>Figure 1. Fitting ŷ = w·x + b to 40 points by squared loss, from the same start. Full-batch gradient descent (blue) follows a smooth path to the minimum (green); SGD with one random example per step (orange) gets to the same region about as fast, at 1/40 of the cost per step, but then keeps jittering around the minimum, and its loss curve (right) stalls on a noisy plateau. Try it: raise the batch size and the jitter shrinks (at 40 the two paths coincide); lower η and the plateau drops, at the price of a slower start. Click the plot to start elsewhere.</figcaption>
-</figure>
+$$
+\mathbb{E}\big[\nabla \ell_i(\theta)\big] = \sum_{i=1}^{N} \frac{1}{N}\, \nabla \ell_i(\theta) = \nabla L(\theta).
+$$
 
-## Worked example
+A mini-batch averages $$b$$ such draws, and expectation is linear, so
+
+$$
+\mathbb{E}[\hat g] = \frac{1}{b}\sum_{j=1}^{b} \mathbb{E}\big[\nabla \ell_{i_j}(\theta)\big] = \frac{1}{b} \cdot b \cdot \nabla L(\theta) = \nabla L(\theta).
+$$
+
+This only needs each drawn index to be uniform on its own, so it also holds when the batch is drawn without replacement (as with a shuffled epoch). On average, an SGD step is the full gradient step.
+
+## How the noise scales with batch size
+
+Let $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ be the spread of the per-example gradients around their mean (the total variance over all coordinates). If the $$b$$ indices are drawn independently (with replacement), the variance of a sum of independent terms is the sum of their variances:
+
+$$
+\operatorname{Var}[\hat g] = \frac{1}{b^2} \sum_{j=1}^{b} \operatorname{Var}\big[\nabla \ell_{i_j}\big] = \frac{1}{b^2} \cdot b\, \sigma^2 = \frac{\sigma^2}{b}.
+$$
+
+Without replacement the draws are slightly negatively correlated and the variance is a bit smaller, $$\frac{\sigma^2}{b} \cdot \frac{N - b}{N - 1}$$, which correctly drops to 0 when $$b = N$$ (the full gradient).
+
+So the noise's standard deviation falls like $$1/\sqrt{b}$$, while the cost per step grows like $$b$$. Quadrupling the batch only halves the noise, at four times the compute. Whether that is worth it depends on how the noise compares with the signal $$\lVert \nabla L \rVert$$:
+
+- Early in training $$\lVert \nabla L \rVert$$ is large, any downhill-ish step helps, and small batches are efficient.
+- Near a minimum $$\nabla L \to 0$$ but $$\sigma$$ does not, so the noise dominates and larger batches (or smaller steps) pay off.
+
+The ratio $$\sigma^2 / \lVert \nabla L \rVert^2$$, sometimes called the gradient noise scale, estimates the **critical batch size**: below it, doubling $$b$$ roughly halves the number of steps needed; well above it, extra examples per step are mostly wasted.
+
+## Fitting y = wx to three points by hand
+
 Fit $$\hat y = w x$$ (no bias) to three points $$(x, y) = (1, 2), (2, 4), (3, 5)$$ with per-example loss $$\ell_i(w) = (w x_i - y_i)^2$$, whose gradient is $$\nabla \ell_i(w) = 2 x_i (w x_i - y_i)$$. Start at $$w = 1$$ with $$\eta = 0.05$$.
 
 **Per-example gradients at w = 1:**
@@ -58,16 +78,84 @@ Fit $$\hat y = w x$$ (no bias) to three points $$(x, y) = (1, 2), (2, 4), (3, 5)
 
 **Noise:** the gradient estimate has variance $$\big((-2 + 7.33)^2 + (-8 + 7.33)^2 + (-12 + 7.33)^2\big)/3 \approx 16.9$$ (standard deviation about 4.1, more than half the size of the gradient itself). Averaging $$b$$ independently drawn examples divides this variance by $$b$$.
 
-The least-squares answer is $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \approx 1.786$$. Every possible SGD step moves toward it, some more than others.
+The least-squares answer is $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \approx 1.786$$. Every possible SGD step moves toward it, some more than others. But at $$w^\star$$ itself the per-example gradients are $$-0.43$$, $$-1.71$$ and $$+2.14$$: they average to zero, yet each single one is not zero, so SGD keeps moving. That is the next section.
 
-## Where it shows up
-- [[Data Parallelism]] splits one big mini-batch across many GPUs: each computes the gradient on its share and the gradients are averaged, which is exactly the mini-batch estimate above.
-- [[Q-Learning]] and [[Policy Gradients]] use the same idea with gradients estimated from sampled experience.
+## The noise ball: why SGD never quite settles
 
-## Pitfalls
-- **Not shuffling.** If the data are sorted (say, all cats then all dogs), consecutive mini-batches are not random samples and training can oscillate badly.
-- **Comparing losses step by step.** Mini-batch losses are noisy; look at a moving average or the full validation loss.
-- **Changing the batch size without retuning η.** A larger batch means less noise per step, and usually wants a larger learning rate.
+With a constant $$\eta$$, SGD does not converge to the minimum; it ends up jittering inside a **noise ball** around it. A 1-D quadratic shows how big the ball is. Let $$L(w) = \tfrac{a}{2} w^2$$ (minimum at 0, curvature $$a$$), and model the mini-batch gradient as the true gradient plus independent noise, $$\hat g = a w + \xi$$ with $$\mathbb{E}[\xi] = 0$$ and $$\operatorname{Var}[\xi] = s^2 / b$$. One step:
+
+$$
+w_{t+1} = w_t - \eta (a w_t + \xi_t) = (1 - \eta a)\, w_t - \eta\, \xi_t .
+$$
+
+The mean shrinks by $$1 - \eta a$$ per step, just as in [[Gradient Descent]], so it goes to 0. The variance $$v_t = \operatorname{Var}[w_t]$$ obeys ($$\xi_t$$ is independent of $$w_t$$)
+
+$$
+v_{t+1} = (1 - \eta a)^2\, v_t + \eta^2 \frac{s^2}{b}.
+$$
+
+It settles where $$v_{t+1} = v_t = v$$:
+
+$$
+v = \frac{\eta^2 s^2 / b}{1 - (1 - \eta a)^2} = \frac{\eta^2 s^2 / b}{\eta a\,(2 - \eta a)} = \frac{\eta\, s^2}{a\, b\,(2 - \eta a)} \approx \frac{\eta\, s^2}{2 a b} \quad (\eta a \ll 1).
+$$
+
+The size of the ball grows with the learning rate and shrinks with the batch size, through the ratio $$\eta / b$$. Halving $$\eta$$ or doubling $$b$$ halves the variance. In the three-point example ($$a = 28/3$$, $$s^2 = 2.57$$ at $$w^\star$$, $$\eta = 0.05$$, $$b = 1$$) the formula predicts a spread of about $$0.09$$ around $$w^\star = 1.786$$; a simulation gives about $$0.10$$ (the formula ignores that the noise also depends on $$w$$).
+
+This is also why mini-batch losses look noisy even when training is going well: judge progress by a moving average or by the full validation loss, not step by step.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":1,"steps":60}'></div>
+<figcaption>Figure 1. Fitting ŷ = w·x + b to 40 points by squared loss, from the same start. Full-batch gradient descent (blue) follows a smooth path to the minimum (green); SGD with one random example per step (orange) gets to the same region about as fast, at 1/40 of the cost per step, but then keeps jittering around the minimum, and its loss curve (right) stalls on a noisy plateau. Try it: raise the batch size and the jitter shrinks (at 40 the two paths coincide); lower η and the plateau drops, at the price of a slower start. Click the plot to start elsewhere.</figcaption>
+</figure>
+
+## Learning-rate schedules: warmup, then decay
+
+The noise ball suggests the classic recipe: a large $$\eta$$ early, to travel fast while the gradient signal is strong, and a small $$\eta$$ late, to shrink the ball. Theory for convex problems uses $$\eta_t \propto 1/t$$ or $$1/\sqrt{t}$$; deep learning uses smoother shapes. The most common today is **linear warmup followed by cosine decay**. With peak rate $$\eta_{\max}$$, floor $$\eta_{\min}$$, $$W$$ warmup steps and $$T$$ steps in total:
+
+$$
+\eta_t = \eta_{\max}\,\frac{t}{W} \quad (t < W), \qquad \eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\Big(1 + \cos\Big(\pi\,\frac{t - W}{T - W}\Big)\Big) \quad (t \ge W).
+$$
+
+The cosine starts flat (little decay early, while progress is fast), falls fastest in the middle, and flattens again as it reaches $$\eta_{\min}$$. Llama 2, for example, used 2000 warmup steps and a cosine decay to 10% of the peak rate.
+
+**Why warm up?** At initialization the network is far from any good region, gradients can be large, and the curvature can be high. Recall from [[Gradient Descent]] that a step is only stable when $$\eta$$ is below about $$2/\lambda_{\max}$$: the peak rate that is fine later can make the first steps diverge (a loss spike, or NaN). Ramping up gives the parameters time to move into a calmer region first. With [[Momentum and Adam|Adam]] there is a second reason: its per-parameter step sizes come from running averages of squared gradients, which are poor estimates during the first steps.
+
+**Why decay at the end?** Lowering $$\eta$$ shrinks the noise ball, so the loss typically drops noticeably during the final decay. That observation underlies the **warmup-stable-decay** (WSD) schedule: hold $$\eta$$ constant after warmup and decay only in a short final phase. Its advantage is flexibility: the constant phase can be stopped at any point and branched into a decay, so one run serves several training lengths.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 240" width="600" role="img" aria-label="Learning rate against training step for warmup plus cosine decay and for warmup-stable-decay">
+<line class="grid" x1="60" y1="40" x2="540" y2="40"/>
+<line class="grid" x1="60" y1="120" x2="540" y2="120"/>
+<line class="grid" x1="60" y1="184" x2="540" y2="184"/>
+<line class="ax" x1="60" y1="200" x2="548" y2="200"/>
+<line class="ax" x1="60" y1="200" x2="60" y2="32"/>
+<text class="ts" x="54" y="44" text-anchor="end">η_max</text>
+<text class="ts" x="54" y="124" text-anchor="end">0.5</text>
+<text class="ts" x="54" y="188" text-anchor="end">0.1</text>
+<text class="ts tc" x="60" y="214">0</text>
+<text class="ts tc" x="252" y="214">400</text>
+<text class="ts tc" x="444" y="214">800</text>
+<text class="ts tc" x="540" y="214">1000</text>
+<line class="cm dash" x1="84" y1="40" x2="84" y2="200"/>
+<text class="ts" x="88" y="194">warmup (50 steps)</text>
+<path class="c1 thick" d="M60,200 L64.8,168 L69.6,136 L74.4,104 L79.2,72 L84,40 L91.7,40.1 L99.5,40.4 L107.2,40.9 L114.9,41.6 L122.6,42.5 L130.4,43.6 L138.1,44.9 L145.8,46.4 L153.6,48.1 L161.3,50 L169,52 L176.7,54.2 L184.5,56.6 L192.2,59.1 L199.9,61.8 L207.7,64.6 L215.4,67.5 L223.1,70.6 L230.8,73.8 L238.6,77.1 L246.3,80.5 L254,84 L261.8,87.6 L269.5,91.2 L277.2,94.9 L284.9,98.7 L292.7,102.4 L300.4,106.3 L308.1,110.1 L315.9,113.9 L323.6,117.7 L331.3,121.6 L339.1,125.3 L346.8,129.1 L354.5,132.8 L362.2,136.4 L370,140 L377.7,143.5 L385.4,146.9 L393.2,150.2 L400.9,153.4 L408.6,156.5 L416.3,159.4 L424.1,162.2 L431.8,164.9 L439.5,167.4 L447.3,169.8 L455,172 L462.7,174 L470.4,175.9 L478.2,177.6 L485.9,179.1 L493.6,180.4 L501.4,181.5 L509.1,182.4 L516.8,183.1 L524.5,183.6 L532.3,183.9 L540,184"/>
+<path class="c2 thick dash" d="M60,200 L84,40 L444,40 L540,184"/>
+<text class="t tc" x="300" y="234">training step t (of T = 1000)</text>
+<line class="c1 thick" x1="330" y1="70" x2="354" y2="70"/>
+<text class="ts" x="360" y="74">warmup + cosine decay</text>
+<line class="c2 thick dash" x1="330" y1="90" x2="354" y2="90"/>
+<text class="ts" x="360" y="94">warmup-stable-decay</text>
+<text class="tb tc" x="300" y="22">Learning rate during training (η_min = 0.1 η_max)</text>
+</svg>
+<figcaption>Figure 2. Two common schedules over 1000 steps with 50 warmup steps. Cosine (blue) decays smoothly from the peak to the floor; it is halfway down at the midpoint of the decay. Warmup-stable-decay (orange) holds the peak and decays only over the last 200 steps, so the same run can be stopped and decayed at any length.</figcaption>
+</figure>
+
+## Batch size and learning rate together
+
+Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. A common heuristic for SGD is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps. The rule breaks down once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]]. So changing the batch size without retuning $$\eta$$ is a common mistake.
+
+Large batches matter because of hardware: [[Data Parallelism]] splits one big mini-batch across many GPUs, each computes the gradient on its share, and the gradients are averaged, which is exactly the estimate $$\hat g$$ above. The same sampled-gradient idea drives reinforcement learning, where [[Q-Learning]] and [[Policy Gradients]] estimate gradients from sampled experience.
 
 ## Learn more
 - [CS229 lecture notes](https://cs229.stanford.edu/): batch vs stochastic gradient descent for least squares, in the linear regression chapter.

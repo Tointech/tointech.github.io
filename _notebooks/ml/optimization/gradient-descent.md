@@ -11,12 +11,11 @@ aliases: [GD]
 **Builds on:** [[Derivatives]] · [[Gradients]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Momentum and Adam]] · [[Convexity]] · [[Backpropagation]]
 {: .nb-path}
 
-## Intuition
+## Walking downhill
 You are standing on a foggy hillside and want to reach the valley floor. You cannot see the valley, but you can feel the slope under your feet. The sensible plan: face the steepest downhill direction, take a step, feel the slope again, repeat.
 
 The loss $$L(\theta)$$ is the height of the hill, the parameters $$\theta$$ are your position, and the [[Gradient]] $$\nabla_\theta L$$ points straight *uphill*. So you step in the direction $$-\nabla_\theta L$$. The only real decision is the **step size**: tiny steps waste time, huge steps overshoot the valley and land higher up on the other side.
 
-## The idea
 Repeat until the loss stops improving:
 
 $$
@@ -27,7 +26,15 @@ $$
 - $$\nabla_\theta L(\theta_t)$$: the gradient, one partial derivative per parameter.
 - $$\eta > 0$$: the **learning rate** (step size), the most important hyperparameter in deep learning.
 
-**Why it goes down.** A first-order [[Taylor Expansion]] around $$\theta$$ with step $$-\eta g$$, where $$g = \nabla_\theta L(\theta)$$, gives
+The algorithm in full:
+
+1. Initialise $$\theta_0$$ (randomly for neural networks, zeros are fine for linear models).
+2. For $$t = 0, 1, 2, \dots$$: compute $$g_t = \nabla_\theta L(\theta_t)$$ and set $$\theta_{t+1} = \theta_t - \eta g_t$$.
+3. Stop when $$\lVert g_t \rVert$$ is tiny, the validation loss stops improving, or the compute budget runs out.
+
+## Why a small step always helps
+
+A first-order [[Taylor Expansion]] around $$\theta$$ with step $$-\eta g$$, where $$g = \nabla_\theta L(\theta)$$, gives
 
 $$
 L(\theta - \eta g) \approx L(\theta) - \eta \, g^\top g = L(\theta) - \eta \lVert g \rVert^2 ,
@@ -35,13 +42,69 @@ $$
 
 which is smaller than $$L(\theta)$$ whenever $$g \neq 0$$ and $$\eta$$ is small enough for the linear approximation to hold. By Cauchy–Schwarz (see [[Dot Product and Norms]]), $$-g$$ is the direction in which a unit step decreases $$L$$ the fastest.
 
-**How big can the step be?** Take a 1-D quadratic $$L(w) = \tfrac{a}{2} w^2$$ with curvature $$a > 0$$. The update is $$w \leftarrow w - \eta a w = (1 - \eta a)\, w$$, so the error is multiplied by $$1 - \eta a$$ every step:
+## How big can the step be?
+
+Take a 1-D quadratic $$L(w) = \tfrac{a}{2} w^2$$ with curvature $$a > 0$$. The update is $$w \leftarrow w - \eta a w = (1 - \eta a)\, w$$, so the error is multiplied by $$1 - \eta a$$ every step:
 
 - $$0 < \eta < 1/a$$: shrinks smoothly; $$\eta = 1/a$$: lands exactly on the minimum in one step;
 - $$1/a < \eta < 2/a$$: overshoots and oscillates, but still converges;
 - $$\eta > 2/a$$: the error grows every step, so GD **diverges**.
 
-In many dimensions, a quadratic bowl has a different curvature along each eigenvector of its [[Hessian]] (its [[Eigenvalues]] $$\lambda_i$$), and each direction is multiplied by $$1 - \eta \lambda_i$$. Stability needs $$\eta < 2/\lambda_{\max}$$, but progress along the flattest direction is only $$\eta \lambda_{\min}$$ per step. The ratio $$\kappa = \lambda_{\max} / \lambda_{\min}$$ (the **condition number**) therefore decides how slow plain GD is: long, narrow valleys are hard.
+### Three step sizes on (w − 3)²
+
+Minimise $$L(w) = (w - 3)^2$$ starting from $$w_0 = 0$$. The derivative is $$L'(w) = 2(w - 3)$$, so the update is $$w \leftarrow w - 2\eta (w - 3)$$. The curvature is $$a = 2$$, so we expect convergence for $$\eta < 2/a = 1$$.
+
+**η = 0.1** (the distance to 3 is multiplied by $$1 - 2\eta = 0.8$$ each step):
+
+| step $$t$$ | $$w_t$$ | gradient $$2(w_t - 3)$$ | loss $$L(w_t)$$ |
+|---|---|---|---|
+| 0 | 0 | −6 | 9 |
+| 1 | 0 − 0.1·(−6) = 0.6 | −4.8 | 5.76 |
+| 2 | 0.6 + 0.48 = 1.08 | −3.84 | 3.6864 |
+| 3 | 1.464 | −3.072 | 2.3593 |
+| 4 | 1.7712 | −2.4576 | 1.5099 |
+
+Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 0.8^t$$, so the loss falls by a factor $$0.64$$ per step.
+
+**η = 0.5** gives factor $$1 - 2 \cdot 0.5 = 0$$: one step from 0 lands on $$w_1 = 0 + 0.5 \cdot 6 = 3$$ exactly.
+
+**η = 1.1** gives factor $$1 - 2.2 = -1.2$$: $$w$$ goes $$0 \to 6.6 \to -1.32 \to 8.184 \to -3.22$$, and the loss goes $$9 \to 12.96 \to 18.66 \to 26.87 \to 38.70$$. Too large a step makes things worse every time.
+
+## Narrow valleys: one eigen-direction at a time
+
+Near a minimum $$\theta^\ast$$, any smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves locally everywhere. Take
+
+$$
+L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
+$$
+
+where $$A$$ is the [[Hessian]], symmetric with positive [[Eigenvalues]] $$\lambda_1 \ge \dots \ge \lambda_d > 0$$. The gradient is $$A(\theta - \theta^\ast)$$. Track the error $$e_t = \theta_t - \theta^\ast$$ through one step:
+
+$$
+e_{t+1} = e_t - \eta A e_t = (I - \eta A)\, e_t.
+$$
+
+Now change coordinates to the eigenvectors of $$A$$. Write $$A = Q \Lambda Q^\top$$ with $$Q$$ orthogonal and $$\Lambda$$ diagonal, and let $$c_t = Q^\top e_t$$ be the error measured along each eigenvector. Multiplying the step by $$Q^\top$$ and using $$Q^\top Q = I$$:
+
+$$
+c_{t+1} = Q^\top (I - \eta Q \Lambda Q^\top)\, Q\, c_t = (I - \eta \Lambda)\, c_t .
+$$
+
+$$I - \eta\Lambda$$ is diagonal, so the coordinates do not interact: along eigenvector $$i$$ the error is multiplied by $$1 - \eta\lambda_i$$ every step, exactly the 1-D story above with $$a = \lambda_i$$. After $$t$$ steps, $$c_{t,i} = (1 - \eta\lambda_i)^t\, c_{0,i}$$.
+
+**Stability.** Every factor must have $$\lvert 1 - \eta\lambda_i \rvert < 1$$, and the strictest one is the steepest direction:
+
+$$
+0 < \eta < \frac{2}{\lambda_{\max}}.
+$$
+
+**Speed.** The slowest coordinate sets the pace. With rate $$\rho(\eta) = \max_i \lvert 1 - \eta\lambda_i \rvert$$, only the two extremes matter: $$1 - \eta\lambda_{\min}$$ (the flattest direction, too slow if $$\eta$$ is small) and $$\eta\lambda_{\max} - 1$$ (the steepest, overshooting if $$\eta$$ is large). The best $$\eta$$ balances them:
+
+$$
+1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1 \quad\Longrightarrow\quad \eta^\ast = \frac{2}{\lambda_{\min} + \lambda_{\max}}, \qquad \rho^\ast = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
+$$
+
+where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. In Figure 1, $$\lambda = 1$$ and $$10$$, so $$\eta^\ast = 2/11 = 0.18$$ and the error shrinks by $$\rho^\ast = 9/11 = 0.82$$ per step. To shrink the error 1000-fold takes about 34 steps at $$\kappa = 10$$, about 345 at $$\kappa = 100$$, and about 3,450 at $$\kappa = 1000$$: the number of steps grows in proportion to $$\kappa$$. Long, narrow valleys are slow because one learning rate must serve every direction. Feature scaling, preconditioning (Adam's per-parameter step sizes) and [[Momentum and Adam|momentum]] all attack $$\kappa$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 240" width="600" role="img" aria-label="Gradient descent paths on elongated elliptical contours for a small and a large learning rate">
@@ -128,40 +191,41 @@ In many dimensions, a quadratic bowl has a different curvature along each eigenv
 <figcaption>Try it: the same bowl as Figure 1, L = ½(x² + 10y²). At η = 0.19 the path zig-zags across the steep y-direction; lower η to 0.03 and it stops zig-zagging but crawls along x; push η just past 0.2 and it diverges. Then, at a small η, raise the momentum to 0.9 and watch the shallow direction get covered much faster. Click the plot to start somewhere else.</figcaption>
 </figure>
 
-The algorithm in full:
+This is also why feature scaling matters. If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardise inputs first.
 
-1. Initialise $$\theta_0$$ (randomly for neural networks, zeros are fine for linear models).
-2. For $$t = 0, 1, 2, \dots$$: compute $$g_t = \nabla_\theta L(\theta_t)$$ and set $$\theta_{t+1} = \theta_t - \eta g_t$$.
-3. Stop when $$\lVert g_t \rVert$$ is tiny, the validation loss stops improving, or the compute budget runs out.
+## Beyond quadratics: smoothness and the descent lemma
 
-## Worked example
-Minimise $$L(w) = (w - 3)^2$$ starting from $$w_0 = 0$$. The derivative is $$L'(w) = 2(w - 3)$$, so the update is $$w \leftarrow w - 2\eta (w - 3)$$. The curvature is $$a = 2$$, so we expect convergence for $$\eta < 2/a = 1$$.
+Real losses are not quadratic, but the same bound holds if the curvature never exceeds some $$\beta$$ (often written $$L$$ in the literature): the loss is **$$\beta$$-smooth** when its gradient changes at most $$\beta$$ times as fast as $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Then the loss lies under a quadratic around any point:
 
-**η = 0.1** (the distance to 3 is multiplied by $$1 - 2\eta = 0.8$$ each step):
+$$
+L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
+$$
 
-| step $$t$$ | $$w_t$$ | gradient $$2(w_t - 3)$$ | loss $$L(w_t)$$ |
-|---|---|---|---|
-| 0 | 0 | −6 | 9 |
-| 1 | 0 − 0.1·(−6) = 0.6 | −4.8 | 5.76 |
-| 2 | 0.6 + 0.48 = 1.08 | −3.84 | 3.6864 |
-| 3 | 1.464 | −3.072 | 2.3593 |
-| 4 | 1.7712 | −2.4576 | 1.5099 |
+Plug in the GD step $$\theta' = \theta - \eta g$$:
 
-Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 0.8^t$$, so the loss falls by a factor $$0.64$$ per step.
+$$
+L(\theta - \eta g) \le L(\theta) - \eta \lVert g \rVert^2 + \frac{\beta \eta^2}{2}\lVert g \rVert^2 = L(\theta) - \eta\Big(1 - \frac{\beta\eta}{2}\Big)\lVert g \rVert^2 .
+$$
 
-**η = 0.5** gives factor $$1 - 2 \cdot 0.5 = 0$$: one step from 0 lands on $$w_1 = 0 + 0.5 \cdot 6 = 3$$ exactly.
+This **descent lemma** makes the Taylor argument precise. For $$\eta < 2/\beta$$ the bracket is positive and every step lowers the loss; $$\eta = 1/\beta$$ gives the largest guaranteed drop, $$\lVert g \rVert^2 / (2\beta)$$. Adding up the drops over $$T$$ steps (they cannot exceed the total height $$L(\theta_0) - L_{\min}$$) gives
 
-**η = 1.1** gives factor $$1 - 2.2 = -1.2$$: $$w$$ goes $$0 \to 6.6 \to -1.32 \to 8.184 \to -3.22$$, and the loss goes $$9 \to 12.96 \to 18.66 \to 26.87 \to 38.70$$. Too large a step makes things worse every time.
+$$
+\min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
+$$
 
-## Where it shows up
+so the gradient must become small. This holds for non-convex losses too: GD always reaches a flat point. Whether that point is a global minimum needs more, such as [[Convexity]]. For neural networks GD finds *a* low point, not *the* lowest; in high dimensions saddle points and flat regions are a bigger practical issue than bad local minima.
+
+## Setting the learning rate, and what comes next
+
+In deep learning the curvature is not fixed. Full-batch GD on neural networks has been observed to increase the sharpness $$\lambda_{\max}$$ until it hovers around $$2/\eta$$, the edge of stability, where the loss keeps falling but not monotonically. This is one reason learning rates in practice are found by trying a few values and are changed over training by a schedule ([[Stochastic Gradient Descent]]).
+
+Loss exploding or becoming NaN usually means $$\eta$$ is too big; loss barely moving means too small. Try values on a log scale (1e-1, 1e-2, 1e-3, ...).
+
+Where GD goes from here:
+
 - [[Linear Regression]] and [[Logistic Regression]] are fit by GD when the data are large or no closed form exists.
 - [[Backpropagation]] is the algorithm that computes $$\nabla_\theta L$$ for a [[Neural Networks|neural network]] efficiently; [[Stochastic Gradient Descent]] replaces the exact gradient by a cheap mini-batch estimate, which is what is actually run in practice.
 - [[Convexity]] is the condition under which GD is guaranteed to find the global minimum; [[Policy Gradients]] run the same idea uphill (gradient *ascent*) on expected reward.
-
-## Pitfalls
-- **Wrong learning rate.** Loss exploding or becoming NaN usually means $$\eta$$ is too big; loss barely moving means too small. Try values on a log scale (1e-1, 1e-2, 1e-3, ...).
-- **Unscaled features.** If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardise inputs first.
-- **Non-convex losses.** For neural networks GD finds *a* low point, not *the* lowest; in high dimensions saddle points and flat regions are a bigger practical issue than bad local minima.
 
 ## Learn more
 - [CS229 lecture notes](https://cs229.stanford.edu/): the linear regression chapter introduces batch gradient descent (the LMS rule) and stochastic gradient descent side by side.

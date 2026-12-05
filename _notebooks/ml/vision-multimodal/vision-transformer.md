@@ -11,37 +11,10 @@ aliases: [ViT]
 **Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
 
-## Intuition
+## An image as a sentence of patches
 A Transformer eats a sequence of vectors. A sentence is easy: one vector per token. An image is a grid of pixels, and one token per pixel would be far too many: a 224×224 image has 50,176 pixels, and attention cost grows with the square of the sequence length.
 
 The ViT trick is to **tile** the image like a mosaic. Cut it into 16×16 squares, flatten each square into one long vector, and map that vector linearly to the model width. A 224×224 image becomes a "sentence" of (224/16)² = 196 "visual words". Add a learned position vector to each so the model knows where the patch came from, prepend one extra learnable token ([CLS]) whose final state summarises the image, and run a standard Transformer encoder. That is the whole model.
-
-## The idea
-**Patchify.** An image $$x \in \mathbb{R}^{H \times W \times C}$$ is split into $$N$$ non-overlapping patches of size $$P \times P$$, each flattened to $$x_p^i \in \mathbb{R}^{P^2 C}$$:
-
-$$
-N = \frac{H W}{P^2}, \qquad \text{e.g. } \frac{224 \cdot 224}{16^2} = 14^2 = 196 \text{ patches, each of length } 16 \cdot 16 \cdot 3 = 768 .
-$$
-
-**Embed.** One shared matrix $$E \in \mathbb{R}^{(P^2 C) \times D}$$ maps every patch to a $$D$$-dimensional token. A learnable vector $$x_{\text{cls}}$$ is prepended and learnable position embeddings $$E_{\text{pos}} \in \mathbb{R}^{(N+1) \times D}$$ are added:
-
-$$
-z_0 = \big[\, x_{\text{cls}};\ x_p^1 E;\ x_p^2 E;\ \dots;\ x_p^N E \,\big] + E_{\text{pos}} .
-$$
-
-The patch projection is exactly a convolution with kernel size $$P$$ and stride $$P$$, which is how it is implemented in practice.
-
-**Encode.** $$L$$ pre-norm Transformer blocks (multi-head self-attention, then an MLP, each with a residual connection and layer norm):
-
-$$
-z'_\ell = \mathrm{MSA}(\mathrm{LN}(z_{\ell-1})) + z_{\ell-1}, \qquad z_\ell = \mathrm{MLP}(\mathrm{LN}(z'_\ell)) + z'_\ell, \qquad \ell = 1, \dots, L .
-$$
-
-**Classify.** The final state of the [CLS] token, $$y = \mathrm{LN}(z_L^0)$$, goes through a small head (a linear layer at fine-tuning time) to give class logits for a [[Softmax]]. Averaging all patch tokens instead of using [CLS] works about as well.
-
-**Sizes.** ViT-B/16 means "Base model, 16×16 patches": $$L = 12$$, $$D = 768$$, 12 heads, about 86M parameters. ViT-L/16 has $$L = 24$$, $$D = 1024$$, about 307M. The "/14" variants (ViT-L/14 in [[CLIP]]) use 14×14 patches, so 224 pixels give 16² = 256 tokens.
-
-**Cost versus inductive bias.** Self-attention over $$N$$ tokens costs $$O(N^2 D)$$ per layer, and $$N$$ scales as $$1/P^2$$, so **halving the patch size multiplies the attention cost by 16**. A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **locality** (a filter sees only a small neighbourhood) and **translation equivariance** (the same filter everywhere). ViT has almost none: every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. That flexibility is why ViTs need more data. In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularisation, or with self-supervised pre-training ([[Contrastive Learning]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 230" width="620" role="img" aria-label="ViT pipeline: image cut into 9 patches, each projected to a token, CLS token prepended, position embeddings added, Transformer encoder, head on the CLS output">
@@ -75,13 +48,20 @@ $$
 <figcaption>Figure 1. The whole ViT. Each patch becomes one token through the same linear map E; a learnable [CLS] token (orange) is prepended; position embeddings (green) are added; a standard Transformer encoder mixes all tokens; the [CLS] output is classified.</figcaption>
 </figure>
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
-<figcaption>Try it: drop the patch size from 16 to 8. The token count goes from 196 to 784 (4×) and the attention cost by 16×. Then raise the image size to see why high-resolution inputs are expensive.</figcaption>
-</figure>
+## Patchify and embed
+An image $$x \in \mathbb{R}^{H \times W \times C}$$ is split into $$N$$ non-overlapping patches of size $$P \times P$$, each flattened to $$x_p^i \in \mathbb{R}^{P^2 C}$$:
 
-## Worked example
-**A toy patchify.** A 4×4 grayscale image with pixel values 1 to 16 (row by row) and $$P = 2$$ gives $$N = 16/4 = 4$$ patches, read in raster order:
+$$
+N = \frac{H W}{P^2}, \qquad \text{e.g. } \frac{224 \cdot 224}{16^2} = 14^2 = 196 \text{ patches, each of length } 16 \cdot 16 \cdot 3 = 768 .
+$$
+
+One shared matrix $$E \in \mathbb{R}^{(P^2 C) \times D}$$ maps every patch to a $$D$$-dimensional token. A learnable vector $$x_{\text{cls}}$$ is prepended and learnable position embeddings $$E_{\text{pos}} \in \mathbb{R}^{(N+1) \times D}$$ are added:
+
+$$
+z_0 = \big[\, x_{\text{cls}};\ x_p^1 E;\ x_p^2 E;\ \dots;\ x_p^N E \,\big] + E_{\text{pos}} .
+$$
+
+**Patchifying a 4×4 image by hand.** A 4×4 grayscale image with pixel values 1 to 16 (row by row) and $$P = 2$$ gives $$N = 16/4 = 4$$ patches, read in raster order:
 
 $$
 \begin{pmatrix} 1 & 2 & 3 & 4 \\ 5 & 6 & 7 & 8 \\ 9 & 10 & 11 & 12 \\ 13 & 14 & 15 & 16 \end{pmatrix} \;\to\; x_p^1 = (1, 2, 5, 6),\ x_p^2 = (3, 4, 7, 8),\ x_p^3 = (9, 10, 13, 14),\ x_p^4 = (11, 12, 15, 16) .
@@ -95,27 +75,73 @@ $$
 
 The four tokens are $$(3.5, 1)$$, $$(5.5, 1)$$, $$(11.5, 1)$$, $$(13.5, 1)$$: brightness differs, the horizontal gradient is the same everywhere. A real $$E$$ is learned and its columns end up looking like edge and colour filters, just like a CNN's first layer.
 
-**Real sizes (ViT-B/16 at 224×224).**
+## The patch embedding is a strided convolution
+Flatten-then-multiply is exactly what a convolution with kernel size $$P$$ and **stride** $$P$$ computes, and that is how it is implemented in practice. Take a convolution with $$C$$ input channels and $$D$$ output channels (filters), each filter of size $$P \times P \times C$$:
+
+- At one position, each filter takes a dot product with the $$P \times P \times C$$ window under it: $$P^2 C$$ multiply-adds, one output number. With $$D$$ filters that is $$D$$ numbers, the same as $$x_p^i E$$ when column $$j$$ of $$E$$ is filter $$j$$ unrolled into a vector.
+- With stride $$P$$ the filter jumps a whole patch each time, so the windows tile the image without overlap: exactly the $$N$$ patches.
+- The output is an $$(H/P) \times (W/P) \times D$$ grid; reading it row by row gives the $$N$$ tokens.
+
+So the parameter count is the same either way, $$P^2 C D$$ plus $$D$$ biases. A ViT is therefore a "CNN" with a single convolution layer whose stride equals its kernel; everything after it is attention. Note what this layer does *not* do: it never looks across a patch border, so any interaction between neighbouring patches has to be learned by attention.
+
+## A standard Transformer encoder
+$$L$$ pre-norm Transformer blocks (multi-head self-attention, then an MLP, each with a residual connection and layer norm):
+
+$$
+z'_\ell = \mathrm{MSA}(\mathrm{LN}(z_{\ell-1})) + z_{\ell-1}, \qquad z_\ell = \mathrm{MLP}(\mathrm{LN}(z'_\ell)) + z'_\ell, \qquad \ell = 1, \dots, L .
+$$
+
+## CLS token or mean pooling
+The encoder outputs $$N + 1$$ vectors, but a classifier needs one. Two ways to get it:
+
+- **[CLS] token** (borrowed from BERT). The extra token carries no image content of its own. In every layer it attends to all patches, so it can act as a learned "summary slot". Its final state, $$y = \mathrm{LN}(z_L^0)$$, goes through a small head (a linear layer at fine-tuning time) to give class logits for a [[Softmax]].
+- **Mean pooling** (global average pooling, as at the end of a ResNet). Drop [CLS] and average the $$N$$ patch outputs: $$y = \mathrm{LN}\big(\tfrac{1}{N} \sum_{i=1}^{N} z_L^i\big)$$. Every patch contributes equally, and no extra token is needed.
+
+The ViT paper found the two about equally good once the learning rate is tuned for each. A third option, attention pooling, learns one query vector that attends over the patch outputs, a weighted mean with learned weights. For tasks that need *where* as well as *what* (segmentation, detection, [[Vision-Language Models]]), no pooling is done: all patch outputs are kept.
+
+## Model sizes and token counts
+ViT-B/16 means "Base model, 16×16 patches": $$L = 12$$, $$D = 768$$, 12 heads, about 86M parameters. ViT-L/16 has $$L = 24$$, $$D = 1024$$, about 307M. The "/14" variants (ViT-L/14 in [[CLIP]]) use 14×14 patches, so 224 pixels give 16² = 256 tokens.
+
+Concretely, for ViT-B/16 at 224×224:
 
 1. Tokens: $$(224/16)^2 = 196$$ patches, plus [CLS] = 197.
 2. Each patch has $$16 \cdot 16 \cdot 3 = 768$$ numbers; $$E$$ maps 768 → 768, so it has $$768 \cdot 768 + 768 = 590{,}592$$ parameters (with bias).
 3. Position embeddings: $$197 \cdot 768 = 151{,}296$$ parameters.
 4. Attention scores per head per layer: $$197^2 \approx 38{,}800$$ entries.
 5. Patch size 8 instead: $$28^2 = 784$$ tokens, $$(784/196)^2 = 16$$ times the attention cost. Patch size 32: 49 tokens, 1/16 of the cost.
-6. Fine-tuning at 384×384 with $$P = 16$$: $$24^2 = 576$$ tokens, about $$8.6\times$$ the attention cost of 224. The 14×14 grid of learned position embeddings no longer fits a 24×24 grid, so it is resized by 2D interpolation.
 
-## Where it shows up
+## Cost: patch size is the compute knob
+Self-attention over $$N$$ tokens costs $$O(N^2 D)$$ per layer, and $$N$$ scales as $$1/P^2$$, so **halving the patch size multiplies the attention cost by 16**. The MLPs and projections cost $$O(N D^2)$$, so they only grow 4×. That is why patch size, not parameter count, is the main compute knob of a ViT.
+
+So patch size is not a detail: ViT-B/16 and ViT-B/8 have nearly the same parameters but 16× different attention cost.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
+<figcaption>Try it: drop the patch size from 16 to 8. The token count goes from 196 to 784 (4×) and the attention cost by 16×. Then raise the image size to see why high-resolution inputs are expensive.</figcaption>
+</figure>
+
+## Changing resolution after pre-training
+Models are often pre-trained at 224×224 and fine-tuned at a higher resolution with the same patch size. At 384×384 with $$P = 16$$: $$24^2 = 576$$ tokens, about $$8.6\times$$ the attention cost of 224. The 14×14 grid of learned position embeddings no longer fits a 24×24 grid, so it is resized by 2D interpolation.
+
+Skipping this step silently breaks a pre-trained model (or crashes it on a shape mismatch).
+
+The same care applies to preprocessing: each checkpoint expects its own resize, crop and normalisation; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
+
+## Inductive bias: why ViTs need more data
+A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **locality** (a filter sees only a small neighbourhood) and **translation equivariance** (the same filter everywhere). ViT has almost none: every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. That flexibility is why ViTs need more data.
+
+Think of an inductive bias as knowledge the architecture gets for free. A CNN filter that learns to detect an edge in the top-left corner detects it everywhere, because the same weights slide over the whole image; one example teaches every location. A ViT has to discover from examples that nearby pixels matter more than distant ones and that a cat in the corner is still a cat. Its hypothesis class is larger, so (as in the [[Bias-Variance Tradeoff]]) it has lower bias but higher variance, and it needs more data to pin down the right function. The paper shows that with enough data it does learn these priors: the learned position embeddings end up encoding rows and columns (nearby patches get similar embeddings), and in early layers some heads attend only locally, like a convolution, while others already attend across the whole image.
+
+In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularisation, or with self-supervised pre-training ([[Contrastive Learning]]).
+
+The practical rule: on a small dataset, do not train a ViT from scratch. Without CNN priors it overfits; start from a pre-trained checkpoint, or use a CNN.
+
+## The ViT as a backbone for later chapters
 - [[CLIP]] uses a ViT (e.g. ViT-B/32, ViT-L/14) as its image tower; the [CLS] (or pooled) output is the image embedding.
 - [[Vision-Language Models]] keep *all* patch outputs, project them, and feed them to a language model as "visual tokens"; the token count above is their context budget.
 - [[Contrastive Learning]] and other self-supervised methods pre-train ViTs without labels; pathology foundation models are ViTs pre-trained this way on millions of tissue tiles.
 - [[Multiple Instance Learning]] runs a ViT on each 224×224 tile of a whole-slide image and aggregates the tile embeddings, because the full slide would be millions of tokens.
 - [[FLOPs and Memory of a Transformer]] and [[FlashAttention]] apply unchanged: a ViT is just a Transformer with a short, fixed-length sequence.
-
-## Pitfalls
-- **Patch size is a compute knob, not a detail.** ViT-B/16 and ViT-B/8 have nearly the same parameters but 16× different attention cost.
-- **Changing resolution without interpolating position embeddings** silently breaks a pre-trained model (or crashes it on a shape mismatch).
-- **Training from scratch on a small dataset.** Without CNN priors a ViT overfits; start from a pre-trained checkpoint, or use a CNN.
-- **Preprocessing mismatch.** Each checkpoint expects its own resize, crop and normalisation; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
 
 ## Learn more
 - [Dosovitskiy et al., An Image is Worth 16x16 Words (ViT)](https://arxiv.org/abs/2010.11929): Figure 1 and Section 3.1 for the model and equations; the experiments on pre-training data size for the inductive-bias story.

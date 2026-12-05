@@ -11,11 +11,9 @@ aliases: [Loss Function, Loss]
 **Builds on:** [[What Is Machine Learning]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]]<br>**Leads to:** [[Linear Regression]] · [[Logistic Regression]] · [[Softmax]] · [[Gradient Descent]]
 {: .nb-path}
 
-## Intuition
+## Three penalty schedules
 
 A loss is a penalty schedule. Squared loss is a strict teacher: being off by 2 costs four times as much as being off by 1, so one big miss dominates. Absolute loss is calmer: every unit of error costs the same. Cross-entropy, for classifiers that output probabilities, is merciless about *confident* mistakes: saying "1% chance" for something that then happens costs a lot.
-
-## The idea
 
 A loss $$\ell(\hat{y}, y)$$ compares one prediction with its target; training minimises the average over the data (the empirical risk). For regression, write the **residual** $$r = \hat{y} - y$$.
 
@@ -26,16 +24,6 @@ A loss $$\ell(\hat{y}, y)$$ compares one prediction with its target; training mi
 | Huber with threshold $$\delta$$ | $$\tfrac12 r^2$$ if $$\lvert r \rvert \le \delta$$, else $$\delta \lvert r \rvert - \tfrac12 \delta^2$$ | $$r$$ clipped to $$[-\delta, \delta]$$ | Gaussian core, Laplace tails |
 | Binary cross-entropy | $$-y \log p - (1 - y)\log(1 - p)$$ | $$p - y$$ (w.r.t. the logit) | Bernoulli |
 | Cross-entropy, $$K$$ classes | $$-\log p_{y}$$ | $$p - \text{onehot}(y)$$ (w.r.t. the logits) | Categorical |
-
-**Why these and not others?** Each is a negative log-likelihood. If you assume $$y = \hat{y} + \varepsilon$$ with Gaussian noise $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$, then
-
-$$
--\log p(y \mid x) = \frac{(y - \hat{y})^2}{2\sigma^2} + \text{const},
-$$
-
-so [[Maximum Likelihood Estimation|maximum likelihood]] *is* least squares. Laplace noise gives the absolute loss; a Bernoulli or categorical output gives cross-entropy ([[Cross-Entropy and KL Divergence]]). Choosing a loss is choosing a noise model.
-
-**What each one estimates.** If the model may only predict one constant $$c$$ for all targets, minimising MSE gives the *mean* of the targets and minimising MAE gives the *median*. That is why MAE and Huber are robust to outliers.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 262" width="600" role="img" aria-label="Squared, absolute and Huber loss against the residual; cross-entropy and squared error against the predicted probability of the true class">
@@ -91,28 +79,73 @@ so [[Maximum Likelihood Estimation|maximum likelihood]] *is* least squares. Lapl
 <figcaption>Figure 1. Left: squared loss grows quadratically, so large residuals dominate; absolute loss grows linearly; Huber is quadratic for ∣r∣ ≤ 1 and linear beyond. Right: cross-entropy −log p shoots up as the probability of the true class goes to 0, while squared error on a probability can never exceed 1.</figcaption>
 </figure>
 
-## Worked example
+## One big miss, by the numbers
 
-**Regression.** Targets $$y = (3, -1, 2)$$, predictions $$\hat{y} = (2.5, 0, 4)$$, so residuals $$r = (-0.5, 1, 2)$$.
+Targets $$y = (3, -1, 2)$$, predictions $$\hat{y} = (2.5, 0, 4)$$, so residuals $$r = (-0.5, 1, 2)$$.
 
 $$
 \text{MSE} = \tfrac13(0.25 + 1 + 4) = 1.75, \qquad \text{MAE} = \tfrac13(0.5 + 1 + 2) = 1.167.
 $$
 
-The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 3.5 = 57\%$$ of the MAE: squared loss lets the worst point steer the fit.
+The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 3.5 = 57\%$$ of the MAE: squared loss lets the worst point steer the fit. Note also that MSE depends on units (metres vs millimetres changes it by a factor $$10^6$$); compare models on the same scale.
 
-**Classification.** A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. Cross-entropy per example: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; mean $$0.973$$. Squared error on the same probabilities, $$(1-p)^2$$, gives $$0.01, 0.16, 0.81$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error, and its cross-entropy gradient stays large instead of fading. That is why classifiers are trained with cross-entropy.
+## One confident mistake, by the numbers
 
-## Where it shows up
+A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. Cross-entropy per example: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; mean $$0.973$$. Squared error on the same probabilities, $$(1-p)^2$$, gives $$0.01, 0.16, 0.81$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error. The gradients with respect to the logit tell the same story: for the third example, cross-entropy gives $$p - 1 = -0.9$$, while squared error on $$p = \sigma(z)$$ gives $$2(p - 1)\,p(1 - p) = -0.162$$, because the sigmoid's slope $$p(1 - p)$$ multiplies it (derived in [[Logistic Regression]]). Cross-entropy learns most from its worst mistakes; squared error on probabilities learns least from them. That is why classifiers are trained with cross-entropy.
+
+## Each loss is a negative log-likelihood
+
+Why these formulas and not others? Because each one is what you get from [[Maximum Likelihood Estimation|maximum likelihood]] once you say how the target is scattered around the prediction. The recipe is the same every time: write the probability of the observed target, take $$-\log$$, and drop the terms that do not depend on the prediction.
+
+**Gaussian noise gives squared loss.** Assume $$y = \hat{y} + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ ([[Gaussian Distribution]]). Then
+
+$$
+p(y \mid x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\Big(-\frac{(y - \hat{y})^2}{2\sigma^2}\Big),
+$$
+
+$$
+-\log p(y \mid x) = \frac{(y - \hat{y})^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).
+$$
+
+With $$\sigma$$ fixed, the second term is a constant and the first is the squared error times $$1/(2\sigma^2)$$, which does not move the minimum. Maximum likelihood *is* least squares.
+
+**Laplace noise gives absolute loss.** The Laplace density with scale $$b$$ is $$p(y \mid x) = \frac{1}{2b}\exp\big(-\lvert y - \hat{y} \rvert / b\big)$$, so $$-\log p = \lvert y - \hat{y} \rvert / b + \log 2b$$: the absolute error, up to scale and shift.
+
+The two noise models differ in their tails, and that explains robustness. A Gaussian says a residual of 10 noise widths has density proportional to $$e^{-50}$$, essentially impossible, so the fit bends a lot to avoid it. A Laplace says $$e^{-10}$$: unlikely but tolerable, so one outlier pulls much less.
+
+**A Bernoulli output gives binary cross-entropy.** For $$y \in \{0, 1\}$$ and a predicted $$p = P(y = 1 \mid x)$$, one formula covers both cases: $$P(y \mid x) = p^{y}(1 - p)^{1 - y}$$ (it equals $$p$$ when $$y = 1$$ and $$1 - p$$ when $$y = 0$$). Taking $$-\log$$:
+
+$$
+-\log P(y \mid x) = -y \log p - (1 - y)\log(1 - p).
+$$
+
+**A categorical output gives cross-entropy.** With $$K$$ classes and predicted probabilities $$p_1, \dots, p_K$$, the probability of the observed class is just $$p_y$$, so the loss is $$-\log p_y$$ ([[Cross-Entropy and KL Divergence]]).
+
+**From one example to the dataset.** For independent examples the likelihood is a product, and $$-\log$$ turns it into a sum: $$-\log \prod_i p(y_i \mid x_i) = \sum_i -\log p(y_i \mid x_i)$$. So the average loss is exactly the per-example negative log-likelihood, averaged. Choosing a loss is choosing a noise model.
+
+## What each loss estimates: mean, median, probability
+
+Suppose the model may only predict one constant $$c$$ for all $$n$$ targets. Which $$c$$ does each loss pick?
+
+**Squared loss picks the mean.** Set the derivative of the average loss to zero:
+
+$$
+\frac{d}{dc}\,\frac{1}{n}\sum_i (y_i - c)^2 = -\frac{2}{n}\sum_i (y_i - c) = 0 \quad\Longrightarrow\quad c = \frac{1}{n}\sum_i y_i = \bar{y}.
+$$
+
+**Absolute loss picks the median.** Each term $$\lvert y_i - c \rvert$$ has slope $$-1$$ if $$y_i > c$$ and $$+1$$ if $$y_i < c$$. The total slope is (number of targets below $$c$$) minus (number above $$c$$). It is zero when as many targets lie below $$c$$ as above: the median.
+
+For targets $$(1, 2, 3, 4, 100)$$ the mean is $$22$$ and the median is $$3$$. One outlier drags the mean far from every other point and leaves the median alone. That is why MAE and Huber are called robust.
+
+The same holds for flexible models, one input at a time: the function that minimizes the expected squared loss is the conditional mean $$\mathbb{E}[y \mid x]$$, and for absolute loss it is the conditional median. For cross-entropy, the expected loss under the true class probabilities $$q$$ splits as $$-\sum_k q_k \log p_k = H(q) + \mathrm{KL}(q \,\Vert\, p)$$ ([[Entropy]]). The KL term is zero only at $$p = q$$, so cross-entropy is minimized by predicting the *true* probabilities: it rewards honest, calibrated confidence.
+
+## Other losses, and the metric you report
 
 - [[Support Vector Machines]] use the hinge loss $$\max(0, 1 - y s)$$ on a score $$s$$ and a label $$y \in \{-1, +1\}$$.
 - [[Regularization]] adds a penalty on the weights to the loss.
 - [[Language Models]] minimise next-token cross-entropy; its exponential is the perplexity.
 
-## Pitfalls
-
-- MSE depends on units (metres vs millimetres changes it by a factor $$10^6$$); compare models on the same scale.
-- The loss you train on need not be the metric you report (accuracy, F1, BLEU); it is a smooth stand-in for it.
+The loss you train on need not be the metric you report (accuracy, F1, BLEU); it is a smooth stand-in for it.
 
 ## Learn more
 

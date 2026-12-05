@@ -11,42 +11,28 @@ aliases: [Derivative]
 **Builds on:** school algebra only — the calculus chapter starts here<br>**Leads to:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Taylor Series]] · [[Gradient Descent]]
 {: .nb-path}
 
-## Intuition
+## Zoom in until the curve is straight
 Zoom in far enough on a smooth curve and it looks like a straight line. The **derivative** at a point is the slope of that line: "if I move $$x$$ right by a tiny amount, the output moves by (slope) × (that amount)".
 
 - Positive slope: the function is going up — to decrease it, move left.
 - Negative slope: going down — move right.
-- Zero slope: a flat spot — maybe a minimum, maximum or plateau.
+- Zero slope: a flat spot — maybe a minimum, maximum or plateau. Not necessarily a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
 
-## The idea
+## The derivative as a limit of secant slopes
 The derivative of $$f$$ at $$x$$ is the limit of the slope of a **secant** line through two nearby points:
 
 $$
 f'(x) = \frac{df}{dx} = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.
 $$
 
-As $$h$$ shrinks, the secant line turns into the **tangent** line. Near $$x$$, the function is well described by that line:
-
-$$
-f(x + h) \approx f(x) + f'(x)\, h \qquad (\text{small } h).
-$$
-
-This "linear approximation" is the single idea behind gradient-based learning.
+As $$h$$ shrinks, the secant line turns into the **tangent** line.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="derivative" data-config='{"f":"x2","x":1,"h":1}'></div>
 <figcaption>Try it: for f(x) = x² at x = 1, the secant to x + h = 2 has slope (4 − 1)/1 = 3. Slide h toward 0 (from either side) and the orange secant turns into the green tangent of slope f′(1) = 2. Then pick |x|, set x = 0 and compare small positive and negative h.</figcaption>
 </figure>
 
-The rules you need (each follows from the limit):
-
-- **Power:** $$\frac{d}{dx} x^n = n x^{n-1}$$. **Exponential:** $$\frac{d}{dx} e^x = e^x$$. **Log:** $$\frac{d}{dx} \ln x = 1/x$$.
-- **Sum and constant:** $$(a f + b g)' = a f' + b g'$$.
-- **Product:** $$(f g)' = f' g + f g'$$.
-- **Composition:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — the [[Chain Rule]], important enough for its own note.
-
-## Worked example
-**1. The limit, numerically.** For $$f(x) = x^2$$ at $$x = 1$$, compute $$\frac{f(1 + h) - f(1)}{h}$$:
+The same limit in numbers. For $$f(x) = x^2$$ at $$x = 1$$, compute $$\frac{f(1 + h) - f(1)}{h}$$:
 
 - $$h = 1$$: $$(4 - 1)/1 = 3$$ (the widget's starting secant)
 - $$h = 0.1$$: $$(1.21 - 1)/0.1 = 2.1$$
@@ -54,25 +40,85 @@ The rules you need (each follows from the limit):
 
 The values approach $$2$$, and indeed $$f'(x) = 2x$$ gives $$f'(1) = 2$$. (Exactly: $$\frac{(1+h)^2 - 1}{h} = 2 + h$$.)
 
-**2. One step of learning.** Take a one-parameter loss $$L(w) = (w - 3)^2$$, minimized at $$w = 3$$. Then $$L'(w) = 2(w - 3)$$.
+Not every function has a derivative everywhere. $$\lvert x \rvert$$ and ReLU have a kink at 0: the quotient is $$+1$$ for every $$h > 0$$ and $$-1$$ for every $$h < 0$$, so there is no single limit. In practice frameworks just pick a value (a "subgradient") there.
+
+## The tangent line as an approximation
+Near $$x$$, the function is well described by its tangent line:
+
+$$
+f(x + h) \approx f(x) + f'(x)\, h \qquad (\text{small } h).
+$$
+
+This "linear approximation" is the single idea behind gradient-based learning.
+
+### How good is the tangent line?
+"Approximately" can be made precise, and the precise version is the definition that carries over to many variables. Write the error of the tangent line as
+
+$$
+f(x + h) = f(x) + f'(x)\, h + \text{error}(h).
+$$
+
+For $$f(x) = x^2$$ the error is exact and easy to see:
+
+$$
+(x + h)^2 = x^2 + 2x\, h + h^2 ,
+$$
+
+so the tangent term is $$2x\,h$$ and the error is $$h^2$$. Halve the step and the error drops by a factor of 4. In general, for a smooth $$f$$ the error is about $$\tfrac12 f''(x)\, h^2$$ (the next term of the [[Taylor Series]]). The key property: the error shrinks **faster than** $$h$$, i.e. $$\text{error}(h) / h \to 0$$. That is what makes $$f'(x)$$ *the* best slope: any other slope would leave an error proportional to $$h$$.
+
+This has a direct practical meaning. A gradient step trusts the tangent line, and the trust is good only while the $$h^2$$ term is small compared with the $$h$$ term. Large curvature or a large step breaks it, which is why learning rates cannot be arbitrarily big.
+
+### One step of learning
+Take a one-parameter loss $$L(w) = (w - 3)^2$$, minimized at $$w = 3$$. Then $$L'(w) = 2(w - 3)$$.
 
 - At $$w = 1$$: $$L(1) = 4$$ and $$L'(1) = -4$$. Negative slope, so increasing $$w$$ lowers the loss.
 - Step against the slope with learning rate $$\eta = 0.1$$: $$w \leftarrow 1 - 0.1 \cdot (-4) = 1.4$$.
-- New loss: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, down from $$4$$. The linear approximation predicted $$4 + (-4)(0.4) = 2.4$$ — close, because the step was small.
+- New loss: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, down from $$4$$. The linear approximation predicted $$4 + (-4)(0.4) = 2.4$$ — close, because the step was small. The gap $$2.56 - 2.4 = 0.16$$ is exactly the error term $$\tfrac12 L''\, h^2 = \tfrac12 \cdot 2 \cdot 0.4^2$$: a step 5 times larger ($$h = 2$$, $$\eta = 0.5$$) would leave an error of 4, as large as the loss itself.
 
-**3. The sigmoid.** For $$\sigma(z) = 1/(1 + e^{-z})$$ one can show $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. At $$z = 0$$: $$\sigma = 0.5$$, so $$\sigma'(0) = 0.25$$ — the steepest it ever gets.
+[[Gradient Descent]] is this step in many dimensions: step against the derivative, repeat.
 
-## Where it shows up
-- [[Gradient Descent]] is example 2 in many dimensions: step against the derivative, repeat.
+## Where the derivative rules come from
+The rules you need:
+
+- **Power:** $$\frac{d}{dx} x^n = n x^{n-1}$$. **Exponential:** $$\frac{d}{dx} e^x = e^x$$. **Log:** $$\frac{d}{dx} \ln x = 1/x$$.
+- **Sum and constant:** $$(a f + b g)' = a f' + b g'$$.
+- **Product:** $$(f g)' = f' g + f g'$$.
+- **Composition:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — the [[Chain Rule]], important enough for its own note.
+
+Each follows from the linear approximation: replace every function by its tangent line, multiply out, and keep only the terms proportional to $$h$$. The product rule, for example:
+
+$$
+f(x + h)\, g(x + h) \approx \big(f + f' h\big)\big(g + g' h\big)
+$$
+
+$$
+= f g + (f' g + f g')\, h + f' g'\, h^2 .
+$$
+
+The coefficient of $$h$$ is the derivative, $$f'g + fg'$$; the $$h^2$$ term vanishes faster than $$h$$ and drops out. Picture a rectangle with sides $$f$$ and $$g$$: growing both sides adds two thin strips ($$f'h \cdot g$$ and $$f \cdot g'h$$) and a tiny corner square ($$f'g'h^2$$) that does not matter in the limit. The power rule is the same expansion with $$n$$ factors: $$(x + h)^n = x^n + n x^{n-1} h + (\text{terms with } h^2, h^3, \dots)$$.
+
+### The sigmoid's derivative
+Take $$\sigma(z) = 1/(1 + e^{-z}) = (1 + e^{-z})^{-1}$$, the squashing function of [[Logistic Regression]]. Apply the power rule to the outside and the chain rule to the inside ($$\frac{d}{dz} e^{-z} = -e^{-z}$$):
+
+$$
+\sigma'(z) = -(1 + e^{-z})^{-2} \cdot (-e^{-z}) = \frac{e^{-z}}{(1 + e^{-z})^2} .
+$$
+
+Split the fraction into two factors:
+
+$$
+\sigma'(z) = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big),
+$$
+
+because $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. The derivative is written in terms of the output, so backpropagation can reuse the value it already computed in the forward pass. At $$z = 0$$: $$\sigma = 0.5$$, so $$\sigma'(0) = 0.25$$ — the steepest it ever gets, since $$s(1 - s)$$ is largest at $$s = 0.5$$. For $$\lvert z \rvert$$ large, $$\sigma$$ is near 0 or 1 and $$\sigma'$$ is near 0: the "saturation" that slows learning, and one reason [[Activation Functions]] like ReLU replaced the sigmoid in hidden layers.
+
+## Checking derivatives numerically
+Finite differences are for checking, not training. They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny. For gradient checking, use the **central difference** $$\frac{f(x + h) - f(x - h)}{2h}$$: the $$h^2$$ error terms of the two sides cancel, so its error shrinks like $$h^2$$ instead of $$h$$. For $$x^2$$ at $$x = 1$$ with $$h = 0.1$$ it gives $$(1.21 - 0.81)/0.2 = 2$$ exactly, while the one-sided quotient gave $$2.1$$.
+
+## From one variable to millions
 - [[Partial Derivatives and Gradients]] take derivatives one variable at a time and collect them into a vector.
 - [[Backpropagation]] computes derivatives of the loss with respect to millions of weights using the [[Chain Rule]].
-- [[Logistic Regression]] and [[Activation Functions]] rely on derivatives like $$\sigma' = \sigma(1 - \sigma)$$; when they are near 0, learning stalls.
 - [[Taylor Series]] extends $$f(x + h) \approx f(x) + f'(x) h$$ with curvature terms.
-
-## Pitfalls
-- **Zero derivative does not mean minimum.** $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
-- **Not every function is differentiable everywhere.** $$\lvert x \rvert$$ and ReLU have a kink at 0: the quotient is $$+1$$ for every $$h > 0$$ and $$-1$$ for every $$h < 0$$, so there is no single limit. In practice frameworks just pick a value (a "subgradient") there.
-- **Finite differences are for checking, not training.** They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny.
 
 ## Learn more
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): chapter 2 "The paradox of the derivative" and chapter 3 "Derivative formulas through geometry".

@@ -11,16 +11,19 @@ aliases: [Roofline Model, Arithmetic Intensity]
 **Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Leads to:** [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
 
-## Intuition
+## The chef and the waiter
 Think of a kitchen. The chef (compute) can chop 300 vegetables a minute, but a single waiter (memory bandwidth) brings in only 2 crates a minute. If each crate needs little chopping, the chef stands idle waiting for crates: you are **memory-bound**. If each crate needs a lot of work, the waiter keeps up and the chef is the bottleneck: you are **compute-bound**. What decides it is *work per crate* — arithmetic intensity.
 
-## The idea
+## Arithmetic intensity
 For a kernel that does $$F$$ floating-point operations and moves $$B$$ bytes between HBM and the chip:
 
 $$
 I = \frac{F}{B} \quad \text{(FLOPs per byte)}.
 $$
 
+**Count the right bytes.** Intensity is about traffic to the memory level that is the bottleneck (usually HBM). Data reused from cache or shared memory does not count — which is exactly how tiling raises intensity.
+
+## The roofline: min(compute, bandwidth × intensity)
 A processor with peak compute $$\pi$$ (FLOP/s) and memory bandwidth $$\beta$$ (bytes/s) needs at least $$F/\pi$$ seconds for the math and $$B/\beta$$ for the data. Since the two overlap, the time is roughly the larger one:
 
 $$
@@ -29,6 +32,7 @@ $$
 
 On a log-log plot, $$\min(\pi, \beta I)$$ is a slanted line (slope = bandwidth) meeting a flat ceiling (peak compute): the **roofline**. They meet at the **ridge point** $$I^\star = \pi / \beta$$. Kernels with $$I < I^\star$$ are memory-bound; with $$I > I^\star$$ compute-bound.
 
+### The ridge point of an A100
 For an A100 80GB with [[Floating-Point Numbers|bf16]] [[How a GPU Works#Tensor Cores|Tensor Cores]]: $$\pi \approx 312$$ TFLOP/s and $$\beta \approx 2.0$$ TB/s, so
 
 $$
@@ -37,7 +41,12 @@ $$
 
 To use the Tensor Cores fully, a kernel must do about 156 FLOPs for every byte it reads or writes. (For an H100 SXM, about 989 TFLOP/s and 3.35 TB/s give a ridge near 295: compute grew faster than bandwidth, so the bar keeps rising.)
 
-**Matrix multiplication** $$C = AB$$ with $$A \in \mathbb{R}^{m \times k}$$, $$B \in \mathbb{R}^{k \times n}$$ in a 2-byte format does $$2mkn$$ FLOPs (a multiply and an add per term) and, at best, moves each matrix once: $$2(mk + kn + mn)$$ bytes. For square $$n \times n$$ matrices:
+**There are two ceilings.** FP32 math on ordinary cores has a much lower roof (≈ 19.5 TFLOP/s on an A100) than bf16 Tensor Cores; a matmul accidentally run in plain FP32 can be up to 16× slower (TF32 Tensor Cores, when enabled, narrow the gap).
+
+**Real kernels stay below the roof.** Small or oddly shaped matrices (dimensions not multiples of 8/16) do not reach the [[How a GPU Works#Tensor Cores|Tensor Cores]] ceiling; real kernels typically top out around 70–80% of it.
+
+## Intensity of a matrix multiplication
+A matrix multiplication $$C = AB$$ with $$A \in \mathbb{R}^{m \times k}$$, $$B \in \mathbb{R}^{k \times n}$$ in a 2-byte format does $$2mkn$$ FLOPs (a multiply and an add per term) and, at best, moves each matrix once: $$2(mk + kn + mn)$$ bytes. For square $$n \times n$$ matrices:
 
 $$
 I = \frac{2n^3}{3 \cdot 2n^2} = \frac{n}{3},
@@ -45,12 +54,27 @@ $$
 
 which grows with $$n$$ — big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity stays below 1.
 
+### Only as intense as the smallest dimension
+For general shapes, cancel the 2s and divide the numerator and the denominator by $$mkn$$:
+
+$$
+I = \frac{2mkn}{2(mk + kn + mn)} = \frac{mkn}{mk + kn + mn} = \frac{1}{\frac{1}{n} + \frac{1}{m} + \frac{1}{k}} .
+$$
+
+The sum in the denominator is dominated by its largest term, $$1/\min(m, k, n)$$, so $$I < \min(m, k, n)$$. Square matrices give $$1/(3/n) = n/3$$. But if one dimension is small, the matmul is memory-bound no matter how large the others are. In a Transformer layer, $$k$$ and $$n$$ are model widths (thousands) and $$m$$ is the number of tokens processed together. With $$m = b$$ tokens and a $$d \times d$$ weight:
+
+$$
+I = \frac{1}{\frac{1}{b} + \frac{2}{d}} = \frac{bd}{d + 2b} \approx b \quad (b \ll d) .
+$$
+
+Training and prefill process thousands of tokens at once and are compute-bound; decoding one token per sequence is not (examples 3 and 4).
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"matmul","size":4096}'></div>
 <figcaption>Try it: the roofline of an A100 80GB (approximate peaks; dashed: the FP32 roof without Tensor Cores). A 4096 × 4096 matmul (I ≈ 1365) sits on the flat compute roof; shrink it to n = 64 and it slides down the bandwidth slope. Pick the elementwise add (I = 1/6) or the matrix × vector product (I ≈ 1) of the examples below, and compare naive attention with FlashAttention at the same sequence length.</figcaption>
 </figure>
 
-## Worked example
+## Four kernels on an A100, by hand
 All on an A100 80GB in bf16 (2 bytes per number), $$\pi \approx 312$$ TFLOP/s, $$\beta \approx 2.0$$ TB/s.
 
 **1. Elementwise add** $$c = a + b$$ with $$n = 10^8$$: $$F = 10^8$$, $$B = 3 \cdot 2 \cdot 10^8 = 6 \times 10^8$$ bytes, so $$I = 1/6$$: memory time 0.3 ms against 0.3 µs of math, memory-bound by a factor of 1000 (the example in [[How a GPU Works]]); attained speed $$\beta I \approx 0.33$$ TFLOP/s.
@@ -61,19 +85,14 @@ Math time $$\approx 0.44$$ ms vs memory time $$\approx 0.05$$ ms: compute-bound,
 **3. Matrix × vector** (one token through a $$4096 \times 4096$$ weight, as in batch-1 decoding): $$F = 2 \cdot 4096^2 \approx 3.36 \times 10^7$$; the weight alone is $$2 \cdot 4096^2 \approx 3.36 \times 10^7$$ bytes, so $$I \approx 1$$.
 Memory time $$\approx 16.8\ \mu\text{s}$$; math time $$\approx 0.11\ \mu\text{s}$$. The GPU is idle 99% of the time.
 
-**4. Batching fixes example 3.** With $$b$$ tokens sharing the same weight, $$F = 2b \cdot 4096^2$$ while the bytes barely change, so $$I \approx b$$ (exactly $$bn/(n + 2b)$$ counting inputs and outputs). Setting $$bn/(n+2b) = 156$$ gives $$b \approx 170$$ tokens: that is roughly the batch an LLM server needs before decoding stops being bandwidth-bound.
+**4. Batching fixes example 3.** With $$b$$ tokens sharing the same weight, $$F = 2b \cdot 4096^2$$ while the bytes barely change, so $$I \approx b$$ (exactly $$bn/(n + 2b)$$ counting inputs and outputs, by the formula above). Setting $$bn/(n+2b) = 156$$ gives $$b \approx 170$$ tokens: that is roughly the batch an LLM server needs before decoding stops being bandwidth-bound.
 
-## Where it shows up
+## Climbing the roofline
 - [[FLOPs and Memory of a Transformer]]: training-time matmuls have large batch × sequence dimensions and sit near the ceiling; this is where "model FLOPs utilization" (MFU) numbers come from.
 - [[KV Cache]] and decoding in [[Language Models]]: each new token reads all weights and cached keys/values, so decode speed ≈ bytes / bandwidth; batching raises intensity.
 - [[Quantization]] to int8/int4 halves or quarters the bytes per weight, which speeds up memory-bound decoding almost proportionally even if the math is unchanged.
 - [[FlashAttention]] does not reduce attention FLOPs; it raises intensity by keeping the $$n \times n$$ scores in on-chip SRAM instead of writing them to HBM.
 - Kernel fusion (e.g. `torch.compile`) merges elementwise ops such as [[Activation Functions]] and [[Initialization and Normalization|Layer Normalization]] so their data crosses HBM once.
-
-## Pitfalls
-- **Peak numbers are for dense, well-shaped matmuls.** Small or oddly shaped matrices (dimensions not multiples of 8/16) do not reach the [[How a GPU Works#Tensor Cores|Tensor Cores]] ceiling; real kernels typically top out around 70–80% of it.
-- **Count the right bytes.** Intensity is about traffic to the memory level that is the bottleneck (usually HBM). Data reused from cache or shared memory does not count — which is exactly how tiling raises intensity.
-- **Two ceilings.** FP32 math on ordinary cores has a much lower roof (≈ 19.5 TFLOP/s on an A100) than bf16 Tensor Cores; a matmul accidentally run in plain FP32 can be up to 16× slower (TF32 Tensor Cores, when enabled, narrow the gap).
 
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): the compute-bound / memory-bound / overhead-bound picture with PyTorch examples.

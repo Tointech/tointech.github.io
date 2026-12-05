@@ -11,12 +11,14 @@ aliases: [BPE, Byte-Pair Encoding, Tokenizer]
 **Builds on:** [[Language Models]] · [[Embeddings]] · [[Softmax]] · [[Attention]]<br>**Leads to:** [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Reasoning and Chain-of-Thought]] · [[Vision Transformer]]
 {: .nb-path}
 
-## Intuition
+## Characters, words or subwords?
 There are two bad extremes. **Characters** give a tiny vocabulary and never meet an unknown symbol, but sequences become very long, and [[Attention]] cost grows with the square of the length. **Whole words** give short sequences, but the vocabulary explodes (every name, typo, number and inflection), and any word not in it becomes a useless "unknown" token.
 
 **Subword** tokenization sits in between: frequent words get a single token ("the", " language"), rare words are spelled out from frequent pieces ("token" + "ization"). Byte-pair encoding (BPE) finds those pieces with a greedy rule: start from single symbols and keep gluing together the pair that occurs most often.
 
-## The idea
+The same idea reaches beyond text: a [[Vision Transformer]] tokenizes an image into fixed-size patches, which play the role of subwords.
+
+## Byte-pair encoding: learning the merges
 **Training BPE** (Sennrich et al., 2016):
 
 1. Split the training text into words (pre-tokenization) and each word into base symbols. Count word frequencies.
@@ -26,13 +28,7 @@ There are two bad extremes. **Characters** give a tiny vocabulary and never meet
 
 **Encoding** new text replays the learned merges *in the order they were learned*. Any string can be encoded, because in the worst case it falls back to base symbols.
 
-**Bytes, not characters.** Unicode has about 150,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
-
-**Pre-tokenization rules matter.** GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
-
-**Tokens per word.** For English text with a modern ~100k-token vocabulary, a common rule of thumb is about 4 characters or ¾ of a word per token, i.e. roughly 1.3 tokens per word. Code, rare words and many non-English languages need more tokens per word, so the same content costs more and fits less into a context window.
-
-## Worked example
+## BPE on a toy corpus, by hand
 The classic toy corpus from the BPE paper: "low" ×5, "lower" ×2, "newest" ×6, "widest" ×3. The base symbols are the 10 letters l, o, w, e, r, n, s, t, i, d, and the corpus is 79 symbols long.
 
 | merge | most frequent pair | count | corpus after the merge | tokens |
@@ -89,6 +85,30 @@ The merges discovered morphology on their own: a stem "low", a suffix "est". Tha
 <figcaption>Try it: BPE trained on the text in the box. Slide the number of merges up and watch frequent pieces such as "low" and "est" become single tokens while the token count drops. Edit the text to train on your own.</figcaption>
 </figure>
 
+## Bytes, not characters
+Unicode has about 150,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
+
+## Pre-tokenization rules
+GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
+
+Because ids are defined by all of these choices, the tokenizer used at inference must match the training one exactly, including special tokens and normalization; otherwise every id means something else.
+
+## Choosing the vocabulary size
+The number of merges sets $$V$$, and $$V$$ is a genuine trade-off between sequence length and table size.
+
+**A bigger vocabulary gives shorter sequences.** Every merge turns a frequent pair into one token, so more merges mean fewer tokens for the same text (the toy corpus above went from 79 to 35 tokens in 6 merges). Shorter sequences make [[Attention]] cheaper (its cost grows with the square of the length), fit more text into a context window, need fewer generation steps per answer, and let a training run of $$D$$ tokens cover more text. The returns diminish, though: each later merge glues a rarer pair, so it saves fewer tokens than the one before.
+
+**A bigger vocabulary costs parameters and compute.** $$V$$ sets the width of the [[Embeddings]] table and of the output layer before the [[Softmax]]: $$V d$$ parameters each, and about $$2 V d$$ FLOPs per token for the output logits. Llama 3 8B, with $$V = 128{,}256$$ and $$d = 4096$$, spends $$2 \times 128{,}256 \times 4096 \approx 1.05$$ billion of its roughly 8 billion parameters (about 13%) on its separate input and output tables. The extra tokens are also rarer strings, so their rows receive few gradient updates; glitch tokens (below) are the extreme case.
+
+**A smaller vocabulary** has the opposite profile: small tables, but long sequences and more steps per word.
+
+In practice the choice has drifted upward: GPT-2 used 50,257 tokens, Llama 2 32,000, GPT-4's tokenizer about 100,000 and Llama 3 128,256. Two reasons: the table cost $$V d$$ shrinks relative to the rest of a large model (about $$12 L d^2$$ for $$L$$ layers, see [[Transformer]]), and a larger vocabulary encodes code and non-English text in fewer tokens.
+
+## What a token costs
+For English text with a modern ~100k-token vocabulary, a common rule of thumb is about 4 characters or ¾ of a word per token, i.e. roughly 1.3 tokens per word. Code, rare words and many non-English languages need more tokens per word, so the same content costs more and fits less into a context window.
+
+So never assume one token is one word when you estimate cost or context length; measure with the actual tokenizer. Everything downstream is counted in tokens: [[Pretraining and Scaling Laws]] measure data in tokens, so "20 tokens per parameter" depends on the tokenizer, and [[Decoding and Sampling]] picks one token at a time, so a sampled "word" may take several steps. For the same reason, per-token losses and perplexities of models with different tokenizers cannot be compared directly; compare bits per byte instead (see [[Language Models]]).
+
 ## Why tokenization explains odd LLM behaviour
 - **Spelling and counting letters.** The model sees " strawberry" as one or a few opaque ids, not ten letters. Counting the r's requires knowing the spelling of each token, which the model only learns indirectly.
 - **Arithmetic.** If "1234" is one token and "1235" is split as "12" + "35", digits do not line up by place value, and carrying is hard to learn. Splitting numbers into single digits (or fixed chunks) helps.
@@ -96,17 +116,7 @@ The merges discovered morphology on their own: a stem "low", a suffix "est". Tha
 - **Unequal cost across languages.** A language that needs more tokens per word pays more per request, gets less text into the context, and sees fewer words per training token.
 - **Glitch tokens.** A string that was frequent in the tokenizer's training data but rare in the model's training data gets its own id whose embedding is barely trained, and the model behaves erratically on it.
 
-## Where it shows up
-- [[Language Models]]: $$V$$ sets the size of the output softmax and the embedding table.
-- [[Pretraining and Scaling Laws]] count data in tokens, so "20 tokens per parameter" depends on the tokenizer.
-- [[Decoding and Sampling]] operates over tokens, so a sampled "word" may be several sampling steps.
-- [[Vision Transformer]]s tokenize images too: fixed-size patches play the role of subwords.
-- [[Reasoning and Chain-of-Thought]]: writing out intermediate digits works partly because it sidesteps awkward number tokens.
-
-## Pitfalls
-- **Training and inference tokenizers must match exactly,** including special tokens and normalization; otherwise every id means something else.
-- **Comparing per-token losses or perplexities across tokenizers** is meaningless; compare bits per byte or per character.
-- **Assuming one token = one word** when estimating cost or context length; measure with the actual tokenizer.
+Several tricks work around these effects: splitting numbers into single digits, and writing out intermediate digits in [[Reasoning and Chain-of-Thought|chain-of-thought]] reasoning, which sidesteps awkward number tokens.
 
 ## Learn more
 - [Andrej Karpathy, Let's build the GPT Tokenizer](https://karpathy.ai/zero-to-hero.html) (in Neural Networks: Zero to Hero): byte-level BPE from scratch, the GPT-2/GPT-4 regex, and a long list of tokenization-caused failures.

@@ -11,8 +11,8 @@ aliases: [Log-Sum-Exp]
 **Builds on:** [[Floating-Point Numbers]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Logistic Regression]]<br>**Leads to:** [[Mixed-Precision Training]] · [[Quantization]] · [[FlashAttention]]
 {: .nb-path}
 
-## Intuition
-Floats fail in three ways:
+## Three ways floats fail
+A floating-point computation can go wrong in three ways:
 
 - **Overflow:** a result is bigger than the largest float and becomes `inf` (then `inf − inf` or `inf / inf` gives `NaN`).
 - **Underflow:** a result is closer to 0 than the smallest float and becomes exactly 0 (then `log 0 = −inf`, `0/0 = NaN`).
@@ -20,26 +20,8 @@ Floats fail in three ways:
 
 The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.
 
-## The idea
-For logits $$z \in \mathbb{R}^K$$ and $$m = \max_j z_j$$:
-
-$$
-\mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} ,
-$$
-
-because the factor $$e^{-m}$$ cancels. After the shift every exponent is $$\le 0$$ (no overflow) and the largest term is $$e^0 = 1$$ (the sum is at least 1, so no division by 0). The same shift gives the stable **log-sum-exp**:
-
-$$
-\mathrm{LSE}(z) = \log \sum_j e^{z_j} = m + \log \sum_j e^{z_j - m} .
-$$
-
-Everything in classification follows from it:
-
-- log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
-- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$ — never form $$p$$ and then take its log,
-- binary case ([[Logistic Regression|Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
-
-LSE is a **smooth maximum**: $$\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K$$ (Figure 2).
+## Softmax without overflow: the max-shift
+Start with a concrete failure. The logits $$z = (1000, 1001, 1002)$$ are not unusual for an untrained or badly scaled model, and the textbook formula for their softmax returns `NaN`:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="Naive softmax overflows to NaN; subtracting the max gives correct probabilities">
@@ -115,6 +97,60 @@ LSE is a **smooth maximum**: $$\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \
 <figcaption>Figure 1. Softmax of the logits (1000, 1001, 1002). The naive version overflows even in fp64 and returns NaN (orange). Subtracting the max first gives the exact answer (green), because softmax is unchanged by a constant shift.</figcaption>
 </figure>
 
+### Why the shift is exact
+For logits $$z \in \mathbb{R}^K$$ pick any constant $$c$$. Multiply the numerator and the denominator of softmax by the same number $$e^{-c}$$:
+
+$$
+\mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} = \frac{e^{z_i} \, e^{-c}}{\sum_j e^{z_j} \, e^{-c}} = \frac{e^{z_i - c}}{\sum_j e^{z_j - c}} .
+$$
+
+The result is exact for every $$c$$, so we choose the $$c$$ that is best for floats: $$c = m = \max_j z_j$$. After the shift:
+
+- every exponent $$z_j - m$$ is $$\le 0$$, so every $$e^{z_j - m}$$ lies in $$(0, 1]$$ and nothing overflows;
+- the largest term is $$e^0 = 1$$, so the denominator is at least 1: no division by 0, even if all other terms underflow.
+
+Terms that do underflow to 0 belong to logits more than about 104 below the max (in fp32, counting subnormals), whose true probability is below $$10^{-45}$$ anyway. Nothing of value is lost.
+
+### Where overflow starts
+The largest argument $$e^x$$ can take before overflowing is $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and only 11.1 in fp16, so in 16 bits even modest logits overflow without the shift.
+
+The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
+
+## Log-sum-exp
+Taking the log of the denominator gives the **log-sum-exp**. Pull out $$e^{m}$$ in the same way:
+
+$$
+\mathrm{LSE}(z) = \log \sum_j e^{z_j} = \log \Big( e^{m} \sum_j e^{z_j - m} \Big) = m + \log \sum_j e^{z_j - m} .
+$$
+
+The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. Everything in classification follows from it:
+
+- log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
+- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$ — never form $$p$$ and then take its log,
+- binary case ([[Logistic Regression|Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
+
+**The loss comes for free.** For $$z = (1000, 1001, 1002)$$ with the first class true, $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$ and $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$), without ever forming $$p_1$$. This is why PyTorch's `cross_entropy` takes logits and applies log-softmax internally, and why clamping, as in `log(p + 1e-8)`, is the wrong fix: it hides the problem and biases the loss.
+
+**Sigmoid in fp32.** For $$x = -100$$, the naive $$1/(1 + e^{100})$$ overflows the denominator ($$e^{100} \approx 2.7 \times 10^{43}$$), returns 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$. Use `BCEWithLogitsLoss` (stable $$\log \sigma$$) rather than a sigmoid followed by `BCELoss`.
+
+### LSE is a smooth maximum
+Write the sum after the shift as $$S = \sum_j e^{z_j - m}$$. One term (the max) equals 1 and each of the $$K$$ terms is at most 1, so
+
+$$
+1 \le S \le K .
+$$
+
+Take logs and add $$m$$:
+
+$$
+\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K .
+$$
+
+The upper bound is reached when all logits tie; when one logit dominates, LSE is almost exactly the max (Figure 2). Two more facts make LSE the natural "soft max":
+
+- Its gradient is softmax: $$\partial\, \mathrm{LSE}(z) / \partial z_i = e^{z_i} / \sum_j e^{z_j} = \mathrm{softmax}(z)_i$$. That is why the cross-entropy gradient is $$\mathrm{softmax}(z) - \text{onehot}(y)$$.
+- With a temperature $$\tau$$, the bounds become $$\max_j z_j \le \tau\, \mathrm{LSE}(z/\tau) \le \max_j z_j + \tau \log K$$, so $$\tau\, \mathrm{LSE}(z/\tau) \to \max_j z_j$$ as $$\tau \to 0$$.
+
 <figure class="nb-fig">
 <svg viewBox="0 0 420 250" width="420" role="img" aria-label="log(e^x + 1) is a smooth version of max(x, 0)">
 <text class="ts tc" x="50.0" y="226">-4</text>
@@ -145,29 +181,49 @@ LSE is a **smooth maximum**: $$\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \
 <figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also the softplus function.</figcaption>
 </figure>
 
-## Worked examples
-**Softmax of $$z = (1000, 1001, 1002)$$.** Figure 1 shows the steps; two details it leaves out:
+## Stay in log space
+A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
 
-- *Where overflow starts.* The largest argument $$e^x$$ can take is about $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and only 11.1 in fp16, so in 16 bits even modest logits overflow without the shift.
-- *The loss comes for free.* If the true class is the first one, $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$ and $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$), without ever forming $$p_1$$.
+The same habit appears all over ML: KL divergences are computed from log-probabilities, and [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
 
-The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
+## Online softmax: the shift in streaming form
+Sometimes the logits arrive in chunks and you cannot see the global max in advance: [[FlashAttention]] processes each row of [[Attention|attention]] scores block by block. Keep two running numbers, the max so far $$m$$ and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block arrives with its own max $$m_B$$:
 
-**Sequence probabilities.** A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
+$$
+m' = \max(m, m_B), \qquad \ell' = \ell \, e^{m - m'} + \sum_{j \in B} e^{z_j - m'} .
+$$
 
-**Sigmoid in fp32.** For $$x = -100$$, the naive $$1/(1 + e^{100})$$ overflows the denominator ($$e^{100} \approx 2.7 \times 10^{43}$$), returns 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$.
+The correction factor is exact, because multiplying each old term by $$e^{m - m'}$$ simply re-shifts it to the new max:
 
-## Where it shows up
-- [[Softmax]] and [[Cross-Entropy and KL Divergence]]: PyTorch's `cross_entropy` takes logits and applies log-softmax internally; KL divergences are computed from log-probabilities.
-- [[Logistic Regression]]: use `BCEWithLogitsLoss` (stable $$\log \sigma$$) instead of a sigmoid followed by `BCELoss`.
-- [[Attention]] and [[FlashAttention]]: softmax over each row of scores is computed in blocks with a *running* maximum and running sum — the "online softmax", the same shift applied incrementally.
-- [[Mixed-Precision Training]] keeps softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16; [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
-- [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
+$$
+\ell \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m} \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m'} .
+$$
 
-## Pitfalls
-- **Computing variance as $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$.** For data like $$10^4 + \text{noise}$$ both terms are about $$10^8$$ and their difference is mostly rounding error (catastrophic cancellation). Subtract the mean first (two-pass or Welford's algorithm).
-- **`log(1 + x)` and `exp(x) - 1` for tiny $$x$$.** In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1; use `log1p` and `expm1`.
-- **Clamping instead of fixing.** `log(p + 1e-8)` hides the problem and biases the loss; compute from logits instead.
+For $$z = (1000, 1001 \mid 1002)$$ in two blocks: after the first block $$m = 1001$$ and $$\ell = e^{-1} + 1 = 1.3679$$; the second block gives $$m' = 1002$$ and $$\ell' = 1.3679\, e^{-1} + 1 = 1.5032$$, the same sum as in Figure 1. FlashAttention rescales its running output vector by the same factor $$e^{m - m'}$$.
+
+## Catastrophic cancellation
+Overflow and underflow are loud: you see `inf` or `NaN`. Cancellation is quiet: you get a wrong number. The [[Floating-Point Numbers#Machine epsilon and the rounding error|rounding model]] shows why.
+
+Suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ with $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Subtract:
+
+$$
+\hat a - \hat b = (a - b) + a\delta_a - b\delta_b .
+$$
+
+The relative error of the difference is therefore
+
+$$
+\frac{\lvert (\hat a - \hat b) - (a - b) \rvert}{\lvert a - b \rvert} = \frac{\lvert a\delta_a - b\delta_b \rvert}{\lvert a - b \rvert} \le u \cdot \frac{\lvert a \rvert + \lvert b \rvert}{\lvert a - b \rvert} .
+$$
+
+The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ is the **condition number** of subtraction. When $$a \approx b$$ it is huge: the subtraction does not create error, it *reveals* the error already sitting in $$a$$ and $$b$$, which is now large compared with the small result.
+
+**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is about 0.0066. The one-pass formula $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, and $$\kappa \approx 2 \times 10^8 / 0.0066 \approx 3 \times 10^{10}$$. In fp32 both terms round to exactly $$100{,}000{,}000$$ and the result is 0. The two-pass formula, $$\mathbb{E}[(x - \bar x)^2]$$, subtracts the mean *before* squaring; the deviations $$(-0.1, 0, 0.1)$$ are small numbers with full relative precision, and it returns the correct 0.0066. Welford's algorithm does the same in one streaming pass.
+
+The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. `log1p(x)` and `expm1(x)` are such rewrites for $$\log(1+x)$$ and $$e^x - 1$$ at small $$x$$. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
+
+## What stays in fp32
+Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] runs softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16, and [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
 
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation), section 4.1 (Overflow and Underflow): the softmax shift explained in two paragraphs.

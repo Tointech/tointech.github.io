@@ -10,11 +10,14 @@ tags: [supervised, regression]
 **Builds on:** [[Matrices]] · [[Partial Derivatives and Gradients]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Loss Functions]]<br>**Leads to:** [[Logistic Regression]] · [[Gradient Descent]] · [[Regularization]] · [[Neural Networks]]
 {: .nb-path}
 
-## Intuition
+## The line closest to the points
 
 Draw the straight line that passes "as close as possible" to a cloud of points. Closeness is measured vertically: for each point, the gap between the actual $$y$$ and the line's prediction is its **residual**. Least squares picks the line that makes the sum of squared residuals smallest, literally the smallest total area of the squares in Figure 1.
 
-## The idea
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div>
+<figcaption>Figure 1. Least squares on the four points worked by hand below. Orange dashes are the residuals and each grey square has area rᵢ²; the fitted line ŷ = 0.9 + 1.4x makes the total grey area as small as possible (MSE 1.05). Try it: drag a point and the line re-fits instantly; drag (2, 2) far down and watch one outlier tilt the whole line, because its square grows quadratically. Click to add points, double-click to remove them, and raise the degree to fit a polynomial, which is still linear regression on the features 1, x, x², …</figcaption>
+</figure>
 
 **Model.** With features $$x \in \mathbb{R}^d$$ and parameters $$\theta$$,
 
@@ -24,36 +27,92 @@ $$
 
 where we prepend a constant feature $$x_0 = 1$$ so the intercept $$\theta_0$$ is part of $$\theta$$. Stack the $$n$$ inputs as rows of a design [[Matrices|matrix]] $$X \in \mathbb{R}^{n \times (d+1)}$$ and the targets as $$y \in \mathbb{R}^n$$; then all predictions are $$X\theta$$.
 
+"Linear" means linear in $$\theta$$, not in $$x$$: features like $$x^2$$ or $$\sin x$$ are allowed, which is how the polynomial fits in [[Overfitting and Generalization]] were made.
+
 **Loss.** Mean squared error,
 
 $$
 J(\theta) = \frac{1}{n} \lVert X\theta - y \rVert^2 = \frac{1}{n}\sum_{i=1}^n (\theta^\top x_i - y_i)^2.
 $$
 
-**Solution.** The [[Partial Derivatives and Gradients|gradient]] is $$\nabla_\theta J = \frac{2}{n} X^\top (X\theta - y)$$. Setting it to zero gives the **normal equations**:
+## The normal equations, step by step
+
+We want the $$\theta$$ where the bowl $$J$$ is flat. Drop the constant $$\frac{1}{n}$$ for a moment (it does not move the minimum) and expand the squared length:
+
+$$
+\lVert X\theta - y \rVert^2 = (X\theta - y)^\top (X\theta - y)
+$$
+
+$$
+= \theta^\top X^\top X \theta - \theta^\top X^\top y - y^\top X \theta + y^\top y
+$$
+
+$$
+= \theta^\top X^\top X \theta - 2\, y^\top X \theta + y^\top y.
+$$
+
+The last step uses that $$y^\top X\theta$$ is a single number, so it equals its own transpose $$\theta^\top X^\top y$$. Now take the [[Partial Derivatives and Gradients|gradient]] term by term with two rules from [[Matrix Calculus]]: $$\nabla_\theta(\theta^\top A \theta) = 2A\theta$$ for a symmetric $$A$$, and $$\nabla_\theta(b^\top \theta) = b$$. With $$A = X^\top X$$ and $$b = X^\top y$$:
+
+$$
+\nabla_\theta \lVert X\theta - y \rVert^2 = 2 X^\top X \theta - 2 X^\top y = 2 X^\top (X\theta - y).
+$$
+
+So $$\nabla_\theta J = \frac{2}{n} X^\top (X\theta - y)$$. In words, entry $$j$$ is $$\frac{2}{n}\sum_i (\theta^\top x_i - y_i)\, x_{ij}$$: how much the prediction errors line up with feature $$j$$. Setting the gradient to zero gives the **normal equations**:
 
 $$
 X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.
 $$
 
-Geometrically, $$X\hat\theta$$ is the orthogonal projection of $$y$$ onto the column space of $$X$$: the residual vector is perpendicular to every feature column. For big data (or no inverse), run [[Gradient Descent]] on $$J$$ instead; $$J$$ is convex, so it reaches the same minimum.
+**Why this is a minimum, and when it is unique.** The [[Hessian]] of $$J$$ is $$\frac{2}{n} X^\top X$$. For any direction $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, so the bowl never curves down: $$J$$ is [[Convexity|convex]] and every flat point is a global minimum. The minimum is unique exactly when $$Xv \ne 0$$ for every $$v \ne 0$$, that is, when the columns of $$X$$ are linearly independent ([[Span, Basis and Rank|full column rank]]). This fails if two features are copies of each other, or if there are fewer examples than parameters ($$n < d + 1$$). Then infinitely many $$\theta$$ fit equally well; the pseudo-inverse (via the [[Singular Value Decomposition|SVD]]) picks the one with the smallest norm, and [[Regularization]] picks a unique one too.
 
-**Why squares? (probabilistic view)** Assume $$y = \theta^\top x + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ ([[Gaussian Distribution]]). The log-likelihood of the data is
+## The geometric view: projection onto the column space
+
+Look at the problem in $$\mathbb{R}^n$$, one axis per training example. The targets $$y$$ are one point there. The predictions $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ are combinations of the columns $$x^{(j)}$$ of $$X$$, so whatever $$\theta$$ we pick, $$X\theta$$ lies in the **column space** of $$X$$: a flat subspace of dimension $$d + 1$$ inside $$\mathbb{R}^n$$. Usually $$y$$ is not in it (the data are noisy), so no $$\theta$$ fits exactly.
+
+Least squares asks for the point of the subspace at the smallest [[Euclidean Distance]] from $$y$$. The closest point of a plane is the foot of the perpendicular (Figure 1). So the residual $$y - X\hat\theta$$ must be perpendicular to every column:
 
 $$
-\log p(y \mid X, \theta) = -\frac{1}{2\sigma^2} \sum_{i=1}^n (y_i - \theta^\top x_i)^2 - \frac{n}{2}\log(2\pi\sigma^2),
+X^\top (y - X\hat\theta) = 0.
 $$
 
-so [[Maximum Likelihood Estimation]] of $$\theta$$ is exactly least squares.
+That is the normal equations again, now with a meaning: **at the optimum the residual is orthogonal to every feature**. If it still correlated with some feature, moving along that feature would shrink it. Three consequences:
 
-"Linear" means linear in $$\theta$$, not in $$x$$: features like $$x^2$$ or $$\sin x$$ are allowed, which is how the polynomial fits in [[Overfitting and Generalization]] were made.
+- With an intercept, one column is all ones, so $$\mathbf{1}^\top r = 0$$: the residuals sum to zero.
+- The map $$y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py$$ is a projection: $$P^2 = P$$ (projecting twice changes nothing) and $$P^\top = P$$.
+- Pythagoras splits the data: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (total = explained + residual sum of squares). The share explained, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, is the usual goodness-of-fit number.
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div>
-<figcaption>Figure 1. Least squares on the four points of the worked example. Orange dashes are the residuals and each grey square has area rᵢ²; the fitted line ŷ = 0.9 + 1.4x makes the total grey area as small as possible (MSE 1.05). Try it: drag a point and the line re-fits instantly; drag (2, 2) far down and watch one outlier tilt the whole line, because its square grows quadratically. Click to add points, double-click to remove them, and raise the degree to fit a polynomial, which is still linear regression on the features 1, x, x², …</figcaption>
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="The target vector y projected orthogonally onto the plane spanned by the columns of X; the residual is perpendicular to the plane">
+<path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
+<path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
+<text class="ts" x="400" y="222">column space of X: all predictions Xθ</text>
+<line class="c3 thick" x1="150" y1="215" x2="234" y2="215"/>
+<polygon class="f3" points="243,215 234,219 234,211"/>
+<text class="ts" x="214" y="232">x⁽⁰⁾</text>
+<line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"/>
+<polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"/>
+<text class="ts" x="186" y="176">x⁽¹⁾</text>
+<line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"/>
+<polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"/>
+<text class="tb" x="382" y="44">y (targets)</text>
+<line class="c2 thick" x1="150" y1="215" x2="366.8" y2="172.4"/>
+<polygon class="f2" points="375.6,170.7 367.5,176.4 366,168.5"/>
+<text class="tb" x="384" y="182">ŷ = Xθ̂</text>
+<line class="c2 thick dash" x1="375.6" y1="170.7" x2="375.6" y2="40.5"/>
+<path class="ax" d="M361.6,173.4 L361.6,159.8 L375.6,157"/>
+<text class="t" x="383" y="110">r = y − ŷ</text>
+<text class="ts" x="383" y="126">⊥ every column: Xᵀr = 0</text>
+<circle class="f1" cx="235.3" cy="198" r="3.5"/>
+<line class="cm dash" x1="235.3" y1="198" x2="375.6" y2="40.5"/>
+<text class="ts" x="196" y="104">Xθ for another θ:</text>
+<text class="ts" x="196" y="118">farther from y</text>
+<circle class="f1" cx="150" cy="215" r="3"/>
+<text class="ts" x="132" y="214">0</text>
+</svg>
+<figcaption>Figure 2. Least squares as a projection, drawn for n = 3 examples and two columns. Every prediction vector Xθ lies in the shaded plane spanned by the columns of X (green). The closest one to y is its orthogonal projection ŷ (orange); the residual (dashed) meets the plane at a right angle. Any other Xθ (blue dot) is farther away, by Pythagoras.</figcaption>
 </figure>
 
-## Worked example
+## Four points by hand
 
 Four points: $$(0, 1), (1, 3), (2, 2), (3, 6)$$.
 
@@ -71,14 +130,37 @@ $$
 
 The fitted line is $$\hat{y} = 0.9 + 1.4x$$. Predictions $$0.9, 2.3, 3.7, 5.1$$; residuals $$y - \hat{y} = 0.1, 0.7, -1.7, 0.9$$ (they sum to 0, as they always do with an intercept). Sum of squares $$0.01 + 0.49 + 2.89 + 0.81 = 4.2$$, so the MSE is $$1.05$$.
 
+**Check the geometry.** The residual vector $$r = (0.1, 0.7, -1.7, 0.9)$$ should be orthogonal to both columns of $$X$$. Against the ones column: $$0.1 + 0.7 - 1.7 + 0.9 = 0$$. Against the $$x$$ column: $$0 \cdot 0.1 + 1 \cdot 0.7 + 2 \cdot (-1.7) + 3 \cdot 0.9 = 0.7 - 3.4 + 2.7 = 0$$. Both are zero, as promised.
+
+**How much is explained?** With $$\bar y = 3$$, the total sum of squares is $$(1-3)^2 + (3-3)^2 + (2-3)^2 + (6-3)^2 = 14$$. The fitted values minus the mean are $$(-2.1, -0.7, 0.7, 2.1)$$, with squares summing to $$9.8$$. Indeed $$14 = 9.8 + 4.2$$ (Pythagoras), and $$R^2 = 1 - 4.2/14 = 0.7$$: the line explains 70% of the variation in $$y$$.
+
 Shortcut for one feature: slope $$= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{7}{5} = 1.4$$ and intercept $$= \bar{y} - 1.4\bar{x} = 3 - 2.1 = 0.9$$.
 
-## Where it shows up
+## Why squares? Gaussian noise
 
-- [[Regularization]]: ridge regression adds $$\lambda \lVert \theta \rVert^2$$, giving $$(X^\top X + \lambda I)^{-1} X^\top y$$. It also cures the main numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable (in code, use a least-squares solver based on QR or the SVD, never an explicit inverse).
-- [[Neural Networks]] end in a linear layer; a network is linear regression on learned features.
-- [[Principal Component Analysis]] also minimizes squared error, but perpendicular to a subspace rather than vertically.
-- Outliers pull the line hard because errors are squared (try it in Figure 1); the robust losses in [[Loss Functions]] limit their pull.
+Assume each target is the line plus Gaussian noise, $$y_i = \theta^\top x_i + \varepsilon_i$$ with independent $$\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$$ ([[Gaussian Distribution]]). Then one target has density
+
+$$
+p(y_i \mid x_i, \theta) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\Big(-\frac{(y_i - \theta^\top x_i)^2}{2\sigma^2}\Big).
+$$
+
+The examples are independent, so the likelihood is the product of these, and the log turns the product into a sum:
+
+$$
+\log p(y \mid X, \theta) = -\frac{1}{2\sigma^2} \sum_{i=1}^n (y_i - \theta^\top x_i)^2 - \frac{n}{2}\log(2\pi\sigma^2).
+$$
+
+Only the first term depends on $$\theta$$, and it is minus a positive constant times the sum of squares. So [[Maximum Likelihood Estimation]] of $$\theta$$ is exactly least squares, whatever $$\sigma$$ is. Maximizing over $$\sigma^2$$ as well gives $$\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2$$, the training MSE. The flip side: squared loss is the right choice when the noise is roughly Gaussian, and a poor one when it has heavy tails. Outliers pull the line hard because their errors are squared (drag a point far away in Figure 1); the robust losses in [[Loss Functions]] limit their pull.
+
+## Closed form or gradient descent?
+
+Forming $$X^\top X$$ costs about $$n d^2$$ operations and solving the $$d \times d$$ system about $$d^3$$. That is instant for $$d$$ in the hundreds, but not for a million features or data that do not fit in memory. One step of [[Gradient Descent]] costs only about $$nd$$ (two matrix-vector products), and a [[Stochastic Gradient Descent|mini-batch]] step much less; since $$J$$ is convex, they reach the same minimum. How fast depends on how elongated the bowl is, which is set by the eigenvalues of $$X^\top X$$: correlated or unscaled features make it a narrow valley.
+
+The closed form has one numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable. In code, use a least-squares solver based on QR or the SVD, never an explicit inverse. [[Regularization|Ridge]] regression adds $$\lambda \lVert \theta \rVert^2$$ to the loss, which gives $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$ and makes the matrix safely invertible for any $$\lambda > 0$$.
+
+## A building block for bigger models
+
+Linear regression keeps reappearing inside larger models. [[Neural Networks]] end in a linear layer, so a network is linear regression on learned features. [[Principal Component Analysis]] also minimizes squared error, but measured perpendicular to a subspace rather than vertically. And [[Logistic Regression]] keeps the linear score but changes the noise model, from Gaussian to Bernoulli.
 
 ## Learn more
 

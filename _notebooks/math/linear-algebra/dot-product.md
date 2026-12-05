@@ -11,12 +11,12 @@ aliases: [Dot Product, Norm, Norms]
 **Builds on:** [[Vectors]]<br>**Leads to:** [[Matrices]] · [[Cosine Similarity]] · [[Euclidean Distance]] · [[Attention]]
 {: .nb-path}
 
-## Intuition
+## An alignment score
 Multiply two vectors entry by entry and add up the results. If the two vectors point the same way, the big entries line up and the sum is large and positive. If they are perpendicular, the products cancel to zero. If they point in opposite directions, the sum is negative.
 
 So the dot product is an **alignment score** that also grows with the lengths of the vectors. Divide the lengths out and you get the pure angle — that is [[Cosine Similarity]].
 
-## The idea
+## Two formulas for one number
 For $$\mathbf{a}, \mathbf{b} \in \mathbb{R}^n$$:
 
 $$
@@ -27,13 +27,71 @@ where $$\theta$$ is the angle between the arrows. The first form is how you comp
 
 - $$\mathbf{a} \cdot \mathbf{b} > 0$$: angle below 90°. $$= 0$$: **orthogonal**. $$< 0$$: angle above 90°.
 - $$\mathbf{a} \cdot \mathbf{a} = \lVert \mathbf{a} \rVert^2$$, so length is a dot product in disguise.
-- **Projection.** The length of the shadow of $$\mathbf{b}$$ on the direction of $$\mathbf{a}$$ is $$\mathbf{a} \cdot \mathbf{b} / \lVert \mathbf{a} \rVert$$.
+
+Take $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$ (the widget's starting point below): $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$, and $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, so $$\theta = 45°$$. And $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, so $$(-1, 3)$$ is perpendicular to $$\mathbf{a}$$.
+
+### Why the sum of products measures the angle
+It is not obvious that "multiply entries and add" has anything to do with angles. The link is the **law of cosines**, the school-geometry version of Pythagoras for any triangle. Put $$\mathbf{a}$$ and $$\mathbf{b}$$ tail to tail. The third side of the triangle is $$\mathbf{a} - \mathbf{b}$$, and the law of cosines says
+
+$$
+\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 + \lVert \mathbf{b} \rVert^2 - 2\,\lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert \cos\theta .
+$$
+
+(For $$\theta = 90°$$ the last term vanishes and this is Pythagoras.) Now expand the same left side with algebra instead of geometry. A squared length is a vector dotted with itself, and the dot product distributes like ordinary multiplication:
+
+$$
+\lVert \mathbf{a} - \mathbf{b} \rVert^2 = (\mathbf{a} - \mathbf{b}) \cdot (\mathbf{a} - \mathbf{b})
+$$
+
+$$
+= \mathbf{a} \cdot \mathbf{a} - 2\, \mathbf{a} \cdot \mathbf{b} + \mathbf{b} \cdot \mathbf{b}
+$$
+
+$$
+= \lVert \mathbf{a} \rVert^2 - 2\, \mathbf{a} \cdot \mathbf{b} + \lVert \mathbf{b} \rVert^2 .
+$$
+
+The two right sides are equal. Cancel $$\lVert \mathbf{a} \rVert^2 + \lVert \mathbf{b} \rVert^2$$ from both and divide by $$-2$$:
+
+$$
+\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert \cos\theta .
+$$
+
+So the cheap coordinate formula secretly computes lengths times the cosine of the angle. Check with $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ has squared length 5, and $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
+
+### Angles in 768 dimensions: Cauchy–Schwarz
+In 2-D and 3-D the angle exists before the formula. In $$\mathbb{R}^{768}$$ nobody can draw it, so we turn the formula around and *define* the angle by $$\cos\theta = \mathbf{a} \cdot \mathbf{b} / (\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert)$$. That only makes sense if the ratio always lies in $$[-1, 1]$$, which is the **Cauchy–Schwarz inequality**:
+
+$$
+\lvert \mathbf{a} \cdot \mathbf{b} \rvert \le \lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert .
+$$
+
+The proof is one observation. For any number $$t$$, a squared length cannot be negative:
+
+$$
+0 \le \lVert \mathbf{a} - t\,\mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2t\, (\mathbf{a} \cdot \mathbf{b}) + t^2 \lVert \mathbf{b} \rVert^2 .
+$$
+
+The right side is a parabola in $$t$$ that never dips below zero, so it has at most one real root, and its discriminant is $$\le 0$$: $$4(\mathbf{a} \cdot \mathbf{b})^2 - 4\lVert \mathbf{a} \rVert^2 \lVert \mathbf{b} \rVert^2 \le 0$$. That is the inequality. Equality needs $$\mathbf{a} = t\,\mathbf{b}$$ for some $$t$$: the dot product is largest exactly when the vectors are parallel. This one fact is why the gradient is the direction of steepest ascent ([[Partial Derivatives and Gradients]]) and why [[Cosine Similarity]] is bounded by 1.
+
+## Projection
+How much of $$\mathbf{b}$$ points along $$\mathbf{a}$$? Drop a perpendicular from the tip of $$\mathbf{b}$$ onto the line through $$\mathbf{a}$$. The "shadow" has length $$\lVert \mathbf{b} \rVert \cos\theta$$ (adjacent side of a right triangle), and replacing $$\cos\theta$$ by the dot-product formula gives
+
+$$
+\text{shadow length} = \lVert \mathbf{b} \rVert \cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert}, \qquad
+\text{projection vector } \mathbf{p} = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2}\, \mathbf{a} .
+$$
+
+The vector form is the length times the unit vector $$\mathbf{a} / \lVert \mathbf{a} \rVert$$. For our pair: length $$5/\sqrt{10} \approx 1.58$$; as a vector, $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
+
+What is left over, $$\mathbf{b} - \mathbf{p}$$, is perpendicular to $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Here $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, a multiple of the perpendicular $$(-1, 3)$$ found above (the dashed drop line in the widget). So every vector splits into "the part along $$\mathbf{a}$$" plus "the part orthogonal to $$\mathbf{a}$$" — the move behind least squares ([[Linear Regression]] projects the targets onto the span of the features) and [[PCA]] (project the data onto a few directions).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"dot","projection":true}'></div>
 <figcaption>Try it: a = (3, 1) and b = (1, 2) give a·b = 5 at a 45° angle; the green arrow is the projection of b on a, (1.5, 0.5), of length a·b / ‖a‖ ≈ 1.58. Press “b ⟂ a” and the dot product drops to 0; drag b past 90° and it turns negative, with the shadow pointing backwards.</figcaption>
 </figure>
 
+## Norms: three ways to measure size
 A **norm** $$\lVert \mathbf{x} \rVert$$ measures size. The three you meet in ML are
 
 $$
@@ -42,7 +100,7 @@ $$
 \lVert \mathbf{x} \rVert_\infty = \max_i \lvert x_i \rvert .
 $$
 
-Plain $$\lVert \mathbf{x} \rVert$$ means L2. The distance between two points is the norm of their difference, $$\lVert \mathbf{a} - \mathbf{b} \rVert$$.
+Plain $$\lVert \mathbf{x} \rVert$$ means L2. For $$\mathbf{a} = (3, 1)$$: $$\lVert \mathbf{a} \rVert_1 = 4$$, $$\lVert \mathbf{a} \rVert_2 \approx 3.16$$, $$\lVert \mathbf{a} \rVert_\infty = 3$$ (always $$\ge$$ in this order).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 530 240" width="530" role="img" aria-label="Unit balls of the L1, L2 and L-infinity norms">
@@ -64,25 +122,18 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. The distance between two points is 
 <figcaption>Figure 1. All points with norm 1 under three norms. L1 has corners on the axes — that is why an L1 penalty pushes weights to exactly zero (sparsity).</figcaption>
 </figure>
 
-## Worked example
-Take $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$ (the widget's starting point).
+### Why L1 gives sparse weights
+[[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss. A penalty pulls every weight toward 0, and the two norms pull differently. The L2 penalty $$\lambda \lVert \mathbf{w} \rVert_2^2$$ has derivative $$2\lambda w_i$$ in coordinate $$i$$: the pull fades as $$w_i$$ gets small, so weights shrink but almost never reach exactly 0. The L1 penalty $$\lambda \lVert \mathbf{w} \rVert_1$$ has derivative $$\lambda \cdot \mathrm{sign}(w_i)$$: a constant pull no matter how small $$w_i$$ is, so a weight whose loss gradient is weaker than $$\lambda$$ is driven all the way to 0 and stays there. In the picture: the loss contours usually first touch the L1 diamond at a corner, where some coordinates are exactly zero; the round L2 ball has no corners to catch them.
 
-1. Dot product and angle: $$\mathbf{a} \cdot \mathbf{b} = 3 \cdot 1 + 1 \cdot 2 = 5$$, and $$\cos\theta = 5 / (\sqrt{10}\sqrt{5}) = 5/\sqrt{50} \approx 0.707$$, so $$\theta = 45°$$.
-2. Projection of $$\mathbf{b}$$ on $$\mathbf{a}$$: length $$5/\sqrt{10} \approx 1.58$$; as a vector, $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
-3. Norms of $$\mathbf{a}$$: $$\lVert \mathbf{a} \rVert_1 = 4$$, $$\lVert \mathbf{a} \rVert_2 \approx 3.16$$, $$\lVert \mathbf{a} \rVert_\infty = 3$$ (always $$\ge$$ in this order).
-4. Distance through dot products: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2 = 10 - 10 + 5 = 5$$, matching $$\mathbf{a} - \mathbf{b} = (2, -1)$$ directly.
-5. Orthogonality check: $$(3, 1) \cdot (-1, 3) = -3 + 3 = 0$$, so $$(-1, 3)$$ is perpendicular to $$\mathbf{a}$$ (the direction of the dashed drop line in the widget).
+## Distance and similarity from dot products
+The distance between two points is the norm of their difference, $$\lVert \mathbf{a} - \mathbf{b} \rVert$$ ([[Euclidean Distance]]). It expands into dot products: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2 = 10 - 10 + 5 = 5$$ for our pair, matching $$\mathbf{a} - \mathbf{b} = (2, -1)$$ directly. When all vectors are normalized to length 1, this is $$2 - 2\,\mathbf{a}\cdot\mathbf{b}$$, which is how nearest-neighbour search on normalized embeddings reduces to a dot product.
 
-## Where it shows up
-- [[Cosine Similarity]] is the dot product of two vectors divided by their lengths — the standard similarity for [[Embeddings]].
-- [[Euclidean Distance]] is the L2 norm of a difference, and it expands into dot products as in step 4 — which is how nearest-neighbour search on normalized embeddings reduces to a dot product.
-- [[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$.
-- [[Matrices|Matrix multiplication]] is a table of dot products: entry $$(i, j)$$ is row $$i$$ dotted with column $$j$$.
-- [[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss.
+The dot product is not a similarity by itself: a long vector has large dot products with everything. Normalize first if you only care about direction; that is [[Cosine Similarity]], the standard similarity for [[Embeddings]].
 
-## Pitfalls
-- **The dot product is not a similarity by itself.** A long vector has large dot products with everything. Normalize first if you only care about direction.
-- **Dot products grow with dimension.** If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k}$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. This is why attention divides by $$\sqrt{d}$$. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
+[[Matrices|Matrix multiplication]] is a whole table of dot products: entry $$(i, j)$$ is row $$i$$ dotted with column $$j$$.
+
+## Why attention divides by √d
+[[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Dot products grow with dimension. If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. Why: each product $$q_i k_i$$ has mean 0 and variance $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, and the variances of $$d$$ independent terms add up to $$d$$. Dividing by $$\sqrt{d}$$ brings the scores back to variance 1. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
 
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 9, "Dot products and duality".

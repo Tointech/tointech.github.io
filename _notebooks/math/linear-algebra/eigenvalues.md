@@ -11,33 +11,10 @@ aliases: [Eigenvalues, Eigenvectors]
 **Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
 {: .nb-path}
 
-## Intuition
+## Directions that only get stretched
 Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line — the matrix only stretches them (or shrinks, or flips them). Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
 
 If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
-
-## The idea
-A nonzero vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with eigenvalue $$\lambda$$ if
-
-$$
-A\mathbf{v} = \lambda \mathbf{v}.
-$$
-
-Rewrite it as $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. A nonzero solution exists only if $$A - \lambda I$$ squashes space, i.e.
-
-$$
-\det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
-$$
-
-Solve for $$\lambda$$, then for each $$\lambda$$ solve for $$\mathbf{v}$$. Useful checks: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
-
-For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) everything is as nice as possible: the eigenvalues are real and the eigenvectors can be chosen orthonormal, so
-
-$$
-A = Q \Lambda Q^\top ,
-$$
-
-with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. Read right to left: rotate into the eigenvector axes, stretch each axis by its $$\lambda$$, rotate back.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 330" width="520" role="img" aria-label="The matrix maps the unit circle to an ellipse; eigenvectors keep their direction">
@@ -74,12 +51,22 @@ with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagona
 <figcaption>Figure 1. The symmetric matrix A = [2 1; 1 2] turns the unit circle into an ellipse. Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) is stretched ×3, v₂ along (1, −1) is kept ×1. The ellipse's axes are exactly the eigen-directions. A generic vector such as e₁ (orange) changes direction.</figcaption>
 </figure>
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,1],[1,2]],"show_eigen":true}'></div>
-<figcaption>Try it: for A = [2 1; 1 2] the green dashed lines are the eigen-directions (1, 1) and (1, −1); along them A only stretches, by λ = 3 and λ = 1. Change an entry and watch the lines turn; the eigenvalues always add up to the trace and multiply to det A. The rotation preset has no real eigenvector, and the shear keeps only one direction.</figcaption>
-</figure>
+## Finding them: the characteristic equation
+A nonzero vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with eigenvalue $$\lambda$$ if
 
-## Worked example
+$$
+A\mathbf{v} = \lambda \mathbf{v}.
+$$
+
+Rewrite it as $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. A nonzero solution exists only if $$A - \lambda I$$ squashes space, i.e.
+
+$$
+\det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
+$$
+
+Solve for $$\lambda$$, then for each $$\lambda$$ solve for $$\mathbf{v}$$. Useful checks: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
+
+### Example: the matrix of Figure 1 by hand
 Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
 1. Characteristic equation: $$\det(A - \lambda I) = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3) = 0$$, so $$\lambda_1 = 3$$, $$\lambda_2 = 1$$.
@@ -87,19 +74,85 @@ Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 3. Eigenvector for $$\lambda = 3$$: $$(A - 3I)\mathbf{v} = \mathbf{0}$$ gives $$-v_1 + v_2 = 0$$, so $$\mathbf{v}_1 = (1, 1)$$. Check: $$A(1, 1) = (3, 3) = 3\,(1, 1)$$. ✓
 4. Eigenvector for $$\lambda = 1$$: $$v_1 + v_2 = 0$$, so $$\mathbf{v}_2 = (1, -1)$$. Check: $$A(1, -1) = (1, -1)$$. ✓
 5. Not an eigenvector: $$A(1, 0) = (2, 1)$$, which is not a multiple of $$(1, 0)$$.
-6. Powers become easy. Write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**.
 
-## Where it shows up
-- [[PCA]]: the principal components are the eigenvectors of the data's covariance matrix; each eigenvalue is the variance captured along that direction.
-- [[Jacobian, Hessian and Matrix Calculus|Hessian]]: its eigenvalues are the curvatures of the loss along the eigen-directions. All positive means a local minimum; a large ratio (condition number) makes [[Gradient Descent]] zig-zag.
-- [[Convexity]]: a twice-differentiable function is convex exactly when its Hessian has no negative eigenvalues anywhere.
-- [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$ — exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
-- [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix.
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,1],[1,2]],"show_eigen":true}'></div>
+<figcaption>Try it: for A = [2 1; 1 2] the green dashed lines are the eigen-directions (1, 1) and (1, −1); along them A only stretches, by λ = 3 and λ = 1. Change an entry and watch the lines turn; the eigenvalues always add up to the trace and multiply to det A. The rotation preset has no real eigenvector, and the shear keeps only one direction.</figcaption>
+</figure>
 
-## Pitfalls
+### Missing and ambiguous eigenvectors
 - **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$); a shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has the repeated eigenvalue 1 but only one eigen-direction (try both in the widget).
 - **Eigenvectors are only defined up to scale.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ are the same eigen-direction; libraries return unit-length ones with an arbitrary sign.
-- **For non-symmetric matrices**, eigenvectors need not be orthogonal; use the [[SVD]] when you want orthogonal directions.
+
+## Eigen-coordinates: why powers become easy
+Suppose an $$n \times n$$ matrix $$A$$ has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Then they form a basis, and any vector can be written in it: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Applying $$A$$ is now trivial, because $$A$$ acts on each piece by a plain number:
+
+$$
+A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
+\qquad
+A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
+$$
+
+In matrix form, put the eigenvectors in the columns of $$V$$ and the eigenvalues on the diagonal of $$\Lambda$$. The $$n$$ equations $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ say $$AV = V\Lambda$$, so
+
+$$
+A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
+$$
+
+(in $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$ every inner $$V^{-1}V$$ cancels). Read right to left: $$V^{-1}$$ finds the coordinates $$c_i$$, $$\Lambda^t$$ scales each one, $$V$$ assembles the result.
+
+The consequence is the reason eigenvalues matter for deep and recurrent networks: after many steps, every component is multiplied by $$\lambda_i^t$$. Components with $$\lvert \lambda_i \rvert > 1$$ explode, those with $$\lvert \lambda_i \rvert < 1$$ die out, and the one with the largest $$\lvert \lambda \rvert$$ dominates.
+
+With the example matrix: write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**, and it is what happens in [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$ — exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
+
+## Symmetric matrices: real eigenvalues, orthogonal eigenvectors
+For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) everything is as nice as possible: the eigenvalues are real and the eigenvectors can be chosen orthonormal. Then $$V$$ is an orthogonal matrix $$Q$$, its inverse is just $$Q^\top$$, and
+
+$$
+A = Q \Lambda Q^\top ,
+$$
+
+with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. Read right to left: rotate into the eigenvector axes, stretch each axis by its $$\lambda$$, rotate back. Geometrically, a symmetric matrix is a pure stretch along perpendicular axes, with no rotation or shear mixed in. That is why it turns the unit circle into an ellipse whose axes are its eigenvectors (Figure 1).
+
+**Why the eigenvectors are orthogonal.** Take two eigenvectors with different eigenvalues, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ and $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Compute the number $$\mathbf{v}_1^\top A \mathbf{v}_2$$ in two ways. Letting $$A$$ act to the right:
+
+$$
+\mathbf{v}_1^\top (A \mathbf{v}_2) = \lambda_2\, \mathbf{v}_1^\top \mathbf{v}_2 .
+$$
+
+Letting it act to the left, using $$A^\top = A$$:
+
+$$
+\mathbf{v}_1^\top A \mathbf{v}_2 = (A^\top \mathbf{v}_1)^\top \mathbf{v}_2 = (A \mathbf{v}_1)^\top \mathbf{v}_2 = \lambda_1\, \mathbf{v}_1^\top \mathbf{v}_2 .
+$$
+
+Subtract: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Since $$\lambda_1 \ne \lambda_2$$, the dot product $$\mathbf{v}_1^\top \mathbf{v}_2$$ must be 0. Symmetry was the only thing used: it lets $$A$$ "move across" the dot product. (When an eigenvalue repeats, its eigenvectors fill a whole plane or higher-dimensional subspace, and you can pick an orthonormal basis inside it, so the conclusion still holds. This is the **spectral theorem**.)
+
+**Why the eigenvalues are real.** Allow, for a moment, a complex eigenvector: $$A\mathbf{v} = \lambda\mathbf{v}$$. Multiply on the left by the conjugate transpose $$\bar{\mathbf{v}}^\top$$:
+
+$$
+\bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
+$$
+
+For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see Pitfalls).
+
+For non-symmetric matrices, eigenvectors need not be orthogonal (and may not exist, as above). The [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix and always gives orthogonal directions.
+
+## Quadratic forms and the largest eigenvalue
+Two later ideas ask the same question about a symmetric matrix: for a unit direction $$\mathbf{u}$$, how big is the number $$\mathbf{u}^\top A \mathbf{u}$$? In [[PCA]], $$A$$ is the covariance matrix and $$\mathbf{u}^\top A \mathbf{u}$$ is the variance of the data along $$\mathbf{u}$$. For a loss, $$A$$ is the [[Hessian]] and $$\mathbf{u}^\top A \mathbf{u}$$ is the curvature along $$\mathbf{u}$$.
+
+Eigen-coordinates answer it at once. Write $$\mathbf{y} = Q^\top \mathbf{u}$$ (the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors; still $$\lVert \mathbf{y} \rVert = 1$$, because a rotation keeps lengths). Then
+
+$$
+\mathbf{u}^\top A \mathbf{u} = \mathbf{u}^\top Q \Lambda Q^\top \mathbf{u} = \mathbf{y}^\top \Lambda \mathbf{y} = \lambda_1 y_1^2 + \dots + \lambda_n y_n^2 .
+$$
+
+The weights $$y_i^2$$ are non-negative and sum to 1, so $$\mathbf{u}^\top A \mathbf{u}$$ is a **weighted average of the eigenvalues**. Two consequences:
+
+- It always lies between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, and it reaches $$\lambda_{\max}$$ exactly when $$\mathbf{u}$$ is the top eigenvector. So "the direction of maximum variance" in PCA is the top eigenvector of the covariance, and the variance it captures is $$\lambda_{\max}$$.
+- If every $$\lambda_i > 0$$, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction: $$A$$ is **positive definite**, and the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl. Mixed signs give a saddle. This is the second-derivative test of [[Jacobian, Hessian and Matrix Calculus]]. A large ratio $$\lambda_{\max} / \lambda_{\min}$$ (the condition number) makes [[Gradient Descent]] zig-zag, and [[Convexity]] holds for a twice-differentiable function exactly when its Hessian has no negative eigenvalues anywhere.
+
+Check with $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$: for $$\mathbf{u} = (1, 0)$$, $$\mathbf{u}^\top A \mathbf{u} = 2$$. Its eigen-coordinates are $$y = (1/\sqrt2,\ 1/\sqrt2)$$, so the weighted average is $$3 \cdot \tfrac12 + 1 \cdot \tfrac12 = 2$$. ✓ For $$\mathbf{u} = (1, 1)/\sqrt2$$ it is $$3 = \lambda_{\max}$$.
 
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 14, "Eigenvectors and eigenvalues" (and chapter 13, "Change of basis", just before it).

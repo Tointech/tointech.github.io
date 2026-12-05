@@ -12,13 +12,13 @@ parents: [Loss Functions]
 **Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
 
-## Intuition
+## Find the partner: positives and negatives
 Show someone two photos: a dog cropped tightly, and the same dog zoomed out with the colours shifted. They instantly say "same dog", because they ignore crop and colour and look at what matters. Contrastive learning turns this into a game for the network: in a batch of augmented images, **find the partner of each view among all the others**. To win, the encoder has to keep what survives augmentation (shape, texture, object identity) and discard what does not (exact crop, colour cast).
 
 The partner is the **positive**; every other image in the batch is a **negative**. Pulling positives together alone would collapse everything to one point; the negatives are what keep the embedding space spread out.
 
-## The idea
-**Setup.** An encoder $$f$$ (a ResNet or a [[ViT]]) gives a representation $$h = f(x)$$; a small MLP projection head $$g$$ gives $$z = g(h)$$, normalised to unit length. Similarity is cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
+## InfoNCE is softmax classification
+An encoder $$f$$ (a ResNet or a [[ViT]]) gives a representation $$h = f(x)$$; a small MLP projection head $$g$$ gives $$z = g(h)$$, normalised to unit length. Similarity is cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
 
 **InfoNCE as classification.** Take an anchor $$q$$, its positive $$k^+$$ and $$K$$ negatives $$k_1, \dots, k_K$$. Turn similarities into logits with a **temperature** $$\tau$$, $$s_k = \mathrm{sim}(q, k)/\tau$$, and ask: "which of the $$K+1$$ candidates is the positive?" That is a $$(K+1)$$-way classification problem, so use [[Softmax]] plus [[Cross-Entropy]] with the positive as the correct class:
 
@@ -34,19 +34,46 @@ $$
 
 So each negative is pushed away in proportion to the probability it steals: **hard negatives** (similar but wrong) get most of the gradient.
 
-**Why "NCE" and what it estimates.** At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimising the loss maximises a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
+## A three-image batch by hand
+Three images (dog, cat, tiger), two views each. Rows are view 1, columns view 2; the diagonal holds the positives. Cosine similarities:
 
-**SimCLR's version (NT-Xent).** A batch of $$N$$ images gives $$2N$$ augmented views. For a positive pair $$(i, j)$$ all other $$2N - 2$$ views are negatives:
+$$
+S = \begin{pmatrix} 0.9 & 0.2 & 0.1 \\ 0.3 & 0.8 & 0.4 \\ 0.0 & 0.5 & 0.7 \end{pmatrix}, \qquad \tau = 0.5 \;\Rightarrow\; S/\tau = \begin{pmatrix} 1.8 & 0.4 & 0.2 \\ 0.6 & 1.6 & 0.8 \\ 0.0 & 1.0 & 1.4 \end{pmatrix} .
+$$
+
+(For simplicity the negatives are only the other images' view 2, as in [[CLIP]]; full SimCLR would also use the same-view negatives.)
+
+1. **Exponentiate each row.** dog: $$(6.050, 1.492, 1.221)$$, sum 8.763. cat: $$(1.822, 4.953, 2.226)$$, sum 9.001. tiger: $$(1.000, 2.718, 4.055)$$, sum 7.774.
+2. **Softmax.** dog: $$(0.690, 0.170, 0.139)$$; cat: $$(0.202, 0.550, 0.247)$$; tiger: $$(0.129, 0.350, 0.522)$$.
+3. **Loss per row** $$= -\log p_{\text{positive}}$$: dog $$-\log 0.690 = 0.371$$, cat $$0.597$$, tiger $$0.651$$. Mean $$\mathcal{L} = 0.540$$, well below the chance value $$\log 3 = 1.099$$.
+4. **Gradient for the cat row** with respect to its similarities, $$(p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)$$: raise cat–cat, and push hardest against the tiger view (0.495), the most confusable negative.
+
+## Temperature
+Cosines live in $$[-1, 1]$$, so logits live in $$[-1/\tau, 1/\tau]$$. With $$\tau = 1$$ the softmax can never be confident; small $$\tau$$ sharpens it and concentrates the gradient on the hardest negatives. Too small and training becomes unstable and over-separates genuinely similar images. SimCLR found values around 0.1 to 0.5 work well; [[CLIP]] learns $$\tau$$.
+
+In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.001, 0.025, 0.128)$$, mean 0.051: only the tiger row, where the cat view scores 0.5, still contributes. With $$\tau = 1$$ the mean is 0.776 and even the easy dog row keeps a loss of 0.666.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
+<figcaption>Try it: the worked example as a widget. Slide the temperature from 0.5 down to 0.1 and watch the dog and cat rows become near one-hot while the tiger row, with its hard negative, keeps most of the loss.</figcaption>
+</figure>
+
+## InfoNCE bounds mutual information
+Why the name, and what does the loss estimate? At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimising the loss maximises a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
+
+## Batch size: why more negatives help
+Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
+
+A consequence: do not compare losses across batch sizes or temperatures. The chance level $$\log(K+1)$$ moves with $$K$$; compare linear-probe accuracy instead.
+
+Large-batch training across GPUs must gather embeddings from every device so that each anchor sees all negatives ([[Collective Communication]]).
+
+## The SimCLR recipe
+**NT-Xent.** In SimCLR, a batch of $$N$$ images gives $$2N$$ augmented views. For a positive pair $$(i, j)$$ all other $$2N - 2$$ views are negatives:
 
 $$
 \ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k=1}^{2N} \mathbb{1}[k \ne i]\, \exp(\mathrm{sim}(z_i, z_k)/\tau)}, \qquad \mathcal{L} = \frac{1}{2N} \sum_{\text{pairs}} \big(\ell_{i,j} + \ell_{j,i}\big) .
 $$
-
-**Temperature.** Cosines live in $$[-1, 1]$$, so logits live in $$[-1/\tau, 1/\tau]$$. With $$\tau = 1$$ the softmax can never be confident; small $$\tau$$ sharpens it and concentrates the gradient on the hardest negatives. Too small and training becomes unstable and over-separates genuinely similar images. SimCLR found values around 0.1 to 0.5 work well; [[CLIP]] learns $$\tau$$.
-
-**What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
-
-Other families keep the idea but change the negatives: MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch; BYOL and DINO drop negatives altogether and avoid collapse with a teacher network.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 220" width="620" role="img" aria-label="SimCLR: one image, two random augmentations, shared encoder f and projection g, the two outputs are pulled together">
@@ -77,39 +104,22 @@ Other families keep the idea but change the negatives: MoCo keeps a queue of pas
 <figcaption>Figure 1. The SimCLR recipe. Two random augmentations of the same image go through the same encoder f and projection head g; the loss pulls the two outputs together and pushes them away from all other views in the batch. After training, g is discarded and h = f(x) is the representation.</figcaption>
 </figure>
 
-## Worked example
-Three images (dog, cat, tiger), two views each. Rows are view 1, columns view 2; the diagonal holds the positives. Cosine similarities:
+**What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
 
-$$
-S = \begin{pmatrix} 0.9 & 0.2 & 0.1 \\ 0.3 & 0.8 & 0.4 \\ 0.0 & 0.5 & 0.7 \end{pmatrix}, \qquad \tau = 0.5 \;\Rightarrow\; S/\tau = \begin{pmatrix} 1.8 & 0.4 & 0.2 \\ 0.6 & 1.6 & 0.8 \\ 0.0 & 1.0 & 1.4 \end{pmatrix} .
-$$
+So do not use the projection output downstream: $$z$$ is tuned to be invariant to the augmentations and loses information; use $$h$$.
 
-(For simplicity the negatives are only the other images' view 2, as in [[CLIP]]; full SimCLR would also use the same-view negatives.)
+## Shortcuts and false negatives
+- **False negatives.** Two different images of the same class (or two nearly identical tissue tiles) are still treated as negatives and pushed apart; this is common in medical data where many patches look alike.
+- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a scanner watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
 
-1. **Exponentiate each row.** dog: $$(6.050, 1.492, 1.221)$$, sum 8.763. cat: $$(1.822, 4.953, 2.226)$$, sum 9.001. tiger: $$(1.000, 2.718, 4.055)$$, sum 7.774.
-2. **Softmax.** dog: $$(0.690, 0.170, 0.139)$$; cat: $$(0.202, 0.550, 0.247)$$; tiger: $$(0.129, 0.350, 0.522)$$.
-3. **Loss per row** $$= -\log p_{\text{positive}}$$: dog $$-\log 0.690 = 0.371$$, cat $$0.597$$, tiger $$0.651$$. Mean $$\mathcal{L} = 0.540$$, well below the chance value $$\log 3 = 1.099$$.
-4. **Gradient for the cat row** with respect to its similarities, $$(p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)$$: raise cat–cat, and push hardest against the tiger view (0.495), the most confusable negative.
+## Beyond SimCLR: queues and teachers
+Other families keep the idea but change the negatives: MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch; BYOL and DINO drop negatives altogether and avoid collapse with a teacher network.
 
-**Temperature.** The same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.001, 0.025, 0.128)$$, mean 0.051: only the tiger row, where the cat view scores 0.5, still contributes. With $$\tau = 1$$ the mean is 0.776 and even the easy dog row keeps a loss of 0.666.
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
-<figcaption>Try it: the worked example as a widget. Slide the temperature from 0.5 down to 0.1 and watch the dog and cat rows become near one-hot while the tiger row, with its hard negative, keeps most of the loss.</figcaption>
-</figure>
-
-## Where it shows up
+## Contrastive encoders in later chapters
 - [[CLIP]] is InfoNCE where the two "views" are an image and its caption, applied in both directions.
 - [[Vision-Language Models]] usually start from a contrastively trained image encoder.
 - [[Multiple Instance Learning]] in pathology needs tile embeddings; self-supervised encoders trained on millions of unlabelled tiles (contrastive or teacher–student) replaced ImageNet features there.
 - [[Retrieval-Augmented Generation]] retrievers are trained the same way: a question and its relevant passage are the positive pair, the other passages in the batch are negatives.
-- Large-batch training across GPUs must gather embeddings from every device so that each anchor sees all negatives ([[Collective Communication]]).
-
-## Pitfalls
-- **False negatives.** Two different images of the same class (or two nearly identical tissue tiles) are still treated as negatives and pushed apart; this is common in medical data where many patches look alike.
-- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a scanner watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
-- **Using the projection output downstream.** $$z$$ is tuned to be invariant to the augmentations and loses information; use $$h$$.
-- **Comparing losses across batch sizes or temperatures.** The chance level $$\log(K+1)$$ moves with $$K$$; compare linear-probe accuracy instead.
 
 ## Learn more
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Figure 2 and Section 2.1 for the framework and NT-Xent; the augmentation and projection-head ablations are the best part.

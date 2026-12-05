@@ -11,38 +11,20 @@ aliases: [Random Variable, Probability Distribution]
 **Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
 
-## Intuition
-A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
+## A number decided by chance
+A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Formally it is a function from outcomes to numbers: the sum of two dice maps the outcome (3, 4) to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
 
 There are two flavours:
 
 - **Discrete** (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.
 - **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in **intervals**, as an area under a density curve.
 
-## The idea
-**Discrete.** A probability mass function (PMF) $$p(x) = P(X = x)$$ with
+## Discrete variables: probability mass
+A probability mass function (PMF) $$p(x) = P(X = x)$$ with
 
 $$
 p(x) \ge 0, \qquad \sum_x p(x) = 1 .
 $$
-
-**Continuous.** A probability density function (PDF) $$p(x) \ge 0$$ with $$\int p(x)\,dx = 1$$, and
-
-$$
-P(a \le X \le b) = \int_a^b p(x)\, dx .
-$$
-
-A density can be larger than 1 (it is probability *per unit* of $$x$$); only areas are probabilities.
-
-**CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$ — the density is the slope of the CDF.
-
-**Several variables.** A joint distribution $$p(x, y)$$ describes two variables together. From it:
-
-- **Marginal:** $$p(x) = \sum_y p(x, y)$$ (sum out what you don't care about).
-- **Conditional:** $$p(y \mid x) = p(x, y) / p(x)$$ (zoom in on the cases where $$X = x$$).
-- **Independence:** $$p(x, y) = p(x)\,p(y)$$, i.e. knowing $$x$$ tells you nothing about $$y$$. It is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.
-
-Common named distributions: **Bernoulli** (one coin flip, parameter $$p$$), **categorical** (one roll of a $$K$$-sided die — a classifier's output), **uniform**, **exponential** ($$p(x) = \lambda e^{-\lambda x}$$), and the [[Gaussian Distribution|Gaussian]].
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 245" width="600" role="img" aria-label="Left: bar chart of the sum of two dice. Right: exponential density with shaded area between 0.5 and 1.5">
@@ -89,15 +71,21 @@ Common named distributions: **Bernoulli** (one coin flip, parameter $$p$$), **ca
 <figcaption>Figure 1. Left: the PMF of the sum of two fair dice — 7 is most likely (6 of 36 outcomes). Right: the exponential density p(x) = e⁻ˣ; the probability that X lands between 0.5 and 1.5 is the shaded area, ≈ 0.38.</figcaption>
 </figure>
 
-## Worked example
 **Two dice.** Let $$S$$ be the sum of two fair dice. There are $$36$$ equally likely outcomes.
 
 1. $$P(S = 7)$$: the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — $$6/36 = 1/6$$.
-2. CDF: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
-3. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$ — the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
-4. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
+2. Cumulative: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
-**Exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
+## Continuous variables: probability density
+A probability density function (PDF) $$p(x) \ge 0$$ with $$\int p(x)\,dx = 1$$, and
+
+$$
+P(a \le X \le b) = \int_a^b p(x)\, dx .
+$$
+
+A density is probability *per unit* of $$x$$: for a tiny width $$\Delta x$$, $$P(x \le X \le x + \Delta x) \approx p(x)\,\Delta x$$. So a density can be larger than 1 (if the width is small enough, the product is still below 1), and a single point, with width 0, gets probability 0. Only areas are probabilities.
+
+**Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
 
 $$
 P(0.5 \le X \le 1.5) = \int_{0.5}^{1.5} e^{-x}\,dx = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834 .
@@ -105,7 +93,52 @@ $$
 
 And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (A Gaussian with $$\sigma = 0.1$$ even has peak density about 4; that is fine.)
 
-## Where it shows up
+**CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$ — the density is the slope of the CDF.
+
+## Several variables: joint, marginal, conditional
+A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. A small table makes everything concrete. Let $$W$$ be the weather and $$U$$ whether a person carries an umbrella:
+
+|  | umbrella | no umbrella | row total |
+|---|---|---|---|
+| rain | 0.24 | 0.06 | 0.30 |
+| sun | 0.07 | 0.63 | 0.70 |
+| column total | 0.31 | 0.69 | 1.00 |
+
+Three operations come out of this one table.
+
+- **Marginal** (sum out what you don't care about): $$p(x) = \sum_y p(x, y)$$. The row totals are the distribution of the weather alone, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. They sit in the *margins* of the table, hence the name.
+- **Conditional** (zoom in, then renormalize): $$p(y \mid x) = p(x, y) / p(x)$$. To get $$P(\text{rain} \mid \text{umbrella})$$, keep only the umbrella column (total 0.31) and rescale it so it sums to 1: $$0.24 / 0.31 \approx 0.77$$. Dividing by $$p(x)$$ is exactly that rescaling; without it the column would sum to 0.31, not 1.
+- **Independence:** $$p(x, y) = p(x)\,p(y)$$ for every cell, i.e. conditioning on $$x$$ does not change the distribution of $$y$$. Here $$P(\text{rain})\,P(\text{umbrella}) = 0.30 \cdot 0.31 = 0.093$$, far from the actual 0.24, so weather and umbrellas are dependent. Independence is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.
+
+Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Turning one conditional into the other is the job of [[Bayes' Theorem]].
+
+**The dice again.** Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
+
+1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$ — the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
+2. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
+
+For continuous variables, replace sums by integrals: $$p(x) = \int p(x, y)\,dy$$.
+
+## The product rule and the chain rule
+Multiply the definition of the conditional by $$p(x)$$ and you get the **product rule**: a joint is a marginal times a conditional,
+
+$$
+p(x, y) = p(x)\, p(y \mid x) .
+$$
+
+Apply it again and again to a sequence $$x_1, \dots, x_T$$ (each time peel off the last variable) and you get the **chain rule of probability**:
+
+$$
+p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_1, \dots, x_{t-1}) .
+$$
+
+This is exact: no independence is assumed. It is the blueprint of every autoregressive [[Language Models|language model]]. A joint table over just 3 tokens from a 50,000-word vocabulary would need $$50{,}000^3 \approx 1.25 \times 10^{14}$$ entries. Instead, one network predicts "the next token given the previous ones", and the chain rule multiplies those predictions into a probability for the whole text. Independence assumptions are what you add on top when you want something simpler: if the tokens were independent, every factor would shrink to $$p(x_t)$$ and the model would ignore context entirely.
+
+## Distributions as model outputs
+Common named distributions: **Bernoulli** (one coin flip, parameter $$p$$), **categorical** (one roll of a $$K$$-sided die — a classifier's output), **uniform**, **exponential** ($$p(x) = \lambda e^{-\lambda x}$$), and the [[Gaussian Distribution|Gaussian]].
+
+They are the building blocks of ML models:
+
 - [[Logistic Regression]] outputs a Bernoulli distribution over two classes; [[Softmax]] outputs a categorical distribution over $$K$$ classes.
 - [[Language Models]] are conditional distributions $$p(\text{next token} \mid \text{previous tokens})$$, and generating text is sampling from them.
 - [[Bayes' Theorem]] is the conditional-probability rule above, turned around.

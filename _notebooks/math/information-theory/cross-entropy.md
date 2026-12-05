@@ -12,14 +12,14 @@ parents: [Loss Functions]
 **Builds on:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]]
 {: .nb-path}
 
-## Intuition
+## Surprise under the wrong belief
 Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$ — believing the wrong thing always costs extra surprise.
 
 That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
 
 In training, $$p$$ is the data (often a one-hot label) and $$q$$ is the model's prediction. Minimizing cross-entropy pushes the model's distribution toward the data's.
 
-## The idea
+## Cross-entropy = entropy + KL
 For distributions $$p$$ (true) and $$q$$ (model) over the same outcomes:
 
 $$
@@ -27,36 +27,53 @@ H(p, q) = -\sum_x p(x) \log q(x), \qquad
 \mathrm{KL}(p \,\Vert\, q) = \sum_x p(x) \log \frac{p(x)}{q(x)} = H(p, q) - H(p).
 $$
 
-- $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$, with equality iff $$p = q$$ (Gibbs' inequality).
+The last equality is one line: split the log of the ratio, $$\log \frac{p(x)}{q(x)} = -\log q(x) - \big(-\log p(x)\big)$$, and average both parts under $$p$$. In the coding language of [[Entropy]]: $$H(p)$$ is the average code length with the ideal code for $$p$$, $$H(p, q)$$ is the average length with a code built for $$q$$, and KL is the number of bits wasted.
+
+- $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$, with equality iff $$p = q$$ (Gibbs' inequality, proved below).
 - **Not symmetric:** $$\mathrm{KL}(p \,\Vert\, q) \ne \mathrm{KL}(q \,\Vert\, p)$$ in general, so it is not a true distance.
 - If $$q(x) = 0$$ where $$p(x) > 0$$, the KL is infinite: a model must never call a possible outcome impossible.
 - Since $$H(p)$$ does not depend on the model, **minimizing cross-entropy over $$q$$ = minimizing KL to $$p$$**.
 
-**Classification.** With a one-hot label ($$p = 1$$ on the true class $$y$$, 0 elsewhere), the sum collapses to one term:
+### Three outcomes by hand
+**The widget's starting point, in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
 
-$$
-H(p, q) = -\log q(y),
-$$
-
-the negative log-probability the model gave the right answer — exactly the NLL of [[Maximum Likelihood Estimation]]. For two classes with predicted $$\hat y = q(1)$$ this is the **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$.
+1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits.
+2. Cross-entropy: $$H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75$$ bits.
+3. KL: $$1.75 - 1.5 = 0.25$$ bits. Directly: $$0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25$$. ✓
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.5,0.25,0.25],"q":[0.25,0.25,0.5]}'></div>
 <figcaption>Try it: p = (0.5, 0.25, 0.25) and q = (0.25, 0.25, 0.5). Below each outcome is its term p·log₂(p/q): q under-predicts A (+0.50) and over-predicts C (−0.25), so KL(p ‖ q) = 0.25 bits. Here KL(q ‖ p) happens to be 0.25 too; drag any bar and the two separate. Drag a q bar to 0 where p is positive and KL(p ‖ q) becomes infinite.</figcaption>
 </figure>
 
-## Worked example
-**Three outcomes (the widget's starting point), in bits.** $$p = (0.5, 0.25, 0.25)$$, $$q = (0.25, 0.25, 0.5)$$.
+Individual terms can be negative (outcome C above), but the total never is. Why not?
 
-1. Entropy: $$H(p) = 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits.
-2. Cross-entropy: $$H(p, q) = -[0.5 \log_2 0.25 + 0.25 \log_2 0.25 + 0.25 \log_2 0.5] = 0.5 \cdot 2 + 0.25 \cdot 2 + 0.25 \cdot 1 = 1.75$$ bits.
-3. KL: $$1.75 - 1.5 = 0.25$$ bits. Directly: $$0.5 \log_2 2 + 0.25 \log_2 1 + 0.25 \log_2 0.5 = 0.5 + 0 - 0.25 = 0.25$$. ✓
+### Why KL is never negative
+The proof needs one fact about the natural log: $$\ln t \le t - 1$$ for all $$t > 0$$, with equality only at $$t = 1$$ (the line $$t - 1$$ is tangent to $$\ln t$$ at $$t = 1$$, and $$\ln$$ is concave, so it stays below its tangent). Apply it with $$t = q(x)/p(x)$$, summing over the outcomes where $$p(x) > 0$$:
 
-**Asymmetry.** For coins $$p = (0.5, 0.5)$$ and $$q = (0.9, 0.1)$$:
-$$\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737$$ bits, but
-$$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531$$ bits.
+$$
+-\mathrm{KL}(p \,\Vert\, q) = \sum_x p(x) \ln \frac{q(x)}{p(x)}
+\;\le\; \sum_x p(x) \left( \frac{q(x)}{p(x)} - 1 \right)
+$$
 
-**Classification loss, in nats.** The true class is "cat".
+$$
+= \sum_{x:\, p(x) > 0} q(x) \; - \; \sum_x p(x) \;\le\; 1 - 1 = 0 .
+$$
+
+So $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$. Equality needs $$t = 1$$ in every term, i.e. $$q(x) = p(x)$$ wherever $$p(x) > 0$$, which (since both sum to 1) means $$q = p$$. Two corollaries: $$H(p, q) \ge H(p)$$, and the uniform distribution has the largest entropy (shown in [[Entropy]]).
+
+## Cross-entropy as a training loss
+
+### One-hot labels: the classification loss
+With a one-hot label ($$p = 1$$ on the true class $$y$$, 0 elsewhere), the sum collapses to one term:
+
+$$
+H(p, q) = -\log q(y),
+$$
+
+the negative log-probability the model gave the right answer — exactly the NLL of [[Maximum Likelihood Estimation]]. For two classes with predicted $$\hat y = q(1)$$ this is the **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Since a one-hot $$p$$ has $$H(p) = 0$$, here cross-entropy and KL are the same number.
+
+In nats, when the true class is "cat":
 
 - Model gives cat probability 0.7: loss $$= -\ln 0.7 \approx 0.357$$.
 - Model gives cat probability 0.1: loss $$= -\ln 0.1 \approx 2.303$$.
@@ -64,16 +81,65 @@ $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.2
 
 A uniform guess over 10 classes scores $$\ln 10 \approx 2.30$$ — a useful sanity check for the loss at initialization.
 
-## Where it shows up
+The loss is not the accuracy. It keeps rewarding more confidence in answers that are already correct, so it can keep falling while accuracy is flat, and vice versa.
+
+### Minimizing cross-entropy is maximum likelihood
+The link to MLE holds for any data, not just one-hot labels. Take samples $$x_1, \dots, x_n$$ and their **empirical distribution** $$\hat p(x) = (\text{number of times } x \text{ appears}) / n$$. Group the average NLL of a model $$q$$ by distinct values of $$x$$:
+
+$$
+-\frac1n \sum_{i=1}^n \log q(x_i) = -\sum_x \frac{\text{count}(x)}{n} \log q(x) = -\sum_x \hat p(x) \log q(x) = H(\hat p, q) .
+$$
+
+The average NLL *is* the cross-entropy from the data to the model. Since $$H(\hat p)$$ does not depend on $$q$$,
+
+$$
+\arg\max_q \prod_i q(x_i) = \arg\min_q H(\hat p, q) = \arg\min_q \mathrm{KL}(\hat p \,\Vert\, q) .
+$$
+
+Maximum likelihood finds the model closest in KL to the data, and as $$n$$ grows $$\hat p$$ approaches the true distribution. Check with the coin of [[Maximum Likelihood and MAP Estimation]]: 7 heads in 10 gives $$\hat p = (0.7, 0.3)$$, so $$H(\hat p, q_\theta) = -0.7 \ln \theta - 0.3 \ln(1 - \theta)$$, which is the log-likelihood divided by $$-10$$. It is smallest at $$\theta = 0.7$$, where $$q_\theta = \hat p$$ and the KL is 0. For a classifier the same argument applies to each input: the loss averages $$H\big(p(\cdot \mid \mathbf{x}), q(\cdot \mid \mathbf{x})\big)$$ over the training inputs.
+
+### Soft targets: label smoothing and distillation
+Nothing forces the target $$p$$ to be one-hot.
+
+**Label smoothing** mixes the one-hot target with the uniform distribution $$u$$ over $$K$$ classes: $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. By linearity of the sum in $$p$$, the loss splits into two cross-entropies:
+
+$$
+H(p_\varepsilon, q) = (1 - \varepsilon)\big(-\log q(y)\big) + \varepsilon\, H(u, q) .
+$$
+
+The second term grows when $$q$$ puts almost no mass on some class, so it stops the model from pushing the correct probability all the way to 1 (and its logits to infinity). The minimum of the loss is at $$q = p_\varepsilon$$: with $$\varepsilon = 0.1$$ and $$K = 10$$, the target is $$0.91$$ for the true class and $$0.01$$ for each other class. The original Transformer was trained with $$\varepsilon = 0.1$$.
+
+**Knowledge distillation** uses a large teacher model's predicted distribution as the target for a smaller student: the student minimizes $$H(p_{\text{teacher}}, q_{\text{student}})$$, which also teaches it which wrong answers are "nearly right".
+
+## Forward and reverse KL
+Because KL is not symmetric, the order of the arguments is a modeling decision.
+
+**Two coins.** For $$p = (0.5, 0.5)$$ and $$q = (0.9, 0.1)$$:
+$$\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737$$ bits, but
+$$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.232 = 0.531$$ bits.
+
+Look at which distribution the average is taken under.
+
+- **Forward KL, $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, averages over the *data*. Wherever $$p$$ has mass and $$q$$ is small, $$\log(p/q)$$ is large. So $$q$$ is forced to cover everything $$p$$ can do ("mass-covering"), even if that means putting mass in between. Maximum likelihood minimizes this direction.
+- **Reverse KL, $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, averages over the *model*. Only places where $$q$$ puts mass are checked; ignoring part of $$p$$ costs little, but putting mass where $$p$$ is tiny is punished. So $$q$$ tends to lock onto one mode ("mode-seeking"). Variational inference and VAEs use this direction, because expectations under $$q$$ are the ones we can sample; the KL penalty in RLHF, $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$, is also taken under the policy being trained.
+
+**A two-mode example, in nats.** Let $$p = (0.49, 0.02, 0.49)$$: two modes A and C with a gap at B. Compare a $$q$$ that locks onto A, $$(0.96, 0.02, 0.02)$$, with a $$q$$ that spreads out, $$(0.3, 0.4, 0.3)$$:
+
+- Lock onto A: forward KL $$\approx 1.24$$, reverse KL $$\approx 0.58$$.
+- Spread out: forward KL $$\approx 0.42$$, reverse KL $$\approx 0.90$$.
+
+Forward KL prefers the spread-out $$q$$ (it covers both modes, at the price of mass in the gap); reverse KL prefers the one that locks onto a single mode.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.49,0.02,0.49],"q":[0.96,0.02,0.02],"unit":"nats"}'></div>
+<figcaption>Try it: p has two modes (A and C). The q shown locks onto A: KL(p ‖ q) ≈ 1.24 nats but KL(q ‖ p) ≈ 0.58. Drag q to (0.3, 0.4, 0.3) and the order flips: forward KL ≈ 0.42, reverse ≈ 0.90.</figcaption>
+</figure>
+
+## Cross-entropy and KL across the book
 - [[Logistic Regression]] minimizes binary cross-entropy; [[Softmax]] regression and every neural classifier minimize categorical cross-entropy.
 - [[Language Models]] minimize the cross-entropy of the next token; perplexity is $$e^{H}$$ with $$H$$ in nats.
 - [[Autoencoders and VAEs]]: the VAE loss has a KL term $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ pulling the encoder toward the prior.
-- [[Numerical Stability]]: computing $$-\log \mathrm{softmax}$$ directly from logits with the log-sum-exp trick avoids $$\log 0$$ and overflow — use the fused `cross_entropy(logits, y)`, never `log(softmax(logits))`.
-
-## Pitfalls
-- **Argument order matters.** $$\mathrm{KL}(p \,\Vert\, q)$$ (forward, "mode-covering") makes $$q$$ spread over everything $$p$$ can do; $$\mathrm{KL}(q \,\Vert\, p)$$ (reverse, "mode-seeking") lets $$q$$ lock onto one mode. VAEs and variational inference use the reverse form.
-- **Pass logits, not probabilities**, to PyTorch's `F.cross_entropy` — it applies log-softmax itself.
-- **Cross-entropy ≠ accuracy.** The loss can keep falling (more confident correct answers) while accuracy is flat, and vice versa.
+- [[Numerical Stability]]: computing $$-\log \mathrm{softmax}$$ directly from logits with the log-sum-exp trick avoids $$\log 0$$ and overflow — use the fused `cross_entropy(logits, y)`, never `log(softmax(logits))`. This is why PyTorch's `F.cross_entropy` takes logits, not probabilities: it applies log-softmax itself.
 
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): chapter 3, section 3.13 (Information Theory), on KL divergence and cross-entropy; chapter 5, section 5.5 for the link to maximum likelihood.

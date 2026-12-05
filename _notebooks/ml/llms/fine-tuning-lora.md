@@ -11,15 +11,22 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 **Builds on:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Leads to:** [[RLHF and DPO]] · [[In-Context Learning]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]]
 {: .nb-path}
 
-## Intuition
-Pretraining already taught the model grammar, facts and reasoning patterns. Fine-tuning only needs to *steer* that knowledge: answer in a dialogue format, prefer a style, specialize to a domain. The hypothesis behind LoRA is that such a steering change is simple, so the weight update $$\Delta W$$ has low **[[Rank]]**: it moves the layer's outputs along only a few directions. A rank-8 matrix of size 4096 × 4096 is fully described by two thin matrices with 8 columns, so we can learn those directly and never touch the big one.
-
-## The idea
+## Supervised fine-tuning
 **Supervised fine-tuning (SFT) / instruction tuning.** Collect (prompt, response) pairs written or checked by people, format them with a chat template, and keep training with the next-token loss of [[Language Models]], but only on the response tokens (prompt tokens are masked out of the loss). A few thousand to a few hundred thousand good examples go a long way; quality beats quantity.
 
-**Full fine-tuning is expensive.** Every weight gets a gradient and [[Adam]] state. With [[Mixed Precision]] the usual budget is about 16 bytes per parameter (bf16 weights and gradients, plus fp32 master weights and two fp32 Adam moments), so a 6.7B model needs about 108 GB before counting activations, and every task produces a new 13 GB checkpoint.
+The masking matters: without it the model also learns to imitate user prompts.
 
-**LoRA (Hu et al., 2021).** Freeze the pretrained matrix $$W_0 \in \mathbb{R}^{d \times k}$$ and learn a low-rank update:
+The main risk is **catastrophic forgetting**: fine-tuning on a narrow dataset, especially with a high learning rate or many epochs, erodes general abilities; LoRA's constraint reduces but does not remove this.
+
+The same step adapts models to new inputs: [[Vision-Language Models]] like LLaVA fine-tune the LLM (fully or with LoRA) on image–instruction data after training a projector.
+
+## The memory bill of full fine-tuning
+Every weight gets a gradient and [[Adam]] state. With [[Mixed Precision]] the usual budget is about 16 bytes per parameter (bf16 weights and gradients, plus fp32 master weights and two fp32 Adam moments), so a 6.7B model needs about 108 GB before counting activations, and every task produces a new 13 GB checkpoint.
+
+## LoRA: learn a low-rank update
+Pretraining already taught the model grammar, facts and reasoning patterns. Fine-tuning only needs to *steer* that knowledge: answer in a dialogue format, prefer a style, specialize to a domain. The hypothesis behind LoRA is that such a steering change is simple, so the weight update $$\Delta W$$ has low **[[Rank]]**: it moves the layer's outputs along only a few directions. A rank-8 matrix of size 4096 × 4096 is fully described by two thin matrices with 8 columns, so we can learn those directly and never touch the big one.
+
+**LoRA (Hu et al., 2021)** does exactly that. Freeze the pretrained matrix $$W_0 \in \mathbb{R}^{d \times k}$$ and learn a low-rank update:
 
 $$
 W = W_0 + \Delta W = W_0 + \frac{\alpha}{r}\, B A, \qquad B \in \mathbb{R}^{d \times r},\ A \in \mathbb{R}^{r \times k},\ r \ll \min(d, k).
@@ -27,14 +34,8 @@ $$
 
 - $$A$$ projects the input down to $$r$$ dimensions, $$B$$ projects back up; $$BA$$ has rank at most $$r$$.
 - **Initialization:** $$A$$ random Gaussian, $$B = 0$$, so $$\Delta W = 0$$ at the start and training begins exactly at the pretrained model.
-- **Scaling:** $$\alpha / r$$ keeps the update size roughly stable when you change $$r$$, so you do not have to retune the learning rate.
 - **Forward pass:** $$h = W_0 x + \frac{\alpha}{r} B (A x)$$. Compute $$Ax$$ first: the side path costs $$r(d + k)$$ multiply-adds instead of $$dk$$.
 - **Trainable parameters per matrix:** $$r(d + k)$$ instead of $$dk$$. Gradients and Adam state exist only for $$A$$ and $$B$$.
-- **No inference cost:** after training, merge $$W = W_0 + \frac{\alpha}{r} BA$$ into one matrix. Or keep one base model in memory and swap small adapters per task or per user.
-
-**Why does it work?** Fine-tuning moves weights a small distance from a very good starting point, and empirically the change concentrates in a few directions: adapting a model that already "knows" the task needs few degrees of freedom. The LoRA paper found that very small ranks (single digits) on the attention projections already matched full fine-tuning on their benchmarks. When the new task is far from pretraining (a new language, a lot of new knowledge), larger ranks or full fine-tuning do better.
-
-**QLoRA** goes further: store the frozen $$W_0$$ in 4-bit [[Quantization|quantized]] form (about 0.5 bytes per parameter) and train bf16 LoRA adapters on top, so fine-tuning a 7B model fits on a single consumer GPU.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 300" width="560" role="img" aria-label="LoRA forward pass: the input x goes through the frozen weight W and, in parallel, through a thin trainable path A then B; the two outputs are added">
@@ -59,8 +60,7 @@ $$
 <figcaption>Figure 1. LoRA adds a thin trainable side path next to a frozen weight matrix. A squeezes the 4096-dimensional input into r = 8 numbers and B expands them back; because B starts at zero, the model starts out unchanged.</figcaption>
 </figure>
 
-## Worked example
-**A tiny update.** Take $$d = k = 4$$ and $$r = 1$$, with
+**A rank-1 update by hand.** Take $$d = k = 4$$ and $$r = 1$$, with
 
 $$
 B = \begin{pmatrix} 1 \\ 0 \\ 2 \\ -1 \end{pmatrix}, \quad A = \begin{pmatrix} 0.5 & 0 & -1 & 1 \end{pmatrix}, \quad BA = \begin{pmatrix} 0.5 & 0 & -1 & 1 \\ 0 & 0 & 0 & 0 \\ 1 & 0 & -2 & 2 \\ -0.5 & 0 & 1 & -1 \end{pmatrix}.
@@ -68,7 +68,37 @@ $$
 
 Eight parameters define all 16 entries; every row is a multiple of $$A$$, so the rank is 1. For $$x = (1, 2, 0, 1)$$: $$Ax = 0.5 + 0 + 0 + 1 = 1.5$$, then $$B(Ax) = (1.5, 0, 3, -1.5)$$, the same as $$(BA)x$$ but computed with 8 multiplications instead of 16.
 
-**Counting at real scale.** One projection with $$d = k = 4096$$ and $$r = 8$$:
+## Why B starts at zero
+Write $$s = \alpha / r$$ and $$g = \partial \mathcal{L} / \partial h$$ for the gradient arriving at the layer output. From $$h = W_0 x + s B (A x)$$, by the [[Chain Rule]]:
+
+$$
+\frac{\partial \mathcal{L}}{\partial B} = s\, g\, (A x)^\top, \qquad \frac{\partial \mathcal{L}}{\partial A} = s\, B^\top g\, x^\top .
+$$
+
+At initialization $$B = 0$$, so the gradient for $$A$$ is zero, but the gradient for $$B$$ is not, because $$Ax$$ is a random projection of the input. After the first step $$B \ne 0$$ and both factors train. Compare the alternatives:
+
+- **Both zero:** both gradients are zero forever. Training never starts.
+- **Both random:** $$\Delta W \ne 0$$ at step 0, so fine-tuning starts from a randomly perturbed model instead of the pretrained one.
+- **One zero, one random** (LoRA's choice): starts exactly at $$W_0$$ and still has a non-zero gradient.
+
+## The α/r scale
+$$BA = \sum_{i=1}^{r} b_i a_i^\top$$ is a sum of $$r$$ rank-one matrices ($$b_i$$ is column $$i$$ of $$B$$, $$a_i^\top$$ is row $$i$$ of $$A$$). With Adam, every parameter moves by roughly the learning rate per step, whatever the scale of its gradient. So if you double $$r$$ and the new directions push the same way, $$BA$$ grows about twice as fast. Dividing by $$r$$ cancels that: the effective step size of $$\Delta W$$ stays roughly the same when you change $$r$$, and you do not have to retune the learning rate. $$\alpha$$ is then just a constant; the LoRA authors set it to the first $$r$$ they tried and did not tune it, and many recipes use $$\alpha = r$$ or $$\alpha = 2r$$. (Later work argued that $$\alpha / \sqrt{r}$$ is the better scale when $$r$$ is large, because $$\alpha / r$$ makes high-rank adapters learn too slowly.)
+
+A practical consequence: changing $$r$$ without the $$\alpha / r$$ scaling changes the effective learning rate, so only compare runs that use the same $$\alpha / r$$ convention.
+
+## Why a low-rank update is enough
+Any update can be written with the [[Singular Value Decomposition|SVD]] as $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$ with $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. The best rank-$$r$$ approximation keeps the first $$r$$ terms, and its squared (Frobenius) error is $$\sum_{i > r} \sigma_i^2$$. So LoRA loses little exactly when the singular values of the *ideal* update fall off quickly: when fine-tuning changes the layer along a few dominant directions.
+
+Three observations suggest they do:
+
+- **Fine-tuning moves weights a small distance from a very good starting point.** Pretraining already built the features; adaptation mostly re-weights them. Earlier work, which motivated LoRA, measured that fine-tuning reaches most of its quality while optimizing in a random subspace of only a few hundred to a few thousand dimensions: a low "intrinsic dimension".
+- **Small ranks match full fine-tuning.** The LoRA paper found that very small ranks (single digits) on the attention projections already matched full fine-tuning on their benchmarks, and that the top directions learned with $$r = 8$$ and $$r = 64$$ largely coincide: the extra rank mostly adds noise.
+- **The update amplifies what is already there.** In the paper's analysis, $$\Delta W$$ points along directions that $$W_0$$ contains but does not emphasize, and scales them up. That is "steering" in matrix form.
+
+When the new task is far from pretraining (a new language, a lot of new knowledge), the ideal update is not low-rank, and larger ranks or full fine-tuning do better.
+
+## Counting parameters and memory for a 7B model
+One projection with $$d = k = 4096$$ and $$r = 8$$:
 
 - full matrix: $$4096^2 = 16{,}777{,}216$$ parameters;
 - LoRA: $$8 \times (4096 + 4096) = 65{,}536$$ parameters, i.e. $$0.39\%$$ ($$= 2r/d = 16/4096$$).
@@ -85,15 +115,19 @@ Memory: the frozen bf16 base takes about 13.5 GB and the adapters with their Ada
 <figcaption>Try it: the full d × d update next to the two LoRA factors, drawn to scale. Raise r until LoRA reaches 10% of the full parameter count; with d = 4096 that takes r ≈ 205, far beyond the ranks used in practice.</figcaption>
 </figure>
 
-## Where it shows up
-- [[Vision-Language Models]] like LLaVA fine-tune the LLM (fully or with LoRA) on image–instruction data after training a projector.
-- [[Quantization]]: QLoRA trains adapters on a 4-bit base; merged LoRA weights can be quantized for serving.
-- [[Inference Serving]] systems batch requests that use different LoRA adapters on one shared base model.
+## Merging and swapping adapters
+After training, compute $$W = W_0 + \frac{\alpha}{r} BA$$ once and store it as one ordinary matrix. Because matrix multiplication distributes over addition, $$W x = W_0 x + \frac{\alpha}{r} B A x$$ exactly: the merged model gives the same outputs with **no extra inference cost**. Merging is reversible too: subtract $$\frac{\alpha}{r} BA$$ again (up to rounding).
 
-## Pitfalls
-- **Forgetting to mask the prompt** in SFT: the model then also learns to imitate user prompts.
-- **Catastrophic forgetting.** Fine-tuning on a narrow dataset, especially with a high learning rate or many epochs, erodes general abilities; LoRA's constraint reduces but does not remove this.
-- **Rank and alpha confusion.** Changing $$r$$ without the $$\alpha / r$$ scaling changes the effective learning rate; compare runs with the same $$\alpha / r$$ convention.
+The alternative is to keep the adapters separate: one base model in memory and a small $$(A, B)$$ pair per task or per user, swapped in per request. [[Inference Serving|Serving systems]] can even batch requests that use different adapters, paying the small side-path cost instead of holding many full models.
+
+## QLoRA: fine-tuning on a 4-bit base
+**QLoRA** goes one step further: store the frozen $$W_0$$ in 4-bit [[Quantization|quantized]] form (about 0.5 bytes per parameter) and train bf16 LoRA adapters on top, so fine-tuning a 7B model fits on a single consumer GPU. Its ingredients:
+
+- **4-bit NormalFloat (NF4).** Pretrained weights are roughly bell-shaped, so the 16 quantization levels are placed at quantiles of a normal distribution instead of evenly spaced: more levels where most weights are.
+- **Block-wise scales and double quantization.** Each block of 64 weights has its own scale; storing those in fp32 adds $$32/64 = 0.5$$ bits per weight. Quantizing the scales themselves brings that down to about 0.13 bits.
+- **Paged optimizers** move optimizer state to CPU memory during memory spikes instead of running out of GPU memory.
+
+In each forward and backward pass a 4-bit block is dequantized to bf16 on the fly for the matrix product. Gradients flow *through* $$W_0$$ (adapters in earlier layers need $$\partial \mathcal{L} / \partial x$$) but never *into* it. One catch: merging a QLoRA adapter means adding a bf16 update to a 4-bit matrix, so you dequantize, add, and re-quantize if you want a 4-bit model again; the result differs slightly from what was trained.
 
 ## Learn more
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): the method, the parameter and memory savings on GPT-3, and the analysis of the rank of the update.

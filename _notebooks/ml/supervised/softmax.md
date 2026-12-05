@@ -11,37 +11,17 @@ aliases: [Softmax Regression]
 **Builds on:** [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Entropy]] · [[Loss Functions]]<br>**Leads to:** [[Attention]] · [[Language Models]] · [[Neural Networks]] · [[Numerical Stability]] · [[Decoding and Sampling]]
 {: .nb-path}
 
-## Intuition
+## Scores into probabilities
 
 Think of each score (a **logit**) as a vote strength. Exponentiating makes every vote positive and exaggerates differences (a lead of 1 becomes a factor of $$e \approx 2.7$$); dividing by the total makes the votes sum to 1. The result is a "soft" version of picking the maximum: the top class gets the most mass, but the others keep some, in proportion to how close they were.
 
-## The idea
-
-**Definition.** For logits $$z \in \mathbb{R}^K$$,
+For logits $$z \in \mathbb{R}^K$$,
 
 $$
 \operatorname{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad k = 1, \dots, K.
 $$
 
-Every output is positive and they sum to 1. Properties worth remembering:
-
-- **Shift invariance**: $$\operatorname{softmax}(z + c) = \operatorname{softmax}(z)$$ for any constant $$c$$; only differences of logits matter.
-- **Two classes = sigmoid**: $$\operatorname{softmax}(z_1, z_2)_1 = \sigma(z_1 - z_2)$$, so [[Logistic Regression]] is the $$K = 2$$ case.
-- **Temperature**: $$\operatorname{softmax}(z / T)$$. As $$T \to 0$$ it approaches a one-hot argmax; as $$T \to \infty$$ it approaches uniform (Figure 1).
-
-**Softmax regression.** The multiclass version of logistic regression uses one weight vector per class, $$z_k = w_k^\top x$$ (or $$z = Wx$$), and the loss is the cross-entropy with the true class $$y$$:
-
-$$
-\ell = -\log \operatorname{softmax}(z)_y = -z_y + \log \sum_{j} e^{z_j}.
-$$
-
-**Gradient.** With $$p = \operatorname{softmax}(z)$$ and $$e_y$$ the one-hot vector of the true class,
-
-$$
-\frac{\partial \ell}{\partial z} = p - e_y.
-$$
-
-Push up the true logit by how much probability it is missing; push down every other logit by the probability it wrongly received.
+Every output is positive and they sum to 1.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 250" width="600" role="img" aria-label="Logits 2.0, 1.0, 0.1 turned into probabilities by softmax at temperatures 0.5, 1 and 2">
@@ -95,7 +75,64 @@ Push up the true logit by how much probability it is missing; push down every ot
 <figcaption>Figure 1. Softmax exponentiates the logits and normalises them to sum to 1: z = (2.0, 1.0, 0.1) becomes (0.66, 0.24, 0.10) at T = 1. A low temperature (green, T = 0.5) sharpens the distribution toward the top class; a high one (orange, T = 2) flattens it.</figcaption>
 </figure>
 
-## Worked example
+## Shift, temperature and the two-class case
+
+Properties worth remembering:
+
+- **Shift invariance**: $$\operatorname{softmax}(z + c) = \operatorname{softmax}(z)$$ for any constant $$c$$, because the factor $$e^{c}$$ appears in every term of the numerator and the denominator and cancels. Only differences of logits matter.
+- **Two classes = sigmoid**: divide top and bottom by $$e^{z_1}$$ to get $$\operatorname{softmax}(z_1, z_2)_1 = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$$, so [[Logistic Regression]] is the $$K = 2$$ case.
+- **A soft maximum**: the normalizer's log, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, satisfies $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$ (the sum holds the largest term and at most $$K$$ of them), and its gradient is exactly $$\operatorname{softmax}(z)$$. So log-sum-exp is a smooth max, and softmax is the smooth version of the one-hot "which one is the max" vector.
+- **Temperature**: $$\operatorname{softmax}(z / T)$$. As $$T \to 0$$ it approaches a one-hot argmax; as $$T \to \infty$$ it approaches uniform (Figure 1).
+
+## Softmax regression and its loss
+
+The multiclass version of logistic regression uses one weight vector per class, $$z_k = w_k^\top x$$ (or $$z = Wx$$), and the loss is the cross-entropy with the true class $$y$$:
+
+$$
+\ell = -\log \operatorname{softmax}(z)_y = -z_y + \log \sum_{j} e^{z_j}.
+$$
+
+## Why the gradient is predicted minus true
+
+Let $$p = \operatorname{softmax}(z)$$ and let $$e_y$$ be the one-hot vector of the true class. Start from the loss written with log-sum-exp, $$\ell = -z_y + \operatorname{LSE}(z)$$, and differentiate with respect to one logit $$z_k$$.
+
+The first term gives $$-1$$ if $$k = y$$ and $$0$$ otherwise. The second gives
+
+$$
+\frac{\partial}{\partial z_k} \log \sum_j e^{z_j} = \frac{1}{\sum_j e^{z_j}} \cdot e^{z_k} = p_k.
+$$
+
+Together, $$\partial \ell / \partial z_k = p_k - [k = y]$$, or as one vector,
+
+$$
+\frac{\partial \ell}{\partial z} = p - e_y.
+$$
+
+In words: push up the true logit by how much probability it is missing ($$p_y - 1 < 0$$); push down every other logit by the probability it wrongly received. Each entry lies in $$[-1, 1]$$ and the entries sum to $$0$$ (shift invariance again: moving all logits together changes nothing, so the gradient has no component along that direction).
+
+**The same result through the softmax Jacobian.** Other uses of softmax ([[Attention]], for one) need its full derivative. Differentiate $$p_i = e^{z_i} / \sum_j e^{z_j}$$ with the quotient rule:
+
+$$
+\frac{\partial p_i}{\partial z_k} = p_i\,\big([i = k] - p_k\big), \qquad \text{i.e.} \qquad \frac{\partial p}{\partial z} = \operatorname{diag}(p) - p\,p^\top.
+$$
+
+The cross-entropy only looks at $$p_y$$, with $$\partial \ell / \partial p_y = -1/p_y$$, so by the [[Chain Rule]]
+
+$$
+\frac{\partial \ell}{\partial z_k} = -\frac{1}{p_y} \cdot p_y\,\big([y = k] - p_k\big) = p_k - [k = y].
+$$
+
+As with the sigmoid in [[Logistic Regression]], the $$1/p_y$$ of the log cancels the $$p_y$$ of the softmax. This is why frameworks fuse softmax and cross-entropy into one operation: the fused backward pass is just a subtraction.
+
+**Back to the weights.** With $$z = Wx$$ (one row $$w_k$$ per class), $$\partial z_k / \partial w_k = x$$, so
+
+$$
+\nabla_W \ell = (p - e_y)\, x^\top,
+$$
+
+an outer product: row $$k$$ is $$(p_k - [k = y])\,x$$, the logistic-regression update once per class.
+
+## Cat, dog, bird by hand
 
 Logits for (cat, dog, bird): $$z = (2.0, 1.0, 0.1)$$, true class *cat*.
 
@@ -108,8 +145,20 @@ With temperature $$T = 0.5$$ the logits double to $$(4, 2, 0.2)$$ and $$p = (0.8
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","bird"],"logits":[2.0,1.0,0.1],"temperature":1}'></div>
-<figcaption>Try it: these are the logits of the worked example. Check p = (0.66, 0.24, 0.10) at T = 1, then set the temperature to 0.5 and to 2 to reproduce the other two results. Raise all three logits by the same amount and nothing changes (only differences matter); drag one logit far ahead of the others and watch the entropy fall toward 0.</figcaption>
+<figcaption>Try it: these are the logits worked by hand above. Check p = (0.66, 0.24, 0.10) at T = 1, then set the temperature to 0.5 and to 2 to reproduce the other two results. Raise all three logits by the same amount and nothing changes (only differences matter); drag one logit far ahead of the others and watch the entropy fall toward 0.</figcaption>
 </figure>
+
+## Label smoothing
+
+With a one-hot target, the loss only reaches 0 when $$p_y = 1$$, which needs $$z_y - z_k \to \infty$$. So training keeps pushing the logit gaps up long after the classes are separated, which makes models overconfident. **Label smoothing** replaces the target by a mix of the one-hot vector and the uniform distribution,
+
+$$
+q = (1 - \varepsilon)\, e_y + \frac{\varepsilon}{K}\mathbf{1}, \qquad \ell = -\sum_k q_k \log p_k,
+$$
+
+and the same derivation gives $$\partial \ell / \partial z = p - q$$. The optimum is now $$p = q$$, reached at a finite gap $$z_y - z_k = \log\big(q_y / q_k\big)$$. For $$K = 3$$ and $$\varepsilon = 0.1$$: $$q = (0.933, 0.033, 0.033)$$ and the gap stops at $$\log 28 = 3.33$$. The original [[Transformer]] was trained with $$\varepsilon = 0.1$$; it is a common default for image classifiers and translation models.
+
+In the cat, dog, bird example with $$\varepsilon = 0.1$$, the target becomes $$q = (0.933, 0.033, 0.033)$$ and the gradient $$p - q = (-0.274, 0.209, 0.065)$$: a smaller push on *cat* than $$-0.341$$, because 0.933 is now enough.
 
 ## Computing it safely: the log-sum-exp trick
 
@@ -123,18 +172,14 @@ $$
 
 Here $$z - m = (-2, -1, 0)$$, exponentials $$(0.135, 0.368, 1)$$, sum $$1.503$$, so $$p = (0.090, 0.245, 0.665)$$, the same answer as for logits $$(0, 1, 2)$$. The largest term is now exactly $$e^0 = 1$$, so nothing overflows, and the sum is at least 1, so its log is safe. The log-sum-exp is $$1002 + \log 1.503 = 1002.408$$.
 
-For the loss, never compute $$\log(\operatorname{softmax}(z))$$ in two steps; use $$\ell = -z_y + \operatorname{LSE}(z)$$ directly (this is what "cross-entropy with logits" functions do). More on this in [[Numerical Stability]].
+For the loss, never compute $$\log(\operatorname{softmax}(z))$$ in two steps; use $$\ell = -z_y + \operatorname{LSE}(z)$$ directly (this is what "cross-entropy with logits" functions do). More on this in [[Numerical Stability]]. A related bug: applying softmax and then a library's cross-entropy that already includes it (double softmax): training quietly gets worse.
 
-## Where it shows up
+## Softmax inside larger models
 
 - [[Attention]] turns query-key scores into weights over positions with a softmax (scaled by $$1/\sqrt{d}$$ to keep the logits from growing with dimension).
 - [[Language Models]] put a softmax over the whole vocabulary at every step; sampling temperature is the $$T$$ above, and [[Decoding and Sampling]] adds top-k and top-p cut-offs on top of it.
 - [[Neural Networks]] for classification end in a linear layer plus softmax plus cross-entropy.
 - Knowledge distillation trains a small model on a big model's softmax outputs at a raised temperature.
-
-## Pitfalls
-
-- Applying softmax and then a library's cross-entropy that already includes it (double softmax): training quietly gets worse.
 - Softmax probabilities are often overconfident; they are not automatically calibrated.
 - Softmax picks exactly one class; for multi-label problems (several tags per image) use an independent sigmoid per class.
 

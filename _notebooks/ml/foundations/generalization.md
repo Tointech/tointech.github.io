@@ -11,7 +11,7 @@ aliases: [Overfitting, Bias-Variance Tradeoff]
 **Builds on:** [[What Is Machine Learning]] · [[Loss Functions]] · [[Expectation and Variance]]<br>**Leads to:** [[Regularization]] · [[Train, Validation and Test Sets]] · [[Decision Trees and Ensembles]] · [[Neural Networks]]
 {: .nb-path}
 
-## Intuition
+## Memorising versus learning
 
 A student who memorises past exam answers word for word scores 100% on those papers and fails a fresh exam: that is **overfitting**. A student who learned only "the answer is usually C" does badly on both: **underfitting**. Generalization is the middle ground: learn the pattern, not the noise.
 
@@ -20,28 +20,72 @@ Two forces decide where a model lands:
 - **Bias**: the error from the model being too simple to express the truth (a line cannot draw a wave).
 - **Variance**: the error from the model being so flexible that it changes a lot when the training set changes (it fits each dataset's noise).
 
-## The idea
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="regression" data-config='{"degree":3,"test":true}'></div>
+<figcaption>Figure 1. Ten noisy samples of sin(2πx) (orange) fitted by a least-squares polynomial (blue); the hollow green circles are 30 fresh points from the same source. Try it: at degree 1 the line cannot follow the wave (high bias); degree 3 fits well; degree 9 passes through every training point and wiggles between them, so its held-out error jumps. The right panel tracks both errors against degree: train error only ever goes down. At degree 9, drag one point a little and watch how much the whole curve changes: that sensitivity is variance.</figcaption>
+</figure>
 
-**Generalization gap.** With true risk $$R(\theta)$$ (expected loss on new data) and training error $$\hat{R}(\theta)$$,
+In numbers: as the degree goes $$1 \to 3 \to 9$$, train MSE goes $$0.250 \to 0.059 \to 0.000$$ while the held-out MSE goes $$0.27 \to 0.07 \to 0.51$$.
+
+## The generalization gap
+
+Write $$R(\theta)$$ for the true risk (expected loss on new data) and $$\hat{R}(\theta)$$ for the training error, the average loss on the $$n$$ training examples ([[What Is Machine Learning]]). Training returns $$\hat\theta$$, and the quantity we worry about is
 
 $$
 \text{gap} = R(\hat\theta) - \hat{R}(\hat\theta).
 $$
 
-Since $$\hat\theta$$ was chosen to make $$\hat{R}$$ small, $$\hat{R}(\hat\theta)$$ is an optimistic estimate; the gap grows with model **capacity** and shrinks with more data.
+**Why training error is optimistic.** For a *fixed* $$\theta$$, chosen before looking at the data, $$\hat{R}(\theta)$$ is an average of $$n$$ independent losses, so its expectation is exactly $$R(\theta)$$: an honest estimate. The trouble is that $$\hat\theta$$ is not fixed. It was picked *because* it scores well on these particular points, including their noise. Let $$\theta^\ast$$ be the best parameter for the true risk. Then, step by step:
 
-**Bias-variance decomposition** (squared loss). Let $$y = f(x) + \varepsilon$$ with noise variance $$\sigma^2$$, and let $$\hat f_{\mathcal{D}}$$ be the model trained on a random dataset $$\mathcal{D}$$. At a fixed input $$x$$, averaging over datasets and noise,
+$$
+\hat{R}(\hat\theta) \le \hat{R}(\theta^\ast) \qquad (\hat\theta \text{ minimizes } \hat{R}),
+$$
+
+$$
+\mathbb{E}\big[\hat{R}(\hat\theta)\big] \le \mathbb{E}\big[\hat{R}(\theta^\ast)\big] = R(\theta^\ast) \le \mathbb{E}\big[R(\hat\theta)\big] \qquad (\theta^\ast \text{ is fixed and minimizes } R).
+$$
+
+So on average, training error ≤ the best achievable risk ≤ test error. The training error is biased low, and the only honest estimate of $$R(\hat\theta)$$ comes from data the model never saw ([[Train, Validation and Test Sets]]).
+
+**How big is the gap?** Least squares gives an exact answer. Fit a linear model with $$d$$ parameters to $$n$$ points whose true function is linear, with noise variance $$\sigma^2$$, and measure the error on fresh noise at the same inputs. Then, on average,
+
+$$
+\text{train MSE} = \sigma^2\Big(1 - \frac{d}{n}\Big), \qquad \text{test MSE} = \sigma^2\Big(1 + \frac{d}{n}\Big), \qquad \text{gap} = \frac{2\sigma^2 d}{n}.
+$$
+
+The gap grows with the number of parameters (capacity) and shrinks with the amount of data, exactly the two levers in the intuition. With $$n = 20$$, $$d = 5$$ and $$\sigma^2 = 1$$: train 0.75, test 1.25. With $$d = n$$ the model interpolates: training error 0, test error $$2\sigma^2$$.
+
+## The bias-variance decomposition
+
+The gap says *that* test error exceeds training error. The decomposition says *where* test error comes from. Use squared loss and let $$y = f(x) + \varepsilon$$, where $$f$$ is the true function and the noise $$\varepsilon$$ has mean 0 and variance $$\sigma^2$$. Let $$\hat f_{\mathcal{D}}$$ be the model trained on a random dataset $$\mathcal{D}$$. The claim, at a fixed input $$x$$ and averaging over datasets and test noise:
 
 $$
 \mathbb{E}\big[(y - \hat f_{\mathcal{D}}(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f_{\mathcal{D}}(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f_{\mathcal{D}}(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.
 $$
 
-Bigger models lower bias and raise variance; the noise term is a floor no model can beat.
+**Derivation.** Shorten $$f = f(x)$$, $$\hat f = \hat f_{\mathcal{D}}(x)$$ and $$\bar f = \mathbb{E}_{\mathcal{D}}[\hat f]$$, the average prediction over training sets. The test noise $$\varepsilon$$ is independent of the training set.
 
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="regression" data-config='{"degree":3,"test":true}'></div>
-<figcaption>Figure 1. Ten noisy samples of sin(2πx) (orange) fitted by a least-squares polynomial (blue); the hollow green circles are 30 fresh points from the same source. Try it: at degree 1 the line cannot follow the wave (high bias); degree 3 fits well; degree 9 passes through every training point and wiggles between them, so its held-out error jumps. The right panel tracks both errors against degree: train error only ever goes down. At degree 9, drag one point a little and watch how much the whole curve changes: that sensitivity is variance.</figcaption>
-</figure>
+Step 1, split off the noise. Substitute $$y = f + \varepsilon$$ and expand the square:
+
+$$
+\mathbb{E}\big[(f + \varepsilon - \hat f)^2\big] = \mathbb{E}\big[(f - \hat f)^2\big] + 2\,\mathbb{E}\big[\varepsilon\,(f - \hat f)\big] + \mathbb{E}[\varepsilon^2].
+$$
+
+The middle term is $$2\,\mathbb{E}[\varepsilon]\,\mathbb{E}[f - \hat f] = 0$$ (independence, then $$\mathbb{E}[\varepsilon] = 0$$). The last term is $$\sigma^2$$.
+
+Step 2, split the model error around the average prediction. Add and subtract $$\bar f$$:
+
+$$
+\mathbb{E}\big[(f - \hat f)^2\big] = \mathbb{E}\Big[\big((f - \bar f) + (\bar f - \hat f)\big)^2\Big]
+$$
+
+$$
+= (f - \bar f)^2 + 2\,(f - \bar f)\,\mathbb{E}[\bar f - \hat f] + \mathbb{E}\big[(\bar f - \hat f)^2\big].
+$$
+
+$$f - \bar f$$ is a constant, and $$\mathbb{E}[\bar f - \hat f] = \bar f - \bar f = 0$$, so the cross term vanishes. What is left is $$(f - \bar f)^2$$, the bias squared, plus $$\mathbb{E}[(\hat f - \bar f)^2]$$, the variance. Averaging over $$x$$ as well gives the decomposition of the expected test MSE.
+
+**What the terms mean.** Bias is the error of the *average* model, the one you would get by averaging fits from infinitely many training sets. Variance is how much the model would change if you redrew the training set; you never see it with one dataset, which is why it is easy to underestimate. It is also why averaging helps: the mean of $$M$$ independently trained models keeps the bias and divides the variance by up to $$M$$ (less when the models are correlated). Bigger models lower bias and raise variance; the noise term is a floor no model can beat.
 
 Figure 1 fits polynomials to one dataset. Figure 2 repeats the experiment on many datasets and measures the terms of the decomposition directly: bias² falls with the degree, variance rises, and the expected test error, their sum plus the noise floor, traces a **U**.
 
@@ -50,11 +94,9 @@ Figure 1 fits polynomials to one dataset. Figure 2 repeats the experiment on man
 <figcaption>Figure 2. Thirty datasets of ten points with the same inputs and fresh noise, each fitted with the chosen degree (thin blue), their average fit (orange) and the truth (green, dashed). Try it: at degree 1 the fits agree with each other but all miss the wave (bias); at degree 9 they are right on average but scatter wildly (variance). The right panel measures bias², variance and their sum plus σ², the expected test error, against degree: the U has its minimum around degree 3. Give each dataset more points and the variance curve drops, so a higher degree becomes affordable.</figcaption>
 </figure>
 
-**How to fight overfitting:** more data; a smaller or simpler model; [[Regularization]] (weight penalties, dropout, early stopping); averaging many models ([[Decision Trees and Ensembles|ensembles]] cut variance). Always choose among them with a validation set ([[Train, Validation and Test Sets]]), never with the test set. And check which side of the U you are on: high error on *both* training and validation data is underfitting, and more regularization will only make it worse.
+## Bias and variance by hand
 
-## Worked example
-
-Bias and variance by hand. The true value at some input is $$f(x) = 3$$ and the noise variance is $$\sigma^2 = 0.25$$. Train the same model on four different datasets; it predicts $$2, 4, 3, 5$$ at that input.
+The true value at some input is $$f(x) = 3$$ and the noise variance is $$\sigma^2 = 0.25$$. Train the same model on four different datasets; it predicts $$2, 4, 3, 5$$ at that input.
 
 - Mean prediction: $$(2 + 4 + 3 + 5)/4 = 3.5$$, so $$\text{bias}^2 = (3.5 - 3)^2 = 0.25$$.
 - Variance: deviations $$-1.5, 0.5, -0.5, 1.5$$, so $$\operatorname{Var} = (2.25 + 0.25 + 0.25 + 2.25)/4 = 1.25$$.
@@ -62,13 +104,20 @@ Bias and variance by hand. The true value at some input is $$f(x) = 3$$ and the 
 
 Check directly: squared distances to the truth are $$1, 1, 0, 4$$, mean $$1.5$$, plus noise $$0.25$$ gives $$1.75$$. Here variance dominates, so averaging several such models (bagging) or regularizing would help more than a bigger model.
 
-Figure 1 tells the same story: as the degree goes $$1 \to 3 \to 9$$, train MSE goes $$0.250 \to 0.059 \to 0.000$$ while the held-out MSE goes $$0.27 \to 0.07 \to 0.51$$.
+## How to fight overfitting
 
-## Where it shows up
+More data; a smaller or simpler model; [[Regularization]] (weight penalties, dropout, early stopping); averaging many models ([[Decision Trees and Ensembles|ensembles]] cut variance). Always choose among them with a validation set ([[Train, Validation and Test Sets]]), never with the test set. And check which side of the U you are on: high error on *both* training and validation data is underfitting, and more regularization will only make it worse.
+
+The same knobs appear under other names:
 
 - [[k-Nearest Neighbors]]: the number of neighbours is a capacity knob; small $$k$$ is high variance, large $$k$$ high bias.
 - [[Decision Trees and Ensembles]]: deep trees overfit; random forests average many of them to cut variance.
-- [[Neural Networks]] are hugely overparameterized yet often generalize, sometimes with "double descent", a second fall in test error past the point where the model can interpolate the training data. The U-curve is the classical picture, not a law.
+
+## Beyond the U-curve
+
+[[Neural Networks]] are hugely overparameterized yet often generalize, sometimes with "double descent", a second fall in test error past the point where the model can interpolate the training data. The U-curve is the classical picture, not a law.
+
+Linear regression already shows the mechanism. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly, and gradient descent started from zero converges to the one with the smallest norm. As $$d$$ grows further, that minimum-norm interpolant can become smoother and its test error can fall again. Which solution the optimizer picks, its implicit bias, is part of why large networks trained with SGD generalize better than parameter counts suggest.
 
 ## Learn more
 

@@ -11,12 +11,12 @@ aliases: [Embedding, Word Embeddings]
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Matrices]] · [[Cosine Similarity]] · [[Neural Networks]]<br>**Leads to:** [[Attention]] · [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[Contrastive Learning]] · [[CLIP]]
 {: .nb-path}
 
-## Intuition
+## From one-hot vectors to learned vectors
 The simplest way to feed the word "cat" to a network is a **one-hot** vector: a vector as long as the vocabulary, all zeros except a 1 in the slot for "cat". This works, but it says nothing about meaning: "cat" and "dog" are exactly as different as "cat" and "banana" (every pair of one-hot vectors is orthogonal).
 
 An embedding instead gives every word a short, dense vector, say 300 or 4096 numbers, whose values are *learned*. Training pushes words that appear in similar contexts ("I fed my ___") toward similar vectors, so meaning becomes geometry: similar words are close, and some relations become directions (the step from "man" to "woman" is roughly the step from "king" to "queen").
 
-## The idea
+## An embedding is a lookup table
 With a vocabulary of $$V$$ items and embedding dimension $$d$$, an embedding layer is just a matrix
 
 $$
@@ -27,9 +27,24 @@ where row $$i$$ is the vector of item $$i$$ and $$e_i$$ is the one-hot vector fo
 
 - The rows of $$E$$ are ordinary parameters, trained by [[Backpropagation]] together with the rest of the network; only the rows of items in the mini-batch receive a gradient.
 - Similarity between items is measured with the dot product or [[Cosine Similarity]] $$\cos(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
-- How the vectors are learned depends on the task: word2vec predicts nearby words, a language model predicts the next token, a contrastive model (such as CLIP) pulls matching image–text pairs together. The lookup is the same in all cases.
 
-Language models usually embed **tokens** (sub-word pieces) rather than whole words, and many tie the output layer to $$E$$: the score of next token $$j$$ is the dot product of the final hidden state with row $$j$$ of $$E$$.
+## Cosine similarity on a toy table, by hand
+Vocabulary of 4 words with $$d = 3$$; row $$i$$ of $$E$$ is word $$i$$'s vector:
+
+$$
+E = \begin{pmatrix} 0.2 & 0.1 & 0.0 \\ 0.9 & 0.8 & 0.1 \\ 0.8 & 0.9 & 0.2 \\ 0.1 & 0.2 & 0.9 \end{pmatrix} \quad \begin{matrix} \text{the} \\ \text{cat} \\ \text{dog} \\ \text{apple} \end{matrix}
+$$
+
+**Lookup.** "cat" is index 1 (counting from 0), with one-hot vector $$e_1 = (0, 1, 0, 0)$$. Then $$e_1^\top E = (0.9, 0.8, 0.1)$$, the second row.
+
+**Similarity.** Norms: $$\lVert \text{cat} \rVert = \sqrt{0.81 + 0.64 + 0.01} = \sqrt{1.46} \approx 1.208$$, $$\lVert \text{dog} \rVert = \sqrt{1.49} \approx 1.221$$, $$\lVert \text{apple} \rVert = \sqrt{0.86} \approx 0.927$$.
+
+- $$\text{cat} \cdot \text{dog} = 0.72 + 0.72 + 0.02 = 1.46$$, so $$\cos = 1.46 / (1.208 \cdot 1.221) \approx 0.99$$.
+- $$\text{cat} \cdot \text{apple} = 0.09 + 0.16 + 0.09 = 0.34$$, so $$\cos = 0.34 / (1.208 \cdot 0.927) \approx 0.30$$.
+
+"cat" is far more similar to "dog" than to "apple", which the one-hot encoding (cosine 0 for every pair) could never express.
+
+That is why similarity is usually measured with [[Cosine Similarity]] rather than the raw dot product: frequent words often get larger norms, and normalizing removes that effect when you want "similar meaning".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 300" width="520" role="img" aria-label="Two-dimensional projection of toy word embeddings in which people, animals and fruit form three clusters">
@@ -53,33 +68,41 @@ Language models usually embed **tokens** (sub-word pieces) rather than whole wor
 <figcaption>Figure 1. Toy word embeddings: each word gets a 7-feature vector (royal, person, male, animal, pet, fruit, sweet) plus small noise, projected to 2-D with PCA. People, animals and fruit form separate clusters, and the step man → woman is nearly parallel to king → queen. Real learned embeddings show the same effects in hundreds of dimensions.</figcaption>
 </figure>
 
-## Worked example
-Vocabulary of 4 words with $$d = 3$$; row $$i$$ of $$E$$ is word $$i$$'s vector:
+The parallel steps in Figure 1 are the famous *king − man + woman ≈ queen* effect. Do not read too much into it: it works for some relations and some embeddings; it is a striking illustration, not a reliable law.
+
+## Where the geometry comes from
+Why should training put "cat" next to "dog"? The answer is the *distributional hypothesis*: words that occur in similar contexts tend to have similar meanings ("you shall know a word by the company it keeps"). Gradient descent turns that into geometry, and word2vec shows the mechanism most clearly.
+
+**Skip-gram with negative sampling.** Every word $$w$$ gets two vectors: $$v_w$$ (used when it is the centre word) and $$u_w$$ (used when it is a context word). For each pair $$(w, c)$$ that occurs within a few words of each other, and $$k$$ random "negative" words $$n_1, \dots, n_k$$, the loss is
 
 $$
-E = \begin{pmatrix} 0.2 & 0.1 & 0.0 \\ 0.9 & 0.8 & 0.1 \\ 0.8 & 0.9 & 0.2 \\ 0.1 & 0.2 & 0.9 \end{pmatrix} \quad \begin{matrix} \text{the} \\ \text{cat} \\ \text{dog} \\ \text{apple} \end{matrix}
+\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) ,
 $$
 
-**Lookup.** "cat" is index 1 (counting from 0), with one-hot vector $$e_1 = (0, 1, 0, 0)$$. Then $$e_1^\top E = (0.9, 0.8, 0.1)$$, the second row.
+where $$\sigma$$ is the [[Sigmoid]]: the model should score the real pair high and the random pairs low. Using $$\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)$$ and $$\frac{d}{dx} \log \sigma(-x) = -\sigma(x)$$, the gradient with respect to the centre vector is
 
-**Similarity.** Norms: $$\lVert \text{cat} \rVert = \sqrt{0.81 + 0.64 + 0.01} = \sqrt{1.46} \approx 1.208$$, $$\lVert \text{dog} \rVert = \sqrt{1.49} \approx 1.221$$, $$\lVert \text{apple} \rVert = \sqrt{0.86} \approx 0.927$$.
+$$
+\frac{\partial \ell}{\partial v_w} = -\big(1 - \sigma(u_c^\top v_w)\big)\, u_c + \sum_{i=1}^{k} \sigma(u_{n_i}^\top v_w)\, u_{n_i} .
+$$
 
-- $$\text{cat} \cdot \text{dog} = 0.72 + 0.72 + 0.02 = 1.46$$, so $$\cos = 1.46 / (1.208 \cdot 1.221) \approx 0.99$$.
-- $$\text{cat} \cdot \text{apple} = 0.09 + 0.16 + 0.09 = 0.34$$, so $$\cos = 0.34 / (1.208 \cdot 0.927) \approx 0.30$$.
+A gradient step $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ therefore moves $$v_w$$ *toward* the context vector $$u_c$$ (strongly when the model still underrates the pair, i.e. when $$\sigma(u_c^\top v_w)$$ is small) and *away from* the random words' vectors. Over many updates, each word's vector is pulled toward the context vectors of the words it appears with. "cat" and "dog" share contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up close; "apple" is pulled elsewhere.
 
-"cat" is far more similar to "dog" than to "apple", which the one-hot encoding (cosine 0 for every pair) could never express.
+**The same mechanism in a language model.** The output layer scores token $$j$$ with $$e_j^\top h_t$$, where $$h_t$$ summarizes the context. With softmax and cross-entropy, the gradient for row $$e_j$$ is $$(p_j - y_j)\, h_t$$ (predicted minus true probability, see [[Softmax]]): the correct token's row moves toward the context vector $$h_t$$, and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image.
 
-**Size.** A vocabulary of 50,000 tokens with $$d = 768$$ has $$50{,}000 \times 768 = 38.4$$ million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.
+## Static versus contextual embeddings
+The table gives each token *one* vector, whatever its context. "bank" in "river bank" and in "bank account" gets the same row, a blend of both senses. That is a **static** embedding.
 
-## Where it shows up
-- The [[Transformer]] and [[Language Models]] start with an embedding lookup and often reuse the same matrix as the output layer (weight tying).
-- Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]].
-- [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
+Inside a [[Transformer]], the layers above the table fix this: [[Attention]] mixes information from the surrounding tokens into each position, so the hidden state of "bank" after a few layers differs between the two sentences. These hidden states are **contextual** embeddings, and they are what modern systems use as representations. To get one vector for a whole text (for search, say), one pools the hidden states (for example, averages them) or reads off a special token's state, and usually fine-tunes the model with [[Contrastive Learning]] so that similar texts land close together.
 
-## Pitfalls
-- **Reading too much into analogies.** king − man + woman ≈ queen works for some relations and some embeddings; it is a striking illustration, not a reliable law.
-- **Comparing raw dot products.** Frequent words often get larger norms; use cosine similarity (or normalize) when you want "similar meaning".
-- **Bias.** Embeddings learned from text absorb the associations in that text, including social stereotypes.
+## Embeddings in language models
+Language models usually embed **tokens** (sub-word pieces) rather than whole words, and many tie the output layer to $$E$$: the score of next token $$j$$ is the dot product of the final hidden state with row $$j$$ of $$E$$.
+
+Weight tying saves parameters, which matters because the table is large. A vocabulary of 50,000 tokens with $$d = 768$$ has $$50{,}000 \times 768 = 38.4$$ million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.
+
+## Nearest neighbours: search, retrieval and shared spaces
+Once items live in one vector space, "find similar items" becomes "find the nearest vectors". Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]]. [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
+
+One caution applies everywhere: embeddings learned from text absorb the associations in that text, including social stereotypes, and nearest-neighbour search faithfully reproduces them.
 
 ## Learn more
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): the first lectures and notes on word vectors and word2vec.

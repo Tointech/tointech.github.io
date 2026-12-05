@@ -11,13 +11,13 @@ aliases: [GPU, CUDA, Tensor Cores]
 **Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]]
 {: .nb-path}
 
-## Intuition
+## A stadium full of calculators
 A CPU is a handful of very smart workers: each core runs one stream of instructions as fast as possible, with big caches and branch predictors to avoid ever waiting. A GPU is a stadium full of people with calculators: each one is slow and simple, but they all do the *same* operation on *different* numbers at the same time.
 
 That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of independent multiply-adds, and an activation such as [[Activation Functions|ReLU]] is the same tiny function applied to every element. The GPU's job is to keep all those calculators busy — and the hard part, it turns out, is not the arithmetic but **getting the numbers to them fast enough**.
 
-## The idea
-**Hardware.** A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cache and off-chip **high-bandwidth memory (HBM)**. Approximate numbers for an NVIDIA A100 80GB (SXM):
+## Inside the chip: SMs, caches and HBM
+A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cache and off-chip **high-bandwidth memory (HBM)**. Approximate numbers for an NVIDIA A100 80GB (SXM):
 
 - 108 SMs; each has 64 FP32 cores, 4 Tensor Cores (below), a 256 KB register file and up to 192 KB of combined L1 cache / shared memory.
 - 40 MB L2 cache shared by all SMs; 80 GB of HBM2e at about 2.0 TB/s.
@@ -109,11 +109,14 @@ That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of inde
 <figcaption>Figure 1. A GPU is many SMs (blue, 24 of A100's 108 drawn) sharing an L2 cache (orange) and off-chip HBM (green). Each SM has its own cores, Tensor Cores, registers and fast shared memory; everything an SM computes on must first travel in from HBM.</figcaption>
 </figure>
 
-**Software (CUDA's model).** You write a **kernel**: a function that every thread runs on its own piece of data. Threads are organized in a hierarchy:
+## Programming it: kernels, warps and blocks
+You write a **kernel**: a function that every thread runs on its own piece of data. Threads are organized in a hierarchy:
 
 - a **warp** = 32 threads that execute the same instruction in lockstep (SIMT: single instruction, multiple threads);
 - a **block** = up to 1024 threads that run on one SM and can share its shared memory;
 - a **grid** = all the blocks of one kernel launch, spread over all SMs.
+
+Because a warp shares one instruction stream, branches cost extra: if threads in one warp take different `if` branches, the warp runs both branches one after the other (warp divergence).
 
 Each thread finds its element from its block and thread index. A vector-add kernel in CUDA C++:
 
@@ -124,6 +127,8 @@ __global__ void add(const float* a, const float* b, float* c, int n) {
 }
 add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 threads each
 ```
+
+GPU calls are asynchronous: Python returns before the kernel finishes, so time code with `torch.cuda.synchronize()` (or CUDA events), or you measure only the launch.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 610 158" width="610" role="img" aria-label="CUDA thread hierarchy: grid of blocks, block of warps, warp of 32 threads">
@@ -194,19 +199,26 @@ add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 thread
 <figcaption>Figure 2. The CUDA thread hierarchy for a vector add of 2²⁰ elements: 4096 blocks of 256 threads; each block is 8 warps; each warp runs one instruction on 32 elements at once.</figcaption>
 </figure>
 
-**Hiding latency.** A read from HBM takes hundreds of clock cycles. Instead of waiting, an SM keeps many warps resident (up to 2048 threads per SM on an A100) and switches to a warp whose data has arrived. This works only if there is plenty of parallel work — one reason GPUs like big batches.
+### Hiding latency
+A read from HBM takes hundreds of clock cycles. Instead of waiting, an SM keeps many warps resident (up to 2048 threads per SM on an A100) and switches to a warp whose data has arrived. This works only if there is plenty of parallel work — one reason GPUs like big batches.
 
-## Tensor Cores
-Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: units inside each SM that multiply small matrix tiles in a single instruction. A warp issues one *matrix multiply-accumulate* $$D = AB + C$$ on a tile — for example $$16 \times 16 \times 16$$ with $$A, B$$ in fp16 — while the accumulator $$C, D$$ is usually kept in fp32.
+## The memory hierarchy
+A number travels through several levels of memory on its way to an arithmetic unit. Each level closer to the cores is smaller and faster. On an A100 80GB:
 
-- **Why they are so fast.** On an A100, each SM's 4 Tensor Cores together do 1024 dense fp16/bf16 multiply-adds per clock, against 64 on its FP32 cores: 16× more. Over 108 SMs at about 1.4 GHz that is roughly 312 TFLOP/s versus 19.5 TFLOP/s (approximate peaks).
-- **Low precision in, fp32 out.** Inputs are fp16, [[Floating-Point Numbers|bf16]], TF32 or int8 (fp8 too on H100-class GPUs); the products are summed in fp32, because adding thousands of terms in bf16 would lose most digits. This is the hardware half of [[Mixed-Precision Training]]; int8/fp8 paths serve [[Quantization]].
-- **Shapes matter.** Dimensions that are multiples of 8 or 16 (better 64) map onto whole tiles; anything else is padded or falls back to slower paths. That is why vocabularies get padded, e.g. GPT-2's 50,257 tokens to 50,304 = 64 × 786.
-- **You rarely program them directly.** cuBLAS/cuDNN matmuls and convolutions use them when inputs are 16-bit (PyTorch `autocast`), or TF32 for fp32 matmuls when enabled; custom kernels reach them through warp-level `mma` / WMMA instructions or Triton tiles staged through shared memory.
+| level | where | size | shared by |
+|---|---|---|---|
+| registers | inside each SM | 256 KB per SM (about 27 MB in total) | one thread |
+| shared memory / L1 | inside each SM | up to 192 KB per SM | the threads of one block |
+| L2 cache | on the chip | 40 MB | all SMs |
+| HBM | off the chip, same package | 80 GB at about 2.0 TB/s | all SMs |
 
-Only matrix multiplications fit this mould. Softmax, normalization, activations and residual adds run on the ordinary cores, and as the example below shows, their real limit is memory anyway.
+Registers and shared memory are on-chip SRAM: a few to a few tens of cycles away, with far more total bandwidth than HBM. HBM is large but hundreds of cycles away, and its bandwidth is the narrowest pipe in the system.
 
-## Worked example: where does the time go?
+Put the two headline numbers side by side. The Tensor Cores can do about $$312 \times 10^{12}$$ FLOP/s, HBM delivers about $$2.0 \times 10^{12}$$ bytes/s. In the time HBM delivers one byte, the chip could do about 156 FLOPs. A kernel that does less work than that per byte it reads from HBM leaves the cores waiting: it is **memory-bound**.
+
+So the whole game is **reuse**: load a number from HBM once, then use it many times from registers or shared memory. An elementwise op cannot do this, since each input is used once; it is memory-bound whatever you do. A matmul can, because each entry of $$A$$ is needed by a whole row of outputs. Whether it actually reuses its data depends on how the kernel is written (tiling, below).
+
+### Where does the time go in a vector add?
 Take the vector add above with $$n = 10^8$$ elements in [[Floating-Point Numbers|bf16]] (2 bytes each). The kernel reads $$a$$ and $$b$$ and writes $$c$$: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ bytes $$= 0.6$$ GB, and does $$10^8$$ additions.
 
 - Memory time on an A100: $$0.6 \text{ GB} / 2.0 \text{ TB/s} = 0.3$$ ms.
@@ -219,16 +231,44 @@ The arithmetic is **60× faster** than moving the data, so the kernel runs at ab
 <figcaption>Try it: the elementwise add sits far down the bandwidth slope at about 0.1% of the Tensor Core peak. Switch the operation to a matmul and raise its size to watch it climb onto the flat compute roof; switch the GPU to see that an H100 speeds up memory-bound kernels only by its bandwidth ratio (about 1.7×), not by its FLOP ratio.</figcaption>
 </figure>
 
-## Where it shows up
-- Elementwise layers ([[Activation Functions]], residual adds, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) are bandwidth-bound; compilers *fuse* them into one kernel so data is read from HBM once.
-- [[FlashAttention]] computes [[Attention]] tile by tile in shared memory (SRAM) so the $$n \times n$$ score matrix never goes to HBM.
-- Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Cache]] from HBM for every step, so it is limited by HBM bandwidth.
-- One GPU's 80 GB is not enough for big models: [[Data Parallelism]] and [[Tensor and Pipeline Parallelism]] split work across GPUs linked by NVLink.
+Elementwise layers ([[Activation Functions]], residual adds, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) are all bandwidth-bound like this vector add, so compilers *fuse* chains of them into one kernel that reads the data from HBM once.
 
-## Pitfalls
-- **GPU calls are asynchronous.** Python returns before the kernel finishes; time code with `torch.cuda.synchronize()` (or CUDA events), or you measure only the launch.
-- **Tiny kernels are overhead-bound.** Each launch costs a few microseconds of CPU/driver time; many small ops on small tensors leave the GPU idle. Bigger batches, fusion and CUDA graphs help.
-- **Warp divergence.** If threads in one warp take different `if` branches, the warp runs both branches one after the other.
+Very small kernels hit a third limit besides memory and math: overhead. Each launch costs a few microseconds of CPU/driver time; many small ops on small tensors leave the GPU idle. Bigger batches, fusion and CUDA graphs help.
+
+### Tiling: how a matmul reuses data
+Take $$C = AB$$ in bf16 with an inner dimension $$k$$.
+
+**Naive kernel.** One thread per output $$C_{ij}$$ reads row $$i$$ of $$A$$ and column $$j$$ of $$B$$ from HBM and does $$k$$ multiply-adds. That is $$2k$$ numbers loaded for $$2k$$ FLOPs: 1 FLOP per number, or 0.5 FLOP per byte. If nothing were caught by a cache, it would run about 300 times below the 156 FLOPs/byte the chip needs, even though the same entries of $$A$$ and $$B$$ are being loaded over and over by neighbouring threads.
+
+**Tiled kernel.** Each block computes a $$T \times T$$ tile of $$C$$ and keeps it in registers. It walks along $$k$$ in slices of width $$k_t$$. For each slice:
+
+1. The block's threads load a $$T \times k_t$$ slice of $$A$$ and a $$k_t \times T$$ slice of $$B$$ into shared memory: $$2Tk_t$$ numbers from HBM.
+2. Every one of the $$T^2$$ outputs does $$k_t$$ multiply-adds with them: $$2T^2 k_t$$ FLOPs, all from shared memory and registers.
+
+The intensity is
+
+$$
+\frac{2T^2 k_t \text{ FLOPs}}{2Tk_t \text{ numbers}} = T \text{ FLOPs per number} = \frac{T}{2} \text{ FLOPs per byte (bf16)} .
+$$
+
+Each number loaded is now used $$T$$ times instead of once. With $$T = 128$$ and $$k_t = 32$$, the two slices take $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB of shared memory, so the next slice can be loaded while the current one is used (double buffering). The $$128 \times 128$$ fp32 accumulator tile is 64 KB, spread over the registers of the block's threads. The tile size is limited by exactly these two capacities.
+
+$$T = 128$$ gives 64 FLOPs per byte from HBM's point of view if every slice came from HBM. In practice neighbouring blocks need the same slices of $$A$$ and $$B$$ and often find them in the 40 MB L2 cache, so real HBM traffic is lower still. That is how a large matmul climbs past the ridge and onto the compute roof of the [[Arithmetic Intensity and the Roofline Model|Roofline Model]]. The same move, loading a tile into SRAM and doing all the work on it before writing anything back, is the core of [[FlashAttention]].
+
+## Tensor Cores
+Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: units inside each SM that multiply small matrix tiles in a single instruction. A warp issues one *matrix multiply-accumulate* $$D = AB + C$$ on a tile — for example $$16 \times 16 \times 16$$ with $$A, B$$ in fp16 — while the accumulator $$C, D$$ is usually kept in fp32.
+
+- **Why they are so fast.** On an A100, each SM's 4 Tensor Cores together do 1024 dense fp16/bf16 multiply-adds per clock, against 64 on its FP32 cores: 16× more. Over 108 SMs at about 1.4 GHz that is roughly 312 TFLOP/s versus 19.5 TFLOP/s (approximate peaks).
+- **Low precision in, fp32 out.** Inputs are fp16, [[Floating-Point Numbers|bf16]], TF32 or int8 (fp8 too on H100-class GPUs); the products are summed in fp32, because adding thousands of terms in bf16 would lose most digits. This is the hardware half of [[Mixed-Precision Training]]; int8/fp8 paths serve [[Quantization]].
+- **Shapes matter.** Dimensions that are multiples of 8 or 16 (better 64) map onto whole tiles; anything else is padded or falls back to slower paths. That is why vocabularies get padded, e.g. GPT-2's 50,257 tokens to 50,304 = 64 × 786.
+- **You rarely program them directly.** cuBLAS/cuDNN matmuls and convolutions use them when inputs are 16-bit (PyTorch `autocast`), or TF32 for fp32 matmuls when enabled; custom kernels reach them through warp-level `mma` / WMMA instructions or Triton tiles staged through shared memory.
+
+Only matrix multiplications fit this mould. Softmax, normalization, activations and residual adds run on the ordinary cores, and as the example below shows, their real limit is memory anyway.
+
+## What the hardware means for training and serving
+Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Cache]] from HBM for every step, so it is limited by HBM bandwidth.
+
+One GPU's 80 GB is not enough for big models: [[Data Parallelism]] and [[Tensor and Pipeline Parallelism]] split work across GPUs linked by NVLink.
 
 ## Learn more
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): compute vs memory bandwidth vs overhead, and operator fusion — the best first read.

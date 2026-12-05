@@ -11,13 +11,13 @@ aliases: [Counting FLOPs]
 **Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
-## Intuition
+## Everything is matrix multiplication
 A Transformer is almost entirely [[Matrix Multiplication|matrix multiplications]]. Multiplying an $$m \times k$$ matrix by a $$k \times n$$ matrix takes $$mkn$$ multiply-adds, i.e. $$2mkn$$ FLOPs. When one token passes through a linear layer with weight matrix $$W$$, every weight is used in exactly one multiply-add. So the rule of thumb is simply: **2 FLOPs per parameter per token** for the forward pass.
 
 Memory is bookkeeping too: count the **bytes per parameter** for everything you must keep (weights, gradients, optimizer state), then add the activations and caches that grow with batch size and sequence length.
 
-## The idea
-**Parameters.** With model width $$d$$, $$L$$ layers, an MLP of width $$4d$$ and vocabulary $$V$$, each layer has four $$d \times d$$ attention projections and two $$d \times 4d$$ MLP matrices (Figure 1):
+## Counting parameters: 12Ld²
+With model width $$d$$, $$L$$ layers, an MLP of width $$4d$$ and vocabulary $$V$$, each layer has four $$d \times d$$ attention projections and two $$d \times 4d$$ MLP matrices (Figure 1):
 
 $$
 N \approx L \cdot (4d^2 + 8d^2) + Vd = 12 L d^2 + Vd ,
@@ -57,22 +57,49 @@ ignoring biases and norms (they are $$O(d)$$, negligible). Gated MLPs (SwiGLU) u
 <figcaption>Figure 1. One Transformer layer in units of d × d: four attention projections (blue) and an MLP whose up- and down-projections are four squares each (orange). Twelve squares, so about 12d² parameters per layer.</figcaption>
 </figure>
 
-**Compute.** Per token, the forward pass costs about $$2N$$ FLOPs. The backward pass costs about twice that, because each linear layer needs two matmuls of the same size: one for the gradient with respect to its input (to keep [[Backpropagation]] going) and one for the gradient with respect to its weights. Hence, for training on $$D$$ tokens:
+## Compute: FLOPs per token
+
+### Forward pass: 2 FLOPs per parameter per token
+Push $$t$$ tokens, stacked as the rows of $$X \in \mathbb{R}^{t \times d_{\text{in}}}$$, through a linear layer $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. The product $$Y = XW$$ has $$t \cdot d_{\text{out}}$$ entries, each a dot product of length $$d_{\text{in}}$$: $$t\, d_{\text{in}} d_{\text{out}}$$ multiply-adds, or $$2\, t\, d_{\text{in}} d_{\text{out}}$$ FLOPs. Since the layer has $$d_{\text{in}} d_{\text{out}}$$ parameters, that is 2 FLOPs per parameter per token. Summed over all matrices, the forward pass costs about $$2N$$ FLOPs per token.
+
+### Backward pass: why training is 6N
+[[Backpropagation]] receives $$G = \partial L / \partial Y$$ (same shape as $$Y$$) and must produce two things:
 
 $$
-C_{\text{train}} \approx 6 N D .
+\frac{\partial L}{\partial X} = G\, W^\top \quad (t \times d_{\text{out}} \text{ times } d_{\text{out}} \times d_{\text{in}}), \qquad \frac{\partial L}{\partial W} = X^\top G \quad (d_{\text{in}} \times t \text{ times } t \times d_{\text{out}}) .
 $$
 
-Attention adds a term that does not involve parameters: the scores $$QK^\top$$ and the weighted sum with $$V$$ each cost about $$2 n_{\text{ctx}} d$$ FLOPs per token per layer, so the forward pass gets an extra $$4 L\, n_{\text{ctx}}\, d$$ per token. Relative to $$2N \approx 24 L d^2$$ this is $$n_{\text{ctx}} / (6d)$$: small for short contexts, dominant for very long ones.
+Each is a matmul with the same three dimensions $$t, d_{\text{in}}, d_{\text{out}}$$ as the forward one, so each costs $$2\, t\, d_{\text{in}} d_{\text{out}}$$ FLOPs. The first keeps the chain rule going to earlier layers, the second is the gradient the optimizer needs. Backward is therefore twice the forward, $$4N$$ per token, and for training on $$D$$ tokens:
 
-**Memory.** Bytes per parameter:
+$$
+C_{\text{train}} \approx (2N + 4N)\, D = 6 N D .
+$$
 
+Elementwise work (activations, norms, softmax, the optimizer update) adds only $$O(d)$$ FLOPs per token per layer, negligible next to the $$O(d^2)$$ matmuls.
+**6ND is a floor.** Activation recomputation (checkpointing) adds another forward pass (about $$8ND$$), and long contexts add the attention term.
+
+### Attention FLOPs
+Attention also does two matmuls that involve no parameters at all. Follow one token at position $$t$$ attending to $$n_{\text{ctx}}$$ earlier tokens, in one head of size $$d_{\text{head}}$$:
+
+- **Scores** $$q \cdot k_j$$ for every key: $$n_{\text{ctx}}$$ dot products of length $$d_{\text{head}}$$, so $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
+- **Weighted sum** $$\sum_j a_j v_j$$: $$n_{\text{ctx}}$$ vectors of size $$d_{\text{head}}$$ scaled and added, again $$2 n_{\text{ctx}} d_{\text{head}}$$ FLOPs.
+
+With $$h$$ heads and $$h\, d_{\text{head}} = d$$, that is $$4 n_{\text{ctx}} d$$ FLOPs per token per layer, or $$4 L\, n_{\text{ctx}}\, d$$ for the forward pass ($$12 L\, n_{\text{ctx}}\, d$$ with the backward). Relative to the parameter FLOPs:
+
+$$
+\frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
+$$
+
+So attention is a small add-on while the context is shorter than the width, and dominates once $$n_{\text{ctx}} \gg 6d$$. With a causal mask, token $$t$$ only attends to $$t$$ earlier tokens, so a kernel that skips the masked blocks does about half this work on average.
+
+### Utilization (MFU)
+Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) divided by the GPU's peak FLOP/s. Well-tuned large runs often land somewhere around 30–50%.
+
+## Memory: what must be stored
+### Bytes per parameter
 - *Inference in bf16:* 2 bytes per parameter (weights only), plus the [[KV Cache]].
 - *Training with [[Mixed-Precision Training|mixed precision]] and [[Momentum and Adam|Adam]]:* bf16 weights (2) + bf16 gradients (2) + fp32 master weights (4) + Adam first moment $$m$$ (4) + second moment $$v$$ (4) $$= 16$$ bytes per parameter.
-- *Activations* saved for the backward pass grow with batch size $$b$$, sequence length $$s$$ and $$L$$. A commonly used estimate for 16-bit training is about $$34\, s b d$$ bytes per layer, plus $$5\, a s^2 b$$ bytes if the $$a$$ heads' attention-score matrices are stored.
 - *KV cache* at inference: for each token and layer, keep one key and one value vector per KV head: $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})$$ bytes per token.
-
-**Utilization.** Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) divided by the GPU's peak FLOP/s. Well-tuned large runs often land somewhere around 30–50%.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 195" width="640" role="img" aria-label="Memory of a 7B model: 16 GB for inference, 112 GB for training state">
@@ -123,7 +150,35 @@ Attention adds a term that does not involve parameters: the scores $$QK^\top$$ a
 <figcaption>Figure 2. A 7B-parameter model. Serving it in bf16 needs 14 GB of weights plus the KV cache; training it with mixed-precision Adam needs 16 bytes per parameter = 112 GB before any activations — more than one 80 GB GPU holds.</figcaption>
 </figure>
 
-## Worked example
+**GB vs GiB.** $$10^9$$ vs $$2^{30}$$ bytes differ by 7%; GPU memory is usually quoted in GB, tools often print GiB.
+
+### Activation memory
+The backward formulas above need $$X$$ for $$\partial L / \partial W = X^\top G$$. So every layer input, and every intermediate that an elementwise backward needs, must be kept from the forward pass until the backward pass reaches it. Unlike the 16 bytes per parameter, this grows with batch size $$b$$ and sequence length $$s$$.
+
+Count what one layer saves for $$sb$$ tokens in 16-bit (2 bytes per number), following the Megatron-LM team's analysis, which assumes a standard GELU MLP with dropout and $$a$$ attention heads:
+
+| saved tensor | bytes |
+|---|---|
+| attention: input of the QKV projection | $$2sbd$$ |
+| attention: $$Q$$ and $$K$$ (for the scores) | $$4sbd$$ |
+| attention: softmax output, $$a$$ score matrices of $$s \times s$$ | $$2as^2b$$ |
+| attention: dropout mask (1 byte) and dropout output | $$as^2b + 2as^2b$$ |
+| attention: $$V$$ | $$2sbd$$ |
+| attention: input of the output projection, dropout mask | $$2sbd + sbd$$ |
+| MLP: input of the first linear layer | $$2sbd$$ |
+| MLP: GELU input and output (width $$4d$$) | $$8sbd + 8sbd$$ |
+| MLP: dropout mask | $$sbd$$ |
+| two LayerNorm inputs | $$4sbd$$ |
+
+Adding the columns: $$(2+4+2+3) + (2+16+1) + 4 = 34$$, so each layer stores about
+
+$$
+34\, sbd + 5\, a s^2 b \ \text{bytes}.
+$$
+
+The first term is linear in sequence length; the second, from the attention matrices, is quadratic and dominates at long context. Modern practice changes the details but not the picture. [[FlashAttention]] recomputes the scores in the backward pass instead of storing them, which removes the $$5as^2b$$ term; runs without dropout drop the masks; SwiGLU changes the MLP count a little. **Activation checkpointing** goes further: it stores only each layer's input ($$2sbd$$) and recomputes the rest during the backward pass, at the price of one extra forward pass.
+
+## A 7B model by hand
 Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\text{head}} = 128$$, and a vocabulary of $$V = 32{,}000$$.
 
 1. **Parameters.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B in the layers, plus $$32{,}000 \cdot 4096 \approx 0.13$$B for the input embedding (another 0.13B if the output layer is separate): about 6.6–6.7B. Below we round to $$N = 7 \times 10^9$$.
@@ -137,10 +192,6 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>
 <figcaption>Try it: the 7B model of step 6, serving a batch of 16 requests of 4096 tokens: 0.5 MiB per token, 32 GiB of cache on top of 14 GB of weights. Cut the KV heads from 32 to 8 (grouped-query attention) or the bytes from 2 to 1 (fp8 cache) and see how many more requests or tokens fit in 80 GB.</figcaption>
 </figure>
-
-## Pitfalls
-- **6ND is a floor.** Activation recomputation (checkpointing) adds another forward pass (about $$8ND$$), and long contexts add the attention term.
-- **GB vs GiB.** $$10^9$$ vs $$2^{30}$$ bytes differ by 7%; GPU memory is usually quoted in GB, tools often print GiB.
 
 ## Learn more
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lecture on resource accounting (counting FLOPs and memory for training).

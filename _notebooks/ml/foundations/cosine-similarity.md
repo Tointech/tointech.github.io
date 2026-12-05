@@ -11,13 +11,13 @@ parents: [Distance Measures]
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Leads to:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
-## Intuition
+## Direction, not length
 
 Two arrows from the origin are "similar" if they point the same way, however long they are. A one-page article about cats and a ten-page article about cats have word-count vectors of very different lengths but nearly the same direction; cosine calls them near-identical, while Euclidean distance calls them far apart.
 
 The score is the cosine of the angle between the arrows: $$1$$ for the same direction, $$0$$ for perpendicular (unrelated), $$-1$$ for opposite.
 
-## The idea
+## The cosine of the angle
 
 For non-zero $$x, y \in \mathbb{R}^d$$,
 
@@ -26,13 +26,6 @@ $$
 $$
 
 It comes straight from the geometric form of the dot product, $$x^\top y = \lVert x \rVert \lVert y \rVert \cos\theta$$ ([[Dot Product and Norms]]). Equivalently, normalize both vectors to unit length, $$\hat{x} = x / \lVert x \rVert$$, and take the dot product: $$\cos(x, y) = \hat{x}^\top \hat{y}$$.
-
-Key properties:
-
-- **Scale invariant**: $$\cos(a x, b y) = \cos(x, y)$$ for any $$a, b > 0$$.
-- **Link to Euclidean distance**: for unit vectors, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. So after normalization, ranking by cosine and ranking by [[Euclidean Distance]] give the same neighbours.
-- **Cosine distance** $$1 - \cos(x, y)$$ is handy but is *not* a true metric (it can break the triangle inequality); the angle $$\arccos(\cos(x, y))$$ is.
-- With non-negative features (counts, TF-IDF) the value lies in $$[0, 1]$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 256" width="580" role="img" aria-label="Vectors a, b and c: b points the same way as a but is longer; c is close to a but points elsewhere">
@@ -64,7 +57,7 @@ Key properties:
 <figcaption>Figure 1. Cosine similarity looks only at the angle: b is almost parallel to a (4.4°), so cos ≈ 1, even though its tip is far away. Euclidean distance looks at the tips (dashed): c is closer, although it points 36.9° away.</figcaption>
 </figure>
 
-## Worked example
+## A short note, a long paper and a cat note
 
 Word counts over the vocabulary (*learning*, *model*, *cat*):
 
@@ -82,9 +75,20 @@ A vs C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, so $$\cos(A, C) = 1/2 
 
 Euclidean distance says the opposite: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ but $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Cosine puts the long paper next to the note (right topic); Euclidean puts the cat note next to it (similar length).
 
-Check the identity: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ has squared length $$1$$.
+## Scale invariance and the link to Euclidean distance
 
-## Where it shows up
+Key properties:
+
+- **Scale invariant**: $$\cos(a x, b y) = \cos(x, y)$$ for any $$a, b > 0$$.
+- **Link to Euclidean distance**: for unit vectors, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. So after normalization, ranking by cosine and ranking by [[Euclidean Distance]] give the same neighbours.
+- **Cosine distance** $$1 - \cos(x, y)$$ is handy but is *not* a true metric (it can break the triangle inequality); the angle $$\arccos(\cos(x, y))$$ is.
+- With non-negative features (counts, TF-IDF) the value lies in $$[0, 1]$$.
+
+Check the link on the example: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ has squared length $$1$$.
+
+Two practical cautions follow from the formula. Cosine is undefined for a zero vector; add a small $$\epsilon$$ to the denominator in code. And if magnitude carries information (ratings, intensities), cosine throws it away; consider the raw dot product or Euclidean distance.
+
+## Where cosine is used: retrieval, attention, contrastive learning
 
 - [[Embeddings]]: nearest-neighbour search over word, sentence and image embeddings usually ranks by cosine.
 - [[Attention]] scores a query against keys with a dot product; with normalized queries and keys it is exactly cosine (times a temperature).
@@ -93,11 +97,7 @@ Check the identity: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707,
 - [[Retrieval-Augmented Generation]] ranks document chunks by cosine similarity to the question's embedding before handing the best ones to the language model.
 - Weight vectors in [[Neural Networks]] are sometimes compared with cosine to see whether two units learned the same feature.
 
-## Pitfalls
-
-- Undefined for a zero vector; add a small $$\epsilon$$ to the denominator in code.
-- If magnitude carries information (ratings, intensities), cosine throws it away; consider the raw dot product or Euclidean distance.
-- Embeddings that all share a large common component look similar to each other; subtract the mean first ("centering") to make cosine more discriminative.
+Embeddings that all share a large common component look similar to each other; subtract the mean first ("centering") to make cosine more discriminative.
 
 ## Learn more
 
