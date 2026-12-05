@@ -354,10 +354,7 @@
           return showAll || n.hub || n.degree >= 4 ? 1 : 0;
         });
       link
-        .attr("stroke", function (l) {
-          if (l.kind !== "link") return faint;
-          return l.source.category === l.target.category ? color(l.source.category) : faint;
-        })
+        .attr("stroke", faint)
         .style("opacity", function (l) {
           var on = hovered ? l.source.id === hovered.id || l.target.id === hovered.id : lit(l.source) && lit(l.target);
           if (!on) return 0.06;
