@@ -1,0 +1,4 @@
+# Map co-author last names (lowercase) to their homepages, e.g.:
+# "doan":
+#   - firstname: ["Khoa", "Khoa D", "K."]
+#     url: https://example.com
