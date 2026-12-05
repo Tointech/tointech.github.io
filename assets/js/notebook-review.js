@@ -49,27 +49,179 @@
       if (label) label.textContent = on ? "Read " + TREE : "Mark as read";
     });
 
-    var progress = document.getElementById("nb-progress");
-    if (progress) {
-      var urls = {};
-      document.querySelectorAll("#nb-list [data-review-url]").forEach(function (el) {
-        urls[el.getAttribute("data-review-url")] = true;
-      });
-      var total = Object.keys(urls).length;
-      var done = Object.keys(urls).filter(function (u) {
-        return reviewed[u];
-      }).length;
-      progress.textContent = total ? "· you read " + done + " of " + total + " written" : "";
-    }
+    renderProgress();
   }
 
+  // ---- Progress bar and reading history (notebooks index page only) ----
+
+  function today() {
+    var d = new Date();
+    return dayKey(d);
+  }
+  function dayKey(d) {
+    var m = d.getMonth() + 1,
+      day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function parseDay(k) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || "");
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function niceDay(k) {
+    var d = parseDay(k);
+    if (!d) return "Earlier";
+    var t = parseDay(today());
+    var diff = Math.round((t - d) / 86400000);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Yesterday";
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === t.getFullYear() ? undefined : "numeric" });
+  }
+  function esc(t) {
+    var el = document.createElement("span");
+    el.textContent = t;
+    return el.innerHTML;
+  }
+
+  // Every written note in the list, with its part (name + colour), number and title.
+  function collectNotes() {
+    var parts = [],
+      notes = {};
+    document.querySelectorAll("#nb-list .nb-part").forEach(function (sec) {
+      var h = sec.querySelector(".nb-part-title");
+      var dot = h && h.querySelector(".nb-dot");
+      var a = h && h.querySelector("a");
+      var num = h && h.querySelector(".nb-part-num");
+      var name = a ? a.textContent.trim() : h ? h.textContent.replace(num ? num.textContent : "", "").trim() : "";
+      var part = { name: name, num: num ? num.textContent.trim() : "", color: dot ? getComputedStyle(dot).backgroundColor : "", total: 0, done: 0 };
+      sec.querySelectorAll("[data-review-url]").forEach(function (li) {
+        var url = li.getAttribute("data-review-url");
+        if (notes[url]) return;
+        var link = li.querySelector("a");
+        var n = li.querySelector(".nb-toc-num");
+        notes[url] = { url: url, href: link ? link.getAttribute("href") : url, title: link ? link.textContent.trim() : url, num: n ? n.textContent.trim() : "", part: part };
+        part.total++;
+        if (reviewed[url]) part.done++;
+      });
+      if (part.total) parts.push(part);
+    });
+    return { parts: parts, notes: notes };
+  }
+
+  function renderProgress() {
+    var btn = document.getElementById("nb-progress");
+    if (!btn) return;
+    var data = collectNotes();
+    var total = 0,
+      done = 0;
+    data.parts.forEach(function (p) {
+      total += p.total;
+      done += p.done;
+    });
+    btn.hidden = !total;
+    if (!total) return;
+    var pct = Math.round((100 * done) / total);
+
+    // Overall bar: one segment per part, its width the part's share of the book, filled by what you read.
+    var bar = document.getElementById("nb-prog-bar");
+    bar.innerHTML = data.parts
+      .map(function (p) {
+        return (
+          '<span class="nb-prog-seg" style="flex-grow:' + p.total + ";--c:" + p.color + '" title="' + esc(p.num + " · " + p.name + ": " + p.done + " of " + p.total + " read") + '">' +
+          '<span class="nb-prog-fill" style="width:' + (100 * p.done) / p.total + '%"></span></span>'
+        );
+      })
+      .join("");
+    document.getElementById("nb-prog-count").innerHTML = "<b>" + done + "</b> of " + total + " read · " + pct + "%";
+
+    var panel = document.getElementById("nb-history");
+    if (!panel.hidden) panel.innerHTML = historyHTML(data, done, total);
+  }
+
+  function historyHTML(data, done, total) {
+    var html = "";
+
+    // Per part
+    html += '<div class="nb-hist-parts">';
+    data.parts.forEach(function (p) {
+      html +=
+        '<div class="nb-hist-part"><span class="nb-hist-part-name"><span class="nb-dot" style="background:' + p.color + '"></span>' + esc(p.name) + "</span>" +
+        '<span class="nb-hist-part-bar"><span style="width:' + (100 * p.done) / p.total + "%;background:" + p.color + '"></span></span>' +
+        '<span class="nb-hist-part-n">' + p.done + "/" + p.total + "</span></div>";
+    });
+    html += "</div>";
+
+    // Activity over the last 16 weeks (one square per day, columns are weeks)
+    var perDay = {},
+      read = [];
+    Object.keys(reviewed).forEach(function (url) {
+      var n = data.notes[url];
+      if (!n) return;
+      var k = typeof reviewed[url] === "string" ? reviewed[url] : "";
+      perDay[k] = (perDay[k] || 0) + 1;
+      read.push({ note: n, day: k });
+    });
+    var weeks = 16,
+      t = parseDay(today());
+    var start = new Date(t);
+    start.setDate(t.getDate() - t.getDay() - (weeks - 1) * 7);
+    var cells = "",
+      activeDays = 0,
+      streak = 0,
+      inStreak = true;
+    for (var d = new Date(start); d <= t; d.setDate(d.getDate() + 1)) {
+      var k = dayKey(d),
+        c = perDay[k] || 0;
+      if (c) activeDays++;
+      var lvl = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : 3;
+      cells += '<span class="nb-heat-cell nb-heat-' + lvl + '" title="' + esc(niceDay(k) + ": " + c + " note" + (c === 1 ? "" : "s")) + '"></span>';
+    }
+    for (var s = new Date(t); inStreak; s.setDate(s.getDate() - 1)) {
+      if (perDay[dayKey(s)]) streak++;
+      else if (dayKey(s) !== today()) inStreak = false;
+    }
+    html +=
+      '<div class="nb-hist-activity"><div class="nb-hist-sub">Activity, last ' + weeks + " weeks</div>" +
+      '<div class="nb-heat">' + cells + "</div>" +
+      '<div class="nb-hist-stats"><span><b>' + done + "</b> of " + total + " notes</span><span><b>" + activeDays + "</b> active day" + (activeDays === 1 ? "" : "s") + "</span><span><b>" + streak + "</b> day streak</span></div></div>";
+
+    // History list, newest first, grouped by day
+    read.sort(function (a, b) {
+      return a.day < b.day ? 1 : a.day > b.day ? -1 : a.note.num.localeCompare(b.note.num, undefined, { numeric: true });
+    });
+    html += '<div class="nb-hist-list"><div class="nb-hist-sub">History</div>';
+    if (!read.length) html += '<p class="nb-hist-empty">Nothing yet. Open a note and press <b>Mark as read</b>; it will show up here.</p>';
+    var last = null;
+    read.forEach(function (r) {
+      if (r.day !== last) {
+        if (last !== null) html += "</ul>";
+        html += '<div class="nb-hist-day">' + esc(niceDay(r.day)) + "</div><ul>";
+        last = r.day;
+      }
+      html +=
+        '<li><span class="nb-dot" style="background:' + r.note.part.color + '"></span><span class="nb-hist-num">' + esc(r.note.num) + '</span><a href="' + esc(r.note.href) + '">' + esc(r.note.title) + "</a>" +
+        '<span class="nb-hist-partname">' + esc(r.note.part.name) + "</span></li>";
+    });
+    if (last !== null) html += "</ul>";
+    html += "</div>";
+    return html;
+  }
   document.addEventListener("click", function (e) {
+    var prog = e.target.closest && e.target.closest("#nb-progress");
+    if (prog) {
+      var panel = document.getElementById("nb-history");
+      var open = panel.hidden;
+      panel.hidden = !open;
+      prog.setAttribute("aria-expanded", open ? "true" : "false");
+      prog.classList.toggle("nb-prog-open", open);
+      renderProgress();
+      return;
+    }
     var btn = e.target.closest && e.target.closest("[data-review-toggle]");
     if (!btn) return;
     var url = btn.getAttribute("data-review-toggle");
     reviewed = load();
     if (reviewed[url]) delete reviewed[url];
-    else reviewed[url] = new Date().toISOString().slice(0, 10);
+    else reviewed[url] = today();
     save(reviewed);
     paint();
   });

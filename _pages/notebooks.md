@@ -71,8 +71,17 @@ nav_order: 5
   <span class="nb-legend">
     {% for s in statuses %}<span title="{{ s[1].label }}">{{ s[1].icon }} {{ s[1].short | default: s[0] }}</span>{% endfor %}
     {% assign rv = site.data.notebooks.read %}<span title="{{ rv.label }}">{{ rv.icon }} {{ rv.short }}</span>
-    <span class="nb-progress" id="nb-progress" title="Notes you marked as read, saved in this browser"></span>
   </span>
+</div>
+
+<div class="nb-prog-wrap">
+  <button type="button" class="nb-prog" id="nb-progress" aria-expanded="false" aria-controls="nb-history" title="Your reading progress, saved in this browser. Click for your history." hidden>
+    <span class="nb-prog-label"><i class="fa-solid fa-brain"></i> Your progress</span>
+    <span class="nb-prog-bar" id="nb-prog-bar"></span>
+    <span class="nb-prog-count" id="nb-prog-count"></span>
+    <i class="fa-solid fa-chevron-down nb-prog-chev"></i>
+  </button>
+  <div class="nb-history" id="nb-history" hidden></div>
 </div>
 
 <div class="nb-book" id="nb-list">

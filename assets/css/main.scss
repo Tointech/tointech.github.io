@@ -937,3 +937,208 @@ html[data-theme="dark"] .nb-widget {
 .social .contact-icons {
   font-size: 2rem !important;
 }
+
+// Notebook reading progress: segmented bar (one segment per part) that opens your history
+.nb-prog-wrap {
+  margin: 0.3rem 0 1.4rem;
+}
+.nb-prog {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--global-text-color);
+  background: none;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+}
+.nb-prog[hidden] {
+  display: none;
+}
+.nb-prog:hover,
+.nb-prog.nb-prog-open {
+  border-color: var(--global-theme-color);
+}
+.nb-prog-label {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--global-theme-color);
+}
+.nb-prog-bar {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+  min-width: 6rem;
+}
+.nb-prog-seg {
+  position: relative;
+  flex-basis: 0;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.nb-prog-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--c);
+  transition: width 0.4s ease;
+}
+.nb-prog-count {
+  flex-shrink: 0;
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+}
+.nb-prog-count b {
+  color: var(--global-text-color);
+}
+.nb-prog-chev {
+  flex-shrink: 0;
+  color: var(--global-text-color-light);
+  transition: transform 0.2s ease;
+}
+.nb-prog-open .nb-prog-chev {
+  transform: rotate(180deg);
+}
+.nb-history {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.2rem 2rem;
+  margin-top: 0.5rem;
+  padding: 1rem 1.1rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 0.5rem;
+}
+.nb-history[hidden] {
+  display: none;
+}
+.nb-hist-sub {
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+.nb-hist-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.nb-hist-part {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr 3rem;
+  align-items: center;
+  gap: 0.7rem;
+}
+.nb-hist-part-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nb-hist-part-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--global-divider-color);
+}
+.nb-hist-part-bar span {
+  display: block;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+.nb-hist-part-n {
+  text-align: right;
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+}
+.nb-heat {
+  display: grid;
+  grid-template-rows: repeat(7, 0.75rem);
+  grid-auto-flow: column;
+  grid-auto-columns: 0.75rem;
+  gap: 3px;
+}
+.nb-heat-cell {
+  border-radius: 2px;
+  background: var(--global-divider-color);
+}
+.nb-heat-1 {
+  background: color-mix(in srgb, var(--global-theme-color) 35%, transparent);
+}
+.nb-heat-2 {
+  background: color-mix(in srgb, var(--global-theme-color) 65%, transparent);
+}
+.nb-heat-3 {
+  background: var(--global-theme-color);
+}
+.nb-hist-stats {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.55rem;
+  color: var(--global-text-color-light);
+}
+.nb-hist-stats b {
+  color: var(--global-text-color);
+}
+.nb-hist-list {
+  grid-column: 1 / -1;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.nb-hist-day {
+  margin: 0.6rem 0 0.2rem;
+  font-weight: 600;
+}
+.nb-hist-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nb-hist-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0 0.15rem 0.3rem;
+}
+.nb-hist-num {
+  min-width: 2.4rem;
+  color: var(--global-text-color-light);
+  font-variant-numeric: tabular-nums;
+}
+.nb-hist-partname {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--global-text-color-light);
+}
+.nb-hist-empty {
+  margin: 0;
+  color: var(--global-text-color-light);
+}
+@media (max-width: 768px) {
+  .nb-prog {
+    flex-wrap: wrap;
+  }
+  .nb-prog-bar {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .nb-history {
+    grid-template-columns: 1fr;
+  }
+  .nb-hist-part {
+    grid-template-columns: 7rem 1fr 2.6rem;
+  }
+  .nb-hist-partname {
+    display: none;
+  }
+}
