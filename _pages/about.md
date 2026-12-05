@@ -23,8 +23,8 @@ latest_posts:
 
 You can call me **Thu**. I am a Ph.D. student in Computer Science at the **VinUni-Illinois Smart Health Center (VISHC)**, supported by the fully funded VISHC Ph.D. Fellowship. I am fortunate to be advised by **[Prof. Khoa D. Doan](https://khoadoan.me)** and **[Prof. Wray Buntine](https://bayesian-models.org)**.
 
-**Research interests:** Medical AI · Vision-Language Models · Reasoning · AI Agents
+**Research interests:** Medical AI, Vision-Language Models, Reasoning, AI Agents
 
-**Personal interests:** coffee, sports in general, outdoor activities
+**Personal interests:** coffee, sports: running, basketball, ..., outdoor activities
 
 Feel free to reach out at leanhthunk [at] gmail [dot] com.
