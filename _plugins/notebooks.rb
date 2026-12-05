@@ -294,6 +294,12 @@ module Notebooks
     module_function
 
     MARK = "<!-- nb-page-toc -->"
+    # End-matter headings: kept on the page, but unnumbered and left out of the Contents, as in a book.
+    UNLISTED = ["learn more"].freeze
+
+    def unlisted?(inner)
+      UNLISTED.include?(inner.gsub(/<[^>]+>/, "").strip.downcase)
+    end
 
     def apply(item)
       return unless item.output&.include?(MARK)
@@ -303,7 +309,7 @@ module Notebooks
       b = a && out.index("</article>", a)
       body = a && b ? out[a...b] : ""
       heads = body.scan(%r{<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>}m)
-      if heads.count { |h| h[0] == "2" } < 2
+      if heads.count { |h| h[0] == "2" && !unlisted?(h[2]) } < 2
         item.output = out.sub(MARK, "")
         return
       end
@@ -313,8 +319,11 @@ module Notebooks
       n2 = 0
       n3 = 0
       rows = +""
+      skip = false
       numbered = body.gsub(%r{<h([23]) id="([^"]+)"([^>]*)>(.*?)</h\1>}m) do
         level, id, attrs, inner = Regexp.last_match.captures
+        skip = unlisted?(inner) if level == "2"
+        next Regexp.last_match(0) if skip
         if level == "2"
           n2 += 1
           n3 = 0
