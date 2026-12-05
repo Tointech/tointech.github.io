@@ -21,7 +21,7 @@ latest_posts:
   enabled: false
 ---
 
-I am a Ph.D. student in Computer Science at the **VinUni-Illinois Smart Health Center (VISHC)**, supported by the fully funded VISHC Ph.D. Fellowship and advised by **Prof. Khoa D. Doan** and **Prof. Wray Buntine**.
+I am a Ph.D. student in Computer Science at the **VinUni-Illinois Smart Health Center (VISHC)**, supported by the fully funded VISHC Ph.D. Fellowship and advised by **[Prof. Khoa D. Doan](https://khoadoan.me)** and **[Prof. Wray Buntine](https://bayesian-models.org)**.
 
 **Research interests:** Medical AI · Vision-Language Models · Multimodal Reasoning · AI Agents
 
