@@ -72,5 +72,4 @@ nav_order: 5
 </script>
 {% assign d3 = site.third_party_libraries.d3 %}{% assign d3_url = d3.url.js | replace: '{{version}}', d3.version %}
 <script defer src="{{ d3_url }}" integrity="{{ d3.integrity.js }}" crossorigin="anonymous"></script>
-<script defer src="{{ '/assets/js/notebook-graph.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/notebooks.js' | relative_url }}"></script>

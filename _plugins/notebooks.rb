@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
-
 # Notebooks: Obsidian-style knowledge notes in the `notebooks` collection.
 #
 # - Folder structure gives the category and subcategory:
@@ -13,7 +11,6 @@ require "json"
 #     kind "link"    a [[link]] between two notes (either direction, drawn once)
 #     kind "hub"     faint line from a note to its category hub (`hub: true`), if not linked already
 #     kind "missing" a [[link]] to a note that does not exist yet (ghost node)
-#   It is also written to /notebooks/graph.json for the local graph on each note page.
 module Notebooks
   WIKILINK = /\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]+))?\]\]/.freeze
 
@@ -114,14 +111,6 @@ module Notebooks
         end + ghost_nodes,
         "links" => pairs.values + structural + ghost_links,
       }
-
-      # The same graph as a file, loaded by the local graph on each note page.
-      json = Jekyll::PageWithoutAFile.new(site, site.source, "notebooks", "graph.json")
-      json.content = JSON.generate(site.data["notebook_graph"])
-      json.data["layout"] = nil
-      json.data["sitemap"] = false
-      json.data["render_with_liquid"] = false
-      site.pages << json
     end
   end
 end
