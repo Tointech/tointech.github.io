@@ -2,13 +2,13 @@
 title: Multiple Instance Learning
 status: leaf
 updated: 2026-12-06
-order: 5
+order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
 ---
 > **Why it matters.** Many labels describe a collection, not its parts: a molecule is active if one of its shapes binds, a photo is tagged "contains a bird" without saying where, a surveillance video is flagged for an event that fills a few seconds, a gigapixel medical scan carries one diagnosis. Multiple instance learning treats such an example as a *bag* of *instances* with one bag label, and learns which instances matter. It is the standard way to train on coarse labels when labelling every part is too expensive, and the only practical one when the input is too large to process whole.
 
-**Builds on:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Systems]] · [[Distribution Shift]] · [[Interpretability]]
+**Builds on:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Weak Supervision]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Systems]] · [[Distribution Shift]] · [[Interpretability]]
 {: .nb-path}
 
 ## One label for many parts

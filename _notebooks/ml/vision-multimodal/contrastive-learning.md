@@ -4,12 +4,12 @@ status: leaf
 updated: 2026-12-05
 order: 2
 tags: [self-supervised, representation-learning]
-aliases: [InfoNCE, Self-Supervised Learning, SimCLR]
+aliases: [InfoNCE, SimCLR]
 parents: [Loss Functions]
 ---
 > **Why it matters.** Labels are expensive (an expert may need minutes per image), but unlabelled images are nearly free. Contrastive learning trains an encoder with no labels at all: make two views of the same image land close together in embedding space and views of different images land far apart. The loss behind it, InfoNCE, is just softmax cross-entropy over similarities, and the same loss trains [[CLIP]], dense retrievers and many self-supervised image encoders.
 
-**Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
+**Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
 
 ## Find the partner: positives and negatives

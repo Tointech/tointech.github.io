@@ -8,7 +8,7 @@ aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
 ---
 > **Why it matters.** A supervised classifier only knows the 1,000 classes it was trained on. CLIP learns from 400 million image–caption pairs scraped from the web, putting images and text into one shared embedding space. Afterwards you can classify into *any* set of classes by writing them as sentences, retrieve images with text queries, and reuse its image encoder as the eyes of [[Vision-Language Models]].
 
-**Builds on:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Leads to:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]]
+**Builds on:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Leads to:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]] · [[Transfer Learning]]
 {: .nb-path}
 
 ## Captions as free labels: the matching game

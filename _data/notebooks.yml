@@ -29,13 +29,14 @@ categories:
     label: Machine Learning
     color: "#f47230"
     color_dark: "#e76624"
-    chapters: [foundations, supervised, unsupervised, optimization, deep-learning, architectures, generative-models, reinforcement-learning, llms, vision-multimodal]
+    chapters: [foundations, supervised, unsupervised, optimization, deep-learning, architectures, generative-models, reinforcement-learning, llms, vision-multimodal, limited-labels]
     chapter_titles:
       supervised: Supervised learning
       unsupervised: Unsupervised learning
       deep-learning: Neural network basics
       llms: Large language models
       vision-multimodal: Vision and multimodal
+      limited-labels: Learning with limited labels
   systems:
     label: Systems
     color: "#00b894"

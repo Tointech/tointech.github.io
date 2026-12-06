@@ -1,0 +1,392 @@
+---
+title: Semi-Supervised Learning
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [limited-labels, semi-supervised]
+aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]
+---
+> **Why it matters.** Often a few hundred examples are labelled and a million are not: transcribed speech versus hours of raw audio, a few tagged product photos versus the whole catalogue, a handful of rated reviews versus the whole site. Semi-supervised learning uses the unlabelled pile to shape the decision boundary, and the best methods reach nearly fully supervised accuracy with a few percent of the labels. Knowing when it helps, and how to evaluate it honestly, matters as much as the methods.
+
+**Builds on:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]]
+{: .nb-path}
+
+## A few labels, many unlabelled examples
+The setup: a labelled set $$D_l = \{(x_i, y_i)\}_{i=1}^{n_l}$$ and an unlabelled set $$D_u = \{u_j\}_{j=1}^{n_u}$$ from the same distribution, with $$n_u \gg n_l$$. A standard benchmark is CIFAR-10 (60,000 small photos in 10 classes) where only 250 training images, 25 per class, keep their labels and the other 49,750 are treated as unlabelled. A plain classifier trained on 250 images reaches poor accuracy; FixMatch, described below, reported about 95% with those 250 labels, close to the fully supervised result.
+
+How can examples without labels say anything about labels? Look at Figure 1. Two labelled points, one per class, and 138 unlabelled ones. From the labels alone the most sensible boundary is the perpendicular bisector of the two points (a 1-nearest-neighbour classifier, [[k-Nearest Neighbors]]). It cuts both crescents and misclassifies 22 of the 138 unlabelled points. But the unlabelled points draw the shape of the data: two crescents with a gap between them. A boundary through the gap, which is what label propagation (below) finds, classifies all of them correctly.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 350" width="520" role="img" aria-label="Two moons: two labelled points, many unlabelled points, the boundary from labels alone cuts both moons while the boundary after label propagation follows the gap">
+<g class="fm cm">
+<circle cx="221" cy="81" r="3"/>
+<circle cx="334" cy="166" r="3"/>
+<circle cx="360" cy="178" r="3"/>
+<circle cx="198" cy="88" r="3"/>
+<circle cx="104" cy="122" r="3"/>
+<circle cx="253" cy="81" r="3"/>
+<circle cx="146" cy="82" r="3"/>
+<circle cx="299" cy="87" r="3"/>
+<circle cx="459" cy="178" r="3"/>
+<circle cx="455" cy="175" r="3"/>
+<circle cx="215" cy="186" r="3"/>
+<circle cx="258" cy="218" r="3"/>
+<circle cx="435" cy="210" r="3"/>
+<circle cx="457" cy="145" r="3"/>
+<circle cx="174" cy="83" r="3"/>
+<circle cx="351" cy="163" r="3"/>
+<circle cx="410" cy="245" r="3"/>
+<circle cx="144" cy="101" r="3"/>
+<circle cx="454" cy="179" r="3"/>
+<circle cx="432" cy="195" r="3"/>
+<circle cx="305" cy="128" r="3"/>
+<circle cx="86" cy="128" r="3"/>
+<circle cx="206" cy="145" r="3"/>
+<circle cx="331" cy="143" r="3"/>
+<circle cx="69" cy="169" r="3"/>
+<circle cx="101" cy="199" r="3"/>
+<circle cx="365" cy="251" r="3"/>
+<circle cx="311" cy="277" r="3"/>
+<circle cx="80" cy="195" r="3"/>
+<circle cx="163" cy="60" r="3"/>
+<circle cx="253" cy="94" r="3"/>
+<circle cx="394" cy="228" r="3"/>
+<circle cx="454" cy="237" r="3"/>
+<circle cx="261" cy="98" r="3"/>
+<circle cx="306" cy="112" r="3"/>
+<circle cx="88" cy="141" r="3"/>
+<circle cx="161" cy="92" r="3"/>
+<circle cx="290" cy="99" r="3"/>
+<circle cx="209" cy="219" r="3"/>
+<circle cx="266" cy="224" r="3"/>
+<circle cx="381" cy="243" r="3"/>
+<circle cx="263" cy="244" r="3"/>
+<circle cx="449" cy="181" r="3"/>
+<circle cx="217" cy="56" r="3"/>
+<circle cx="217" cy="175" r="3"/>
+<circle cx="301" cy="107" r="3"/>
+<circle cx="359" cy="246" r="3"/>
+<circle cx="214" cy="132" r="3"/>
+<circle cx="318" cy="173" r="3"/>
+<circle cx="313" cy="136" r="3"/>
+<circle cx="230" cy="216" r="3"/>
+<circle cx="322" cy="257" r="3"/>
+<circle cx="313" cy="138" r="3"/>
+<circle cx="436" cy="221" r="3"/>
+<circle cx="327" cy="141" r="3"/>
+<circle cx="218" cy="137" r="3"/>
+<circle cx="404" cy="235" r="3"/>
+<circle cx="237" cy="199" r="3"/>
+<circle cx="124" cy="78" r="3"/>
+<circle cx="216" cy="187" r="3"/>
+<circle cx="327" cy="142" r="3"/>
+<circle cx="292" cy="248" r="3"/>
+<circle cx="252" cy="215" r="3"/>
+<circle cx="414" cy="238" r="3"/>
+<circle cx="183" cy="71" r="3"/>
+<circle cx="413" cy="233" r="3"/>
+<circle cx="460" cy="152" r="3"/>
+<circle cx="431" cy="218" r="3"/>
+<circle cx="105" cy="140" r="3"/>
+<circle cx="390" cy="249" r="3"/>
+<circle cx="166" cy="80" r="3"/>
+<circle cx="210" cy="65" r="3"/>
+<circle cx="349" cy="243" r="3"/>
+<circle cx="447" cy="188" r="3"/>
+<circle cx="134" cy="103" r="3"/>
+<circle cx="446" cy="185" r="3"/>
+<circle cx="76" cy="149" r="3"/>
+<circle cx="371" cy="234" r="3"/>
+<circle cx="237" cy="74" r="3"/>
+<circle cx="281" cy="249" r="3"/>
+<circle cx="299" cy="109" r="3"/>
+<circle cx="101" cy="132" r="3"/>
+<circle cx="217" cy="177" r="3"/>
+<circle cx="328" cy="247" r="3"/>
+<circle cx="254" cy="223" r="3"/>
+<circle cx="238" cy="72" r="3"/>
+<circle cx="220" cy="198" r="3"/>
+<circle cx="324" cy="114" r="3"/>
+<circle cx="201" cy="155" r="3"/>
+<circle cx="219" cy="228" r="3"/>
+<circle cx="445" cy="220" r="3"/>
+<circle cx="409" cy="229" r="3"/>
+<circle cx="137" cy="71" r="3"/>
+<circle cx="297" cy="255" r="3"/>
+<circle cx="215" cy="141" r="3"/>
+<circle cx="290" cy="257" r="3"/>
+<circle cx="104" cy="111" r="3"/>
+<circle cx="354" cy="256" r="3"/>
+<circle cx="80" cy="172" r="3"/>
+<circle cx="282" cy="85" r="3"/>
+<circle cx="92" cy="195" r="3"/>
+<circle cx="466" cy="140" r="3"/>
+<circle cx="103" cy="146" r="3"/>
+<circle cx="243" cy="86" r="3"/>
+<circle cx="230" cy="194" r="3"/>
+<circle cx="462" cy="144" r="3"/>
+<circle cx="133" cy="104" r="3"/>
+<circle cx="285" cy="266" r="3"/>
+<circle cx="278" cy="97" r="3"/>
+<circle cx="214" cy="70" r="3"/>
+<circle cx="132" cy="97" r="3"/>
+<circle cx="219" cy="196" r="3"/>
+<circle cx="216" cy="65" r="3"/>
+<circle cx="169" cy="72" r="3"/>
+<circle cx="322" cy="159" r="3"/>
+<circle cx="76" cy="156" r="3"/>
+<circle cx="277" cy="63" r="3"/>
+<circle cx="471" cy="123" r="3"/>
+<circle cx="230" cy="66" r="3"/>
+<circle cx="282" cy="254" r="3"/>
+<circle cx="355" cy="267" r="3"/>
+<circle cx="318" cy="272" r="3"/>
+<circle cx="81" cy="191" r="3"/>
+<circle cx="246" cy="237" r="3"/>
+<circle cx="129" cy="82" r="3"/>
+<circle cx="339" cy="191" r="3"/>
+<circle cx="83" cy="141" r="3"/>
+<circle cx="342" cy="167" r="3"/>
+<circle cx="90" cy="185" r="3"/>
+<circle cx="233" cy="196" r="3"/>
+<circle cx="242" cy="81" r="3"/>
+<circle cx="279" cy="257" r="3"/>
+<circle cx="417" cy="240" r="3"/>
+<circle cx="351" cy="268" r="3"/>
+<circle cx="291" cy="80" r="3"/>
+<circle cx="330" cy="203" r="3"/>
+<circle cx="449" cy="178" r="3"/>
+<circle cx="340" cy="256" r="3"/>
+</g>
+<line class="c2 thick dash" x1="49.8" y1="304.2" x2="474.3" y2="26.3"/>
+<path class="c3 thick" d="M404.6,20.0 L403.5,25.8 L402.4,32.2 L401.2,39.0 L400.2,44.8 L399.2,51.1 L398.1,58.0 L397.2,63.8 L396.1,71.1 L395.3,76.9 L394.4,84.2 L393.7,90.1 L393.0,97.4 L392.5,103.2 L391.9,110.5 L391.4,117.8 L390.9,123.6 L390.3,130.9 L389.6,138.2 L388.7,144.1 L387.7,149.9 L386.3,155.8 L384.4,161.6 L381.8,167.4 L379.2,171.8 L375.9,176.2 L371.9,180.4 L368.1,183.5 L363.7,186.4 L358.4,189.3 L352.6,191.8 L346.9,193.7 L341.2,195.2 L333.4,196.4 L327.0,196.8 L320.5,196.5 L313.8,195.2 L307.7,193.0 L302.9,190.6 L298.1,187.5 L293.2,183.6 L289.8,180.6 L285.3,176.2 L282.0,172.7 L278.4,168.9 L274.3,164.5 L270.8,160.7 L267.4,157.2 L262.9,152.8 L259.5,149.8 L254.7,145.7 L250.6,142.6 L246.3,139.7 L241.6,136.8 L236.0,133.9 L230.6,131.5 L224.5,129.5 L217.8,128.0 L211.4,127.5 L203.4,128.0 L197.2,129.5 L192.1,131.5 L187.3,134.0 L182.5,137.3 L177.9,141.2 L174.5,144.6 L171.1,148.5 L167.9,152.8 L164.8,157.9 L162.5,163.1 L160.4,168.9 L159.0,174.7 L158.0,180.6 L157.3,187.9 L156.8,195.1 L156.5,201.0 L156.1,208.3 L155.5,215.6 L154.9,221.4 L154.1,228.7 L153.3,234.6 L152.2,241.9 L151.2,247.7 L150.2,253.6 L148.8,260.9 L147.7,266.7 L146.5,272.5 L145.3,278.4 L144.0,284.5 L142.5,291.5 L141.2,297.4 L139.9,303.2 L138.6,309.0 L138.3,310.5"/>
+<circle class="f1" cx="203.0" cy="68.8" r="7"/>
+<circle class="f2" cx="326.9" cy="258.0" r="7"/>
+<text class="t" x="215.0" y="60.8">labelled: class A</text>
+<text class="t" x="338.9" y="276.0">labelled: class B</text>
+<line class="c2 thick dash" x1="300" y1="318" x2="330" y2="318"/><text class="ts" x="336" y="322">boundary from the 2 labels only</text>
+<line class="c3 thick" x1="300" y1="338" x2="330" y2="338"/><text class="ts" x="336" y="342">boundary after label propagation</text>
+<circle class="fm cm" cx="30" cy="330" r="3"/><text class="ts" x="40" y="334">unlabelled point</text>
+</svg>
+<figcaption>Figure 1. Two moons, 140 points (scikit-learn make_moons, noise 0.08), two of them labelled. The dashed line uses the labels alone and misclassifies 22 points. The green curve is the boundary after label propagation on an 8-nearest-neighbour graph of all points: it follows the low-density gap and gets every point right.</figcaption>
+</figure>
+
+## When unlabelled data can help
+The picture works because of an assumption: that the classes follow the structure of $$p(x)$$. The literature names three versions of it.
+
+- **Smoothness.** If two points are close in a high-density region, their labels are likely the same. Closeness is measured along the data, not straight through empty space: the tip of the lower moon is close in Euclidean distance to the upper moon, but no chain of nearby points connects them.
+- **Cluster assumption, or low-density separation.** Points in the same cluster tend to share a label; equivalently, the decision boundary should pass through regions where $$p(x)$$ is low. In Figure 1 the gap between the moons is the only low-density path.
+- **Manifold assumption.** High-dimensional data, such as photos with 150,000 pixel values, lie near a low-dimensional manifold, and the label varies smoothly along it. Unlabelled points let us estimate the manifold, so distances along it can replace distances in pixel space.
+
+Under the cluster assumption the ideal is simple: find the clusters without labels ([[k-Means Clustering]]), then one label per cluster names the whole cluster.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="kmeans" data-config='{"k":4}'></div>
+<figcaption>Try it: k-means finds the four groups without any labels. If the cluster assumption holds, labelling one point per cluster is enough to label everything; if a class boundary ran through the middle of a blob, no amount of unlabelled data would reveal it.</figcaption>
+</figure>
+
+### When it cannot help
+Unlabelled data only tell us about $$p(x)$$. If $$p(x)$$ carries no information about $$p(y \mid x)$$, they are useless. A short Bayesian argument makes this exact. Suppose the model has parameters $$\theta$$ for $$p(y \mid x, \theta)$$ and separate parameters $$\mu$$ for $$p(x \mid \mu)$$, with independent priors $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. The joint posterior given both sets factorises:
+
+$$
+p(\theta, \mu \mid D_l, D_u) \propto p(\theta)\, p(\mu) \prod_{i=1}^{n_l} p(y_i \mid x_i, \theta)\, p(x_i \mid \mu) \prod_{j=1}^{n_u} p(u_j \mid \mu)
+$$
+
+$$
+= \Big[ p(\theta) \prod_{i} p(y_i \mid x_i, \theta) \Big] \cdot \Big[ p(\mu) \prod_{i} p(x_i \mid \mu) \prod_{j} p(u_j \mid \mu) \Big] .
+$$
+
+Integrating out $$\mu$$ leaves a posterior over $$\theta$$ that contains only the labelled data: $$D_u$$ has dropped out. So semi-supervised learning needs a **link** between $$p(x)$$ and $$p(y \mid x)$$, and every method below builds one in, through clusters, graphs or consistency. When the link is wrong, unlabelled data can even **hurt**: if a class boundary runs through a dense region, a method that pushes the boundary into low-density regions moves it to the wrong place. Causal thinking gives a rule of thumb (Schölkopf et al. 2012): when the label causes the input (the object in the photo causes its pixels), $$p(x)$$ mixes class-conditional distributions and its shape reveals the classes; when the input causes the label (predicting an outcome from its causes), $$p(x)$$ is often independent of the mechanism $$p(y \mid x)$$, and semi-supervised learning has little to offer.
+
+A practical version of the same warning: unlabelled data that contain classes absent from the labelled set, or a different class balance, weaken or break the assumptions, and published gains often shrink in that realistic setting.
+
+## Entropy minimization
+The cluster assumption says the boundary should avoid dense regions. Equivalently, the classifier should be **confident** on unlabelled points: a point near the boundary gets an uncertain prediction. Grandvalet and Bengio (2004) turned this into a loss. With $$p_\theta(\cdot \mid u)$$ the predicted class distribution over $$C$$ classes,
+
+$$
+\mathcal{L} = \frac{1}{n_l} \sum_{i=1}^{n_l} \ell_{\text{CE}}\big(y_i, p_\theta(\cdot \mid x_i)\big) + \lambda\, \frac{1}{n_u} \sum_{j=1}^{n_u} H\big(p_\theta(\cdot \mid u_j)\big), \qquad H(p) = -\sum_{c=1}^{C} p_c \log p_c .
+$$
+
+The [[Entropy]] term is 0 for a one-hot prediction and $$\log C$$ for a uniform one. Minimising it pushes every unlabelled point away from the boundary, so the boundary moves to where there are no points. The same idea underlies transductive SVMs, which maximise the margin over the unlabelled points too ([[Support Vector Machines]]). The risk is plain: entropy can also be minimised by being confidently wrong, and a flexible network can make every unlabelled prediction confident early in training, locking in its first guesses. Entropy minimisation is rarely used alone today, but it reappears inside pseudo-labelling and the sharpening step of MixMatch.
+
+## Pseudo-labelling and self-training
+The simplest method of all, and one of the oldest: train on the labelled data, predict the unlabelled data, treat confident predictions as labels, retrain, repeat. In its modern deep form (**pseudo-labelling**, Lee 2013) this happens on the fly: in each batch, for each unlabelled example the current model's most likely class $$\hat y_j = \arg\max_c p_\theta(c \mid u_j)$$ becomes a target if the model is confident enough,
+
+$$
+\mathcal{L}_u = \frac{1}{n_u} \sum_{j=1}^{n_u} \mathbb{1}\big[\max_c p_\theta(c \mid u_j) \ge \tau\big]\; \ell_{\text{CE}}\big(\hat y_j, p_\theta(\cdot \mid u_j)\big) .
+$$
+
+Training on a hard label equal to the model's own argmax lowers the entropy of that prediction, so pseudo-labelling is a form of entropy minimisation that only acts on confident points.
+
+The central failure mode is **confirmation bias**. A wrong pseudo-label is trained on as if it were right, which makes the model more confident in the error, which keeps the pseudo-label in place in the next round. Errors also spread: a wrong label near a cluster's edge pulls its neighbours along. The defences all limit how much the model can believe itself:
+
+- a high **confidence threshold** $$\tau$$, so only predictions likely to be right are used (at the cost of ignoring hard examples);
+- **class-balanced selection**, taking the top-confident examples per class so that easy classes do not take over;
+- re-generating pseudo-labels from a **separate** or **averaged model** (a teacher) rather than the one being trained;
+- **noise and augmentation** on the student's input, so it cannot just copy the teacher, which is the key ingredient of FixMatch and Noisy Student below.
+
+Confidence must also be meaningful: overconfident networks pass the threshold with wrong answers, which is one reason [[Calibration and Uncertainty|calibration]] matters here.
+
+## Consistency regularization
+A different way to use unlabelled data: the prediction should not change under perturbations that do not change the label. Add noise, dropout or augmentation to an unlabelled example twice; the two predictions should agree. This uses no labels and enforces smoothness: the function must be flat along the directions the perturbations explore, which, for good augmentations, are directions along the data manifold.
+
+### The Π-model
+The Π-model (Laine and Aila 2017; Sajjadi et al. 2016 proposed the same idea) passes each unlabelled example through the network twice with different random augmentation and dropout, $$\tilde u, \tilde u'$$, and penalises the squared difference of the predicted distributions:
+
+$$
+\mathcal{L}_u = \frac{1}{n_u} \sum_{j} \big\lVert p_\theta(\cdot \mid \tilde u_j) - p_\theta(\cdot \mid \tilde u'_j) \big\rVert^2 .
+$$
+
+The weight of this term is ramped up from zero over the first part of training, because early predictions are meaningless and enforcing agreement between them only spreads noise. Both branches are the same changing network, so the targets are noisy.
+
+### Mean Teacher
+Mean Teacher (Tarvainen and Valpola 2017) makes the target more stable by computing it with a **teacher** whose weights are an exponential moving average of the student's:
+
+$$
+\theta'_t = \alpha\, \theta'_{t-1} + (1 - \alpha)\, \theta_t ,
+$$
+
+$$
+\mathcal{L}_u = \frac{1}{n_u} \sum_{j} \big\lVert p_\theta(\cdot \mid \tilde u_j) - p_{\theta'}(\cdot \mid \tilde u'_j) \big\rVert^2 ,
+$$
+
+with $$\alpha$$ between 0.99 and 0.999. Unrolling the recursion shows the teacher is a weighted average of past students with weights $$(1-\alpha)\alpha^k$$, an average over roughly $$1/(1-\alpha)$$ steps (the derivation is in [[Self-Supervised Learning]], where BYOL and DINO use the same update). An average of weights along the trajectory is usually more accurate than the latest weights, and it changes slowly, so the student gets better and steadier targets. Virtual adversarial training (VAT) uses the same consistency idea with the worst-case small perturbation instead of a random one.
+
+## FixMatch: pseudo-labels from weak views, consistency on strong views
+FixMatch (Sohn et al. 2020) combines the two previous ideas into a method that is simple and, at the time, best on standard benchmarks. For each unlabelled image it makes two views:
+
+- a **weak** augmentation $$\alpha(u)$$: random horizontal flip and a small translation; the prediction on it is reliable;
+- a **strong** augmentation $$\mathcal{A}(u)$$: heavy distortions from RandAugment or CTAugment (colour, contrast, shear, posterise and more) followed by Cutout, which blanks a square region.
+
+The model's prediction on the weak view becomes a hard pseudo-label, used only if it is confident, and the model is trained to predict that label on the strong view. With a labelled batch of $$B$$ images and an unlabelled batch of $$\mu B$$ images:
+
+$$
+\ell_s = \frac{1}{B} \sum_{b=1}^{B} \ell_{\text{CE}}\big(y_b,\; p_\theta(\cdot \mid \alpha(x_b))\big) ,
+$$
+
+$$
+q_b = p_\theta(\cdot \mid \alpha(u_b)), \qquad \hat q_b = \arg\max_c\, q_{b,c} ,
+$$
+
+$$
+\ell_u = \frac{1}{\mu B} \sum_{b=1}^{\mu B} \mathbb{1}\big[\max_c q_{b,c} \ge \tau\big]\; \ell_{\text{CE}}\big(\hat q_b,\; p_\theta(\cdot \mid \mathcal{A}(u_b))\big) ,
+$$
+
+$$
+\mathcal{L} = \ell_s + \lambda_u\, \ell_u .
+$$
+
+The paper uses $$\tau = 0.95$$, $$\mu = 7$$ (seven unlabelled images per labelled one) and $$\lambda_u = 1$$. The pseudo-label $$q_b$$ is treated as a constant: no gradient flows through the weak branch. Note the normaliser: $$\ell_u$$ is divided by the full unlabelled batch size, not by the number of examples that pass the threshold, so early in training, when few pass, the unsupervised term is small automatically; no ramp-up schedule is needed.
+
+Why the asymmetry works: the weak view is close to the training distribution, so its prediction is the most trustworthy pseudo-label the model can produce. The strong view is hard, so matching the label there forces the model to become invariant to large distortions, which is the consistency regularisation. Predicting the label of a hard view from the label of an easy view is also exactly what prevents the model from simply confirming itself on the same input.
+
+### Which unlabelled images pass the threshold
+A batch of six unlabelled photos, three classes (cat, dog, car), $$\tau = 0.95$$. The model's predictions on the weak views:
+
+| image | p(cat) | p(dog) | p(car) | max | passes? | pseudo-label |
+|---|---|---|---|---|---|---|
+| u1 | 0.97 | 0.02 | 0.01 | 0.97 | yes | cat |
+| u2 | 0.90 | 0.08 | 0.02 | 0.90 | no | none |
+| u3 | 0.01 | 0.98 | 0.01 | 0.98 | yes | dog |
+| u4 | 0.50 | 0.45 | 0.05 | 0.50 | no | none |
+| u5 | 0.02 | 0.02 | 0.96 | 0.96 | yes | car |
+| u6 | 0.40 | 0.30 | 0.30 | 0.40 | no | none |
+
+Three images pass. Now the strong views of those three are predicted as u1: (0.70, 0.25, 0.05), u3: (0.20, 0.75, 0.05), u5: (0.10, 0.05, 0.85). The cross-entropy with the pseudo-label is minus the log of the probability on that class:
+
+$$
+-\log 0.70 = 0.357, \qquad -\log 0.75 = 0.288, \qquad -\log 0.85 = 0.163 .
+$$
+
+The three failing images contribute 0, and the sum is divided by all six:
+
+$$
+\ell_u = \frac{0.357 + 0.288 + 0.163 + 0 + 0 + 0}{6} = 0.134 .
+$$
+
+Notice u2: a 0.90 prediction is probably right, but it is skipped. That is the price of a high threshold: fewer wrong pseudo-labels, but the hard examples, the ones near the boundary where the model needs help, are used late or never. Later variants (FlexMatch, FreeMatch) lower the threshold per class or over training for this reason. Over training, as the model improves, more unlabelled images pass and the unsupervised term grows by itself.
+
+### MixMatch: sharpen and mix
+MixMatch (Berthelot et al. 2019), the method FixMatch simplified, builds soft pseudo-labels instead. It averages the predictions over $$K$$ augmentations of each unlabelled image and **sharpens** the average with a temperature $$T$$:
+
+$$
+\mathrm{Sharpen}(p, T)_c = \frac{p_c^{1/T}}{\sum_{c'} p_{c'}^{1/T}} .
+$$
+
+With $$T = 0.5$$, the average $$(0.6, 0.3, 0.1)$$ becomes $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: lower entropy, as entropy minimisation asks, but still soft. Labelled and unlabelled examples with their (pseudo-)labels are then combined with MixUp, which trains on convex combinations of pairs of inputs and of their labels. FixMatch showed that most of this machinery can be replaced by a threshold and a strong augmentation.
+
+## Label propagation on a graph
+The graph view makes the smoothness assumption explicit. Build a graph whose nodes are all $$n = n_l + n_u$$ points, labelled and unlabelled, with edge weights $$W_{ij}$$ that are large for nearby points, for example $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ for each point's $$k$$ nearest neighbours and 0 otherwise (in practice the points are embeddings from a pretrained encoder, not raw pixels). Let $$f_i$$ be a score for class 1 at node $$i$$, fixed to $$f_i = y_i \in \{0, 1\}$$ on labelled nodes. Smoothness says connected nodes should have similar scores, so minimise
+
+$$
+E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 .
+$$
+
+### The iterative update
+Set the derivative with respect to an unlabelled $$f_i$$ to zero. The term $$(f_i - f_j)^2$$ appears twice in the double sum, once as $$(i, j)$$ and once as $$(j, i)$$, and $$W$$ is symmetric, so
+
+$$
+\frac{\partial E}{\partial f_i} = 2 \sum_j W_{ij} (f_i - f_j)
+$$
+
+$$
+= 2 \Big( d_i f_i - \sum_j W_{ij} f_j \Big) = 0, \qquad d_i = \sum_j W_{ij} ,
+$$
+
+$$
+f_i = \frac{1}{d_i} \sum_j W_{ij} f_j .
+$$
+
+Each unlabelled score is the weighted average of its neighbours' scores: $$f$$ is a **harmonic function** on the graph (Zhu, Ghahramani and Lafferty 2003). This suggests an iteration: with the row-normalised matrix $$P = D^{-1} W$$ ($$D$$ the diagonal matrix of degrees $$d_i$$), repeat
+
+$$
+f \leftarrow P f, \quad \text{then reset } f_i = y_i \text{ on the labelled nodes} .
+$$
+
+Labels flow outward along the edges, a step at a time, which is where the name comes from. $$P_{ij}$$ is also the probability that a random walk at $$i$$ steps to $$j$$, so $$f_i$$ is the probability that a random walk from $$i$$ first hits a labelled node of class 1. For $$C$$ classes, run the same update on a matrix $$F \in \mathbb{R}^{n \times C}$$ with one column per class and predict $$\arg\max_c F_{ic}$$; that is how Figure 1 was computed.
+
+### The closed form
+Order the nodes labelled first and split $$P$$ into blocks:
+
+$$
+P = \begin{pmatrix} P_{ll} & P_{lu} \\ P_{ul} & P_{uu} \end{pmatrix}, \qquad f = \begin{pmatrix} f_l \\ f_u \end{pmatrix} .
+$$
+
+The fixed point of the iteration satisfies $$f_u = P_{ul} f_l + P_{uu} f_u$$. Solve for $$f_u$$:
+
+$$
+(I - P_{uu})\, f_u = P_{ul}\, f_l
+$$
+
+$$
+f_u = (I - P_{uu})^{-1} P_{ul}\, f_l .
+$$
+
+$$I - P_{uu}$$ is invertible when every unlabelled node is connected to some labelled node, because then the random walk restricted to unlabelled nodes leaks probability and $$P_{uu}^t \to 0$$; the iteration converges to this solution for the same reason. A check on a path of four nodes $$1 - 2 - 3 - 4$$ with unit weights, $$f_1 = 1$$ and $$f_4 = 0$$ labelled: the harmonic conditions are $$f_2 = (1 + f_3)/2$$ and $$f_3 = (f_2 + 0)/2$$, so $$f_2 = 2/3$$ and $$f_3 = 1/3$$: the labels interpolate linearly along the chain. The closed form costs a solve with an $$n_u \times n_u$$ matrix; for large graphs the sparse iteration is used. A popular variant, label spreading (Zhou et al. 2004), lets labelled nodes change too: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ with the symmetrically normalised $$S = D^{-1/2} W D^{-1/2}$$ and $$0 < \alpha < 1$$, converging to $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, which tolerates a few wrong labels.
+
+Graph methods are only as good as the graph. On raw pixels, nearest neighbours reflect colour and background more than class; on features from a good pretrained encoder, they work well, and propagation on such features is a cheap and strong baseline.
+
+## Modern practice: pretrain first, then use the labels
+Since about 2020 the strongest way to use a large unlabelled set is often not a classic semi-supervised loss but **self-supervised pretraining followed by fine-tuning** on the few labels ([[Self-Supervised Learning]], [[Transfer Learning]]). The unlabelled data shape the representation; the labels then only have to draw a boundary in a space where the classes are already clustered, which is the cluster assumption made true by construction. SimCLRv2 (Chen et al. 2020) showed the three-stage version: pretrain a large network self-supervised, fine-tune it on 1% or 10% of ImageNet's labels, then distil it into a student on the unlabelled data using the fine-tuned model's soft predictions ([[Knowledge Distillation]]), which is a form of self-training. Bigger pretrained models were more label-efficient. In language the same holds: a pretrained language model fine-tuned on a few hundred examples, or prompted with a few in context, usually beats any semi-supervised method trained from scratch. The two are complementary, though: FixMatch-style consistency on top of a pretrained backbone still helps when there are many unlabelled examples from the target task.
+
+### Self-training at scale: Noisy Student
+Noisy Student (Xie et al. 2020) showed that plain self-training works at very large scale if the student is **noised**. Train a teacher on labelled ImageNet; use it to pseudo-label a much larger set of unlabelled web images (about 300 million); train a student that is equal or larger than the teacher on labelled plus pseudo-labelled data, with strong noise: RandAugment on the inputs, dropout and stochastic depth in the model; then make the student the new teacher and repeat. The teacher predicts on clean images, the student learns on noised ones, the FixMatch asymmetry again. The result improved ImageNet accuracy and especially robustness benchmarks over the same architecture trained on labels alone. Speech recognition uses the same loop, with a strong model transcribing unlabelled audio for the next one.
+
+## Evaluating semi-supervised methods fairly
+Semi-supervised papers are easy to over-read. Oliver et al. (2018), "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms", found that several reported gains shrank or vanished under a fair protocol. The checklist:
+
+- **Same labelled split, same backbone, same training budget** for every method and for the supervised baseline. The baseline must be tuned as carefully as the method; with good augmentation and regularisation it is often much stronger than reported.
+- **A realistic validation set.** If only 250 labels exist, there is no 5,000-image labelled validation set to tune hyperparameters on. Tuning on a large validation set quietly uses far more labels than the method claims. Use a validation set no larger than the labelled set allows, or cross-validation on it ([[Train, Validation and Test Sets]]), and report how hyperparameters were chosen.
+- **Several labelled splits.** With 25 labels per class, which 25 matters a lot. Report the mean and spread over several random draws of the labelled set, not one seed ([[Experiments and Statistics]]).
+- **Compare against transfer.** Fine-tuning a pretrained model on the same labels is the baseline to beat in practice.
+- **Test with realistic unlabelled data.** Unlabelled sets with extra classes or a different class balance than the labelled set are the normal case outside benchmarks; check that the method does not get worse than ignoring them.
+- **Report the label count, not just the percentage**, and the accuracy with all labels as the ceiling.
+
+## Learn more
+- [Sohn et al., FixMatch](https://arxiv.org/abs/2001.07685): Figure 1 and Algorithm 1 are the whole method; the ablations on threshold and augmentation are worth reading.
+- [Berthelot et al., MixMatch](https://arxiv.org/abs/1905.02249) and [Tarvainen and Valpola, Mean Teacher](https://arxiv.org/abs/1703.01780): sharpening plus MixUp, and the EMA teacher.
+- [Xie et al., Self-training with Noisy Student](https://arxiv.org/abs/1911.04252): self-training at scale and why the student must be noised.
+- Oliver et al., "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms" (NeurIPS 2018): the evaluation pitfalls above, with experiments.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post "Learning with not Enough Data Part 1: Semi-Supervised Learning" surveys consistency, pseudo-labelling and hybrid methods.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Book 1, the chapter on learning with fewer labelled examples (semi-supervised learning, label propagation).
+- Zhu, "Semi-Supervised Learning Literature Survey" (2005) and Chapelle, Schölkopf and Zien (eds.), *Semi-Supervised Learning* (2006): the classical assumptions, graph methods and transductive SVMs.

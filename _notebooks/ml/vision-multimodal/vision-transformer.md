@@ -8,7 +8,7 @@ aliases: [ViT]
 ---
 > **Why it matters.** For a decade, vision meant [[Convolutional Neural Networks|CNNs]]. The Vision Transformer showed that you can cut an image into patches, treat each patch as a word, and feed the sequence to an almost unmodified [[Transformer]]. With enough data it matches or beats CNNs, and because images now look like token sequences, the same machinery powers [[CLIP]], [[Vision-Language Models]] and the patch encoders used in [[Multiple Instance Learning]].
 
-**Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]]
+**Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]] · [[Transfer Learning]]
 {: .nb-path}
 
 ## An image as a sentence of patches
