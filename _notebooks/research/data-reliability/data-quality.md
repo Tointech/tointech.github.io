@@ -6,7 +6,7 @@ order: 1
 tags: [data-reliability, data]
 aliases: [Data Cleaning, Label Noise, Deduplication, Class Imbalance]
 ---
-> **Why it matters.** A model can only be as good as the data it learns from and is judged on. Duplicates inflate test scores, wrong labels cap the accuracy you can measure, a leaked feature makes a useless model look excellent, and a rare class can be ignored by a model with 99% accuracy. Most of the time spent on a real project, in pathology as much as in language modelling, goes into finding and fixing these problems, and the fixes usually beat a better architecture.
+> **Why it matters.** A model can only be as good as the data it learns from and is judged on. Duplicates inflate test scores, wrong labels cap the accuracy you can measure, a leaked feature makes a useless model look excellent, and a rare class can be ignored by a model with 99% accuracy. Most of the time spent on a real project, in computer vision as much as in language modelling, goes into finding and fixing these problems, and the fixes usually beat a better architecture.
 
 **Builds on:** [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Loss Functions]] · [[Bayes' Theorem]] · [[Experiments and Statistics]]<br>**Leads to:** [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Interpretability]]
 {: .nb-path}
@@ -22,7 +22,7 @@ A dataset is a sample of examples $$(x_i, y_i)$$ that is supposed to stand in fo
 
 A fifth problem, the training data coming from a different distribution than deployment, is large enough to have its own note: [[Distribution Shift]].
 
-Before any of the fixes below, look at the data. Open fifty random examples per class, fifty with the highest training loss, and fifty where two models disagree. Count what you see. This takes an hour and finds problems no statistic will flag: thumbnails instead of slides, tiles that are all background, captions in the wrong language, labels shifted by one row. [[Debugging Training]] starts from the same habit.
+Before any of the fixes below, look at the data. Open fifty random examples per class, fifty with the highest training loss, and fifty where two models disagree. Count what you see. This takes an hour and finds problems no statistic will flag: thumbnails instead of full-resolution images, images that are all background, captions in the wrong language, labels shifted by one row. [[Debugging Training]] starts from the same habit.
 
 ## Duplicates and near-duplicates
 
@@ -34,7 +34,7 @@ For exact duplicates, normalize each item (lower-case, collapse whitespace, stri
 
 ### Near-duplicates: Jaccard similarity and MinHash
 
-Most duplicates are not exact: the same news story with a different footer, the same slide scanned twice, a crop of a photo. For text, represent a document as its set $$A$$ of **shingles** (all word $$n$$-grams, say $$n = 5$$) and measure overlap by the **Jaccard similarity**
+Most duplicates are not exact: the same news story with a different footer, the same document scanned twice, a crop of a photo. For text, represent a document as its set $$A$$ of **shingles** (all word $$n$$-grams, say $$n = 5$$) and measure overlap by the **Jaccard similarity**
 
 $$
 J(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}.
@@ -103,15 +103,15 @@ With $$b = 20$$ and $$r = 5$$ (100 hashes), a pair at $$s = 0.8$$ is caught with
 <figcaption>Figure 1. A single MinHash agrees with probability equal to the Jaccard similarity (dashed). Banding 100 hashes into 20 bands of 5 turns that line into a steep S-curve: pairs above about 0.55 are almost always compared, pairs below 0.3 almost never.</figcaption>
 </figure>
 
-### Images, slides and embeddings
+### Images and embeddings
 
-For images, **perceptual hashes** (hash a tiny, blurred, grey version of the image) catch re-encodings and resizes. For crops, rotations and stain differences, use [[Embeddings]] from a pretrained encoder and flag pairs whose [[Cosine Similarity]] exceeds a threshold, with an approximate nearest-neighbour index to avoid the quadratic cost. In pathology, near-duplicates are built into the data: several slides are cut from the same tissue block, a slide is sometimes rescanned, and thousands of tiles come from one slide. Here the fix is not to delete but to **group**: all material from one patient belongs to one split ([[Multiple Instance Learning]] makes the same point).
+For images, **perceptual hashes** (hash a tiny, blurred, grey version of the image) catch re-encodings and resizes. For crops, rotations and colour changes, use [[Embeddings]] from a pretrained encoder and flag pairs whose [[Cosine Similarity]] exceeds a threshold, with an approximate nearest-neighbour index to avoid the quadratic cost. In some collections near-duplicates are built into the data: many frames come from one video, a user uploads bursts of nearly identical photos, a patient has several scans, and a very large image cut into tiles yields thousands of related pieces. Here the fix is not to delete but to **group**: all material from one source (video, user, patient) belongs to one split ([[Multiple Instance Learning]] makes the same point for the tiles of one large image).
 
 ## Wrong labels
 
 ### Where label noise comes from
 
-Labels are produced by people or pipelines, and both err: annotators get tired, crowdworkers guess, labels are mined from reports with regular expressions, or the task is genuinely ambiguous. In pathology, experts disagree on tasks such as tumour grading, so "the label" is one expert's reading of a borderline case. It helps to name the kind of noise:
+Labels are produced by people or pipelines, and both err: annotators get tired, crowdworkers guess, labels are mined from reports with regular expressions, or the task is genuinely ambiguous. On many tasks experts disagree (grading a tumour, judging whether a sarcastic review is positive, deciding whether a post is toxic), so "the label" is one annotator's reading of a borderline case. It helps to name the kind of noise:
 
 - **symmetric** noise flips a label to any other class with equal probability;
 - **class-conditional** noise depends on the true class (benign often called malignant, rarely the reverse);
@@ -151,9 +151,9 @@ Three practical tools, in order of cost:
 
 ## Leakage and shortcuts
 
-[[Train, Validation and Test Sets]] covers leakage through preprocessing, duplicates, time and groups. A related problem survives even a correct split: a **shortcut**, a feature that predicts the label in the collected data for a reason unrelated to the task. Examples are a hospital's scanner when one hospital contributed most of the positive cases, pen marks that pathologists draw around tumour regions, a ruler that appears mostly in photos of suspicious skin lesions, or the file path containing the class name. A model trained and tested on the same biased collection scores well and fails as soon as the correlation breaks.
+[[Train, Validation and Test Sets]] covers leakage through preprocessing, duplicates, time and groups. A related problem survives even a correct split: a **shortcut**, a feature that predicts the label in the collected data for a reason unrelated to the task. Examples are a hospital's X-ray machine when one hospital contributed most of the positive cases, a copyright watermark that appears on many photos of one class, a ruler that appears mostly in photos of suspicious skin lesions, or the file path containing the class name. A model trained and tested on the same biased collection scores well and fails as soon as the correlation breaks.
 
-Shortcuts are found by asking what else predicts the label. Train a small model to predict the label from metadata only (site, scanner, date, image size); if it does much better than chance, the main model can exploit the same signal. Stratify the test metric by those variables: an AUC of 0.95 that is 0.99 at the hospital with many positives and 0.70 elsewhere is a shortcut, not a classifier. [[Interpretability]] tools such as heatmaps are most useful exactly here, as detectors of where the model looks. And the strongest test is external: data from a source that did not contribute to training ([[Distribution Shift]]).
+Shortcuts are found by asking what else predicts the label. Train a small model to predict the label from metadata only (source, device, date, image size); if it does much better than chance, the main model can exploit the same signal. Stratify the test metric by those variables: an AUC of 0.95 that is 0.99 at the source with many positives and 0.70 elsewhere is a shortcut, not a classifier. [[Interpretability]] tools such as heatmaps are most useful exactly here, as detectors of where the model looks. And the strongest test is external: data from a source that did not contribute to training ([[Distribution Shift]]).
 
 ## Class imbalance
 
@@ -177,7 +177,7 @@ $$
 p_{\text{test}}(y \mid x) \propto p_{\text{train}}(y \mid x)\, \frac{\pi_{\text{test}}(y)}{\pi_{\text{train}}(y)},
 $$
 
-which in logits is just adding $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ to each class score (the idea behind **logit adjustment**). Example: a model trained on balanced data ($$\pi_{\text{train}} = 0.5$$) outputs $$0.7$$ for a slide in a screening population with 10% prevalence. The corrected probability is
+which in logits is just adding $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ to each class score (the idea behind **logit adjustment**). Example: a model trained on balanced data ($$\pi_{\text{train}} = 0.5$$) outputs $$0.7$$ for an email in a mailbox where 10% of messages are spam. The corrected probability is
 
 $$
 \frac{0.7 \cdot 0.1 / 0.5}{0.7 \cdot 0.1 / 0.5 + 0.3 \cdot 0.9 / 0.5} = \frac{0.14}{0.14 + 0.54} = 0.21.
@@ -203,15 +203,15 @@ $$
 \mathrm{FL}(p_t) = -(1 - p_t)^{\gamma} \log p_t .
 $$
 
-With $$\gamma = 2$$, an easy example at $$p_t = 0.9$$ has its loss multiplied by $$0.01$$, a hard one at $$p_t = 0.1$$ by $$0.81$$. The flood of easy negatives (background in object detection, normal tissue in a slide) stops dominating the gradient, without discarding any data. It also changes the learned probabilities, so recalibrate afterwards.
+With $$\gamma = 2$$, an easy example at $$p_t = 0.9$$ has its loss multiplied by $$0.01$$, a hard one at $$p_t = 0.1$$ by $$0.81$$. The flood of easy negatives (background in object detection, legitimate transactions in fraud detection) stops dominating the gradient, without discarding any data. It also changes the learned probabilities, so recalibrate afterwards.
 
 ### Evaluate with metrics that see the rare class
 
-Never rebalance the test set: it must reflect deployment prevalence, because precision depends on it ([[Evaluation Metrics]]). Report per-class recall, balanced accuracy or macro-F1, the precision-recall curve, and confidence intervals that reflect how few positives there are: with 30 positive test slides, a measured recall of 0.9 carries a 95% interval of about $$\pm 0.11$$ (normal approximation, $$1.96 \sqrt{0.9 \cdot 0.1 / 30}$$).
+Never rebalance the test set: it must reflect deployment prevalence, because precision depends on it ([[Evaluation Metrics]]). Report per-class recall, balanced accuracy or macro-F1, the precision-recall curve, and confidence intervals that reflect how few positives there are: with 30 positive test examples, a measured recall of 0.9 carries a 95% interval of about $$\pm 0.11$$ (normal approximation, $$1.96 \sqrt{0.9 \cdot 0.1 / 30}$$).
 
 ## Writing the data down
 
-Every one of these problems is easier to catch when the dataset is documented. **Datasheets for datasets** (Gebru et al.) propose a standard set of questions: why the data was collected, by whom, from which population, how it was labelled and by how many annotators, what was removed, known biases and intended uses. **Model cards** (Mitchell et al.) do the same for a trained model, including results broken down by subgroup and site. In practice, a short data card per dataset version should record: the source of every split and the unit it was split by (patient, not tile), the deduplication method and threshold, the label source and any inter-annotator agreement, class counts per split and per site, and a hash of the file list so that "the test set" means the same thing six months later. Version the data like code; most irreproducible results trace back to a silently changed dataset.
+Every one of these problems is easier to catch when the dataset is documented. **Datasheets for datasets** (Gebru et al.) propose a standard set of questions: why the data was collected, by whom, from which population, how it was labelled and by how many annotators, what was removed, known biases and intended uses. **Model cards** (Mitchell et al.) do the same for a trained model, including results broken down by subgroup and site. In practice, a short data card per dataset version should record: the source of every split and the unit it was split by (user or patient, not individual image), the deduplication method and threshold, the label source and any inter-annotator agreement, class counts per split and per site, and a hash of the file list so that "the test set" means the same thing six months later. Version the data like code; most irreproducible results trace back to a silently changed dataset.
 
 ## Learn more
 

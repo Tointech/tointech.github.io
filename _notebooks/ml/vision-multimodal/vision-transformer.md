@@ -6,7 +6,7 @@ order: 1
 tags: [vision, transformers]
 aliases: [ViT]
 ---
-> **Why it matters.** For a decade, vision meant [[Convolutional Neural Networks|CNNs]]. The Vision Transformer showed that you can cut an image into patches, treat each patch as a word, and feed the sequence to an almost unmodified [[Transformer]]. With enough data it matches or beats CNNs, and because images now look like token sequences, the same machinery powers [[CLIP]], [[Vision-Language Models]] and the pathology foundation models used in [[Multiple Instance Learning]].
+> **Why it matters.** For a decade, vision meant [[Convolutional Neural Networks|CNNs]]. The Vision Transformer showed that you can cut an image into patches, treat each patch as a word, and feed the sequence to an almost unmodified [[Transformer]]. With enough data it matches or beats CNNs, and because images now look like token sequences, the same machinery powers [[CLIP]], [[Vision-Language Models]] and the patch encoders used in [[Multiple Instance Learning]].
 
 **Builds on:** [[Transformer]] · [[Attention]] · [[Embeddings]] · [[Positional Encoding]] · [[Convolutional Neural Networks]] · [[Matrices]]<br>**Leads to:** [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
@@ -139,8 +139,8 @@ The practical rule: on a small dataset, do not train a ViT from scratch. Without
 ## The ViT as a backbone for later chapters
 - [[CLIP]] uses a ViT (e.g. ViT-B/32, ViT-L/14) as its image tower; the [CLS] (or pooled) output is the image embedding.
 - [[Vision-Language Models]] keep *all* patch outputs, project them, and feed them to a language model as "visual tokens"; the token count above is their context budget.
-- [[Contrastive Learning]] and other self-supervised methods pre-train ViTs without labels; pathology foundation models are ViTs pre-trained this way on millions of tissue tiles.
-- [[Multiple Instance Learning]] runs a ViT on each 224×224 tile of a whole-slide image and aggregates the tile embeddings, because the full slide would be millions of tokens.
+- [[Contrastive Learning]] and other self-supervised methods pre-train ViTs without labels; domain foundation models (for satellite, medical and other imagery) are often ViTs pre-trained this way on millions of unlabelled images.
+- [[Multiple Instance Learning]] can run a ViT on each 224×224 tile of a gigapixel image and aggregate the tile embeddings, because the full image would be millions of tokens.
 - [[FLOPs and Memory of a Transformer]] and [[FlashAttention]] apply unchanged: a ViT is just a Transformer with a short, fixed-length sequence.
 
 ## Learn more

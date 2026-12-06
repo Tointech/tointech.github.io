@@ -1,0 +1,581 @@
+// Interactive figures: hands-on widgets (Part V). Registered with the core in notebook-widgets.js.
+// Widgets: vim-motions
+(function () {
+  if (!window.NBWidgets) return;
+  var H = window.NBWidgets.helpers;
+  var svgEl = H.svgEl,
+    htmlEl = H.htmlEl,
+    text = H.text,
+    clear = H.clear;
+
+  // ---------- vim-motions ----------
+  // A tiny Vim: a few lines of text with a cursor. Click it (or Tab to it), then type Normal-mode keys.
+  // Supported: h j k l w b e 0 ^ $ gg G, counts (3w), x, dd, d/c + motion (dw d2w de db d$ cw ce c$), cc,
+  // i a A o, Esc, u, Ctrl-r, and the dot command. Keys are read only while the widget has keyboard focus.
+  // config: lines (array of strings, ≤ 44 characters each), keys (show on-screen key buttons, default true)
+  window.NBWidgets.register("vim-motions", function (root, c) {
+    var MAXLEN = 44;
+    var START = (c.lines && c.lines.length ? c.lines : [
+      "import torch",
+      "lr = 3e-4  # learning rate",
+      "for step in range(1000):",
+      "    loss = model(x, y).mean()",
+      "    loss.backward()",
+    ]).map(function (s) {
+      return String(s).replace(/\t/g, "    ").slice(0, MAXLEN);
+    });
+
+    // ----- editor state -----
+    var lines, r, col, want, mode, undo, redo, pend, last, msg, lastChange, rec, replaying;
+    function reset() {
+      lines = START.slice();
+      r = 0;
+      col = 0;
+      want = 0;
+      mode = "normal";
+      undo = [];
+      redo = [];
+      pend = newPend();
+      last = "";
+      msg = "Click the text (or Tab to it), then type. Try w, then 2w, then dw, then u.";
+      lastChange = null;
+      rec = null;
+      replaying = false;
+    }
+    function newPend() {
+      return { n1: "", op: "", n2: "", g: false, keys: [] };
+    }
+
+    // ----- character classes, as Vim's "word" motions see them -----
+    // 0 = blank, 1 = punctuation, 2 = keyword character (letter, digit, underscore)
+    function cls(ch) {
+      if (ch === " " || ch === "\t") return 0;
+      return /\w/.test(ch) ? 2 : 1;
+    }
+    function isWordStart(i, j) {
+      var s = lines[i];
+      if (s.length === 0) return j === 0; // an empty line counts as a word for w and b
+      if (j >= s.length || cls(s[j]) === 0) return false;
+      return j === 0 || cls(s[j - 1]) !== cls(s[j]);
+    }
+    function isWordEnd(i, j) {
+      var s = lines[i];
+      if (j >= s.length || cls(s[j]) === 0) return false;
+      return j === s.length - 1 || cls(s[j + 1]) !== cls(s[j]);
+    }
+    function before(a, b) {
+      return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+    }
+    // the first position after p (or before it, dir = -1) where test holds; null if none
+    function scan(p, dir, test) {
+      var i = p[0],
+        j = p[1] + dir;
+      while (i >= 0 && i < lines.length) {
+        var len = lines[i].length;
+        if (dir > 0) {
+          for (; j < Math.max(len, 1); j++) if (test(i, j)) return [i, j];
+          i++;
+          j = 0;
+        } else {
+          if (j > Math.max(len - 1, 0)) j = Math.max(len - 1, 0);
+          for (; j >= 0; j--) if (test(i, j)) return [i, j];
+          i--;
+          if (i >= 0) j = Math.max(lines[i].length - 1, 0);
+        }
+      }
+      return null;
+    }
+    function firstNonBlank(i) {
+      var m = lines[i].search(/\S/);
+      return m < 0 ? 0 : m;
+    }
+    function lastCol(i) {
+      return Math.max(lines[i].length - 1, 0);
+    }
+
+    // ----- motions: return {p: [row, col], incl: inclusive?, line: linewise?} or null when it cannot move -----
+    function motion(k, n, forOp) {
+      var p = [r, col],
+        q,
+        k2,
+        len = lines[r].length;
+      if (k === "h") return col === 0 ? null : { p: [r, Math.max(0, col - n)] };
+      if (k === "l") {
+        var lim = forOp ? len : lastCol(r);
+        return col >= lim ? null : { p: [r, Math.min(lim, col + n)] };
+      }
+      if (k === "0") return { p: [r, 0] };
+      if (k === "^") return { p: [r, firstNonBlank(r)] };
+      if (k === "$") {
+        var rr = Math.min(lines.length - 1, r + n - 1);
+        return { p: [rr, lines[rr].length - 1], incl: true, eol: true };
+      }
+      if (k === "j" || k === "k") {
+        var t = r + (k === "j" ? n : -n);
+        if (t < 0 || t >= lines.length) return null;
+        return { p: [t, Math.min(want, lastCol(t))], line: true, keepWant: true };
+      }
+      if (k === "gg" || k === "G") {
+        var row = k === "gg" ? (pendCount() ? n - 1 : 0) : pendCount() ? n - 1 : lines.length - 1;
+        row = Math.max(0, Math.min(lines.length - 1, row));
+        return { p: [row, firstNonBlank(row)], line: true };
+      }
+      if (k === "w") {
+        for (k2 = 0; k2 < n; k2++) {
+          q = scan(p, 1, isWordStart);
+          if (!q) {
+            // no next word: Vim stops on the last character (or, under an operator, at the end of the text)
+            var L = lines.length - 1;
+            q = [L, forOp ? lines[L].length : lastCol(L)];
+            if (!before(p, q)) return k2 ? { p: p } : null;
+            p = q;
+            break;
+          }
+          // under an operator, a w that would jump to the next line stops at the end of this line
+          if (forOp && k2 === n - 1 && q[0] > p[0]) q = [p[0], lines[p[0]].length];
+          p = q;
+        }
+        return { p: p };
+      }
+      if (k === "b") {
+        for (k2 = 0; k2 < n; k2++) {
+          q = scan(p, -1, isWordStart);
+          if (!q) {
+            if (p[0] === 0 && p[1] === 0) return k2 ? { p: p } : null;
+            q = [0, 0];
+          }
+          p = q;
+        }
+        return { p: p };
+      }
+      if (k === "e" || k === "E_cw") {
+        for (k2 = 0; k2 < n; k2++) {
+          // cw changes to the end of the current word, even when the cursor is already on its last letter
+          if (k === "E_cw" && k2 === 0 && isWordEnd(p[0], p[1])) continue;
+          q = scan(p, 1, isWordEnd);
+          if (!q) return k2 ? { p: p, incl: true } : null;
+          p = q;
+        }
+        return { p: p, incl: true };
+      }
+      return undefined; // not a motion
+    }
+    var pendCountValue = 0;
+    function pendCount() {
+      return pendCountValue;
+    }
+
+    // ----- changes -----
+    function snapshot() {
+      return { lines: lines.slice(), r: r, col: col };
+    }
+    function saveUndo() {
+      undo.push(snapshot());
+      if (undo.length > 100) undo.shift();
+      redo = [];
+    }
+    function restore(s) {
+      lines = s.lines.slice();
+      r = Math.min(s.r, lines.length - 1);
+      col = Math.min(s.col, lastCol(r));
+      want = col;
+    }
+    // delete from a (inclusive) to b (exclusive), both [row, col]
+    function delRange(a, b) {
+      lines.splice(a[0], b[0] - a[0] + 1, lines[a[0]].slice(0, a[1]) + lines[b[0]].slice(b[1]));
+      r = a[0];
+      col = a[1];
+    }
+    function clampNormal() {
+      r = Math.max(0, Math.min(r, lines.length - 1));
+      col = Math.max(0, Math.min(col, lastCol(r)));
+    }
+
+    var NAMES = {
+      h: "left",
+      j: "down a line",
+      k: "up a line",
+      l: "right",
+      w: "to the start of the next word",
+      b: "back to the start of a word",
+      e: "to the end of the word",
+      "0": "to column 0",
+      "^": "to the first non-blank character",
+      $: "to the end of the line",
+      gg: "to the first line (or line N with a count)",
+      G: "to the last line (or line N with a count)",
+    };
+    var OPS = { d: "delete", c: "change = delete, then Insert mode" };
+    function plural(n, word) {
+      return n + " " + word + (n === 1 ? "" : "s");
+    }
+
+    // run one complete Normal-mode command; returns true if it changed the text
+    function runNormal(k, p) {
+      var n1 = p.n1 ? parseInt(p.n1, 10) : 0,
+        n2 = p.n2 ? parseInt(p.n2, 10) : 0;
+      var counted = n1 || n2;
+      var n = (n1 || 1) * (n2 || 1);
+      pendCountValue = counted ? n : 0;
+      var shown = p.keys.join("");
+      var cnt = counted ? " + count " + n : "";
+      var m, len, i;
+
+      if (p.op) {
+        var opName = OPS[p.op];
+        if (k === p.op) {
+          // dd / cc: whole lines
+          saveUndo();
+          var cntL = Math.min(n, lines.length - r);
+          if (p.op === "d") {
+            lines.splice(r, cntL);
+            if (!lines.length) lines = [""];
+            r = Math.min(r, lines.length - 1);
+            col = firstNonBlank(r);
+            want = col;
+            last = shown + " = delete " + plural(cntL, "line") + " (an operator typed twice acts on whole lines)";
+          } else {
+            lines.splice(r, cntL, "");
+            col = 0;
+            startInsert();
+            last = shown + " = change " + plural(cntL, "line") + ": they are cleared and you are in Insert mode";
+          }
+          return true;
+        }
+        var mk = k;
+        if (p.op === "c" && k === "w" && lines[r].length && cls(lines[r][col] || " ") !== 0) mk = "E_cw";
+        if (k === "j" || k === "k" || k === "gg" || k === "G") {
+          msg = "Line-wise operator motions (dj, dG ...) are not in this small widget.";
+          return false;
+        }
+        m = motion(mk, n, true);
+        if (m === undefined) {
+          msg = "‘" + k + "’ is not a motion this widget knows; the operator was cancelled.";
+          return false;
+        }
+        if (m === null) {
+          msg = shown + ": the motion cannot move from here, so nothing was changed.";
+          return false;
+        }
+        var a = [r, col],
+          b = m.p.slice();
+        if (before(b, a)) {
+          var tmp = a;
+          a = b;
+          b = tmp;
+        } else if (m.incl) b[1] += 1;
+        if (m.eol && lines[b[0]].length === 0) b[1] = 0;
+        saveUndo();
+        delRange(a, b);
+        var mName = mk === "E_cw" ? "w (cw changes to the end of the word, like ce)" : k + " (" + NAMES[k] + ")";
+        last = shown + " = operator " + p.op + " (" + opName + ")" + cnt + " + motion " + mName;
+        if (p.op === "c") startInsert();
+        else clampNormal();
+        want = col;
+        return true;
+      }
+
+      if (k === "x") {
+        len = lines[r].length;
+        if (!len) {
+          msg = "x: the line is empty, nothing to delete.";
+          return false;
+        }
+        saveUndo();
+        var cx = Math.min(n, len - col);
+        lines[r] = lines[r].slice(0, col) + lines[r].slice(col + cx);
+        clampNormal();
+        want = col;
+        last = shown + " = delete " + plural(cx, "character") + " under the cursor";
+        return true;
+      }
+      if (k === "i" || k === "a" || k === "A" || k === "o" || k === "I") {
+        saveUndo();
+        if (k === "a" && lines[r].length) col += 1;
+        if (k === "A") col = lines[r].length;
+        if (k === "I") col = firstNonBlank(r);
+        if (k === "o") {
+          lines.splice(r + 1, 0, "");
+          r += 1;
+          col = 0;
+        }
+        startInsert();
+        last =
+          shown +
+          " = " +
+          {
+            i: "insert before the cursor",
+            a: "append after the cursor",
+            A: "append at the end of the line",
+            I: "insert before the first non-blank",
+            o: "open a new line below",
+          }[k] +
+          ". Type, then Esc";
+        return true;
+      }
+
+      m = motion(k, n, false);
+      if (m === undefined) {
+        msg =
+          "‘" + k + "’ is not in this small widget. It knows h j k l w b e 0 ^ $ gg G, counts, x, dd, d/c + motion, cc, i a A I o, Esc, u, Ctrl-r and the dot.";
+        return false;
+      }
+      if (m === null) {
+        msg = shown + ": cannot move further that way.";
+        last = shown + " = " + NAMES[k];
+        return false;
+      }
+      r = m.p[0];
+      col = Math.max(0, m.p[1]);
+      clampNormal();
+      if (k === "$") want = Infinity;
+      else if (!m.keepWant) want = col;
+      last = shown + " = " + (counted && k !== "gg" && k !== "G" ? "count " + n + " + " : "") + "motion " + k + ": " + NAMES[k] + (counted && k !== "gg" && k !== "G" ? ", " + n + " times" : "");
+      return false;
+    }
+
+    function startInsert() {
+      mode = "insert";
+      if (!replaying) msg = "-- INSERT -- type text, Backspace, Enter; Esc returns to Normal mode.";
+    }
+
+    // ----- key dispatch -----
+    function key(k) {
+      msg = "";
+      if (mode === "insert") return insertKey(k);
+      if (k === "Escape") {
+        if (pend.keys.length) msg = "Esc cancelled ‘" + pend.keys.join("") + "’.";
+        else last = "Esc = already in Normal mode (Vim just beeps)";
+        pend = newPend();
+        return;
+      }
+      if (k === "u" && !pend.keys.length) {
+        if (!undo.length) msg = "u: already at the oldest change.";
+        else {
+          redo.push(snapshot());
+          restore(undo.pop());
+          last = "u = undo the last change";
+        }
+        return;
+      }
+      if (k === "Ctrl-r" && !pend.keys.length) {
+        if (!redo.length) msg = "Ctrl-r: nothing to redo.";
+        else {
+          undo.push(snapshot());
+          restore(redo.pop());
+          last = "Ctrl-r = redo";
+        }
+        return;
+      }
+      if (k === "." && !pend.op) {
+        if (!lastChange) {
+          msg = ".: no change to repeat yet.";
+          pend = newPend();
+          return;
+        }
+        var count = pend.n1;
+        var seq = (count ? count.split("") : lastChange.count ? String(lastChange.count).split("") : []).concat(
+          lastChange.body
+        );
+        pend = newPend();
+        replaying = true;
+        seq.forEach(key);
+        replaying = false;
+        last = ". = repeat the last change (" + seq.join("").replace("Escape", "") + ")";
+        msg = "";
+        return;
+      }
+      pend.keys.push(k);
+      if (/^[0-9]$/.test(k) && !pend.g && (k !== "0" || (pend.op ? pend.n2 : pend.n1))) {
+        if (pend.op) pend.n2 += k;
+        else pend.n1 += k;
+        return;
+      }
+      if (k === "g") {
+        if (!pend.g) {
+          pend.g = true;
+          return;
+        }
+        k = "gg";
+      } else if (pend.g) {
+        msg = "‘g" + k + "’ is not in this widget (only gg).";
+        pend = newPend();
+        return;
+      }
+      if (!pend.op && (k === "d" || k === "c")) {
+        pend.op = k;
+        return;
+      }
+      var p = pend;
+      pend = newPend();
+      // the keys without their counts, for the dot command
+      var body = p.keys.slice(p.n1.length);
+      if (p.op) body = [p.op].concat(p.keys.slice(p.n1.length + 1 + p.n2.length));
+      var changed = runNormal(k, p);
+      if (changed) {
+        var tot = (p.n1 ? parseInt(p.n1, 10) : 1) * (p.n2 ? parseInt(p.n2, 10) : 1);
+        rec = { count: p.n1 || p.n2 ? tot : 0, body: body };
+        if (mode === "normal") {
+          lastChange = rec;
+          rec = null;
+        }
+      }
+    }
+
+    function insertKey(k) {
+      var s = lines[r];
+      if (k === "Escape") {
+        mode = "normal";
+        col = Math.max(0, col - 1);
+        clampNormal();
+        want = col;
+        if (rec) {
+          rec.body = rec.body.concat(["Escape"]);
+          lastChange = rec;
+          rec = null;
+        }
+        last = "Esc = back to Normal mode (the cursor steps back one character, as in Vim)";
+        return;
+      }
+      if (k === "Backspace") {
+        if (col > 0) {
+          lines[r] = s.slice(0, col - 1) + s.slice(col);
+          col -= 1;
+        }
+      } else if (k === "Enter") {
+        if (lines.length >= 9) {
+          msg = "This small widget keeps at most 9 lines.";
+          return;
+        }
+        lines.splice(r, 1, s.slice(0, col), s.slice(col));
+        r += 1;
+        col = 0;
+      } else if (k.length === 1) {
+        if (s.length >= MAXLEN) {
+          msg = "This small widget keeps lines under " + MAXLEN + " characters.";
+          return;
+        }
+        lines[r] = s.slice(0, col) + k + s.slice(col);
+        col += 1;
+      } else return;
+      if (rec) rec.body = rec.body.concat([k]);
+    }
+
+    // ----- drawing -----
+    var CW = 11,
+      LH = 24,
+      X0 = 34,
+      Y0 = 12,
+      W = 540;
+    var pad = htmlEl("div", { tabindex: "0", role: "textbox", "aria-label": "A tiny Vim editor: focus it and type Vim keys", style: "outline-offset: 2px; border-radius: 0.3rem;" }, root);
+    var svg = H.makeSvg(pad, W, 200, "Lines of text with a Vim cursor");
+    var keysBox = null;
+    if (c.keys !== false) {
+      keysBox = H.controls(root);
+      keysBox.className += " nbw-buttons";
+      [
+        ["h", ["h"]],
+        ["j", ["j"]],
+        ["k", ["k"]],
+        ["l", ["l"]],
+        ["w", ["w"]],
+        ["b", ["b"]],
+        ["e", ["e"]],
+        ["0", ["0"]],
+        ["$", ["$"]],
+        ["x", ["x"]],
+        ["dd", ["d", "d"]],
+        ["dw", ["d", "w"]],
+        ["cw", ["c", "w"]],
+        ["i", ["i"]],
+        ["Esc", ["Escape"]],
+        ["u", ["u"]],
+        [".", ["."]],
+      ].forEach(function (kb) {
+        H.button(keysBox, kb[0], function () {
+          kb[1].forEach(key);
+          draw();
+          try {
+            pad.focus();
+          } catch (e) {}
+        });
+      });
+    }
+    var tools = H.controls(root);
+    tools.className += " nbw-buttons";
+    H.button(tools, "Reset", function () {
+      reset();
+      draw();
+    });
+    var out = H.readout(root);
+    var focused = false;
+
+    function draw() {
+      clear(svg);
+      var nl = lines.length;
+      var Hh = Y0 + nl * LH + 34;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + Hh);
+      svg.setAttribute("height", Hh);
+      svgEl("rect", { class: focused ? "c1" : "cm dash", x: 2, y: 2, width: W - 4, height: Hh - 4, rx: 6 }, svg);
+      var mono = "font-family: var(--global-code-font, monospace); font-size: 15px;";
+      for (var i = 0; i < nl; i++) {
+        var y = Y0 + i * LH;
+        text(svg, X0 - 10, y + 17, String(i + 1), "ts", { "text-anchor": "end" });
+        if (i === r) {
+          var cx = X0 + col * CW;
+          if (mode === "insert") svgEl("rect", { class: "f2", x: cx - 1, y: y + 2, width: 2.5, height: LH - 4 }, svg);
+          else svgEl("rect", { class: "f1", x: cx, y: y + 2, width: CW, height: LH - 4, "fill-opacity": focused ? 0.45 : 0.25 }, svg);
+        }
+        var s = lines[i];
+        for (var j = 0; j < s.length; j++) {
+          if (s[j] === " ") continue;
+          text(svg, X0 + j * CW + CW / 2, y + 17, s[j], "t tc", { style: mono });
+        }
+      }
+      var yb = Y0 + nl * LH + 20;
+      svgEl("line", { class: "grid", x1: 8, y1: yb - 16, x2: W - 8, y2: yb - 16 }, svg);
+      text(svg, 12, yb, mode === "insert" ? "-- INSERT --" : focused ? "NORMAL" : "click here to type", mode === "insert" ? "tb" : "ts");
+      text(svg, W - 120, yb, pend.keys.join(""), "tb", { style: mono });
+      text(svg, W - 12, yb, r + 1 + "," + (col + 1), "ts", { "text-anchor": "end" });
+      out.textContent = (last ? "Last command: " + last + ". " : "") + (msg || "");
+    }
+
+    var KEYMAP = { Esc: "Escape" };
+    pad.addEventListener("keydown", function (e) {
+      if (e.altKey || e.metaKey) return;
+      var k = KEYMAP[e.key] || e.key;
+      if (e.ctrlKey) {
+        if (k === "r" || k === "R") k = "Ctrl-r";
+        else if (k === "[") k = "Escape";
+        else return;
+      }
+      if (k === "Tab") return; // keep Tab for moving focus
+      if (k.length !== 1 && ["Escape", "Backspace", "Enter", "Ctrl-r"].indexOf(k) < 0) return;
+      e.preventDefault();
+      key(k);
+      draw();
+    });
+    pad.addEventListener("focus", function () {
+      focused = true;
+      draw();
+    });
+    pad.addEventListener("blur", function () {
+      focused = false;
+      draw();
+    });
+    pad.addEventListener("mousedown", function () {
+      try {
+        pad.focus();
+      } catch (e) {}
+    });
+
+    reset();
+    draw();
+    // for tests: feed keys programmatically
+    root.nbVimKeys = function (ks) {
+      ks.forEach(key);
+      draw();
+      return { lines: lines.slice(), r: r, col: col, mode: mode };
+    };
+  });
+})();

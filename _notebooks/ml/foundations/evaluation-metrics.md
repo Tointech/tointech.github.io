@@ -52,7 +52,7 @@ $$
 \text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .
 $$
 
-With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$: at $$\pi = 0.01$$ this is $$0.008 / (0.008 + 0.022) = 0.267$$, as counted above. The same classifier used in a clinic where $$\pi = 0.1$$ has precision $$0.08 / (0.08 + 0.02) = 0.80$$. Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.
+With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$: at $$\pi = 0.01$$ this is $$0.008 / (0.008 + 0.022) = 0.267$$, as counted above. The same classifier used in a higher-risk population where $$\pi = 0.1$$ has precision $$0.08 / (0.08 + 0.02) = 0.80$$. Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.
 
 ## F1 and the threshold
 

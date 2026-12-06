@@ -4,16 +4,16 @@ status: leaf
 updated: 2026-12-06
 order: 2
 tags: [data-reliability, robustness]
-aliases: [Domain Shift, Covariate Shift, Domain Generalization, Stain Normalization]
+aliases: [Domain Shift, Covariate Shift, Domain Generalization]
 ---
-> **Why it matters.** Every guarantee about test error assumes the test data comes from the same distribution as the training data. Deployment breaks that assumption all the time: a new hospital with a different scanner and stain, a new patient population, a new year of text. A model with an AUC of 0.95 on its internal test set can drop to 0.75 elsewhere, and nothing in the internal numbers warns you. Knowing which kind of shift you face tells you what can be corrected, what can be detected, and how to evaluate honestly.
+> **Why it matters.** Every guarantee about test error assumes the test data comes from the same distribution as the training data. Deployment breaks that assumption all the time: a new camera with different colours and lighting, a new user population, a new year of text. A model with an AUC of 0.95 on its internal test set can drop to 0.75 elsewhere, and nothing in the internal numbers warns you. Knowing which kind of shift you face tells you what can be corrected, what can be detected, and how to evaluate honestly.
 
-**Builds on:** [[Data Quality]] · [[Train, Validation and Test Sets]] · [[Bayes' Theorem]] · [[Multiple Instance Learning]]<br>**Leads to:** [[Calibration and Uncertainty]] · [[Interpretability]]
+**Builds on:** [[Data Quality]] · [[Train, Validation and Test Sets]] · [[Bayes' Theorem]]<br>**Leads to:** [[Calibration and Uncertainty]] · [[Interpretability]]
 {: .nb-path}
 
-## A model that worked at hospital A
+## A model that worked at site A
 
-Suppose you train a slide-level tumour classifier on 2,000 slides from hospital A, with a patient-level split, and get a test AUC of 0.95. Hospital B scans its slides on a different scanner, its H&E staining comes out more purple, its patients are referred from screening so tumours are rarer and smaller, and its pathologists grade borderline cases slightly differently. Each of these is a different change in the joint distribution of inputs and labels, and they call for different responses. Write $$p(x, y)$$ for the training distribution and $$q(x, y)$$ for the deployment one. Expected risk under deployment is
+Suppose you train a classifier that tells whether a wildlife camera-trap photo contains an animal or is an empty frame. You use 20,000 photos from the cameras at site A, split by camera, and get a test AUC of 0.95. Site B uses a different camera model whose night images come out greener and noisier, its cameras sit near grass that wind sets moving, so far more frames are empty, and its annotators count a frame showing only a tail as "animal" where site A's annotators did not. Each of these is a different change in the joint distribution of inputs and labels, and they call for different responses. Write $$p(x, y)$$ for the training distribution and $$q(x, y)$$ for the deployment one. Expected risk under deployment is
 
 $$
 R_q(f) = \mathbb{E}_{(x, y) \sim q}\big[\ell(f(x), y)\big],
@@ -25,15 +25,15 @@ and everything we can measure is an average over $$p$$.
 
 The joint distribution can be factored two ways, $$p(x, y) = p(x)\, p(y \mid x) = p(y)\, p(x \mid y)$$. Each kind of shift says which factor changes and which stays fixed.
 
-The three main types, what they assume and a pathology example:
+The three main types, what they assume and an example from the camera traps:
 
-| shift | what changes | what stays the same | example at hospital B |
+| shift | what changes | what stays the same | example at site B |
 |---|---|---|---|
-| covariate | $$p(x)$$ | $$p(y \mid x)$$ | stain colour and scanner optics |
-| label (prior) | $$p(y)$$ | $$p(x \mid y)$$ | screening population: tumours rarer |
-| concept | $$p(y \mid x)$$ | (nothing in general) | different grading guideline |
+| covariate | $$p(x)$$ | $$p(y \mid x)$$ | camera colour, noise and lighting |
+| label (prior) | $$p(y)$$ | $$p(x \mid y)$$ | more empty frames: animals rarer |
+| concept | $$p(y \mid x)$$ | (nothing in general) | different labelling guideline |
 
-Covariate shift says the *meaning* of an input is unchanged: a given tissue pattern is tumour at both hospitals, but the inputs look different or occur with different frequency. Label shift says the classes look the same but their proportions change: a tumour looks like a tumour, there are just fewer of them. Concept shift is the hard case: the labelling rule itself changes, and no amount of unlabelled target data reveals it. Real shifts mix all three, but the idealized types tell you what can be fixed.
+Covariate shift says the *meaning* of an input is unchanged: a photo of a deer shows an animal at both sites, but the inputs look different or occur with different frequency. Label shift says the classes look the same but their proportions change: an animal looks like an animal, there are just fewer of them. Concept shift is the hard case: the labelling rule itself changes, and no amount of unlabelled target data reveals it. Real shifts mix all three, but the idealized types tell you what can be fixed.
 
 ## Correcting covariate shift by importance weighting
 
@@ -126,7 +126,7 @@ $$
 q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),
 $$
 
-a linear system in the unknown $$\pi_q$$. Binary example: on source validation, the model flags 80% of tumours and 10% of normals. On 1,000 target slides it flags 24%. Solving
+a linear system in the unknown $$\pi_q$$. Binary example: on source validation, the model flags 80% of frames with an animal and 10% of empty frames. On 1,000 target photos it flags 24%. Solving
 
 $$
 0.8\, \pi + 0.1\, (1 - \pi) = 0.24
@@ -144,9 +144,9 @@ You cannot always correct shift, but you can usually notice it. Detection is a *
 
 - **Classifier two-sample test.** Train the domain classifier of the previous section with a held-out split. If it cannot beat an AUC of 0.5 the shift is undetectable with these features; an AUC of 0.99 means the domains are trivially separable. It also tells you *what* changed: look at the inputs it is most confident about.
 - **Kernel tests.** The maximum mean discrepancy (MMD) compares mean embeddings of the two samples in a kernel feature space, with a permutation test for a p-value. It works well on low-dimensional summaries such as the model's penultimate-layer features.
-- **Monitoring outputs.** In deployment, track the distribution of predicted classes, of confidences, and of simple input statistics (stain colour, tissue area, scanner model). A jump in the fraction of positive predictions is often the first sign.
+- **Monitoring outputs.** In deployment, track the distribution of predicted classes, of confidences, and of simple input statistics (brightness, colour histogram, image size, camera model). A jump in the fraction of positive predictions is often the first sign.
 
-Detectable shift is not always harmful: a classifier that separates scanners perfectly says nothing about whether the tumour model still works. The only way to know accuracy is with some labelled target data, even a few dozen cases.
+Detectable shift is not always harmful: a classifier that separates camera models perfectly says nothing about whether the animal detector still works. The only way to know accuracy is with some labelled target data, even a few dozen cases.
 
 ## Adapting and generalizing
 
@@ -158,51 +158,40 @@ If unlabelled target inputs are available during training, you can push the mode
 
 ### Domain generalization: no target data
 
-Often you must ship a model to hospitals you have never seen. **Domain generalization** methods train on several source domains and hope to cover the next one. Many specialized algorithms have been proposed, but a careful benchmark (Gulrajani and Lopez-Paz, "In Search of Lost Domain Generalization") found that plain empirical risk minimization on the pooled sources, with strong augmentation and fair model selection, matched most of them. The reliable levers are boring ones: more diverse training sites, augmentation that simulates the expected variation, and pretrained features that have already seen that variation.
+Often you must ship a model to sites, devices or users you have never seen. **Domain generalization** methods train on several source domains and hope to cover the next one. Many specialized algorithms have been proposed, but a careful benchmark (Gulrajani and Lopez-Paz, "In Search of Lost Domain Generalization") found that plain empirical risk minimization on the pooled sources, with strong augmentation and fair model selection, matched most of them. The reliable levers are boring ones: more diverse training sites, augmentation that simulates the expected variation, and pretrained features that have already seen that variation.
 
 ### Test-time adaptation
 
 A third option adapts the model on the deployment batch itself, without labels. The simplest form recomputes [[Initialization and Normalization|batch-normalization]] statistics on target data, so that features are re-centred for the new domain. **TENT** (Wang et al., 2021) goes further and updates only the normalization's scale and shift parameters to minimize the entropy of the model's predictions on the target batch. Both are cheap; both can fail silently when the batch is small or contains one class only, so they need monitoring like everything else.
 
-## Stain and scanner shift in pathology
+## Input-style shift: normalize or augment
 
-In H&E histology, haematoxylin stains nuclei blue-purple and eosin stains cytoplasm and stroma pink. Stain concentration, staining time, section thickness and the scanner's optics and colour processing all vary between laboratories, so the same tissue looks different at different sites. This is covariate shift in its purest form, and models trained at one site are known to be sensitive to it.
+A common special case of covariate shift changes the *style* of the input but not its content. Photos from another camera have a different white balance, noise level and sharpness; speech recorded with another microphone in another room has a different frequency response and reverberation; scanned documents differ in resolution, contrast and compression. A model trained on one style often reacts to these differences even though the label does not depend on them. There are two complementary responses.
 
-### Colour deconvolution
+### Normalize the inputs
 
-Light passing through stained tissue is absorbed according to the Beer-Lambert law. Converting each RGB intensity $$I$$ (with background intensity $$I_0$$) to **optical density** makes the stains add linearly:
+The first is to remove the style before the model sees it, by mapping every input to a common reference. Simple versions standardize low-order statistics: match each image's per-channel mean and standard deviation (or its colour histogram) to a reference, or, in speech, subtract each recording's mean cepstrum and divide by its standard deviation (cepstral mean and variance normalization); the mean subtraction cancels a fixed linear channel such as a microphone's frequency response. More specialized versions model how the style arises physically; stain normalization of stained tissue images, which separates the dyes and re-renders them with a reference slide's colours, is one example. Normalization reduces variation but can introduce artefacts, depends on the reference chosen, and adds a preprocessing step that must run identically at deployment.
 
-$$
-\mathrm{OD} = -\log_{10} \frac{I}{I_0} = S\, c,
-$$
+### Augment during training
 
-where $$\mathrm{OD} \in \mathbb{R}^3$$ is the pixel's optical density per colour channel, $$S \in \mathbb{R}^{3 \times 2}$$ holds the two stain vectors (the OD colour of a unit of haematoxylin and of eosin), and $$c \in \mathbb{R}^2$$ the stain concentrations at that pixel. **Colour deconvolution** (Ruifrok and Johnston) inverts this to get per-pixel stain concentrations.
-
-### Stain normalization
-
-**Macenko normalization** estimates a slide's own stain vectors: take the OD of tissue pixels (dropping near-white background), project onto the plane of the top two singular vectors (see [[Singular Value Decomposition]]), and take the robust extreme angles in that plane as the haematoxylin and eosin directions. Each pixel's concentrations are then recomputed and re-rendered with a reference slide's stain vectors and concentration scale. **Reinhard normalization** is cruder: match the per-channel mean and standard deviation of the image to a reference in a perceptual colour space. Normalization reduces colour variation but can introduce artefacts, depends on the reference chosen, and adds a preprocessing step that must run identically at deployment.
-
-### Stain augmentation
-
-The alternative is to make the model insensitive rather than the images uniform. **Stain augmentation** perturbs concentrations in the deconvolved space during training, for example scaling and shifting each stain channel by random factors such as $$c_k \leftarrow \alpha_k c_k + \beta_k$$ with $$\alpha_k$$ near 1 and $$\beta_k$$ near 0, then converting back to RGB; simpler variants jitter hue, saturation and brightness. A systematic comparison on multi-centre data (Tellez et al., 2019) found stain-colour augmentation to be the most important ingredient for generalizing to unseen centres. Today, tile encoders pretrained with [[Self-Supervised Learning|self-supervised learning]] on very large multi-site slide collections already see a wide range of stains, which is one reason their features transfer better than ImageNet features.
+The alternative is to make the model insensitive rather than the inputs uniform. **Augmentation** applies random style changes during training so that the model never learns to rely on them: colour jitter (hue, saturation, brightness, contrast), blur, noise and JPEG compression for camera shift; added noise, reverberation and speed or pitch changes for audio. The perturbations should cover the variation expected at deployment, and they must not change the label (a colour change that turns a ripe fruit into an unripe one is not a harmless augmentation). Under the importance-weighting view, augmentation widens $$p(x)$$ so that it covers more of $$q(x)$$. Today the strongest lever is often a backbone pretrained with [[Self-Supervised Learning|self-supervised learning]] on very large and varied data: it has already seen many styles, which is one reason such features transfer better than features trained on a single narrow dataset.
 
 ## Evaluating across sites
 
 The honest question is how the model will do at a site it has not seen. The evaluation should answer that directly:
 
 - **Hold out whole sites.** Leave-one-site-out cross-validation: train on all sites but one, test on that one, repeat. Report each site's metric, not only the mean, and the worst site.
-- **External validation.** Test once on a cohort from an institution that contributed nothing to training or model selection. The gap between internal and external performance is the number reviewers care most about.
+- **External validation.** Test once on data from a source (a site, device, organization or later time period) that contributed nothing to training or model selection. The gap between internal and external performance is the number reviewers care most about.
 - **Check for site-label confounding.** If the label rate differs strongly between sites, the model can learn the site; compare per-site AUCs and test whether the site can be predicted from the model's features ([[Data Quality]] on shortcuts).
 - **Re-check calibration and thresholds per site.** Under shift, accuracy often degrades gracefully while calibration degrades badly, and a threshold tuned at one site gives a different sensitivity at another ([[Calibration and Uncertainty]]).
 
-The **WILDS** benchmark collects real shifts of this kind; its Camelyon17-WILDS task is exactly tumour detection in lymph-node patches with hospitals as domains, and the out-of-distribution accuracy there is well below the in-distribution accuracy for standard training.
+The **WILDS** benchmark collects real shifts of this kind, with domains such as camera-trap locations, hospitals, satellite-image regions and years; on most of its datasets the out-of-distribution performance of standard training is well below the in-distribution performance.
 
 ## Learn more
 
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapter on distribution shift (covariate, label and concept shift, detection and adaptation).
-- Koh et al., [WILDS: A Benchmark of in-the-Wild Distribution Shifts](https://arxiv.org/abs/2012.07421): real-world shifts across hospitals, cameras and time, including Camelyon17-WILDS.
+- Koh et al., [WILDS: A Benchmark of in-the-Wild Distribution Shifts](https://arxiv.org/abs/2012.07421): real-world shifts across cameras, regions, hospitals and time.
 - Lipton, Wang and Smola, [Detecting and Correcting for Label Shift with Black Box Predictors](https://arxiv.org/abs/1802.03916).
 - Ganin and Lempitsky, [Unsupervised Domain Adaptation by Backpropagation](https://arxiv.org/abs/1409.7495): gradient reversal and domain-adversarial training.
 - Gulrajani and Lopez-Paz, [In Search of Lost Domain Generalization](https://arxiv.org/abs/2007.01434): why ERM is a strong baseline when model selection is done fairly.
 - Wang et al., [Tent: Fully Test-time Adaptation by Entropy Minimization](https://arxiv.org/abs/2006.10726).
-- Tellez et al., "Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology" (Medical Image Analysis, 2019).

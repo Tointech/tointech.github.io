@@ -1,0 +1,328 @@
+---
+title: Processes and Resources
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [linux, processes]
+aliases: [Processes, Signals, kill, htop]
+---
+> **Why it matters.** Your training job is a process, its data loader workers are processes, and so is everything else competing for the server's CPUs, RAM, disk and GPUs. Most mysterious failures on a GPU server are process stories: the job that died when your laptop slept (a hang-up signal), the run that vanished without a traceback (the out-of-memory killer, exit code 137), the GPU memory still taken after you pressed Ctrl-C (an orphaned worker). Knowing what a process is and how the kernel talks to it turns these from mysteries into a two-minute diagnosis.
+
+**Builds on:** [[The Shell and the Filesystem]] · [[Pipes and Text Processing]]<br>**Leads to:** [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Monitoring GPUs]] · [[Job Schedulers and Slurm]]
+{: .nb-path}
+
+## What a process is
+
+A program is a file on disk (`/usr/bin/python3`). A **process** is one running instance of it: the kernel's record of a program in execution. Start `python train.py` in three terminals and you have one program and three processes. The kernel keeps, for each process:
+
+- a **PID**, a number that identifies it while it runs;
+- a **parent** (its PPID): the process that started it. Your shell is the parent of every command you type;
+- an **owner**: the user it runs as, which decides what files it may touch;
+- its own **memory**: code, data, the heap where tensors on the CPU live;
+- an **environment**: a copy of the environment variables of its parent at the time it started ([[Users, Permissions and Scripts]]);
+- a **current working directory** and a table of **open file descriptors** (stdin, stdout, stderr, open files, sockets; see [[Pipes and Text Processing]]);
+- a **state**: running, sleeping (waiting for something), stopped, or finished.
+
+New processes are made in two steps. The parent calls `fork()`, which creates a near-identical copy of itself, and the child then calls `exec()` to replace its program with the new one. That is why a child inherits its parent's environment, working directory and open files, and why a child can never change its parent's environment: it only ever had a copy.
+
+All of this is visible in `/proc/<PID>/`:
+
+```bash
+echo "$BASHPID"             # PID of the current shell
+ls -l /proc/self/cwd         # working directory of the process that reads it
+tr '\0' '\n' < /proc/12345/environ   # environment of process 12345 (if it is yours)
+ls -l /proc/12345/fd         # its open files, e.g. the log it is writing to
+```
+
+### The process tree
+
+Every process except the first has a parent, so they form a tree rooted at PID 1 (`systemd` on Ubuntu). Figure 1 shows the part of the tree you create when you log in and start training.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 250" width="600" role="img" aria-label="Process tree: systemd, sshd, your bash, python train.py and its data loader workers; a tmux server hangs directly under systemd">
+<rect class="fm" x="230" y="10" width="140" height="32" rx="5"/>
+<text class="t tc" x="300" y="31">systemd (PID 1)</text>
+<rect class="fm" x="60" y="70" width="150" height="32" rx="5"/>
+<text class="t tc" x="135" y="91">sshd (your login)</text>
+<rect class="fb" x="390" y="70" width="150" height="32" rx="5"/>
+<rect class="c3" x="390" y="70" width="150" height="32" rx="5"/>
+<text class="t tc" x="465" y="91">tmux server</text>
+<rect class="fb" x="60" y="125" width="150" height="32" rx="5"/>
+<rect class="c2" x="60" y="125" width="150" height="32" rx="5"/>
+<text class="t tc" x="135" y="146">bash (TTY /dev/pts/3)</text>
+<rect class="fb" x="390" y="125" width="150" height="32" rx="5"/>
+<rect class="c3" x="390" y="125" width="150" height="32" rx="5"/>
+<text class="t tc" x="465" y="146">bash (tmux pane)</text>
+<rect class="fb" x="60" y="180" width="150" height="32" rx="5"/>
+<rect class="c1" x="60" y="180" width="150" height="32" rx="5"/>
+<text class="t tc" x="135" y="201">python train.py</text>
+<rect class="fb" x="390" y="180" width="150" height="32" rx="5"/>
+<rect class="c1" x="390" y="180" width="150" height="32" rx="5"/>
+<text class="t tc" x="465" y="201">python train.py</text>
+<line class="ax" x1="300" y1="42" x2="135" y2="70"/>
+<line class="ax" x1="300" y1="42" x2="465" y2="70"/>
+<line class="ax" x1="135" y1="102" x2="135" y2="125"/>
+<line class="ax" x1="465" y1="102" x2="465" y2="125"/>
+<line class="ax" x1="135" y1="157" x2="135" y2="180"/>
+<line class="ax" x1="465" y1="157" x2="465" y2="180"/>
+<line class="ax" x1="100" y1="212" x2="80" y2="232"/>
+<line class="ax" x1="135" y1="212" x2="135" y2="232"/>
+<line class="ax" x1="170" y1="212" x2="190" y2="232"/>
+<text class="ts tc" x="135" y="246">data loader workers</text>
+<text class="ts" x="222" y="118">network drops: SIGHUP</text>
+<text class="ts" x="222" y="132">to bash, which passes it</text>
+<text class="ts" x="222" y="146">on to its jobs</text>
+<line class="c2 dash" x1="215" y1="141" x2="215" y2="196"/>
+<text class="ts" x="545" y="225">survives logout</text>
+</svg>
+<figcaption>Figure 1. The process tree after logging in. A job started from the login shell (left) belongs to that SSH session and receives its hang-up signal when the connection drops. A job started inside tmux (right) belongs to the tmux server, which is not attached to the SSH session, so it keeps running.</figcaption>
+</figure>
+
+```bash
+pstree -p alice           # your processes as a tree, with PIDs
+ps -ef --forest           # every process, indented by parent
+```
+
+## Seeing processes: ps, pgrep, top and htop
+
+`ps` takes a snapshot. The two classic forms:
+
+```bash
+ps aux                    # every process on the machine, BSD-style columns
+ps -u alice -o pid,ppid,stat,etime,%cpu,%mem,rss,cmd   # your processes, columns you choose
+pgrep -a -u alice python  # PIDs and command lines of your python processes
+```
+
+The columns of `ps aux` mean:
+
+| Column | Meaning |
+|---|---|
+| USER, PID | owner and process ID |
+| %CPU | CPU use; can exceed 100 for a multi-threaded process (400 means four cores busy) |
+| %MEM, RSS | share and amount (in KiB) of physical RAM it uses |
+| VSZ | virtual memory size: address space reserved, mostly not real memory |
+| TTY | the terminal it is attached to; `?` means none (a daemon, or a job in a detached session) |
+| STAT | state: R running, S sleeping, D uninterruptible wait (usually disk or network I/O), T stopped, Z zombie |
+| START, TIME | when it started; total CPU time used |
+| COMMAND | the command line |
+
+`top` is the live version, refreshed every few seconds. Inside it, `P` sorts by CPU, `M` by memory, `1` shows each core separately, `u` filters by user, `c` shows full command lines, and `q` quits. The header shows uptime, load average, task counts by state, CPU time split into user, system, I/O wait (`wa`) and idle, and memory. **htop** (optional, usually installed) shows the same with per-core bars, a tree view (F5), mouse support and search (F3); **btop** is a prettier alternative. For GPUs the analogues are `nvidia-smi` and `nvtop` ([[Monitoring GPUs]]).
+
+## Foreground, background and job control
+
+When you run a command, the shell waits until it finishes: the command is in the **foreground** and owns the keyboard. Add `&` and the shell starts it in the **background** and gives you the prompt back at once. The shell numbers the commands it started as **jobs**.
+
+```bash
+python preprocess.py > prep.log 2>&1 &   # start in the background; prints e.g. [1] 48213 (job 1, PID 48213)
+jobs -l                                   # list this shell's jobs with PIDs
+fg %1                                     # bring job 1 to the foreground
+# press Ctrl-Z                            # suspend the foreground job (it stops, it does not die)
+bg %1                                     # let the stopped job continue in the background
+kill %1                                   # send SIGTERM to job 1
+wait                                      # wait until all background jobs have finished
+```
+
+Redirect the output of background jobs, or their prints will appear in the middle of whatever you are typing. Jobs belong to the shell that started them: another terminal's `jobs` does not see them, and they are tied to that shell's session, which leads straight to signals.
+
+## Signals: how processes are told to stop
+
+A **signal** is a short notification the kernel delivers to a process: a number with a name. The process can catch most signals and run a handler, ignore them, or let the default action happen (usually: terminate). The ones you will meet (numbers as on x86 and ARM Linux):
+
+| Signal | No. | Sent by | Default | Can be caught? |
+|---|---|---|---|---|
+| SIGHUP | 1 | the terminal going away (logout, dropped SSH) | terminate | yes |
+| SIGINT | 2 | Ctrl-C in the terminal | terminate | yes (Python raises `KeyboardInterrupt`) |
+| SIGKILL | 9 | `kill -9`, the OOM killer | terminate at once | **no** |
+| SIGTERM | 15 | `kill` without options, `scancel`, `docker stop`, shutdown | terminate | yes |
+| SIGTSTP | 20 | Ctrl-Z | stop (suspend) | yes |
+| SIGSTOP / SIGCONT | 19 / 18 | `kill -STOP`, `kill -CONT` | pause / resume | no / yes |
+| SIGUSR1 | 10 | whoever chooses; schedulers use it as a warning | terminate | yes |
+
+```bash
+kill 48213          # SIGTERM: "please exit"; the polite default
+kill -INT 48213     # same as pressing Ctrl-C in its terminal
+kill -9 48213       # SIGKILL: no handler runs, no cleanup, immediate death
+pkill -u alice -f 'train.py --exp a3'   # signal every process of yours whose command line matches
+kill -0 48213 && echo alive             # signal 0 only checks whether the process exists
+```
+
+**`kill -9` is the last resort, not the first.** With SIGTERM or SIGINT, a well-written training script can save a checkpoint, flush its logs, close its `wandb` run and shut down its data loader workers. SIGKILL skips all of that: a checkpoint being written is left half-written and corrupt, buffered log lines are lost, and child processes may be left behind (see orphans below). The safe habit is: `kill PID`, wait ten seconds, check with `ps`, and only then `kill -9 PID`. Treat `pkill -f` with care too: the pattern is matched against whole command lines, so `pkill -f python` kills every Python process you own, including your Jupyter server and an unrelated run in another tmux window (a normal user can only signal their own processes, so other people's jobs are safe). Preview the match with `pgrep -a -f pattern` first.
+
+In Python, SIGINT becomes a `KeyboardInterrupt` exception, so `finally` blocks run. SIGTERM, by default, kills Python immediately without running `finally` or `atexit`. Schedulers send SIGTERM before they kill a job at its time limit, so it is worth handling:
+
+```python
+import signal
+stop = False
+def on_term(signum, frame):        # runs when SIGTERM (or SIGUSR1) arrives
+    global stop
+    stop = True                    # only set a flag; act on it at a safe point
+signal.signal(signal.SIGTERM, on_term)
+
+for step in range(start_step, total_steps):
+    train_step()
+    if stop:
+        save_checkpoint(step)      # leave cleanly; resume later from here
+        break
+```
+
+[[Job Schedulers and Slurm]] builds the checkpoint-and-requeue pattern on this.
+
+### Why your job dies when you log out
+
+When your SSH connection closes, for any reason (you typed `exit`, the Wi-Fi dropped, the laptop slept), `sshd` closes the pseudo-terminal. The kernel then sends **SIGHUP** ("hang-up", a name from modem days) to the session's controlling process, your login shell. Bash, before exiting, resends SIGHUP to all of its jobs, running or stopped. The default action of SIGHUP is to terminate. Your three-day training run started with `python train.py &` dies with the connection.
+
+Even a job that survives SIGHUP can die later: its stdout and stderr still point at the closed terminal, and the next `print` fails with an I/O error. The fixes, from weakest to best:
+
+```bash
+nohup python train.py > train.log 2>&1 &   # nohup: ignore SIGHUP; redirect output yourself
+python train.py > train.log 2>&1 &         # start normally ...
+disown %1                                  # ... then remove job 1 from the shell's job table: no SIGHUP sent
+setsid python train.py > train.log 2>&1 < /dev/null &   # run in a brand-new session, detached from the terminal
+```
+
+Each of these keeps the job alive but leaves you with no terminal to look at; you follow it with `tail -f train.log`. The better tool is a terminal multiplexer: [[tmux and Long-Running Jobs]] keeps the terminal itself alive on the server, so you can detach, log out and reattach later to the same screen. On a cluster, a scheduler runs jobs with no terminal at all ([[Job Schedulers and Slurm]]). A few systems are configured (through systemd's `KillUserProcesses` setting) to kill all of a user's processes at logout, which defeats every method above; Ubuntu's default does not do this, and if your jobs die anyway, ask the admin.
+
+## Exit codes
+
+Every process ends with an **exit status**, a number from 0 to 255. Zero means success; anything else is a failure whose meaning depends on the program. The shell stores the status of the last command in the variable `$?`:
+
+```bash
+python -c 'import torch'; echo $?     # 0 if the import worked, 1 if it raised an exception
+ls /nonexistent; echo $?              # 2: ls's code for a serious error
+```
+
+Some values have a standard meaning:
+
+| Status | Meaning |
+|---|---|
+| 0 | success |
+| 1 | general error (an uncaught Python exception gives 1) |
+| 2 | usage error in many tools |
+| 126 / 127 | found but not executable / command not found |
+| 128 + n | killed by signal n: 130 = SIGINT (Ctrl-C), 137 = SIGKILL, 143 = SIGTERM |
+
+**137 with no traceback almost always means the process was killed by SIGKILL**, and if you did not send it, the out-of-memory killer probably did (next section). Exit codes are what the shell's `&&` (and) and its double-bar "or" operator test:
+
+```bash
+python train.py && python eval.py       # evaluate only if training exited with 0
+./make_data.sh || echo 'data step failed'   # run the right side only if the left side failed
+```
+ In a pipeline, `$?` is the status of the last command only; [[Users, Permissions and Scripts]] shows `set -o pipefail`, which fixes that in scripts.
+
+## Memory: RAM, the page cache and the OOM killer
+
+```bash
+free -h
+```
+
+```text
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi        61Gi       180Gi        12Gi       262Gi       430Gi
+Swap:          8.0Gi       0.5Gi       7.5Gi
+```
+
+Read the **available** column, not "free". Linux uses otherwise idle RAM as a **page cache** for files you read recently (`buff/cache`): the second epoch over a dataset that fits in RAM reads from memory, not from disk. That cache is given back the moment programs need memory, so "free" is low on any healthy server and "available" is the real headroom. **Swap** is disk space used as overflow memory; a machine that is actively swapping becomes very slow for everyone.
+
+Per process, two numbers are reported:
+
+- **RSS** (resident set size) is the physical RAM the process is using now. This is the number that matters.
+- **VSZ** or VIRT is the virtual address space it has reserved. It can be enormous without meaning anything: a PyTorch process with CUDA initialised typically shows tens or hundreds of GB of virtual memory, because the CUDA driver reserves a large address range. Ignore it.
+
+When RAM and swap are exhausted, the kernel's **OOM killer** picks a process (usually the largest) and sends it SIGKILL. There is no Python traceback, because Python never gets to run again. The only evidence is the exit status 137 and a line in the kernel log:
+
+```bash
+dmesg -T | grep -i -E 'out of memory|killed process'   # may need sudo on recent Ubuntu
+journalctl -k --since '1 hour ago' | grep -i oom       # the same kernel log through systemd
+```
+
+Common causes in training: too many data loader workers, each holding its own copy of a big Python list of file names or annotations (reference counting touches the objects, so the memory that fork shared is gradually copied for each worker); a dataset cached in RAM per worker; an evaluation loop that keeps every prediction tensor on the CPU. Watch RSS grow with `htop` or `ps -o rss`, and in PyTorch, store large metadata as NumPy arrays rather than lists of Python objects. A related failure is the shared memory area `/dev/shm`, through which workers pass batches to the main process: inside Docker it defaults to 64 MB, which gives "bus error" or shared-memory errors from the data loader until you start the container with a larger `--shm-size` ([[CUDA, Drivers and Python Environments]]).
+
+## CPU: cores, load and being nice
+
+```bash
+nproc                     # logical CPU cores available to you, e.g. 64
+uptime                    # ... load average: 23.10, 18.52, 12.07
+```
+
+The **load average** is the average number of processes that are running or waiting to run (on Linux, also those in uninterruptible I/O wait) over the last 1, 5 and 15 minutes. Compare it to `nproc`: a load of 23 on 64 cores means spare capacity; a load of 130 on 64 cores means every process is waiting for a turn, and data loading in everyone's training will slow down.
+
+Two causes of CPU overload are specific to ML:
+
+- **Thread oversubscription.** PyTorch, NumPy and OpenCV each start a thread pool sized to all cores. Eight data loader workers that each start 64 threads on a 64-core machine fight over the cores and run slower than with one thread each. Set `OMP_NUM_THREADS` (and `torch.set_num_threads`) to a small number per process; `torchrun` sets `OMP_NUM_THREADS=1` when it starts several processes and you have not set it, for this reason.
+- **Too many workers on a shared box.** `num_workers=32` per GPU on an eight-GPU machine shared by four people is 1,024 processes.
+
+To be considerate with background work such as preprocessing, lower its priority:
+
+```bash
+nice -n 19 python preprocess.py         # start with the lowest CPU priority (niceness 0 to 19 for normal users)
+renice -n 10 -p 48213                   # make a running process nicer
+ionice -c 3 rsync -a src/ dst/          # disk I/O only when the disk is otherwise idle (depends on the I/O scheduler)
+```
+
+Nice processes still use idle CPUs fully; they just yield when others need them. Normal users can raise niceness but not lower it again.
+
+## Disk: space, inodes and who is using it
+
+```bash
+df -h                     # free space per file system
+df -i                     # free inodes per file system
+du -sh ~/runs             # total size of a directory
+du -sh -- * | sort -h     # size of everything here, smallest to largest
+ncdu ~                    # optional: interactive browser of disk usage
+```
+
+`du -sh -- *` lists each entry of the current directory; `sort -h` understands the K, M and G suffixes. A full disk makes training crash at the next checkpoint, often with a confusing error, and on a shared disk it breaks everyone's jobs. Two less obvious ways to run out:
+
+- **Inodes.** Each file uses one inode, and a file system has a fixed number of them. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while `df -h` still shows free space; writes then fail with "No space left on device". Packing them into a few large files (HDF5, Zarr, WebDataset tar shards, LMDB) avoids this and is also much faster to read.
+- **Deleted but open.** Deleting a 200 GB log that a running process is still writing to does not free the space until the process closes it. `lsof +L1` lists such files.
+
+Clean up `/tmp` and scratch space after your jobs, and keep checkpoints from failed runs only as long as you need them.
+
+## Zombies, orphans and GPU memory that will not go away
+
+A **zombie** (state `Z`) is a process that has exited but whose parent has not yet collected its exit status. It uses no memory or CPU, only an entry in the process table, and it cannot be killed because it is already dead; it disappears when its parent collects it or exits. A handful of zombies is harmless.
+
+An **orphan** is a live process whose parent died. The kernel re-parents it to PID 1 (or another designated process), and it keeps running. This is the important case on a GPU server: if the main training process is killed with `kill -9`, its data loader workers, or the extra processes of a multi-GPU launcher, can survive as orphans and keep holding GPU memory. `nvidia-smi` then shows memory in use and maybe no process you recognise.
+
+Find what holds the GPU and kill it:
+
+```bash
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv   # PIDs using each GPU
+ps -o pid,ppid,user,etime,cmd -p 48213                         # who owns that PID and what it is
+fuser -v /dev/nvidia*                                          # every process with a GPU device open
+lsof /dev/nvidia0                                              # the same for GPU 0
+pkill -u alice -f train.py                                     # then SIGTERM your leftovers; -9 only if needed
+```
+
+`fuser` and `lsof` catch processes that `nvidia-smi` does not list, such as orphaned workers that opened the device, and inside containers where `nvidia-smi` cannot map PIDs. You can only signal your own processes; if another user's orphan holds a GPU, write to them or the admin. A process stuck in state `D` (uninterruptible wait, for example on a hung network file system) ignores even SIGKILL until the I/O returns. [[Monitoring GPUs]] continues with the GPU side.
+
+## Cheat sheet
+
+The commands from this note, for quick lookup.
+
+| Command | Meaning |
+|---|---|
+| `ps -u alice -o pid,stat,etime,rss,cmd` | your processes with state, runtime and memory |
+| `pgrep -a -f pattern` | PIDs and command lines that match (preview before pkill) |
+| `pstree -p alice` | your processes as a tree |
+| `top`, `htop` | live view; sort by CPU (P) or memory (M) |
+| `cmd &`, `jobs`, `fg`, `bg`, Ctrl-Z | job control in one shell |
+| `kill PID` | SIGTERM: ask to exit cleanly |
+| `kill -9 PID` | SIGKILL: no cleanup; last resort |
+| `nohup cmd > log 2>&1 &` | survive logout without a terminal (tmux is better) |
+| `echo $?` | exit status of the last command (137 = killed by SIGKILL) |
+| `free -h` | RAM; read the available column |
+| `dmesg -T` then grep for killed process | find OOM-killer victims |
+| `nproc`, `uptime` | cores and load average |
+| `nice -n 19 cmd`, `ionice -c 3 cmd` | run politely at low priority |
+| `df -h`, `df -i` | disk space and inodes |
+| `du -sh -- *` piped to `sort -h` | what is using the space here |
+| `lsof +L1` | deleted files still held open |
+| `fuser -v /dev/nvidia*` | every process that has a GPU open |
+
+## Learn more
+
+- [The Missing Semester of Your CS Education (MIT)](https://missing.csail.mit.edu/): the lecture "Command-line Environment" covers job control, signals and terminal multiplexers.
+- [William Shotts, The Linux Command Line](https://linuxcommand.org/tlcl.php): the chapter "Processes" (ps, top, jobs, signals, kill).
+- `man 7 signal` lists every signal with its number and default action on your system; `man ps` documents all the STAT codes.
+- `man proc` explains every file under `/proc`, including `status`, `fd` and `environ`.

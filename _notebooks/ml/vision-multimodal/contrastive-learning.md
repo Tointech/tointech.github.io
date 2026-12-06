@@ -7,7 +7,7 @@ tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, Self-Supervised Learning, SimCLR]
 parents: [Loss Functions]
 ---
-> **Why it matters.** Labels are expensive (in pathology, an expert's hour per slide), but unlabelled images are nearly free. Contrastive learning trains an encoder with no labels at all: make two views of the same image land close together in embedding space and views of different images land far apart. The loss behind it, InfoNCE, is just softmax cross-entropy over similarities, and the same loss trains [[CLIP]], dense retrievers and most self-supervised tile encoders in computational pathology.
+> **Why it matters.** Labels are expensive (an expert may need minutes per image), but unlabelled images are nearly free. Contrastive learning trains an encoder with no labels at all: make two views of the same image land close together in embedding space and views of different images land far apart. The loss behind it, InfoNCE, is just softmax cross-entropy over similarities, and the same loss trains [[CLIP]], dense retrievers and many self-supervised image encoders.
 
 **Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
@@ -109,8 +109,8 @@ $$
 So do not use the projection output downstream: $$z$$ is tuned to be invariant to the augmentations and loses information; use $$h$$.
 
 ## Shortcuts and false negatives
-- **False negatives.** Two different images of the same class (or two nearly identical tissue tiles) are still treated as negatives and pushed apart; this is common in medical data where many patches look alike.
-- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a scanner watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
+- **False negatives.** Two different images of the same class (or two nearly identical frames of a video) are still treated as negatives and pushed apart; this is common in data where many samples look alike, such as video frames, satellite images or medical scans.
+- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronised across devices for this reason.
 
 ## Beyond SimCLR: queues and teachers
 Other families keep the idea but change the negatives: MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch; BYOL and DINO drop negatives altogether and avoid collapse with a teacher network.
@@ -118,7 +118,7 @@ Other families keep the idea but change the negatives: MoCo keeps a queue of pas
 ## Contrastive encoders in later chapters
 - [[CLIP]] is InfoNCE where the two "views" are an image and its caption, applied in both directions.
 - [[Vision-Language Models]] usually start from a contrastively trained image encoder.
-- [[Multiple Instance Learning]] in pathology needs tile embeddings; self-supervised encoders trained on millions of unlabelled tiles (contrastive or teacher–student) replaced ImageNet features there.
+- [[Multiple Instance Learning]] needs an embedding for every instance; when the instances are patches of very large images, self-supervised encoders trained on millions of unlabelled patches from the same domain (contrastive or teacher–student) usually beat ImageNet features.
 - [[Retrieval-Augmented Generation]] retrievers are trained the same way: a question and its relevant passage are the positive pair, the other passages in the batch are negatives.
 
 ## Learn more

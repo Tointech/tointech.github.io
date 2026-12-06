@@ -8,4 +8,4 @@ Part I of the notebook. Start here: linear algebra gives the language of data (v
 
 The contents below are built automatically and read like a book: each subfolder is a chapter, notes follow their `order:`, and notes inside an index sit under it. Italic entries marked 🌱 are planned but not written yet.
 
-See also: [[Machine Learning]] · [[AI Systems]] · [[Research Practice]]
+See also: [[Machine Learning]] · [[Systems]] · [[Practice]]

@@ -8,7 +8,7 @@ aliases: [Roofline Model, Arithmetic Intensity]
 ---
 > **Why it matters.** Every GPU kernel is limited either by how fast the chip can do math or by how fast it can move data from memory. One number — FLOPs per byte moved, the *arithmetic intensity* — tells you which, before you run anything. It explains why big matmuls hit 70–80% of peak while LayerNorm or batch-1 LLM decoding hit a few percent, and what to change (batch more, fuse, quantize) to go faster.
 
-**Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]]
+**Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
 
 ## The chef and the waiter

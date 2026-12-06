@@ -8,7 +8,7 @@ aliases: [Statistical Significance, Ablations, Random Seeds]
 ---
 > **Why it matters.** Train the same model twice with different random seeds and the test accuracy moves, often by more than the improvement a paper claims. Without a little statistics you cannot tell a real gain from a lucky seed, a lucky test set or a lucky choice among many tries. This note covers the few tools that settle most questions: standard errors over seeds, paired comparisons, the bootstrap, corrections for many comparisons, and how to design and report ablations.
 
-**Builds on:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Leads to:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]]
+**Builds on:** [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Train, Validation and Test Sets]] · [[Evaluation Metrics]] · [[Hyperparameter Tuning]]<br>**Leads to:** [[Data Quality]] · [[Distribution Shift]] · [[Calibration and Uncertainty]] · [[Git on the Command Line]] · [[Users, Permissions and Scripts]]
 {: .nb-path}
 
 ## One run is one sample
@@ -170,7 +170,7 @@ $$
 z = \frac{n_{01} - n_{10}}{\sqrt{n_{01} + n_{10}}} = \frac{18}{\sqrt{62}} = 2.29
 $$
 
-standard deviations away (the same thing as $$(40 - 31)/3.94$$), a two-sided p of about 0.02 (the exact binomial test gives 0.03). An unpaired comparison of two accuracies near 0.85 on 1,000 cases each has a standard error of $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$ for the difference, so $$z = 0.018/0.016 = 1.13$$ and p = 0.26. Same data, very different conclusions, because the unpaired test pretends the two models were scored on different patients.
+standard deviations away (the same thing as $$(40 - 31)/3.94$$), a two-sided p of about 0.02 (the exact binomial test gives 0.03). An unpaired comparison of two accuracies near 0.85 on 1,000 cases each has a standard error of $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$ for the difference, so $$z = 0.018/0.016 = 1.13$$ and p = 0.26. Same data, very different conclusions, because the unpaired test pretends the two models were scored on different cases.
 
 ## The bootstrap: error bars for any metric
 
@@ -185,15 +185,15 @@ Each case is left out of a given resample with probability $$(1 - 1/n)^n \to e^{
 
 To compare two models, use the **paired bootstrap**: draw the resample indices once and score *both* models on the same resample, then take percentiles of the difference. That keeps the pairing that made McNemar's test powerful.
 
-### Resample what is independent: patients, not tiles
+### Resample what is independent: groups, not items
 
-The bootstrap assumes the resampled units are independent. In computational pathology they usually are not: 50 tiles from one slide share the patient, the tissue preparation, the stain batch and the scanner. Suppose each patient contributes $$m$$ tiles with variance $$\sigma^2$$ each, and two tiles from the same patient have correlation $$\rho$$. The sum over one patient has variance $$m\sigma^2 + m(m-1)\rho\sigma^2$$, so for $$k$$ independent patients the mean over all $$km$$ tiles has variance
+The bootstrap assumes the resampled units are independent. Often they are not: 50 photos uploaded by one user share the user's camera, lighting and favourite subjects; 50 utterances from one speaker share the voice and the microphone; 50 image patches from one patient's scan share the patient. Call the shared source a **group**. Suppose each group contributes $$m$$ items with variance $$\sigma^2$$ each, and two items from the same group have correlation $$\rho$$. The sum over one group has variance $$m\sigma^2 + m(m-1)\rho\sigma^2$$, so for $$k$$ independent groups the mean over all $$km$$ items has variance
 
 $$
 \operatorname{Var}(\bar x) = \frac{k\big(m\sigma^2 + m(m-1)\rho\sigma^2\big)}{(km)^2} = \frac{\sigma^2}{km}\,\big(1 + (m - 1)\rho\big).
 $$
 
-The factor $$1 + (m-1)\rho$$ is the **design effect**. With 100 patients, 50 tiles each and $$\rho = 0.3$$, it is $$1 + 49 \times 0.3 = 15.7$$: the 5,000 tiles carry about as much information as $$5000 / 15.7 \approx 318$$ independent tiles. A tile-level bootstrap, or a tile-level standard error, would make the interval about $$\sqrt{15.7} \approx 4$$ times too narrow. Resample **patients** (a cluster bootstrap): draw patients with replacement and keep all their tiles. More generally, resample at the level at which the data are independent, the same level at which you split ([[Train, Validation and Test Sets]]).
+The factor $$1 + (m-1)\rho$$ is the **design effect**. With 100 users, 50 photos each and $$\rho = 0.3$$, it is $$1 + 49 \times 0.3 = 15.7$$: the 5,000 photos carry about as much information as $$5000 / 15.7 \approx 318$$ independent photos. A photo-level bootstrap, or a photo-level standard error, would make the interval about $$\sqrt{15.7} \approx 4$$ times too narrow. Resample **groups** (a cluster bootstrap): draw users with replacement and keep all their photos. More generally, resample at the level at which the data are independent, the same level at which you split ([[Train, Validation and Test Sets]]).
 
 ## p-values, power, and how many seeds
 
@@ -215,7 +215,7 @@ $$
 1 - (1 - 0.05)^{20} = 0.64 .
 $$
 
-With 100 comparisons it is 0.994. This is the multiple-comparisons problem, and research workflows produce it constantly: many ablations, many datasets, many metrics, many checkpoints, many subgroups ("it works on the subgroup of small tumours").
+With 100 comparisons it is 0.994. This is the multiple-comparisons problem, and research workflows produce it constantly: many ablations, many datasets, many metrics, many checkpoints, many subgroups ("it works on the subgroup of short documents").
 
 The **Bonferroni** correction follows from the union bound. If each of $$m$$ tests is run at level $$\alpha / m$$, then
 
@@ -246,7 +246,7 @@ With $$n = 10{,}000$$ and $$\delta = 0.05$$: $$\varepsilon = 0.014$$ for one mod
 Practical rules:
 
 - Develop on validation data; touch the test set only for final numbers.
-- For a medical model, keep an **external** test cohort, from another hospital with another scanner, locked until the end. It measures both the test-set noise and the [[Distribution Shift]] that matters at deployment.
+- When the model must work on new sources, keep an **external** test set, from a source (another site, device, organization or time period) that contributed nothing to development, locked until the end. It measures both the test-set noise and the [[Distribution Shift]] that matters at deployment.
 - If you must report many test evaluations, say how many, and treat small differences between them as noise.
 
 ## Designing ablations
@@ -265,7 +265,7 @@ A results table that others can trust says:
 
 - **the statistic and the count**: "mean ± standard deviation over 5 seeds" (or standard error, or 95% CI; say which);
 - **how hyperparameters were chosen**, on which data, and with what budget for each method, including baselines;
-- **the unit of evaluation and of resampling**: patients, slides or tiles; the split (by patient, by hospital);
+- **the unit of evaluation and of resampling**: users, documents or individual items; the split (by user, by source, by time);
 - **paired tests or paired bootstrap intervals** for the key comparisons, with the correction used if there are many;
 - **every seed**, ideally, in an appendix or as dots on the plot, not only the mean: Figure 1 tells more than any summary.
 

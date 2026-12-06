@@ -8,7 +8,7 @@ aliases: [Learning Rate Search, muP, Hyperparameter Search]
 ---
 > **Why it matters.** The same architecture can look broken or state of the art depending on its learning rate. Tuning is where most of a project's compute goes, and badly tuned baselines are among the most common reasons a "new method" seems to win. Knowing which settings matter, how to search them, and how to move them to a larger model saves both compute and false conclusions.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Leads to:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Leads to:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
 
 ## Not all hyperparameters are equal
@@ -17,10 +17,10 @@ A hyperparameter is any choice the training loop does not make for you. A typica
 
 - **The learning rate matters most**, almost always. Its good range is narrow (often within a factor of 3) and it moves when nearly anything else changes: the batch size, the width, the optimizer, the schedule.
 - **Then come the settings that interact with it**: the schedule and warmup, the batch size, weight decay.
-- **Then regularisation**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (most medical datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
+- **Then regularisation**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (many medical and scientific datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
 - **Many settings barely matter** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults.
 
-Google's *Deep Learning Tuning Playbook* adds a useful distinction for experiments. When you compare two designs (say, two aggregation heads for slide-level prediction), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
+Google's *Deep Learning Tuning Playbook* adds a useful distinction for experiments. When you compare two designs (say, two pooling heads for document-level classification), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
 
 ## Search on a log scale
 
@@ -270,7 +270,7 @@ Under μP the optimal learning rate, initialisation scale and similar settings s
 2. **Start from a published recipe** for a similar model and dataset, with its learning rate, schedule and batch size.
 3. **Run a learning-rate range test**, then a coarse log-scale search (3 to 5 values, a factor of 3 apart) around its suggestion. If the best value is at the edge of the range, extend the range: the optimum is not bracketed yet.
 4. **Search the next few hyperparameters** with quasi-random search, sampling the learning rate jointly with them, and use successive halving or early stopping on clearly hopeless trials.
-5. **Tune on the validation set only.** In pathology, split by patient (and, if the model must work at new hospitals, by hospital), never by tile ([[Train, Validation and Test Sets]]).
+5. **Tune on the validation set only.** When samples come in groups, split by group (patient, user or source, and by site if the model must work at new sites), never by individual item ([[Train, Validation and Test Sets]]).
 6. **Rerun the winner with several seeds.** The best of many trials looks better than it is (the winner's curse), and one seed of the winner is not a result. [[Experiments and Statistics]] covers how many seeds and how to compare.
 7. **Give baselines the same tuning budget** as your method. Otherwise the comparison measures the effort spent, not the idea.
 

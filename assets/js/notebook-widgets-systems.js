@@ -679,6 +679,8 @@
 
   // ---------- roofline ----------
   var GPUS = {
+    a5000: { name: "RTX A5000", peak: 111e12, bw: 0.768e12, fp32: 27.8e12, mem: "GDDR6" },
+    a6000: { name: "RTX A6000", peak: 155e12, bw: 0.768e12, fp32: 38.7e12, mem: "GDDR6" },
     a100: { name: "A100 80GB SXM", peak: 312e12, bw: 2.0e12, fp32: 19.5e12, mem: "HBM2e" },
     h100: { name: "H100 SXM", peak: 989e12, bw: 3.35e12, fp32: 67e12, mem: "HBM3" },
     rtx4090: { name: "RTX 4090", peak: 165e12, bw: 1.0e12, fp32: 82.6e12, mem: "GDDR6X" },

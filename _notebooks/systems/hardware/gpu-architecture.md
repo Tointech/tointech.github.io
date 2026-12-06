@@ -8,7 +8,7 @@ aliases: [GPU, CUDA, Tensor Cores]
 ---
 > **Why it matters.** Deep learning became practical when people moved [[Matrix Multiplication|matrix multiplications]] from CPUs to GPUs, which run tens of thousands of simple threads at once. Knowing what is inside a GPU — many small processors (SMs) sharing a large but comparatively slow memory (HBM) — explains why matmuls are fast, why elementwise ops are "free" in FLOPs but not in time, and why tricks like kernel fusion and [[FlashAttention]] matter.
 
-**Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]]
+**Builds on:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[Comparing GPUs]] · [[Monitoring GPUs]] · [[CUDA, Drivers and Python Environments]]
 {: .nb-path}
 
 ## A stadium full of calculators

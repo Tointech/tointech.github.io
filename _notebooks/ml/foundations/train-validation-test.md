@@ -162,9 +162,9 @@ The guarantees above rest on one assumption: validation and test examples are **
 
 **Time.** If the data has a time order (prices, user behaviour, sensor logs), a random split lets the model train on the future and predict the past. Split by time instead: train on everything before a cut-off, validate on the period after. Cross-validation becomes a **rolling origin**: train on months 1 to 6, validate on 7; train on 1 to 7, validate on 8; and so on.
 
-**Groups.** Many medical datasets have several samples per patient (several scans, many image tiles from one [[Multiple Instance Learning|whole-slide image]]). A random split puts tiles from the same patient on both sides, and the model can score well by recognizing the patient (staining, scanner, anatomy) instead of the disease. Split by **group**: every patient (or user, or hospital) goes entirely into one set. If the model will be deployed at new hospitals, hold out whole hospitals.
+**Groups.** Many datasets have several samples per source: many reviews by one user, many utterances by one speaker, many frames from one video, several scans per patient. A random split puts samples from the same source on both sides, and the model can score well by recognizing the source (a user's writing style, a speaker's voice and microphone, a patient's anatomy) instead of learning the task. Split by **group**: every patient, user or source goes entirely into one set. If the model will be deployed at new sites or on new devices, hold out whole sites or devices.
 
-The common question to ask: *at deployment, what will be genuinely new?* New time periods, new patients, new hospitals. The split should make exactly those things new.
+The common question to ask: *at deployment, what will be genuinely new?* New time periods, new users, new sites. The split should make exactly those things new.
 
 ## Nested cross-validation and model selection at scale
 

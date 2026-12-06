@@ -6,7 +6,7 @@ order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it is blind. A vision-language model gives it eyes: it turns an image into a few hundred "visual tokens" that the LLM reads like words, so you can ask "what is unusual in this X-ray?" or "describe the tissue in this tile" and get an answer in text. Surprisingly little new machinery is needed, which makes the token budget, not the architecture, the main design question.
+> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it is blind. A vision-language model gives it eyes: it turns an image into a few hundred "visual tokens" that the LLM reads like words, so you can ask "what is unusual in this X-ray?" or "what does this chart show?" and get an answer in text. Surprisingly little new machinery is needed, which makes the token budget, not the architecture, the main design question.
 
 **Builds on:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Fine-Tuning and LoRA]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -87,7 +87,7 @@ Take a 7B LLM (width 4096, 32 layers, 32 heads of size 128, 16-bit values, 4,096
 3. **Context.** One 336-pixel image already uses $$576/4096 = 14\%$$ of the context. Tiling it as 2×2 crops plus one downsized overview costs $$5 \cdot 576 = 2{,}880$$ tokens (70%). Eight video frames would cost $$8 \cdot 576 = 4{,}608$$ tokens and not fit at all, which is why video models pool or resample per frame.
 4. **KV cache.** Each token stores a key and a value per layer: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ bytes = 0.5 MiB. The 576 visual tokens alone take $$288$$ MiB per sequence in the [[KV Cache]].
 5. **Prefill compute.** About $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOPs just to read the image tokens (ignoring attention), before a single answer token is generated.
-6. **A whole-slide image.** A 100,000 × 100,000-pixel slide at 14-pixel patches would be $$(100{,}000/14)^2 \approx 51$$ million tokens. No context window holds that; slide-level reasoning first aggregates tiles with [[Multiple Instance Learning]].
+6. **A gigapixel image.** A 100,000 × 100,000-pixel image (a large satellite scene or a microscopy scan) at 14-pixel patches would be $$(100{,}000/14)^2 \approx 51$$ million tokens. No context window holds that; reasoning over such images first aggregates tiles, for example with [[Multiple Instance Learning]].
 
 The lesson: tiling, many images or video frames quickly exceed the context and multiply cost; budget visual tokens like any other resource.
 
@@ -97,15 +97,15 @@ For [[KV Cache|caching]] and [[Inference Serving|serving]], visual tokens domina
 ## Fewer tokens or more: design alternatives
 Instead of feeding every patch, a *resampler* can compress them into a fixed small set of learned query tokens (BLIP-2 uses 32), or the LLM can read image features through extra cross-attention layers (Flamingo). A simple middle ground merges each 2×2 group of neighbouring patch features into one token (concatenate the four vectors, then project), cutting 576 tokens to 144. Fewer tokens are cheaper but lose fine detail. In the other direction, high-resolution models cut the image into tiles and encode each one, multiplying the token count.
 
-Resolution is the other side of the trade-off. At 336 pixels, small text and cell-level detail are gone. In pathology, magnification matters: a tile at the wrong scale hides the very features (nuclei, mitoses) the question is about.
+Resolution is the other side of the trade-off. At 336 pixels, small text and fine detail are gone. Scale matters too: a crop at the wrong zoom level hides the very features (small print in a document, small vehicles in an aerial photo) the question is about.
 
 ## Hallucination and answering without looking
 - **Hallucination.** The language prior is strong: VLMs describe objects that "usually" appear in such scenes but are not in this image. Test by asking about absent objects.
 - **Answering without looking.** Many benchmark questions can be answered from text alone; check with a blank or shuffled image.
 
-## VLMs in agents and pathology
+## VLMs in agents and very large images
 - [[LLM Agents and Tool Use]]: agents that read screenshots, charts and documents are VLMs; the visual tokens are part of their working context.
-- [[Multiple Instance Learning]]: pathology assistants encode tiles, aggregate them into a slide representation, and only then hand a few tokens to the LLM.
+- [[Multiple Instance Learning]]: assistants for gigapixel images (satellite scenes, microscopy scans) encode tiles, aggregate them into one image representation, and only then hand a few tokens to the LLM.
 
 ## Learn more
 - [Liu et al., Visual Instruction Tuning (LLaVA)](https://arxiv.org/abs/2304.08485): the architecture figure, the two-stage training procedure, and how the instruction data was generated with a text-only model.

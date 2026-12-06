@@ -8,7 +8,7 @@ aliases: [Training Instability, Loss Spikes]
 ---
 > **Why it matters.** A buggy training run rarely crashes. It trains, the loss goes down, and the model is a few points worse than it should be, or quietly learns a shortcut. Most lost weeks in a research project come from bugs like these, not from bad ideas. A fixed order of cheap checks, plus a few signals watched during training, catches most of them before they cost a full run.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]]
 {: .nb-path}
 
 ## Why training bugs are silent
@@ -86,9 +86,9 @@ Most training bugs are data bugs, and the only reliable way to find them is to l
 
 Take one batch, undo the normalisation, and display every example with its label. Check:
 
-- **Labels match inputs.** Shuffling the image list but not the label list, or sorting one of them, breaks the pairing. A related bug in pathology: tiles cut from a whole-slide image inherit the slide's label, so a tile of healthy stroma from a tumour slide is labelled "tumour" (that is the setting [[Multiple Instance Learning]] is built for).
+- **Labels match inputs.** Shuffling the image list but not the label list, or sorting one of them, breaks the pairing. A related bug with weak labels: crops cut from a large image inherit the image's label, so a crop of empty sky from a photo labelled "bird" is labelled "bird" (that is the setting [[Multiple Instance Learning]] is built for).
 - **Value ranges.** Images in [0, 255] where the model expects [0, 1]; mean and standard deviation from ImageNet applied to images already normalised; uint8 arithmetic that wraps around (200 + 100 = 44 in uint8); RGB versus BGR channel order.
-- **Augmentation keeps the label true.** A random crop of a 512 × 512 pathology tile down to 224 × 224 may cut out the few tumour cells that made the label positive. Colour jitter strong enough to turn haematoxylin purple into brown changes what the stain means.
+- **Augmentation keeps the label true.** A random crop of a 512 × 512 photo down to 224 × 224 may cut out the small object that made the label positive. Colour jitter strong enough to turn a red traffic light green changes the label, and a horizontal flip does the same to a left-turn sign or a handwritten letter.
 - **Batches differ.** A data loader that returns the same batch every step (a seed reset inside the worker, an iterator re-created in the loop) gives a training loss that drops to zero and a validation loss that never moves.
 - **Shapes are what you think.** A tensor of shape (batch, 1) minus a tensor of shape (batch,) broadcasts to (batch, batch). A regression loss computed this way is still a number and still decreases.
 
@@ -120,13 +120,13 @@ What a mismatch means:
 
 ### Starting from the class prior
 
-With imbalanced classes there is a better starting point than uniform. Suppose 1% of the tiles in a pathology dataset are tumour. If the final layer's bias is set so that the initial prediction equals the class frequencies $$\pi_k$$, the expected loss is
+With imbalanced classes there is a better starting point than uniform. Suppose 1% of the images in a defect-inspection dataset show a defect. If the final layer's bias is set so that the initial prediction equals the class frequencies $$\pi_k$$, the expected loss is
 
 $$
 \mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),
 $$
 
-the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Without it, the first hundreds of steps are spent learning only that tumour is rare, and those large early gradients can destabilise everything else. The same check works for regression: a network that outputs about 0 at initialisation on standardised targets (mean 0, variance 1) should start with a mean squared error of about 1.
+the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilise everything else. The same check works for regression: a network that outputs about 0 at initialisation on standardised targets (mean 0, variance 1) should start with a mean squared error of about 1.
 
 ## Overfit a single batch
 
@@ -142,7 +142,7 @@ If it cannot, there is a bug, and it is not a hyperparameter problem. The usual 
 
 Once one batch works, grow the data in steps: one batch, then a few hundred examples, then the full set. Each step should behave as expected: the few hundred examples should also be memorised, and the full set should give a training loss that falls steadily with a validation loss that follows it.
 
-A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If validation accuracy is above chance on random labels, information leaks from training into validation (duplicates, the same patient on both sides). See [[Train, Validation and Test Sets]] on leakage.
+A useful companion is the **random-label test**. Replace the labels with random ones and train. A large network can still memorise the training set, but validation accuracy must stay at chance. If validation accuracy is above chance on random labels, information leaks from training into validation (duplicates, the same user or patient on both sides). See [[Train, Validation and Test Sets]] on leakage.
 
 ### Checking a gradient by finite differences
 
@@ -178,7 +178,7 @@ where $$\operatorname{rms}(\theta)$$ is the root mean square of the entries. Wit
 
 **Activation statistics.** The mean and standard deviation of each layer's output, the fraction of ReLUs that are zero for the whole batch ("dead"), the fraction of tanh or sigmoid units saturated near ±1, the largest logit. [[Initialization and Normalization]] explains what healthy values look like: standard deviations of order 1 that do not grow or shrink with depth. In Transformers, watch the attention logits $$q^\top k / \sqrt{d}$$ and the output logits: a steady upward drift is a known precursor of divergence.
 
-**Evaluation mode.** A model that does well in training mode and badly in evaluation mode usually has a [[Batch Normalization]] problem: its running statistics differ from the batch statistics. In pathology this happens when each batch holds tiles from a single slide. The batch statistics then describe that slide's stain, so the model learns to rely on them, and the running averages used at evaluation describe no slide at all. Mix slides within a batch or use a normalisation that does not depend on the batch (layer or group normalisation).
+**Evaluation mode.** A model that does well in training mode and badly in evaluation mode usually has a [[Batch Normalization]] problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source's lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalisation that does not depend on the batch (layer or group normalisation).
 
 ## Learning rate: too low, too high, diverging
 
@@ -202,7 +202,7 @@ A NaN ("not a number") in the loss is not a gradual failure: one NaN in one para
 **Where NaNs and infinities come from.** From [[Numerical Stability]] and [[Floating-Point Numbers]]:
 
 - $$\log 0$$ gives $$-\infty$$, and $$0 \cdot \infty$$ or $$\infty - \infty$$ gives NaN. Computing `log(softmax(z))` in two steps instead of log-softmax is the classic case.
-- Dividing by a standard deviation that is 0, for example normalising a constant input (a blank white tile) without an $$\epsilon$$.
+- Dividing by a standard deviation that is 0, for example normalising a constant input (a blank white image) without an $$\epsilon$$.
 - $$\sqrt{x}$$ of a slightly negative number caused by rounding, and its gradient $$1/(2\sqrt{x})$$ at $$x = 0$$.
 - $$e^{x}$$ overflow. fp16's largest value is 65,504, so $$e^{x}$$ overflows for $$x > \ln 65504 = 11.09$$; fp32 overflows above $$x \approx 88.7$$. An attention logit of 12 in fp16 without the max shift is already infinite.
 - A corrupted input: a truncated image file, a NaN in a metadata column, a sequence of length 0.
@@ -257,7 +257,7 @@ Write down every spike, its step and what you changed. If spikes keep appearing 
 - **Start from something that works.** Reproduce a published or internal baseline on a small configuration before adding your idea. Your number should match within the seed-to-seed spread ([[Experiments and Statistics]] explains how big that is). If it does not, the difference is in your pipeline, and it will contaminate every later comparison.
 - **Fix seeds and log everything**: the code version, the config, the data version, the seed, the loss curves. Note that bitwise reproducibility on GPUs needs deterministic kernels, which are slower; seeds alone make runs *statistically* comparable, not identical.
 - **Make the small run fast.** A configuration that trains in 5 minutes on one GPU lets you test 50 hypotheses in a day; one that takes a day lets you test one.
-- **Distrust results that are too good.** A pathology model that reaches 0.99 AUC on a task where experts disagree has probably found a shortcut: the scanner, the slide label written on the glass, the hospital's stain, the same patient in both splits. [[Distribution Shift]] covers how to test for this.
+- **Distrust results that are too good.** A model that reaches 0.99 AUC on a task where experts disagree has probably found a shortcut: the device that captured the input, text burned into the image, a watermark, the same user or patient in both splits. [[Distribution Shift]] covers how to test for this.
 
 ## Learn more
 

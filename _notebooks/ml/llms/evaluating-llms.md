@@ -223,7 +223,7 @@ $$
 fitted by [[Logistic Regression|logistic regression]] on the vote outcomes. Ratings are reported on the chess Elo scale, where $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: a 100-point gap means A wins 64% of the time, a 200-point gap 76%. The ratings come with bootstrap confidence intervals, and models whose intervals overlap should be read as tied. Arena ratings also inherit the biases of their voters (style and length matter to people too) and of the prompt mix.
 
 ## Human evaluation as the final check
-When a decision matters, such as shipping a model to clinicians or comparing two fine-tuning strategies for a paper, finish with a held-out human evaluation:
+When a decision matters, such as shipping a model to users or comparing two fine-tuning strategies for a paper, finish with a held-out human evaluation:
 
 - **Blind and side-by-side.** Raters see two outputs in random order without knowing which model produced which.
 - **Real prompts, held out.** Use prompts from the target use, collected after development stopped and never used for prompt tuning.

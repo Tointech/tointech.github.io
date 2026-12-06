@@ -6,16 +6,16 @@ order: 4
 tags: [data-reliability, interpretability]
 aliases: [Saliency Maps, Explainability, Probing]
 ---
-> **Why it matters.** A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as a slide classifier that reads pen marks or the scanner. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.
+> **Why it matters.** A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as an animal classifier that recognizes wolves by the snow behind them, or an X-ray classifier that reads the hospital's text marker in the corner of the image. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.
 
-**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Research Practice]]
+**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Practice]]
 {: .nb-path}
 
 ## Three questions
 
 "Explaining a model" covers three different questions, with different tools:
 
-1. **Attribution.** For this input, which parts of it mattered for this output? Answered by saliency maps, integrated gradients, class activation maps, and in [[Multiple Instance Learning]] by attention heatmaps over tiles.
+1. **Attribution.** For this input, which parts of it mattered for this output? Answered by saliency maps, integrated gradients, class activation maps, and in [[Multiple Instance Learning]] by attention heatmaps over instances.
 2. **Representation.** What information does a layer encode, and does it encode a concept we care about? Answered by probes and concept vectors.
 3. **Mechanism.** What algorithm does the network implement internally? Answered by mechanistic interpretability: features, circuits and causal interventions.
 
@@ -114,7 +114,7 @@ and by symmetry $$\mathrm{IG}_2 = 0.5$$. They sum to $$1 = f(x) - f(x')$$, as co
 
 ### Baselines and steps
 
-In practice the integral is a Riemann sum over $$m$$ points on the path, with $$m$$ between about 20 and 300; checking that $$\sum_i \mathrm{IG}_i$$ is close to $$f(x) - f(x')$$ tells you whether $$m$$ is large enough. The baseline is a real modelling choice, not a detail. A black image says "black pixels carry no information", so dark structures such as nuclei get small attributions just because they are close to the baseline. Alternatives are a blurred copy of the input, uniform noise averaged over several draws, or in histology a tile of plain background glass. Different baselines answer different questions ("compared to what?"), and the answer should be stated with the map.
+In practice the integral is a Riemann sum over $$m$$ points on the path, with $$m$$ between about 20 and 300; checking that $$\sum_i \mathrm{IG}_i$$ is close to $$f(x) - f(x')$$ tells you whether $$m$$ is large enough. The baseline is a real modelling choice, not a detail. A black image says "black pixels carry no information", so dark structures such as black fur or a pupil get small attributions just because they are close to the baseline. Alternatives are a blurred copy of the input, uniform noise averaged over several draws, or a plain background typical of the domain (a blank page for documents, an empty sky for aerial photos). Different baselines answer different questions ("compared to what?"), and the answer should be stated with the map.
 
 ### Smoothing and class activation maps
 
@@ -128,18 +128,18 @@ and the map is $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, upsampled
 
 ## Sanity checks for saliency
 
-A heatmap that highlights the tumour looks convincing. But a method can produce plausible-looking maps without depending on what the model learned. Adebayo et al. (2018) proposed two tests every attribution method should pass:
+A heatmap that highlights the dog looks convincing. But a method can produce plausible-looking maps without depending on what the model learned. Adebayo et al. (2018) proposed two tests every attribution method should pass:
 
 - **Model randomization.** Re-initialize the network's weights, layer by layer from the top, and recompute the maps. If the map barely changes, it does not explain the trained model; it reflects the input image (edges, contrast) or the architecture.
 - **Data randomization.** Train the same architecture on randomly permuted labels, which forces it to memorize. The maps should differ from those of the model trained on real labels.
 
 Plain gradients and Grad-CAM passed these tests; some methods popular at the time, such as guided backpropagation, produced nearly the same maps for a randomized network and behaved more like edge detectors.
 
-Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or tiles) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
+Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
 
 ## Attention maps are not explanations
 
-Attention weights are tempting to read as explanations: they are positive, sum to one, and are free to compute. For a single attention-pooling layer, as in attention-based MIL, the weight $$a_k$$ really is the share of tile $$k$$ in the pooled vector, and heatmaps of it are informative ([[Multiple Instance Learning]] discusses the cautions). In a deep [[Transformer]] the reading breaks down, for several reasons:
+Attention weights are tempting to read as explanations: they are positive, sum to one, and are free to compute. For a single attention-pooling layer, as in attention-based MIL, the weight $$a_k$$ really is the share of instance $$k$$ in the pooled vector, and heatmaps of it are informative ([[Multiple Instance Learning]] discusses the cautions). In a deep [[Transformer]] the reading breaks down, for several reasons:
 
 - **Mixed tokens.** After the first layer, position $$j$$ no longer holds token $$j$$ alone; [[Attention|attention]] and residual streams have already mixed information from other positions. A weight on position $$j$$ in layer 10 is a weight on a blend.
 - **Values matter.** The output is $$\sum_j \alpha_{ij} v_j$$. A large weight on a value vector with a tiny norm contributes little; a small weight on a large one can dominate.
@@ -150,22 +150,22 @@ Attention weights are tempting to read as explanations: they are positive, sum t
 
 ## Probing representations
 
-Attribution looks at inputs. **Probing** looks at hidden states. Freeze the network, collect the activations $$h(x)$$ of a layer on a labelled dataset for some property (part of speech, tissue type, the stain batch), and train a small classifier, usually linear, to predict the property from $$h(x)$$. High accuracy means the property is **linearly decodable** from that layer. Linear probing is also the standard way to evaluate [[Self-Supervised Learning|self-supervised]] encoders ([[Contrastive Learning]]).
+Attribution looks at inputs. **Probing** looks at hidden states. Freeze the network, collect the activations $$h(x)$$ of a layer on a labelled dataset for some property (part of speech, object category, the camera that took the photo), and train a small classifier, usually linear, to predict the property from $$h(x)$$. High accuracy means the property is **linearly decodable** from that layer. Linear probing is also the standard way to evaluate [[Self-Supervised Learning|self-supervised]] encoders ([[Contrastive Learning]]).
 
 Two cautions keep probes honest.
 
 - **The probe can do the work.** A powerful nonlinear probe can learn the task from almost any rich representation. Hewitt and Liang (2019) proposed **control tasks**: assign each input type a random label and see how well the same probe learns that. **Selectivity**, the probe's accuracy on the real task minus on the control task, separates what the representation encodes from what the probe memorizes. Prefer linear probes and report selectivity or a random-network baseline.
-- **Decodable is not used.** A property can be present in a layer without the model relying on it. In pathology, a probe can often predict the hospital from tile embeddings; that is a warning sign worth knowing ([[Distribution Shift]]), but it does not prove the classifier uses the site. Only an **intervention** shows use: remove the probed direction from the activations (project it out) and check whether the downstream prediction changes.
+- **Decodable is not used.** A property can be present in a layer without the model relying on it. A probe can often predict the data source (which camera, which hospital, which website) from image embeddings; that is a warning sign worth knowing ([[Distribution Shift]]), but it does not prove the classifier uses the source. Only an **intervention** shows use: remove the probed direction from the activations (project it out) and check whether the downstream prediction changes.
 
 ### Concepts as directions
 
-**TCAV** (Kim et al., 2018) turns probing into a question about the model's output. Collect example images of a human concept $$C$$ (say "lymphocyte-rich tissue") and random counterexamples, and train a linear classifier on their layer-$$l$$ activations. The normal vector of its decision boundary, $$v_C$$, is the **concept activation vector**. The sensitivity of class $$k$$ to the concept at input $$x$$ is the directional derivative of the class score along it,
+**TCAV** (Kim et al., 2018) turns probing into a question about the model's output. Collect example images of a human concept $$C$$ (say "striped texture") and random counterexamples, and train a linear classifier on their layer-$$l$$ activations. The normal vector of its decision boundary, $$v_C$$, is the **concept activation vector**. The sensitivity of class $$k$$ to the concept at input $$x$$ is the directional derivative of the class score along it,
 
 $$
 S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,
 $$
 
-and the **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$$. Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user's vocabulary (concepts a pathologist would name) rather than in pixels.
+and the **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$$. Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user's vocabulary (concepts a domain expert would name) rather than in pixels.
 
 ## Mechanistic interpretability
 
@@ -193,15 +193,15 @@ This line of work is most developed for language models and is still young: feat
 
 ## Using interpretability without fooling yourself
 
-In practice, the methods earn their keep as debugging tools more than as explanations for end users. A short procedure for a pathology model:
+In practice, the methods earn their keep as debugging tools more than as explanations for end users. A short procedure for an image classifier:
 
-1. Compute attributions (attention heatmaps for MIL, IG or Grad-CAM for tile models) on a sample of correct and incorrect predictions from every site.
-2. Look for attention on things that are not tissue: pen marks, tissue folds, slide labels, blur, background. Any such pattern is a shortcut to investigate with the metadata tests of [[Data Quality]].
-3. For the patterns that matter, compare heatmaps quantitatively with pathologist annotations on a held-out set rather than by eye on chosen examples.
+1. Compute attributions (IG or Grad-CAM, or attention heatmaps for MIL models) on a sample of correct and incorrect predictions from every data source.
+2. Look for attention on things that are not the object: background, watermarks, text overlays, borders, blur, rulers or markers. Any such pattern is a shortcut to investigate with the metadata tests of [[Data Quality]].
+3. For the patterns that matter, compare heatmaps quantitatively with expert annotations (boxes or masks) on a held-out set rather than by eye on chosen examples.
 4. Run the randomization sanity check once for the method you use.
-5. When a hypothesis emerges ("the model uses necrosis"), test it by intervention: mask those regions, or remove the concept direction, and measure the change in prediction.
+5. When a hypothesis emerges ("the model uses the background"), test it by intervention: mask those regions, or remove the concept direction, and measure the change in prediction.
 
-And state results in the language of the method: "these tiles received high attention" or "this concept direction increases the score", not "the model diagnoses by looking at X".
+And state results in the language of the method: "these regions received high attention" or "this concept direction increases the score", not "the model decides by looking at X".
 
 ## Learn more
 

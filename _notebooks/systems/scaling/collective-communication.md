@@ -8,7 +8,7 @@ aliases: [All-Reduce, NCCL]
 ---
 > **Why it matters.** As soon as a model trains or serves on more than one GPU, the GPUs must exchange gradients, activations or weight shards at every step. A handful of standard group operations (all-reduce, all-gather, reduce-scatter, all-to-all) covers almost all of it, and a two-parameter cost model tells you whether a parallel setup will be limited by compute or by the wires between GPUs, and where each kind of parallelism should be placed.
 
-**Builds on:** [[Memory Hierarchy and Bandwidth]] · [[Data Parallelism]] · [[Tensor and Pipeline Parallelism]] · [[Inference Serving]]<br>**Leads to:** [[AI Systems]] (end of the book)
+**Builds on:** [[Memory Hierarchy and Bandwidth]] · [[NVLink, PCIe and Interconnects]]<br>**Leads to:** [[Data Parallelism]] · [[ZeRO and FSDP]] · [[Tensor and Pipeline Parallelism]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Eight GPUs, one gradient

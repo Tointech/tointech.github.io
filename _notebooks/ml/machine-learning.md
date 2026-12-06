@@ -8,4 +8,4 @@ Part II of the notebook. It builds on [[Mathematics]]: first the core ideas ever
 
 The contents below are built automatically and read like a book: each subfolder is a chapter, notes follow their `order:`, and notes inside an index sit under it. Italic entries marked 🌱 are planned but not written yet.
 
-See also: [[Mathematics]] · [[AI Systems]] · [[Research Practice]]
+See also: [[Mathematics]] · [[Systems]] · [[Practice]]

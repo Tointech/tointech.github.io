@@ -107,15 +107,15 @@ A gap of only 0.05 in cosine becomes 99% confidence. At the initial $$\tau = 0.0
 
 ## Where CLIP falls short
 - **Weak compositionality.** CLIP embeddings behave partly like a bag of concepts: counting, spatial relations ("left of") and negation are unreliable.
-- **Domain shift.** Web captions rarely describe H&E-stained tissue; generic CLIP zero-shot on histology is weak and prompts need the domain's vocabulary (or a domain-specific model).
+- **Domain shift.** Web captions rarely describe specialised images such as microscopy, X-rays or industrial inspection photos; generic CLIP zero-shot there is weak and prompts need the domain's vocabulary (or a domain-specific model).
 
-For specialised domains the fix is to retrain. The same recipe has been applied to medical data: CLIP-style models trained on radiographs paired with report text, and on histopathology images paired with captions from textbooks, papers and educational material. They give zero-shot tile classification and text-to-image search in a domain where web CLIP knows little.
+For specialised domains the fix is to retrain. The same recipe has been applied to specialised data, for example medical images: CLIP-style models trained on radiographs paired with report text, or on microscopy images paired with captions from textbooks and papers. They give zero-shot classification and text-to-image search in domains where web CLIP knows little.
 
 ## CLIP as a building block
 - [[Vision-Language Models]] such as LLaVA use CLIP's ViT as the image encoder and feed its patch features to a language model.
 - [[Retrieval-Augmented Generation]] over images: embed a text query, find the nearest image embeddings by [[Cosine Similarity]], and give them to the model.
 - [[Diffusion Models]] for text-to-image generation condition on CLIP-style text embeddings, and CLIP similarity is used to filter web image–text datasets.
-- [[Multiple Instance Learning]]: pathology CLIP models score each tile of a slide against class prompts, and the tile scores are aggregated into a slide-level prediction.
+- [[Multiple Instance Learning]]: for images too large to embed at once, a domain CLIP model can score each tile against class prompts, and the tile scores are aggregated into an image-level prediction.
 
 ## Learn more
 - [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): Figure 1 for the method and zero-shot classifier, the NumPy-style pseudocode of the loss, and the sections on prompt engineering and robustness.

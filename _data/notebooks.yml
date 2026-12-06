@@ -2,7 +2,7 @@
 # The notebook has its own slim top bar (no personal navbar), so it can be shared on its own.
 book_title: AI Notebook
 # Extra interactive-figure files, assets/js/notebook-widgets-<name>.js, loaded after the core on notes that use widgets.
-widget_files: [math, ml, dl, systems]
+widget_files: [math, ml, dl, systems, handson]
 bar_title: Notebook
 # Top-bar and progress icon: an outline brain (Lucide "brain", ISC licence), drawn inline so it follows the text colour.
 # Set book_icon to a Font Awesome class instead to use that.
@@ -37,7 +37,7 @@ categories:
       llms: Large language models
       vision-multimodal: Vision and multimodal
   systems:
-    label: AI Systems
+    label: Systems
     color: "#00b894"
     color_dark: "#00a888"
     chapters: [numbers, hardware, scaling]
@@ -45,13 +45,16 @@ categories:
       numbers: Numbers and precision
       scaling: Training and serving at scale
   research:
-    label: Research Practice
+    label: Practice
     color: "#7a7a7a"
     color_dark: "#9a9a9a"
-    chapters: [experiments, data-reliability]
+    chapters: [experiments, data-reliability, linux, gpu-server, tools]
     chapter_titles:
       experiments: Running experiments
       data-reliability: Data and reliability
+      linux: Linux and the command line
+      gpu-server: Working on a GPU server
+      tools: Editors and tools
 
 # `status:` in a note's header, set by you:
 #   seed  a planned note, not written yet (outline only); shown muted in the book

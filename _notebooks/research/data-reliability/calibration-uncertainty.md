@@ -6,7 +6,7 @@ order: 3
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
-> **Why it matters.** A diagnosis model that says "92% tumour" is only useful if, among all slides where it says 92%, about 92% really are tumour, and if it can say "I don't know" on the slides it has never seen anything like. Modern networks are accurate but systematically overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, and turning scores into guarantees.
+> **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but systematically overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, and turning scores into guarantees.
 
 **Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]]
 {: .nb-path}
@@ -119,7 +119,7 @@ $$
 Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation set is the usual choice). With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. Because dividing by a positive constant preserves the order of the logits, the predicted class, the accuracy and the AUC are unchanged. It is a one-parameter fix and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
 
 <figure class="nb-fig">
-<div class="nb-widget" data-widget="softmax" data-config='{"labels":["tumour","stroma","necrosis","fat"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
 <figcaption>Try it: with T = 1 these logits give the top class 0.89. Raise the temperature to 2 and it drops to about 0.65 while the ranking of the four classes stays the same; that is all temperature scaling does.</figcaption>
 </figure>
 
@@ -158,14 +158,14 @@ Check it against Figure 1: a logit of 3 gives $$\sigma(3) = 0.953$$; if the logi
 - **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector and matrix scaling** give each class its own scale and bias; they have more parameters and overfit small calibration sets.
 - **Histogram binning** replaces each bin's confidence by its observed accuracy; **isotonic regression** fits the best monotone step function. Both are non-parametric and need more calibration data.
 
-All of them are fit on one distribution. Under [[Distribution Shift]] calibration degrades, often more than accuracy: Ovadia et al. (2019) found that a model calibrated in-distribution becomes increasingly overconfident as the test data shifts further. A model recalibrated at hospital A is not calibrated at hospital B; recalibrate per site when you have even a few hundred labelled cases there.
+All of them are fit on one distribution. Under [[Distribution Shift]] calibration degrades, often more than accuracy: Ovadia et al. (2019) found that a model calibrated in-distribution becomes increasingly overconfident as the test data shifts further. A model recalibrated on data from one source (one site, device or time period) is not calibrated on another; recalibrate per deployment site when you have even a few hundred labelled cases there.
 
 ## Two kinds of uncertainty
 
 Calibration asks whether the confidence numbers are honest on average. A different question is *why* the model is uncertain on a particular input. Two sources are worth separating.
 
-- **Aleatoric uncertainty** is noise in the data itself: a borderline lesion that experts disagree on, a blurry tile. More training data does not remove it.
-- **Epistemic uncertainty** is the model's ignorance: the input is unlike anything in training (a new stain, a rare tumour subtype), so many settings of the parameters fit the training data equally well and disagree here. More data of this kind reduces it.
+- **Aleatoric uncertainty** is noise in the data itself: a borderline case that experts disagree on, a blurry photo. More training data does not remove it.
+- **Epistemic uncertainty** is the model's ignorance: the input is unlike anything in training (a new camera, a rare subclass), so many settings of the parameters fit the training data equally well and disagree here. More data of this kind reduces it.
 
 The distinction matters for what to do: aleatoric cases may need a second expert, epistemic ones need more data or should be flagged as out of distribution.
 
@@ -228,15 +228,15 @@ $$
 
 Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$: the method is not conservative. Note the last bullet of step 3: with $$n = 9$$ and $$\alpha = 0.05$$, $$k = 10 > n$$ and the only valid set is every label, because nine calibration points cannot certify 95%.
 
-Nothing here assumed the model is good or calibrated. A bad model gives valid but large sets; a good one gives small sets. Set size is therefore a useful uncertainty signal per input: a slide whose 90% set is {tumour} is easy, one whose set is {tumour, inflammation, normal} needs a pathologist.
+Nothing here assumed the model is good or calibrated. A bad model gives valid but large sets; a good one gives small sets. Set size is therefore a useful uncertainty signal per input: an image whose 90% set is {cat} is easy, one whose set is {cat, fox, dog} needs a human look.
 
 ### What the guarantee does not say
 
-The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each hospital or each hard input; coverage can be 99% on easy cases and 60% on a rare subtype. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: the simple score above tends to give small sets for easy inputs and to undercover hard ones; **adaptive prediction sets** use the cumulative probability mass of the sorted classes and give sets that adapt better to input difficulty. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated at hospital A carries no guarantee at hospital B. Recalibrating with even a modest labelled sample from B restores it, and weighted versions exist for known covariate shift.
+The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each site or each hard input; coverage can be 99% on easy cases and 60% on a rare subclass. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: the simple score above tends to give small sets for easy inputs and to undercover hard ones; **adaptive prediction sets** use the cumulative probability mass of the sorted classes and give sets that adapt better to input difficulty. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated on one site carries no guarantee at another. Recalibrating with even a modest labelled sample from the new site restores it, and weighted versions exist for known covariate shift.
 
 ## Selective prediction: knowing when to abstain
 
-In clinical use the most practical form of uncertainty is a decision rule: answer when confident, otherwise **defer** to a human. Given a confidence score $$g(x)$$ (max softmax, ensemble agreement, conformal set size) and a threshold $$\tau$$, the model predicts when $$g(x) \ge \tau$$ and abstains otherwise. Two numbers describe the result:
+In high-stakes use (medical screening, content moderation, loan decisions) the most practical form of uncertainty is a decision rule: answer when confident, otherwise **defer** to a human. Given a confidence score $$g(x)$$ (max softmax, ensemble agreement, conformal set size) and a threshold $$\tau$$, the model predicts when $$g(x) \ge \tau$$ and abstains otherwise. Two numbers describe the result:
 
 - **coverage**, the fraction of inputs the model answers;
 - **selective risk**, the error rate on the inputs it answers.
@@ -247,7 +247,7 @@ $$
 \frac{0.90 - 0.2 \cdot 0.60}{0.8} = \frac{0.78}{0.8} = 0.975 .
 $$
 
-The model handles four out of five slides with an error rate of 2.5%, and the pathologist sees the fifth. Whether that is acceptable is a clinical decision; the job of the evaluation is to report the whole curve, pick $$\tau$$ on validation data, and verify the selective risk on the test set and, ideally, at an external site, since the confidence ranking can also degrade under shift.
+The model handles four out of five cases with an error rate of 2.5%, and a human expert sees the fifth. Whether that is acceptable is a decision for the application; the job of the evaluation is to report the whole curve, pick $$\tau$$ on validation data, and verify the selective risk on the test set and, ideally, at an external site, since the confidence ranking can also degrade under shift.
 
 ## Learn more
 
