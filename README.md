@@ -12,3 +12,15 @@ Where things live:
 - `assets/img/prof_pic.jpg`: profile photo
 
 Local preview: `bundle install && bundle exec jekyll serve`, then open http://localhost:4000/
+
+## Editing online
+
+https://tointech.github.io/admin/ is an editor for the journal and the notebook ([Sveltia CMS](https://sveltiacms.app/), configured in `admin/config.yml`). It works on a phone too. Each save is a commit to `main`, and the site redeploys in a few minutes. After editing online, run `git pull` before working in a local copy.
+
+Sign in with a GitHub token (one-time per browser):
+
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Repository access: only `Tointech/tointech.github.io`. Permissions: **Contents: Read and write** (Metadata: read-only is added automatically). Choose an expiry.
+3. Open `/admin/`, choose "Sign in with token" and paste the token. The browser remembers it until you log out.
+
+To add a collection or a field (for example `_news/`), edit `admin/config.yml`.

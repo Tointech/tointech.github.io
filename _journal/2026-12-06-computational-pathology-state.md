@@ -149,7 +149,7 @@ The largest openly licensed comparison is [Neidlinger et al.](https://arxiv.org/
 
 <figure>
 <img src="/assets/img/journal/cpath-perf-prognosis.png" alt="AUROC of 15 foundation models on 7 prognosis tasks" style="width:100%;height:auto">
-<figcaption>Prognosis tasks: lymph-node and distant metastasis status. All models are close to chance on several tasks. Panels C–E of Fig. 2 in <a href="https://arxiv.org/abs/2408.15823">Neidlinger et al.</a> (CC BY 4.0).</figcaption>
+<figcaption>Prognosis tasks: lymph-node and distant metastasis status. All models are close to chance on several tasks. All three tables: Fig. 2C–E of <a href="https://arxiv.org/abs/2408.15823">Neidlinger et al.</a> (CC BY 4.0), redrawn from the published values at higher resolution; colour is normalised per task, as in the original.</figcaption>
 </figure>
 
 How to read these tables:
