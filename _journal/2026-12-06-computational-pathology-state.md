@@ -206,7 +206,7 @@ Putting the layers together, this is the shape almost every current system takes
 
 <figure>
 <img src="/assets/img/journal/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto">
-<figcaption>The common pipeline on one real slide: read the top row left to right, then the bottom row right to left. Steps 1–4 and 8 show real data: the slide, its tiles, real Phikon features and the pathologists' outline. In step 5 the tiles are real but the attention weights are illustrative, and step 7 uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
+<figcaption>The common pipeline on one real slide; panels a–h are steps 1–8 below. Read the top row left to right, then the bottom row right to left. Panels a–d and h show real data: the slide, its tiles, real Phikon features and the pathologists' outline. In panel e the tiles are real but the attention weights are illustrative, and panel g uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
 1. **Scan.** The glass slide is digitised by a slide scanner into a multi-resolution pyramid file (formats such as SVS, NDPI or MRXS; read with libraries such as OpenSlide).
