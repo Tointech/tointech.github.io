@@ -1,30 +1,175 @@
 ---
 title: Recurrent Neural Networks
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
 ---
-> **Why it matters.** Text, speech and time series come as sequences of varying length. A recurrent network reads them one step at a time while carrying a hidden state, a running summary of everything seen so far. RNNs were the standard sequence model before [[Attention]], and their weaknesses explain why the [[Transformer]] took over.
+> **Why it matters.** Text, speech and time series come as sequences of varying length. A recurrent network reads them one step at a time while carrying a hidden state, a running summary of everything seen so far. RNNs (and their gated form, the LSTM) were the standard sequence model until about 2017, and their two weaknesses, fading gradients and strictly sequential computation, explain why [[Attention]] and the [[Transformer]] took over.
 
 **Builds on:** [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[Embeddings]] · [[Attention]] · [[Language Models]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Reading a sequence one step at a time
+An [[Neural Networks|MLP]] takes a fixed-size input. A sentence does not have a fixed size, and its meaning depends on order: "dog bites man" is not "man bites dog". We could pad every sentence to a maximum length and feed the whole thing to an MLP, but then a pattern learned at position 3 would have to be relearned at position 30, just as a dense layer on an image must relearn an edge at every pixel ([[CNN]]).
 
-## To write
-- The recurrence $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b)$$ and output $$\hat y_t = W_{hy} h_t$$: the same weights at every time step.
-- Backpropagation through time: unroll the loop into a deep network and apply [[Backpropagation]].
-- Vanishing and exploding gradients: the gradient through $$T$$ steps contains $$T$$ factors of $$W_{hh}$$ (its largest [[Eigenvalues|eigenvalue]] decides which); gradient clipping.
-- LSTM and GRU gates as a learned "keep / forget" switch that lets information and gradients survive many steps.
-- The bottleneck: one fixed-size vector must summarize the whole past, and steps cannot be computed in parallel; [[Attention]] removes both limits.
-- Figure idea: the RNN cell drawn folded (with a loop) and unrolled over 4 time steps.
+A recurrent network does for time what a convolution does for space: it **shares weights across positions**. It reads the input $$x_1, x_2, \dots, x_T$$ one vector at a time (for text, $$x_t$$ is the [[Embeddings|embedding]] of token $$t$$) and keeps a **hidden state** $$h_t \in \mathbb{R}^{d_h}$$, updated by the same rule at every step:
+
+$$
+h_t = \tanh\big( W_{hh} \, h_{t-1} + W_{xh} \, x_t + b \big), \qquad \hat{y}_t = W_{hy} \, h_t .
+$$
+
+Here $$W_{xh}$$ ($$d_h \times d_x$$) reads the new input, $$W_{hh}$$ ($$d_h \times d_h$$) carries the old state forward, $$b$$ is a bias, and $$W_{hy}$$ maps the state to an output, for example logits over the next token. The initial state $$h_0$$ is usually zero. The parameter count does not depend on $$T$$, so one network handles sequences of any length.
+
+The hidden state is the network's memory: $$h_t$$ is a function of $$x_1, \dots, x_t$$ and nothing else, so everything the network will ever know about the past must fit in those $$d_h$$ numbers.
+
+### A three-step example
+Take a scalar RNN, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$, with $$h_0 = 0$$ and input $$x = (1, 0, 0)$$: one pulse, then silence.
+
+- $$t = 1$$: $$h_1 = \tanh(0 + 1) = 0.762$$.
+- $$t = 2$$: $$h_2 = \tanh(0.5 \cdot 0.762) = \tanh(0.381) = 0.363$$.
+- $$t = 3$$: $$h_3 = \tanh(0.5 \cdot 0.363) = \tanh(0.182) = 0.180$$.
+
+The memory of the pulse roughly halves at every step, because the recurrent weight is 0.5 and tanh is nearly linear near 0. After 10 steps it is about 0.2% of its size ($$0.5^{9} \approx 0.002$$). That fading is the forward-pass face of the vanishing-gradient problem below.
+
+## Unrolling: an RNN is a deep network
+Draw the loop out over time and the RNN becomes an ordinary feedforward network with one layer per time step, all layers sharing the same weights (Figure 1).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="An RNN cell drawn with a loop, and the same cell unrolled over four time steps sharing the same weights">
+<defs><marker id="rnn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="rnn-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="f2" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
+<text class="tb tc" x="70" y="20">folded</text>
+<rect class="fm" x="46" y="97" width="48" height="36" rx="6"/><rect class="ax" x="46" y="97" width="48" height="36" rx="6"/><text class="t tc" x="70" y="120">h</text>
+<text class="t tc" x="70" y="197">xₜ</text>
+<line class="c1" x1="70" y1="183" x2="70" y2="135" marker-end="url(#rnn-arrow)"/>
+<line class="c1" x1="70" y1="97" x2="70" y2="53" marker-end="url(#rnn-arrow)"/>
+<text class="t tc" x="70" y="45">ŷₜ</text>
+<path class="c2 thick" d="M94,107 C140,75 140,155 96,123" fill="none" marker-end="url(#rnn-arrow2)"/>
+<text class="ts" x="112" y="78">W_hh</text>
+<text class="tb tc" x="172" y="120">=</text>
+<text class="tb tc" x="395" y="20">unrolled over 4 steps</text>
+<text class="t tc" x="205" y="120">h₀</text>
+<line class="c2 thick" x1="218" y1="115" x2="239" y2="115" marker-end="url(#rnn-arrow2)"/>
+<rect class="fm" x="241" y="97" width="48" height="36" rx="6"/><rect class="ax" x="241" y="97" width="48" height="36" rx="6"/><text class="t tc" x="265" y="120">h₁</text>
+<text class="t tc" x="265" y="197">x₁</text>
+<line class="c1" x1="265" y1="183" x2="265" y2="135" marker-end="url(#rnn-arrow)"/>
+<line class="c1" x1="265" y1="97" x2="265" y2="53" marker-end="url(#rnn-arrow)"/>
+<text class="t tc" x="265" y="45">ŷ₁</text>
+<line class="c2 thick" x1="289" y1="115" x2="329" y2="115" marker-end="url(#rnn-arrow2)"/>
+<rect class="fm" x="331" y="97" width="48" height="36" rx="6"/><rect class="ax" x="331" y="97" width="48" height="36" rx="6"/><text class="t tc" x="355" y="120">h₂</text>
+<text class="t tc" x="355" y="197">x₂</text>
+<line class="c1" x1="355" y1="183" x2="355" y2="135" marker-end="url(#rnn-arrow)"/>
+<line class="c1" x1="355" y1="97" x2="355" y2="53" marker-end="url(#rnn-arrow)"/>
+<text class="t tc" x="355" y="45">ŷ₂</text>
+<line class="c2 thick" x1="379" y1="115" x2="419" y2="115" marker-end="url(#rnn-arrow2)"/>
+<rect class="fm" x="421" y="97" width="48" height="36" rx="6"/><rect class="ax" x="421" y="97" width="48" height="36" rx="6"/><text class="t tc" x="445" y="120">h₃</text>
+<text class="t tc" x="445" y="197">x₃</text>
+<line class="c1" x1="445" y1="183" x2="445" y2="135" marker-end="url(#rnn-arrow)"/>
+<line class="c1" x1="445" y1="97" x2="445" y2="53" marker-end="url(#rnn-arrow)"/>
+<text class="t tc" x="445" y="45">ŷ₃</text>
+<line class="c2 thick" x1="469" y1="115" x2="509" y2="115" marker-end="url(#rnn-arrow2)"/>
+<rect class="fm" x="511" y="97" width="48" height="36" rx="6"/><rect class="ax" x="511" y="97" width="48" height="36" rx="6"/><text class="t tc" x="535" y="120">h₄</text>
+<text class="t tc" x="535" y="197">x₄</text>
+<line class="c1" x1="535" y1="183" x2="535" y2="135" marker-end="url(#rnn-arrow)"/>
+<line class="c1" x1="535" y1="97" x2="535" y2="53" marker-end="url(#rnn-arrow)"/>
+<text class="t tc" x="535" y="45">ŷ₄</text>
+<text class="ts tc" x="310.0" y="105">W_hh</text>
+<text class="ts tc" x="400.0" y="105">W_hh</text>
+<text class="ts tc" x="490.0" y="105">W_hh</text>
+<text class="ts tc" x="300" y="226">the same W_xh, W_hh, W_hy at every step; gradients flow back along the orange arrows</text>
+</svg>
+<figcaption>Figure 1. Left: the RNN cell with its recurrent loop (weight W_hh). Right: the same cell unrolled over four steps. Each copy reads one input x_t, updates the state, and emits an output ŷ_t; all copies share the same weights. Backpropagation through time is ordinary backpropagation on the unrolled graph, and the gradient from ŷ₄ to h₁ passes through W_hh three times.</figcaption>
+</figure>
+
+**Training.** For a language model, the output at step $$t$$ predicts token $$t + 1$$, and the loss is the sum of the per-step [[Cross-Entropy|cross-entropies]]:
+
+$$
+L = \sum_{t=1}^{T} \ell_t, \qquad \ell_t = -\log \mathrm{softmax}(\hat{y}_t)_{x_{t+1}} .
+$$
+
+During training the true previous token is fed in at each step, not the model's own prediction (**teacher forcing**), so all targets are known in advance.
+
+**Backpropagation through time (BPTT)** is just [[Backpropagation]] on the unrolled graph. Because the weights are shared, the gradient of a weight is the sum of its gradients at every time step, for example
+
+$$
+\frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^{T} \Big( \delta_t \odot (1 - h_t^2) \Big) h_{t-1}^\top , \qquad \delta_t = \frac{\partial L}{\partial h_t} ,
+$$
+
+where $$1 - h_t^2$$ is the tanh derivative and $$\delta_t$$ collects gradient from the output at step $$t$$ *and* from all later steps through $$h_{t+1}$$. Storing all $$T$$ hidden states for the backward pass costs memory linear in $$T$$; **truncated BPTT** splits long sequences into chunks (say 100 steps), carries the hidden state across chunks in the forward pass, but stops the gradient at chunk boundaries.
+
+## Why gradients vanish or explode
+How does the loss at step $$T$$ depend on the state at an earlier step $$t$$? By the [[Chain Rule]], through every step in between:
+
+$$
+\frac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} \frac{\partial h_k}{\partial h_{k-1}} = \prod_{k=t+1}^{T} \mathrm{diag}\big(1 - h_k^2\big) \, W_{hh} .
+$$
+
+This is $$T - t$$ factors of the *same* matrix $$W_{hh}$$, each also multiplied by tanh slopes in $$(0, 1]$$. Take norms; the norm of a product is at most the product of norms, and $$\lVert \mathrm{diag}(1 - h_k^2) \rVert \le 1$$:
+
+$$
+\Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
+$$
+
+If the largest singular value of $$W_{hh}$$ is below 1, the gradient from $$T - t$$ steps back shrinks **at least** geometrically: with 0.9 and 30 steps, $$0.9^{30} \approx 0.04$$. If $$W_{hh}$$ has an [[Eigenvalues|eigenvalue]] of magnitude above 1, the product can grow geometrically along that eigenvector: $$1.1^{30} \approx 17$$, and saturating tanh units are the only brake. (Without the tanh, $$W_{hh}^{T-t}$$ behaves exactly like powers of its largest eigenvalue.)
+
+The consequence is specific. A *vanishing* gradient does not stop training; it makes the network blind to **long-range dependencies**. The gradient signal saying "the verb at step 40 should agree with the subject at step 2" is $$0.9^{38}$$ times weaker than local signals, so in practice vanilla RNNs learn dependencies spanning about 10 to 20 steps and little beyond.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="rnn-unroll" data-config='{"rho":0.9,"T":30,"tanh":true}'></div>
-<figcaption>Try it: backpropagation through time in an RNN with 8 hidden units and W = ρ·(orthogonal matrix). The gradient norm at step t is at most ρ^(T−t) (dashed): move ρ just below or above 1 and see it vanish or explode over 30 steps; switch off tanh to see the pure geometric rate.</figcaption>
+<figcaption>Try it: backpropagation through time in an RNN with 8 hidden units and W = ρ·(orthogonal matrix), so every singular value of W equals ρ. The gradient norm at step t is at most ρ^(T−t) (dashed), the bound derived above: at ρ = 0.9 it falls below 0.05 over 30 steps. Move ρ just above 1 and it grows instead; switch off tanh to see the pure geometric rate, since the tanh slopes can only shrink it further.</figcaption>
 </figure>
+
+**Gradient clipping** handles the exploding side. If the gradient's norm exceeds a threshold $$c$$, rescale it:
+
+$$
+g \leftarrow g \cdot \min\Big(1, \frac{c}{\lVert g \rVert}\Big) .
+$$
+
+The direction is kept and only the step length is capped, so a rare huge gradient (a "cliff" in the loss surface) cannot throw the weights far away. Clipping by global norm, often at $$c = 1$$, is still standard when training Transformers. It does nothing for vanishing gradients, which need a change of architecture.
+
+## LSTM: a memory that is added to, not rewritten
+The **long short-term memory** (LSTM, Hochreiter and Schmidhuber 1997) attacks the product of Jacobians directly. The problem in the plain RNN is that the state is *rewritten* at every step, $$h_t = \tanh(W h_{t-1} + \dots)$$, so the old state passes through a matrix and a squashing function each time. The LSTM adds a second state, the **cell** $$c_t$$, that is updated by addition, under the control of learned **gates**:
+
+$$
+f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o),
+$$
+
+$$
+\tilde{c}_t = \tanh(W_c [h_{t-1}, x_t] + b_c) ,
+$$
+
+$$
+c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, \qquad h_t = o_t \odot \tanh(c_t) .
+$$
+
+Here $$[h_{t-1}, x_t]$$ is the concatenation of the previous output and the new input, $$\sigma$$ is the [[Sigmoid]] (so each gate is a vector of numbers in $$(0, 1)$$), and $$\odot$$ is elementwise product. Read the gates as soft switches:
+
+- the **forget gate** $$f_t$$ decides how much of each cell entry to keep;
+- the **input gate** $$i_t$$ decides how much of the candidate $$\tilde{c}_t$$ to write;
+- the **output gate** $$o_t$$ decides how much of the cell to expose as $$h_t$$.
+
+**Why gradients survive.** Along the cell path, ignoring the indirect dependence of the gates on $$c_{t-1}$$ through $$h_{t-1}$$,
+
+$$
+\frac{\partial c_t}{\partial c_{t-1}} = \mathrm{diag}(f_t) .
+$$
+
+There is no weight matrix and no tanh slope on this path, only the forget gate. When the network wants to remember something, it keeps $$f_t \approx 1$$ for that entry, and the gradient flows back through many steps almost undiminished: the same "identity plus something" structure that makes [[Residual Connections]] work, here along time instead of depth. (The forget gate was added a few years after the original LSTM, which effectively had $$f_t = 1$$; a common trick initializes $$b_f$$ to 1 or more so that cells start out remembering.)
+
+**Cost.** An LSTM has four weight matrices of size $$d_h \times (d_h + d_x)$$ plus four biases, $$4 \big( d_h (d_h + d_x) + d_h \big)$$ parameters, four times a plain RNN. With $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$.
+
+The **GRU** (gated recurrent unit, 2014) is a lighter variant with two gates and no separate cell: an update gate $$z_t$$ interpolates between the old state and a candidate, $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$, and a reset gate controls how much of $$h_{t-1}$$ the candidate sees. It performs about as well as the LSTM on many tasks with three matrices instead of four.
+
+## The bottleneck, and why attention took over
+In the 2014 **encoder–decoder** (sequence-to-sequence) model for translation, one RNN reads the source sentence and its final state $$h_T$$ initializes a second RNN that writes the translation. Everything about the source, however long, must pass through that one fixed-size vector. Translation quality dropped markedly on long sentences.
+
+**Attention** (Bahdanau, Cho and Bengio, 2014) removed this bottleneck: at each output step the decoder computes a [[Softmax]]-weighted average of *all* encoder states, choosing which source words to look at. The [[Attention]] note develops this mechanism. The [[Transformer]] (2017) then removed the recurrence altogether, for two reasons that follow from this note:
+
+- **Path length.** In an RNN, information from step 1 reaches step $$T$$ through $$T - 1$$ applications of the recurrence, and gradients travel the same long path. In self-attention every token reaches every other in one step.
+- **Parallelism.** $$h_t$$ cannot be computed before $$h_{t-1}$$, so training an RNN on a sequence of length $$T$$ takes $$T$$ sequential steps, each a small matrix–vector product that uses a GPU poorly. Attention processes all positions of a training sequence at once as large matrix products ([[How a GPU Works]]).
+
+The trade goes the other way at inference. An RNN carries a fixed-size state, so generating each new token costs the same and memory does not grow with context; a Transformer must keep a [[KV Cache]] that grows linearly with context. Recent **linear recurrent** architectures (state-space models such as Mamba, and RNN-like models such as RWKV) try to get both: their recurrences are linear in the state, which lets training run in parallel over the sequence (as a scan), while generation keeps a constant-size state. Whether they can fully match attention on tasks that need precise recall from long contexts is an active research question.
 
 ## Learn more
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 10 (Sequence Modeling: Recurrent and Recursive Nets).

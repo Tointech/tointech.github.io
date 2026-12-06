@@ -2,7 +2,7 @@
 title: Cosine Similarity
 status: leaf
 updated: 2026-12-05
-order: 7
+order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---

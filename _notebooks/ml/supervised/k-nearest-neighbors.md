@@ -1,7 +1,7 @@
 ---
 title: k-Nearest Neighbors
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 4
 tags: [supervised, geometry]
 aliases: [kNN]
@@ -12,22 +12,97 @@ parents: [Distance Measures]
 **Builds on:** [[Distance Measures]] · [[Euclidean Distance]] · [[Cosine Similarity]] · [[Overfitting and Generalization]]<br>**Leads to:** [[k-Means Clustering]] · [[Embeddings]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Predict what your neighbours say
 
-## To write
-- The rule: find the $$k$$ training points nearest to $$x$$; majority vote (classification) or average (regression).
-- Choosing $$k$$ with [[Train, Validation and Test Sets|validation]]: $$k = 1$$ overfits (jagged boundary), large $$k$$ underfits.
-- Figure: 2D two-class data with the decision regions for $$k = 1$$ and $$k = 15$$.
-- The distance matters: feature scaling, Euclidean vs cosine; the curse of dimensionality.
-- Cost: $$O(nd)$$ per query; approximate nearest-neighbour indexes for large-scale vector search.
-- Worked example: classify one point from five labelled neighbours by hand.
+To guess the price of a flat, look at the flats most like it (same district, similar size) and take their average price. To guess whether an email is spam, find the most similar emails you have already labelled and go with the majority. That is the whole **k-nearest-neighbours** rule:
+
+1. Given a query $$x$$, compute its distance to every training point $$x_1, \dots, x_n$$.
+2. Keep the $$k$$ closest; call this set $$N_k(x)$$.
+3. Classification: predict the majority label in $$N_k(x)$$. Regression: predict the average of their targets,
+
+$$
+\hat f(x) = \frac{1}{k} \sum_{i \in N_k(x)} y_i .
+$$
+
+There is no training phase: the "model" is the training set itself, which is why kNN is called a **non-parametric**, **instance-based** or **lazy** method. All the work happens at query time. The class fractions in the neighbourhood also give a probability estimate, $$\hat p(c \mid x) = \frac{1}{k} \sum_{i \in N_k(x)} [y_i = c]$$, where $$[\cdot]$$ is 1 when the condition holds: kNN is a local estimate of the conditional distribution, and the vote picks its most likely class.
+
+## Classifying one point by hand
+
+Query $$q = (2, 2)$$, five labelled points, Euclidean distance ([[Euclidean Distance]]):
+
+| point | label | distance to $$q$$ |
+|---|---|---|
+| (2, 3) | orange | $$1$$ |
+| (1, 1) | blue | $$\sqrt 2 = 1.414$$ |
+| (3, 1) | blue | $$\sqrt 2 = 1.414$$ |
+| (4, 3) | orange | $$\sqrt 5 = 2.236$$ |
+| (2, 5) | orange | $$3$$ |
+
+- $$k = 1$$: the nearest point is orange, so predict **orange**.
+- $$k = 3$$: one orange, two blue: predict **blue**.
+- $$k = 5$$: three orange, two blue: predict **orange**.
+
+The answer flips twice as $$k$$ grows, which is the first lesson: $$k$$ is not a detail. A common refinement weights each vote by $$1/d$$, so closer neighbours count more. With $$k = 5$$: orange gets $$1 + 1/2.236 + 1/3 = 1.78$$ and blue $$2 / 1.414 = 1.41$$, still orange; with $$k = 3$$, orange gets $$1$$ against blue's $$1.41$$, still blue. Weighting also breaks ties, which plain voting with an even $$k$$ (or more than two classes) can produce.
+
+## k is a capacity knob
+
+With $$k = 1$$, every training point is its own nearest neighbour, so the training error is zero whatever the data (unless identical inputs carry different labels). The decision boundary follows every noisy point and draws small islands around mislabelled ones: high variance. With $$k = n$$, every query gets the same answer, the overall majority class: maximal bias. In between, larger $$k$$ averages over a wider neighbourhood and gives smoother boundaries. A useful rule of thumb: the fit behaves as if it had about $$n/k$$ parameters (one per "neighbourhood"), so increasing $$k$$ lowers capacity.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":5,"metric":"euclidean","regions":true,"layout":"blobs"}'></div>
-<figcaption>Try it: click anywhere to classify that point by a vote of its k nearest neighbours (lines). With k = 1 the coloured decision regions are jagged islands around single points (high variance); slide k up to 15 and they become smooth (higher bias). Change the distance measure and the regions change shape too.</figcaption>
+<figcaption>Figure 1. Try it: click anywhere to classify that point by a vote of its k nearest neighbours (lines). With k = 1 the coloured decision regions are jagged islands around single points (high variance); slide k up to 15 and they become smooth (higher bias). Change the distance measure and the regions change shape too.</figcaption>
 </figure>
 
+### The bias-variance trade-off in one formula
+
+kNN regression makes the trade-off of [[Overfitting and Generalization]] explicit. Let $$y_i = f(x_i) + \varepsilon_i$$ with independent noise of variance $$\sigma^2$$, and treat the training inputs as fixed. The prediction at $$x$$ averages $$k$$ noisy targets, so
+
+$$
+\operatorname{Var}[\hat f(x)] = \frac{1}{k^2} \sum_{i \in N_k(x)} \operatorname{Var}[\varepsilon_i] = \frac{1}{k^2} \cdot k \sigma^2 = \frac{\sigma^2}{k},
+$$
+
+$$
+\text{bias}(x) = \mathbb{E}[\hat f(x)] - f(x) = \frac{1}{k} \sum_{i \in N_k(x)} f(x_i) - f(x) .
+$$
+
+The variance falls as $$1/k$$. The bias grows with $$k$$ because the $$k$$-th neighbour is farther away, so the average includes values of $$f$$ from places where it differs from $$f(x)$$. With $$k = 1$$ the variance is $$\sigma^2$$, as large as the noise itself. The best $$k$$ balances the two, and like every capacity setting it is chosen on validation data, typically by cross-validation over a grid such as $$k \in \{1, 3, 5, 11, 21, 51\}$$ ([[Train, Validation and Test Sets|Cross-Validation]]). Odd values avoid ties in two-class problems.
+
+### How good can it get?
+
+kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of $$x$$ gets arbitrarily close to $$x$$, so its label becomes a sample from (almost) the same conditional distribution $$p(y \mid x)$$. A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most **twice** the Bayes error, the error of the best possible classifier. And if $$k$$ grows with $$n$$ while $$k/n \to 0$$, the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how fast they kick in depends on the dimension, and that is the catch.
+
+## The distance is the model
+
+kNN has no weights to learn; everything it knows about similarity is in the distance function. So the choice of [[Distance Measures|distance]] and of feature representation is the modelling decision.
+
+**Scale the features.** With raw features, the one with the largest numerical range dominates the Euclidean distance. Income in dollars (differences of thousands) drowns out age in years (differences of tens), so "nearest" means "similar income", whatever else differs. Standardize each feature to mean 0 and variance 1 first, using statistics computed on the training data only. Trees do not care about scale; kNN cares about nothing else.
+
+**Pick the geometry.** Euclidean distance compares positions; [[Cosine Similarity|cosine distance]] compares only directions and ignores length, which is usually right for text and for learned [[Embeddings]] (a long document and a short one on the same topic should be neighbours). Changing the metric in Figure 1 changes the regions.
+
+**Irrelevant features hurt.** Every feature contributes to the distance whether or not it predicts the label. Add 20 pure-noise features and the true signal is a small part of each distance, so the neighbours become nearly random. Feature selection, or learning a representation in which distance means something, is what makes kNN work in practice.
+
+### The curse of dimensionality
+
+In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube $$[0, 1]^d$$. To capture a fraction $$r$$ of the data, a smaller cube needs volume $$r$$, so edge length $$r^{1/d}$$. For 1% of the data ($$r = 0.01$$): edge 0.1 in $$d = 2$$, but $$0.01^{1/10} = 0.63$$ in $$d = 10$$ and $$0.01^{1/100} = 0.95$$ in $$d = 100$$. The "neighbourhood" of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.
+
+Distances also **concentrate**: they become nearly equal. With 1,000 uniform points and a random query (a quick simulation), the ratio of the farthest to the nearest distance is about 136 in $$d = 2$$, 4.5 in $$d = 10$$, 1.4 in $$d = 100$$ and 1.1 in $$d = 1000$$. When the nearest point is barely nearer than the farthest, "nearest" carries little information. The reason: the squared distance is a sum of $$d$$ independent terms, its mean grows like $$d$$ and its spread only like $$\sqrt d$$.
+
+Real data escape the curse when they lie near a low-dimensional structure. Images have millions of pixels but natural images occupy a tiny, structured part of that space. This is why kNN on raw pixels is weak (the CS231n notes show it on CIFAR-10) while kNN on the [[Embeddings]] of a good network is strong: the network maps inputs to a space where distance tracks meaning.
+
+## Cost and approximate search
+
+Training costs nothing; prediction costs a lot. Brute force computes $$n$$ distances in $$d$$ dimensions, $$O(nd)$$ per query, and must store all $$n$$ points. A million 768-dimensional embeddings in float32 take $$10^6 \times 768 \times 4$$ bytes $$\approx 3.1$$ GB, and one query takes 768 million multiply-adds. Fine for one query on a GPU, too slow for thousands of queries per second.
+
+Exact speedups exist for low dimensions: **k-d trees** and ball trees prune whole regions that cannot contain a closer point, giving roughly logarithmic query time for $$d$$ up to about 10 to 20; beyond that the pruning fails (the curse again) and they degrade to brute force. For high-dimensional vectors, practice uses **approximate nearest-neighbour** (ANN) search, which returns most of the true neighbours much faster:
+
+- **Inverted file (IVF)**: cluster the database with [[k-Means Clustering|k-means]]; at query time, search only the points in the few clusters whose centres are nearest to the query.
+- **Product quantization**: compress each vector into a short code by quantizing chunks of it against small codebooks (k-means again), so distances can be approximated from table lookups and the whole database fits in memory.
+- **Graph indexes (HNSW)**: link each point to some of its neighbours, and answer a query by greedily walking the graph toward it.
+
+Libraries such as FAISS implement these; vector databases are built on them. This is how [[Retrieval-Augmented Generation]] finds the passages most similar to a question among millions: a kNN query with cosine similarity over embeddings. The trade-off is measured as **recall@k**, the fraction of the true $$k$$ nearest neighbours the index returns, against queries per second.
+
 ## Learn more
+
 - [CS231n notes: Image Classification](https://cs231n.github.io/classification/): nearest neighbour and kNN classifiers, with validation for choosing $$k$$.
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 2, section 2.2.3 (the classification setting, K-nearest neighbors).
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), ch. 13 "Prototype Methods and Nearest-Neighbors".

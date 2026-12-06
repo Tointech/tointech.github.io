@@ -1,27 +1,195 @@
 ---
 title: Sampling and Monte Carlo
-status: seed
-updated: 2026-12-05
-order: 7
+status: leaf
+updated: 2026-12-06
+order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
 ---
-> **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterised loss, REINFORCE, and every time a language model samples its next token.
+> **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterized loss, REINFORCE, and every time a language model samples its next token. Its one law, error $$\propto 1/\sqrt{n}$$, tells you what more samples can and cannot buy.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Estimating π with random darts
 
-## To write
-- The estimator $$\mathbb{E}[f(X)] \approx \frac{1}{n} \sum_{i=1}^{n} f(x_i)$$ with $$x_i \sim p$$: unbiased, and its standard error is $$\sigma / \sqrt{n}$$, so 100× more samples buy only 10× more accuracy.
-- How to draw samples: inverse-CDF sampling, sampling a categorical distribution (the next token), and $$x = \mu + \sigma \varepsilon$$ for a [[Gaussian]].
-- Importance sampling: sample from an easier $$q$$ and reweight by $$p(x)/q(x)$$; why its variance explodes when $$q$$ misses regions where $$p f$$ is large.
-- A glimpse of MCMC (Metropolis–Hastings) for distributions known only up to a constant.
-- Worked example idea: estimate $$\pi$$ by throwing $$n = 1000$$ random points in a square and counting those inside the quarter circle; the standard error is about $$0.05$$.
-- Figure idea: the running estimate of $$\pi$$ against $$n$$ on a log axis, with a shrinking $$\pm 2\sigma/\sqrt{n}$$ band.
+Throw $$n$$ darts uniformly at random into the unit square $$[0, 1]^2$$ and count how many land inside the quarter circle $$x^2 + y^2 \le 1$$. The quarter circle has area $$\pi/4$$ and the square has area 1, so each dart lands inside with probability $$p = \pi/4 \approx 0.785$$. If $$k$$ of the $$n$$ darts land inside, then $$k/n \approx \pi/4$$, and
+
+$$
+\hat\pi = 4\,\frac{k}{n} .
+$$
+
+One run with $$n = 1000$$ gave $$k = 783$$, so $$\hat\pi = 3.132$$, off by $$0.010$$. How far off should we expect to be? Each dart is a Bernoulli variable with variance $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, so one dart's contribution $$4 \cdot [\text{inside}]$$ has standard deviation $$4\sqrt{0.169} = 1.64$$. Averaging $$n$$ darts divides that by $$\sqrt{n}$$:
+
+$$
+\text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .
+$$
+
+So answers between about 3.04 and 3.24 (two standard errors either side) are what 1000 darts can honestly give. To get π to three decimals, an error of 0.0005, you need $$(1.64/0.0005)^2 \approx 10^7$$ darts. Monte Carlo is not a good way to compute π. It is, however, often the only way to compute the expectations ML cares about.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 300" width="560" role="img" aria-label="Running Monte Carlo estimate of pi against the number of points on a log axis, inside a shrinking two-standard-error band">
+<polygon class="fm" points="50.0,20.0 55.1,20.0 59.7,20.0 67.9,20.0 71.6,20.0 78.2,20.0 84.1,20.0 89.5,20.0 94.3,20.0 98.7,20.0 104.8,20.0 110.2,20.0 116.6,20.7 121.0,25.6 127.6,32.6 132.3,37.3 137.7,42.5 143.5,47.7 148.8,52.3 154.3,56.8 160.0,61.2 165.7,65.4 170.9,69.1 176.6,72.9 182.2,76.4 187.7,79.7 193.0,82.7 198.5,85.7 204.1,88.6 209.6,91.3 215.2,93.8 220.6,96.2 226.1,98.5 231.7,100.7 237.1,102.8 242.7,104.8 248.2,106.7 253.7,108.4 259.2,110.1 264.7,111.7 270.3,113.2 275.7,114.7 281.2,116.0 286.7,117.3 292.3,118.6 297.7,119.8 303.3,120.9 308.8,121.9 314.3,122.9 319.8,123.9 325.3,124.8 330.8,125.6 336.3,126.5 341.8,127.2 347.3,128.0 352.8,128.7 358.3,129.3 363.8,130.0 369.3,130.6 374.8,131.1 380.3,131.7 385.8,132.2 391.4,132.7 396.9,133.1 402.4,133.6 407.9,134.0 413.4,134.4 418.9,134.8 424.4,135.1 429.9,135.5 435.4,135.8 440.9,136.1 446.4,136.4 451.9,136.6 457.4,136.9 462.9,137.2 468.4,137.4 473.9,137.6 479.4,137.8 484.9,138.0 490.4,138.2 496.0,138.4 501.5,138.6 507.0,138.7 512.5,138.9 518.0,139.0 523.5,139.2 529.0,139.3 534.5,139.4 540.0,139.6 540.0,144.1 534.5,144.2 529.0,144.3 523.5,144.5 518.0,144.6 512.5,144.8 507.0,144.9 501.5,145.1 496.0,145.3 490.4,145.4 484.9,145.6 479.4,145.8 473.9,146.1 468.4,146.3 462.9,146.5 457.4,146.8 451.9,147.0 446.4,147.3 440.9,147.6 435.4,147.9 429.9,148.2 424.4,148.6 418.9,148.9 413.4,149.3 407.9,149.7 402.4,150.1 396.9,150.5 391.4,151.0 385.8,151.5 380.3,152.0 374.8,152.5 369.3,153.1 363.8,153.7 358.3,154.3 352.8,155.0 347.3,155.7 341.8,156.4 336.3,157.2 330.8,158.0 325.3,158.9 319.8,159.8 314.3,160.7 308.8,161.7 303.3,162.8 297.7,163.9 292.3,165.1 286.7,166.3 281.2,167.6 275.7,169.0 270.3,170.4 264.7,172.0 259.2,173.6 253.7,175.2 248.2,177.0 242.7,178.9 237.1,180.9 231.7,182.9 226.1,185.1 220.6,187.4 215.2,189.8 209.6,192.4 204.1,195.1 198.5,198.0 193.0,200.9 187.7,204.0 182.2,207.2 176.6,210.8 170.9,214.6 165.7,218.2 160.0,222.5 154.3,226.9 148.8,231.4 143.5,235.9 137.7,241.2 132.3,246.4 127.6,251.1 121.0,258.1 116.6,260.0 110.2,260.0 104.8,260.0 98.7,260.0 94.3,260.0 89.5,260.0 84.1,260.0 78.2,260.0 71.6,260.0 67.9,260.0 59.7,260.0 55.1,260.0 50.0,260.0"/>
+<line class="grid" x1="50.0" y1="20" x2="50.0" y2="260"/>
+<text class="ts tc" x="50.0" y="275">10</text>
+<line class="grid" x1="172.5" y1="20" x2="172.5" y2="260"/>
+<text class="ts tc" x="172.5" y="275">100</text>
+<line class="grid" x1="295.0" y1="20" x2="295.0" y2="260"/>
+<text class="ts tc" x="295.0" y="275">1,000</text>
+<line class="grid" x1="417.5" y1="20" x2="417.5" y2="260"/>
+<text class="ts tc" x="417.5" y="275">10,000</text>
+<line class="grid" x1="540.0" y1="20" x2="540.0" y2="260"/>
+<text class="ts tc" x="540.0" y="275">100,000</text>
+<line class="grid" x1="50" y1="216.4" x2="540" y2="216.4"/>
+<text class="ts" x="22" y="220.4">2.8</text>
+<line class="grid" x1="50" y1="172.7" x2="540" y2="172.7"/>
+<text class="ts" x="22" y="176.7">3.0</text>
+<line class="grid" x1="50" y1="129.1" x2="540" y2="129.1"/>
+<text class="ts" x="22" y="133.1">3.2</text>
+<line class="grid" x1="50" y1="85.5" x2="540" y2="85.5"/>
+<text class="ts" x="22" y="89.5">3.4</text>
+<line class="grid" x1="50" y1="41.8" x2="540" y2="41.8"/>
+<text class="ts" x="22" y="45.8">3.6</text>
+<line class="ax" x1="50" y1="260" x2="540" y2="260"/>
+<line class="c2 dash" x1="50" y1="141.8" x2="540" y2="141.8"/>
+<text class="t" x="526" y="135.8">π</text>
+<path class="c1 thick" d="M50.0,41.8 L55.1,33.9 L59.7,27.3 L67.9,79.2 L71.6,70.9 L78.2,108.6 L84.1,92.3 L89.5,120.8 L94.3,144.3 L98.7,129.1 L104.8,110.4 L110.2,95.3 L116.6,104.2 L121.0,138.3 L127.6,137.2 L132.3,121.7 L137.7,105.6 L143.5,90.0 L148.8,118.2 L154.3,102.0 L160.0,120.3 L165.7,123.1 L170.9,134.5 L176.6,132.3 L182.2,121.8 L187.7,118.6 L193.0,132.7 L198.5,131.2 L204.1,128.1 L209.6,128.2 L215.2,122.8 L220.6,117.1 L226.1,126.5 L231.7,123.9 L237.1,117.7 L242.7,120.2 L248.2,120.7 L253.7,125.3 L259.2,132.5 L264.7,139.6 L270.3,140.8 L275.7,147.6 L281.2,150.1 L286.7,141.1 L292.3,143.8 L297.7,143.5 L303.3,142.8 L308.8,140.5 L314.3,138.1 L319.8,143.0 L325.3,141.7 L330.8,147.4 L336.3,145.7 L341.8,149.0 L347.3,148.5 L352.8,148.0 L358.3,144.9 L363.8,146.3 L369.3,145.4 L374.8,142.0 L380.3,143.2 L385.8,141.3 L391.4,141.4 L396.9,140.7 L402.4,142.4 L407.9,140.2 L413.4,142.3 L418.9,142.6 L424.4,145.9 L429.9,145.9 L435.4,145.0 L440.9,144.2 L446.4,144.1 L451.9,144.4 L457.4,143.9 L462.9,142.3 L468.4,143.1 L473.9,143.7 L479.4,143.5 L484.9,143.3 L490.4,142.9 L496.0,142.8 L501.5,143.5 L507.0,143.7 L512.5,143.3 L518.0,143.6 L523.5,144.1 L529.0,143.3 L534.5,143.2 L540.0,143.2"/>
+<text class="ts tc" x="295" y="292">number of points n (log scale)</text>
+<text class="ts" x="380" y="36">shaded: π ± 2·1.64/√n</text>
+</svg>
+<figcaption>Figure 1. One run of the dart estimate of π as darts accumulate (blue), on a log axis. The shaded band is π ± 2 standard errors, 2 · 1.64/√n. The estimate wanders a lot early, then settles inside the shrinking band; each factor of 100 in n narrows the band only by a factor of 10. This run ends at 3.132 after 1,000 darts and 3.135 after 100,000.</figcaption>
+</figure>
+
+## The Monte Carlo estimator
+
+The dart game is a special case of a general recipe. To estimate an expectation $$\mu = \mathbb{E}_{X \sim p}[f(X)]$$ for some distribution $$p$$ and function $$f$$, draw independent samples $$x_1, \dots, x_n \sim p$$ and average:
+
+$$
+\hat\mu_n = \frac{1}{n} \sum_{i=1}^{n} f(x_i) .
+$$
+
+(For π: $$X$$ is a uniform point in the square and $$f(X) = 4 \cdot [X \text{ inside}]$$.) Two properties make it work, both from [[Expectation and Variance]].
+
+**Unbiased.** By linearity of expectation,
+
+$$
+\mathbb{E}[\hat\mu_n] = \frac{1}{n} \sum_{i=1}^{n} \mathbb{E}[f(x_i)] = \frac{1}{n} \cdot n\mu = \mu .
+$$
+
+On average the estimate is exactly right, for every $$n$$, even $$n = 1$$.
+
+**Variance shrinks like 1/n.** Let $$\sigma^2 = \mathrm{Var}[f(X)]$$. The samples are independent, so variances add:
+
+$$
+\mathrm{Var}[\hat\mu_n] = \frac{1}{n^2} \sum_{i=1}^{n} \mathrm{Var}[f(x_i)] = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n} .
+$$
+
+The **standard error** is the square root, $$\sigma/\sqrt{n}$$. By the central limit theorem, $$\hat\mu_n$$ is approximately Gaussian for large $$n$$, so $$\hat\mu_n \pm 2\sigma/\sqrt{n}$$ is roughly a 95% interval. In practice $$\sigma$$ is unknown and you plug in the sample standard deviation of the $$f(x_i)$$.
+
+Two consequences shape all of Monte Carlo:
+
+- **Square-root returns.** 100× more samples buy only 10× less error. Halving the error costs 4× the compute. So the main lever is not $$n$$ but $$\sigma$$: methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) matter more than raw sample counts.
+- **No curse of dimensionality in the rate.** The error $$\sigma/\sqrt{n}$$ does not mention the dimension of $$X$$. A grid with 10 points per axis needs $$10^{100}$$ evaluations in 100 dimensions; Monte Carlo needs as many samples as $$\sigma$$ demands. Dimension can still hurt through $$\sigma$$ itself, but the method does not fail by construction. That is why ML, where $$X$$ is an image or a sequence, runs on sampling.
+
+**A mini-batch gradient is a Monte Carlo estimate.** The training loss is an average over the dataset, $$\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]$$. A mini-batch of $$B$$ random examples is a Monte Carlo estimate of it: unbiased, with variance $$\sigma^2/B$$. Everything in [[Stochastic Gradient Descent]] about noise and batch size is this section applied to gradients.
+
+## How to draw samples
+
+The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U \sim \mathrm{Uniform}(0, 1)$$; everything else is built from those.
+
+### Inverse-CDF sampling
+
+Let $$F(x) = P(X \le x)$$ be the cumulative distribution function of a continuous distribution, with inverse $$F^{-1}$$. Then $$X = F^{-1}(U)$$ has exactly that distribution:
+
+$$
+P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x) .
+$$
+
+The first step applies the increasing function $$F$$ to both sides; the second uses that $$P(U \le a) = a$$ for a uniform $$U$$. Example: the exponential distribution with rate $$\lambda$$ has $$F(x) = 1 - e^{-\lambda x}$$. Solving $$u = 1 - e^{-\lambda x}$$ gives $$x = -\ln(1 - u)/\lambda$$. With $$\lambda = 2$$ and $$u = 0.5$$: $$x = \ln 2 / 2 = 0.347$$, the median, as it should be.
+
+### Sampling the next token
+
+A language model outputs a categorical distribution over its vocabulary. The discrete version of inverse-CDF sampling: lay the probabilities end to end on $$[0, 1]$$ and see where $$u$$ falls. For tokens (cat, dog, bird) with probabilities $$(0.66, 0.24, 0.10)$$, the cumulative sums are $$(0.66, 0.90, 1.00)$$. A draw $$u = 0.8$$ lands in $$(0.66, 0.90]$$, so the sample is *dog*. Each token is chosen with probability equal to the length of its interval. [[Decoding and Sampling]] modifies the distribution first (temperature, top-k, top-p) and then does exactly this.
+
+An equivalent trick, useful because it avoids normalizing: with logits $$z_k$$, add independent Gumbel noise $$g_k = -\ln(-\ln u_k)$$ and take $$\arg\max_k (z_k + g_k)$$. The result is distributed as $$\operatorname{softmax}(z)$$ (the **Gumbel-max trick**).
+
+### Gaussians and the reparameterization trick
+
+For a [[Gaussian]], sample standard normal noise $$\varepsilon \sim \mathcal{N}(0, 1)$$ (libraries use transforms such as Box–Muller) and set
+
+$$
+x = \mu + \sigma \varepsilon .
+$$
+
+Scaling by $$\sigma$$ multiplies the variance by $$\sigma^2$$ and shifting by $$\mu$$ moves the mean, so $$x \sim \mathcal{N}(\mu, \sigma^2)$$. This innocent formula matters for learning. Suppose $$\mu$$ and $$\sigma$$ are outputs of a network and you want the gradient of $$\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]$$ with respect to them. Written as $$\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]$$, the randomness no longer depends on the parameters, so the gradient moves inside the expectation:
+
+$$
+\frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
+$$
+
+which a single sample estimates without bias. This **reparameterization trick** is how [[Autoencoders and VAEs|VAEs]] backpropagate through their sampled latent code.
+
+## The score-function estimator
+
+When the samples are discrete (tokens, actions) there is no $$\mu + \sigma\varepsilon$$ to differentiate through. The general alternative differentiates the probability instead. For a distribution $$p_\theta$$ with parameters $$\theta$$:
+
+$$
+\nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .
+$$
+
+The middle step uses $$\nabla p = p\, \nabla \log p$$. Now the gradient is again an expectation under $$p_\theta$$, so sampling estimates it. This is **REINFORCE**, the core of [[Policy Gradients]] and of RL fine-tuning of language models. It works for any $$f$$, even a non-differentiable reward, but its variance is high: $$f$$ multiplies the whole score. Subtracting a **baseline** $$b$$, using $$(f(x) - b)$$, keeps it unbiased (because $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$) and can cut the variance a lot.
+
+## Importance sampling
+
+Sometimes you cannot sample from $$p$$, or sampling from $$p$$ wastes effort because the interesting part of $$f$$ is rare. Sample from an easier **proposal** $$q$$ instead and reweight:
+
+$$
+\mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .
+$$
+
+(The same holds with integrals.) This needs $$q(x) > 0$$ wherever $$p(x) f(x) \neq 0$$. The estimator $$\frac1n \sum_i w(x_i) f(x_i)$$ with $$x_i \sim q$$ is unbiased.
+
+### A rare event
+
+Estimate $$P(X > 4)$$ for $$X \sim \mathcal{N}(0, 1)$$. The true value is $$3.17 \times 10^{-5}$$. Plain Monte Carlo with $$n = 10{,}000$$ samples expects $$0.3$$ hits: most runs see none and report 0. Its relative standard error is about 180%.
+
+Now sample from $$q = \mathcal{N}(4, 1)$$, which puts half its samples past 4. The weight is the ratio of the two Gaussian densities:
+
+$$
+w(x) = \frac{e^{-x^2/2}}{e^{-(x - 4)^2/2}} = e^{-4x + 8} .
+$$
+
+With the same 10,000 samples, the relative standard error drops to about 2%. That is a variance reduction of several thousand times, from choosing where to look.
+
+### When it goes wrong
+
+The variance of the importance-sampling estimator is governed by $$\mathbb{E}_q[w^2 f^2]$$. If $$q$$ is small where $$p\,\lvert f \rvert$$ is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: $$q$$ should have heavier tails than $$p$$, not lighter; the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$; and the **effective sample size** $$(\sum_i w_i)^2 / \sum_i w_i^2$$ tells you how many samples your weighted set is really worth.
+
+If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias.
+
+Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, and PPO clips that ratio precisely because large weights blow up the variance.
+
+## Markov chain Monte Carlo
+
+Some distributions are known only up to a normalizing constant, $$p(x) = \tilde p(x)/Z$$ with $$Z$$ intractable, typically a Bayesian posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). You can evaluate $$\tilde p$$ but not sample from $$p$$ directly. **Markov chain Monte Carlo** builds a random walk whose long-run distribution is $$p$$.
+
+The **Metropolis–Hastings** algorithm, from the current point $$x$$:
+
+1. Propose $$x' \sim q(x' \mid x)$$, e.g. $$x' = x + 0.5\,\varepsilon$$ with Gaussian $$\varepsilon$$.
+2. Compute the acceptance probability
+
+$$
+a = \min\left(1,\ \frac{\tilde p(x')\, q(x \mid x')}{\tilde p(x)\, q(x' \mid x)}\right) .
+$$
+
+3. With probability $$a$$ move to $$x'$$; otherwise stay at $$x$$ (and count $$x$$ again).
+
+$$Z$$ cancels in the ratio, which is the whole point. For a symmetric proposal the $$q$$ terms cancel too: always accept moves uphill in $$\tilde p$$, and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy **detailed balance**, $$p(x) T(x \to x') = p(x') T(x' \to x)$$, so the flow between any two points is equal in both directions and $$p$$ is left unchanged by a step.
+
+The price: successive samples are correlated, the chain needs a **burn-in** period to forget its start, and $$n$$ correlated samples are worth fewer independent ones, so the $$\sigma/\sqrt{n}$$ law holds only with a smaller effective $$n$$. Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along $$\nabla \log \tilde p$$ plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in [[Diffusion Models]].
 
 ## Learn more
+
 - [Deep Learning book](https://www.deeplearningbook.org/): ch. 17 (Monte Carlo Methods), sampling, importance sampling and Markov chain Monte Carlo.
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): the parts on sampling and simulation, and the central limit theorem behind the $$1/\sqrt{n}$$ error.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): the Monte Carlo inference chapters of book 2.

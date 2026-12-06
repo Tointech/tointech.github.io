@@ -1,31 +1,176 @@
 ---
 title: FlashAttention
-status: seed
-updated: 2026-12-05
-order: 4
+status: leaf
+updated: 2026-12-06
+order: 7
 tags: [scaling, attention]
 ---
-> **Why it matters.** Standard attention writes the full $$n \times n$$ score matrix to slow GPU memory and reads it back, so for long sequences it is limited by memory traffic, not arithmetic. FlashAttention computes exactly the same result in tiles that stay in fast on-chip SRAM, cutting memory from $$O(n^2)$$ to $$O(n)$$ and making long-context training and inference practical.
+> **Why it matters.** Standard attention writes the full $$n \times n$$ score matrix to slow GPU memory and reads it back, so for long sequences it is limited by memory traffic, not arithmetic, and its activations grow quadratically. FlashAttention computes exactly the same result in tiles that stay in fast on-chip SRAM, cutting extra memory from $$O(n^2)$$ to $$O(n)$$ and HBM traffic by an order of magnitude. It is the default attention kernel in modern training and inference, and the reason long contexts are practical.
 
 **Builds on:** [[Attention]] · [[Softmax]] · [[Numerical Stability]] · [[Memory Hierarchy and Bandwidth]] · [[Roofline Model]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[KV Cache]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Where standard attention spends its time
+One attention head computes, for $$n$$ tokens and head size $$d$$ ([[Attention#Scaled dot-product attention|scaled dot-product attention]]),
 
-## To write
-- The problem: naive attention computes $$S = QK^\top$$, $$P = \mathrm{softmax}(S)$$, $$O = PV$$ as separate kernels; $$S$$ and $$P$$ are $$n \times n$$ and make round trips through HBM — a memory-bound pattern on the [[Roofline Model|roofline]].
-- Tiling: load blocks of $$Q$$, $$K$$, $$V$$ into SRAM, compute a block of scores, and immediately use it — the $$n \times n$$ matrix is never stored.
-- Online softmax: keep a running max $$m$$ and running sum $$\ell$$ per row and rescale earlier partial outputs by $$e^{m_{\text{old}} - m_{\text{new}}}$$ — the same max-shift trick as [[Numerical Stability|Log-Sum-Exp]], applied incrementally; the result is exact, not an approximation.
-- Backward pass: recompute the score blocks from $$Q$$, $$K$$ and the saved row statistics instead of storing $$P$$ — more FLOPs, far fewer bytes, faster overall.
-- Worked example idea: HBM bytes moved by naive vs tiled attention for $$n = 4096$$, $$d_{\text{head}} = 128$$, one head, and the activation memory saved per layer (the 86 GB example in [[FLOPs and Memory of a Transformer|Counting FLOPs]]).
-- Figure idea: the $$n \times n$$ score matrix split into tiles, with one $$Q$$-block row sweeping over $$K/V$$ blocks while $$m$$ and $$\ell$$ update.
+$$
+S = \frac{QK^\top}{\sqrt{d}}, \qquad P = \mathrm{softmax}(S), \qquad O = PV ,
+$$
+
+with $$Q, K, V, O \in \mathbb{R}^{n \times d}$$ and $$S, P \in \mathbb{R}^{n \times n}$$, the softmax taken over each row. Written in PyTorch as three operations, this runs as (at least) three kernels, and each kernel starts and ends in HBM:
+
+1. read $$Q$$ and $$K$$, compute $$S$$, **write $$S$$** ($$n^2$$ numbers);
+2. **read $$S$$**, compute the row softmax, **write $$P$$** ($$n^2$$);
+3. **read $$P$$** and $$V$$, compute $$O$$, write $$O$$.
+
+Count the bytes for $$n = 4096$$, $$d = 128$$, one head, 2 bytes per number. The four $$n \times n$$ passes move $$4 \cdot 2n^2 = 8n^2$$ bytes, and reading $$Q, K, V$$ and writing $$O$$ adds $$4 \cdot 2nd = 8nd$$:
+
+$$
+8n^2 + 8nd = 134.2 + 4.2 \approx 138\ \text{MB}.
+$$
+
+The FLOPs are the two matmuls, $$2 \cdot 2n^2 d \approx 8.6 \times 10^9$$. On an A100 (about 312 TFLOP/s bf16, about 2.0 TB/s HBM) that is 28 µs of math against 69 µs of memory traffic. The arithmetic intensity is $$8.6 \times 10^9 / 1.38 \times 10^8 \approx 62$$ FLOPs per byte, well below the ridge point of about 156: the kernel is **memory-bound** on the [[Arithmetic Intensity and the Roofline Model|Roofline Model]], and the culprit is the $$n \times n$$ matrices, not $$Q$$, $$K$$, $$V$$. Real implementations are worse still, because scaling, masking and dropout each add another pass over an $$n \times n$$ matrix.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"attention","size":4096}'></div>
+<figcaption>Try it: naive attention for one head (d = 128) at sequence length 4096 sits on the bandwidth slope, left of the ridge. Switch the operation to FlashAttention at the same length: the FLOPs are identical, but the point jumps far to the right because the scores never touch HBM. Then vary the sequence length: naive attention never escapes the slope.</figcaption>
+</figure>
+
+There is a second problem, capacity. For training, $$P$$ must be kept for the backward pass. Summed over a model's layers and heads, that is the $$5as^2b$$ term of [[FLOPs and Memory of a Transformer#Activation memory|activation memory]]: about 86 GB for one 4096-token sequence of a 7B model. Quadratic memory, not quadratic FLOPs, is what first limits context length.
+
+The fix is to never write $$S$$ or $$P$$ to HBM at all: fuse the three steps into one kernel that keeps each piece of the score matrix in on-chip SRAM, uses it immediately, and throws it away. Two obstacles stand in the way. The scores must be computed in tiles small enough for SRAM, and the softmax of a row needs the *whole* row (its max and its sum) before any output can be formed. Online softmax removes the second obstacle.
+
+## Tiling the computation
+Cut $$Q$$ into row blocks of $$B_r$$ queries, and $$K$$, $$V$$ into blocks of $$B_c$$ keys. One thread block handles one $$Q$$ block:
+
+1. load the $$Q$$ block ($$B_r \times d$$) into SRAM;
+2. for each $$K/V$$ block in turn: load it ($$2 \times B_c \times d$$), compute the $$B_r \times B_c$$ tile of scores $$S_{ij} = Q_i K_j^\top / \sqrt{d}$$ in SRAM, fold it into the running softmax and output (next section), discard it;
+3. after the last $$K/V$$ block, normalize the output rows and write them to HBM, together with one number per row (the log-sum-exp, used by the backward pass).
+
+Different $$Q$$ blocks are independent, so the 108 SMs of an A100 work on different blocks, heads and sequences in parallel. The sizes must fit in SRAM. For $$d = 128$$ with $$B_r = 128$$ and $$B_c = 64$$, in bytes: the $$Q$$ block is $$128 \cdot 128 \cdot 2 = 32$$ KB, the $$K$$ and $$V$$ blocks $$2 \cdot 64 \cdot 128 \cdot 2 = 32$$ KB, the fp32 score tile $$128 \cdot 64 \cdot 4 = 32$$ KB and the fp32 output accumulator $$128 \cdot 128 \cdot 4 = 64$$ KB: 160 KB, within the 192 KB of one SM.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="flash-tiling" data-config='{"n":1024,"d":64,"block":128}'></div>
 <figcaption>Try it: one attention head with N = 1024 and d = 64, computed tile by tile. Press Step to load one K/V block and fill one tile of scores for the current Q block; the N × N matrix is never written to HBM. Change the block size: bigger blocks cut the K/V re-reads, until the tiles no longer fit in the SM’s fast memory.</figcaption>
 </figure>
 
+## Online softmax: normalizing a row you have not seen yet
+For one query row with scores $$s_1, \dots, s_n$$ and value vectors $$v_1, \dots, v_n$$, attention wants
+
+$$
+o = \frac{\sum_j e^{s_j - m} v_j}{\sum_j e^{s_j - m}}, \qquad m = \max_j s_j ,
+$$
+
+where subtracting the max is the usual guard against overflow ([[Numerical Stability#Softmax without overflow: the max-shift|the max-shift]]) and changes nothing, because it cancels between numerator and denominator. The trouble is that $$m$$ depends on all $$n$$ scores, and the tiles arrive one block at a time.
+
+The trick ([[Numerical Stability#Online softmax: the shift in streaming form|online softmax]]) is to keep three running quantities per row and fix them up when the max changes:
+
+- $$m$$: the max of the scores seen so far;
+- $$\ell = \sum_{\text{seen}} e^{s_j - m}$$: the shifted denominator so far;
+- $$\tilde o = \sum_{\text{seen}} e^{s_j - m} v_j$$: the shifted, unnormalized numerator so far.
+
+When a new block $$\mathcal{B}$$ arrives with block max $$m_{\mathcal{B}}$$:
+
+$$
+m' = \max(m, m_{\mathcal{B}}) ,
+$$
+
+$$
+\ell' = e^{m - m'}\, \ell + \sum_{j \in \mathcal{B}} e^{s_j - m'} ,
+$$
+
+$$
+\tilde o' = e^{m - m'}\, \tilde o + \sum_{j \in \mathcal{B}} e^{s_j - m'} v_j .
+$$
+
+**Why the correction is exact.** Every old term was computed relative to the old max. Multiplying it by $$e^{m - m'}$$ moves it to the new max:
+
+$$
+e^{m - m'} \sum_{\text{seen}} e^{s_j - m} v_j = \sum_{\text{seen}} e^{s_j - m + m - m'} v_j = \sum_{\text{seen}} e^{s_j - m'} v_j .
+$$
+
+So after the last block, $$\tilde o$$ and $$\ell$$ are exactly the numerator and denominator of the formula above, and $$o = \tilde o / \ell$$. Nothing is approximated; the only difference from standard attention is the order of floating-point additions. Since $$m' \ge m$$, the factor $$e^{m - m'}$$ is at most 1, so nothing overflows. In matrix form for a whole block, $$\sum_{j \in \mathcal{B}} e^{s_j - m'} v_j$$ is the tile of exponentiated scores times the $$V$$ block: a small matmul on the Tensor Cores.
+
+### One row in two blocks, by hand
+Take one query with scores $$s = (1, 2 \mid 3, 0)$$ against four keys, scalar values $$v = (10, 20 \mid 30, 40)$$, in two blocks of two.
+
+**Block 1** (scores 1, 2):
+
+$$
+m = 2, \qquad \ell = e^{-1} + e^{0} = 1.3679, \qquad \tilde o = 10\, e^{-1} + 20 = 23.679 .
+$$
+
+If we stopped here, $$\tilde o / \ell = 17.31$$ would be attention over the first two keys only.
+
+**Block 2** (scores 3, 0): the new max is $$m' = 3$$, so the correction factor is $$e^{2 - 3} = 0.3679$$:
+
+$$
+\ell' = 0.3679 \cdot 1.3679 + e^{0} + e^{-3} = 0.5032 + 1 + 0.0498 = 1.5530 ,
+$$
+
+$$
+\tilde o' = 0.3679 \cdot 23.679 + 30 \cdot e^{0} + 40\, e^{-3} = 8.711 + 30 + 1.991 = 40.702 .
+$$
+
+**Result:** $$o = 40.702 / 1.5530 = 26.209$$. The ordinary softmax of all four scores gives weights $$(0.087, 0.237, 0.644, 0.032)$$ and $$0.087 \cdot 10 + 0.237 \cdot 20 + 0.644 \cdot 30 + 0.032 \cdot 40 = 26.209$$: the same number.
+
+## How much traffic is left
+Count HBM bytes for the tiled kernel, for one head in bf16:
+
+- **compulsory:** read $$Q$$, $$K$$, $$V$$ once and write $$O$$ once: $$8nd$$ bytes, 4.2 MB for $$n = 4096$$, $$d = 128$$;
+- **re-reads:** each of the $$n / B_r$$ $$Q$$ blocks streams all of $$K$$ and $$V$$ ($$4nd$$ bytes), so $$4n^2 d / B_r$$ in total, minus the first pass already counted.
+
+With $$B_r = 128$$ the re-reads are $$4 \cdot 4096^2 \cdot 128 / 128 \approx 67$$ MB *if every one came from HBM*. But they are repeated reads of the same $$K$$ and $$V$$, which for one head occupy only $$2 \cdot 2nd = 2.1$$ MB, and the 40 MB L2 cache catches most of them. In practice the traffic is close to the compulsory 4.2 MB, about 30× less than the 138 MB of the naive version, and the intensity rises from 62 to well above the ridge point. The same FLOPs now run near the compute roof.
+
+The FlashAttention paper states the general result: with SRAM of size $$M$$, the tiled algorithm needs $$\Theta(n^2 d^2 / M)$$ HBM accesses against $$\Theta(nd + n^2)$$ for standard attention. The bound follows from the count above: the largest block that fits has $$B_r \propto M / d$$, so the re-reads $$n^2 d / B_r$$ become $$n^2 d^2 / M$$. For typical $$d$$ (64–128) and $$M$$ (around 100 KB), $$d^2 / M$$ is well below 1, so the tiled version always moves fewer bytes, and it never stores anything of size $$n^2$$. The extra memory is just $$m$$ and $$\ell$$ per row: $$O(n)$$.
+
+## The backward pass: recompute instead of store
+Training needs gradients with respect to $$Q$$, $$K$$, $$V$$ given $$dO = \partial L / \partial O$$. Row by row, with $$P$$ the attention weights:
+
+$$
+dV = P^\top dO , \qquad dP = dO\, V^\top ,
+$$
+
+$$
+dS_{ij} = P_{ij} \big( dP_{ij} - D_i \big), \qquad D_i = \sum_j P_{ij}\, dP_{ij} ,
+$$
+
+$$
+dQ = \frac{dS\, K}{\sqrt{d}} , \qquad dK = \frac{dS^\top Q}{\sqrt{d}} .
+$$
+
+The $$dS$$ line is the softmax Jacobian $$\partial P_{ij} / \partial S_{ik} = P_{ij} (\mathbb{1}[j = k] - P_{ik})$$ applied to each row:
+
+$$
+dS_{ik} = \sum_j dP_{ij}\, P_{ij} (\mathbb{1}[j = k] - P_{ik}) = P_{ik}\, dP_{ik} - P_{ik} \sum_j P_{ij}\, dP_{ij} = P_{ik} (dP_{ik} - D_i) .
+$$
+
+Every line needs $$P$$, the $$n \times n$$ matrix the forward pass refused to store. FlashAttention's answer is to **recompute** it, tile by tile, from $$Q$$ and $$K$$, which are in HBM anyway. It saved one number per row in the forward pass, the log-sum-exp $$L_i = m_i + \log \ell_i$$, which gives each weight directly with no running max:
+
+$$
+P_{ij} = e^{s_{ij} - L_i} .
+$$
+
+$$D_i$$ also has a cheap form that avoids the $$n \times n$$ matrices. Substitute $$dP_{ij} = dO_i \cdot v_j$$:
+
+$$
+D_i = \sum_j P_{ij}\, (dO_i \cdot v_j) = dO_i \cdot \sum_j P_{ij} v_j = dO_i \cdot o_i ,
+$$
+
+a dot product of two length-$$d$$ vectors that are both stored. So the backward pass, like the forward, streams over tiles, holding only blocks of $$Q, K, V, dO$$ and per-row numbers in SRAM.
+
+**More FLOPs, less time.** The forward pass does 2 matmuls of size $$n \times n \times d$$; a standard backward pass does 4 ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); recomputing $$S$$ adds a fifth. Total attention FLOPs grow from 6 to 7 such matmuls, about 17%. But the step was memory-bound, so trading a few FLOPs for many bytes makes it faster overall. This is the same logic as activation checkpointing, applied inside one kernel. And activation memory per layer drops from $$O(n^2)$$ per head to $$O(n)$$: for the 7B model at 4096 tokens, the 86 GB of stored scores become $$32 \cdot 4096 \cdot 4$$ bytes $$\approx 0.5$$ MB of log-sum-exps per layer.
+
+## In practice
+- **Exact, and a drop-in.** The output equals standard attention up to floating-point rounding, so FlashAttention replaced the standard kernel without any change to models. PyTorch's `scaled_dot_product_attention` dispatches to a FlashAttention kernel when shapes and dtypes allow.
+- **Faster training.** The paper reports end-to-end speedups, for example about 3× for GPT-2 at sequence length 1K, and longer feasible contexts because memory is linear.
+- **Causal masks skip work.** With a causal mask, tiles entirely above the diagonal are all $$-\infty$$ and are skipped, about halving the FLOPs; only diagonal tiles need explicit masking.
+- **FLOPs are still quadratic.** FlashAttention removes the memory problem, not the $$O(n^2 d)$$ compute. At very long contexts the attention matmuls dominate the step ([[FLOPs and Memory of a Transformer#Attention FLOPs|Attention FLOPs]]), and approaches that change the attention pattern itself are needed.
+- **Later versions** keep the algorithm and improve the mapping to hardware: FlashAttention-2 reorganizes the loops for better parallelism across thread blocks and warps, and FlashAttention-3 exploits the asynchronous units and fp8 Tensor Cores of H100-class GPUs.
+- **Decoding is different.** At inference, one new query attends to a long [[KV Cache]]. There is no $$n \times n$$ matrix to avoid; the cost is reading the cache, and kernels for this case split the keys over many thread blocks and combine the partial results with the same rescaling rule as online softmax.
+
 ## Learn more
-- [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): the IO-aware analysis, the tiled algorithm with online softmax, and the recomputation in the backward pass.
+- [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): the IO-aware analysis, the tiled algorithm with online softmax (Algorithm 1), the recomputation in the backward pass, and the IO complexity theorem.
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): why memory bandwidth, not FLOPs, limits most operations, and why kernel fusion helps.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lectures on GPUs and kernels, where you implement a FlashAttention-style kernel yourself.
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): its chapters on Transformer math and inference, for where attention cost sits relative to the matmuls.

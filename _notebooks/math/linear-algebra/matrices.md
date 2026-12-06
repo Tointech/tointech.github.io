@@ -2,7 +2,7 @@
 title: Matrices
 status: leaf
 updated: 2026-12-05
-order: 3
+order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
 ---

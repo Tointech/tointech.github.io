@@ -1,25 +1,172 @@
 ---
 title: Residual Connections
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
 ---
-> **Why it matters.** Before 2015, adding layers past about 20 made networks *worse*, even on their training data, because gradients faded on the way down. A residual connection lets each block add a correction to its input instead of replacing it, and suddenly 100+ layer networks trained easily. Every modern CNN and every Transformer is built this way.
+> **Why it matters.** Before 2015, adding layers past about 20 made networks *worse*, even on their training data, because the optimizer could not find good weights for a deep stack. A residual connection lets each block add a correction to its input instead of replacing it, and suddenly networks with 100+ layers trained easily. Every modern CNN and every [[Transformer]] is built this way.
 
 **Builds on:** [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]]<br>**Leads to:** [[CNN]] · [[Transformer]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Deeper networks that train worse
+By 2015 the recipe for deep networks seemed complete: [[ReLU]] activations, He initialization and batch normalization ([[Initialization and Normalization]]). With them, a 20-layer convolutional network trained fine. Yet He, Zhang, Ren and Sun observed something strange when they went deeper. On CIFAR-10, a plain 56-layer network ended with **higher training error** than a 20-layer one.
 
-## To write
-- The degradation problem: a deeper plain network has higher *training* error than a shallower one, so it is an optimisation problem, not overfitting.
-- The block $$y = x + F(x)$$: the layers only learn the residual $$F$$, and doing nothing ($$F = 0$$) is easy.
-- Why gradients survive: $$\partial y / \partial x = I + \partial F / \partial x$$, so the identity gives every layer a direct path to the loss ([[Backpropagation]]).
-- Worked example idea: a scalar chain of 20 layers with local derivative 0.5 passes back $$0.5^{20} \approx 10^{-6}$$ of the gradient; with residual blocks whose $$F' = -0.1$$ it passes back $$0.9^{20} \approx 0.12$$.
-- Variants: projection shortcuts when shapes change, pre-activation / pre-norm blocks, and the "residual stream" view of the [[Transformer]].
-- Figure idea: a plain block next to a residual block, with the skip arrow going around two layers into a ⊕.
+That rules out the obvious explanations. It is not [[Overfitting]]: overfitting means low training error and high test error, and here the training error itself is worse. It is not vanishing gradients in the crude sense either: normalization kept the signals well-scaled. They called it the **degradation problem**, and it is an *optimization* failure, for a simple reason.
+
+**A deeper network can always do at least as well, in principle.** Take the trained 20-layer network and add 36 layers that each compute the identity. The result is a 56-layer network with exactly the same function and the same training error. So a solution at least as good exists; the optimizer just does not find it. Apparently, getting a stack of ReLU layers to (approximately) compute the identity is hard: it needs weights that are precisely tuned, and gradient descent from a random start does not land there.
+
+## The residual block
+The fix is to make the identity the default. Instead of asking a block of layers to learn the desired mapping $$H(x)$$ directly, let it learn the **residual** $$F(x) = H(x) - x$$ and add the input back:
+
+$$
+y = x + F(x) .
+$$
+
+Here $$x$$ is the block's input, $$F$$ is a small stack of layers (in the original ResNet: weight layer, BatchNorm, ReLU, weight layer, BatchNorm), and the addition is elementwise, so $$F(x)$$ must have the same shape as $$x$$. The connection that carries $$x$$ around $$F$$ is the **skip** (or shortcut) connection; it adds no parameters and almost no compute.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 320" width="560" role="img" aria-label="A plain two-layer block next to a residual block whose skip connection carries x around the two layers to an addition node">
+<defs><marker id="res-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"/></marker><marker id="res-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="f3" d="M0,0 L10,5 L0,10 Z"/></marker></defs>
+<text class="tb tc" x="130" y="22">plain block</text>
+<text class="t tc" x="130" y="300">x</text>
+<line class="c1" x1="130" y1="286" x2="130" y2="262" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="65" y="232" width="130" height="30" rx="5"/><rect class="ax" x="65" y="232" width="130" height="30" rx="5"/>
+<text class="t tc" x="130" y="252">weight layer</text>
+<line class="c1" x1="130" y1="232" x2="130" y2="202" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="65" y="172" width="130" height="30" rx="5"/><rect class="ax" x="65" y="172" width="130" height="30" rx="5"/>
+<text class="t tc" x="130" y="192">ReLU</text>
+<line class="c1" x1="130" y1="172" x2="130" y2="142" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="65" y="112" width="130" height="30" rx="5"/><rect class="ax" x="65" y="112" width="130" height="30" rx="5"/>
+<text class="t tc" x="130" y="132">weight layer</text>
+<line class="c1" x1="130" y1="112" x2="130" y2="56" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="90" y="30" width="80" height="26" rx="5"/><rect class="ax" x="90" y="30" width="80" height="26" rx="5"/><text class="t tc" x="130" y="48">ReLU</text>
+<text class="ts" x="178" y="47">y = H(x)</text>
+<text class="tb tc" x="380" y="22">residual block</text>
+<text class="t tc" x="380" y="300">x</text>
+<line class="c1" x1="380" y1="286" x2="380" y2="262" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="315" y="232" width="130" height="30" rx="5"/><rect class="ax" x="315" y="232" width="130" height="30" rx="5"/>
+<text class="t tc" x="380" y="252">weight layer</text>
+<line class="c1" x1="380" y1="232" x2="380" y2="202" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="315" y="172" width="130" height="30" rx="5"/><rect class="ax" x="315" y="172" width="130" height="30" rx="5"/>
+<text class="t tc" x="380" y="192">ReLU</text>
+<line class="c1" x1="380" y1="172" x2="380" y2="142" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="315" y="112" width="130" height="30" rx="5"/><rect class="ax" x="315" y="112" width="130" height="30" rx="5"/>
+<text class="t tc" x="380" y="132">weight layer</text>
+<line class="c1" x1="380" y1="112" x2="380" y2="90" marker-end="url(#res-arrow)"/>
+<circle class="fb" cx="380" cy="79" r="11"/><circle class="ax" cx="380" cy="79" r="11"/><text class="tb tc" x="380" y="84">+</text>
+<path class="c3 thick" d="M380,270 H485 V79 H393" fill="none" marker-end="url(#res-arrow2)"/>
+<text class="ts" x="490" y="175">identity</text><text class="ts" x="490" y="189">(skip)</text>
+<text class="ts" x="282" y="175">F(x)</text>
+<line class="c1" x1="380" y1="68" x2="380" y2="56" marker-end="url(#res-arrow)"/>
+<rect class="fm" x="340" y="30" width="80" height="26" rx="5"/><rect class="ax" x="340" y="30" width="80" height="26" rx="5"/><text class="t tc" x="380" y="48">ReLU</text>
+<text class="ts" x="428" y="47">y = ReLU(x + F(x))</text>
+</svg>
+<figcaption>Figure 1. A plain block must learn the whole mapping H(x). A residual block learns only the correction F(x); the green skip carries x unchanged around the two layers and adds it back at ⊕. If F’s weights are near zero, the block is (nearly) the identity, and the gradient from y reaches x along the skip without passing through any weight layer.</figcaption>
+</figure>
+
+Now "do nothing" means $$F(x) = 0$$, which is what a block with small weights already computes. The extra 36 layers of the thought experiment are free: if they are not useful they stay near zero, and the network behaves like the shallower one. If they are useful, each block learns a *correction* to what came before. Empirically, the learned residuals in trained ResNets are indeed small, so the reformulation matches what the network wants to do.
+
+With residual blocks, the 56-layer network trains to *lower* error than the 20-layer one, as it should, and the same paper trained a 152-layer network on ImageNet that won the 2015 ImageNet classification challenge. A follow-up trained a 1,001-layer ResNet on CIFAR-10.
+
+## Why gradients survive
+The backward pass explains the effect more precisely. Differentiate the block:
+
+$$
+\frac{\partial y}{\partial x} = I + \frac{\partial F}{\partial x} .
+$$
+
+The identity matrix $$I$$ comes from the skip. By the [[Chain Rule]] the gradient reaching the block's input is
+
+$$
+\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + \Big( \frac{\partial F}{\partial x} \Big)^{\!\top} \frac{\partial L}{\partial y} .
+$$
+
+The first term delivers the upstream gradient **unchanged**, whatever $$F$$ does. However small or badly conditioned the Jacobian of $$F$$ is, the gradient still gets through.
+
+### Twenty layers by hand
+Take a scalar chain of 20 layers, each with local derivative $$0.5$$ (a saturating activation times a smallish weight, say). [[Backpropagation]] multiplies the local derivatives, so the gradient reaching the first layer is
+
+$$
+0.5^{20} \approx 9.5 \times 10^{-7}
+$$
+
+of the gradient at the top: the first layers get essentially nothing.
+
+Now make each layer a residual block $$y = x + F(x)$$ whose branch has a small negative derivative, $$F' = -0.1$$. Each block's derivative is $$1 + F' = 0.9$$, and the product over 20 blocks is
+
+$$
+0.9^{20} \approx 0.12 .
+$$
+
+The branches are as "weak" as before, yet 12% of the gradient survives instead of a millionth. With $$F' = 0$$ it would be exactly 1. The general lesson: in a plain network the per-layer factor is whatever the layer happens to be, and it gets raised to the power $$L$$; in a residual network the per-layer factor is $$1$$ plus a small number, and $$(1 + \delta)^L$$ stays moderate when $$\lvert \delta \rvert$$ is around $$1/L$$ or smaller.
+
+### Many paths of different lengths
+Unroll three blocks, $$x_3 = x_2 + F_3(x_2)$$ and so on, and multiply out the Jacobians:
+
+$$
+\frac{\partial x_3}{\partial x_0} = (I + J_3)(I + J_2)(I + J_1)
+$$
+
+$$
+= I + J_1 + J_2 + J_3 + J_2 J_1 + J_3 J_1 + J_3 J_2 + J_3 J_2 J_1 .
+$$
+
+Each term is one path through the network: the skip at some blocks, the branch at others. With $$L$$ blocks there are $$2^{L}$$ paths, and their lengths follow a binomial distribution, mostly around $$L/2$$. The gradient is a sum over all of them, and the short paths, which pass through few Jacobians, carry most of it. One reading (Veit et al., 2016) is that a ResNet behaves like an ensemble of many shallower networks sharing weights. Consistent with this, deleting a single middle block of a trained ResNet hurts accuracy only slightly, while deleting one layer of a plain network destroys it.
+
+## ResNet in practice
+### Basic and bottleneck blocks
+The **basic block** is two 3×3 convolutions with BatchNorm, a ReLU in between, and a final ReLU after the addition (the right side of Figure 1). Deeper ResNets (50, 101 and 152 layers) use a cheaper **bottleneck block**: a 1×1 convolution reduces the channels, a 3×3 convolution works in the reduced space, and another 1×1 convolution expands back. For 256 channels reduced to 64, ignoring biases:
+
+$$
+\text{basic, two 3×3 at 256 channels:} \quad 2 \cdot 9 \cdot 256^2 = 1{,}179{,}648 \text{ weights},
+$$
+
+$$
+\text{bottleneck, 256→64→64→256:} \quad 256 \cdot 64 + 9 \cdot 64^2 + 64 \cdot 256 = 69{,}632 \text{ weights}.
+$$
+
+The bottleneck is about 17 times cheaper, which is what makes 50+ layers affordable ([[CNN]] counts convolution parameters).
+
+### When shapes change
+The addition $$x + F(x)$$ needs matching shapes. When a stage halves the spatial resolution and doubles the channels, the skip itself must change shape: ResNet uses a **projection shortcut**, a 1×1 convolution with stride 2, $$y = W_s x + F(x)$$. It is used only at those few transitions; everywhere else the skip stays a pure identity, because the identity is what guarantees the clean gradient path.
+
+### Where to put the ReLU and the normalization
+In the original block the final ReLU sits *after* the addition, so the skip path passes through a nonlinearity at every block. The **pre-activation** ResNet (He et al., 2016) moves BatchNorm and ReLU to the start of the branch,
+
+$$
+y = x + F\big(\mathrm{ReLU}(\mathrm{BN}(x))\big) ,
+$$
+
+so that nothing at all sits on the skip path. Then $$x_L = x_\ell + \sum_{k > \ell} F_k(\cdot)$$ exactly, and the gradient from the loss reaches every block through a pure identity. This is what made the 1,001-layer network train.
+
+The same choice reappears in Transformers as **post-norm** (LayerNorm after the addition, the original design) versus **pre-norm** (LayerNorm at the start of each branch, GPT-2 and nearly every model since); pre-norm is easier to train for the same reason. The [[Transformer]] note compares the two.
+
+### The stream grows with depth
+There is a price for the clean path. If the branch outputs are roughly independent of the stream, their variances add:
+
+$$
+\mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,
+$$
+
+so the stream's variance grows linearly with the number of blocks. Two remedies are standard. One is to start each branch near zero, by setting the last BatchNorm scale $$\gamma$$ of every residual branch to 0 (each block then starts as the exact identity). The other, used in GPT-2, scales the initial weights of each branch's output layer by $$1/\sqrt{N}$$ for $$N$$ residual blocks, so the sum has variance independent of depth ([[Initialization and Normalization]]).
+
+## The residual stream in Transformers
+A Transformer applies the same idea to two kinds of sublayer, attention and MLP, each added to a running vector:
+
+$$
+x_\ell = x_{\ell-1} + f_\ell(x_{\ell-1}) , \qquad x_L = x_0 + \sum_{\ell=1}^{L} f_\ell(x_{\ell-1}) .
+$$
+
+The final representation of a token is its embedding plus the sum of everything every sublayer wrote. This **residual stream** view treats the vector as a shared communication channel: [[Attention]] heads read from it and write information moved from other tokens; MLPs read it and write transformed features. Because nothing overwrites the stream, a late layer can read what an early layer wrote. Much of the interpretability work on language models is phrased in these terms, and it explains why a layer can often be removed from a trained model with only a modest loss.
+
+## Other kinds of skip connection
+Not every skip is a residual addition:
+
+- **Concatenation.** DenseNet feeds each layer the concatenation of all previous feature maps. The U-Net, used for segmentation and as the denoiser in many [[Diffusion Models]], concatenates encoder features onto the decoder at the same resolution, so fine spatial detail skips the bottleneck. These skips carry *information*; the gradient-path argument applies to them only loosely.
+- **Gated skips.** Highway networks, from the same year as ResNet, use $$y = T(x) \odot F(x) + (1 - T(x)) \odot x$$ with a learned gate $$T$$. The [[RNN|LSTM]] cell state is the same idea along time: a mostly-additive update that lets information and gradients survive many steps. ResNet's contribution was to show that the *ungated* identity is enough, and simpler.
 
 ## Learn more
 - [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): ch. 11 (Residual networks), including why they help gradients and how they interact with normalization.

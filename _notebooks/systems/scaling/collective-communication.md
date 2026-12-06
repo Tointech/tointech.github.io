@@ -1,27 +1,233 @@
 ---
 title: Collective Communication
-status: seed
-updated: 2026-12-05
-order: 7
+status: leaf
+updated: 2026-12-06
+order: 2
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
 ---
-> **Why it matters.** As soon as a model trains or serves on more than one GPU, the GPUs must exchange gradients, activations or weight shards at every step. A few standard group operations (all-reduce, all-gather, reduce-scatter, all-to-all) cover almost all of it, and knowing their cost tells you whether a parallel setup will be limited by compute or by the wires between GPUs.
+> **Why it matters.** As soon as a model trains or serves on more than one GPU, the GPUs must exchange gradients, activations or weight shards at every step. A handful of standard group operations (all-reduce, all-gather, reduce-scatter, all-to-all) covers almost all of it, and a two-parameter cost model tells you whether a parallel setup will be limited by compute or by the wires between GPUs, and where each kind of parallelism should be placed.
 
 **Builds on:** [[Memory Hierarchy and Bandwidth]] · [[Data Parallelism]] · [[Tensor and Pipeline Parallelism]] · [[Inference Serving]]<br>**Leads to:** [[AI Systems]] (end of the book)
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Eight GPUs, one gradient
+After the backward pass of [[Data Parallelism|data-parallel]] training, each of $$p$$ GPUs holds its own gradient vector $$g_k$$, $$N$$ bytes long. Every GPU needs the sum $$\sum_k g_k$$ (then divides by $$p$$). How should they get it?
 
-## To write
-- The primitives on $$p$$ GPUs: broadcast, reduce, all-reduce, all-gather, reduce-scatter and all-to-all (used to route tokens in mixture-of-experts models).
-- All-reduce = reduce-scatter followed by all-gather; the ring algorithm sends about $$2\frac{p-1}{p} N$$ bytes per GPU for an $$N$$-byte buffer, almost independent of $$p$$.
-- A simple cost model: time $$\approx \alpha + \text{bytes} / \beta$$ (latency plus bandwidth), and why fast links inside a node (NVLink) and slower ones between nodes (InfiniBand or Ethernet) shape where each kind of parallelism is placed.
-- Which collective each strategy uses: [[Data Parallelism|DDP]] all-reduces gradients, [[Data Parallelism|ZeRO]]/[[Data Parallelism|FSDP]] all-gather weights and reduce-scatter gradients, tensor parallelism all-reduces activations twice per layer.
-- Worked example idea: all-reducing the bf16 gradients of a 7B model (14 GB) on 8 GPUs moves about $$2 \cdot \tfrac{7}{8} \cdot 14 \approx 24.5$$ GB per GPU per step, and how bucketing overlaps this with the backward pass.
-- Figure idea: four GPUs in a ring, with the chunks of a reduce-scatter then an all-gather moving one hop per step.
+The obvious plan: everyone sends their gradient to GPU 0, GPU 0 adds them up and sends the sum back. GPU 0 then receives $$(p-1)N$$ bytes and sends $$(p-1)N$$ bytes, while the other GPUs sit idle. For a 7B model in bf16 ($$N = 14$$ GB) on 8 GPUs, GPU 0 alone must receive 98 GB. Its link is the bottleneck, and the time grows linearly with $$p$$.
+
+The better plan has every GPU send and receive at the same time, and each byte travel as little as possible. With it, each GPU moves only about $$2N$$ bytes, *whatever* $$p$$ is. That plan, the ring all-reduce, and its relatives are what libraries such as NVIDIA's **NCCL** implement, and what `torch.distributed` calls under the hood.
+
+## The primitives
+Collectives are operations that all $$p$$ GPUs (often called *ranks*) call together. Think of each GPU's buffer as $$p$$ equal chunks of $$N/p$$ bytes.
+
+| collective | before | after |
+|---|---|---|
+| broadcast | rank 0 has $$x$$ | every rank has $$x$$ |
+| reduce | rank $$k$$ has $$x_k$$ | rank 0 has $$\sum_k x_k$$ |
+| all-reduce | rank $$k$$ has $$x_k$$ | every rank has $$\sum_k x_k$$ |
+| reduce-scatter | rank $$k$$ has $$x_k$$ | rank $$k$$ has chunk $$k$$ of $$\sum_j x_j$$ |
+| all-gather | rank $$k$$ has chunk $$k$$ | every rank has all $$p$$ chunks |
+| all-to-all | rank $$k$$ has chunks $$c_{k,1}, \dots, c_{k,p}$$ | rank $$j$$ has $$c_{1,j}, \dots, c_{p,j}$$ |
+
+The reduction is usually a sum, but max or min work too. All-to-all is a distributed transpose: every rank sends a different chunk to every other rank. It is the collective of mixture-of-experts models, where each token must travel to the GPU holding its expert and back.
+
+Two of these are halves of a third:
+
+$$
+\text{all-reduce} = \text{reduce-scatter} + \text{all-gather} .
+$$
+
+After the reduce-scatter, rank $$k$$ owns the finished sum of chunk $$k$$; the all-gather hands every finished chunk to everyone. This decomposition is how the fast all-reduce works, and it is also why ZeRO can replace DDP's all-reduce by a reduce-scatter and an all-gather at no extra cost ([[Data Parallelism#ZeRO: shard what is redundant|ZeRO]]).
+
+## The ring all-reduce
+Arrange the $$p$$ GPUs in a ring, $$0 \to 1 \to \dots \to p-1 \to 0$$, each sending only to its right-hand neighbour.
+
+**Reduce-scatter in $$p - 1$$ steps.** At step $$s = 0, 1, \dots, p-2$$, GPU $$i$$ sends chunk $$(i - s) \bmod p$$ of its current buffer to GPU $$i+1$$, which adds it into its own copy of that chunk. A chunk travelling around the ring picks up one more GPU's contribution at each hop. After $$p - 1$$ hops it has visited every GPU, so GPU $$i$$ holds the complete sum of chunk $$(i + 1) \bmod p$$.
+
+**All-gather in $$p - 1$$ more steps.** Now each finished chunk is passed around the ring once more, this time copied instead of added, until every GPU has all of them.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 210" width="640" role="img" aria-label="Ring all-reduce on 4 GPUs: reduce-scatter then all-gather, shown as how many GPUs contributions each chunk holds">
+<text class="tb" x="60" y="18" font-size="12">reduce-scatter</text>
+<text class="ts" x="60" y="32">after step 1</text>
+<text class="ts tc" x="74.0" y="42">a</text>
+<text class="ts tc" x="102.0" y="42">b</text>
+<text class="ts tc" x="130.0" y="42">c</text>
+<text class="ts tc" x="158.0" y="42">d</text>
+<text class="ts" x="10" y="63">GPU 0</text>
+<rect class="f1" fill-opacity="0.35" x="60" y="46" width="26" height="24"/>
+<text class="ts tc" x="73.0" y="62">1</text>
+<rect class="f1" fill-opacity="0.35" x="88" y="46" width="26" height="24"/>
+<text class="ts tc" x="101.0" y="62">1</text>
+<rect class="f1" fill-opacity="0.35" x="116" y="46" width="26" height="24"/>
+<text class="ts tc" x="129.0" y="62">1</text>
+<rect class="f1" fill-opacity="0.55" x="144" y="46" width="26" height="24"/>
+<text class="ts tc" x="157.0" y="62">2</text>
+<text class="ts" x="10" y="89">GPU 1</text>
+<rect class="f1" fill-opacity="0.55" x="60" y="72" width="26" height="24"/>
+<text class="ts tc" x="73.0" y="88">2</text>
+<rect class="f1" fill-opacity="0.35" x="88" y="72" width="26" height="24"/>
+<text class="ts tc" x="101.0" y="88">1</text>
+<rect class="f1" fill-opacity="0.35" x="116" y="72" width="26" height="24"/>
+<text class="ts tc" x="129.0" y="88">1</text>
+<rect class="f1" fill-opacity="0.35" x="144" y="72" width="26" height="24"/>
+<text class="ts tc" x="157.0" y="88">1</text>
+<text class="ts" x="10" y="115">GPU 2</text>
+<rect class="f1" fill-opacity="0.35" x="60" y="98" width="26" height="24"/>
+<text class="ts tc" x="73.0" y="114">1</text>
+<rect class="f1" fill-opacity="0.55" x="88" y="98" width="26" height="24"/>
+<text class="ts tc" x="101.0" y="114">2</text>
+<rect class="f1" fill-opacity="0.35" x="116" y="98" width="26" height="24"/>
+<text class="ts tc" x="129.0" y="114">1</text>
+<rect class="f1" fill-opacity="0.35" x="144" y="98" width="26" height="24"/>
+<text class="ts tc" x="157.0" y="114">1</text>
+<text class="ts" x="10" y="141">GPU 3</text>
+<rect class="f1" fill-opacity="0.35" x="60" y="124" width="26" height="24"/>
+<text class="ts tc" x="73.0" y="140">1</text>
+<rect class="f1" fill-opacity="0.35" x="88" y="124" width="26" height="24"/>
+<text class="ts tc" x="101.0" y="140">1</text>
+<rect class="f1" fill-opacity="0.55" x="116" y="124" width="26" height="24"/>
+<text class="ts tc" x="129.0" y="140">2</text>
+<rect class="f1" fill-opacity="0.35" x="144" y="124" width="26" height="24"/>
+<text class="ts tc" x="157.0" y="140">1</text>
+<text class="t tc" x="212" y="102">→</text>
+<text class="tb" x="260" y="18" font-size="12">reduce-scatter, 3 steps</text>
+<text class="ts" x="260" y="32">one full chunk each</text>
+<text class="ts tc" x="274.0" y="42">a</text>
+<text class="ts tc" x="302.0" y="42">b</text>
+<text class="ts tc" x="330.0" y="42">c</text>
+<text class="ts tc" x="358.0" y="42">d</text>
+<rect class="f1" fill-opacity="0.35" x="260" y="46" width="26" height="24"/>
+<text class="ts tc" x="273.0" y="62">1</text>
+<rect class="f3" fill-opacity="0.85" x="288" y="46" width="26" height="24"/>
+<text class="ts tc" x="301.0" y="62">4</text>
+<rect class="f1" fill-opacity="0.75" x="316" y="46" width="26" height="24"/>
+<text class="ts tc" x="329.0" y="62">3</text>
+<rect class="f1" fill-opacity="0.55" x="344" y="46" width="26" height="24"/>
+<text class="ts tc" x="357.0" y="62">2</text>
+<rect class="f1" fill-opacity="0.55" x="260" y="72" width="26" height="24"/>
+<text class="ts tc" x="273.0" y="88">2</text>
+<rect class="f1" fill-opacity="0.35" x="288" y="72" width="26" height="24"/>
+<text class="ts tc" x="301.0" y="88">1</text>
+<rect class="f3" fill-opacity="0.85" x="316" y="72" width="26" height="24"/>
+<text class="ts tc" x="329.0" y="88">4</text>
+<rect class="f1" fill-opacity="0.75" x="344" y="72" width="26" height="24"/>
+<text class="ts tc" x="357.0" y="88">3</text>
+<rect class="f1" fill-opacity="0.75" x="260" y="98" width="26" height="24"/>
+<text class="ts tc" x="273.0" y="114">3</text>
+<rect class="f1" fill-opacity="0.55" x="288" y="98" width="26" height="24"/>
+<text class="ts tc" x="301.0" y="114">2</text>
+<rect class="f1" fill-opacity="0.35" x="316" y="98" width="26" height="24"/>
+<text class="ts tc" x="329.0" y="114">1</text>
+<rect class="f3" fill-opacity="0.85" x="344" y="98" width="26" height="24"/>
+<text class="ts tc" x="357.0" y="114">4</text>
+<rect class="f3" fill-opacity="0.85" x="260" y="124" width="26" height="24"/>
+<text class="ts tc" x="273.0" y="140">4</text>
+<rect class="f1" fill-opacity="0.75" x="288" y="124" width="26" height="24"/>
+<text class="ts tc" x="301.0" y="140">3</text>
+<rect class="f1" fill-opacity="0.55" x="316" y="124" width="26" height="24"/>
+<text class="ts tc" x="329.0" y="140">2</text>
+<rect class="f1" fill-opacity="0.35" x="344" y="124" width="26" height="24"/>
+<text class="ts tc" x="357.0" y="140">1</text>
+<text class="t tc" x="412" y="102">→</text>
+<text class="tb" x="460" y="18" font-size="12">all-gather, 3 steps</text>
+<text class="ts" x="460" y="32">all-reduce done</text>
+<text class="ts tc" x="474.0" y="42">a</text>
+<text class="ts tc" x="502.0" y="42">b</text>
+<text class="ts tc" x="530.0" y="42">c</text>
+<text class="ts tc" x="558.0" y="42">d</text>
+<rect class="f3" fill-opacity="0.85" x="460" y="46" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="488" y="46" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="516" y="46" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="544" y="46" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="460" y="72" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="488" y="72" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="516" y="72" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="544" y="72" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="460" y="98" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="488" y="98" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="516" y="98" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="544" y="98" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="460" y="124" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="488" y="124" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="516" y="124" width="26" height="24"/>
+<rect class="f3" fill-opacity="0.85" x="544" y="124" width="26" height="24"/>
+<text class="ts" x="10" y="176">number = how many GPUs’ values are summed in that chunk (green = all 4)</text>
+<text class="ts" x="10" y="194">each step, every GPU sends one chunk (N/4 bytes) to its right-hand neighbour in the ring 0 → 1 → 2 → 3 → 0</text>
+</svg>
+<figcaption>Figure 1. Ring all-reduce on 4 GPUs with the buffer cut into chunks a–d. Each cell counts how many GPUs' values are summed in that GPU's copy of the chunk. After one reduce-scatter step, four chunks hold two contributions; after three steps each GPU owns one complete sum (green), e.g. GPU 0 owns b; three all-gather steps then copy the complete chunks to everyone.</figcaption>
+</figure>
+
+### Counting the bytes
+In each of the $$2(p-1)$$ steps every GPU sends one chunk of $$N/p$$ bytes and receives one. So each GPU sends
+
+$$
+2(p - 1) \cdot \frac{N}{p} = 2 \, \frac{p - 1}{p} \, N
+$$
+
+bytes, and receives the same. For $$p = 2$$ that is $$N$$; for $$p = 8$$, $$1.75N$$; for $$p = 1024$$, $$1.998N$$. It never exceeds $$2N$$. All links are busy at every step, so if each link carries $$\beta$$ bytes per second, the bandwidth term of the time is $$2\frac{p-1}{p} N / \beta$$, essentially independent of the number of GPUs.
+
+### Why you cannot do better
+Is $$2\frac{p-1}{p}N$$ just a good algorithm, or optimal? Look at the reduce-scatter half. GPU $$j$$ holds its own values for all $$p$$ chunks. The final sum of each of the $$p - 1$$ chunks it does not own depends on GPU $$j$$'s values, element by element, so for each such element at least one number must leave GPU $$j$$ (possibly already added to others, but different elements cannot share a number). That is at least $$(p - 1) N / p$$ bytes sent by every GPU. In the all-gather half, every GPU must *receive* the $$p - 1$$ chunks it did not finish itself: another $$(p-1)N/p$$ bytes. The ring meets both bounds, so it is bandwidth-optimal.
+
+## A cost model: latency plus bandwidth
+Real messages do not only take bytes / bandwidth. Each send also pays a fixed start-up cost: software overhead, synchronization, the time for the first byte to cross the link. The standard **alpha-beta model** charges a message of $$n$$ bytes
+
+$$
+T(n) = \alpha + \frac{n}{\beta} ,
+$$
+
+with latency $$\alpha$$ (seconds) and bandwidth $$\beta$$ (bytes per second), the same split as for memory in [[Memory Hierarchy and Bandwidth#Bandwidth and latency are different limits|Memory Hierarchy and Bandwidth]]. The ring all-reduce has $$2(p-1)$$ sequential steps, each sending $$N/p$$ bytes:
+
+$$
+T_{\text{ring}} = 2(p - 1)\, \alpha + 2 \, \frac{p - 1}{p} \, \frac{N}{\beta} .
+$$
+
+The bandwidth term stays flat as $$p$$ grows; the **latency term grows linearly** in $$p$$. For big gradients the second term dominates and the ring is ideal. For small messages on many GPUs the first term takes over, and libraries switch to **tree** algorithms, which need only about $$\log_2 p$$ sequential steps at some cost in bandwidth. NCCL picks the algorithm and protocol per call from the message size and topology.
+
+### Where the links are fast and slow
+$$\beta$$ is not one number. A typical A100 cluster has two very different links:
+
+- **NVLink inside a server**: about 300 GB/s in each direction per GPU (600 GB/s total) among the 8 GPUs of one node, through NVSwitch so every pair is directly connected.
+- **The network between servers**: InfiniBand or Ethernet, commonly one 200 Gb/s (25 GB/s) link per GPU. About 12× slower per GPU.
+
+A ring that spans several servers runs at the speed of its slowest hop. Libraries therefore use **hierarchical** algorithms: reduce-scatter inside each node over NVLink, all-reduce the now 8× smaller chunks across nodes (each GPU using its own network link in parallel with the others), then all-gather inside each node. This gap between the two links is also what decides where each kind of parallelism goes, derived for tensor parallelism in [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|Why tensor parallelism stays inside a node]].
+
+## Which strategy uses which collective
+Each parallelism strategy is, from the network's point of view, a pattern of collectives. In the list below $$\Psi = 2N_{\text{params}}$$ is the size of the bf16 weights, $$b \cdot s$$ the tokens in a micro-batch and $$d$$ the model width.
+
+- **[[Data Parallelism|DDP]]**: one all-reduce of the gradients per step, about $$2\Psi$$ per GPU, overlapped with the backward pass in buckets.
+- **[[Data Parallelism|ZeRO]]-1/2**: reduce-scatter the gradients, all-gather the updated weights; the same $$2\Psi$$.
+- **[[Data Parallelism|FSDP]] / ZeRO-3**: all-gather each layer's weights in the forward pass and again in the backward pass, reduce-scatter its gradients: about $$3\Psi$$, and the gathers are on the critical path, so they are prefetched.
+- **Tensor parallelism**: two all-reduces of a $$b \cdot s \cdot d$$ activation per layer in the forward pass and two in the backward pass (or reduce-scatter plus all-gather pairs with sequence parallelism). Frequent and blocking, so it stays on NVLink.
+- **Pipeline parallelism**: no collectives at all, only point-to-point sends of one activation between neighbouring stages; cheap enough to cross servers.
+- **Expert parallelism** (mixture of experts): an all-to-all to send tokens to their experts and another to bring the results back, in every MoE layer.
+- **Inference with tensor parallelism**: the same two all-reduces per layer, but during decoding each one carries only $$b \cdot d$$ numbers. For $$b = 1$$ and $$d = 8192$$ in bf16 that is 16 KB, far too small to be bandwidth-bound: the latency term rules. A 70B model with 80 layers does 160 of them per token; at an assumed 20 µs each that is about 3 ms per token, a real share of an [[Inference Serving]] latency budget.
+
+## All-reducing a 7B model's gradients
+Take the bf16 gradients of a 7B model, $$N = 14$$ GB, on one server of 8 A100s.
+
+**Bytes.** Each GPU sends and receives
+
+$$
+2 \cdot \frac{7}{8} \cdot 14\ \text{GB} = 24.5\ \text{GB}.
+$$
+
+**Time over NVLink.** At about 300 GB/s per direction, the bandwidth term is $$24.5 / 300 \approx 82$$ ms per step. A training step that processes 16K tokens per GPU takes several seconds of compute ([[Data Parallelism#The cost of the all-reduce|The cost of the all-reduce]]), so this is a few percent even before overlap.
+
+**Buckets.** DDP does not send 14 GB at once; it all-reduces 25 MB buckets as soon as their gradients are ready, so communication overlaps with the rest of the backward pass. That is $$14\ \text{GB} / 25\ \text{MB} = 560$$ all-reduces per step. Each pays the latency term $$2(p-1)\alpha = 14\alpha$$; with an assumed $$\alpha = 5\ \mu\text{s}$$ that is 70 µs per bucket, next to a bandwidth term of $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Smaller buckets would overlap better but spend more of their time in latency; bigger ones the reverse. The default is a compromise between the two terms of the cost model.
+
+**Across 8 servers (64 GPUs).** A flat ring over all 64 GPUs runs at the speed of the 25 GB/s network hops: $$2 \cdot \frac{63}{64} \cdot 14 / 25 \approx 1.1$$ s. The hierarchical version:
+
+1. reduce-scatter inside each node over NVLink: $$\frac{7}{8} \cdot 14 / 300 \approx 41$$ ms, leaving each GPU with a 1.75 GB chunk;
+2. all-reduce that chunk across the 8 nodes, the 8 GPUs of a node working in parallel on their own network links: $$2 \cdot \frac{7}{8} \cdot 1.75 / 25 \approx 123$$ ms;
+3. all-gather inside each node: another 41 ms.
+
+About 0.2 s in total, roughly 5× faster than the flat ring, because only one eighth of the data crosses the slow links. (These are bandwidth-only estimates; real throughput is lower than the link peaks.)
 
 ## Learn more
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapter on collectives and their costs, and how they appear in each parallelism strategy.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the data-parallel, ZeRO and tensor-parallel sections, with the communication each one needs.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): the lectures on communication and synchronization costs in parallel programs.
+- [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): the communication analysis showing that ZeRO-1/2 cost the same as DDP and ZeRO-3 1.5×.

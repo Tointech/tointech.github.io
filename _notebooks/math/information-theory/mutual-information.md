@@ -1,26 +1,189 @@
 ---
 title: Mutual Information
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 3
 tags: [information-theory]
 ---
-> **Why it matters.** Mutual information measures how much knowing one variable tells you about another, in bits, and unlike correlation it catches any kind of dependence. It is the "information gain" that grows decision trees, and the quantity that contrastive objectives such as InfoNCE quietly maximise when they learn representations.
+> **Why it matters.** Mutual information measures how much knowing one variable tells you about another, in bits, and unlike correlation it catches every kind of dependence. It is the "information gain" that grows decision trees, a guide for feature selection, and the quantity that contrastive objectives such as InfoNCE push up when they learn representations.
 
 **Builds on:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Leads to:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Correlation misses dependence
 
-## To write
-- Definition: $$I(X; Y) = H(X) - H(X \mid Y)$$, the drop in uncertainty about $$X$$ after seeing $$Y$$; symmetric in $$X$$ and $$Y$$.
-- As a [[KL Divergence]]: $$I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big)$$, so it is $$\ge 0$$ and equals 0 exactly when $$X$$ and $$Y$$ are independent.
-- Worked example idea: a 2×2 joint table (weather vs carrying an umbrella); compute $$H(X)$$, $$H(X \mid Y)$$ and their difference in bits.
-- Information gain in [[Decision Trees]] is the mutual information between a feature split and the label.
-- InfoNCE: with one positive and $$N - 1$$ negatives, $$I \ge \log N - \mathcal{L}_{\text{InfoNCE}}$$, which links [[Contrastive Learning]] to mutual information (and explains why more negatives help).
-- Figure idea: the classic Venn diagram of $$H(X)$$, $$H(Y)$$, their overlap $$I(X; Y)$$ and the conditional entropies.
+Let $$X$$ be $$-1$$, $$0$$ or $$1$$ with equal probability, and $$Y = X^2$$. Knowing $$X$$ tells you $$Y$$ exactly. Yet their correlation is zero: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, so $$\mathrm{Cov}(X, Y) = 0$$. Correlation measures only *linear* dependence, and this dependence is a parabola.
+
+We want a measure that is zero exactly when the variables are independent and that grows with how much one reveals about the other, whatever the shape of the relationship. [[Entropy]] gives it directly.
+
+## Information as reduced uncertainty
+
+$$H(X)$$ is the uncertainty about $$X$$ before you look at anything. $$H(X \mid Y)$$, the conditional entropy, is the uncertainty that remains after you see $$Y$$, averaged over the values of $$Y$$. The **mutual information** is the difference:
+
+$$
+I(X; Y) = H(X) - H(X \mid Y) .
+$$
+
+It is the number of bits (with $$\log_2$$; nats with $$\ln$$) that seeing $$Y$$ saves you about $$X$$, on average. In the parabola example, $$Y$$ is a function of $$X$$, so $$H(Y \mid X) = 0$$ and $$I(X; Y) = H(Y) = H(\tfrac13, \tfrac23) = 0.918$$ bits: everything uncertain about $$Y$$ is explained by $$X$$, even though the correlation is zero.
+
+### It is symmetric
+
+The definition singles out $$X$$, but the answer does not depend on which variable you call $$X$$. Use the chain rule for entropy ([[Entropy]]) both ways round:
+
+$$
+H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y) .
+$$
+
+Rearrange the second equality:
+
+$$
+H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
+$$
+
+So $$I(X; Y) = I(Y; X)$$: on average, $$Y$$ tells you as much about $$X$$ as $$X$$ tells you about $$Y$$. Adding $$H(X \mid Y)$$ and $$H(Y \mid X)$$ gives a third form,
+
+$$
+I(X; Y) = H(X) + H(Y) - H(X, Y),
+$$
+
+the uncertainties counted separately minus the uncertainty of the pair: the overlap that was counted twice. The Venn diagram in Figure 1 shows all of these at once.
+
+## Weather and umbrellas, in bits
+
+Take the joint table of weather $$W$$ and umbrella $$U$$ used in [[Random Variables and Distributions]] and [[Entropy]]:
+
+| | umbrella | no umbrella | total |
+|---|---|---|---|
+| rain | 0.24 | 0.06 | 0.30 |
+| dry | 0.07 | 0.63 | 0.70 |
+| total | 0.31 | 0.69 | 1 |
+
+The [[Entropy]] note computed $$H(W) = 0.881$$ bits and $$H(W \mid U) = 0.533$$ bits, so
+
+$$
+I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
+$$
+
+Now check symmetry from the other side. $$H(U) = H_2(0.31) = 0.893$$ bits. Given rain, the umbrella probability is $$0.24/0.30 = 0.8$$; given dry, it is $$0.07/0.70 = 0.1$$. So
+
+$$
+H(U \mid W) = 0.30 \cdot H_2(0.8) + 0.70 \cdot H_2(0.1) = 0.30 \cdot 0.722 + 0.70 \cdot 0.469 = 0.545 \text{ bits},
+$$
+
+and $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bits. ✓ Here $$H_2(q) = -q\log_2 q - (1 - q)\log_2(1 - q)$$ is the binary entropy. Finally, $$H(W) + H(U) - H(W, U) = 0.881 + 0.893 - 1.426 = 0.348$$, with $$H(W, U) = 1.426$$ the entropy of the four cells.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 280" width="520" role="img" aria-label="Venn diagram: two overlapping circles H(X) and H(Y); the overlap is the mutual information, the rest of each circle is a conditional entropy, the union is the joint entropy">
+<circle class="f1" fill-opacity="0.18" cx="200" cy="140" r="100"/>
+<circle class="f2" fill-opacity="0.18" cx="320" cy="140" r="100"/>
+<circle class="c1 thick" cx="200" cy="140" r="100"/>
+<circle class="c2 thick" cx="320" cy="140" r="100"/>
+<text class="tb tc" x="150" y="134">H(W ∣ U)</text>
+<text class="ts tc" x="150" y="152">0.533</text>
+<text class="tb tc" x="260" y="134">I(W; U)</text>
+<text class="ts tc" x="260" y="152">0.348</text>
+<text class="tb tc" x="370" y="134">H(U ∣ W)</text>
+<text class="ts tc" x="370" y="152">0.545</text>
+<text class="t tc" x="150" y="28">H(W) = 0.881</text>
+<text class="t tc" x="370" y="28">H(U) = 0.893</text>
+<line class="ax" x1="100" y1="262" x2="420" y2="262"/>
+<line class="ax" x1="100" y1="256" x2="100" y2="268"/>
+<line class="ax" x1="420" y1="256" x2="420" y2="268"/>
+<text class="t tc" x="260" y="256">H(W, U) = 1.426 bits</text>
+</svg>
+<figcaption>Figure 1. The information diagram for weather W and umbrella U, in bits. Each circle is an entropy; the overlap is the mutual information I(W; U) = 0.348; the parts outside the overlap are the conditional entropies; the union is the joint entropy 1.426. Every identity in this note is a statement about areas in this picture. (The picture is exact for two variables; with three or more, the "areas" can be negative, so do not trust it there.)</figcaption>
+</figure>
+
+## Mutual information is a KL divergence
+
+There is a second way to see the same number. If $$X$$ and $$Y$$ were independent, the joint distribution would be the product of the marginals, $$p(x)\,p(y)$$. Mutual information measures how far the true joint is from that:
+
+$$
+I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)} .
+$$
+
+**Derivation.** Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
+
+$$
+H(X) - H(X \mid Y) = \mathbb{E}\big[-\log p(X)\big] - \mathbb{E}\big[-\log p(X \mid Y)\big] = \mathbb{E}\left[\log \frac{p(X \mid Y)}{p(X)}\right] .
+$$
+
+Multiply top and bottom inside the log by $$p(Y)$$ and use $$p(x \mid y)\, p(y) = p(x, y)$$:
+
+$$
+= \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
+$$
+
+Three facts follow at once from properties of [[KL Divergence]].
+
+- $$I(X; Y) \ge 0$$, because KL is never negative. Equivalently, $$H(X \mid Y) \le H(X)$$: conditioning never increases uncertainty *on average*. (A particular observation can: seeing an umbrella on a dry-looking day might make you less sure.)
+- $$I(X; Y) = 0$$ exactly when $$p(x, y) = p(x)\, p(y)$$ everywhere, i.e. when $$X$$ and $$Y$$ are independent. This is the property correlation lacks.
+- The log ratio $$\log \frac{p(x, y)}{p(x) p(y)}$$ for one pair of values is the **pointwise mutual information** (PMI). It can be negative; only its average is guaranteed nonnegative.
+
+**The umbrella table, cell by cell.** Under independence the cells would be $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ and $$0.70 \cdot 0.69 = 0.483$$. The KL terms $$p \log_2(p / p_{\text{indep}})$$ are:
+
+| cell | p | if independent | contribution (bits) |
+|---|---|---|---|
+| rain, umbrella | 0.24 | 0.093 | +0.328 |
+| rain, no umbrella | 0.06 | 0.207 | −0.107 |
+| dry, umbrella | 0.07 | 0.217 | −0.114 |
+| dry, no umbrella | 0.63 | 0.483 | +0.241 |
+
+They sum to $$0.348$$ bits. The two "agreeing" cells are more common than independence predicts (positive PMI), the two "disagreeing" ones less common.
+
+## Properties worth knowing
+
+- **Bounds.** $$0 \le I(X; Y) \le \min\big(H(X), H(Y)\big)$$ for discrete variables, since a conditional entropy cannot be negative. $$I(X; X) = H(X)$$: entropy is self-information.
+- **Invariance.** Relabeling the values of $$X$$ or $$Y$$ by any one-to-one map leaves $$I$$ unchanged. It measures dependence, not units or scale.
+- **Data processing inequality.** If $$Z$$ is computed from $$Y$$ alone (a Markov chain $$X \to Y \to Z$$), then $$I(X; Z) \le I(X; Y)$$. No processing of the data, by any network, can create information about $$X$$ that was not in $$Y$$. A representation can at best keep the information about a label that is in the input, and every layer can only lose some.
+- **Continuous variables.** Replace sums by integrals. Unlike differential entropy, mutual information stays nonnegative and invariant under invertible transformations. For jointly [[Gaussian]] $$X, Y$$ with correlation $$\rho$$,
+
+$$
+I(X; Y) = -\tfrac12 \log\big(1 - \rho^2\big),
+$$
+
+which is $$0$$ at $$\rho = 0$$ and grows without bound as $$\lvert\rho\rvert \to 1$$. At $$\rho = 0.9$$ it is $$1.20$$ bits. For Gaussians, correlation and mutual information carry the same information; in general they do not.
+
+## Information gain in decision trees
+
+A [[Decision Trees and Ensembles|decision tree]] grows by choosing, at each node, the split that tells it most about the label. "Most" is measured by **information gain**, the drop in label entropy:
+
+$$
+\text{gain} = H(\text{label}) - \sum_{\text{children } c} \frac{n_c}{n}\, H(\text{label in } c) .
+$$
+
+The sum is exactly $$H(\text{label} \mid \text{split})$$ under the empirical distribution of the examples at the node, so the information gain is $$I(\text{split}; \text{label})$$.
+
+**Example.** A node holds 10 examples, 5 positive and 5 negative: $$H = 1$$ bit. A split sends 5 examples left (4 positive, 1 negative) and 5 right (1 positive, 4 negative). Each child has entropy $$H_2(0.8) = 0.722$$ bits, so the gain is $$1 - 0.722 = 0.278$$ bits. A perfect split would gain the full 1 bit; a useless one, whose children keep the 50/50 mix, gains 0.
+
+One known bias: a feature with many distinct values (an ID number) can split the data into pure singletons and get maximal gain without generalizing. C4.5's gain ratio, which divides by the entropy of the split itself, was introduced to counter that.
+
+## InfoNCE: a bound you can optimize
+
+Estimating mutual information between high-dimensional variables, two views of an image or an image and its caption, from samples is hard: you would need their densities. [[Contrastive Learning]] sidesteps this with a classification task whose loss bounds the mutual information.
+
+Draw a pair $$(x, y)$$ from the joint distribution (two views of the same image) and $$N - 1$$ other $$y_j$$ from the marginal (views of other images). A critic $$f(x, y)$$, in practice $$\exp(\text{similarity}/\tau)$$ of two embeddings, scores each candidate, and the loss is the cross-entropy of picking the true partner among the $$N$$:
+
+$$
+\mathcal{L}_{\text{InfoNCE}} = -\,\mathbb{E}\left[\log \frac{f(x, y)}{f(x, y) + \sum_{j=1}^{N-1} f(x, y_j)}\right] .
+$$
+
+The result, due to van den Oord et al. (the CPC paper), is
+
+$$
+I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
+$$
+
+**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, all ratios are 1 in expectation and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; later work proved the bound for any critic.)
+
+**What it implies.**
+
+- **More negatives help.** The loss is never below 0, so the bound can never certify more than $$\log N$$ nats. With $$N = 256$$ candidates the cap is $$\ln 256 = 5.55$$ nats; SimCLR's batch of 8192 images gives $$N = 16{,}383$$ candidates per anchor and a cap of $$9.70$$ nats. This is one reason contrastive methods like large batches or queues of negatives.
+- **It is a loose estimator.** For truly high mutual information the $$\log N$$ cap bites, so InfoNCE is a poor tool for *measuring* MI. Its value is as a training signal.
+- **Maximizing MI is not the whole story.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
 
 ## Learn more
+
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, ch. 6 (Information theory), the section on mutual information.
 - [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): ch. 2 (Probabilities), the information theory section on conditional entropy and mutual information.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the post on contrastive representation learning, for InfoNCE and its mutual-information bound.

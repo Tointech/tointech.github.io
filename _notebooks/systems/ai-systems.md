@@ -9,4 +9,4 @@ Part III of the notebook: what happens inside the machine when a model trains or
 
 The contents below are built automatically and read like a book: each subfolder is a chapter, notes follow their `order:`, and notes inside an index sit under it. Italic entries marked 🌱 are planned but not written yet.
 
-See also: [[Mathematics]] · [[Machine Learning]]
+See also: [[Mathematics]] · [[Machine Learning]] · [[Research Practice]]

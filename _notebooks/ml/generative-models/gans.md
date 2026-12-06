@@ -1,25 +1,150 @@
 ---
 title: Generative Adversarial Networks
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
 ---
-> **Why it matters.** A GAN learns to generate data without ever writing down a likelihood: a generator tries to fool a discriminator, and the discriminator tries not to be fooled. This two-player game produced the first photorealistic faces and still underlies fast one-step generators and adversarial losses in image and audio models.
+> **Why it matters.** A GAN learns to generate data without ever writing down a likelihood: a generator tries to fool a discriminator, and the discriminator tries not to be fooled. This two-player game produced the first photorealistic generated faces, and adversarial losses still sharpen image autoencoders, super-resolution models and fast few-step generators. Its training difficulties are also a lesson in why the field moved to [[Diffusion Models]].
 
 **Builds on:** [[Neural Networks]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Autoencoders and VAEs]]<br>**Leads to:** [[Diffusion Models]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## A forger and a detective
+A [[VAE]] generates blurry images because its training signal is a pixel-wise likelihood: when several sharp images are plausible, the average of them scores best. What if, instead of a fixed formula, the training signal came from a *learned critic* that judges whether an image looks real? That is the idea of the generative adversarial network (Goodfellow et al., 2014).
 
-## To write
-- The setup: generator $$G(z)$$ maps noise $$z \sim \mathcal{N}(0, I)$$ to a sample; discriminator $$D(x) \in (0, 1)$$ is a binary classifier (a [[Logistic Regression|logistic]] output) for "real vs fake".
-- The minimax objective $$\min_G \max_D \; \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z}[\log(1 - D(G(z)))]$$, i.e. binary [[Cross-Entropy]] for $$D$$.
-- Why it works: for the optimal $$D$$, the generator minimizes the Jensen–Shannon divergence between data and model distributions.
-- The non-saturating generator loss $$-\log D(G(z))$$ and why the original one gives vanishing gradients early in training.
-- Failure modes: mode collapse, oscillation, no likelihood to monitor; fixes in one line each (Wasserstein GAN, spectral normalization).
-- Figure idea: 1-D toy where the generated density (orange) moves toward the data density (blue) while $$D(x)$$ flattens to 1/2.
+Two networks play against each other:
+
+- The **generator** $$G_\theta$$ maps a noise vector $$z \sim p(z) = \mathcal{N}(0, I)$$ to a sample $$G_\theta(z)$$, an image say. Its samples define a distribution $$p_g$$, which we can sample from but whose density we never compute.
+- The **discriminator** $$D_\psi$$ maps a sample $$x$$ to a number $$D_\psi(x) \in (0, 1)$$, its estimate of the probability that $$x$$ is real. It is a binary classifier: a network ending in a [[Sigmoid|sigmoid]], exactly like [[Logistic Regression]] on learned features.
+
+The discriminator is trained to tell real data from generated samples; the generator is trained to make the discriminator wrong. Like a forger and a detective improving each other, the hope is that the game ends when the forgeries are indistinguishable from the real thing.
+
+## The minimax objective
+Label real data 1 and generated data 0. The discriminator's natural loss is binary [[Cross-Entropy|cross-entropy]]; written as a quantity to *maximize*, its value is
+
+$$
+V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}} \big[ \log D(x) \big] + \mathbb{E}_{z \sim p(z)} \big[ \log \big(1 - D(G(z))\big) \big] .
+$$
+
+The first term rewards $$D(x) \to 1$$ on real data, the second $$D(G(z)) \to 0$$ on fakes. The generator only appears in the second term and wants it as *small* as possible. The GAN game is
+
+$$
+\min_G \, \max_D \; V(D, G) .
+$$
+
+In practice the two are trained by alternating gradient steps on mini-batches: one (or a few) ascent steps on $$\psi$$ with real and fake examples, then one descent step on $$\theta$$, backpropagating through $$D$$ into $$G$$. The generator never sees a real image; everything it learns about the data arrives through the discriminator's gradient $$\nabla_x D(x)$$, which says how to change a sample to make it look more real.
+
+## What the game optimizes
+To see what this achieves, solve the inner maximization exactly, for a fixed $$G$$ and a discriminator that can be any function.
+
+### The optimal discriminator
+Write both expectations as integrals over $$x$$ (the second one over the generator's distribution $$p_g$$):
+
+$$
+V(D, G) = \int \Big( p_{\text{data}}(x) \log D(x) + p_g(x) \log\big(1 - D(x)\big) \Big) \, dx .
+$$
+
+$$D$$ can be chosen separately at every point $$x$$, so maximize the integrand pointwise. With $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ and $$y = D(x)$$, the function $$a \log y + b \log(1 - y)$$ has derivative
+
+$$
+\frac{a}{y} - \frac{b}{1 - y} = 0 \quad \Longrightarrow \quad a(1 - y) = b y \quad \Longrightarrow \quad y = \frac{a}{a + b} .
+$$
+
+So the optimal discriminator is
+
+$$
+D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)} .
+$$
+
+It is the probability that $$x$$ came from the data, if real and fake examples are equally common. Where the data density is 0.3 and the model density 0.1, $$D^* = 0.3 / 0.4 = 0.75$$. Where the two densities are equal, $$D^* = 1/2$$: the discriminator cannot tell.
+
+### The generator minimizes a Jensen–Shannon divergence
+Substitute $$D^*$$ back into $$V$$. Let $$m = \tfrac12 (p_{\text{data}} + p_g)$$ be the mixture of the two distributions, so $$p_{\text{data}} + p_g = 2m$$:
+
+$$
+V(D^*, G) = \mathbb{E}_{p_{\text{data}}} \left[ \log \frac{p_{\text{data}}}{2m} \right] + \mathbb{E}_{p_g} \left[ \log \frac{p_g}{2m} \right]
+$$
+
+$$
+= \mathbb{E}_{p_{\text{data}}} \left[ \log \frac{p_{\text{data}}}{m} \right] + \mathbb{E}_{p_g} \left[ \log \frac{p_g}{m} \right] - 2 \log 2
+$$
+
+$$
+= \mathrm{KL}(p_{\text{data}} \,\Vert\, m) + \mathrm{KL}(p_g \,\Vert\, m) - \log 4
+$$
+
+$$
+= 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
+$$
+
+The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$ is a symmetric, bounded relative of the [[KL Divergence]]: it lies between 0 and $$\log 2$$ and is 0 only when $$p = q$$. So, *if* the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data, and the unique global optimum is $$p_g = p_{\text{data}}$$, with $$D^* = 1/2$$ everywhere and $$V = -\log 4$$. Figure 1 shows the picture in one dimension.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="Two panels: early in training the generated density is far from the data density and the optimal discriminator is near 0 or 1; late in training the densities nearly match and the discriminator is close to one half">
+<text class="tb tc" x="144.0" y="22">early in training</text>
+<line class="ax" x1="24" y1="190" x2="264" y2="190"/>
+<line class="grid dash" x1="24" y1="115.0" x2="264" y2="115.0"/>
+<line class="grid" x1="24" y1="40" x2="264" y2="40"/>
+<text class="ts" x="268" y="44">D = 1</text><text class="ts" x="268" y="119.0">D = ½</text>
+<path class="c1 thick" d="M24,190.0 L28,190.0 L33,190.0 L37,190.0 L41,190.0 L45,190.0 L50,190.0 L54,190.0 L58,190.0 L63,190.0 L67,190.0 L71,190.0 L75,190.0 L80,190.0 L84,190.0 L88,190.0 L93,190.0 L97,190.0 L101,190.0 L105,189.9 L110,189.8 L114,189.5 L118,188.9 L123,187.8 L127,185.7 L131,182.2 L135,176.6 L140,168.3 L144,156.8 L148,142.1 L153,124.5 L157,105.5 L161,87.0 L165,71.3 L170,60.7 L174,57.0 L178,60.7 L183,71.3 L187,87.0 L191,105.5 L195,124.5 L200,142.1 L204,156.8 L208,168.3 L213,176.6 L217,182.2 L221,185.7 L225,187.8 L230,188.9 L234,189.5 L238,189.8 L243,189.9 L247,190.0 L251,190.0 L255,190.0 L260,190.0 L264,190.0"/>
+<path class="c2 thick" d="M24,189.2 L28,188.7 L33,187.8 L37,186.5 L41,184.5 L45,181.7 L50,177.9 L54,172.8 L58,166.3 L63,158.5 L67,149.3 L71,139.1 L75,128.4 L80,117.8 L84,108.0 L88,99.7 L93,93.8 L97,90.7 L101,90.7 L105,93.8 L110,99.7 L114,108.0 L118,117.8 L123,128.4 L127,139.1 L131,149.3 L135,158.5 L140,166.3 L144,172.8 L148,177.9 L153,181.7 L157,184.5 L161,186.5 L165,187.8 L170,188.7 L174,189.2 L178,189.6 L183,189.8 L187,189.9 L191,189.9 L195,190.0 L200,190.0 L204,190.0 L208,190.0 L213,190.0 L217,190.0 L221,190.0 L225,190.0 L230,190.0 L234,190.0 L238,190.0 L243,190.0 L247,190.0 L251,190.0 L255,190.0 L260,190.0 L264,190.0"/>
+<path class="c3 dash" d="M24,190.0 L28,190.0 L33,190.0 L37,190.0 L41,190.0 L45,190.0 L50,190.0 L54,190.0 L58,190.0 L63,190.0 L67,190.0 L71,190.0 L75,190.0 L80,190.0 L84,190.0 L88,190.0 L93,190.0 L97,190.0 L101,189.9 L105,189.9 L110,189.6 L114,189.1 L118,187.7 L123,184.7 L127,178.3 L131,165.8 L135,145.3 L140,118.3 L144,91.2 L148,70.3 L153,56.8 L157,49.1 L161,44.9 L165,42.7 L170,41.5 L174,40.8 L178,40.5 L183,40.3 L187,40.2 L191,40.1 L195,40.1 L200,40.0 L204,40.0 L208,40.0 L213,40.0 L217,40.0 L221,40.0 L225,40.0 L230,40.0 L234,40.0 L238,40.0 L243,40.0 L247,40.0 L251,40.0 L255,40.0 L260,40.0 L264,40.0"/>
+<text class="tb tc" x="430.0" y="22">late in training</text>
+<line class="ax" x1="310" y1="190" x2="550" y2="190"/>
+<line class="grid dash" x1="310" y1="115.0" x2="550" y2="115.0"/>
+<line class="grid" x1="310" y1="40" x2="550" y2="40"/>
+<text class="ts" x="554" y="44">D = 1</text><text class="ts" x="554" y="119.0">D = ½</text>
+<path class="c1 thick" d="M310,190.0 L314,190.0 L319,190.0 L323,190.0 L327,190.0 L331,190.0 L336,190.0 L340,190.0 L344,190.0 L349,190.0 L353,190.0 L357,190.0 L361,190.0 L366,190.0 L370,190.0 L374,190.0 L379,190.0 L383,190.0 L387,190.0 L391,189.9 L396,189.8 L400,189.5 L404,188.9 L409,187.8 L413,185.7 L417,182.2 L421,176.6 L426,168.3 L430,156.8 L434,142.1 L439,124.5 L443,105.5 L447,87.0 L451,71.3 L456,60.7 L460,57.0 L464,60.7 L469,71.3 L473,87.0 L477,105.5 L481,124.5 L486,142.1 L490,156.8 L494,168.3 L499,176.6 L503,182.2 L507,185.7 L511,187.8 L516,188.9 L520,189.5 L524,189.8 L529,189.9 L533,190.0 L537,190.0 L541,190.0 L546,190.0 L550,190.0"/>
+<path class="c2 thick" d="M310,190.0 L314,190.0 L319,190.0 L323,190.0 L327,190.0 L331,190.0 L336,190.0 L340,190.0 L344,190.0 L349,190.0 L353,190.0 L357,190.0 L361,190.0 L366,190.0 L370,190.0 L374,190.0 L379,190.0 L383,190.0 L387,189.9 L391,189.9 L396,189.7 L400,189.3 L404,188.6 L409,187.2 L413,184.7 L417,180.5 L421,174.1 L426,164.7 L430,152.0 L434,136.2 L439,118.0 L443,98.8 L447,81.0 L451,66.9 L456,58.6 L460,57.5 L464,63.7 L469,76.3 L473,93.3 L477,112.2 L481,130.9 L486,147.6 L490,161.2 L494,171.6 L499,178.8 L503,183.6 L507,186.5 L511,188.2 L516,189.1 L520,189.6 L524,189.8 L529,189.9 L533,190.0 L537,190.0 L541,190.0 L546,190.0 L550,190.0"/>
+<path class="c3 dash" d="M310,139.9 L314,139.3 L319,138.6 L323,137.9 L327,137.2 L331,136.6 L336,135.9 L340,135.2 L344,134.5 L349,133.8 L353,133.1 L357,132.4 L361,131.7 L366,131.0 L370,130.3 L374,129.6 L379,128.8 L383,128.1 L387,127.4 L391,126.7 L396,126.0 L400,125.2 L404,124.5 L409,123.8 L413,123.0 L417,122.3 L421,121.5 L426,120.8 L430,120.1 L434,119.3 L439,118.6 L443,117.8 L447,117.1 L451,116.4 L456,115.6 L460,114.9 L464,114.1 L469,113.4 L473,112.6 L477,111.9 L481,111.2 L486,110.4 L490,109.7 L494,108.9 L499,108.2 L503,107.5 L507,106.7 L511,106.0 L516,105.3 L520,104.5 L524,103.8 L529,103.1 L533,102.3 L537,101.6 L541,100.9 L546,100.2 L550,99.5"/>
+<line class="c1 thick" x1="120" y1="216" x2="145" y2="216"/><text class="ts" x="150" y="220">data p_data</text>
+<line class="c2 thick" x1="250" y1="216" x2="275" y2="216"/><text class="ts" x="280" y="220">generator p_g</text>
+<line class="c3 dash" x1="390" y1="216" x2="415" y2="216"/><text class="ts" x="420" y="220">optimal D*(x)</text>
+</svg>
+<figcaption>Figure 1. A 1-D toy. Data N(1, 0.6²) in blue, generator in orange, and the optimal discriminator D* = p_data / (p_data + p_g) in dashed green (scale 0 to 1 on the right). Early on, D* is near 0 under the fakes and near 1 under the data: easy to tell apart. Once the generator nearly matches the data, D* is close to ½ where the samples are; it becomes exactly ½ everywhere only when p_g = p_data.</figcaption>
+</figure>
+
+Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is *no* data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below).
+
+## The non-saturating generator loss
+Theory says the generator should minimize $$\mathbb{E}_z \log(1 - D(G(z)))$$. In practice this fails at the start of training, and the reason is a derivative.
+
+Write the discriminator's output on a fake as $$D = \sigma(a)$$, where $$a$$ is its logit. Early on, fakes are obviously fake, so $$a$$ is very negative and $$D \approx 0$$. Differentiate both candidate generator losses with respect to $$a$$:
+
+$$
+\frac{d}{da} \log\big(1 - \sigma(a)\big) = -\sigma(a) = -D ,
+$$
+
+$$
+\frac{d}{da} \Big( -\log \sigma(a) \Big) = -\big(1 - \sigma(a)\big) = -(1 - D) .
+$$
+
+With $$D = 0.01$$, the original (minimax) loss gives a gradient of magnitude $$0.01$$: the loss is flat, **saturated**, exactly when the generator is worst and most needs a signal. The alternative, **non-saturating** loss $$-\log D(G(z))$$ ("maximize the probability that the fake is called real") gives $$0.99$$, about 99 times stronger. Both losses push in the same direction and have the same fixed point, so practical GANs train the generator with
+
+$$
+L_G = -\mathbb{E}_{z} \big[ \log D(G(z)) \big] .
+$$
+
+This is the same cancellation as in [[Logistic Regression]]: the log of a sigmoid has a gradient that does not vanish when the prediction is confidently wrong.
+
+## Why GANs are hard to train
+The derivation assumed an optimal discriminator and a generator moving in the space of all distributions. Real training alternates small steps on two finite networks, and three problems follow.
+
+**Disjoint supports.** Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator's outputs (they are a $$k$$-dimensional noise vector pushed through a network). Two such sets typically barely overlap. Then a discriminator can separate them almost perfectly, the JSD sits at its maximum $$\log 2$$ no matter how close the two sets are, and its gradient tells the generator nothing about which way to move. In practice the discriminator must be kept from winning too easily.
+
+**Mode collapse.** The generator is rewarded for samples that fool the *current* discriminator, not for covering the data. It can find a few outputs that work and produce only those: one face, one digit, one texture. The discriminator then learns to reject them, the generator jumps to another mode, and the two may chase each other around instead of converging. Collapse is partial in most real failures: reduced diversity rather than literally one output.
+
+**No convergence guarantee and no likelihood.** Gradient descent on a minimax game is not guaranteed to converge; it can oscillate. Simple example: for $$\min_x \max_y \, xy$$, simultaneous gradient steps spiral away from the equilibrium at $$(0, 0)$$. And since the model has no likelihood, the loss values say little about sample quality; GANs are evaluated with sample-based metrics such as the Fréchet Inception Distance (FID), which compares statistics of features of real and generated images.
+
+## Fixes that made GANs work
+- **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance, which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a *critic* (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
+- **Spectral normalization.** Divide each discriminator weight matrix by its largest singular value (estimated cheaply by power iteration). Each linear layer then has Lipschitz constant 1, and with 1-Lipschitz activations such as ReLU so does the whole discriminator, which keeps its gradients well-behaved.
+- **Architecture and conditioning.** Convolutional GANs (DCGAN) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).
+
+## Where adversarial training lives today
+For general-purpose image generation, [[Diffusion Models]] have largely replaced GANs: they train with a stable regression loss, cover the data distribution better and scale more predictably. The adversarial idea survives as a component. The autoencoders of latent diffusion are trained with an adversarial loss so that decoded images are sharp ([[Autoencoders and VAEs]]); super-resolution and audio vocoders use discriminators for the same reason; and several methods distil a many-step diffusion model into a one- or few-step generator with an adversarial loss. The lesson carries over too: a learned critic can provide a training signal that a fixed likelihood cannot.
 
 ## Learn more
 - [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): the notes on generative adversarial networks.

@@ -2,7 +2,7 @@
 title: Stochastic Gradient Descent
 status: leaf
 updated: 2026-12-05
-order: 2
+order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
 ---

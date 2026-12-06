@@ -1,8 +1,8 @@
 ---
 title: Evaluation Metrics
-status: seed
-updated: 2026-12-05
-order: 9
+status: leaf
+updated: 2026-12-06
+order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
 ---
@@ -11,17 +11,190 @@ aliases: [Precision and Recall, ROC, AUC]
 **Builds on:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Leads to:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## When 99% accuracy means nothing
 
-## To write
-- Accuracy and why it fails under class imbalance; the confusion matrix (TP, FP, FN, TN).
-- Precision $$= \mathrm{TP}/(\mathrm{TP} + \mathrm{FP})$$, recall $$= \mathrm{TP}/(\mathrm{TP} + \mathrm{FN})$$, their harmonic mean F1, and the threshold that trades one for the other.
-- ROC curve (true-positive rate vs false-positive rate as the threshold moves) and AUC = the probability that a random positive scores above a random negative; the precision–recall curve when positives are rare.
-- Worked example idea: 1000 patients, 10 sick; a model flags 30, catching 8: precision 0.27, recall 0.8, accuracy 0.976 (and "always healthy" scores 0.99).
-- Beyond classification: MSE/MAE for regression, calibration of predicted probabilities, and perplexity for [[Language Models]].
-- Figure idea: an ROC curve for a few thresholds, with the diagonal (random guessing, AUC 0.5) for comparison.
+A screening test is run on 1,000 patients, of whom 10 are sick. A model that answers "healthy" for everyone is right 990 times: **accuracy** 0.99. It never finds a single sick patient. Accuracy, the fraction of correct predictions, counts every example equally, so when one class makes up 99% of the data it mostly measures how well you predict that class. Fraud detection, disease screening, defect detection and information retrieval all look like this.
+
+The fix is to count the two kinds of mistakes separately, and to ask which one you care about. Missing a cancer (a false negative) and sending a healthy patient for a biopsy (a false positive) have very different costs. A single number cannot know which matters more; you have to tell it.
+
+## The confusion matrix
+
+For a binary classifier, call the class of interest "positive" (sick, fraud, relevant). Every prediction falls into one of four cells:
+
+| | predicted positive | predicted negative |
+|---|---|---|
+| **actually positive** | true positive (TP) | false negative (FN) |
+| **actually negative** | false positive (FP) | true negative (TN) |
+
+Every metric for binary classification is a ratio of these four counts. The most used:
+
+- **Precision** $$= \mathrm{TP} / (\mathrm{TP} + \mathrm{FP})$$: of the cases the model flagged, the fraction that are really positive. "When it raises an alarm, how often is it right?"
+- **Recall** $$= \mathrm{TP} / (\mathrm{TP} + \mathrm{FN})$$, also called sensitivity or **true-positive rate** (TPR): of the real positives, the fraction it caught.
+- **Specificity** $$= \mathrm{TN} / (\mathrm{TN} + \mathrm{FP})$$: of the real negatives, the fraction it cleared. One minus specificity is the **false-positive rate** (FPR), $$\mathrm{FP} / (\mathrm{FP} + \mathrm{TN})$$.
+- **Accuracy** $$= (\mathrm{TP} + \mathrm{TN}) / N$$.
+
+Precision and recall share the numerator TP but have different denominators: precision divides by the predicted positives (a column), recall by the actual positives (a row).
+
+## Screening 1,000 patients by hand
+
+Back to the 1,000 patients with 10 sick. A model flags 30 patients, and 8 of them are among the 10 sick. Fill in the matrix: $$\mathrm{TP} = 8$$; the other 22 flagged are healthy, so $$\mathrm{FP} = 22$$; 2 sick patients were missed, $$\mathrm{FN} = 2$$; and $$\mathrm{TN} = 1000 - 8 - 22 - 2 = 968$$.
+
+- Precision $$= 8 / 30 = 0.267$$: only about one alarm in four is real.
+- Recall $$= 8 / 10 = 0.80$$: it catches four of every five sick patients.
+- FPR $$= 22 / 990 = 0.022$$: it bothers about 2% of healthy patients.
+- Accuracy $$= (8 + 968) / 1000 = 0.976$$, *lower* than the 0.99 of "always healthy", although this model is far more useful.
+
+### Precision depends on how rare positives are
+
+Recall and FPR are rates within one true class, so they do not depend on how common the class is. Precision mixes the two classes, so it does. By [[Bayes' Theorem]], with prevalence $$\pi = P(\text{positive})$$:
+
+$$
+\text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .
+$$
+
+With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$: at $$\pi = 0.01$$ this is $$0.008 / (0.008 + 0.022) = 0.267$$, as counted above. The same classifier used in a clinic where $$\pi = 0.1$$ has precision $$0.08 / (0.08 + 0.02) = 0.80$$. Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.
+
+## F1 and the threshold
+
+Most classifiers output a score, such as a probability $$\hat p(x)$$ from [[Logistic Regression]], and predict positive when the score exceeds a **threshold** $$t$$. The default $$t = 0.5$$ is arbitrary. Lowering $$t$$ flags more cases: recall goes up (fewer misses) and precision usually goes down (more false alarms). Raising $$t$$ does the opposite. Choosing $$t$$ is a decision about costs, and it should be made on validation data, not test data ([[Train, Validation and Test Sets]]).
+
+When one number is needed, the **F1 score** is the harmonic mean of precision $$P$$ and recall $$R$$:
+
+$$
+F_1 = \frac{2}{1/P + 1/R} = \frac{2PR}{P + R} .
+$$
+
+Why harmonic rather than arithmetic? The harmonic mean is dominated by the smaller value. A classifier that flags everyone has $$R = 1$$ and $$P = \pi$$; with $$\pi = 0.01$$ the arithmetic mean is 0.505, which looks decent, while $$F_1 = 0.0198$$, which is honest. For the screening model, $$F_1 = 2 \times 0.267 \times 0.8 / 1.067 = 0.40$$. The general $$F_\beta = (1 + \beta^2) P R / (\beta^2 P + R)$$ weights recall $$\beta$$ times as much as precision; for screening, where misses are expensive, $$F_2$$ is common ($$0.57$$ here). F1 ignores TN entirely, which is what you want when negatives are the uninteresting majority.
+
+## The ROC curve and AUC
+
+A threshold-free view: sweep $$t$$ from $$+\infty$$ (flag nothing) to $$-\infty$$ (flag everything) and plot, for each threshold, the true-positive rate against the false-positive rate. That is the **ROC curve** (receiver operating characteristic, a name from radar engineering). It starts at $$(0, 0)$$, ends at $$(1, 1)$$, and a better classifier bows toward the top-left corner $$(0, 1)$$: all positives caught, no false alarms.
+
+Take ten examples, four positive and six negative, with model scores
+
+- positives: 0.9, 0.8, 0.55, 0.4;
+- negatives: 0.7, 0.5, 0.35, 0.3, 0.2, 0.1.
+
+Sort all ten by score and lower the threshold one example at a time. Each positive passed moves the curve up by $$1/4$$; each negative moves it right by $$1/6$$. The order P, P, N, P, N, P, N, N, N, N draws the staircase in Figure 1. At $$t = 0.5$$ (flag the five scores $$\ge 0.5$$), three positives and two negatives are flagged: TPR $$= 3/4$$, FPR $$= 2/6$$, precision $$3/5$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 460 300" width="460" role="img" aria-label="ROC curve of ten scored examples: a staircase from (0,0) to (1,1) with area 0.875, above the diagonal of random guessing">
+<rect class="fm" x="60" y="30" width="220" height="220" fill-opacity="0"/>
+<line class="grid" x1="115" y1="250" x2="115" y2="30"/><line class="grid" x1="60" y1="195" x2="280" y2="195"/>
+<line class="grid" x1="170" y1="250" x2="170" y2="30"/><line class="grid" x1="60" y1="140" x2="280" y2="140"/>
+<line class="grid" x1="225" y1="250" x2="225" y2="30"/><line class="grid" x1="60" y1="85" x2="280" y2="85"/>
+<line class="grid" x1="280" y1="250" x2="280" y2="30"/><line class="grid" x1="60" y1="30" x2="280" y2="30"/>
+<path class="f1" fill-opacity="0.15" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0 L280.0,250.0 Z"/>
+<line class="ax" x1="60" y1="250" x2="280" y2="250"/><line class="ax" x1="60" y1="250" x2="60" y2="30"/>
+<line class="cm dash" x1="60" y1="250" x2="280" y2="30"/>
+<path class="c1 thick" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0"/>
+<circle class="f1" cx="60.0" cy="250.0" r="3.5"/>
+<circle class="f1" cx="60.0" cy="195.0" r="3.5"/>
+<text class="ts" x="66.0" y="208.0">t = 0.9</text>
+<circle class="f1" cx="60.0" cy="140.0" r="3.5"/>
+<text class="ts" x="66.0" y="153.0">t = 0.8</text>
+<circle class="f1" cx="96.7" cy="140.0" r="3.5"/>
+<text class="ts" x="102.7" y="153.0">t = 0.7</text>
+<circle class="f1" cx="96.7" cy="85.0" r="3.5"/>
+<text class="ts" x="102.7" y="98.0">t = 0.55</text>
+<circle class="f1" cx="133.3" cy="85.0" r="3.5"/>
+<text class="ts" x="139.3" y="98.0">t = 0.5</text>
+<circle class="f1" cx="133.3" cy="30.0" r="3.5"/>
+<text class="ts" x="139.3" y="43.0">t = 0.4</text>
+<circle class="f1" cx="170.0" cy="30.0" r="3.5"/>
+<circle class="f1" cx="206.7" cy="30.0" r="3.5"/>
+<circle class="f1" cx="243.3" cy="30.0" r="3.5"/>
+<circle class="f1" cx="280.0" cy="30.0" r="3.5"/>
+<text class="ts tc" x="60" y="266">0</text><text class="ts" x="38" y="254">0</text>
+<text class="ts tc" x="170" y="266">0.5</text><text class="ts" x="38" y="144">0.5</text>
+<text class="ts tc" x="280" y="266">1</text><text class="ts" x="38" y="34">1</text>
+<text class="t tc" x="170" y="286">false-positive rate (FPR)</text>
+<text class="t tc" transform="rotate(-90 24 140)" x="24" y="140">true-positive rate (recall)</text>
+<text class="ts" x="181" y="184">random: AUC 0.5</text>
+<text class="tb" x="152" y="114">AUC = 21/24 = 0.875</text>
+</svg>
+<figcaption>Figure 1. ROC curve of the ten scored examples. Each point is one threshold t (flag scores ≥ t); a positive moves the curve up, a negative moves it right. The shaded area is the AUC, 0.875. The dashed diagonal is a classifier that scores at random (AUC 0.5).</figcaption>
+</figure>
+
+### AUC is a ranking probability
+
+The **area under the ROC curve** (AUC) has a clean meaning:
+
+$$
+\mathrm{AUC} = P\big(S^{+} > S^{-}\big),
+$$
+
+the probability that a randomly chosen positive gets a higher score than a randomly chosen negative ($$S^{+}$$ and $$S^{-}$$ are their scores; ties count one half).
+
+Derivation. At threshold $$t$$, $$\mathrm{TPR}(t) = P(S^{+} > t)$$ and $$\mathrm{FPR}(t) = P(S^{-} > t)$$. Let $$f^{-}$$ be the density of negative scores. As $$t$$ decreases by $$dt$$, FPR grows by $$f^{-}(t)\, dt$$, so
+
+$$
+\mathrm{AUC} = \int \mathrm{TPR}\; d\,\mathrm{FPR} = \int_{-\infty}^{\infty} P(S^{+} > t)\, f^{-}(t)\, dt .
+$$
+
+The integrand is "the negative's score is $$t$$, and the positive beats it". Integrating over $$t$$ averages over the negative's score:
+
+$$
+\mathrm{AUC} = \mathbb{E}_{S^{-}}\big[P(S^{+} > S^{-} \mid S^{-})\big] = P(S^{+} > S^{-}) .
+$$
+
+**Check by counting pairs.** There are $$4 \times 6 = 24$$ positive-negative pairs. The positive 0.9 beats all 6 negatives, 0.8 beats 6, 0.55 beats 5 (all but 0.7), 0.4 beats 4. Total $$21$$, so $$\mathrm{AUC} = 21/24 = 0.875$$: exactly the shaded area in Figure 1.
+
+So AUC measures **ranking** quality only. Any monotone transformation of the scores leaves it unchanged, so it says nothing about whether the probabilities are right, and nothing about which threshold to use. A random scorer gets 0.5; a perfect ranker gets 1; below 0.5 means the scores are upside down.
+
+### When positives are rare: the precision-recall curve
+
+ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, and a weakness when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The **precision-recall curve** (precision against recall as $$t$$ sweeps) shows this directly, because precision feels the prevalence. Its area, **average precision** (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence $$\pi$$, not 0.5, so AP values must be read against that baseline.
+
+## Are the probabilities right? Calibration
+
+A model is **calibrated** if, among all cases where it predicts probability 0.8, about 80% are positive. Calibration matters whenever the probability itself is used: deciding whom to treat, combining models, or abstaining when unsure. AUC cannot see it, since it only uses the ranking.
+
+To check, bin the predictions by confidence (0 to 0.1, 0.1 to 0.2, ...), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a **reliability diagram**; a calibrated model lies on the diagonal. The **expected calibration error** summarizes it as the bin-size-weighted average gap,
+
+$$
+\mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,
+$$
+
+where bin $$b$$ holds $$n_b$$ of the $$N$$ predictions, $$\mathrm{conf}_b$$ is their mean predicted probability and $$\mathrm{acc}_b$$ their observed accuracy.
+
+Modern deep classifiers are often **overconfident**: training with cross-entropy keeps pushing the logits apart (see [[Softmax]]). A cheap fix is **temperature scaling**: divide all logits by a single scalar $$T > 1$$ fitted to minimize the log loss on the validation set. It changes confidences without changing any prediction or the AUC.
+
+Two metrics reward both ranking and calibration, because they are minimized in expectation by the true probabilities (they are *proper scoring rules*): the **log loss** (the cross-entropy of [[Loss Functions]]) and the **Brier score**, the mean squared error between predicted probability and the 0/1 label.
+
+## More than two classes
+
+With $$K$$ classes the confusion matrix is $$K \times K$$, and precision and recall are computed per class (that class against the rest). Two ways to average them:
+
+- **Macro**-averaging takes the plain mean over classes, so a rare class counts as much as a common one.
+- **Micro**-averaging pools all the TP, FP, FN counts first; for single-label classification micro-averaged precision, recall and F1 all equal accuracy.
+
+When classes are imbalanced and the rare ones matter, report macro scores. For large label spaces (ImageNet's 1,000 classes), **top-5 accuracy** counts a prediction as correct if the true class is among the five highest scores.
+
+## Regression and language models
+
+For real-valued predictions with errors $$e_i = y_i - \hat y_i$$:
+
+- **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ and its square root **RMSE**, which has the units of $$y$$. Squaring makes large errors dominate.
+- **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, more robust to outliers. The constant that minimizes MSE is the mean of $$y$$; the one that minimizes MAE is the median.
+- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: the fraction of the variance explained, relative to always predicting the mean.
+
+Errors $$(1, -1, 2, -10)$$ give MSE $$= (1 + 1 + 4 + 100)/4 = 26.5$$, RMSE $$= 5.15$$ and MAE $$= 3.5$$: the single error of 10 contributes 100 of the 106 squared units.
+
+[[Language Models]] are scored by **perplexity**, the exponential of the average per-token cross-entropy on held-out text:
+
+$$
+\mathrm{PPL} = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p(x_t \mid x_{<t}) \Big).
+$$
+
+A model that is uniform over a vocabulary of $$V$$ tokens has perplexity $$V$$, so perplexity reads as an "effective number of choices" per token; an average loss of 2.0 nats gives $$e^{2} = 7.39$$. Perplexities are only comparable with the same [[Tokenization|tokenizer]], since the number of tokens $$T$$ for the same text changes with it. For deployed language models, task benchmarks and human or model-graded preferences carry most of the weight.
+
+## Choosing a metric
+
+The metric should come from the decision the model supports, and it should be fixed before looking at test results. A few rules of thumb follow from the sections above. With balanced classes and equal error costs, accuracy is fine. With rare positives, report precision and recall at the operating threshold, plus the PR curve or AP; ROC AUC to compare rankings across settings. When probabilities feed decisions, report calibration and log loss as well. And whatever the metric, report its uncertainty: as [[Train, Validation and Test Sets]] shows, an accuracy measured on 1,000 examples carries a 95% interval of about $$\pm 2$$ points.
 
 ## Learn more
+
 - [CS229 cheatsheets (Amidi)](https://stanford.edu/~shervine/teaching/cs-229/): the "Machine learning tips and tricks" sheet (confusion matrix, ROC, AUC, metrics).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/): ch. 4 (Classification), the discussion of error types, thresholds and the ROC curve.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 1, the decision theory chapter (ROC and precision–recall curves).

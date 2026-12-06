@@ -2,7 +2,7 @@
 title: Euclidean Distance
 status: leaf
 updated: 2026-12-05
-order: 8
+order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---

@@ -1,8 +1,8 @@
 ---
 title: Reasoning and Chain-of-Thought
-status: seed
-updated: 2026-12-05
-order: 9
+status: leaf
+updated: 2026-12-06
+order: 11
 tags: [llms, reasoning]
 aliases: [Chain-of-Thought, Reasoning Models]
 ---
@@ -11,15 +11,107 @@ aliases: [Chain-of-Thought, Reasoning Models]
 **Builds on:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Inference Serving]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## One forward pass is not enough
+Ask someone for $$17 \times 24$$ and demand the answer instantly: many people will guess something close but wrong. Let them write $$17 \times 20 = 340$$, $$17 \times 4 = 68$$, $$340 + 68 = 408$$ and they get it right. The scratchpad does not make them smarter; it gives them more steps, and a place to keep intermediate results.
 
-## To write
-- Chain-of-thought prompting (Wei et al., 2022): few-shot examples that include worked reasoning before the answer; the gain appears mainly in large models.
-- Why it helps: each generated token is another forward pass, so a longer output means more serial computation; intermediate results become visible context instead of being held implicitly (and awkward number tokens are written out digit by digit).
-- Self-consistency: sample several reasoning paths at temperature $$T > 0$$ and take a majority vote over final answers.
-- Reasoning models: RL on verifiable rewards (correct final answer, passing tests) with policy-gradient methods, which makes models produce long reasoning traces; test-time compute as a new axis of scaling.
-- One example idea: a two-step word problem answered directly (wrong) vs with chain-of-thought (right), and a 5-sample majority vote.
-- Figure idea: accuracy vs number of sampled reasoning paths, or a prompt with and without the reasoning steps.
+A language model faces the same constraint in a sharper form. To emit a token it runs one forward pass through a fixed number $$L$$ of layers. If the answer must be the very next token, all the arithmetic has to happen inside that one pass. If instead the model first writes out intermediate steps, every written token is another full forward pass that can [[Attention|attend]] to everything written before. **Chain-of-thought** (CoT) is this idea applied to LLMs; **reasoning models** are LLMs trained to use it at length.
+
+## Chain-of-thought prompting
+Wei et al. (2022) changed only the demonstrations in a [[Few-Shot|few-shot prompt]]. Instead of question → answer pairs, each exemplar shows question → worked reasoning → answer:
+
+> Q: A shop had 23 apples. It used 20 for lunch and bought 6 more. How many apples does it have?
+>
+> A: The shop started with 23 apples. It used 20, so it had 23 − 20 = 3. It bought 6 more, so 3 + 6 = 9. The answer is 9.
+
+Given a new question, the model imitates the format: it writes its own reasoning, then "The answer is …", and the final answer is parsed from the end. On arithmetic word problems and symbolic tasks this gave large improvements, with one striking pattern: the gain appeared only for the largest models they tested (on the order of a hundred billion parameters). Smaller models produced fluent but illogical chains and were sometimes hurt.
+
+Soon after, Kojima et al. (2022) found that a **zero-shot** trigger, appending "Let's think step by step" before the answer, elicits much of the same behaviour with no exemplars. Today's instruction-tuned models typically reason step by step when the task calls for it, without being asked.
+
+### A multiplication, directly and with steps
+Ask "What is 17 × 24?" and force a one-token answer, and a model may produce a plausible near miss such as 418: every digit had to be computed in one pass. With a chain of thought (illustrative, not from a specific model):
+
+> 17 × 24 = 17 × 20 + 17 × 4. 17 × 20 = 340. 17 × 4 = 68. 340 + 68 = 408. The answer is 408.
+
+Each step is easy and leans on text already written. The final step only has to add two numbers that are sitting in the context.
+
+## Why writing steps helps
+Three effects work together.
+
+**More serial computation.** A forward pass is a fixed-depth circuit: $$L$$ layers, each a bounded amount of work per position. Some problems need many dependent steps (multi-digit carries, following a chain of pointers, tracking a state through a long procedure), and a fixed depth can only do a bounded number of them. Generating $$T$$ tokens before answering gives $$T \times L$$ layers of sequential computation, because each new token's computation can build on the outputs of all previous passes. Theoretical work on Transformers formalizes this: with enough intermediate tokens they can carry out computations that a single pass of bounded depth provably cannot.
+
+**Intermediate results become context.** Without CoT, partial results must be held implicitly in hidden states within one pass. With CoT they are written down, and later steps can retrieve them by attention, exactly like the human scratchpad. Errors also become visible and, sometimes, correctable ("wait, 17 × 4 is 68, not 58").
+
+**The steps fit the tokenizer.** Numbers are split into [[Tokenization|tokens]] irregularly ("408" may be one token, "4081" two), which makes digit-level arithmetic awkward in one shot. Writing a calculation step by step breaks it into small operations on short numbers.
+
+A caution: the written chain need not be a faithful record of how the model reached its answer. Models sometimes produce a correct answer with a flawed explanation, or a plausible explanation for an answer driven by something else in the prompt. Treat the chain as a useful computation, not as a guaranteed explanation.
+
+## Self-consistency: sample many, vote
+A single chain can go wrong at any step. Since there are usually many valid ways to reason to the same answer and many different ways to go wrong, Wang et al. (2022) proposed **self-consistency**: sample several chains at [[Temperature|temperature]] $$T > 0$$, extract each final answer, and return the most frequent one. For the multiplication, five samples might end in 408, 408, 398, 408, 418; the vote returns 408 even though two chains failed.
+
+Why voting helps follows from a toy model. Suppose each sampled chain is independently correct with probability $$p$$. With $$n$$ chains and only one competing wrong answer, the vote is right when more than half the chains are right, a binomial tail:
+
+$$
+P(\text{majority correct}) = \sum_{j > n/2} \binom{n}{j} p^j (1-p)^{n-j} .
+$$
+
+For $$p = 0.6$$ this gives 0.648 with 3 chains, 0.683 with 5 and 0.826 with 21: it climbs toward 1. With $$p = 0.4$$ and one competing wrong answer it falls toward 0 instead. Real errors are usually spread over many different wrong answers, and then the right answer only needs to be the most common one. With $$p = 0.4$$ and wrong answers split evenly over six alternatives (0.1 each), the plurality vote is right with probability about 0.60 at 5 chains and 0.93 at 21.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 480 280" width="480" role="img" aria-label="Accuracy of majority voting versus number of sampled reasoning paths for three toy answer distributions">
+<line class="grid" x1="60" y1="230" x2="450" y2="230"/>
+<text class="ts" text-anchor="end" x="52" y="234">0.00</text>
+<line class="grid" x1="60" y1="180" x2="450" y2="180"/>
+<text class="ts" text-anchor="end" x="52" y="184">0.25</text>
+<line class="grid" x1="60" y1="130" x2="450" y2="130"/>
+<text class="ts" text-anchor="end" x="52" y="134">0.50</text>
+<line class="grid" x1="60" y1="80" x2="450" y2="80"/>
+<text class="ts" text-anchor="end" x="52" y="84">0.75</text>
+<line class="grid" x1="60" y1="30" x2="450" y2="30"/>
+<text class="ts" text-anchor="end" x="52" y="34">1.00</text>
+<line class="ax" x1="60" y1="230" x2="450" y2="230"/>
+<line class="ax" x1="60" y1="230" x2="60" y2="30"/>
+<text class="ts tc" x="60" y="246">1</text>
+<text class="ts tc" x="99" y="246">5</text>
+<text class="ts tc" x="157.5" y="246">11</text>
+<text class="ts tc" x="255" y="246">21</text>
+<text class="ts tc" x="352.5" y="246">31</text>
+<text class="ts tc" x="450" y="246">41</text>
+<text class="ts tc" x="255" y="264">number of sampled reasoning paths (majority vote)</text>
+<text class="ts" x="8" y="22">accuracy</text>
+<path class="c1 thick" d="M60,110 L79.5,100.4 L99,93.5 L118.5,88 L138,83.3 L157.5,79.3 L177,75.8 L196.5,72.6 L216,69.8 L235.5,67.2 L255,64.9 L274.5,62.7 L294,60.8 L313.5,58.9 L333,57.2 L352.5,55.7 L372,54.2 L391.5,52.9 L411,51.6 L430.5,50.4 L450,49.3"/>
+<circle class="f1" cx="60" cy="110" r="3"/>
+<path class="c3 thick" d="M60,150 L79.5,135.5 L99,110.8 L118.5,96.1 L138,82.5 L157.5,72.2 L177,64.2 L196.5,57.5 L216,52.2 L235.5,47.7 L255,44.5 L274.5,41.5 L294,39.3 L313.5,37.6 L333,36.1 L352.5,34.9 L372,34 L391.5,33.2 L411,32.5 L430.5,32.1 L450,31.6"/>
+<circle class="f3" cx="60" cy="150" r="3"/>
+<path class="c2 thick" d="M60,150 L79.5,159.6 L99,166.5 L118.5,172 L138,176.7 L157.5,180.7 L177,184.2 L196.5,187.4 L216,190.2 L235.5,192.8 L255,195.1 L274.5,197.3 L294,199.2 L313.5,201.1 L333,202.8 L352.5,204.3 L372,205.8 L391.5,207.1 L411,208.4 L430.5,209.6 L450,210.7"/>
+<circle class="f2" cx="60" cy="150" r="3"/>
+<line class="c1 thick" x1="250" y1="112" x2="272" y2="112"/>
+<text class="ts" x="278" y="116">p = 0.6, one competing wrong answer</text>
+<line class="c3 thick" x1="250" y1="130" x2="272" y2="130"/>
+<text class="ts" x="278" y="134">p = 0.4, wrong answers split 6 ways</text>
+<line class="c2 thick" x1="250" y1="148" x2="272" y2="148"/>
+<text class="ts" x="278" y="152">p = 0.4, one competing wrong answer</text>
+</svg>
+<figcaption>Figure 1. Self-consistency in a toy model where each sampled path is independently correct with probability p. If correct answers are more common than any single wrong answer (blue, green), the majority vote climbs toward 1 as paths are added, even when p is below one half (green). If one wrong answer is more likely than the right one (orange), voting makes things worse. Curves computed exactly (blue, orange) or by simulation (green).</figcaption>
+</figure>
+
+Self-consistency is the simplest example of spending more compute at inference to get better answers. Two relatives: **best-of-N with a verifier**, where a learned scorer or a checker (unit tests, a proof checker) picks among $$N$$ samples instead of a vote; and **pass@k**, the probability that at least one of $$k$$ samples is right, $$1 - (1-p)^k$$ for independent samples, which is the ceiling any selector can reach. With $$p = 0.3$$, pass@10 is 0.97, a measure of how much a perfect verifier could gain.
+
+## Reasoning models: RL on verifiable rewards
+Prompting only elicits whatever reasoning the model already learned to imitate. **Reasoning models** (OpenAI's o1 in 2024 and DeepSeek-R1 in early 2025 were the first widely known) are trained to reason with reinforcement learning:
+
+1. Collect problems whose answers can be **checked automatically**: math with a known final answer, code with unit tests, puzzles with a verifier.
+2. Let the model generate a long chain of thought and an answer for each problem; sample several attempts per problem.
+3. Reward 1 if the answer is correct (tests pass), 0 otherwise, sometimes with small format rewards.
+4. Update the model with a [[Policy Gradients|policy-gradient]] method, PPO or GRPO, which uses the group of attempts on the same problem as its baseline. A [[KL Divergence|KL]] term to a reference model is often kept small or dropped.
+
+The reward says nothing about *how* to reason, only whether the result was right. Yet in DeepSeek-R1's report, the length of the generated reasoning grew steadily during RL, and behaviours such as re-checking a step, trying another approach and backtracking appeared without being demonstrated. Compared with [[RLHF and DPO|RLHF]], the reward is programmatic rather than learned, so it is much harder to hack (though models can still exploit weak tests or answer-format loopholes).
+
+Rewarding only the final answer is **outcome supervision**. **Process supervision** instead trains a reward model to judge each step, which gives denser feedback and can catch right answers reached by wrong reasoning, at the price of step-level labels.
+
+## Test-time compute as a scaling axis
+[[Pretraining and Scaling Laws|Scaling laws]] describe how loss falls with training compute. Reasoning models add a second axis: for a fixed model, accuracy on hard problems keeps rising as it is allowed to think longer, or as more samples are drawn and verified. Many reasoning products expose this directly as an effort or thinking-budget setting.
+
+The cost is real. A reasoning trace of 10,000 tokens costs as much decoding as a long essay, and decoding is the slow, memory-bound phase of inference ([[Inference Serving]], [[KV Cache]]): latency grows linearly with trace length, and the KV cache grows with it. Models also "overthink" easy questions, spending thousands of tokens where a direct answer was fine. Matching reasoning effort to problem difficulty is an active engineering concern, and reasoning plus tools is the core of [[LLM Agents and Tool Use|agents]].
 
 ## Learn more
 - [Wei et al., Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903): the method, the few-shot exemplars, and how the benefit depends on model scale.

@@ -1,7 +1,7 @@
 ---
 title: Decision Trees and Ensembles
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
@@ -11,17 +11,217 @@ aliases: [Decision Trees, Random Forests]
 **Builds on:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Leads to:** [[Gradient Descent]] · [[Neural Networks]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Twenty questions about the input
 
-## To write
-- A tree as recursive axis-aligned splits; prediction = majority class or mean of the leaf.
-- Choosing a split: impurity decrease with Gini or [[Entropy]] (information gain); worked example on a tiny table.
-- Figure: a depth-2 tree next to the rectangles it carves in a 2D feature space.
-- Overfitting: deep trees have high variance; pruning, max depth, min leaf size.
-- Bagging and random forests: average many decorrelated trees to cut variance.
-- Boosting: fit each new tree to the residuals (negative gradient) of the current ensemble, as gradient descent in function space.
+A doctor triaging a patient asks a few yes/no questions: "Is the temperature above 38 °C? If so, is the patient older than 65?" Each answer narrows the possibilities until a decision is obvious. A **decision tree** learns such a sequence of questions from data.
+
+Each internal node tests one feature against a threshold, $$x_j < s$$; each branch leads to another node or to a **leaf**. To predict, start at the root, follow the answers down to a leaf, and output what the training examples in that leaf say: the majority class for classification, the mean target for regression (a class-probability estimate is the fraction of each class in the leaf).
+
+Geometrically, each test cuts the current region of feature space with an axis-aligned line (a hyperplane in more dimensions), so a tree partitions the space into rectangles $$R_1, \dots, R_M$$ and predicts a constant in each:
+
+$$
+f(x) = \sum_{m=1}^{M} c_m \,[x \in R_m],
+$$
+
+where $$[x \in R_m]$$ is 1 if $$x$$ falls in region $$R_m$$ and 0 otherwise, and $$c_m$$ is the leaf's prediction.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 270" width="580" role="img" aria-label="A depth-2 decision tree and the four axis-aligned rectangles it carves out of a two-dimensional feature space">
+<line class="ax" x1="140" y1="52" x2="70" y2="118"/>
+<text class="ts" x="81" y="85">yes</text>
+<line class="ax" x1="140" y1="52" x2="210" y2="118"/>
+<text class="ts" x="181" y="85">no</text>
+<line class="ax" x1="70" y1="144" x2="35" y2="208"/>
+<text class="ts" x="28" y="176">yes</text>
+<line class="ax" x1="70" y1="144" x2="105" y2="208"/>
+<text class="ts" x="94" y="176">no</text>
+<line class="ax" x1="210" y1="144" x2="175" y2="208"/>
+<text class="ts" x="168" y="176">yes</text>
+<line class="ax" x1="210" y1="144" x2="245" y2="208"/>
+<text class="ts" x="234" y="176">no</text>
+<rect class="fb" x="98" y="26" width="84" height="26" rx="5"/><rect class="cm" x="98" y="26" width="84" height="26" rx="5"/><text class="t tc" x="140" y="44">x₁ &lt; 3 ?</text>
+<rect class="fb" x="28" y="118" width="84" height="26" rx="5"/><rect class="cm" x="28" y="118" width="84" height="26" rx="5"/><text class="t tc" x="70" y="136">x₂ &lt; 2 ?</text>
+<rect class="fb" x="168" y="118" width="84" height="26" rx="5"/><rect class="cm" x="168" y="118" width="84" height="26" rx="5"/><text class="t tc" x="210" y="136">x₂ &lt; 4 ?</text>
+<rect class="f2" x="9" y="207" width="52" height="24" rx="4" fill-opacity="0.8"/><text class="t tc" x="35" y="224">R1</text>
+<rect class="f1" x="79" y="207" width="52" height="24" rx="4" fill-opacity="0.8"/><text class="t tc" x="105" y="224">R2</text>
+<rect class="f1" x="149" y="207" width="52" height="24" rx="4" fill-opacity="0.8"/><text class="t tc" x="175" y="224">R3</text>
+<rect class="f2" x="219" y="207" width="52" height="24" rx="4" fill-opacity="0.8"/><text class="t tc" x="245" y="224">R4</text>
+<rect class="f2" x="330" y="165" width="114" height="70" fill-opacity="0.15"/>
+<text class="tb tc" x="387" y="205">R1</text>
+<rect class="f1" x="330" y="25" width="114" height="140" fill-opacity="0.15"/>
+<text class="tb tc" x="387" y="100">R2</text>
+<rect class="f1" x="444" y="95" width="114" height="140" fill-opacity="0.15"/>
+<text class="tb tc" x="501" y="170">R3</text>
+<rect class="f2" x="444" y="25" width="114" height="70" fill-opacity="0.15"/>
+<text class="tb tc" x="501" y="65">R4</text>
+<circle class="f2" cx="357" cy="214" r="4"/>
+<circle class="f2" cx="391" cy="190" r="4"/>
+<circle class="f2" cx="421" cy="218" r="4"/>
+<circle class="f2" cx="482" cy="67" r="4"/>
+<circle class="f2" cx="531" cy="46" r="4"/>
+<circle class="f2" cx="509" cy="81" r="4"/>
+<circle class="f2" cx="364" cy="182" r="4"/>
+<circle class="f1" cx="360" cy="126" r="4"/>
+<circle class="f1" cx="402" cy="74" r="4"/>
+<circle class="f1" cx="425" cy="137" r="4"/>
+<circle class="f1" cx="376" cy="53" r="4"/>
+<circle class="f1" cx="474" cy="193" r="4"/>
+<circle class="f1" cx="524" cy="144" r="4"/>
+<circle class="f1" cx="497" cy="120" r="4"/>
+<circle class="f1" cx="539" cy="210" r="4"/>
+<circle class="f1" cx="414" cy="98" r="4"/>
+<line class="c3 thick" x1="444" y1="235" x2="444" y2="25"/>
+<line class="c3" x1="330" y1="165" x2="444" y2="165"/>
+<line class="c3" x1="444" y1="95" x2="558" y2="95"/>
+<line class="ax" x1="330" y1="235" x2="558" y2="235"/><line class="ax" x1="330" y1="235" x2="330" y2="25"/>
+<text class="ts tc" x="330" y="249">0</text>
+<text class="ts" x="318" y="169">2</text>
+<text class="ts tc" x="444" y="249">3</text>
+<text class="ts" x="318" y="99">4</text>
+<text class="ts tc" x="558" y="249">6</text>
+<text class="ts" x="318" y="29">6</text>
+<text class="ts" x="544" y="263">x₁</text><text class="ts" x="316" y="19">x₂</text>
+</svg>
+<figcaption>Figure 1. A depth-2 tree (left) and the partition it carves (right). The root's test x₁ &lt; 3 is the thick vertical line; each child then splits its own half at a different height of x₂. Four leaves, four rectangles, one constant prediction (orange or blue) in each. Every boundary is parallel to an axis.</figcaption>
+</figure>
+
+Because a split only asks "is $$x_j$$ below $$s$$?", trees need no feature scaling: any monotone transformation of a feature (log, standardization, ranks) gives the same tree. They mix numerical and categorical features naturally, and a small tree can be read and checked by a person. The price of axis-aligned cuts: a diagonal boundary such as $$x_1 = x_2$$ must be approximated by a staircase of many small rectangles.
+
+## Choosing a split: impurity
+
+Finding the best tree of a given size is computationally intractable (the problem is NP-hard), so trees are grown **greedily**: at each node, try every feature $$j$$ and every threshold $$s$$, and keep the split that makes the two children as **pure** as possible. For a numerical feature only the midpoints between consecutive sorted values matter, so after sorting, all $$n - 1$$ candidate thresholds can be scored in one pass.
+
+Purity is measured by an **impurity** function of the class proportions $$p_1, \dots, p_K$$ in a node:
+
+- **Gini impurity**: $$G = \sum_k p_k (1 - p_k) = 1 - \sum_k p_k^2$$, the probability that two examples drawn at random from the node have different classes.
+- **[[Entropy]]**: $$H = -\sum_k p_k \log_2 p_k$$, in bits.
+
+Both are 0 for a pure node and largest when the classes are evenly mixed (for two classes: $$G = 0.5$$, $$H = 1$$ bit). A split sends $$n_L$$ of the node's $$n$$ examples left and $$n_R$$ right, and the quality of the split is the **impurity decrease**
+
+$$
+\Delta = I(\text{parent}) - \frac{n_L}{n}\, I(\text{left}) - \frac{n_R}{n}\, I(\text{right}),
+$$
+
+with $$I$$ either $$G$$ or $$H$$. The children are weighted by their size, so a split cannot win by isolating one example. With entropy, $$\Delta$$ is the **information gain**: the [[Mutual Information|mutual information]] between the split and the label, the number of bits the answer tells you about the class.
+
+### Information gain on eight examples
+
+A node holds 8 examples, 4 positive and 4 negative, so $$G = 0.5$$ and $$H = 1$$ bit. Two candidate splits:
+
+- **Split A** sends (3+, 1−) left and (1+, 3−) right.
+- **Split B** sends (4+, 2−) left and (0+, 2−) right.
+
+Split A. Each child has proportions $$(0.75, 0.25)$$:
+
+$$
+G = 1 - 0.75^2 - 0.25^2 = 0.375, \qquad H = -0.75 \log_2 0.75 - 0.25 \log_2 0.25 = 0.811 .
+$$
+
+Both children have weight $$4/8$$, so $$\Delta_G = 0.5 - 0.375 = 0.125$$ and the information gain is $$1 - 0.811 = 0.189$$ bits.
+
+Split B. The left child has proportions $$(2/3, 1/3)$$: $$G = 1 - 4/9 - 1/9 = 0.444$$ and $$H = 0.918$$ bits. The right child is pure: $$G = H = 0$$. With weights $$6/8$$ and $$2/8$$:
+
+$$
+\Delta_G = 0.5 - \tfrac{6}{8} \times 0.444 = 0.167, \qquad \text{gain} = 1 - \tfrac{6}{8} \times 0.918 = 0.311 \text{ bits}.
+$$
+
+Split B wins under both criteria. In practice Gini and entropy almost always pick the same split; Gini is the default in many libraries because it needs no logarithm.
+
+### Why not just count mistakes?
+
+The obvious impurity is the **misclassification rate** $$1 - \max_k p_k$$. On the example above it fails: Split A misclassifies $$1 + 1 = 2$$ of 8 examples and Split B $$2 + 0 = 2$$ of 8, the same 0.25, and the parent misclassifies 4 of 8, so both splits show the same decrease. Yet Split B is clearly more useful: it produces a pure leaf and leaves one node to refine further.
+
+The reason is curvature. The weighted child impurity is an average of $$I$$ at the two children's class proportions, whose weighted mean is the parent's proportion. If $$I$$ is linear between those points, as the misclassification rate is on each side of 0.5, the average equals the parent's impurity and many splits look alike, or useless. Gini and entropy are *strictly concave*, so by Jensen's inequality any split that changes the proportions at all lowers the weighted impurity, and splits that push proportions toward 0 or 1 are rewarded most.
+
+### Regression trees
+
+For a real-valued target, the leaf predicts the mean $$\bar y$$ of its examples, and the impurity is the squared error around it, $$\sum_{i \in \text{node}} (y_i - \bar y)^2$$. The best split is the one that most reduces the total squared error of the two children: a [[Loss Functions|squared loss]] minimized one split at a time.
+
+## Deep trees overfit
+
+Keep splitting and every leaf eventually contains a single example (or identical ones): zero training error. Such a tree has memorized the noise. It is also unstable: change a few training points and the root split can change, and with it everything below. In the language of [[Overfitting and Generalization]], deep trees have low bias and very high variance.
+
+Three standard controls, each a hyperparameter chosen on validation data ([[Train, Validation and Test Sets]]):
+
+- **Maximum depth**: a tree of depth $$D$$ has at most $$2^D$$ leaves.
+- **Minimum leaf size**: refuse splits that leave fewer than, say, 5 examples in a child.
+- **Cost-complexity pruning**: grow a large tree $$T_0$$, then choose the subtree $$T$$ that minimizes
+
+$$
+C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,
+$$
+
+where $$\lvert T \rvert$$ is the number of leaves and $$n_m$$ the number of examples in leaf $$m$$. This is [[Regularization]] again: a training loss plus a penalty on size, with $$\alpha$$ trading the two. As $$\alpha$$ grows, the best subtree shrinks through a nested sequence of prunings, and cross-validation picks $$\alpha$$.
+
+Growing deep and then pruning works better than stopping early, because a split that looks useless on its own can enable a very useful split below it (an XOR pattern is the classic case: neither feature alone separates the classes, both together do).
+
+## Bagging and random forests: averaging away variance
+
+Since a single deep tree has low bias and high variance, average many of them. If we had $$B$$ independent training sets, averaging $$B$$ trees would keep the bias and divide the variance by $$B$$. We have only one training set, so **bagging** (bootstrap aggregating) fakes the others: draw $$B$$ **bootstrap samples**, each $$n$$ examples drawn with replacement from the $$n$$ training examples; grow a deep, unpruned tree on each; predict by averaging (regression) or voting (classification).
+
+### Why correlation limits the gain
+
+The bootstrapped trees are not independent: they are trained on overlapping data and tend to choose the same strong features at the top. Suppose each tree's prediction at a point has variance $$\sigma^2$$ and each pair of trees has correlation $$\rho$$. The variance of the average $$\bar f = \frac{1}{B} \sum_b f_b$$ is
+
+$$
+\operatorname{Var}[\bar f] = \frac{1}{B^2} \Big( \sum_b \operatorname{Var}[f_b] + \sum_{b \ne b'} \operatorname{Cov}[f_b, f_{b'}] \Big)
+$$
+
+$$
+= \frac{1}{B^2} \big( B \sigma^2 + B(B - 1) \rho \sigma^2 \big)
+$$
+
+$$
+= \rho\, \sigma^2 + \frac{1 - \rho}{B}\, \sigma^2 .
+$$
+
+The second term vanishes as $$B$$ grows; the first does not. With $$\rho = 0.6$$, even infinitely many trees only cut the variance to $$0.6\,\sigma^2$$; with $$\rho = 0.3$$, to $$0.3\,\sigma^2$$. Adding trees never hurts (it does not cause overfitting) but quickly stops helping. To go further, lower $$\rho$$.
+
+**Random forests** lower it by injecting randomness into each split: at every node, only a random subset of $$m$$ of the $$d$$ features may be considered. Common defaults are $$m \approx \sqrt d$$ for classification and $$m \approx d/3$$ for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better.
+
+### Out-of-bag error
+
+A bootstrap sample misses each given example with probability $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. So every example is left out of about a third of the trees, and those trees can predict it as if it were validation data. Averaging these **out-of-bag** predictions over all examples gives an estimate of test error at no extra cost, without a separate validation set.
+
+## Boosting: trees added up, one correction at a time
+
+Bagging grows big independent trees in parallel and averages them to cut variance. **Boosting** grows small trees *in sequence*, each one correcting the errors of the ensemble so far, to cut bias.
+
+Start from a constant, $$F_0(x) = \bar y$$. At round $$m$$, fit a small regression tree $$h_m$$ (depth 1 to 6, say) to the current **residuals** $$r_i = y_i - F_{m-1}(x_i)$$, then add a damped copy of it:
+
+$$
+F_m(x) = F_{m-1}(x) + \nu\, h_m(x),
+$$
+
+with a **learning rate** (shrinkage) $$\nu$$ such as 0.1. Many small steps generalize better than a few big ones, at the cost of more rounds; the number of rounds is chosen by early stopping on validation data.
+
+### A boosting step by hand
+
+Four points $$x = 1, 2, 3, 4$$ with targets $$y = (1, 2, 6, 7)$$. Start with the mean, $$F_0 = 4$$; the MSE is $$(9 + 4 + 4 + 9)/4 = 6.5$$.
+
+1. Residuals: $$r = (-3, -2, 2, 3)$$.
+2. Fit a stump (a depth-1 tree) to the residuals. The best split is between $$x = 2$$ and $$x = 3$$, with leaf means $$-2.5$$ and $$2.5$$.
+3. Update with $$\nu = 0.5$$: $$F_1 = 4 + 0.5 \times (-2.5, -2.5, 2.5, 2.5) = (2.75, 2.75, 5.25, 5.25)$$.
+4. New residuals $$(-1.75, -0.75, 0.75, 1.75)$$, MSE $$= 1.81$$. The next stump will split these again.
+
+### Gradient descent in function space
+
+Why residuals? For squared loss $$L = \frac12 (y_i - F(x_i))^2$$, the residual is exactly the negative gradient of the loss with respect to the model's prediction:
+
+$$
+-\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i) = r_i .
+$$
+
+So each round computes the negative gradient at every training point and moves the prediction a step of size $$\nu$$ in that direction: this is [[Gradient Descent]], with the "parameters" being the $$n$$ predicted values. The tree is needed because the step must be a function defined everywhere, not just at the training points: $$h_m$$ is the best tree-shaped approximation of the negative gradient. **Gradient boosting** applies the recipe to any differentiable loss: for the logistic loss the "residuals" become $$y_i - \hat p_i$$, label minus predicted probability, exactly the error signal of [[Logistic Regression]]. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.
+
+Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, an L2 penalty on the leaf values, row and feature subsampling, and fast histogram-based split finding. On tabular data with heterogeneous features (business records, clinical variables, sensor summaries), gradient-boosted trees remain among the strongest and most reliable methods, often matching or beating [[Neural Networks]], which win instead on images, audio and text, where the raw inputs are homogeneous and the structure is learned.
+
+## Reading a forest
+
+A forest of 500 trees is no longer readable. Two common summaries: **impurity-based importance** adds up, for each feature, the impurity decrease of every split that used it; it is free but biased toward features with many distinct values, which offer more candidate thresholds. **Permutation importance** shuffles one feature's column in the validation data and measures how much the score drops; it is slower and more honest, but it splits credit between correlated features, since the model can fall back on the copy.
 
 ## Learn more
+
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 8 "Tree-Based Methods" (trees, bagging, random forests, boosting).
 - [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), ch. 10 "Boosting and Additive Trees" and ch. 15 "Random Forests".
 - [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): the tree-based and ensemble methods section.

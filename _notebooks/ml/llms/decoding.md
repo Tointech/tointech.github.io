@@ -2,7 +2,7 @@
 title: Decoding and Sampling
 status: leaf
 updated: 2026-12-05
-order: 4
+order: 5
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
 ---

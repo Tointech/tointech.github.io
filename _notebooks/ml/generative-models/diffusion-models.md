@@ -1,28 +1,175 @@
 ---
 title: Diffusion Models
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 3
 tags: [generative-models, deep-learning]
 ---
-> **Why it matters.** Diffusion models generate images, audio and video by learning to undo noise: start from pure Gaussian noise and denoise step by step until a sample appears. They train with a simple, stable regression loss and are behind Stable Diffusion, DALL·E 3, Imagen and most current video models.
+> **Why it matters.** Diffusion models generate images, audio and video by learning to undo noise: start from pure Gaussian noise and denoise step by step until a sample appears. They train with a simple, stable regression loss (predict the noise that was added), avoid the adversarial game of [[Generative Adversarial Networks|GANs]] and the blur of [[VAE|VAEs]], and are behind Stable Diffusion, DALL·E 3, Imagen and most current video models.
 
 **Builds on:** [[Gaussian Distribution]] · [[Neural Networks]] · [[Autoencoders and VAEs]] · [[Generative Adversarial Networks]]<br>**Leads to:** [[Policy Gradients]] · [[CLIP]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Generating by denoising
+Destroying an image is easy: add a little Gaussian noise, then a little more, and after enough steps nothing of the image is left but a sample from $$\mathcal{N}(0, I)$$. Each single step changes the image only slightly, so each step should be easy to *undo* approximately: given a slightly noisy image, guess a slightly cleaner one. A **diffusion model** learns that one small undo step with a neural network, then generates by starting from pure noise and applying it hundreds of times.
 
-## To write
-- Forward process: add a little [[Gaussian]] noise at each of $$T$$ steps, $$q(x_t \mid x_{t-1}) = \mathcal{N}(\sqrt{1-\beta_t}\, x_{t-1}, \beta_t I)$$, with the closed form $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1-\bar\alpha_t}\, \epsilon$$.
-- Reverse process: a network $$\epsilon_\theta(x_t, t)$$ (usually a U-Net or Transformer) predicts the noise; the DDPM loss is just $$\lVert \epsilon - \epsilon_\theta(x_t, t) \rVert^2$$.
-- Why this is a [[VAE]] with many latent layers: the ELBO view, and why it simplifies to noise prediction.
-- Sampling: DDPM ancestral sampling vs DDIM (deterministic, fewer steps); the score-function view $$\nabla_x \log p(x)$$.
-- Conditioning: a text encoder (often [[CLIP]]'s) plus classifier-free guidance for text-to-image; latent diffusion runs the process in a VAE latent space.
+The idea splits the hard problem (map noise to an image in one shot, as a GAN generator must) into many easy ones (remove a bit of noise), each trained by plain regression. It is a direct descendant of the denoising autoencoder ([[Autoencoders and VAEs]]): the network is a denoiser, trained at every noise level at once.
+
+## The forward process: adding noise
+Fix a number of steps $$T$$ (DDPM, the 2020 model by Ho, Jain and Abbeel that made the approach practical, uses $$T = 1000$$) and a **noise schedule** $$\beta_1, \dots, \beta_T$$ of small variances. Starting from a data point $$x_0$$, each step is
+
+$$
+q(x_t \mid x_{t-1}) = \mathcal{N}\big( \sqrt{1 - \beta_t} \, x_{t-1}, \; \beta_t I \big), \qquad \text{i.e.} \qquad x_t = \sqrt{1 - \beta_t} \, x_{t-1} + \sqrt{\beta_t} \, \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, I) .
+$$
+
+**Why shrink by $$\sqrt{1 - \beta_t}$$?** To keep the variance fixed. If $$x_{t-1}$$ has variance 1 per coordinate, then
+
+$$
+\mathrm{Var}(x_t) = (1 - \beta_t) \cdot 1 + \beta_t = 1 .
+$$
+
+Without the shrink factor the variance would grow at every step; with it, the signal fades while the total scale stays put, and the end point is exactly a standard [[Gaussian]].
+
+### Jumping to any step in closed form
+Training needs noisy samples $$x_t$$ at random $$t$$, and simulating $$t$$ steps each time would be slow. Fortunately the steps compose. Write $$\alpha_t = 1 - \beta_t$$ and do two steps:
+
+$$
+x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t
+$$
+
+$$
+= \sqrt{\alpha_t} \big( \sqrt{\alpha_{t-1}} \, x_{t-2} + \sqrt{1 - \alpha_{t-1}} \, \epsilon_{t-1} \big) + \sqrt{1 - \alpha_t} \, \epsilon_t
+$$
+
+$$
+= \sqrt{\alpha_t \alpha_{t-1}} \, x_{t-2} + \Big( \sqrt{\alpha_t (1 - \alpha_{t-1})} \, \epsilon_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t \Big) .
+$$
+
+The bracket is a sum of two independent zero-mean Gaussians, so it is Gaussian with variance $$\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}$$. By induction, with $$\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$$,
+
+$$
+x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
+$$
+
+So $$x_t$$ is a weighted mix of the clean data and one fresh noise vector, with squared weights summing to 1. The single number $$\bar{\alpha}_t$$ is the fraction of signal variance left. For the DDPM linear schedule ($$\beta_t$$ from $$10^{-4}$$ to $$0.02$$), $$\bar{\alpha}_t$$ is about $$0.90$$ at $$t = 100$$, $$0.52$$ at $$t = 250$$, $$0.079$$ at $$t = 500$$ and $$4 \times 10^{-5}$$ at $$t = 1000$$: by the end, the signal's coefficient $$\sqrt{\bar{\alpha}_T} \approx 0.006$$ is negligible.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="diffusion" data-config='{"schedule":"linear","t":200}'></div>
-<figcaption>Try it: the forward process on a 2-D two-moons dataset. Slide t from 0 to 1000 and the moons dissolve into a standard Gaussian; compare how fast the linear and cosine schedules remove the signal (ᾱ_t, right).</figcaption>
+<figcaption>Try it: the forward process on a 2-D two-moons dataset, each point moved to √ᾱ_t·x₀ + √(1−ᾱ_t)·ε. Slide t from 0 to 1000 and the moons dissolve into a standard Gaussian. With the linear schedule the shape is mostly gone by t ≈ 500 (ᾱ ≈ 0.08); switch to the cosine schedule (ᾱ ≈ 0.49 at t = 500) and the signal is removed more evenly across steps.</figcaption>
 </figure>
+
+The **cosine schedule** (Nichol and Dhariwal, 2021) defines $$\bar{\alpha}_t$$ directly as a squared cosine of $$t/T$$ (with a small offset), which falls slowly at both ends. The linear schedule wastes many of its last steps on images that are already pure noise; the cosine one spends them more usefully, which matters most for small images.
+
+## The reverse process: learning to denoise
+To generate, we need the reverse steps $$q(x_{t-1} \mid x_t)$$. These depend on the whole data distribution (which images could have produced this noisy one?) and are intractable. Two facts make learning them feasible.
+
+**Small steps have Gaussian reverses.** When $$\beta_t$$ is small, the reverse step is close to a Gaussian, so the model can take the form
+
+$$
+p_\theta(x_{t-1} \mid x_t) = \mathcal{N}\big( \mu_\theta(x_t, t), \; \sigma_t^2 I \big) ,
+$$
+
+with a network computing the mean and a fixed variance $$\sigma_t^2$$ (DDPM uses $$\sigma_t^2 = \beta_t$$).
+
+**Given $$x_0$$, the reverse step is known exactly.** If we also condition on the clean image, Bayes' rule on Gaussians ([[Bayes' Theorem]], [[Gaussian Distribution]]) gives a Gaussian
+
+$$
+q(x_{t-1} \mid x_t, x_0) = \mathcal{N}\big( \tilde{\mu}_t(x_t, x_0), \; \tilde{\beta}_t I \big),
+\qquad
+\tilde{\mu}_t = \frac{\sqrt{\bar{\alpha}_{t-1}} \, \beta_t}{1 - \bar{\alpha}_t} \, x_0 + \frac{\sqrt{\alpha_t} \, (1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t} \, x_t ,
+$$
+
+with $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)$$. The posterior mean is a weighted average of where we came from ($$x_0$$) and where we are ($$x_t$$). During training we *have* $$x_0$$, so this gives exact targets.
+
+## Why the loss is just noise prediction
+### A VAE with many latent layers
+A diffusion model is a latent-variable model with latents $$x_1, \dots, x_T$$, like a hierarchical [[VAE]], except that the "encoder" $$q$$ is fixed (it just adds noise) and only the decoder $$p_\theta$$ is learned. The same Jensen argument as in [[Autoencoders and VAEs]] gives an ELBO, and after regrouping terms it becomes a sum of one KL per step:
+
+$$
+-\log p_\theta(x_0) \le \sum_{t=2}^{T} \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) \Big] + \text{(terms for } t = 1 \text{ and } t = T) .
+$$
+
+The $$t = T$$ term compares $$q(x_T \mid x_0)$$ with $$\mathcal{N}(0, I)$$ and has no parameters; the $$t = 1$$ term is a small reconstruction term. Each middle term is a KL between two Gaussians **with fixed variances**, which reduces to a squared distance between their means:
+
+$$
+\mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .
+$$
+
+So every step is a regression: predict the posterior mean.
+
+### From means to noise
+Rewrite the target in terms of the noise. From the closed form, $$x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}$$. Substitute into $$\tilde{\mu}_t$$ and simplify (the coefficients of $$x_t$$ combine using $$\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}$$):
+
+$$
+\tilde{\mu}_t = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon \right) .
+$$
+
+The network sees $$x_t$$, so the only unknown in this target is $$\epsilon$$. Choose the same form for the model, with a network $$\epsilon_\theta$$ that predicts the noise:
+
+$$
+\mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .
+$$
+
+Then the mean difference is proportional to $$\epsilon - \epsilon_\theta$$, and each KL term becomes a weighted noise-prediction error. Ho et al. found that **dropping the weights** works better for sample quality, giving the famous simple loss:
+
+$$
+L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .
+$$
+
+**One training step:** take a data point $$x_0$$; draw $$t$$ uniformly from $$\{1, \dots, T\}$$ and $$\epsilon \sim \mathcal{N}(0, I)$$; form $$x_t$$ in one line; ask the network to predict $$\epsilon$$ from $$(x_t, t)$$; take a gradient step on the squared error. No adversary, no sampling chain at training time, no posterior to approximate. That simplicity, and the resulting stability, is a large part of why diffusion won.
+
+Predicting $$\epsilon$$ is one of several equivalent targets: predicting $$x_0$$ or the "velocity" $$v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0$$ carries the same information (given $$x_t$$, any one determines the others), but the choice changes how errors are weighted across noise levels, and different models use different ones.
+
+## Sampling
+### Ancestral sampling (DDPM)
+Start from $$x_T \sim \mathcal{N}(0, I)$$ and for $$t = T, \dots, 1$$ draw from the learned reverse step:
+
+$$
+x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) + \sigma_t z, \qquad z \sim \mathcal{N}(0, I)
+$$
+
+(no noise at the last step). Each step removes the predicted noise a little and injects a smaller amount of fresh noise. The cost is the problem: 1,000 network evaluations per sample, against one for a GAN.
+
+### DDIM: fewer, deterministic steps
+DDIM (Song, Meng and Ermon, 2020) observes that the training loss only involves the marginals $$q(x_t \mid x_0)$$, not the step-by-step chain, so other reverse processes with the same marginals can use the same trained network. Its deterministic version does, at each step:
+
+1. estimate the clean image from the noise prediction, $$\hat{x}_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon_\theta \big) / \sqrt{\bar{\alpha}_t}$$;
+2. jump to an earlier step $$s < t$$ by re-noising that estimate with the *same* predicted noise, $$x_s = \sqrt{\bar{\alpha}_s} \, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_s} \, \epsilon_\theta$$.
+
+Because $$s$$ can be far below $$t$$, 20 to 50 steps often give good samples. And because no fresh noise is added, the map from $$x_T$$ to the image is deterministic: the same starting noise gives the same image, and nearby noises give similar images.
+
+## The score-function view
+There is a second way to see what $$\epsilon_\theta$$ learns. The **score** of a density is the gradient of its log, $$\nabla_x \log p(x)$$: a vector field pointing toward regions of higher probability. For the noising distribution,
+
+$$
+\nabla_{x_t} \log q(x_t \mid x_0) = -\frac{x_t - \sqrt{\bar{\alpha}_t} \, x_0}{1 - \bar{\alpha}_t} = -\frac{\epsilon}{\sqrt{1 - \bar{\alpha}_t}} .
+$$
+
+So the noise, rescaled, *is* a score: it points from the clean image toward the noisy one, and its negative points back. Averaging over all the $$x_0$$ that could have produced $$x_t$$ (which is what a squared-error regression does), the trained network estimates the score of the whole noisy data distribution:
+
+$$
+\epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .
+$$
+
+This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon): sampling is following the score uphill from noise, with a little noise added (Langevin dynamics), while the noise level is lowered. In the continuous-time limit the forward process becomes a stochastic differential equation, and there is a deterministic ODE with the same marginals (the "probability flow" ODE) of which DDIM is a discretization. Many newer models (including **flow matching** and rectified flows) train a network to predict the velocity of such an ODE directly; the training recipe stays the same regression on noisy samples.
+
+## Conditioning and classifier-free guidance
+To generate from a text prompt $$c$$, give the network the prompt as an extra input, $$\epsilon_\theta(x_t, t, c)$$. A text encoder turns the prompt into a sequence of token vectors, and the denoiser reads them through cross-[[Attention|attention]] (image features are the queries, text tokens the keys and values). Stable Diffusion's first versions use the text encoder of [[CLIP]]; Imagen uses a large pretrained language model (T5).
+
+Conditioning alone gives samples that follow the prompt only loosely. **Classifier-free guidance** (Ho and Salimans) trains one network both with and without the condition (replacing $$c$$ by an empty prompt $$\varnothing$$ for a random fraction of training examples, e.g. 10%), then at sampling time extrapolates away from the unconditional prediction:
+
+$$
+\hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .
+$$
+
+With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. In score terms, the difference is $$\nabla \log p(c \mid x_t)$$ up to scale (by [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), so guidance sharpens the samples toward images that strongly match the prompt, trading diversity for fidelity. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5); it doubles the cost per step, since both predictions are needed.
+
+## Architecture and latent diffusion
+The denoiser must map an image to an image of the same size, so the classic choice is a **U-Net** ([[CNN]]): a convolutional encoder–decoder with skip connections between equal resolutions, [[Residual Connections|residual blocks]], self-attention at low resolutions, and the time step $$t$$ fed in as an embedding (sinusoidal, as in [[Positional Encoding]]) that modulates every block. Newer models replace the U-Net with a Transformer over image patches (the Diffusion Transformer, DiT), which scales like a [[Vision Transformer]].
+
+Running hundreds of steps on full-resolution pixels is expensive. **Latent diffusion** (the basis of Stable Diffusion) first trains an autoencoder that compresses a 512×512×3 image to a 64×64×4 latent, 48 times fewer numbers ([[Autoencoders and VAEs]]), and runs the entire diffusion process in that latent space; the decoder turns the final latent into pixels once. The autoencoder removes imperceptible detail, and the diffusion model spends its capacity on content and composition.
+
+Diffusion also links to reinforcement learning, the next chapter. The chain of denoising steps can be treated as a sequence of actions, which lets a trained model be fine-tuned with [[Policy Gradients]] to maximize a reward (aesthetic scores, prompt alignment), and diffusion models are used in robotics to model multi-modal action distributions.
 
 ## Learn more
 - [Lilian Weng, "What are Diffusion Models?"](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/): the forward/reverse processes, the loss derivation, DDIM and guidance.

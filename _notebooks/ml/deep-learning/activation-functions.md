@@ -1,29 +1,155 @@
 ---
 title: Activation Functions
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
 ---
-> **Why it matters.** The nonlinearity between layers is what lets a [[Neural Networks|neural network]] be more than one big linear map, and its shape decides how well gradients flow through a deep stack during [[Backpropagation]].
+> **Why it matters.** The nonlinearity between layers is what lets a [[Neural Networks|neural network]] be more than one big linear map, and its shape decides how well gradients flow through a deep stack during [[Backpropagation]]. The history of deep learning can be read through this one choice: sigmoids made deep networks hard to train, ReLU made them easy, and smooth or gated ReLUs (GELU, SwiGLU) are what today's [[Transformer|Transformers]] use.
 
 **Builds on:** [[Neural Networks]] · [[Sigmoid]] · [[Derivatives]]<br>**Leads to:** [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Two jobs for one small function
+A hidden layer computes $$h = \phi(W x + b)$$: a linear map followed by a scalar function $$\phi$$ applied to every coordinate. That $$\phi$$ is the **activation function**. It has two jobs, and they pull in different directions.
 
-## To write
-- Why a nonlinearity is needed: without it, $$W^{(2)} W^{(1)} x$$ is a single linear layer.
-- Sigmoid and tanh: smooth and bounded, but saturate; the sigmoid's derivative is at most $$0.25$$, so gradients shrink layer after layer (vanishing gradients).
-- ReLU $$\max(0, z)$$: derivative exactly 1 or 0, cheap, sparse; the "dead ReLU" problem; Leaky ReLU as a fix.
-- GELU and SiLU/Swish, the smooth ReLU-like functions used in [[Transformer]] MLPs; gated variants (SwiGLU).
-- Worked example idea: gradient through 10 sigmoid layers ($$0.25^{10} \approx 10^{-6}$$) vs 10 active ReLU layers (1).
+**Job 1: break linearity.** Without $$\phi$$, two layers collapse into one:
+
+$$
+W^{(2)} \big( W^{(1)} x \big) = \big( W^{(2)} W^{(1)} \big) x = W x .
+$$
+
+Stack a hundred linear layers and you still have one matrix (the full argument, with biases, is in [[Neural Networks]]). Almost any nonlinear $$\phi$$ fixes this: the universal approximation theorem holds for any non-polynomial activation. So expressiveness is cheap.
+
+**Job 2: let gradients through.** In the backward pass, every layer multiplies the gradient by its local Jacobian $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). The slopes $$\phi'(z)$$ appear once per layer, so over $$L$$ layers they appear $$L$$ times in a product. If they are typically below 1, the gradient shrinks geometrically; if some are exactly 0, the path is cut. This second job is the one that separates good activations from bad ones, and it is what the rest of this note is about.
+
+## Sigmoid and tanh: smooth, bounded, saturating
+The first neural networks used the [[Sigmoid|logistic sigmoid]], borrowed from [[Logistic Regression]] and from the picture of a neuron that is "off" or "firing":
+
+$$
+\sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1), \qquad \tanh(z) = \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}} = 2\sigma(2z) - 1 \in (-1, 1) .
+$$
+
+The two are the same curve, rescaled: tanh is a sigmoid stretched to $$(-1, 1)$$ and compressed in $$z$$ by a factor 2.
+
+### The sigmoid's slope is at most 1/4
+Differentiate $$\sigma(z) = (1 + e^{-z})^{-1}$$ with the chain rule:
+
+$$
+\sigma'(z) = \frac{e^{-z}}{(1 + e^{-z})^2}
+$$
+
+$$
+= \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}}
+$$
+
+$$
+= \sigma(z)\,\big(1 - \sigma(z)\big) .
+$$
+
+A product $$p(1 - p)$$ with $$p \in (0, 1)$$ is largest at $$p = 1/2$$, i.e. at $$z = 0$$, where it equals $$1/4$$. So **every sigmoid layer multiplies the gradient by at most 0.25**, and by far less once $$\lvert z \rvert$$ is large: $$\sigma'(5) \approx 0.0066$$. A unit whose input sits far out on a flat tail is **saturated**: changing its weights barely changes its output, so it barely learns.
+
+For tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, which reaches 1 at $$z = 0$$. That is four times better than the sigmoid near the origin, but tanh saturates just the same on its tails.
+
+### Why zero-centred outputs help
+Sigmoid outputs are always positive. Consider a neuron in the next layer, $$z = w^\top h + b$$, whose inputs $$h$$ are all positive. Its weight gradient is $$\partial L / \partial w = (\partial L / \partial z)\, h$$: a scalar times a positive vector. So all its weights must move up together or down together in one step, and reaching a target that needs some weights up and others down takes a zig-zag path. Tanh outputs are centred on 0, which avoids this, and is the main reason tanh replaced the sigmoid in hidden layers (and why the [[RNN|recurrent networks]] of the 1990s and 2000s use tanh).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="activations" data-config='{"fns":["relu","leaky","sigmoid","tanh","gelu","silu"],"derivative":true}'></div>
-<figcaption>Try it: pick a function (or click its name) to see f(x) on top and its slope f′(x) below; hover to move x. Compare where each slope is close to 0 (saturation) and where it is exactly 0 (a dead ReLU).</figcaption>
+<figcaption>Try it: pick a function (or click its name) to see f(x) on top and its slope f′(x) below; hover to move x. The sigmoid’s slope never exceeds 0.25 and tanh’s never exceeds 1; both fade to 0 on the tails (saturation). ReLU’s slope is exactly 1 for x &gt; 0 and exactly 0 for x &lt; 0 (a dead ReLU sits there forever). GELU and SiLU dip slightly below 0 before rising.</figcaption>
 </figure>
+
+## Ten sigmoid layers versus ten ReLU layers
+Take the simplest possible deep network: a chain of scalar layers $$h_\ell = \phi(h_{\ell-1})$$ with all weights equal to 1, input $$h_0 = 0$$. By the [[Chain Rule]], the derivative of the output with respect to the input is the product of the local slopes:
+
+$$
+\frac{\partial h_{10}}{\partial h_0} = \prod_{\ell=1}^{10} \phi'(h_{\ell-1}) .
+$$
+
+**Sigmoid.** The first layer sees $$z = 0$$ and has slope $$0.25$$. Its output is $$0.5$$, so the second layer sees $$z = 0.5$$ and has slope $$\sigma(0.5)(1 - \sigma(0.5)) = 0.235$$. The values quickly settle at the fixed point $$z \approx 0.659$$, where the slope is $$0.2247$$. The product of the ten slopes is
+
+$$
+0.25 \times 0.235 \times 0.227 \times \cdots \times 0.2247 \approx 3.9 \times 10^{-7} .
+$$
+
+That is even below the crude bound $$0.25^{10} \approx 9.5 \times 10^{-7}$$. The first layer of this network receives less than a millionth of the gradient that the last layer receives. With the same learning rate for every layer, the first layers effectively do not train. This is the **vanishing gradient problem**, and it is why networks deeper than a handful of layers were so hard to train before about 2010.
+
+**ReLU.** Start instead from $$h_0 = 1$$ (positive, so every unit is active). Each slope is exactly 1 and
+
+$$
+\frac{\partial h_{10}}{\partial h_0} = 1^{10} = 1 .
+$$
+
+The gradient arrives intact. In a real network the weights also enter the product, and keeping *their* contribution near 1 is the job of good initialization ([[Initialization and Normalization]]); but the activation no longer shrinks the gradient by itself.
+
+## ReLU: slope one or zero
+The **rectified linear unit** is
+
+$$
+\mathrm{ReLU}(z) = \max(0, z), \qquad \mathrm{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z < 0 \end{cases}
+$$
+
+(at exactly $$z = 0$$ the derivative is undefined; frameworks use 0, and it practically never matters). Its rise to the default, cemented by AlexNet in 2012 (see [[CNN]]), came from four properties:
+
+- **No saturation for positive inputs.** Active units pass the gradient through unchanged, as in the example above.
+- **Cheap.** One comparison, no exponential, in both the forward and the backward pass.
+- **Sparse.** With inputs symmetric around 0, about half the units output exactly 0 on any given example. Each input activates a different subset of units.
+- **Piecewise linear.** The whole network is piecewise linear in its input: each unit's hyperplane $$w_j^\top x + b_j = 0$$ cuts the input space, and the network is linear inside each region ([[Neural Networks]]).
+
+### Dead ReLUs
+The flat side has a cost. If a unit's pre-activation $$z = w^\top x + b$$ is negative for *every* training input, its output is always 0 and so is its gradient, for every weight feeding it. Nothing can push it back: the unit is **dead**. The usual cause is one large update (a learning rate set too high, or a gradient spike) that moves $$b$$ far negative. A dead unit wastes capacity but does not break training; in a badly tuned network a sizeable fraction of units can die.
+
+Fixes give the negative side a small slope so that the gradient never vanishes completely:
+
+- **Leaky ReLU**: $$\max(\alpha z, z)$$ with a small fixed $$\alpha$$, typically $$0.01$$.
+- **PReLU**: the same, with $$\alpha$$ learned per channel.
+- **ELU**: $$z$$ for $$z > 0$$ and $$\alpha(e^{z} - 1)$$ for $$z \le 0$$, smooth at 0 and with outputs closer to zero-mean.
+
+In practice, plain ReLU with sensible initialization and learning rate works well, and the leaky variants give modest gains at best.
+
+## Smooth ReLUs: GELU and SiLU
+Transformers mostly use smooth functions that look like ReLU for large $$\lvert z \rvert$$ but bend gently near 0.
+
+**GELU** (Gaussian Error Linear Unit, used in BERT and GPT-2) multiplies the input by the standard normal CDF $$\Phi$$:
+
+$$
+\mathrm{GELU}(z) = z \, \Phi(z), \qquad \Phi(z) = P(Z \le z), \quad Z \sim \mathcal{N}(0, 1) .
+$$
+
+One way to read it: ReLU multiplies $$z$$ by a hard gate $$\mathbb{1}[z > 0]$$; GELU multiplies it by the *probability* that a standard [[Gaussian]] falls below $$z$$, a soft gate that opens gradually. Large positive inputs pass almost unchanged ($$\Phi(3) \approx 0.999$$), large negative ones are zeroed, and in between the output is a smooth blend: $$\mathrm{GELU}(1) = 0.841$$ and $$\mathrm{GELU}(-1) = -0.159$$. Because $$\Phi$$ needs the error function, GELU is often computed with the approximation $$0.5\,z\,\big(1 + \tanh\big(\sqrt{2/\pi}\,(z + 0.044715\, z^3)\big)\big)$$.
+
+**SiLU**, also called **Swish**, uses the sigmoid as the soft gate:
+
+$$
+\mathrm{SiLU}(z) = z \, \sigma(z) .
+$$
+
+Since $$\Phi(z) \approx \sigma(1.702\, z)$$, GELU and SiLU are close relatives: $$\mathrm{SiLU}(1) = 0.731$$, slightly lower than GELU because its gate opens more slowly.
+
+Both are **non-monotonic**: they dip below zero before rising. GELU's minimum is about $$-0.170$$ at $$z \approx -0.75$$; SiLU's is about $$-0.278$$ at $$z \approx -1.28$$. Their slopes are non-zero for moderately negative inputs, so units do not die, and they are smooth everywhere, which is believed to help optimization. The gains over ReLU are empirical and usually small; the reason they stuck is that they work reliably in large Transformer training.
+
+## Gated linear units: SwiGLU
+The modern Transformer MLP goes one step further and lets the network *learn* its gate. A **gated linear unit** computes two linear maps of the input and multiplies them elementwise:
+
+$$
+\mathrm{SwiGLU}(x) = \big( \mathrm{SiLU}(W_1 x) \odot W_3 x \big)\, W_2 .
+$$
+
+Here $$W_1 x$$ and $$W_3 x$$ are two projections to the hidden width, $$\odot$$ is elementwise product, and $$W_2$$ projects back. Compare with GELU, which gates $$z$$ by a fixed function of the same $$z$$: in SwiGLU the gate $$\mathrm{SiLU}(W_1 x)$$ and the gated signal $$W_3 x$$ are separate, learned features. So the unit is no longer an "activation function" in the strict sense; it is a small multiplicative layer. The product of two linear terms makes the MLP quadratic in its input near 0, a richer basic unit than a ramp.
+
+At equal parameter count, SwiGLU gives lower loss than ReLU or GELU MLPs, and Llama, PaLM and most recent LLMs use it. Because it has three matrices instead of two, the hidden width is cut to about $$\tfrac{2}{3} \cdot 4d = \tfrac{8}{3} d$$ to keep the parameter count of a standard $$4d$$ MLP; the [[Transformer]] note does this count.
+
+## Output activations are a different question
+Everything above concerns **hidden** layers, where the goal is gradient flow. The **output** activation is chosen by the shape of the target and the loss ([[Loss Functions]]), and it is paired with that loss so that the gradient stays simple:
+
+| task | output activation | loss |
+|---|---|---|
+| regression | none (identity) | squared error |
+| binary or multi-label | sigmoid per output | binary cross-entropy |
+| one of $$K$$ classes | [[Softmax]] | cross-entropy |
+
+In each case the gradient with respect to the logits is "prediction minus target", because the derivative of the log in the loss cancels the derivative of the output activation (derived in [[Logistic Regression]] and [[Softmax]]). That cancellation is also why a sigmoid is fine at the output even though it is a poor hidden activation: there the saturation is undone by the loss.
 
 ## Learn more
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1", section on commonly used activation functions.

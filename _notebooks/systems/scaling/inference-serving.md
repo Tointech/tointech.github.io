@@ -1,27 +1,167 @@
 ---
 title: Inference Serving
-status: seed
-updated: 2026-12-05
-order: 6
+status: leaf
+updated: 2026-12-06
+order: 9
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---
-> **Why it matters.** A trained model is only useful if it answers quickly and cheaply. LLM serving is a juggling act between latency for each user and throughput for the GPU: decoding is memory-bound, requests arrive at random and have very different lengths, and the KV cache fills memory. Continuous batching, paged caches and speculative decoding are the tricks that make chat models affordable.
+> **Why it matters.** A trained model is only useful if it answers quickly and cheaply. LLM serving is a juggling act between latency for each user and throughput for the GPU: decoding is memory-bound, requests arrive at random and have very different lengths, and the [[KV Cache]] fills memory. Batching, continuous scheduling, paged caches and speculative decoding are the tricks that turn a GPU generating 140 tokens per second into one generating thousands, and make chat models affordable.
 
 **Builds on:** [[Decoding and Sampling]] · [[Quantization]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[KV Cache]]<br>**Leads to:** [[Collective Communication]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## What a server is judged on
+A user sends a prompt and watches the answer stream in. Four numbers describe the experience and the bill:
 
-## To write
-- The metrics: time to first token (set by prefill), time per output token (set by decode), throughput in tokens per second per GPU, and cost per million tokens.
-- Why batching is nearly free during decode: each step reads all weights once whatever the batch size, so until the step becomes compute-bound ([[Arithmetic Intensity and the Roofline Model|Roofline Model]]) more sequences per step means more tokens for the same time.
-- Static vs continuous (iteration-level) batching: finished sequences leave and new ones join at every step, instead of the whole batch waiting for its longest member; paged [[KV Cache]] memory (vLLM's PagedAttention) to avoid fragmentation.
-- Speculative decoding: a small draft model proposes $$k$$ tokens, the large model checks them all in one forward pass, and an accept/reject rule keeps the output distribution exactly that of the large model.
-- Worked example idea: a 7B model in bf16 on one A100 80GB, batch 1 vs batch 32: roughly the same ~7 ms per step (weights dominate), so about 32× more tokens per second, until the KV cache runs out of memory.
-- Figure idea: a timeline of four requests under static and under continuous batching, showing the idle slots that continuous batching fills.
+- **Time to first token (TTFT):** from the request's arrival to the first output token. It is queueing time plus the **prefill** of the prompt ([[KV Cache#Prefill and decode|Prefill and decode]]), which is compute-bound and grows with prompt length.
+- **Time per output token (TPOT)**, or inter-token latency: the gap between streamed tokens, set by the duration of one **decode** step. Reading speed is a few tokens per second, so TPOT well under 100 ms feels fluent.
+- **Throughput:** output tokens per second per GPU, summed over all users.
+- **Cost per million tokens:** GPU price per hour divided by tokens per hour.
+
+Latency and throughput pull against each other, and the art of serving is choosing where to sit between them. The cost line makes the stakes concrete. At an assumed price of 2 dollars per GPU-hour, a GPU producing 140 tokens/s makes about 0.5 M tokens per hour, about 4 dollars per million tokens; at 3,000 tokens/s it makes 10.8 M tokens per hour, under 20 cents per million. The 20× gap is almost entirely batching.
+
+## Why batching is nearly free in decode
+At batch size 1 a decode step reads all weights from HBM to produce one token: for a 7B model in bf16, 14 GB at about 2.0 TB/s on an A100 80GB, about 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|How fast can a 7B model talk?]]). The Tensor Cores are idle more than 99% of the time.
+
+Now decode $$B$$ sequences in the same step. Each weight matrix multiplies a $$B \times d$$ block instead of a single vector: the weights are read once and used $$B$$ times. The step time, by the [[Arithmetic Intensity and the Roofline Model|roofline]], is the larger of compute time and memory time:
+
+$$
+T_{\text{step}}(B) \approx \max\!\left( \frac{2NB}{\pi},\ \frac{2N + B \cdot c}{\beta} \right) ,
+$$
+
+where $$N$$ is the number of parameters, $$\pi$$ the peak FLOP/s, $$\beta$$ the HBM bandwidth, $$2N$$ the bytes of bf16 weights and $$c$$ the KV-cache bytes of one sequence. While the memory term dominates and the weights dominate the memory term, $$T_{\text{step}}$$ hardly changes with $$B$$, and throughput $$B / T_{\text{step}}$$ grows almost linearly.
+
+### A 7B model at batch 1 to 128
+Take the 7B model on an A100 (about 312 TFLOP/s, 2.0 TB/s), with full multi-head attention (0.5 MiB of cache per token) and every sequence at 512 tokens of context, so $$c \approx 0.27$$ GB:
+
+| batch $$B$$ | cache read | memory time | compute time | tokens/s |
+|---|---|---|---|---|
+| 1 | 0.3 GB | 7.1 ms | 0.04 ms | 140 |
+| 8 | 2.1 GB | 8.1 ms | 0.36 ms | 990 |
+| 32 | 8.6 GB | 11.3 ms | 1.4 ms | 2,830 |
+| 64 | 17.2 GB | 15.6 ms | 2.9 ms | 4,100 |
+| 128 | 34.4 GB | 24.2 ms | 5.7 ms | 5,290 |
+
+Read the table in three ways:
+
+- **Batch 32 gives 20× the throughput of batch 1**, while each user's TPOT rises only from 7 to 11 ms.
+- **The cache term catches up.** Weights are shared across the batch, the cache is not. By batch 64 the cache is as large as the weights, and throughput grows sub-linearly. With longer contexts this happens sooner; this is where [[Attention#Sharing keys and values: MQA and GQA|GQA]] and fp8 caches pay off.
+- **Compute is still far away.** Even at batch 128 the step is memory-bound. With weights alone, the crossover would be near $$B \approx 156$$, the A100's ridge point; in practice memory capacity for the cache runs out first.
+
+So the server's goal is simple to state: keep as many sequences in each decode step as memory allows, without letting any user wait too long.
+
+## Static versus continuous batching
+Requests do not arrive in tidy groups, and their outputs have very different lengths: one answer is 20 tokens, another 2,000. The simplest server, **static batching**, collects a batch, runs it until *every* sequence has finished, then takes the next batch. Short requests finish early and their slots sit idle, padded, until the longest one ends; new arrivals wait outside even though there is room.
+
+**Continuous batching** (iteration-level scheduling, introduced by the Orca system) makes the scheduling decision at every decode step instead. A finished sequence leaves the batch immediately, freeing its slot and its cache, and a waiting request joins at the next step. The batch is a flowing set of sequences at different positions, not a block.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 290" width="640" role="img" aria-label="Eight requests on four batch slots: static batching waits for the longest request, continuous batching refills a slot as soon as it frees">
+<text class="tb" x="10" y="22">Static batching: a batch runs until its longest request ends</text>
+<text class="ts" x="10" y="45">slot 1</text>
+<rect class="fm" x="70" y="30" width="338" height="20"/>
+<text class="ts" x="10" y="69">slot 2</text>
+<rect class="fm" x="70" y="54" width="338" height="20"/>
+<text class="ts" x="10" y="93">slot 3</text>
+<rect class="fm" x="70" y="78" width="338" height="20"/>
+<text class="ts" x="10" y="117">slot 4</text>
+<rect class="fm" x="70" y="102" width="338" height="20"/>
+<rect class="f1" fill-opacity="0.5" x="71" y="30" width="154" height="20"/><text class="ts tc" x="148.0" y="45">A</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="54" width="76" height="20"/><text class="ts tc" x="109.0" y="69">B</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="78" width="206" height="20"/><text class="ts tc" x="174.0" y="93">C</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="102" width="102" height="20"/><text class="ts tc" x="122.0" y="117">D</text>
+<rect class="f3" fill-opacity="0.5" x="279" y="30" width="128" height="20"/><text class="ts tc" x="343.0" y="45">E</text>
+<rect class="f3" fill-opacity="0.5" x="279" y="54" width="76" height="20"/><text class="ts tc" x="317.0" y="69">F</text>
+<rect class="f3" fill-opacity="0.5" x="279" y="78" width="102" height="20"/><text class="ts tc" x="330.0" y="93">G</text>
+<rect class="f3" fill-opacity="0.5" x="279" y="102" width="50" height="20"/><text class="ts tc" x="304.0" y="117">H</text>
+<text class="ts" x="414" y="82">13 steps</text>
+<text class="tb" x="10" y="158">Continuous batching: a finished request leaves, a waiting one joins</text>
+<text class="ts" x="10" y="181">slot 1</text>
+<rect class="fm" x="70" y="166" width="260" height="20"/>
+<text class="ts" x="10" y="205">slot 2</text>
+<rect class="fm" x="70" y="190" width="260" height="20"/>
+<text class="ts" x="10" y="229">slot 3</text>
+<rect class="fm" x="70" y="214" width="260" height="20"/>
+<text class="ts" x="10" y="253">slot 4</text>
+<rect class="fm" x="70" y="238" width="260" height="20"/>
+<rect class="f1" fill-opacity="0.5" x="71" y="166" width="154" height="20"/><text class="ts tc" x="148.0" y="181">A</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="190" width="76" height="20"/><text class="ts tc" x="109.0" y="205">B</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="214" width="206" height="20"/><text class="ts tc" x="174.0" y="229">C</text>
+<rect class="f1" fill-opacity="0.5" x="71" y="238" width="102" height="20"/><text class="ts tc" x="122.0" y="253">D</text>
+<rect class="f3" fill-opacity="0.5" x="149" y="190" width="128" height="20"/><text class="ts tc" x="213.0" y="205">E</text>
+<rect class="f3" fill-opacity="0.5" x="175" y="238" width="76" height="20"/><text class="ts tc" x="213.0" y="253">F</text>
+<rect class="f3" fill-opacity="0.5" x="227" y="166" width="102" height="20"/><text class="ts tc" x="278.0" y="181">G</text>
+<rect class="f3" fill-opacity="0.5" x="253" y="238" width="50" height="20"/><text class="ts tc" x="278.0" y="253">H</text>
+<text class="ts" x="336" y="218">10 steps</text>
+<text class="ts" x="70" y="282">grey = an idle slot (wasted decode work); each step = one forward pass of the whole batch</text>
+</svg>
+<figcaption>Figure 1. Eight requests (lengths 6, 3, 8, 4, 5, 3, 4, 2 decode steps) on four batch slots. Static batching needs 13 steps, because the first batch waits for C (8 steps) and the second for E; only 35 of its 52 slot-steps do work. Continuous batching starts E as soon as B finishes, and so on: 10 steps, 35 of 40 slot-steps busy, and every waiting request starts earlier.</figcaption>
+</figure>
+
+Three things make continuous batching work in practice:
+
+- **Ragged batches.** The sequences in one step have different lengths, so attention cannot be one rectangular matmul. Kernels such as PagedAttention take a list of sequences, each with its own cache length; the weight matmuls just stack the $$B$$ current tokens, whatever their positions.
+- **Paged KV memory.** Sequences come and go every step, so their caches are allocated in small fixed-size blocks ([[KV Cache#Paged memory|Paged memory]]) rather than as contiguous maximum-length buffers. Waste stays below one block per sequence, which directly raises the batch that fits. When memory runs out, the scheduler preempts a sequence, swapping its blocks to host memory or dropping them to recompute later.
+- **Mixing prefill and decode.** A new request needs a prefill, which is long and compute-bound, while the running ones need decode steps, short and memory-bound. Running a long prefill alone stalls every user's stream (a TPOT spike). **Chunked prefill** splits a prompt into pieces and adds one piece to each decode step, filling the compute that decode leaves idle. Large deployments go further and **disaggregate**: separate GPUs do prefill and decode, and the KV cache is shipped from one to the other.
+
+## Speculative decoding
+Batching raises throughput, but one user's tokens still come one forward pass at a time. Since a decode step is memory-bound, verifying several tokens in one pass costs about the same as generating one: the weights are read once either way. **Speculative decoding** exploits this.
+
+1. A cheap **draft model** $$q$$ (a much smaller model of the same family, or extra prediction heads) proposes $$k$$ tokens autoregressively: $$\tilde x_1, \dots, \tilde x_k$$.
+2. The large **target model** $$p$$ runs one forward pass over the prefix plus all $$k$$ drafts, giving its own distribution $$p(\cdot)$$ at each of the $$k + 1$$ positions.
+3. Go through the drafts in order. Accept $$\tilde x_i$$ with probability $$\min\!\big(1, p(\tilde x_i) / q(\tilde x_i)\big)$$. At the first rejection, sample a replacement from the residual distribution
+
+$$
+r(x) = \frac{\max\big(0,\ p(x) - q(x)\big)}{\sum_y \max\big(0,\ p(y) - q(y)\big)}
+$$
+
+and stop. If all $$k$$ are accepted, sample one bonus token from the target's distribution at position $$k + 1$$.
+
+Each target pass yields between 1 and $$k + 1$$ tokens.
+
+### Why the output distribution is exactly the target's
+Fix one position, with draft distribution $$q$$ and target distribution $$p$$ (both already reflecting temperature and other [[Decoding and Sampling|sampling]] settings). The probability that the procedure outputs token $$x$$ has two parts: draft $$x$$ and accept it, or reject whatever was drafted and then sample $$x$$ from $$r$$.
+
+**Accept path.** $$q(x) \min\!\big(1, p(x) / q(x)\big) = \min\big(q(x), p(x)\big)$$.
+
+**Rejection probability.** Summing the accept probabilities over all drafts:
+
+$$
+P(\text{reject}) = 1 - \sum_y \min\big(q(y), p(y)\big) = \sum_y \big(p(y) - \min(q(y), p(y))\big) = \sum_y \max\big(0,\ p(y) - q(y)\big) ,
+$$
+
+using $$\sum_y p(y) = 1$$ and $$p - \min(p, q) = \max(0, p - q)$$.
+
+**Reject path.** $$P(\text{reject}) \cdot r(x) = \max\big(0,\ p(x) - q(x)\big)$$, because the normalizer of $$r$$ is exactly $$P(\text{reject})$$.
+
+**Total.**
+
+$$
+P(\text{output } x) = \min\big(q(x), p(x)\big) + \max\big(0,\ p(x) - q(x)\big) = p(x) .
+$$
+
+The last step holds whichever of $$p(x), q(x)$$ is larger. So speculative decoding is not an approximation: the text has exactly the distribution the large model alone would produce. The draft only affects speed.
+
+**A three-token check.** Let $$p = (0.5, 0.3, 0.2)$$ and $$q = (0.2, 0.6, 0.2)$$. Acceptance probabilities are $$1$$, $$0.3/0.6 = 0.5$$ and $$1$$. Rejection happens only when token 2 is drafted and refused: $$0.6 \cdot 0.5 = 0.3$$. The residual is $$\max(0, p - q) = (0.3, 0, 0)$$, normalized $$(1, 0, 0)$$. Output probabilities: token 1, $$0.2 + 0.3 = 0.5$$; token 2, $$0.6 \cdot 0.5 = 0.3$$; token 3, $$0.2$$. That is $$p$$.
+
+### How much faster
+Suppose each draft token is accepted with probability $$\alpha$$, independently (a simplification; $$\alpha$$ is high when the draft model agrees with the target). The pass yields $$j + 1$$ tokens if the first $$j$$ drafts are accepted, so the expected number of tokens per target pass is
+
+$$
+1 + \alpha + \alpha^2 + \dots + \alpha^k = \frac{1 - \alpha^{k+1}}{1 - \alpha} .
+$$
+
+With $$\alpha = 0.8$$ and $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ tokens per pass. If the draft costs 10% of a target step per token, a round costs $$1 + 4 \cdot 0.1 = 1.4$$ target steps, for a speedup of about $$3.36 / 1.4 \approx 2.4\times$$. With a poorly matched draft, $$\alpha = 0.6$$, the yield drops to about 2.3 tokens and the speedup to about 1.6×. Speculative decoding helps most at small batch sizes, where the target's step is deep in the memory-bound regime; in a large batch the extra verified positions start to cost real compute.
+
+## Other levers
+- **[[Quantization]].** Weight-only int4 cuts the 14 GB of a 7B model to about 3.5 GB, so a batch-1 step reads a quarter of the bytes and runs up to about 4× faster; int8 or fp8 caches double the batch that fits. Since decode is memory-bound, fewer bytes is nearly proportional speed.
+- **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). A 70B model's 140 GB of bf16 weights do not fit on one 80 GB GPU. Splitting every layer over 8 GPUs in one server divides the bytes each GPU reads per step by 8, which cuts TPOT, at the cost of two small, latency-bound all-reduces per layer per token ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
+- **Prefix caching.** Many requests share a long system prompt or document. Keeping its KV blocks lets later requests skip that part of the prefill, cutting TTFT and compute.
+- **Admission and scheduling policy.** What to run when memory is full (preempt the newest request, or the longest?), and how to trade TTFT for TPOT with service-level targets, are where production servers such as vLLM, SGLang and TensorRT-LLM differ most.
 
 ## Learn more
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): latency and throughput of prefill and decode, and how batch size moves you along the roofline.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): the latency/throughput/cost trade-offs of serving large models across many chips.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): the chapters on Transformer inference and serving.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): her post on large-transformer inference optimization surveys batching, quantization and speculative methods.

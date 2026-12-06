@@ -1,8 +1,8 @@
 ---
 title: Retrieval-Augmented Generation
-status: seed
-updated: 2026-12-05
-order: 8
+status: leaf
+updated: 2026-12-06
+order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
 ---
@@ -11,15 +11,148 @@ aliases: [RAG]
 **Builds on:** [[Embeddings]] · [[Cosine Similarity]] · [[k-Nearest Neighbors]] · [[In-Context Learning]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## An open-book exam
+A language model answering from its weights is taking a closed-book exam. Its knowledge stops at the training cutoff, it has never seen your company's documents, and when it does not know, it often produces a fluent, confident guess. Retraining to add a few documents is expensive and does not stop the guessing.
 
-## To write
-- The pipeline: split documents into chunks, embed each chunk, store the vectors in an index; at query time embed the question, retrieve the top-$$k$$ chunks by [[Cosine Similarity]], and generate an answer conditioned on them.
-- Retrievers: sparse (keyword, BM25) vs dense (embedding models trained with a [[Contrastive Learning|contrastive]] loss); approximate nearest-neighbour search for millions of vectors.
-- The original RAG model (Lewis et al., 2020): retriever and generator trained jointly, marginalizing over retrieved documents, $$p(y \mid x) \approx \sum_{z \in \text{top-}k} p(z \mid x)\, p(y \mid x, z)$$.
-- Practical knobs: chunk size and overlap, $$k$$, re-ranking, putting citations in the answer; failure modes (wrong chunk retrieved, answer ignores the context, context too long).
-- One example idea: three short chunks and a question, with cosine similarities computed by hand to pick the top 2.
-- Figure idea: question → embedding → nearest chunks in the vector store → prompt → LLM → answer with citations.
+Retrieval-augmented generation (RAG) turns it into an open-book exam: first **look up** passages relevant to the question, then put them in the prompt and let the model **answer from them**. Knowledge lives in an index that can be updated in minutes, private data never enters the weights, and the answer can cite its sources so a reader can check it. The model's job shifts from remembering facts to reading and combining them, which is what [[In-Context Learning|in-context learning]] is good at.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 296" width="640" role="img" aria-label="RAG pipeline: documents are chunked and embedded into a vector index; a question is embedded, top-k chunks are retrieved and placed in the prompt, and the LLM answers with citations">
+<text class="ts" x="10" y="14">offline: build the index once</text>
+<rect class="fb" x="10" y="22" width="110" height="44" rx="6"/><rect class="cm" x="10" y="22" width="110" height="44" rx="6"/>
+<text class="tb tc" x="65" y="40">documents</text>
+<text class="ts tc" x="65" y="56">PDFs, pages, code</text>
+<rect class="fb" x="150" y="22" width="120" height="44" rx="6"/><rect class="cm" x="150" y="22" width="120" height="44" rx="6"/>
+<text class="tb tc" x="210" y="40">chunk</text>
+<text class="ts tc" x="210" y="56">~200–500 tokens</text>
+<rect class="fb" x="300" y="22" width="105" height="44" rx="6"/><rect class="c1" x="300" y="22" width="105" height="44" rx="6"/>
+<text class="tb tc" x="352.5" y="40">encoder</text>
+<text class="ts tc" x="352.5" y="56">text → vector</text>
+<rect class="fb" x="435" y="22" width="150" height="44" rx="6"/><rect class="c1" x="435" y="22" width="150" height="44" rx="6"/>
+<text class="tb tc" x="510" y="40">vector index</text>
+<text class="ts tc" x="510" y="56">one vector per chunk</text>
+<line class="ax" x1="120" y1="44" x2="148" y2="44"/>
+<polygon class="f1" points="148,44 140,48 140,40"/>
+<line class="ax" x1="270" y1="44" x2="298" y2="44"/>
+<polygon class="f1" points="298,44 290,48 290,40"/>
+<line class="ax" x1="405" y1="44" x2="433" y2="44"/>
+<polygon class="f1" points="433,44 425,48 425,40"/>
+<text class="ts" x="10" y="116">online: every query</text>
+<rect class="fb" x="10" y="124" width="110" height="44" rx="6"/><rect class="c2" x="10" y="124" width="110" height="44" rx="6"/>
+<text class="tb tc" x="65" y="142">question</text>
+<text class="ts tc" x="65" y="158">from the user</text>
+<rect class="fb" x="300" y="124" width="105" height="44" rx="6"/><rect class="c1" x="300" y="124" width="105" height="44" rx="6"/>
+<text class="tb tc" x="352.5" y="142">encoder</text>
+<text class="ts tc" x="352.5" y="158">same model</text>
+<rect class="fb" x="435" y="124" width="150" height="44" rx="6"/><rect class="c1" x="435" y="124" width="150" height="44" rx="6"/>
+<text class="tb tc" x="510" y="142">top-k search</text>
+<text class="ts tc" x="510" y="158">cosine, approximate NN</text>
+<line class="ax" x1="120" y1="146" x2="298" y2="146"/>
+<polygon class="f1" points="298,146 290,150 290,142"/>
+<line class="ax" x1="405" y1="146" x2="433" y2="146"/>
+<polygon class="f1" points="433,146 425,150 425,142"/>
+<line class="ax" x1="510" y1="66" x2="510" y2="122"/>
+<polygon class="f1" points="510,122 506,114 514,114"/>
+<rect class="fb" x="170" y="222" width="250" height="62" rx="6"/><rect class="c3" x="170" y="222" width="250" height="62" rx="6"/>
+<text class="tb tc" x="295" y="241">prompt</text>
+<text class="ts tc" x="295" y="257">instructions + chunks [1] [2] [3]</text>
+<text class="ts tc" x="295" y="273">+ question</text>
+<rect class="fb" x="450" y="226" width="64" height="54" rx="6"/><rect class="c3" x="450" y="226" width="64" height="54" rx="6"/>
+<text class="tb tc" x="482" y="249">LLM</text>
+<text class="ts tc" x="482" y="265">frozen</text>
+<rect class="fb" x="540" y="222" width="92" height="62" rx="6"/><rect class="c3" x="540" y="222" width="92" height="62" rx="6"/>
+<text class="tb tc" x="586" y="241">answer</text>
+<text class="ts tc" x="586" y="257">with citations</text>
+<text class="ts tc" x="586" y="273">[1], [3]</text>
+<line class="ax" x1="480" y1="168" x2="400" y2="220"/>
+<polygon class="f1" points="400,220 404.5,212.3 408.9,219"/>
+<text class="ts" x="452" y="204">top-k chunks</text>
+<line class="ax" x1="65" y1="168" x2="168" y2="240"/>
+<polygon class="f1" points="168,240 159.2,238.7 163.7,232.1"/>
+<line class="ax" x1="420" y1="253" x2="448" y2="253"/>
+<polygon class="f1" points="448,253 440,257 440,249"/>
+<line class="ax" x1="514" y1="253" x2="538" y2="253"/>
+<polygon class="f1" points="538,253 530,257 530,249"/>
+</svg>
+<figcaption>Figure 1. Retrieval-augmented generation. Offline, documents are split into chunks and each chunk is embedded once into a vector index. At query time the question is embedded with the same encoder, the k most similar chunks are retrieved, and the language model answers from a prompt that contains them, citing the chunks it used.</figcaption>
+</figure>
+
+## The pipeline
+Figure 1 has two halves.
+
+**Offline, once per corpus.**
+
+1. **Chunk**: split each document into passages of a few hundred tokens, often with some overlap so a sentence cut at a boundary appears whole in one chunk.
+2. **Embed**: map each chunk $$c_i$$ to a vector $$e_i = f(c_i) \in \mathbb{R}^d$$ with an [[Embeddings|embedding]] model, typically normalized to unit length.
+3. **Index**: store the $$n$$ vectors in a structure that supports fast nearest-neighbour search.
+
+**Online, per question.**
+
+1. Embed the question with the same encoder (or its query-side twin): $$q = f(x)$$.
+2. **Retrieve** the $$k$$ chunks with the highest [[Cosine Similarity|cosine similarity]] $$\cos(q, e_i)$$; for unit vectors this is just the dot product $$q^\top e_i$$. This is [[k-Nearest Neighbors|k-nearest-neighbour]] search in embedding space.
+3. **Generate**: build a prompt with instructions, the retrieved chunks (numbered, with their sources) and the question, and let the LLM answer, citing chunk numbers.
+
+### Picking chunks by hand
+Question: "When was the Eiffel Tower finished?" Three chunks, with made-up 3-dimensional embeddings (real ones have hundreds of dimensions):
+
+| chunk | text | embedding |
+|---|---|---|
+| c₁ | The Eiffel Tower was completed in 1889 for the World's Fair in Paris. | (0.9, 0.1, 0.4) |
+| c₂ | The tower is about 330 metres tall. | (0.1, 0.9, 0.4) |
+| c₃ | Eiffel's company also built the iron frame inside the Statue of Liberty. | (0.4, 0.0, 0.9) |
+
+The question embeds to $$q = (0.8, 0.0, 0.6)$$, which has norm 1. Cosine similarity is $$q^\top e / (\lVert q \rVert \lVert e \rVert)$$:
+
+- c₁: $$q^\top e_1 = 0.72 + 0 + 0.24 = 0.96$$, $$\lVert e_1 \rVert = \sqrt{0.98} = 0.990$$, cosine $$0.970$$.
+- c₂: $$q^\top e_2 = 0.08 + 0 + 0.24 = 0.32$$, $$\lVert e_2 \rVert = 0.990$$, cosine $$0.323$$.
+- c₃: $$q^\top e_3 = 0.32 + 0 + 0.54 = 0.86$$, $$\lVert e_3 \rVert = \sqrt{0.97} = 0.985$$, cosine $$0.873$$.
+
+With $$k = 2$$ we retrieve c₁ and c₃. The answer is in c₁; c₃ is a near miss, topically about Eiffel but useless for "when". This is typical: dense retrieval finds passages *about the same thing*, not necessarily passages that *contain the answer*, which is why $$k$$ is usually larger than 1 and why re-ranking helps.
+
+## Retrievers: sparse and dense
+**Sparse retrieval** represents texts as bag-of-words vectors over the vocabulary, mostly zeros. The standard scoring function, **BM25**, sums over the query terms $$t$$:
+
+$$
+\mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{f(t, d)\, (k_1 + 1)}{f(t, d) + k_1 \big( 1 - b + b\, \lvert d \rvert / \mathrm{avgdl} \big)} .
+$$
+
+Here $$f(t, d)$$ is how often $$t$$ occurs in document $$d$$, $$\lvert d \rvert$$ its length, avgdl the average length, $$\mathrm{IDF}(t)$$ is large for rare terms, and $$k_1$$ (around 1.2–2) and $$b$$ (around 0.75) are constants. The fraction saturates: the tenth occurrence of a term adds much less than the first, and long documents are penalized for containing many terms by chance. BM25 needs no training, is fast with an inverted index, and is excellent at exact matches: names, error codes, product numbers.
+
+**Dense retrieval** uses learned embeddings. A **bi-encoder** embeds queries and passages separately, so passage vectors can be precomputed. It is trained with a [[Contrastive Learning|contrastive]] (InfoNCE) loss on (question, relevant passage) pairs: the matching passage should score higher than the other passages in the batch. Dense retrieval handles paraphrase ("finished" vs "completed") that keyword matching misses, but can miss exact rare strings. Production systems often run both and merge the rankings (**hybrid retrieval**).
+
+### Nearest neighbours at scale
+Exact search compares the query with every vector. With 10 million chunks of dimension 768 that is $$7.7 \times 10^9$$ multiply-adds per query, over 30.7 GB of fp32 vectors (15.4 GB in fp16). **Approximate nearest-neighbour** (ANN) indexes trade a little recall for orders of magnitude in speed and memory:
+
+- **Inverted file (IVF)**: cluster the vectors with [[k-Means|k-means]], and at query time scan only the few clusters whose centroids are nearest the query.
+- **Graph indexes (HNSW)**: link each vector to its near neighbours and greedily walk the graph toward the query.
+- **Product quantization**: compress each vector to a few bytes by quantizing sub-vectors with small codebooks; at 64 bytes per vector, 10 million vectors fit in 640 MB.
+
+Libraries such as FAISS and vector databases implement these; recall@k against exact search is the number to monitor.
+
+### Re-ranking
+A bi-encoder must squeeze a whole passage into one vector before seeing the question. A **cross-encoder** instead reads the question and a passage together through a Transformer and outputs a relevance score, which is much more accurate but too slow to run over millions of passages. The standard compromise: retrieve the top 50–100 cheaply, re-rank them with the cross-encoder, and keep the best few for the prompt.
+
+## The original RAG model
+Lewis et al. (2020) gave RAG its name and a probabilistic form. Treat the retrieved passage $$z$$ as a latent variable: a retriever $$p_\eta(z \mid x)$$ (a dense bi-encoder, with scores turned into probabilities by a [[Softmax]] over the top-$$k$$) and a generator $$p_\theta(y \mid x, z)$$ (a sequence-to-sequence model). The answer probability marginalizes over passages, approximated by the top $$k$$:
+
+$$
+p(y \mid x) \approx \sum_{z \in \text{top-}k(x)} p_\eta(z \mid x)\, p_\theta(y \mid x, z) .
+$$
+
+This is a mixture model: each passage proposes an answer distribution, weighted by how relevant the retriever thinks it is. Training maximizes $$\log p(y \mid x)$$ on question–answer pairs, so gradients reach the retriever through $$p_\eta(z \mid x)$$ even though no one labelled which passage was relevant: passages whose conditional makes the right answer likely gain weight. In their setup the query encoder and generator were fine-tuned while the document encoder, and hence the index, stayed fixed, so the index never had to be rebuilt. "RAG-sequence" uses one passage for the whole answer; "RAG-token" lets each generated token marginalize over passages separately.
+
+Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen LLM, and the retrieved passages concatenated in the prompt. The marginalization is replaced by letting the model attend to all $$k$$ passages at once.
+
+## The practical knobs
+- **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens with some overlap is a common start; splitting along document structure (sections, paragraphs, functions in code) beats fixed windows.
+- **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
+- **Prompt and citations.** Instruct the model to answer only from the passages, to cite them by number, and to say so when they do not contain the answer. Citations make errors checkable.
+- **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a standalone query before retrieval.
+
+## Where RAG fails
+Debug the two halves separately. If the right passage is not in the top $$k$$ (measure **recall@k** on a set of questions with known source passages), no generator can fix it: improve chunking, the embedding model, hybrid search or re-ranking. If it was retrieved but the answer is wrong, the generator ignored or misread the context, or followed a distractor: improve the prompt, reduce $$k$$, re-rank, or use a stronger model. Other failure modes: conflicts between retrieved text and the model's parametric knowledge, outdated or contradictory documents in the index, and context that is simply too long for the model to use well. Retrieved text is also untrusted input: a document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do.
+
+Retrieval is also the natural long-term memory for [[LLM Agents and Tool Use|agents]], where "search" is just one tool the model can decide to call.
 
 ## Learn more
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): the RAG model, retriever plus generator, and its results on open-domain question answering.

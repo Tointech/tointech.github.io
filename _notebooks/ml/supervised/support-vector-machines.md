@@ -1,7 +1,7 @@
 ---
 title: Support Vector Machines
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
@@ -11,16 +11,194 @@ aliases: [SVM]
 **Builds on:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Convexity]] · [[Neural Networks]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Which separating line?
 
-## To write
-- Hard margin: maximize $$2 / \lVert w \rVert$$ subject to $$y_i (w^\top x_i + b) \ge 1$$; support vectors are the points on the margin.
-- Soft margin: hinge loss $$\max(0, 1 - y_i(w^\top x_i + b))$$ plus $$\lambda \lVert w \rVert^2$$; compare with the logistic loss.
-- Figure: separable 2D data, the max-margin line, the two margin lines, circled support vectors.
-- Dual problem and the kernel trick: only dot products $$x_i^\top x_j$$ appear, so replace them by $$K(x_i, x_j)$$ (polynomial, RBF).
-- Worked example: margin width for a given $$w$$; which points are support vectors.
+When two classes can be separated by a line, infinitely many lines do it. [[Logistic Regression]] picks one by maximum likelihood; the perceptron stops at whichever it finds first. The **support vector machine** asks a geometric question instead: which line stays as far as possible from the nearest training points on both sides? A line that just grazes a training point will misclassify a test point that lands slightly beyond it; a line with a wide empty corridor around it tolerates more noise. That corridor is the **margin**, and the SVM maximizes it.
+
+Labels are $$y_i \in \{-1, +1\}$$, and the classifier is $$\hat y = \operatorname{sign}(w^\top x + b)$$ for a weight vector $$w$$ and bias $$b$$.
+
+## The hard-margin SVM
+
+### Distance to the hyperplane
+
+The decision boundary is the hyperplane $$w^\top x + b = 0$$, and $$w$$ is perpendicular to it (for two points $$x, x'$$ on it, $$w^\top (x - x') = 0$$). To find the distance from a point $$x_i$$ to the boundary, walk from $$x_i$$ along the unit normal $$w / \lVert w \rVert$$ until you hit the plane: $$x_i - \gamma\, w / \lVert w \rVert$$ must satisfy the plane's equation,
+
+$$
+w^\top \Big(x_i - \gamma \frac{w}{\lVert w \rVert}\Big) + b = 0 \quad\Rightarrow\quad w^\top x_i + b - \gamma \lVert w \rVert = 0 \quad\Rightarrow\quad \gamma = \frac{w^\top x_i + b}{\lVert w \rVert} .
+$$
+
+Multiplying by the label gives a quantity that is positive exactly when $$x_i$$ is on the correct side:
+
+$$
+\gamma_i = \frac{y_i\,(w^\top x_i + b)}{\lVert w \rVert} ,
+$$
+
+the **geometric margin** of point $$i$$. The margin of the classifier is the smallest one, $$\min_i \gamma_i$$.
+
+### Fixing the scale
+
+$$(w, b)$$ and $$(c\,w, c\,b)$$ for any $$c > 0$$ describe the same hyperplane, so we may choose the scale. Choose it so that the closest points satisfy $$y_i (w^\top x_i + b) = 1$$. Then every point has $$y_i (w^\top x_i + b) \ge 1$$, the margin is $$1 / \lVert w \rVert$$ on each side, and the corridor between the two **margin hyperplanes** $$w^\top x + b = \pm 1$$ is $$2 / \lVert w \rVert$$ wide. Maximizing $$2 / \lVert w \rVert$$ is the same as minimizing $$\lVert w \rVert^2$$, which is smooth and convex:
+
+$$
+\min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .
+$$
+
+This is a quadratic program: a convex quadratic objective with linear constraints, so it has one global optimum and reliable solvers ([[Convexity]]). The training points whose constraint is tight, $$y_i (w^\top x_i + b) = 1$$, lie on the margin hyperplanes and are the **support vectors**.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 290" width="600" role="img" aria-label="Left: a maximum-margin separating line with its two margin lines and three circled support vectors. Right: zero-one, hinge and logistic losses as functions of the margin">
+<line class="ax" x1="40" y1="250" x2="268" y2="250"/><line class="ax" x1="40" y1="250" x2="40" y2="22"/>
+<line class="c3 thick" x1="40.0" y1="60.0" x2="230.0" y2="250.0"/>
+<line class="cm dash" x1="40.0" y1="98.0" x2="192.0" y2="250.0"/>
+<line class="cm dash" x1="40.0" y1="22.0" x2="268.0" y2="250.0"/>
+<circle class="f1" cx="78.0" cy="136.0" r="4.5"/>
+<circle class="f1" cx="154.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="40.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="78.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="40.0" cy="155.0" r="4.5"/>
+<circle class="f1" cx="116.0" cy="231.0" r="4.5"/>
+<rect class="f2" x="149.5" y="131.5" width="9" height="9"/>
+<rect class="f2" x="187.5" y="131.5" width="9" height="9"/>
+<rect class="f2" x="149.5" y="74.5" width="9" height="9"/>
+<rect class="f2" x="225.5" y="169.5" width="9" height="9"/>
+<rect class="f2" x="206.5" y="74.5" width="9" height="9"/>
+<circle class="ax" cx="78.0" cy="136.0" r="10"/>
+<circle class="ax" cx="154.0" cy="212.0" r="10"/>
+<circle class="ax" cx="154.0" cy="136.0" r="10"/>
+<line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"/>
+<text class="ts" x="139" y="170">2/‖w‖ = 1.41</text>
+<text class="ts" x="232" y="240">wᵀx + b = 0</text>
+<text class="ts" x="46" y="41">circled: support vectors</text>
+<text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text>
+<line class="ax" x1="340" y1="250" x2="580" y2="250"/><line class="ax" x1="412" y1="250" x2="412" y2="52"/>
+<path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"/>
+<path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"/>
+<path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"/>
+<text class="ts tc" x="364" y="265">-1</text>
+<text class="ts tc" x="412" y="265">0</text>
+<text class="ts tc" x="460" y="265">1</text>
+<text class="ts tc" x="508" y="265">2</text>
+<text class="ts tc" x="556" y="265">3</text>
+<text class="ts" x="400" y="199">1</text>
+<text class="ts" x="400" y="144">2</text>
+<text class="ts tc" x="460" y="282">margin m = y·f(x)</text>
+<text class="ts" x="458" y="129">hinge max(0, 1 − m)</text>
+<text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text>
+<text class="ts" x="458" y="162">0–1 loss (dashed)</text>
+<line class="c1 thick" x1="438" y1="126" x2="453" y2="126"/>
+<line class="c2 thick" x1="438" y1="143" x2="453" y2="143"/>
+</svg>
+<figcaption>Figure 1. Left: the maximum-margin line x₁ + x₂ = 5 (green) for the blue (−1) and orange (+1) points, with the margin lines x₁ + x₂ = 4 and 6 (dashed). Only the three circled support vectors touch the margin; moving any other point (without crossing a dashed line) does not change the solution. Right: losses as a function of the margin m = y·f(x). The hinge loss (blue) is exactly zero once m ≥ 1; the logistic loss (orange, in bits so it equals 1 at m = 0) is never zero. Both are convex upper bounds on the 0–1 loss (dashed).</figcaption>
+</figure>
+
+### Margin and support vectors by hand
+
+Figure 1 uses the 11 points listed below, with the solution $$w = (1, 1)$$, $$b = -5$$. Check it. The functional margin of a point is $$y_i (x_{i1} + x_{i2} - 5)$$:
+
+- negatives $$(1, 3)$$ and $$(3, 1)$$: $$-1 \times (4 - 5) = 1$$; positive $$(3, 3)$$: $$+1 \times (6 - 5) = 1$$. Tight: these are the support vectors.
+- the other negatives, $$(0, 1), (1, 1), (0, 2.5), (2, 0.5)$$: margins $$4, 3, 2.5, 2.5$$;
+- the other positives, $$(4, 3), (3, 4.5), (5, 2), (4.5, 4.5)$$: margins $$2, 2.5, 2, 4$$.
+
+Every constraint holds, three with equality. $$\lVert w \rVert = \sqrt 2$$, so the corridor is $$2/\sqrt 2 = 1.41$$ wide: the distance between the lines $$x_1 + x_2 = 4$$ and $$x_1 + x_2 = 6$$. That this $$w$$ is the optimum, not just feasible, is confirmed by the dual below.
+
+## The soft margin and the hinge loss
+
+Real data are rarely separable, and even when they are, one outlier can force a terrible narrow margin. The **soft-margin** SVM lets point $$i$$ violate its constraint by a **slack** $$\xi_i \ge 0$$, at a price:
+
+$$
+\min_{w, b, \xi}\ \tfrac12 \lVert w \rVert^2 + C \sum_{i=1}^n \xi_i \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1 - \xi_i, \quad \xi_i \ge 0 .
+$$
+
+$$0 < \xi_i \le 1$$ means inside the corridor but still on the right side; $$\xi_i > 1$$ means misclassified. $$C > 0$$ sets the price of violations: large $$C$$ approaches the hard margin, small $$C$$ accepts many violations for a wider margin.
+
+At the optimum each slack is as small as its constraints allow, $$\xi_i = \max\big(0,\ 1 - y_i (w^\top x_i + b)\big)$$. Substituting this and dividing by $$Cn$$ gives an unconstrained problem:
+
+$$
+\min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
+$$
+
+So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]), and could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin $$m = y f(x)$$. Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss. The difference is on the right: the hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.
+
+## The dual problem
+
+### Deriving it
+
+The constrained problem is solved with [[Lagrange Multipliers]]. Take the hard margin for clarity. Introduce one multiplier $$\alpha_i \ge 0$$ per constraint, written as $$1 - y_i (w^\top x_i + b) \le 0$$:
+
+$$
+\mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .
+$$
+
+Minimize over $$w$$ and $$b$$ by setting the gradients to zero:
+
+$$
+\nabla_w \mathcal{L} = w - \sum_i \alpha_i y_i x_i = 0 \quad\Rightarrow\quad w = \sum_i \alpha_i y_i x_i ,
+$$
+
+$$
+\frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .
+$$
+
+Substitute $$w$$ back. The first term becomes $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$w$$ in the sum becomes $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, the term with $$b$$ vanishes because $$\sum_i \alpha_i y_i = 0$$, and $$\sum_i \alpha_i$$ remains. The **dual problem** is
+
+$$
+\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
+$$
+
+For the soft margin the only change is the box $$0 \le \alpha_i \le C$$. The problem is convex and satisfies the usual regularity conditions, so the primal and dual optima are equal (strong duality).
+
+### What the dual says
+
+**Support vectors.** The optimality (KKT) conditions include complementary slackness: $$\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0$$. A point strictly outside the margin has a positive bracket, so its $$\alpha_i = 0$$. Only points on the margin (and, with a soft margin, inside it or misclassified) can have $$\alpha_i > 0$$. Since $$w = \sum_i \alpha_i y_i x_i$$, the solution is a combination of the support vectors alone; delete every other training point and refit, and nothing changes.
+
+**Checking Figure 1.** The support vectors are $$(3, 3)$$ with $$y = +1$$, and $$(1, 3)$$, $$(3, 1)$$ with $$y = -1$$. Try $$\alpha = (1, 0.5, 0.5)$$ in that order. The constraint holds: $$1 - 0.5 - 0.5 = 0$$. And
+
+$$
+w = 1 \cdot (3, 3) - 0.5 \cdot (1, 3) - 0.5 \cdot (3, 1) = (3 - 0.5 - 1.5,\ 3 - 1.5 - 0.5) = (1, 1) .
+$$
+
+The dual objective is $$\sum_i \alpha_i - \tfrac12 \lVert w \rVert^2 = 2 - 1 = 1$$, equal to the primal objective $$\tfrac12 \lVert w \rVert^2 = 1$$. A feasible primal and a feasible dual with the same value are both optimal, so $$w = (1, 1)$$, $$b = -5$$ is the maximum-margin solution.
+
+**Only dot products.** The data enter the dual only through the dot products $$x_i^\top x_j$$, and the prediction for a new point is
+
+$$
+f(x) = w^\top x + b = \sum_i \alpha_i y_i\, x_i^\top x + b ,
+$$
+
+again only dot products, now between the query and the support vectors. That observation is the door to the kernel trick.
+
+## The kernel trick
+
+A linear boundary is often not enough. The classic fix is a feature map $$\phi(x)$$ into a richer space, followed by a linear classifier there. For 2D inputs, $$\phi(x) = (x_1^2, \sqrt 2\, x_1 x_2, x_2^2)$$ turns circles and ellipses centred at the origin into planes. But the dual only needs dot products, and for this map
+
+$$
+\phi(x)^\top \phi(z) = x_1^2 z_1^2 + 2 x_1 x_2 z_1 z_2 + x_2^2 z_2^2 = (x_1 z_1 + x_2 z_2)^2 = (x^\top z)^2 .
+$$
+
+Check with $$x = (1, 2)$$, $$z = (3, 1)$$: $$x^\top z = 5$$, so $$(x^\top z)^2 = 25$$; and $$\phi(x) = (1, 2\sqrt 2, 4)$$, $$\phi(z) = (9, 3\sqrt 2, 1)$$, whose dot product is $$9 + 12 + 4 = 25$$.
+
+So we never need $$\phi$$ itself: replace every $$x_i^\top x_j$$ in the dual and in $$f(x)$$ by a **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. The polynomial kernel $$(x^\top z + c)^p$$ corresponds to all monomials up to degree $$p$$, a feature space whose dimension grows combinatorially, at the cost of one dot product. The **RBF** (Gaussian) kernel
+
+$$
+K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)
+$$
+
+corresponds to an infinite-dimensional feature space. With it, $$f(x) = \sum_i \alpha_i y_i K(x_i, x) + b$$ is a weighted sum of Gaussian bumps centred on the support vectors: a smooth, flexible boundary. $$\gamma$$ sets the bump width (large $$\gamma$$: narrow bumps, wiggly boundary, high variance), and together with $$C$$ it is tuned by cross-validation ([[Train, Validation and Test Sets]]).
+
+Which functions are valid kernels? Exactly those for which every Gram matrix $$[K(x_i, x_j)]_{ij}$$ is symmetric positive semidefinite (Mercer's condition). That guarantees a feature space exists and that the dual stays a convex problem.
+
+The trick is not specific to SVMs. Any algorithm that touches data only through dot products can be kernelized: ridge regression, PCA, k-means. Gaussian processes are built on the same objects.
+
+## Strengths, costs and where SVMs stand
+
+The SVM optimization is convex, so there are no local minima and no initialization to worry about, and margin maximization works well with few examples and many features. Text classification with bag-of-words features was a long-time stronghold, and with a good kernel SVMs were the leading method on many benchmarks in the 2000s.
+
+The cost is the kernel matrix: $$n^2$$ entries to store and, for standard solvers, between roughly $$n^2$$ and $$n^3$$ operations to train. At $$n = 100{,}000$$ the Gram matrix alone has $$10^{10}$$ entries. And the kernel is fixed by hand before training, while [[Neural Networks]] learn their feature map $$\phi$$ from the data and train with SGD in time linear in $$n$$. On large datasets of images, audio and text, learned features won. A neural network's last layer is still a linear classifier on learned features, and some are even trained with a hinge loss; the margin idea survives inside metric learning and [[Contrastive Learning]], whose losses ask that matching pairs score higher than non-matching ones by some margin.
+
+For more than two classes, the usual approaches combine binary SVMs: **one-vs-rest** trains one classifier per class against all others and predicts the class with the largest $$f(x)$$.
 
 ## Learn more
+
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapters on kernel methods and support vector machines.
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 12 "Classification with Support Vector Machines".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 9 "Support Vector Machines".

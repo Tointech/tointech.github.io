@@ -1,7 +1,7 @@
 ---
 title: Policy Gradients
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -10,15 +10,220 @@ tags: [reinforcement-learning, optimization]
 **Builds on:** [[Markov Decision Processes]] · [[Q-Learning]] · [[Partial Derivatives and Gradients]] · [[Expectation and Variance]]<br>**Leads to:** [[RLHF and DPO]] · [[Reasoning and Chain-of-Thought]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Why optimize the policy directly
+[[Q-Learning]] learns how good each action is and then acts greedily. That works when actions are a short list, but it struggles in three common situations. If the action is continuous (the torque on each joint of a robot arm), "take the max over actions" is itself an optimization problem at every step. If we want a *stochastic* policy (to keep a game opponent guessing, or to sample diverse replies from a language model), a greedy policy is the wrong object. And with function approximation, a tiny change in estimated values can flip the argmax, so the behaviour jumps around even when the values barely move.
 
-## To write
-- Objective $$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}[R(\tau)]$$ and the log-derivative trick $$\nabla_\theta p_\theta = p_\theta \nabla_\theta \log p_\theta$$.
-- The policy gradient theorem / REINFORCE: $$\nabla_\theta J = \mathbb{E}\big[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t\big]$$ — "make good actions more likely"; it is a reward-weighted [[Maximum Likelihood Estimation|maximum likelihood]] gradient.
-- High [[Variance]] and the fix: subtract a baseline; advantage $$A(s,a) = Q(s,a) - V(s)$$; actor–critic methods.
-- Trust regions: why big steps break the policy; PPO's clipped objective and a [[KL Divergence|KL]] penalty to a reference policy.
-- RLHF for [[Language Models]] (see [[RLHF and DPO]]): tokens are actions, the reward model scores full responses, PPO (or GRPO) updates the LM.
-- Figure idea: a 3-action softmax policy whose probabilities shift toward the high-reward action over a few REINFORCE updates.
+Policy-gradient methods skip the detour. Write the policy as a differentiable function $$\pi_\theta(a \mid s)$$, for instance a network whose [[Softmax]] output is a distribution over actions, or one that outputs the mean and variance of a [[Gaussian]] over torques. Then do [[Gradient Descent|gradient ascent]] on the expected return. Small steps in $$\theta$$ give small changes in behaviour.
+
+## The objective
+A **trajectory** $$\tau = (s_0, a_0, r_1, s_1, a_1, r_2, \dots, s_T)$$ is one episode. Its total reward is $$R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_{t+1}$$. The objective is the expected total reward when acting with $$\pi_\theta$$:
+
+$$
+J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \big[ R(\tau) \big] = \sum_\tau p_\theta(\tau)\, R(\tau) .
+$$
+
+In the notation of [[Markov Decision Processes]], $$J(\theta)$$ is the value $$V^{\pi_\theta}(s_0)$$ of the start state. The trajectory distribution combines the policy with the environment's dynamics:
+
+$$
+p_\theta(\tau) = p(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) .
+$$
+
+The problem: $$\theta$$ sits inside the distribution we are averaging over, and $$P$$ is unknown, so we cannot differentiate the sum directly. We need a gradient we can estimate from sampled episodes alone.
+
+## The log-derivative trick
+For any positive function, the chain rule for the logarithm gives $$\nabla_\theta \log p_\theta = \nabla_\theta p_\theta / p_\theta$$, i.e.
+
+$$
+\nabla_\theta p_\theta(\tau) = p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau) .
+$$
+
+Use it to move the gradient inside the expectation, one step per line:
+
+$$
+\nabla_\theta J(\theta) = \nabla_\theta \sum_\tau p_\theta(\tau)\, R(\tau)
+$$
+
+$$
+= \sum_\tau \nabla_\theta p_\theta(\tau)\, R(\tau) \qquad (R \text{ does not depend on } \theta)
+$$
+
+$$
+= \sum_\tau p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau)\, R(\tau)
+$$
+
+$$
+= \mathbb{E}_{\tau \sim p_\theta} \big[ \nabla_\theta \log p_\theta(\tau)\, R(\tau) \big] .
+$$
+
+An expectation under $$p_\theta$$ can be estimated by sampling episodes with the current policy. What remains is $$\nabla_\theta \log p_\theta(\tau)$$. The log turns the product into a sum, and only the policy terms depend on $$\theta$$:
+
+$$
+\nabla_\theta \log p_\theta(\tau) = \nabla_\theta \Big[ \log p(s_0) + \sum_t \log \pi_\theta(a_t \mid s_t) + \sum_t \log P(s_{t+1} \mid s_t, a_t) \Big] = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) .
+$$
+
+The unknown dynamics have dropped out. We never need $$P$$, only the ability to run the policy in the environment and to differentiate its log-probabilities. Note that the reward is never differentiated either: it can be a non-differentiable score such as "the unit tests passed".
+
+## REINFORCE and reward-to-go
+Putting the two pieces together gives $$\nabla_\theta J = \mathbb{E}\big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau) \big]$$: every action in the episode is credited with the episode's total reward. One refinement: an action at time $$t$$ cannot affect rewards that came before it. Those earlier rewards only add noise, and one can show their terms have expectation zero (by the same argument as the baseline result below). Dropping them replaces $$R(\tau)$$ by the **reward-to-go** $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$:
+
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t \Big] .
+$$
+
+(The careful discounted version carries an extra $$\gamma^t$$ in front of each term, which practical implementations usually drop.) This is the **policy gradient theorem** in its sample form, and the algorithm that follows it is **REINFORCE** (Williams, 1992):
+
+1. Run the current policy for a batch of episodes.
+2. For each step, compute the reward-to-go $$G_t$$.
+3. Update $$\theta \leftarrow \theta + \eta \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t$$, averaged over episodes.
+4. Throw the episodes away (they were sampled from the old policy) and repeat.
+
+Read the update next to [[Maximum Likelihood Estimation|maximum likelihood]]. If we had expert actions, behaviour cloning would ascend $$\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, the gradient of the log-likelihood of the expert's actions. REINFORCE ascends the same thing for the agent's *own* actions, **weighted by how well things went afterwards**. Actions followed by high return become more likely; with negative weights, actions become less likely. It is supervised learning on self-generated labels with a reward-dependent loss weight.
+
+## A three-armed bandit by hand
+The smallest example has one state and three actions with fixed rewards $$r = (1, 2, 4)$$, and episodes of a single step. The policy is a softmax over logits $$\theta \in \mathbb{R}^3$$, $$\pi_\theta(a) = e^{\theta_a} / \sum_b e^{\theta_b}$$, starting at $$\theta = 0$$, i.e. $$\pi = (1/3, 1/3, 1/3)$$.
+
+First the score function. Since $$\log \pi_\theta(a) = \theta_a - \log \sum_b e^{\theta_b}$$, its gradient with respect to $$\theta$$ is
+
+$$
+\nabla_\theta \log \pi_\theta(a) = e_a - \pi_\theta ,
+$$
+
+where $$e_a$$ is the one-hot vector of the chosen action: raise the chosen logit, lower all logits in proportion to their probabilities (exactly the "predicted minus true" gradient of [[Softmax|softmax regression]], with the sign flipped for ascent).
+
+**Single-sample updates** with step size $$\eta = 0.5$$ and $$\theta = 0$$. If the agent samples $$a_3$$ (reward 4), the step is $$0.5 \cdot 4 \cdot (e_3 - \pi) = (-0.67, -0.67, +1.33)$$. Good. But if it samples $$a_1$$ (reward 1), the step is $$0.5 \cdot 1 \cdot (e_1 - \pi) = (+0.33, -0.17, -0.17)$$: the *worst* action becomes more likely, simply because its reward is positive. Only on average do things work out, because the best action gets the biggest pushes.
+
+**The expected update.** Averaging over the three possible samples,
+
+$$
+\nabla_\theta J = \sum_a \pi(a)\, r_a\, (e_a - \pi) = \pi \odot (r - \bar r), \qquad \bar r = \sum_a \pi(a)\, r_a ,
+$$
+
+where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$ and the gradient is $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. An action gains probability exactly when its reward beats the current average. Figure 1 follows this exact gradient for 30 steps.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 270" width="560" role="img" aria-label="Line chart of three action probabilities over 30 policy-gradient updates; the reward-4 action rises from 0.33 to 0.98">
+<line class="grid" x1="60" y1="220" x2="470" y2="220"/>
+<text class="ts" text-anchor="end" x="52" y="224">0.00</text>
+<line class="grid" x1="60" y1="172.5" x2="470" y2="172.5"/>
+<text class="ts" text-anchor="end" x="52" y="176.5">0.25</text>
+<line class="grid" x1="60" y1="125" x2="470" y2="125"/>
+<text class="ts" text-anchor="end" x="52" y="129">0.50</text>
+<line class="grid" x1="60" y1="77.5" x2="470" y2="77.5"/>
+<text class="ts" text-anchor="end" x="52" y="81.5">0.75</text>
+<line class="grid" x1="60" y1="30" x2="470" y2="30"/>
+<text class="ts" text-anchor="end" x="52" y="34">1.00</text>
+<line class="ax" x1="60" y1="220" x2="470" y2="220"/>
+<line class="ax" x1="60" y1="220" x2="60" y2="30"/>
+<text class="ts tc" x="60" y="236">0</text>
+<text class="ts tc" x="128.3" y="236">5</text>
+<text class="ts tc" x="196.7" y="236">10</text>
+<text class="ts tc" x="265" y="236">15</text>
+<text class="ts tc" x="333.3" y="236">20</text>
+<text class="ts tc" x="401.7" y="236">25</text>
+<text class="ts tc" x="470" y="236">30</text>
+<text class="ts tc" x="265" y="254">policy-gradient update</text>
+<text class="ts" x="14" y="125">π(a)</text>
+<path class="c2 thick" d="M60,156.7 L73.7,170.4 L87.3,182.5 L101,192.4 L114.7,199.7 L128.3,204.6 L142,208 L155.7,210.2 L169.3,211.8 L183,213 L196.7,213.9 L210.3,214.6 L224,215.2 L237.7,215.7 L251.3,216 L265,216.4 L278.7,216.6 L292.3,216.9 L306,217.1 L319.7,217.3 L333.3,217.4 L347,217.6 L360.7,217.7 L374.3,217.8 L388,217.9 L401.7,218 L415.3,218.1 L429,218.2 L442.7,218.3 L456.3,218.3 L470,218.4"/>
+<circle class="f2" cx="60" cy="156.7" r="3"/>
+<circle class="f2" cx="87.3" cy="182.5" r="3"/>
+<circle class="f2" cx="128.3" cy="204.6" r="3"/>
+<path class="cm thick" d="M60,156.7 L73.7,161.4 L87.3,170.3 L101,180.8 L114.7,190 L128.3,196.9 L142,201.7 L155.7,205.1 L169.3,207.5 L183,209.3 L196.7,210.7 L210.3,211.8 L224,212.6 L237.7,213.3 L251.3,213.9 L265,214.4 L278.7,214.8 L292.3,215.2 L306,215.5 L319.7,215.8 L333.3,216.1 L347,216.3 L360.7,216.5 L374.3,216.7 L388,216.8 L401.7,217 L415.3,217.1 L429,217.2 L442.7,217.3 L456.3,217.4 L470,217.5"/>
+<circle class="fm" cx="60" cy="156.7" r="3"/>
+<circle class="fm" cx="87.3" cy="170.3" r="3"/>
+<circle class="fm" cx="128.3" cy="196.9" r="3"/>
+<path class="c1 thick" d="M60,156.7 L73.7,138.2 L87.3,117.2 L101,96.8 L114.7,80.3 L128.3,68.5 L142,60.3 L155.7,54.7 L169.3,50.7 L183,47.7 L196.7,45.4 L210.3,43.6 L224,42.2 L237.7,41 L251.3,40 L265,39.2 L278.7,38.5 L292.3,37.9 L306,37.4 L319.7,36.9 L333.3,36.5 L347,36.1 L360.7,35.8 L374.3,35.5 L388,35.3 L401.7,35 L415.3,34.8 L429,34.6 L442.7,34.4 L456.3,34.2 L470,34.1"/>
+<circle class="f1" cx="60" cy="156.7" r="3"/>
+<circle class="f1" cx="87.3" cy="117.2" r="3"/>
+<circle class="f1" cx="128.3" cy="68.5" r="3"/>
+<line class="c1 thick" x1="330" y1="86" x2="352" y2="86"/>
+<text class="ts" x="358" y="90">a₃ (r = 4)</text>
+<line class="cm thick" x1="330" y1="104" x2="352" y2="104"/>
+<text class="ts" x="358" y="108">a₂ (r = 2)</text>
+<line class="c2 thick" x1="330" y1="122" x2="352" y2="122"/>
+<text class="ts" x="358" y="126">a₁ (r = 1)</text>
+<text class="ts" x="142" y="158">expected return 2.33 → 3.51 (k = 5) → 3.95 (k = 30)</text>
+</svg>
+<figcaption>Figure 1. A softmax policy over three actions with rewards 1, 2 and 4, starting from equal probabilities and following the exact policy gradient with step size 0.5. Probability flows to the best action. The middle action loses probability from the first step even though its reward is positive, because it is below the current average return of 2.33. Each update is a small step in logit space, so the curves are smooth.</figcaption>
+</figure>
+
+## Baselines: same mean, less variance
+The bandit shows the core weakness of REINFORCE: single-sample gradients point in noisy directions, and the noise grows with the scale of the rewards. Fix: subtract a **baseline** $$b(s)$$ that may depend on the state but not on the action,
+
+$$
+\nabla_\theta J = \mathbb{E}\Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, \big( G_t - b(s_t) \big) \Big] .
+$$
+
+This leaves the expected gradient unchanged, because the extra term has mean zero in every state:
+
+$$
+\mathbb{E}_{a \sim \pi_\theta}\big[ \nabla_\theta \log \pi_\theta(a \mid s)\, b(s) \big] = b(s) \sum_a \pi_\theta(a \mid s)\, \frac{\nabla_\theta \pi_\theta(a \mid s)}{\pi_\theta(a \mid s)} = b(s)\, \nabla_\theta \sum_a \pi_\theta(a \mid s) = b(s)\, \nabla_\theta 1 = 0 .
+$$
+
+But it can change the variance a lot. In the bandit at $$\pi = (1/3, 1/3, 1/3)$$, the single-sample estimate $$(r_a - b)(e_a - \pi)$$ has total variance (summed over the three coordinates) of 4.15 with $$b = 0$$ and 0.52 with $$b = \bar r = 2.33$$: eight times less noise for free. With a bad baseline such as $$b = 10$$ it rises to 39.7. Now sampling $$a_1$$ gives weight $$1 - 2.33 < 0$$ and correctly pushes $$a_1$$ down.
+
+A good choice is the expected return from the state, $$b(s) \approx V^\pi(s)$$, which gives the weight a clear meaning, as the next section shows. For language models, a common cheap baseline is the average reward of several responses sampled for the same prompt.
+
+## Advantage and actor–critic
+With $$b(s) = V^\pi(s)$$, the weight $$G_t - V^\pi(s_t)$$ is an unbiased estimate of the **advantage**
+
+$$
+A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s) ,
+$$
+
+how much better action $$a$$ is than the policy's average behaviour in $$s$$. Positive advantage: make $$a$$ more likely; negative: less likely. This is the cleanest statement of what a policy gradient does.
+
+We do not know $$V^\pi$$, so we learn it: a second network, the **critic** $$V_\phi(s)$$, is trained by regression on returns or with [[Q-Learning|TD targets]], while the policy, the **actor**, is updated with the critic's advantage estimates. The simplest estimate uses the TD error
+
+$$
+\hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
+$$
+
+which needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong; the full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. **Generalized advantage estimation** (GAE) interpolates between the two with an exponentially weighted sum of TD errors, controlled by a parameter $$\lambda \in [0, 1]$$. This bias–variance dial is the same trade-off as Monte Carlo versus TD in [[Q-Learning]].
+
+## Why big steps break the policy
+Supervised learning tolerates an occasional bad step: the data stay the same, and the next gradient repairs it. In RL the policy *generates* its own data. Take the bandit, a single sample of $$a_1$$ (reward 1, no baseline) and a large step size $$\eta = 10$$. The logits become $$(6.67, -3.33, -3.33)$$ and $$\pi(a_1) = 0.9999$$. From now on the agent almost never tries $$a_3$$, so it almost never gets the evidence that would undo the step. One unlucky step has collapsed the policy.
+
+The deeper issue is that distance in parameter space is a poor measure of how much the behaviour changed. **Trust-region** methods limit the change in the *distribution* instead, measured by the [[KL Divergence]] between the old and new policy. TRPO does this with a hard KL constraint and second-order machinery; PPO gets most of the benefit with a first-order trick.
+
+### PPO's clipped objective
+Collect a batch with the old policy $$\pi_{\text{old}}$$ and estimate advantages $$\hat A_t$$. To reuse that batch for several gradient steps, write the objective in terms of the probability ratio
+
+$$
+\rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)} .
+$$
+
+The surrogate $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ is importance sampling: it estimates how the new policy would do using actions the old policy chose. At $$\theta = \theta_{\text{old}}$$ its gradient is exactly the policy gradient, since $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ and $$\rho_t = 1$$ there. Further away, nothing stops the ratio from exploding. **PPO** (Schulman et al., 2017) clips it:
+
+$$
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t \Big[ \min\big( \rho_t(\theta)\, \hat A_t,\ \operatorname{clip}(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_t \big) \Big] ,
+$$
+
+with $$\epsilon$$ typically 0.2. Read it case by case, with $$\epsilon = 0.2$$:
+
+- $$\hat A = +2$$, ratio $$\rho = 1.3$$: $$\min(2.6,\ 1.2 \cdot 2) = 2.4$$. The clipped branch wins and does not depend on $$\theta$$, so the gradient is zero: the action is already 30% more likely than before, enough for this batch.
+- $$\hat A = -1$$, ratio $$\rho = 0.7$$: $$\min(-0.7,\ 0.8 \cdot (-1)) = -0.8$$, again clipped: the bad action has already been pushed down enough.
+- $$\hat A = -1$$, ratio $$\rho = 1.3$$: $$\min(-1.3,\ -1.2) = -1.3$$, *not* clipped: the update made a bad action more likely, and the full gradient pulls it back.
+
+The min makes the objective a pessimistic bound: improvements are capped, regressions are not. An alternative (or addition) is to subtract a KL penalty $$\beta\, \mathrm{KL}(\pi_{\text{old}} \,\Vert\, \pi_\theta)$$ from the surrogate. PPO-style methods also add the critic's regression loss and often an entropy bonus that discourages premature collapse.
+
+## Policy gradients for language models
+A language model is already a policy: the state is the prompt plus the tokens written so far, the action is the next token, and $$\pi_\theta(a \mid s)$$ is the model's next-token [[Softmax|softmax]]. The probability of a whole response $$y$$ to prompt $$x$$ is a product over tokens, so
+
+$$
+\nabla_\theta \log \pi_\theta(y \mid x) = \sum_t \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) .
+$$
+
+REINFORCE on a full response is therefore the ordinary [[Language Models|next-token]] gradient on the model's own sample, scaled by the response's (baselined) reward.
+
+In [[RLHF and DPO|RLHF]] the reward comes from a reward model trained on human preferences and arrives only at the end of the response. PPO is the classic optimizer: a value head serves as the critic, and a per-token penalty $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ keeps the policy close to the supervised starting point $$\pi_{\text{ref}}$$, which limits reward hacking. That is the KL leash from the trust-region section, but now anchored to a fixed reference rather than to the previous iterate.
+
+**GRPO** (group relative policy optimization, introduced with DeepSeekMath) removes the critic. For each prompt it samples a group of $$G$$ responses, scores them, and uses the standardized reward within the group as every token's advantage,
+
+$$
+\hat A_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, \dots, r_G)} ,
+$$
+
+which is the group-average baseline from above, plus a rescaling. With a PPO-style clipped ratio and a KL term on top, this is the workhorse for training [[Reasoning and Chain-of-Thought|reasoning models]] on verifiable rewards: the reward is 1 if the final answer is correct or the tests pass, and 0 otherwise.
 
 ## Learn more
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 13 (Policy Gradient Methods): REINFORCE, baselines, actor–critic.

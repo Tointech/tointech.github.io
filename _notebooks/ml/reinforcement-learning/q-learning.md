@@ -1,7 +1,7 @@
 ---
 title: Q-Learning
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 2
 tags: [reinforcement-learning]
 ---
@@ -10,15 +10,253 @@ tags: [reinforcement-learning]
 **Builds on:** [[Markov Decision Processes]] · [[Stochastic Gradient Descent]] · [[Neural Networks]]<br>**Leads to:** [[Policy Gradients]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Learning from transitions instead of a model
+[[Markov Decision Processes|Value iteration]] finds the optimal action values $$Q^*$$ by sweeping over every state with the transition probabilities $$P(s' \mid s, a)$$ in hand. A robot or a game-playing agent has neither: it can only try an action and see what happens. Each experience is one **transition** $$(s, a, r, s')$$: in state $$s$$ I did $$a$$, got reward $$r$$, and landed in $$s'$$.
 
-## To write
-- From the Bellman optimality equation for $$Q^*$$ to a sample-based update: temporal-difference (TD) learning in one paragraph.
-- The update $$Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma \max_{a'} Q(s', a') - Q(s,a) \big]$$; the bracket is the TD error.
-- Exploration vs exploitation: $$\varepsilon$$-greedy; why Q-learning is off-policy (learns the greedy policy while behaving exploratorily), contrasted with SARSA.
-- Worked example idea: one episode on a 1-D corridor of 4 states, with the Q-table after each update ($$\alpha = 0.5$$, $$\gamma = 0.9$$).
-- Deep Q-Networks: a network $$Q_\theta(s, a)$$ trained by [[SGD]] on the squared TD error, plus experience replay and a target network; the overestimation bias of $$\max$$ and Double DQN.
-- Figure idea: the Q-table as a heatmap over a small gridworld with greedy-action arrows.
+The question of this note: can we reach $$Q^*$$ from a stream of such transitions alone? Q-learning says yes, with a one-line update, as long as every action keeps being tried in every state.
+
+## From the Bellman equation to a sample
+Start from the Bellman optimality equation for $$Q^*$$, written as an expectation over the next state:
+
+$$
+Q^*(s, a) = \mathbb{E}_{s' \sim P(\cdot \mid s, a)} \Big[ r + \gamma \max_{a'} Q^*(s', a') \Big] .
+$$
+
+The right-hand side is an average we cannot compute (we do not know $$P$$), but every transition $$(s, a, r, s')$$ gives us one *sample* of the quantity inside the brackets. And estimating an average from samples one at a time is easy.
+
+### Running averages
+Suppose we see numbers $$x_1, x_2, \dots$$ and want their mean. The mean of the first $$n$$ can be updated from the mean of the first $$n - 1$$:
+
+$$
+\mu_n = \frac{1}{n} \sum_{i=1}^n x_i = \frac{1}{n} \big( (n-1)\, \mu_{n-1} + x_n \big) = \mu_{n-1} + \frac{1}{n} \big( x_n - \mu_{n-1} \big) .
+$$
+
+In words: move the estimate a fraction of the way toward the new sample. Replace $$1/n$$ by a step size $$\alpha$$ and you get the general pattern of **stochastic approximation**, the same pattern as [[Stochastic Gradient Descent|SGD]]:
+
+$$
+\text{estimate} \leftarrow \text{estimate} + \alpha\, \big( \text{sample} - \text{estimate} \big) .
+$$
+
+### Temporal-difference learning
+Apply this to values. For estimating $$V^\pi$$ while following $$\pi$$, the "sample" of $$V^\pi(s)$$ could be the full return $$G_t$$ observed until the episode ends (the **Monte Carlo** target), or it could be one real reward plus our current guess for the rest, $$r + \gamma V(s')$$ (the **temporal-difference** or TD target):
+
+$$
+V(s) \leftarrow V(s) + \alpha \big[ r + \gamma V(s') - V(s) \big] .
+$$
+
+The bracket is the **TD error** $$\delta$$: how much better or worse the step went than expected. Using our own estimate inside the target is called **bootstrapping**. It has a price and a benefit. The target is biased while $$V$$ is wrong, but it depends on one random transition instead of a whole random future, so its [[Variance]] is much lower; and the agent can learn after every step instead of waiting for the episode to end.
+
+## The Q-learning update
+Q-learning (Watkins, 1989) is TD learning applied to the Bellman *optimality* equation. After every transition $$(s, a, r, s')$$:
+
+$$
+Q(s,a) \leftarrow Q(s,a) + \alpha \Big[ \underbrace{r + \gamma \max_{a'} Q(s', a')}_{\text{TD target}} - Q(s,a) \Big] .
+$$
+
+If $$s'$$ is terminal, the target is just $$r$$. Here $$\alpha \in (0, 1]$$ is the learning rate and $$\gamma$$ the discount. The only difference from TD for $$V$$ is the $$\max_{a'}$$: the target asks "what is the value of $$s'$$ if I act *optimally* from there?", regardless of what the agent will actually do next.
+
+Convergence is guaranteed for tabular Q-learning (Watkins and Dayan, 1992) if two conditions hold:
+
+- every state–action pair is updated infinitely often, which is an exploration requirement;
+- the step sizes for each pair satisfy $$\sum_n \alpha_n = \infty$$ and $$\sum_n \alpha_n^2 < \infty$$, e.g. $$\alpha_n = 1/n$$ for the $$n$$-th visit. The first lets the estimate travel any distance; the second makes the noise average out.
+
+In practice a small constant $$\alpha$$ is common; the estimates then hover near $$Q^*$$ instead of converging exactly.
+
+## A corridor, three episodes by hand
+A corridor of four cells S1, S2, S3, S4. The agent starts in S1; actions are left (L) and right (R); moving left from S1 bumps the wall and stays. Entering S4 pays +1 and ends the episode; all other rewards are 0. Take $$\alpha = 0.5$$, $$\gamma = 0.9$$ and start with $$Q = 0$$ everywhere.
+
+**Episode 1**, an exploratory walk: S1 →R S2 →L S1 →R S2 →R S3 →R S4. Every update but the last has target $$0 + 0.9 \cdot 0 = 0$$, so nothing changes. The last transition has target $$r = 1$$ (terminal):
+
+$$
+Q(S3, R) \leftarrow 0 + 0.5\,(1 - 0) = 0.5 .
+$$
+
+**Episode 2**, straight right. S1 →R S2: target $$0 + 0.9 \max(Q(S2,L), Q(S2,R)) = 0$$, no change. S2 →R S3: the target now sees the value just learned,
+
+$$
+\text{target} = 0 + 0.9 \cdot \max(0,\ 0.5) = 0.45, \qquad Q(S2, R) \leftarrow 0 + 0.5\,(0.45 - 0) = 0.225 .
+$$
+
+S3 →R S4: $$Q(S3, R) \leftarrow 0.5 + 0.5\,(1 - 0.5) = 0.75$$.
+
+**Episode 3**, straight right again: $$Q(S1,R) \leftarrow 0.5 \cdot 0.9 \cdot 0.225 = 0.101$$, then $$Q(S2,R) \leftarrow 0.225 + 0.5\,(0.9 \cdot 0.75 - 0.225) = 0.45$$, then $$Q(S3,R) \leftarrow 0.75 + 0.5\,(1 - 0.75) = 0.875$$.
+
+The table collects $$Q(\cdot, R)$$ after each episode next to the optimal values; every $$Q(\cdot, L)$$ is still 0.
+
+| after | Q(S1, R) | Q(S2, R) | Q(S3, R) |
+|---|---|---|---|
+| episode 1 | 0 | 0 | 0.5 |
+| episode 2 | 0 | 0.225 | 0.75 |
+| episode 3 | 0.101 | 0.45 | 0.875 |
+| optimal $$Q^*$$ | 0.81 | 0.9 | 1 |
+
+Two things to notice. The reward travels **backward one cell per episode**: S1 learns nothing until S2 has a nonzero value. In a long corridor that is slow, which is one motivation for multi-step targets and for replaying stored transitions. And the optimal values are just discounted distances to the goal, $$Q^*(S_i, R) = 0.9^{3-i}$$; the left actions converge to $$Q^*(S1, L) = 0.9 \cdot 0.81 = 0.729$$, $$Q^*(S2, L) = 0.729$$ and $$Q^*(S3, L) = 0.81$$, so the greedy policy is "always right".
+
+<figure class="nb-fig">
+<svg viewBox="0 0 420 320" width="420" role="img" aria-label="Heatmap of optimal Q-values in a 3 by 4 gridworld with a goal, a pit and a wall, with greedy action arrows">
+<polygon class="f1" points="18,24 114,24 66,72" fill-opacity="0.66"/>
+<text class="ts tc" x="66" y="45">0.73</text>
+<polygon class="f1" points="114,24 114,120 66,72" fill-opacity="0.73"/>
+<text class="ts tc" x="97" y="76">0.81</text>
+<polygon class="f1" points="114,120 18,120 66,72" fill-opacity="0.60"/>
+<text class="ts tc" x="66" y="107">0.66</text>
+<polygon class="f1" points="18,120 18,24 66,72" fill-opacity="0.66"/>
+<text class="ts tc" x="35" y="76">0.73</text>
+<line class="c3 thick" x1="58" y1="72" x2="82" y2="72"/>
+<polygon class="f3" points="82,72 74,76 74,68"/>
+<polygon class="f1" points="114,24 210,24 162,72" fill-opacity="0.73"/>
+<text class="ts tc" x="162" y="45">0.81</text>
+<polygon class="f1" points="210,24 210,120 162,72" fill-opacity="0.80"/>
+<text class="ts tc" x="193" y="76">0.90</text>
+<polygon class="f1" points="210,120 114,120 162,72" fill-opacity="0.73"/>
+<text class="ts tc" x="162" y="107">0.81</text>
+<polygon class="f1" points="114,120 114,24 162,72" fill-opacity="0.66"/>
+<text class="ts tc" x="131" y="76">0.73</text>
+<line class="c3 thick" x1="154" y1="72" x2="178" y2="72"/>
+<polygon class="f3" points="178,72 170,76 170,68"/>
+<polygon class="f1" points="210,24 306,24 258,72" fill-opacity="0.80"/>
+<text class="ts tc" x="258" y="45">0.90</text>
+<polygon class="f1" points="306,24 306,120 258,72" fill-opacity="0.88"/>
+<text class="ts tc" x="289" y="76">1.00</text>
+<polygon class="f1" points="306,120 210,120 258,72" fill-opacity="0.73"/>
+<text class="ts tc" x="258" y="107">0.81</text>
+<polygon class="f1" points="210,120 210,24 258,72" fill-opacity="0.73"/>
+<text class="ts tc" x="227" y="76">0.81</text>
+<line class="c3 thick" x1="250" y1="72" x2="274" y2="72"/>
+<polygon class="f3" points="274,72 266,76 266,68"/>
+<rect class="f1" x="306" y="24" width="96" height="96" fill-opacity="0.85"/>
+<text class="tb tc" x="354" y="77">+1</text>
+<polygon class="f1" points="18,120 114,120 66,168" fill-opacity="0.66"/>
+<text class="ts tc" x="66" y="141">0.73</text>
+<polygon class="f1" points="114,120 114,216 66,168" fill-opacity="0.60"/>
+<text class="ts tc" x="97" y="172">0.66</text>
+<polygon class="f1" points="114,216 18,216 66,168" fill-opacity="0.55"/>
+<text class="ts tc" x="66" y="203">0.59</text>
+<polygon class="f1" points="18,216 18,120 66,168" fill-opacity="0.60"/>
+<text class="ts tc" x="35" y="172">0.66</text>
+<line class="c3 thick" x1="66" y1="176" x2="66" y2="152"/>
+<polygon class="f3" points="66,152 70,160 62,160"/>
+<rect class="fm" x="114" y="120" width="96" height="96"/>
+<text class="ts tc" x="162" y="172">wall</text>
+<polygon class="f1" points="210,120 306,120 258,168" fill-opacity="0.80"/>
+<text class="ts tc" x="258" y="141">0.90</text>
+<polygon class="f2" points="306,120 306,216 258,168" fill-opacity="0.88"/>
+<text class="ts tc" x="289" y="172">−1.00</text>
+<polygon class="f1" points="306,216 210,216 258,168" fill-opacity="0.66"/>
+<text class="ts tc" x="258" y="203">0.73</text>
+<polygon class="f1" points="210,216 210,120 258,168" fill-opacity="0.73"/>
+<text class="ts tc" x="227" y="172">0.81</text>
+<line class="c3 thick" x1="258" y1="176" x2="258" y2="152"/>
+<polygon class="f3" points="258,152 262,160 254,160"/>
+<rect class="f2" x="306" y="120" width="96" height="96" fill-opacity="0.85"/>
+<text class="tb tc" x="354" y="173">-1</text>
+<polygon class="f1" points="18,216 114,216 66,264" fill-opacity="0.60"/>
+<text class="ts tc" x="66" y="237">0.66</text>
+<polygon class="f1" points="114,216 114,312 66,264" fill-opacity="0.60"/>
+<text class="ts tc" x="97" y="268">0.66</text>
+<polygon class="f1" points="114,312 18,312 66,264" fill-opacity="0.55"/>
+<text class="ts tc" x="66" y="299">0.59</text>
+<polygon class="f1" points="18,312 18,216 66,264" fill-opacity="0.55"/>
+<text class="ts tc" x="35" y="268">0.59</text>
+<line class="c3 thick" x1="66" y1="272" x2="66" y2="248"/>
+<polygon class="f3" points="66,248 70,256 62,256"/>
+<polygon class="f1" points="114,216 210,216 162,264" fill-opacity="0.60"/>
+<text class="ts tc" x="162" y="237">0.66</text>
+<polygon class="f1" points="210,216 210,312 162,264" fill-opacity="0.66"/>
+<text class="ts tc" x="193" y="268">0.73</text>
+<polygon class="f1" points="210,312 114,312 162,264" fill-opacity="0.60"/>
+<text class="ts tc" x="162" y="299">0.66</text>
+<polygon class="f1" points="114,312 114,216 162,264" fill-opacity="0.55"/>
+<text class="ts tc" x="131" y="268">0.59</text>
+<line class="c3 thick" x1="154" y1="264" x2="178" y2="264"/>
+<polygon class="f3" points="178,264 170,268 170,260"/>
+<polygon class="f1" points="210,216 306,216 258,264" fill-opacity="0.73"/>
+<text class="ts tc" x="258" y="237">0.81</text>
+<polygon class="f1" points="306,216 306,312 258,264" fill-opacity="0.60"/>
+<text class="ts tc" x="289" y="268">0.66</text>
+<polygon class="f1" points="306,312 210,312 258,264" fill-opacity="0.66"/>
+<text class="ts tc" x="258" y="299">0.73</text>
+<polygon class="f1" points="210,312 210,216 258,264" fill-opacity="0.60"/>
+<text class="ts tc" x="227" y="268">0.66</text>
+<line class="c3 thick" x1="258" y1="272" x2="258" y2="248"/>
+<polygon class="f3" points="258,248 262,256 254,256"/>
+<polygon class="f2" points="306,216 402,216 354,264" fill-opacity="0.88"/>
+<text class="ts tc" x="354" y="237">−1.00</text>
+<polygon class="f1" points="402,216 402,312 354,264" fill-opacity="0.60"/>
+<text class="ts tc" x="385" y="268">0.66</text>
+<polygon class="f1" points="402,312 306,312 354,264" fill-opacity="0.60"/>
+<text class="ts tc" x="354" y="299">0.66</text>
+<polygon class="f1" points="306,312 306,216 354,264" fill-opacity="0.66"/>
+<text class="ts tc" x="323" y="268">0.73</text>
+<line class="c3 thick" x1="362" y1="264" x2="338" y2="264"/>
+<polygon class="f3" points="338,264 346,260 346,268"/>
+<line class="ax" x1="18" y1="24" x2="402" y2="24"/>
+<line class="ax" x1="18" y1="120" x2="402" y2="120"/>
+<line class="ax" x1="18" y1="216" x2="402" y2="216"/>
+<line class="ax" x1="18" y1="312" x2="402" y2="312"/>
+<line class="ax" x1="18" y1="24" x2="18" y2="312"/>
+<line class="ax" x1="114" y1="24" x2="114" y2="312"/>
+<line class="ax" x1="210" y1="24" x2="210" y2="312"/>
+<line class="ax" x1="306" y1="24" x2="306" y2="312"/>
+<line class="ax" x1="402" y1="24" x2="402" y2="312"/>
+<text class="ts" x="18" y="16">Q*(s, a) for each cell and move (γ = 0.9); green arrow = argmax</text>
+</svg>
+<figcaption>Figure 1. The optimal Q-table of a 3×4 gridworld drawn as a heatmap: each cell is split into four triangles, one per action, shaded by Q*(s, a) (blue positive, orange negative). Moves are deterministic, entering +1 or −1 ends the episode, bumping into a wall leaves you in place. The green arrows, the greedy policy, steer around the −1 cell. Q-learning converges to this table from experience alone.</figcaption>
+</figure>
+
+## Exploration: ε-greedy
+If the agent always took its current best action, it would never try the actions it currently underrates, and the convergence condition "every pair infinitely often" would fail. In the corridor, an agent that has only ever gone left from S2 has no evidence that right is better.
+
+The standard fix is **ε-greedy** behaviour: with probability $$\varepsilon$$ take a uniformly random action, otherwise take $$\arg\max_a Q(s, a)$$. Typically $$\varepsilon$$ starts near 1 and decays to a small value such as 0.05 or 0.01 as estimates improve. Every action keeps a nonzero probability, so every pair keeps being visited. Another cheap trick is **optimistic initialization**: start $$Q$$ above any achievable value, so untried actions look attractive until they are tried and disappoint.
+
+## Off-policy learning: Q-learning versus SARSA
+Q-learning behaves with one policy (ε-greedy) but learns the value of another (greedy). That makes it **off-policy**: the $$\max_{a'}$$ in the target evaluates the greedy action in $$s'$$, whatever the agent actually does there. As a bonus, it can learn from transitions generated by anyone, including old versions of itself or a human demonstrator.
+
+The **on-policy** alternative, SARSA (named after the tuple $$s, a, r, s', a'$$ it uses), replaces the max by the action the agent really takes next:
+
+$$
+Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma\, Q(s', a') - Q(s,a) \big], \qquad a' \sim \varepsilon\text{-greedy}(Q(s', \cdot)) .
+$$
+
+SARSA therefore learns the value of the ε-greedy policy itself, exploration mistakes included. The difference shows on a cliff: in Sutton and Barto's cliff-walking example, Q-learning learns the shortest path along the edge (optimal if you never slip) and keeps falling off during training because of its random actions, while SARSA learns a safer path one row away, which is better *given* that it explores. Neither is wrong; they answer different questions.
+
+## Deep Q-networks
+A table needs one entry per state–action pair, which is hopeless for images: an Atari screen has more possible states than could ever be visited. The fix is to approximate $$Q^*$$ with a [[Neural Networks|neural network]] $$Q_\theta(s, a)$$ that generalizes across similar states. For discrete actions the network takes the state and outputs one value per action, so one forward pass gives the whole row of the Q-table.
+
+Turn the tabular update into a regression problem: the TD target is the label and the squared TD error the [[Loss Functions|loss]], minimized by [[SGD]] over sampled transitions:
+
+$$
+\mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
+$$
+
+The gradient flows only through $$Q_\theta(s, a)$$; the target is treated as a constant label. With a table and plain gradient descent, this gradient step is exactly the tabular update above. DQN (Mnih et al., 2013 and 2015) learned to play many Atari games from raw pixels this way, with a convolutional network over a stack of the last four frames. Naive versions diverge; two stabilizers made it work:
+
+- **Experience replay.** Store transitions in a buffer $$\mathcal{D}$$ of the last million or so steps and train on random mini-batches from it. Consecutive frames are highly correlated, which breaks the i.i.d. assumption behind SGD; random sampling decorrelates them, and every transition is reused many times. Replay is only possible because Q-learning is off-policy: old transitions came from an older policy, and the max-target does not care.
+- **A target network.** The target uses a frozen copy $$\theta^-$$ of the weights, refreshed every few thousand steps (or slowly averaged toward $$\theta$$). Without it, every update moves the label it is chasing, since target and prediction share weights, and errors can feed back into themselves.
+
+## Overestimation and Double DQN
+The max in the target has a systematic bias. Suppose the estimates are noisy but unbiased, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ with $$\mathbb{E}[\epsilon_{a'}] = 0$$. Because the max is a convex function, Jensen's inequality gives
+
+$$
+\mathbb{E}\Big[ \max_{a'} \hat Q(s', a') \Big] \ge \max_{a'} \mathbb{E}\big[ \hat Q(s', a') \big] = \max_{a'} Q(s', a') .
+$$
+
+The max preferentially picks whichever estimate happens to be too high. Concretely: four actions that are all truly worth 0, with independent estimation noise of standard deviation 1. The expected maximum of four standard normals is about 1.03, so the target overestimates by about one full standard deviation of the noise. Through bootstrapping the inflated target becomes the next state's estimate, and the error propagates backward.
+
+**Double Q-learning** (van Hasselt) separates *choosing* the action from *evaluating* it. Double DQN reuses the two networks DQN already has: the online network picks the action, the target network scores it:
+
+$$
+y = r + \gamma\, Q_{\theta^-}\Big(s',\ \arg\max_{a'} Q_\theta(s', a')\Big) .
+$$
+
+If the two networks' errors are roughly independent, the action that looks best because of noise in $$Q_\theta$$ is not systematically overrated by $$Q_{\theta^-}$$, and most of the upward bias disappears. It is a one-line change and standard in modern value-based agents.
+
+## Where value-based methods struggle
+- **Function approximation, bootstrapping and off-policy data together** (Sutton and Barto's "deadly triad") can make value estimates diverge; replay and target networks reduce the risk but do not remove it.
+- **Continuous or huge action spaces**: $$\max_{a'}$$ over a robot's joint torques, or over all possible sentences, is itself an optimization problem.
+- **Stochastic policies**: the greedy policy is deterministic, but in games against opponents, or when we want diverse outputs, a stochastic policy is what we need.
+
+All three push toward optimizing the policy directly, which is the subject of [[Policy Gradients]]. Q-learning's ideas live on there: the critic in actor–critic methods is a learned value function trained with TD targets.
 
 ## Learn more
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 6 (Temporal-Difference Learning), section on Q-learning; ch. 5 for Monte Carlo methods as background.

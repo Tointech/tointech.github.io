@@ -1,7 +1,7 @@
 ---
 title: Markov Decision Processes
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
@@ -11,15 +11,252 @@ aliases: [MDP]
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Leads to:** [[Q-Learning]] · [[Policy Gradients]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## An agent in a loop
+A robot vacuum must decide where to go next. A game-playing program must pick a move. A language model must pick the next token of a reply that a reward model will score. All three share one structure: at each step the agent **observes a state**, **chooses an action**, receives a **reward**, and the world moves to a **new state**, partly at random. The agent wants to collect as much reward as possible over time, not just right now.
 
-## To write
-- The tuple $$(\mathcal{S}, \mathcal{A}, P, R, \gamma)$$: states, actions, transition probabilities $$P(s' \mid s, a)$$, reward, discount $$\gamma \in [0, 1)$$; the Markov property (the future depends only on the current state).
-- Policy $$\pi(a \mid s)$$, return $$G_t = \sum_{k \ge 0} \gamma^k r_{t+k+1}$$, and the value functions $$V^\pi(s)$$ and $$Q^\pi(s, a)$$ as [[Expectation|expected]] returns.
-- The Bellman equation in words: value now = immediate reward + discounted value of where you land; the optimality version $$V^*(s) = \max_a \big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a) V^*(s') \big]$$.
-- Solving a known MDP with dynamic programming: value iteration and policy iteration, and why they converge (the Bellman operator is a $$\gamma$$-contraction).
-- Worked example idea: a 4-cell gridworld with one goal, three sweeps of value iteration by hand.
-- Figure idea: a two-state MDP drawn as a graph with action arrows labelled by probability and reward.
+The difficulty is the "over time". A move that costs something now (paying to cross to a better room, sacrificing a piece) can pay off later. A Markov decision process (MDP) is the minimal mathematical model in which this trade-off can be stated precisely, and in which "the best way to act" has a clean answer.
+
+## The five ingredients
+An MDP is a tuple $$(\mathcal{S}, \mathcal{A}, P, R, \gamma)$$:
+
+- $$\mathcal{S}$$, the set of **states**: everything the agent needs to know about the situation.
+- $$\mathcal{A}$$, the set of **actions**.
+- $$P(s' \mid s, a)$$, the **transition probabilities**: the [[Probability Distribution|distribution]] of the next state $$s'$$ when action $$a$$ is taken in state $$s$$. For each $$(s, a)$$ they sum to 1 over $$s'$$.
+- $$R(s, a)$$, the **expected reward** for taking $$a$$ in $$s$$: $$R(s,a) = \mathbb{E}[r_{t+1} \mid s_t = s, a_t = a]$$. (Some books let the reward depend on $$s'$$ too; averaging over $$s'$$ brings it to this form.)
+- $$\gamma \in [0, 1)$$, the **discount factor**: a reward $$k$$ steps in the future is worth $$\gamma^k$$ as much as one now.
+
+The word *Markov* is the key assumption. The next state and reward depend only on the current state and action, not on how the agent got there:
+
+$$
+P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \dots, s_0) = P(s_{t+1} \mid s_t, a_t) .
+$$
+
+This is a statement about what we put in the state, not about the world. A chess position is Markov; a single video frame of a moving ball is not (the velocity is missing), but a stack of the last few frames is. When the agent cannot see the full state, the problem becomes a *partially observable* MDP, and the usual fix is to treat the history of observations as the state. For a [[Language Models|language model]], the state is the prompt plus every token generated so far, so the Markov property holds by construction.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 300" width="600" role="img" aria-label="Two-state Markov decision process with states A and B, actions stay and go, transition probabilities and rewards">
+<circle class="fb" cx="140" cy="150" r="32"/><circle class="c1 thick" cx="140" cy="150" r="32"/>
+<text class="tb tc" x="140" y="155">A</text>
+<circle class="fb" cx="460" cy="150" r="32"/><circle class="c1 thick" cx="460" cy="150" r="32"/>
+<text class="tb tc" x="460" y="155">B</text>
+<line class="ax" x1="165" y1="131" x2="300" y2="70"/>
+<circle class="f2" cx="300" cy="70" r="5"/>
+<line class="ax" x1="300" y1="70" x2="437" y2="128"/>
+<polygon class="f1" points="437,128 428.1,128.6 431.2,121.2"/>
+<path class="ax" d="M300,70 Q175,30 146,118"/>
+<polygon class="f1" points="146,118 144.7,109.1 152.3,111.7"/>
+<text class="t tc" x="325" y="58">go (r = −1)</text>
+<text class="ts" x="385" y="90">0.8</text>
+<text class="ts" x="186" y="46">0.2</text>
+<line class="ax" x1="437" y1="172" x2="300" y2="230"/>
+<circle class="f2" cx="300" cy="230" r="5"/>
+<line class="ax" x1="300" y1="230" x2="165" y2="172"/>
+<polygon class="f1" points="165,172 173.9,171.5 170.8,178.8"/>
+<text class="t tc" x="300" y="252">go (r = 0)</text>
+<text class="ts" x="222" y="214">1.0</text>
+<line class="ax" x1="108" y1="150" x2="45" y2="150"/>
+<circle class="f2" cx="45" cy="150" r="5"/>
+<path class="ax" d="M45,150 Q55,215 117,173"/>
+<polygon class="f1" points="117,173 112.6,180.8 108.1,174.2"/>
+<text class="t tc" x="45" y="136">stay (r = 0)</text>
+<text class="ts" x="30" y="200">1.0</text>
+<line class="ax" x1="492" y1="150" x2="555" y2="150"/>
+<circle class="f2" cx="555" cy="150" r="5"/>
+<path class="ax" d="M555,150 Q545,215 483,173"/>
+<polygon class="f1" points="483,173 491.9,174.2 487.4,180.8"/>
+<text class="t tc" x="552" y="136">stay (r = +2)</text>
+<text class="ts" x="498" y="206">0.9</text>
+<path class="ax" d="M555,150 C590,330 150,330 140,183"/>
+<polygon class="f1" points="140,183 144.5,190.7 136.6,191.3"/>
+<text class="ts" x="400" y="272">0.1</text>
+<text class="ts" x="10" y="20">γ = 0.9.  V* = (13.74, 17.03): go in A, stay in B</text>
+</svg>
+<figcaption>Figure 1. A two-state MDP. Each state offers two actions (orange dots); each action has a reward and branches to next states with the probabilities on the arrows. Staying in B pays +2 per step but slips back to A 10% of the time; going from A to B costs 1 and succeeds 80% of the time.</figcaption>
+</figure>
+
+Figure 1 is the running example. In A the agent can *stay* (reward 0, stay in A) or *go* (pay 1, reach B with probability 0.8). In B it can *stay* (earn 2, but slip back to A with probability 0.1) or *go* back to A (reward 0). The obvious policy (go to B, then stay) is right, but we want a method that would find it in a million-state MDP.
+
+## Policies and returns
+A **policy** $$\pi(a \mid s)$$ is the agent's rule for choosing actions: a distribution over actions for each state. A deterministic policy puts probability 1 on one action.
+
+Running a policy produces a trajectory $$s_0, a_0, r_1, s_1, a_1, r_2, \dots$$. The **return** from time $$t$$ is the discounted sum of future rewards:
+
+$$
+G_t = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots = \sum_{k \ge 0} \gamma^k r_{t+k+1} .
+$$
+
+Why discount? Three reasons. First, the sum stays finite: if every reward satisfies $$\lvert r \rvert \le R_{\max}$$, a geometric series gives
+
+$$
+\lvert G_t \rvert \le \sum_{k \ge 0} \gamma^k R_{\max} = \frac{R_{\max}}{1 - \gamma} .
+$$
+
+Second, $$1/(1-\gamma)$$ acts as an **effective horizon**: with $$\gamma = 0.9$$ rewards more than about 10 steps away count little, with $$\gamma = 0.99$$ about 100. Third, it encodes a mild preference for sooner rewards and for less uncertainty about the far future. For tasks that always end (a game, one chat response) $$\gamma = 1$$ is also fine, because the sum is finite anyway; RLHF typically scores a whole response without discounting.
+
+The return has a one-line recursion that everything below relies on. Pull out the first term:
+
+$$
+G_t = r_{t+1} + \gamma \big( r_{t+2} + \gamma r_{t+3} + \dots \big) = r_{t+1} + \gamma G_{t+1} .
+$$
+
+## Value functions
+The return is random: it depends on which actions the policy samples and where the transitions land. Its [[Expectation|expected value]] is what we can optimize. Two versions are useful:
+
+$$
+V^\pi(s) = \mathbb{E}_\pi \big[ G_t \mid s_t = s \big], \qquad Q^\pi(s, a) = \mathbb{E}_\pi \big[ G_t \mid s_t = s, a_t = a \big] .
+$$
+
+$$V^\pi(s)$$, the **state value**, is how good it is to be in $$s$$ and follow $$\pi$$. $$Q^\pi(s, a)$$, the **action value**, is how good it is to take $$a$$ first and follow $$\pi$$ afterwards. They are tied together in both directions:
+
+$$
+V^\pi(s) = \sum_a \pi(a \mid s)\, Q^\pi(s, a), \qquad Q^\pi(s, a) = R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') .
+$$
+
+The first says: the value of a state is the policy-weighted average of its action values. The second says: the value of an action is its immediate reward plus the discounted value of where it lands, averaged over landing spots. $$Q$$ is the more practical object, because it lets you compare actions without knowing $$P$$; that is the basis of [[Q-Learning]].
+
+## The Bellman equation
+Value now = immediate reward + discounted value of where you land. Here is the derivation, one step per line. Start from the definition and use the return recursion:
+
+$$
+V^\pi(s) = \mathbb{E}_\pi \big[ r_{t+1} + \gamma G_{t+1} \mid s_t = s \big] .
+$$
+
+Condition on the action $$a \sim \pi(\cdot \mid s)$$ and the next state $$s' \sim P(\cdot \mid s, a)$$ (law of total expectation):
+
+$$
+V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, \mathbb{E}_\pi \big[ G_{t+1} \mid s_t = s, a_t = a, s_{t+1} = s' \big] \Big] .
+$$
+
+By the Markov property, once we know $$s_{t+1} = s'$$ the earlier $$s$$ and $$a$$ tell us nothing more about future rewards, so the inner expectation is just $$V^\pi(s')$$:
+
+$$
+V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') \Big] .
+$$
+
+This is the **Bellman expectation equation**. It is one linear equation per state. With $$n = \lvert \mathcal{S} \rvert$$ states, collect the values in a vector $$V^\pi \in \mathbb{R}^n$$, the policy-averaged rewards in $$R^\pi$$, and the policy-averaged transitions in a matrix $$P^\pi$$ with $$P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)$$:
+
+$$
+V^\pi = R^\pi + \gamma P^\pi V^\pi \quad\Longrightarrow\quad (I - \gamma P^\pi)\, V^\pi = R^\pi \quad\Longrightarrow\quad V^\pi = (I - \gamma P^\pi)^{-1} R^\pi .
+$$
+
+The inverse exists because every row of $$P^\pi$$ sums to 1, so every eigenvalue of $$\gamma P^\pi$$ has modulus at most $$\gamma < 1$$ and $$I - \gamma P^\pi$$ cannot have a zero eigenvalue.
+
+### Evaluating a policy on the two-state MDP
+Take the policy "go in A, stay in B" with $$\gamma = 0.9$$. Writing out the Bellman equation for each state:
+
+$$
+V_A = -1 + 0.9\,(0.2\, V_A + 0.8\, V_B), \qquad V_B = 2 + 0.9\,(0.1\, V_A + 0.9\, V_B) .
+$$
+
+Move the unknowns to the left:
+
+$$
+0.82\, V_A - 0.72\, V_B = -1, \qquad -0.09\, V_A + 0.19\, V_B = 2 .
+$$
+
+From the second, $$V_A = (0.19\, V_B - 2)/0.09$$. Substitute into the first and multiply by 0.09: $$0.1558\, V_B - 1.64 - 0.0648\, V_B = -0.09$$, so $$0.091\, V_B = 1.55$$ and
+
+$$
+V_B = 17.03, \qquad V_A = \frac{0.19 \cdot 17.03 - 2}{0.09} = 13.74 .
+$$
+
+Sanity check: in B the agent earns 2 per step for about 10 effective steps, so a value near 20 is expected; occasional slips back to A, where it must pay to return, pull it down to 17. The lazy policy "stay everywhere" gives $$V_A = 0$$ and $$V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53$$: it never pays to leave A, and in B it eventually slips into A and stays there.
+
+## Optimal values and the Bellman optimality equation
+A policy $$\pi$$ is at least as good as $$\pi'$$ if $$V^\pi(s) \ge V^{\pi'}(s)$$ in *every* state. A finite MDP always has an optimal policy $$\pi^*$$ that is best in every state at once, and it can be taken deterministic. Its values are written $$V^*$$ and $$Q^*$$.
+
+The optimal agent picks the best action instead of averaging over a policy, so the average over $$a$$ in the Bellman equation becomes a maximum:
+
+$$
+V^*(s) = \max_a \Big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^*(s') \Big], \qquad Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) \max_{a'} Q^*(s', a') .
+$$
+
+Once $$Q^*$$ is known, acting optimally is trivial: $$\pi^*(s) = \arg\max_a Q^*(s, a)$$. This is why so much of RL is about estimating $$Q^*$$. The max makes the equation nonlinear, so there is no matrix inverse; instead we iterate.
+
+## Value iteration
+Turn the optimality equation into an update. Start from any $$V_0$$ (say all zeros) and repeat for every state:
+
+$$
+V_{k+1}(s) = \max_a \Big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a)\, V_k(s') \Big] .
+$$
+
+Write this as $$V_{k+1} = \mathcal{T} V_k$$, where $$\mathcal{T}$$ is the **Bellman optimality operator**. After $$k$$ sweeps, $$V_k(s)$$ is the best expected return achievable in $$k$$ steps (plus a discounted $$V_0$$ at the end), so information about rewards spreads outward from where they occur, one step per sweep.
+
+### Three sweeps on a 2×2 gridworld
+Four cells: A (top left), B (top right), C (bottom left) and the goal G (bottom right). Actions are up, down, left, right. A move succeeds with probability 0.8; otherwise the agent stays where it is (slippery floor). Entering G pays +1 and ends the episode, so $$V(G) = 0$$; every other reward is 0; $$\gamma = 0.9$$.
+
+By symmetry B and C have the same value; their best move is into G. A's best move is toward B (or C). The two updates are:
+
+$$
+V_{k+1}(B) = 0.8 \cdot 1 + 0.2 \cdot 0.9\, V_k(B), \qquad V_{k+1}(A) = 0.8 \cdot 0.9\, V_k(B) + 0.2 \cdot 0.9\, V_k(A) .
+$$
+
+The table lists values after each synchronous sweep, starting from zeros.
+
+| sweep | V(A) | V(B) = V(C) | how it was computed |
+|---|---|---|---|
+| 0 | 0 | 0 | start |
+| 1 | 0 | 0.800 | B: 0.8 · 1 + 0.18 · 0; A sees only zeros |
+| 2 | 0.576 | 0.944 | B: 0.8 + 0.18 · 0.8; A: 0.72 · 0.8 + 0.18 · 0 |
+| 3 | 0.783 | 0.970 | B: 0.8 + 0.18 · 0.944; A: 0.72 · 0.944 + 0.18 · 0.576 |
+| ∞ | 0.857 | 0.976 | fixed point: B = 0.8/0.82, A = 0.72 B / 0.82 |
+
+After sweep 1 only the cells next to the goal know about it; after sweep 2 the news has reached A. The remaining sweeps refine numbers for the slip probability, with the error shrinking by roughly a constant factor each time. Taking the argmax at any sweep from 2 on already gives the optimal policy, long before the values have converged; that observation motivates policy iteration below.
+
+## Why value iteration converges
+The claim: $$\mathcal{T}$$ is a **contraction** in the max norm $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. For any two value vectors $$V$$ and $$U$$:
+
+$$
+\lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .
+$$
+
+Proof for one state $$s$$. Write $$f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')$$ and $$g(a)$$ the same with $$U$$. A maximum cannot move more than the largest pointwise change, $$\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert$$. The rewards cancel in $$f - g$$:
+
+$$
+\lvert (\mathcal{T}V)(s) - (\mathcal{T}U)(s) \rvert \le \max_a \Big\lvert \gamma \sum_{s'} P(s' \mid s, a) \big( V(s') - U(s') \big) \Big\rvert
+$$
+
+$$
+\le \gamma \max_a \sum_{s'} P(s' \mid s, a)\, \lvert V(s') - U(s') \rvert
+$$
+
+$$
+\le \gamma \max_a \sum_{s'} P(s' \mid s, a)\, \lVert V - U \rVert_\infty = \gamma\, \lVert V - U \rVert_\infty .
+$$
+
+The last step uses that the probabilities sum to 1: an average of numbers is no bigger than their maximum. Taking the max over $$s$$ on the left gives the claim.
+
+By the Banach fixed-point theorem, a contraction has exactly one fixed point, and iterating it from anywhere converges there. The fixed point of $$\mathcal{T}$$ is $$V^*$$, since $$V^*$$ satisfies the optimality equation. Applying the inequality with $$U = V^*$$ (so $$\mathcal{T}U = U$$) $$k$$ times gives a concrete rate:
+
+$$
+\lVert V_k - V^* \rVert_\infty \le \gamma^k \lVert V_0 - V^* \rVert_\infty .
+$$
+
+With $$\gamma = 0.9$$, cutting the initial error to 1% takes $$k \ge \ln 0.01 / \ln 0.9 \approx 44$$ sweeps; with $$\gamma = 0.99$$ it takes about 459. Long horizons make planning slow, which is a recurring theme in RL. The same argument (without the max) shows that iterating the Bellman *expectation* operator converges to $$V^\pi$$, which is how policies are evaluated when $$n$$ is too large for a matrix inverse.
+
+## Policy iteration
+Value iteration mixes evaluation and improvement in every sweep. **Policy iteration** separates them:
+
+1. **Evaluate**: compute $$V^\pi$$ exactly (solve the linear system, or iterate the expectation operator).
+2. **Improve**: act greedily with respect to it, $$\pi'(s) = \arg\max_a Q^\pi(s, a)$$ with $$Q^\pi(s,a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V^\pi(s')$$.
+3. Repeat until the policy stops changing.
+
+Why does improvement never hurt? By construction $$Q^\pi(s, \pi'(s)) \ge Q^\pi(s, \pi(s)) = V^\pi(s)$$ in every state: taking $$\pi'$$ for one step and then $$\pi$$ is at least as good as $$\pi$$. Applying this argument at every later step as well (the **policy improvement theorem**) gives $$V^{\pi'} \ge V^\pi$$ everywhere. If nothing changes, $$V^\pi$$ satisfies the optimality equation, so $$\pi$$ is optimal. There are only $$\lvert \mathcal{A} \rvert^{\lvert \mathcal{S} \rvert}$$ deterministic policies, and none can repeat, so the loop terminates, usually in very few iterations.
+
+On the two-state MDP, start from the lazy policy "stay, stay" with $$V = (0, 10.53)$$:
+
+- In A: $$Q(A, \text{go}) = -1 + 0.9\,(0.2 \cdot 0 + 0.8 \cdot 10.53) = 6.58 > Q(A, \text{stay}) = 0$$, so switch to *go*.
+- In B: $$Q(B, \text{stay}) = 2 + 0.9\,(0.9 \cdot 10.53) = 10.53 > Q(B, \text{go}) = 0$$, so keep *stay*.
+
+Evaluating "go, stay" gives $$V = (13.74, 17.03)$$, as computed above. Improving again: $$Q(A, \text{stay}) = 0.9 \cdot 13.74 = 12.36 < 13.74$$ and $$Q(B, \text{go}) = 12.36 < 17.03$$, so nothing changes and "go in A, stay in B" is optimal after two rounds. Value iteration from zeros, by contrast, gives $$(0, 2)$$, $$(0.44, 3.62)$$, $$(1.69, 4.97)$$ after three sweeps, still far from $$(13.74, 17.03)$$, because with $$\gamma = 0.9$$ the error shrinks by only 10% per sweep.
+
+## When the model is unknown
+Value and policy iteration are **planning**: they need $$P$$ and $$R$$ written down, and they sweep over every state. Both assumptions fail in most interesting problems. Nobody hands you the transition probabilities of Atari or of a human conversation, and Go has more states than could ever be enumerated.
+
+Reinforcement learning keeps the Bellman equations but replaces the sums over $$s'$$ by **samples** from experience, and the tables by function approximators such as [[Neural Networks]]. Two families follow:
+
+- **Value-based**: estimate $$Q^*$$ from sampled transitions and act greedily. [[Q-Learning]] is the Bellman optimality equation turned into a stochastic update; DQN adds a neural network.
+- **Policy-based**: parameterize $$\pi_\theta$$ directly and climb the gradient of $$V^{\pi_\theta}$$ estimated from sampled returns. [[Policy Gradients]] (REINFORCE, actor–critic, PPO) take this route, and they are what [[RLHF and DPO|RLHF]] uses to fine-tune language models, where the state is the text so far, the action is the next token, transitions are deterministic (append the token), and the reward arrives at the end of the response.
 
 ## Learn more
 - [Sutton & Barto, Reinforcement Learning: An Introduction](http://incompleteideas.net/book/the-book-2nd.html): ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).

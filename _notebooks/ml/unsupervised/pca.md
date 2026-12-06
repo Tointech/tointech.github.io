@@ -1,7 +1,7 @@
 ---
 title: Principal Component Analysis
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
@@ -11,22 +11,151 @@ aliases: [PCA]
 **Builds on:** [[Eigenvalues and Eigenvectors]] · [[Singular Value Decomposition]] · [[Expectation and Variance]] · [[Euclidean Distance]]<br>**Leads to:** [[Gaussian Mixture Models and EM]] · [[Autoencoders and VAEs]] · [[Embeddings]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## Data that is flatter than it looks
 
-## To write
-- Center the data; covariance $$S = \frac{1}{n} X^\top X$$; principal components are the top eigenvectors of $$S$$, and eigenvalues are the variances along them.
-- Two equivalent views: maximize projected variance, or minimize squared reconstruction error.
-- Computing it with the [[Singular Value Decomposition|SVD]] of the centered data matrix.
-- Figure: a 2D elongated Gaussian cloud with the two principal axes drawn, lengths proportional to standard deviations.
-- Choosing the number of components: explained-variance ratio; standardize features first.
-- Worked example: PCA of a 2 x 2 covariance matrix by hand.
+Measure the height and the arm span of 500 people. Each person is a point in 2D, but the cloud is a thin diagonal ellipse: tall people have long arms. One number, "overall size", along the long axis of the ellipse, describes each person almost completely; the second number, the small deviation across the axis, adds little. **Principal component analysis** (PCA) finds such axes in any number of dimensions: an orthonormal set of directions ordered by how much the data vary along them. Keeping the first few gives a lower-dimensional description that loses as little as possible.
+
+## Setup: centre, then measure covariance
+
+Stack the $$n$$ data points as rows of $$X \in \mathbb{R}^{n \times d}$$ and **centre** them: subtract the mean of each column, so every feature has mean zero. (Skip this and the first "component" mostly points at the mean, not along the spread.) The **sample covariance matrix** is
+
+$$
+S = \frac{1}{n} X^\top X \in \mathbb{R}^{d \times d}, \qquad S_{jl} = \frac{1}{n} \sum_{i=1}^n x_{ij}\, x_{il} .
+$$
+
+The diagonal holds the variances of the features, the off-diagonal entries their covariances ([[Expectation and Variance]]). Dividing by $$n - 1$$ instead of $$n$$ gives the unbiased estimate; it rescales every eigenvalue by the same factor and changes no direction.
+
+For a unit vector $$u$$, the projection of point $$x_i$$ onto $$u$$ is the number $$u^\top x_i$$. Its average is 0 (the data are centred), so its variance is
+
+$$
+\frac{1}{n} \sum_{i=1}^n (u^\top x_i)^2 = \frac{1}{n} \sum_{i=1}^n u^\top x_i\, x_i^\top u = u^\top S\, u .
+$$
+
+So $$u^\top S u$$ is "how spread out the data are along direction $$u$$". PCA asks which $$u$$ makes it largest.
+
+## First view: maximize the variance you keep
+
+Maximize $$u^\top S u$$ subject to $$\lVert u \rVert^2 = 1$$ (without the constraint, scaling $$u$$ up would increase it without bound). With a [[Lagrange Multipliers|Lagrange multiplier]] $$\lambda$$:
+
+$$
+\mathcal{L}(u, \lambda) = u^\top S u - \lambda\, (u^\top u - 1)
+$$
+
+$$
+\nabla_u \mathcal{L} = 2 S u - 2 \lambda u = 0
+$$
+
+$$
+S u = \lambda u .
+$$
+
+Every stationary direction is an eigenvector of $$S$$ ([[Eigenvalues and Eigenvectors]]), and at such a direction the variance is $$u^\top S u = \lambda\, u^\top u = \lambda$$. So the maximum is the largest eigenvalue $$\lambda_1$$, reached at its eigenvector $$u_1$$: the **first principal component**.
+
+The second component maximizes the variance among directions orthogonal to $$u_1$$, and the same argument gives the eigenvector of the second-largest eigenvalue, and so on. Since $$S$$ is symmetric and positive semidefinite, it has $$d$$ orthonormal eigenvectors $$u_1, \dots, u_d$$ with eigenvalues $$\lambda_1 \ge \dots \ge \lambda_d \ge 0$$. They are the principal components, and
+
+- $$\lambda_j$$ is the variance of the data along $$u_j$$;
+- the projections onto different components are uncorrelated, because $$u_j^\top S u_l = \lambda_l\, u_j^\top u_l = 0$$ for $$j \ne l$$;
+- the total variance is preserved: $$\sum_j \lambda_j = \operatorname{tr}(S) = \sum_j S_{jj}$$, the sum of the feature variances.
+
+PCA is a rotation of the coordinate system to the axes of the data's ellipse, followed by dropping the thin axes.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="pca" data-config='{"rho":0.8,"sx":2,"sy":1,"n":60}'></div>
-<figcaption>Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption>
+<figcaption>Figure 1. Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption>
 </figure>
 
+## Second view: minimize the reconstruction error
+
+A different question gives the same answer. Compress each point to one number $$z_i = u^\top x_i$$ and reconstruct it as $$\hat x_i = z_i u$$, the point on the line through the origin along $$u$$. Which line minimizes the average squared error? The residual $$x_i - \hat x_i$$ is perpendicular to $$u$$, so by Pythagoras
+
+$$
+\lVert x_i \rVert^2 = \lVert \hat x_i \rVert^2 + \lVert x_i - \hat x_i \rVert^2 = (u^\top x_i)^2 + \lVert x_i - \hat x_i \rVert^2 .
+$$
+
+Average over the data:
+
+$$
+\frac{1}{n} \sum_i \lVert x_i - \hat x_i \rVert^2 = \frac{1}{n} \sum_i \lVert x_i \rVert^2 - u^\top S u .
+$$
+
+The first term is fixed by the data. Minimizing the error is therefore the same as maximizing the kept variance $$u^\top S u$$: the same $$u_1$$. With $$k$$ components, $$\hat x_i = \sum_{j \le k} (u_j^\top x_i)\, u_j$$, and the same steps give
+
+$$
+\text{mean squared reconstruction error} = \sum_{j > k} \lambda_j ,
+$$
+
+the sum of the eigenvalues you dropped. No other $$k$$-dimensional subspace does better. This is the view that generalizes: an autoencoder ([[Autoencoders and VAEs]]) also compresses and reconstructs, with a non-linear encoder and decoder; a linear autoencoder trained with squared error learns the same subspace as PCA (though not necessarily the same orthonormal basis).
+
+## PCA of a 2×2 covariance by hand
+
+Take the covariance of Figure 1's default cloud: standard deviations 2 and 1, correlation 0.8, so the covariance is $$0.8 \times 2 \times 1 = 1.6$$:
+
+$$
+S = \begin{pmatrix} 4 & 1.6 \\ 1.6 & 1 \end{pmatrix} .
+$$
+
+**Eigenvalues.** Solve $$\det(S - \lambda I) = 0$$:
+
+$$
+(4 - \lambda)(1 - \lambda) - 1.6^2 = \lambda^2 - 5\lambda + 1.44 = 0
+$$
+
+$$
+\lambda = \frac{5 \pm \sqrt{25 - 5.76}}{2} = \frac{5 \pm 4.386}{2} \quad\Rightarrow\quad \lambda_1 = 4.693, \quad \lambda_2 = 0.307 .
+$$
+
+Check: they sum to the trace, $$4 + 1 = 5$$, and multiply to the determinant, $$4 - 2.56 = 1.44$$.
+
+**First component.** The first row of $$(S - \lambda_1 I) u = 0$$ reads $$-0.693\, u_{1} + 1.6\, u_{2} = 0$$, so $$u_{2} = 0.433\, u_{1}$$. Normalizing, $$u_1 = (0.918, 0.398)$$, an angle of $$23.4°$$ above the x-axis. The second component is perpendicular to it, $$u_2 = (-0.398, 0.918)$$.
+
+**What it means.** PC1 carries $$4.693 / 5 = 93.9\%$$ of the variance. Keeping only PC1 compresses every 2D point to one number, with mean squared error $$\lambda_2 = 0.307$$ (what the projection toggle in Figure 1 reports). For the point $$x = (2, 1)$$: $$z = 0.918 \times 2 + 0.398 \times 1 = 2.233$$, reconstructed as $$2.233\, u_1 = (2.049, 0.888)$$, an error of only $$0.015$$ because the point lies close to the main axis.
+
+Note how the correlation tilted the axis: with $$\rho = 0$$ the eigenvectors would be the coordinate axes, with variances 4 and 1.
+
+## Computing it with the SVD
+
+In practice nobody forms $$S$$. Take the [[Singular Value Decomposition]] of the centred data matrix, $$X = U \Sigma V^\top$$, with orthonormal columns in $$U$$ and $$V$$ and singular values $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Then
+
+$$
+S = \frac{1}{n} X^\top X = \frac{1}{n} V \Sigma U^\top U \Sigma V^\top = V\, \frac{\Sigma^2}{n}\, V^\top .
+$$
+
+This is an eigendecomposition of $$S$$. So:
+
+- the principal components are the columns of $$V$$ (the right singular vectors);
+- the variances are $$\lambda_j = \sigma_j^2 / n$$;
+- the coordinates of the data in the new basis, the **scores**, are $$Z = X V = U \Sigma$$; keeping $$k$$ columns gives the compressed data.
+
+Working with $$X$$ directly is more accurate: forming $$X^\top X$$ squares the condition number, so small eigenvalues can be lost to [[Floating-Point Numbers|rounding]]. A full SVD of an $$n \times d$$ matrix costs $$O(n d \min(n, d))$$; when only the top $$k$$ components are needed, iterative or randomized methods find them much faster. The truncated SVD is also the best rank-$$k$$ approximation of $$X$$ (the Eckart–Young theorem), which is the matrix form of "minimum reconstruction error".
+
+## How many components, and on what scale
+
+**Explained variance.** The fraction of the variance kept by the first $$k$$ components is
+
+$$
+\frac{\lambda_1 + \dots + \lambda_k}{\lambda_1 + \dots + \lambda_d} .
+$$
+
+A common rule is to keep enough components for 90% or 95%; another is to plot the eigenvalues in decreasing order (a **scree plot**) and cut where they level off into a floor of noise. For visualization, $$k = 2$$ or 3 regardless. When PCA is a preprocessing step for a model, treat $$k$$ as a hyperparameter and choose it on validation data ([[Train, Validation and Test Sets]]).
+
+**Standardize when units differ.** PCA maximizes variance, and variance depends on units. Measure height in millimetres and weight in kilograms, and PC1 is essentially "height", only because its numbers are larger. If features have different units, divide each by its standard deviation first. This is PCA of the correlation matrix instead of the covariance matrix. If all features share a meaningful unit (pixel intensities, gene expression on the same scale), leave them unscaled.
+
+**Variance is not relevance.** PCA never looks at labels. The direction that separates two classes can have small variance and be the first one dropped. PCA is unsupervised compression, not feature selection for a prediction task.
+
+**Other caveats.** Components are defined only up to sign (and, for equal eigenvalues, up to rotation within their subspace), so do not compare raw component vectors across runs without aligning them. Squared error makes PCA sensitive to outliers: one far point can swing PC1 (try it in Figure 1). And PCA finds only linear structure: data on a curved surface, like a spiral, need more linear components than their true dimension.
+
+## Where PCA is used
+
+- **Compression and denoising.** Keep the top components and reconstruct: if the signal lies near a low-dimensional subspace and the noise is spread over all directions, dropping the small components removes most of the noise and little signal.
+- **Visualization.** Plot the first two scores to look at a high-dimensional dataset, such as [[Embeddings]] or gene expression profiles. Non-linear methods (t-SNE, UMAP) are often used for the same purpose, commonly after a PCA to 50 or so dimensions.
+- **Preprocessing.** Decorrelating features and reducing their number speeds up and stabilizes later models; dividing each score by $$\sqrt{\lambda_j}$$ gives **whitened** data with identity covariance.
+- **Analysing models.** The spectrum of a weight matrix or of a set of activations shows how many directions really matter. The observation that weight updates during fine-tuning are close to low rank motivates [[Fine-Tuning and LoRA|LoRA]].
+- **Ridge regression.** [[Regularization]] shows that ridge shrinks the weights most along the low-variance principal directions: a soft version of regressing on the top components.
+
+Probabilistic PCA writes the same model as a [[Gaussian Distribution|Gaussian]] latent variable, $$x = W z + \mu + \varepsilon$$ with $$z \sim \mathcal{N}(0, I)$$, fitted by maximum likelihood. Mixtures of such models and the EM algorithm that fits them lead to [[Gaussian Mixture Models and EM]], and replacing $$W z$$ by a neural network leads to the VAE.
+
 ## Learn more
+
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 10 "Dimensionality Reduction with Principal Component Analysis".
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), ch. 12 "Unsupervised Learning", the section on principal components analysis.
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapter on principal components analysis.

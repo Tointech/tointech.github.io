@@ -1,7 +1,7 @@
 ---
 title: Gaussian Mixture Models and EM
-status: seed
-updated: 2026-12-05
+status: leaf
+updated: 2026-12-06
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
@@ -11,17 +11,183 @@ aliases: [GMM, EM]
 **Builds on:** [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Bayes' Theorem]] · [[k-Means Clustering]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## A generative story with a hidden label
 
-## To write
-- Model: $$p(x) = \sum_{k} \pi_k \, \mathcal{N}(x \mid \mu_k, \Sigma_k)$$ with a hidden cluster label $$z$$.
-- E-step: responsibilities $$r_{ik} = P(z_i = k \mid x_i)$$ by [[Bayes' Theorem]]. M-step: weighted means, covariances and mixing weights.
-- Why EM works: it maximizes a lower bound on the log-likelihood (Jensen), so the likelihood never decreases; link to [[Cross-Entropy and KL Divergence|KL divergence]].
-- Figure: 1D data histogram with two fitted Gaussian bumps and their weighted sum.
-- k-means as the limit of EM with equal spherical covariances shrinking to zero.
-- Worked example: one E-step for a single point and two 1D components.
+k-means gives every point to exactly one cluster and assumes clusters are round. Real clusters overlap and come in different shapes, and a point between two of them should be allowed to say "70% this one, 30% that one". A **Gaussian mixture model** (GMM) gets there by telling a story about how each data point was generated:
+
+1. Pick a component $$z \in \{1, \dots, K\}$$ at random, with probabilities $$\pi_1, \dots, \pi_K$$ (the **mixing weights**, $$\pi_k \ge 0$$, $$\sum_k \pi_k = 1$$).
+2. Draw $$x$$ from that component's [[Gaussian Distribution|Gaussian]], $$x \sim \mathcal{N}(\mu_z, \Sigma_z)$$.
+
+The label $$z$$ is **latent**: it is part of the story but never observed. Summing it out gives the density of $$x$$,
+
+$$
+p(x) = \sum_{k=1}^{K} P(z = k)\, p(x \mid z = k) = \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x \mid \mu_k, \Sigma_k),
+$$
+
+a weighted sum of $$K$$ Gaussian bumps. With enough components a mixture can approximate almost any smooth density, so GMMs serve both for clustering and for density estimation. The parameters are $$\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 280" width="580" role="img" aria-label="Histogram of 400 one-dimensional points with two fitted Gaussian components and their weighted sum">
+<rect class="fm" x="50.0" y="227.0" width="22.0" height="3.0"/>
+<rect class="fm" x="73.0" y="227.0" width="22.0" height="3.0"/>
+<rect class="fm" x="96.0" y="215.0" width="22.0" height="15.0"/>
+<rect class="fm" x="119.0" y="182.0" width="22.0" height="48.0"/>
+<rect class="fm" x="142.0" y="143.0" width="22.0" height="87.0"/>
+<rect class="fm" x="165.0" y="38.0" width="22.0" height="192.0"/>
+<rect class="fm" x="188.0" y="80.0" width="22.0" height="150.0"/>
+<rect class="fm" x="211.0" y="83.0" width="22.0" height="147.0"/>
+<rect class="fm" x="234.0" y="164.0" width="22.0" height="66.0"/>
+<rect class="fm" x="257.0" y="200.0" width="22.0" height="30.0"/>
+<rect class="fm" x="280.0" y="173.0" width="22.0" height="57.0"/>
+<rect class="fm" x="303.0" y="170.0" width="22.0" height="60.0"/>
+<rect class="fm" x="326.0" y="170.0" width="22.0" height="60.0"/>
+<rect class="fm" x="349.0" y="131.0" width="22.0" height="99.0"/>
+<rect class="fm" x="372.0" y="167.0" width="22.0" height="63.0"/>
+<rect class="fm" x="395.0" y="173.0" width="22.0" height="57.0"/>
+<rect class="fm" x="418.0" y="182.0" width="22.0" height="48.0"/>
+<rect class="fm" x="441.0" y="221.0" width="22.0" height="9.0"/>
+<rect class="fm" x="464.0" y="224.0" width="22.0" height="6.0"/>
+<path class="c1 dash" d="M50.0,229.8 L54.6,229.7 L59.2,229.6 L63.8,229.4 L68.4,229.1 L73.0,228.7 L77.6,228.1 L82.2,227.3 L86.8,226.2 L91.4,224.7 L96.0,222.8 L100.6,220.3 L105.2,217.2 L109.8,213.2 L114.4,208.3 L119.0,202.5 L123.6,195.5 L128.2,187.4 L132.8,178.2 L137.4,167.9 L142.0,156.6 L146.6,144.4 L151.2,131.8 L155.8,118.8 L160.4,106.0 L165.0,93.7 L169.6,82.4 L174.2,72.4 L178.8,64.1 L183.4,57.9 L188.0,54.1 L192.6,52.8 L197.2,54.0 L201.8,57.8 L206.4,63.9 L211.0,72.1 L215.6,82.0 L220.2,93.4 L224.8,105.6 L229.4,118.4 L234.0,131.4 L238.6,144.1 L243.2,156.2 L247.8,167.5 L252.4,177.9 L257.0,187.2 L261.6,195.3 L266.2,202.3 L270.8,208.2 L275.4,213.1 L280.0,217.1 L284.6,220.2 L289.2,222.8 L293.8,224.7 L298.4,226.2 L303.0,227.3 L307.6,228.1 L312.2,228.7 L316.8,229.1 L321.4,229.4 L326.0,229.6 L330.6,229.7 L335.2,229.8 L339.8,229.9 L344.4,229.9 L349.0,230.0 L353.6,230.0 L358.2,230.0 L362.8,230.0 L367.4,230.0 L372.0,230.0 L376.6,230.0 L381.2,230.0 L385.8,230.0 L390.4,230.0 L395.0,230.0 L399.6,230.0 L404.2,230.0 L408.8,230.0 L413.4,230.0 L418.0,230.0 L422.6,230.0 L427.2,230.0 L431.8,230.0 L436.4,230.0 L441.0,230.0 L445.6,230.0 L450.2,230.0 L454.8,230.0 L459.4,230.0 L464.0,230.0 L468.6,230.0 L473.2,230.0 L477.8,230.0 L482.4,230.0 L487.0,230.0 L491.6,230.0 L496.2,230.0 L500.8,230.0 L505.4,230.0 L510.0,230.0 L514.6,230.0 L519.2,230.0 L523.8,230.0 L528.4,230.0 L533.0,230.0 L537.6,230.0 L542.2,230.0 L546.8,230.0 L551.4,230.0 L556.0,230.0"/>
+<path class="c3 dash" d="M50.0,230.0 L54.6,230.0 L59.2,230.0 L63.8,230.0 L68.4,230.0 L73.0,230.0 L77.6,230.0 L82.2,230.0 L86.8,230.0 L91.4,230.0 L96.0,230.0 L100.6,230.0 L105.2,230.0 L109.8,230.0 L114.4,230.0 L119.0,230.0 L123.6,230.0 L128.2,230.0 L132.8,230.0 L137.4,230.0 L142.0,230.0 L146.6,230.0 L151.2,230.0 L155.8,230.0 L160.4,230.0 L165.0,230.0 L169.6,230.0 L174.2,230.0 L178.8,229.9 L183.4,229.9 L188.0,229.9 L192.6,229.8 L197.2,229.8 L201.8,229.7 L206.4,229.5 L211.0,229.4 L215.6,229.1 L220.2,228.9 L224.8,228.5 L229.4,228.0 L234.0,227.4 L238.6,226.7 L243.2,225.7 L247.8,224.6 L252.4,223.2 L257.0,221.6 L261.6,219.7 L266.2,217.4 L270.8,214.8 L275.4,211.8 L280.0,208.5 L284.6,204.7 L289.2,200.7 L293.8,196.2 L298.4,191.5 L303.0,186.5 L307.6,181.3 L312.2,176.1 L316.8,170.8 L321.4,165.6 L326.0,160.6 L330.6,156.0 L335.2,151.7 L339.8,148.0 L344.4,145.0 L349.0,142.6 L353.6,141.1 L358.2,140.3 L362.8,140.4 L367.4,141.4 L372.0,143.1 L376.6,145.6 L381.2,148.9 L385.8,152.7 L390.4,157.1 L395.0,161.8 L399.6,166.8 L404.2,172.1 L408.8,177.3 L413.4,182.6 L418.0,187.7 L422.6,192.7 L427.2,197.3 L431.8,201.7 L436.4,205.7 L441.0,209.3 L445.6,212.6 L450.2,215.5 L454.8,218.0 L459.4,220.2 L464.0,222.0 L468.6,223.6 L473.2,224.9 L477.8,226.0 L482.4,226.9 L487.0,227.6 L491.6,228.1 L496.2,228.6 L500.8,228.9 L505.4,229.2 L510.0,229.4 L514.6,229.6 L519.2,229.7 L523.8,229.8 L528.4,229.8 L533.0,229.9 L537.6,229.9 L542.2,229.9 L546.8,230.0 L551.4,230.0 L556.0,230.0"/>
+<path class="c2 thick" d="M50.0,229.8 L54.6,229.7 L59.2,229.6 L63.8,229.4 L68.4,229.1 L73.0,228.7 L77.6,228.1 L82.2,227.3 L86.8,226.2 L91.4,224.7 L96.0,222.8 L100.6,220.3 L105.2,217.2 L109.8,213.2 L114.4,208.3 L119.0,202.5 L123.6,195.5 L128.2,187.4 L132.8,178.2 L137.4,167.9 L142.0,156.6 L146.6,144.4 L151.2,131.8 L155.8,118.8 L160.4,106.0 L165.0,93.7 L169.6,82.3 L174.2,72.3 L178.8,64.1 L183.4,57.9 L188.0,54.0 L192.6,52.6 L197.2,53.8 L201.8,57.4 L206.4,63.4 L211.0,71.5 L215.6,81.2 L220.2,92.2 L224.8,104.1 L229.4,116.5 L234.0,128.8 L238.6,140.7 L243.2,151.9 L247.8,162.1 L252.4,171.1 L257.0,178.7 L261.6,184.9 L266.2,189.7 L270.8,193.0 L275.4,194.9 L280.0,195.5 L284.6,195.0 L289.2,193.4 L293.8,190.9 L298.4,187.7 L303.0,183.8 L307.6,179.4 L312.2,174.7 L316.8,169.9 L321.4,165.0 L326.0,160.2 L330.6,155.7 L335.2,151.6 L339.8,147.9 L344.4,144.9 L349.0,142.6 L353.6,141.0 L358.2,140.3 L362.8,140.4 L367.4,141.4 L372.0,143.1 L376.6,145.6 L381.2,148.9 L385.8,152.7 L390.4,157.1 L395.0,161.8 L399.6,166.8 L404.2,172.1 L408.8,177.3 L413.4,182.6 L418.0,187.7 L422.6,192.7 L427.2,197.3 L431.8,201.7 L436.4,205.7 L441.0,209.3 L445.6,212.6 L450.2,215.5 L454.8,218.0 L459.4,220.2 L464.0,222.0 L468.6,223.6 L473.2,224.9 L477.8,226.0 L482.4,226.9 L487.0,227.6 L491.6,228.1 L496.2,228.6 L500.8,228.9 L505.4,229.2 L510.0,229.4 L514.6,229.6 L519.2,229.7 L523.8,229.8 L528.4,229.8 L533.0,229.9 L537.6,229.9 L542.2,229.9 L546.8,230.0 L551.4,230.0 L556.0,230.0"/>
+<line class="ax" x1="50" y1="230" x2="556" y2="230"/>
+<text class="ts tc" x="50" y="245">-4</text>
+<text class="ts tc" x="142" y="245">-2</text>
+<text class="ts tc" x="234" y="245">0</text>
+<text class="ts tc" x="326" y="245">2</text>
+<text class="ts tc" x="418" y="245">4</text>
+<text class="ts tc" x="510" y="245">6</text>
+<text class="ts tc" x="303" y="262">x</text>
+<text class="ts tc" x="193" y="27">π₁ = 0.61, μ₁ = -0.90, σ₁ = 0.83</text>
+<text class="ts tc" x="380" y="114">π₂ = 0.39, μ₂ = 2.74, σ₂ = 1.03</text>
+<line class="c1 dash" x1="360" y1="20" x2="384" y2="20"/><text class="ts" x="390" y="24">component 1: π₁ N(x ∣ μ₁, σ₁²)</text>
+<line class="c3 dash" x1="360" y1="36" x2="384" y2="36"/><text class="ts" x="390" y="40">component 2: π₂ N(x ∣ μ₂, σ₂²)</text>
+<line class="c2 thick" x1="360" y1="52" x2="384" y2="52"/><text class="ts" x="390" y="56">mixture p(x) = sum of both</text>
+</svg>
+<figcaption>Figure 1. 400 points drawn from 0.6·N(−1, 0.8²) + 0.4·N(2.5, 1.2²) (grey histogram, as a density) and the two-component GMM fitted to them by EM (numpy, seed 3). The dashed curves are the weighted components π_k N(x ∣ μ_k, σ_k²); their sum (orange) is the fitted density. EM recovered weights 0.61 and 0.39 and means −0.90 and 2.74 without ever seeing which component produced which point.</figcaption>
+</figure>
+
+## Why maximum likelihood is awkward here
+
+[[Maximum Likelihood Estimation|Maximum likelihood]] maximizes
+
+$$
+\log p(x_1, \dots, x_n \mid \theta) = \sum_{i=1}^{n} \log \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k) .
+$$
+
+The sum inside the log is the problem. For a single Gaussian the log cancels the exponential and the optimum is the sample mean and covariance in closed form. Here, setting the derivative with respect to $$\mu_k$$ to zero gives an equation in which every point's contribution is weighted by how much component $$k$$ explains it, which itself depends on all the parameters. There is no closed form, and the objective has many local maxima.
+
+But suppose we *knew* the labels $$z_i$$. Then the problem would split into $$K$$ separate single-Gaussian fits: $$\pi_k$$ = the fraction of points with label $$k$$, $$\mu_k$$ and $$\Sigma_k$$ = the mean and covariance of those points. The **EM algorithm** exploits this: guess the labels softly from the current parameters, fit as if those guesses were data, repeat.
+
+## The EM algorithm for Gaussian mixtures
+
+**E-step (expectation): compute responsibilities.** For each point and component, the posterior probability that the component generated the point, by [[Bayes' Theorem]]:
+
+$$
+r_{ik} = P(z_i = k \mid x_i, \theta) = \frac{\pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k)}{\sum_{j=1}^{K} \pi_j\, \mathcal{N}(x_i \mid \mu_j, \Sigma_j)} .
+$$
+
+Prior $$\pi_k$$ times likelihood, normalized. Each row $$(r_{i1}, \dots, r_{iK})$$ sums to 1: a soft assignment.
+
+**M-step (maximization): refit each component with weighted data.** Let $$N_k = \sum_i r_{ik}$$ be the effective number of points in component $$k$$. Then
+
+$$
+\pi_k = \frac{N_k}{n}, \qquad \mu_k = \frac{1}{N_k} \sum_{i} r_{ik}\, x_i, \qquad \Sigma_k = \frac{1}{N_k} \sum_{i} r_{ik}\, (x_i - \mu_k)(x_i - \mu_k)^\top .
+$$
+
+These are exactly the known-label formulas, with each point counted fractionally in every component.
+
+**Where the M-step comes from.** It maximizes the *expected* complete-data log-likelihood, with the expectation taken under the responsibilities:
+
+$$
+Q(\theta) = \sum_i \sum_k r_{ik} \big( \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) \big) .
+$$
+
+The log now sits directly on each Gaussian, so the problem separates. For the mean, only $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ depends on $$\mu_k$$, and its gradient is
+
+$$
+\sum_i r_{ik}\, \Sigma_k^{-1} (x_i - \mu_k) = 0 \quad\Rightarrow\quad \sum_i r_{ik}\, x_i = N_k\, \mu_k ,
+$$
+
+the weighted mean. The covariance follows the same way, and the weights come from maximizing $$\sum_k N_k \log \pi_k$$ subject to $$\sum_k \pi_k = 1$$ with a [[Lagrange Multipliers|Lagrange multiplier]], which gives $$\pi_k \propto N_k$$.
+
+### One EM iteration on four points
+
+Four 1D points $$x = (0, 1, 3, 4)$$, two components starting at $$\mu = (0, 3)$$, $$\sigma = (1, 1)$$, $$\pi = (0.5, 0.5)$$.
+
+**E-step for the point $$x = 1$$.** The Gaussian densities are $$\mathcal{N}(1 \mid 0, 1) = e^{-1/2}/\sqrt{2\pi} = 0.2420$$ and $$\mathcal{N}(1 \mid 3, 1) = e^{-2}/\sqrt{2\pi} = 0.0540$$. Times the priors: $$0.1210$$ and $$0.0270$$. Normalize:
+
+$$
+r_{1} = \frac{0.1210}{0.1210 + 0.0270} = 0.818, \qquad r_{2} = 0.182 .
+$$
+
+The point is closer to component 1, but not certainly from it. The same computation for all four points gives responsibilities for component 1 of $$(0.989, 0.818, 0.011, 0.001)$$.
+
+**M-step.** $$N_1 = 0.989 + 0.818 + 0.011 + 0.001 = 1.818$$ and $$N_2 = 4 - N_1 = 2.182$$, so $$\pi = (0.455, 0.545)$$. The weighted means:
+
+$$
+\mu_1 = \frac{0.818 \times 1 + 0.011 \times 3 + 0.001 \times 4}{1.818} \approx 0.47, \qquad \mu_2 \approx 3.28 .
+$$
+
+Component 1 moved toward the point 1, which it now mostly owns; component 2 moved toward 4. The variances shrink to $$0.289$$ and $$0.762$$. The log-likelihood of the four points rises from $$-7.22$$ to $$-6.17$$.
+
+## Why EM never decreases the likelihood
+
+EM looks like a heuristic, but it is a principled ascent method. Take one data point $$x$$ (sum over points at the end) and any distribution $$q(z)$$ over its label. Multiply and divide by $$q$$ inside the sum:
+
+$$
+\log p(x \mid \theta) = \log \sum_z q(z)\, \frac{p(x, z \mid \theta)}{q(z)} .
+$$
+
+The log is concave, so by Jensen's inequality the log of an average is at least the average of the logs:
+
+$$
+\log p(x \mid \theta) \ge \sum_z q(z) \log \frac{p(x, z \mid \theta)}{q(z)} =: \mathcal{F}(q, \theta) .
+$$
+
+$$\mathcal{F}$$ is the **evidence lower bound** (ELBO). How loose is it? Write $$p(x, z \mid \theta) = p(z \mid x, \theta)\, p(x \mid \theta)$$:
+
+$$
+\mathcal{F}(q, \theta) = \sum_z q(z) \log p(x \mid \theta) + \sum_z q(z) \log \frac{p(z \mid x, \theta)}{q(z)} = \log p(x \mid \theta) - \mathrm{KL}\big(q(z) \,\big\Vert\, p(z \mid x, \theta)\big) .
+$$
+
+So the gap is exactly the [[Cross-Entropy and KL Divergence|KL divergence]] from $$q$$ to the true posterior over the label, which is never negative and is zero only when $$q$$ equals that posterior. EM is coordinate ascent on $$\mathcal{F}$$:
+
+- **E-step**: with $$\theta^{\text{old}}$$ fixed, maximize $$\mathcal{F}$$ over $$q$$: set $$q(z) = p(z \mid x, \theta^{\text{old}})$$, the responsibilities. The KL becomes zero, so the bound touches the log-likelihood: $$\mathcal{F}(q, \theta^{\text{old}}) = \log p(x \mid \theta^{\text{old}})$$.
+- **M-step**: with $$q$$ fixed, maximize $$\mathcal{F}$$ over $$\theta$$. The term $$-\sum_z q \log q$$ does not depend on $$\theta$$, so this maximizes $$\sum_z q(z) \log p(x, z \mid \theta)$$, which is the $$Q(\theta)$$ above.
+
+Chain the steps:
+
+$$
+\log p(x \mid \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{new}}) \ \ge\ \mathcal{F}(q, \theta^{\text{old}}) \ =\ \log p(x \mid \theta^{\text{old}}) .
+$$
+
+The first inequality is the bound, the second is the M-step, the equality is the E-step. The likelihood never decreases, and EM converges to a stationary point (usually a local maximum). In the run behind Figure 1, the log-likelihood rose from $$-1019$$ at the first iteration to $$-768$$, and every single iteration increased it.
+
+The recipe is general: for any model with latent variables, alternate "posterior over the hidden variables" and "maximize the expected complete-data log-likelihood". When the exact posterior is intractable, restrict $$q$$ to a simple family and maximize $$\mathcal{F}$$ over both: this is variational inference. A VAE ([[Autoencoders and VAEs]]) maximizes the same ELBO with $$q$$ produced by a neural encoder, and [[Diffusion Models]] are trained with an ELBO over a long chain of latent noisy images.
+
+## k-means as a limit of EM
+
+Fix every covariance to $$\Sigma_k = \varepsilon I$$ and the weights to $$\pi_k = 1/K$$. The responsibilities become
+
+$$
+r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
+$$
+
+a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. As $$\varepsilon \to 0$$ the softmax becomes a hard argmax: $$r_{ik} = 1$$ for the nearest centre and 0 otherwise. The M-step mean becomes the plain mean of the assigned points. That is exactly [[k-Means Clustering|Lloyd's algorithm]]. So k-means is "hard EM" for a mixture of tiny equal spheres, which explains both its assumptions (round clusters of similar size) and why its objective never increases.
+
+## In practice
+
+- **Initialization.** EM finds a local maximum, so the start matters. A common choice is to run k-means first and use its clusters for the initial means, covariances and weights, plus several restarts keeping the best final likelihood.
+- **Collapsing components.** If a component's mean lands on a single point and its variance shrinks toward zero, that point's density goes to infinity and so does the likelihood: the maximum-likelihood problem is unbounded. Implementations add a small constant to the diagonal of each covariance (or use a prior, i.e. [[MAP Estimation]]) to prevent this.
+- **Covariance type.** A full $$d \times d$$ covariance per component has $$d(d+1)/2$$ parameters, too many in high dimensions. Diagonal, spherical or shared ("tied") covariances trade flexibility for stability.
+- **Choosing K.** The likelihood always grows with $$K$$. Use held-out likelihood ([[Train, Validation and Test Sets]]) or a penalized criterion such as the Bayesian information criterion, $$\mathrm{BIC} = -2 \log \hat L + p \log n$$, with $$p$$ the number of free parameters; pick the $$K$$ with the lowest BIC.
+- **Numerics.** In many dimensions the Gaussian densities underflow to 0 in floating point. Compute the E-step in log space: $$\log r_{ik} = \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) - \operatorname{LSE}_j(\cdot)$$ with the log-sum-exp trick of [[Numerical Stability]].
+
+The cost per iteration is $$O(nKd^2)$$ with full covariances (plus $$O(Kd^3)$$ to factor them): more than k-means, for soft assignments, elongated clusters and a proper probability model that can score how likely a new point is, which is useful for anomaly detection.
 
 ## Learn more
+
 - [CS229 main lecture notes](https://cs229.stanford.edu/): the chapters on EM algorithms (mixtures of Gaussians, the general EM and the ELBO).
 - [Mathematics for Machine Learning](https://mml-book.github.io/), ch. 11 "Density Estimation with Gaussian Mixture Models".
 - [CS228 notes](https://ermongroup.github.io/cs228-notes/): the learning-with-latent-variables notes on EM.

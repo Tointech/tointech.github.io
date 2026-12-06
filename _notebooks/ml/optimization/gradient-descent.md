@@ -2,7 +2,7 @@
 title: Gradient Descent
 status: leaf
 updated: 2026-12-05
-order: 1
+order: 2
 tags: [optimization]
 aliases: [GD]
 ---

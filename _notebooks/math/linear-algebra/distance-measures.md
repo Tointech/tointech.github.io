@@ -2,7 +2,7 @@
 title: Distance Measures
 status: leaf
 updated: 2026-12-05
-order: 6
+order: 3
 tags: [foundations, geometry]
 ---
 > **Why it matters.** Nearest-neighbour search, clustering, retrieval with embeddings and contrastive learning all rest on one question: which points are "close"? The distance you pick *defines* the answer, so the same data can have different nearest neighbours, clusters and search results under different measures.

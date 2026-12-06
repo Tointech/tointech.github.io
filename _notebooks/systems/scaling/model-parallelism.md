@@ -1,25 +1,243 @@
 ---
 title: Tensor and Pipeline Parallelism
-status: seed
-updated: 2026-12-05
-order: 3
+status: leaf
+updated: 2026-12-06
+order: 5
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
 ---
-> **Why it matters.** When a single layer's matrices or a model's activations no longer fit on one GPU — or when one GPU per replica would be too slow — you split the model itself. Tensor parallelism splits each matrix multiplication across GPUs; pipeline parallelism splits the stack of layers. Together with data parallelism they form the "3D parallelism" used to train the largest Transformers.
+> **Why it matters.** When a single layer's matrices or a model's activations no longer fit on one GPU, or when one GPU per replica would be too slow, you split the model itself. Tensor parallelism splits each matrix multiplication across GPUs; pipeline parallelism splits the stack of layers. Together with [[Data Parallelism|data parallelism]] they form the "3D parallelism" used to train the largest Transformers, and tensor parallelism is also how a 70B model is served from several GPUs at once.
 
 **Builds on:** [[Matrix Multiplication]] · [[Transformer]] · [[How a GPU Works]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]]<br>**Leads to:** [[FlashAttention]] · [[KV Cache]] · [[Collective Communication]]
 {: .nb-path}
 
-*Not written yet — outline below.*
+## When copies of the model are not enough
+[[Data Parallelism]] gives every GPU the whole model and splits the batch. With ZeRO-3 it even shards the stored state, but every GPU still *computes* every layer for its own examples, holds its own activations, and must gather each full layer before using it. Three things eventually break:
 
-## To write
-- Splitting a matmul: column-split $$W$$ so each GPU computes part of the output, or row-split it so each GPU computes a partial sum that must be added (all-reduce).
-- Megatron-style tensor parallelism of a Transformer block: column-parallel up-projection, row-parallel down-projection, so the MLP needs one all-reduce in the forward pass; attention is split by heads the same way.
-- Why tensor parallelism stays inside one node: it communicates in every layer, so it needs fast GPU-to-GPU links (NVLink), not the slower network between nodes.
-- Pipeline parallelism: assign consecutive layers to stages, stream micro-batches; with $$p$$ stages and $$m$$ micro-batches the idle "bubble" fraction of a GPipe-style schedule is $$\frac{p-1}{m+p-1}$$; the 1F1B schedule reduces activation memory.
-- Combining TP × PP × DP (and sequence/context parallelism for long inputs); a worked example idea: how 8-way TP within a node and 4 pipeline stages divide a 70B model's 140 GB of bf16 weights.
-- Figure idea: one MLP block split over 2 GPUs (column then row split, one all-reduce), next to a 4-stage pipeline timeline with the bubble shaded.
+- **A 70B model served in bf16 is 140 GB of weights.** It does not fit on one 80 GB GPU at all, and sharding the storage (ZeRO) does not help inference, where there is no optimizer state to shard and every token needs every weight.
+- **Activations grow with sequence length and width**, and data parallelism never divides them.
+- **Latency.** One GPU processes one replica's micro-batch at one GPU's speed. Splitting the work of each layer over several GPUs makes each step faster.
+
+So we split the model. There are two natural cuts: *within* a layer, by splitting its matrices (**tensor parallelism**), and *between* layers, by giving consecutive layers to different GPUs (**pipeline parallelism**).
+
+## Splitting one matrix multiplication
+Everything in tensor parallelism comes from two ways of cutting $$Y = XW$$ with $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (one row per token) and $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$ over two GPUs. Both use block-matrix multiplication ([[Matrices]]).
+
+**Column split.** Cut $$W$$ into column blocks, $$W = [\,W_1 \;\; W_2\,]$$, each $$d_{\text{in}} \times d_{\text{out}}/2$$. Then
+
+$$
+XW = X [\,W_1 \;\; W_2\,] = [\,XW_1 \;\; XW_2\,] .
+$$
+
+GPU 1 computes $$XW_1$$, GPU 2 computes $$XW_2$$. Each needs the full input $$X$$, does half the FLOPs and produces **half of the output columns**. No communication is needed; the output is simply left split.
+
+**Row split.** Cut $$W$$ into row blocks, $$W = \begin{bmatrix} W_1 \\ W_2 \end{bmatrix}$$, each $$d_{\text{in}}/2 \times d_{\text{out}}$$, and the input to match, $$X = [\,X_1 \;\; X_2\,]$$. Then
+
+$$
+XW = [\,X_1 \;\; X_2\,] \begin{bmatrix} W_1 \\ W_2 \end{bmatrix} = X_1 W_1 + X_2 W_2 .
+$$
+
+GPU $$k$$ needs only its half of the input columns and produces a **full-size partial sum** $$X_k W_k$$. The true output is the sum, so the GPUs must add their results: an **all-reduce** ([[Collective Communication]]).
+
+The two cuts fit together. A column split leaves the output split by columns; that is exactly the input a row split wants. Chaining them gives two matmuls with a single communication at the end.
+
+## Tensor parallelism in a Transformer block
+The Megatron-LM recipe applies this pairing to both halves of a [[Transformer]] block, over $$t$$ GPUs.
+
+### The MLP: column first, then row
+The MLP computes $$Z = \mathrm{GELU}(XA)\,B$$ with $$A \in \mathbb{R}^{d \times 4d}$$ and $$B \in \mathbb{R}^{4d \times d}$$. Split $$A$$ by columns and $$B$$ by rows:
+
+$$
+\mathrm{GELU}\big(X [\,A_1 \;\; A_2\,]\big) = [\,\mathrm{GELU}(XA_1) \;\; \mathrm{GELU}(XA_2)\,] = [\,Y_1 \;\; Y_2\,] ,
+$$
+
+$$
+Z = [\,Y_1 \;\; Y_2\,] \begin{bmatrix} B_1 \\ B_2 \end{bmatrix} = Y_1 B_1 + Y_2 B_2 .
+$$
+
+The first line works because GELU acts elementwise: applying it to the columns separately is the same as applying it to the whole matrix. GPU $$k$$ computes $$Y_k = \mathrm{GELU}(XA_k)$$ and $$Y_k B_k$$ entirely on its own, and one all-reduce adds the partial results.
+
+**Why not the other order?** If $$A$$ were split by rows, each GPU would hold a partial sum $$X_k A_k$$, and
+
+$$
+\mathrm{GELU}(X_1 A_1 + X_2 A_2) \neq \mathrm{GELU}(X_1 A_1) + \mathrm{GELU}(X_2 A_2) ,
+$$
+
+so the GPUs would have to all-reduce *before* the nonlinearity, then again after $$B$$: twice the communication. Column-then-row is the cut that lets the nonlinearity run locally. The same holds for SwiGLU MLPs: the gate and up projections are both split by columns, and their elementwise product stays local.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="Megatron tensor-parallel MLP on two GPUs: column-split first matrix, row-split second matrix, one all-reduce">
+<defs><marker id="mp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fm" x="10" y="90" width="70" height="44" rx="4"/><rect class="ax thin" x="10" y="90" width="70" height="44" rx="4"/>
+<text class="t tc" x="45.0" y="110.0">X</text><text class="ts tc" x="45.0" y="124.0">b·s × d</text>
+<text class="tb" x="110" y="22">GPU 0</text>
+<rect class="f1" fill-opacity="0.3" x="110" y="30" width="110" height="44" rx="4"/><rect class="ax thin" x="110" y="30" width="110" height="44" rx="4"/>
+<text class="t tc" x="165.0" y="50.0">X A1</text><text class="ts tc" x="165.0" y="64.0">A1 = cols of A</text>
+<rect class="fm" x="250" y="30" width="90" height="44" rx="4"/><rect class="ax thin" x="250" y="30" width="90" height="44" rx="4"/>
+<text class="t tc" x="295.0" y="50.0">GELU</text><text class="ts tc" x="295.0" y="64.0">elementwise</text>
+<rect class="f3" fill-opacity="0.35" x="370" y="30" width="110" height="44" rx="4"/><rect class="ax thin" x="370" y="30" width="110" height="44" rx="4"/>
+<text class="t tc" x="425.0" y="50.0">Y1 B1</text><text class="ts tc" x="425.0" y="64.0">B1 = rows of B</text>
+<line class="c1" x1="80" y1="112" x2="108" y2="52" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="220" y1="52" x2="248" y2="52" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="340" y1="52" x2="368" y2="52" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="480" y1="52" x2="518" y2="112" marker-end="url(#mp-arrow)"/>
+<text class="tb" x="110" y="142">GPU 1</text>
+<rect class="f1" fill-opacity="0.3" x="110" y="150" width="110" height="44" rx="4"/><rect class="ax thin" x="110" y="150" width="110" height="44" rx="4"/>
+<text class="t tc" x="165.0" y="170.0">X A2</text><text class="ts tc" x="165.0" y="184.0">A2 = cols of A</text>
+<rect class="fm" x="250" y="150" width="90" height="44" rx="4"/><rect class="ax thin" x="250" y="150" width="90" height="44" rx="4"/>
+<text class="t tc" x="295.0" y="170.0">GELU</text><text class="ts tc" x="295.0" y="184.0">elementwise</text>
+<rect class="f3" fill-opacity="0.35" x="370" y="150" width="110" height="44" rx="4"/><rect class="ax thin" x="370" y="150" width="110" height="44" rx="4"/>
+<text class="t tc" x="425.0" y="170.0">Y2 B2</text><text class="ts tc" x="425.0" y="184.0">B2 = rows of B</text>
+<line class="c1" x1="80" y1="112" x2="108" y2="172" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="220" y1="172" x2="248" y2="172" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="340" y1="172" x2="368" y2="172" marker-end="url(#mp-arrow)"/>
+<line class="c1" x1="480" y1="172" x2="518" y2="112" marker-end="url(#mp-arrow)"/>
+<rect class="f2" fill-opacity="0.45" x="520" y="88" width="110" height="48" rx="4"/><rect class="ax thin" x="520" y="88" width="110" height="48" rx="4"/>
+<text class="t tc" x="575.0" y="110.0">Z = Z1 + Z2</text><text class="ts tc" x="575.0" y="124.0">all-reduce</text>
+<text class="ts tc" x="165" y="222">no communication between the two matmuls</text>
+</svg>
+<figcaption>Figure 1. A tensor-parallel MLP on two GPUs. Each GPU holds half the columns of A and the matching half of the rows of B, computes its slice of the hidden layer and a full-size partial output; a single all-reduce sums Z₁ + Z₂. Each GPU stores and computes half of the 8d² MLP weights.</figcaption>
+</figure>
+
+### Attention: split by heads
+[[Attention#Multi-head attention|Multi-head attention]] is already split for us: each head has its own query, key and value projections and computes its softmax independently. So give each GPU $$h/t$$ of the heads. The $$W_Q, W_K, W_V$$ projections are split by columns (the columns of one head stay together), every GPU runs attention for its own heads with no communication, and the output projection $$W_O$$ is split by rows, followed by one all-reduce. It is exactly the MLP pattern, with "attention over my heads" playing the role of the elementwise nonlinearity.
+
+This puts a constraint on $$t$$: the number of heads must be divisible by it. With [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] the binding number is the KV heads. Llama 2 70B has 64 query heads but only 8 KV heads, so tensor parallelism up to 8 splits them cleanly; beyond 8, KV heads must be replicated on several GPUs.
+
+### Communication per layer
+Megatron writes the pattern with two conjugate operators around each block:
+
+- $$f$$, at the block's input: identity in the forward pass, all-reduce in the backward pass (the gradient with respect to $$X$$ arrives as partial sums from each GPU's branch);
+- $$g$$, at the block's output: all-reduce in the forward pass, identity in the backward pass.
+
+So each Transformer layer (attention plus MLP) needs **2 all-reduces in the forward pass and 2 in the backward pass**, each of an activation tensor of $$b \cdot s \cdot d$$ numbers ($$b$$ sequences of $$s$$ tokens).
+
+### What gets divided
+Weights, gradients and optimizer state of the split matrices are divided by $$t$$, and so are the large intermediate activations inside the MLP and attention (the $$4d$$-wide hidden layer, the per-head scores). But the tensors *between* the blocks, the layer inputs, LayerNorm inputs and residual stream of size $$b \cdot s \cdot d$$, are replicated on all $$t$$ GPUs. **Sequence parallelism** fixes that: in the LayerNorm and dropout regions, each GPU keeps only $$s/t$$ of the tokens. The all-reduce is then replaced by its two halves, a reduce-scatter (into sequence shards) and an all-gather (back to full sequences), which move the same bytes, so the memory saving is free in communication.
+
+## Why tensor parallelism stays inside a node
+Tensor parallelism communicates in every layer, in the forward and the backward pass, and the next operation cannot start until the all-reduce has finished. Is the link fast enough? Compare compute and communication per layer in the forward pass, for $$b \cdot s$$ tokens.
+
+**Compute per GPU.** A layer does about $$2 \cdot 12 d^2 = 24 d^2$$ FLOPs per token ([[FLOPs and Memory of a Transformer]]), split over $$t$$ GPUs:
+
+$$
+F = \frac{24\, d^2\, bs}{t} .
+$$
+
+**Communication per GPU.** Two all-reduces of $$2bsd$$ bytes (bf16), each costing $$2\frac{t-1}{t}$$ times the buffer with a ring:
+
+$$
+C = 2 \cdot 2 \frac{t-1}{t} \cdot 2bsd = \frac{8\, bsd\, (t-1)}{t} .
+$$
+
+**Their ratio** is the arithmetic intensity of tensor parallelism with respect to the link, FLOPs per byte communicated:
+
+$$
+\frac{F}{C} = \frac{24\, d^2\, bs / t}{8\, bsd\, (t-1)/t} = \frac{3d}{t - 1} .
+$$
+
+The batch cancels: more tokens add compute and communication in the same proportion. For $$d = 8192$$ (a 70B-class width) and $$t = 8$$, this is $$3 \cdot 8192 / 7 \approx 3{,}500$$ FLOPs per byte.
+
+Now compare it with the hardware's ratio, peak FLOP/s divided by link bandwidth, exactly as in the [[Arithmetic Intensity and the Roofline Model|Roofline Model]]:
+
+- **NVLink inside an A100 server** (about 300 GB/s in each direction per GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs per byte. The layer's 3,500 is well above it, so communication takes about 30% as long as compute: noticeable but acceptable, and partly overlappable.
+- **One InfiniBand link between servers** (200 Gb/s, about 25 GB/s): $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs per byte. Now communication takes about 3.6× longer than compute.
+
+Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication.
+
+## Pipeline parallelism
+The other cut is between layers. With $$p$$ **stages**, GPU $$k$$ holds layers $$kL/p$$ to $$(k+1)L/p - 1$$. It receives activations from stage $$k-1$$, runs its layers and sends the result to stage $$k+1$$; the backward pass flows the other way. Communication is point-to-point and small, one $$b \cdot s \cdot d$$ activation per boundary, so stages can sit on different servers.
+
+### The bubble
+Done naively, only one stage works at a time: stage 2 waits for stage 1's forward pass, stage 1 waits for stage 2's backward pass. With $$p$$ stages each GPU is idle a fraction $$(p-1)/p$$ of the time. The fix is to split the batch into $$m$$ **micro-batches** and stream them through, like an assembly line. In the GPipe schedule, all forward passes run first, then all backward passes.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 200" width="640" role="img" aria-label="GPipe schedule with 4 stages and 4 micro-batches; idle bubble at the start and end">
+<text class="t" x="10" y="49">GPU 0</text>
+<rect class="fm" x="70" y="30" width="546" height="24"/>
+<rect class="f1" fill-opacity="0.55" x="70" y="30" width="26" height="24"/><text class="ts tc" x="83.0" y="46">F1</text>
+<rect class="f1" fill-opacity="0.55" x="96" y="30" width="26" height="24"/><text class="ts tc" x="109.0" y="46">F2</text>
+<rect class="f1" fill-opacity="0.55" x="122" y="30" width="26" height="24"/><text class="ts tc" x="135.0" y="46">F3</text>
+<rect class="f1" fill-opacity="0.55" x="148" y="30" width="26" height="24"/><text class="ts tc" x="161.0" y="46">F4</text>
+<rect class="f3" fill-opacity="0.5" x="408" y="30" width="52" height="24"/><text class="ts tc" x="434" y="46">B4</text>
+<rect class="f3" fill-opacity="0.5" x="460" y="30" width="52" height="24"/><text class="ts tc" x="486" y="46">B3</text>
+<rect class="f3" fill-opacity="0.5" x="512" y="30" width="52" height="24"/><text class="ts tc" x="538" y="46">B2</text>
+<rect class="f3" fill-opacity="0.5" x="564" y="30" width="52" height="24"/><text class="ts tc" x="590" y="46">B1</text>
+<text class="t" x="10" y="79">GPU 1</text>
+<rect class="fm" x="70" y="60" width="546" height="24"/>
+<rect class="f1" fill-opacity="0.55" x="96" y="60" width="26" height="24"/><text class="ts tc" x="109.0" y="76">F1</text>
+<rect class="f1" fill-opacity="0.55" x="122" y="60" width="26" height="24"/><text class="ts tc" x="135.0" y="76">F2</text>
+<rect class="f1" fill-opacity="0.55" x="148" y="60" width="26" height="24"/><text class="ts tc" x="161.0" y="76">F3</text>
+<rect class="f1" fill-opacity="0.55" x="174" y="60" width="26" height="24"/><text class="ts tc" x="187.0" y="76">F4</text>
+<rect class="f3" fill-opacity="0.5" x="356" y="60" width="52" height="24"/><text class="ts tc" x="382" y="76">B4</text>
+<rect class="f3" fill-opacity="0.5" x="408" y="60" width="52" height="24"/><text class="ts tc" x="434" y="76">B3</text>
+<rect class="f3" fill-opacity="0.5" x="460" y="60" width="52" height="24"/><text class="ts tc" x="486" y="76">B2</text>
+<rect class="f3" fill-opacity="0.5" x="512" y="60" width="52" height="24"/><text class="ts tc" x="538" y="76">B1</text>
+<text class="t" x="10" y="109">GPU 2</text>
+<rect class="fm" x="70" y="90" width="546" height="24"/>
+<rect class="f1" fill-opacity="0.55" x="122" y="90" width="26" height="24"/><text class="ts tc" x="135.0" y="106">F1</text>
+<rect class="f1" fill-opacity="0.55" x="148" y="90" width="26" height="24"/><text class="ts tc" x="161.0" y="106">F2</text>
+<rect class="f1" fill-opacity="0.55" x="174" y="90" width="26" height="24"/><text class="ts tc" x="187.0" y="106">F3</text>
+<rect class="f1" fill-opacity="0.55" x="200" y="90" width="26" height="24"/><text class="ts tc" x="213.0" y="106">F4</text>
+<rect class="f3" fill-opacity="0.5" x="304" y="90" width="52" height="24"/><text class="ts tc" x="330" y="106">B4</text>
+<rect class="f3" fill-opacity="0.5" x="356" y="90" width="52" height="24"/><text class="ts tc" x="382" y="106">B3</text>
+<rect class="f3" fill-opacity="0.5" x="408" y="90" width="52" height="24"/><text class="ts tc" x="434" y="106">B2</text>
+<rect class="f3" fill-opacity="0.5" x="460" y="90" width="52" height="24"/><text class="ts tc" x="486" y="106">B1</text>
+<text class="t" x="10" y="139">GPU 3</text>
+<rect class="fm" x="70" y="120" width="546" height="24"/>
+<rect class="f1" fill-opacity="0.55" x="148" y="120" width="26" height="24"/><text class="ts tc" x="161.0" y="136">F1</text>
+<rect class="f1" fill-opacity="0.55" x="174" y="120" width="26" height="24"/><text class="ts tc" x="187.0" y="136">F2</text>
+<rect class="f1" fill-opacity="0.55" x="200" y="120" width="26" height="24"/><text class="ts tc" x="213.0" y="136">F3</text>
+<rect class="f1" fill-opacity="0.55" x="226" y="120" width="26" height="24"/><text class="ts tc" x="239.0" y="136">F4</text>
+<rect class="f3" fill-opacity="0.5" x="252" y="120" width="52" height="24"/><text class="ts tc" x="278" y="136">B4</text>
+<rect class="f3" fill-opacity="0.5" x="304" y="120" width="52" height="24"/><text class="ts tc" x="330" y="136">B3</text>
+<rect class="f3" fill-opacity="0.5" x="356" y="120" width="52" height="24"/><text class="ts tc" x="382" y="136">B2</text>
+<rect class="f3" fill-opacity="0.5" x="408" y="120" width="52" height="24"/><text class="ts tc" x="434" y="136">B1</text>
+<rect class="ax thin" x="70" y="30" width="546" height="114"/>
+<line class="ax" x1="70" y1="156" x2="616" y2="156"/>
+<text class="ts" x="70" y="172">time →  (forward = 1 unit, backward = 2 units)</text>
+<text class="ts" x="616" y="172" text-anchor="end">grey = idle (bubble): 3 of 7 slots per GPU</text>
+<text class="ts" x="70" y="18">blue: forward of micro-batch j · green: backward</text>
+</svg>
+<figcaption>Figure 2. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
+</figure>
+
+**Deriving the bubble.** Let one micro-batch take $$t_f$$ for the forward pass and $$t_b$$ for the backward pass on one stage. The first micro-batch reaches the last stage after $$(p-1)t_f$$; the last stage then needs $$m\,t_f$$ for its forwards. The backward pass mirrors this. Total time for one batch:
+
+$$
+T = (m + p - 1)(t_f + t_b) .
+$$
+
+Each GPU is busy for $$m(t_f + t_b)$$ of it. The idle fraction is
+
+$$
+\frac{T - m(t_f + t_b)}{T} = \frac{(p - 1)(t_f + t_b)}{(m + p - 1)(t_f + t_b)} = \frac{p - 1}{m + p - 1} .
+$$
+
+With $$p = 4$$: $$m = 4$$ gives $$3/7 \approx 43\%$$ idle, $$m = 8$$ gives $$3/11 \approx 27\%$$, $$m = 32$$ gives $$3/35 \approx 8.6\%$$. Many micro-batches per stage are needed to keep the bubble small, which ties pipeline parallelism to a large global batch.
+
+### 1F1B: the same bubble, less memory
+GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$. **Interleaved** schedules go further: each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
+
+Pipelines also need balanced stages. The embedding and output layers (a $$V \times d$$ matrix each, plus the softmax over the vocabulary) make the first and last stage heavier, and the slowest stage sets the pace for all.
+
+## Putting it together: 3D parallelism
+Large runs combine all three, each placed on the link it can tolerate:
+
+- **Tensor parallelism** (degree $$t$$, usually up to 8) inside a server, over NVLink, because it communicates in every layer.
+- **Pipeline parallelism** (degree $$p$$) across servers, because it only sends activations between neighbouring stages.
+- **Data parallelism** (degree $$r$$, often with ZeRO-1) as the outermost dimension, because it communicates once per step and the all-reduce overlaps with the backward pass.
+
+The total number of GPUs is $$t \cdot p \cdot r$$. For very long sequences a fourth dimension, **context parallelism**, splits the sequence itself across GPUs, passing blocks of keys and values around so each GPU attends to the whole context; mixture-of-experts models add **expert parallelism**, which routes tokens to the GPUs holding their experts with an all-to-all.
+
+### A 70B model on 512 GPUs
+Take a 70B model with 80 layers. Its bf16 weights are $$70 \times 10^9 \times 2 = 140$$ GB, and its mixed-precision Adam state is $$16 \times 70 = 1{,}120$$ GB.
+
+1. **Tensor parallelism $$t = 8$$** inside each 8-GPU server: each GPU holds $$140 / 8 = 17.5$$ GB of weights. Enough to *serve* the model in bf16 on one server, with the remainder for the [[KV Cache]]. For training, the state is still $$1{,}120 / 8 = 140$$ GB per GPU: too much.
+2. **Pipeline parallelism $$p = 4$$**, 20 layers per stage: now 32 GPUs share one copy, $$140 / 32 \approx 4.4$$ GB of weights and $$1{,}120 / 32 = 35$$ GB of training state per GPU.
+3. **Data parallelism $$r = 16$$ with ZeRO-1** over the 16 copies: the 12 bytes per parameter of optimizer state are sharded 16 ways more. Per GPU: weights and gradients $$4N / 32 = 8.75$$ GB, optimizer $$12N / (32 \cdot 16) \approx 1.6$$ GB, about 10.4 GB in total, leaving most of the 80 GB for activations of the micro-batches in flight.
+
+That is $$8 \times 4 \times 16 = 512$$ GPUs. Every choice is a trade: a smaller $$t$$ would leave more memory per GPU in use; a larger $$p$$ would need more micro-batches to hide the bubble; a larger $$r$$ grows the global batch.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":70,"gpus":8,"strategy":"tp"}'></div>
@@ -27,6 +245,7 @@ aliases: [Model Parallelism]
 </figure>
 
 ## Learn more
-- [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): intra-layer (tensor) parallelism of Transformer MLP and attention blocks.
+- [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): intra-layer (tensor) parallelism of Transformer MLP and attention blocks, with the f and g operators.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): the tensor, sequence, context and pipeline parallelism sections, and how to combine them.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): sharded matrix multiplication and the cost of each parallelism strategy.
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the parallelism lectures, which compare data, tensor and pipeline parallelism on real hardware.

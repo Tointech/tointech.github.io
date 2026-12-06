@@ -44,6 +44,14 @@ categories:
     chapter_titles:
       numbers: Numbers and precision
       scaling: Training and serving at scale
+  research:
+    label: Research Practice
+    color: "#7a7a7a"
+    color_dark: "#9a9a9a"
+    chapters: [experiments, data-reliability]
+    chapter_titles:
+      experiments: Running experiments
+      data-reliability: Data and reliability
 
 # `status:` in a note's header, set by you:
 #   seed  a planned note, not written yet (outline only); shown muted in the book

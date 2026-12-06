@@ -2,7 +2,7 @@
 title: Eigenvalues and Eigenvectors
 status: leaf
 updated: 2026-12-05
-order: 5
+order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
 ---
