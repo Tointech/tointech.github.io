@@ -36,59 +36,9 @@ The standard answer is to **tile** the slide. A simple tissue detector (often a 
 
 ## The stack: three layers
 
-<figure class="nb-fig">
-<svg viewBox="0 0 710 250" width="710" role="img" aria-label="Three layers: a tile encoder turns tiles into vectors, an aggregator turns vectors into one slide vector, heads or a language model produce outputs">
-<defs><marker id="cp2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="f3" fill-opacity="0.3" x="18" y="92" width="40" height="40" rx="5"/>
-<rect class="ax thin" x="18" y="92" width="40" height="40" rx="5"/>
-<rect class="f3" fill-opacity="0.44999999999999996" x="23" y="97" width="40" height="40" rx="5"/>
-<rect class="ax thin" x="23" y="97" width="40" height="40" rx="5"/>
-<rect class="f3" fill-opacity="0.6" x="28" y="102" width="40" height="40" rx="5"/>
-<rect class="ax thin" x="28" y="102" width="40" height="40" rx="5"/>
-<text class="ts tc" x="42" y="160">N tiles</text>
-<line class="c1" x1="68" y1="117" x2="98" y2="117" marker-end="url(#cp2-a)"/>
-<rect class="f1" fill-opacity="0.28" x="100" y="82" width="125" height="70" rx="5"/>
-<rect class="ax thin" x="100" y="82" width="125" height="70" rx="5"/>
-<text class="tb tc" x="162.5" y="108">Tile encoder</text>
-<text class="ts tc" x="162.5" y="123">foundation model,</text>
-<text class="ts tc" x="162.5" y="136">usually frozen</text>
-<line class="c1" x1="227" y1="117" x2="257" y2="117" marker-end="url(#cp2-a)"/>
-<rect class="f1" fill-opacity="0.25" x="262" y="84" width="52" height="8" rx="1"/>
-<rect class="f1" fill-opacity="0.35" x="262" y="95" width="52" height="8" rx="1"/>
-<rect class="f1" fill-opacity="0.45" x="262" y="106" width="52" height="8" rx="1"/>
-<rect class="f1" fill-opacity="0.55" x="262" y="117" width="52" height="8" rx="1"/>
-<rect class="f1" fill-opacity="0.65" x="262" y="128" width="52" height="8" rx="1"/>
-<rect class="f1" fill-opacity="0.75" x="262" y="139" width="52" height="8" rx="1"/>
-<text class="ts tc" x="288" y="160">N × d</text>
-<line class="c1" x1="320" y1="117" x2="350" y2="117" marker-end="url(#cp2-a)"/>
-<rect class="f2" fill-opacity="0.28" x="352" y="82" width="125" height="70" rx="5"/>
-<rect class="ax thin" x="352" y="82" width="125" height="70" rx="5"/>
-<text class="tb tc" x="414.5" y="108">Slide aggregator</text>
-<text class="ts tc" x="414.5" y="123">attention MIL or</text>
-<text class="ts tc" x="414.5" y="136">slide encoder</text>
-<line class="c1" x1="479" y1="117" x2="507" y2="117" marker-end="url(#cp2-a)"/>
-<rect class="f2" fill-opacity="0.6" x="510" y="108" width="52" height="8" rx="1"/>
-<text class="ts tc" x="536" y="134">1 × d</text>
-<rect class="fm" x="582" y="24" width="122" height="48" rx="5"/>
-<rect class="ax thin" x="582" y="24" width="122" height="48" rx="5"/>
-<text class="tb tc" x="643" y="45.5">Task head</text>
-<text class="ts tc" x="643" y="60.5">subtype, grade</text>
-<line class="cm" x1="564" y1="112" x2="580" y2="48" marker-end="url(#cp2-m)"/>
-<rect class="fm" x="582" y="86" width="122" height="48" rx="5"/>
-<rect class="ax thin" x="582" y="86" width="122" height="48" rx="5"/>
-<text class="tb tc" x="643" y="107.5">Risk / biomarker</text>
-<text class="ts tc" x="643" y="122.5">survival, mutation</text>
-<line class="cm" x1="564" y1="112" x2="580" y2="110" marker-end="url(#cp2-m)"/>
-<rect class="fm" x="582" y="148" width="122" height="48" rx="5"/>
-<rect class="ax thin" x="582" y="148" width="122" height="48" rx="5"/>
-<text class="tb tc" x="643" y="169.5">Language model</text>
-<text class="ts tc" x="643" y="184.5">report, Q&amp;A</text>
-<line class="cm" x1="564" y1="112" x2="580" y2="172" marker-end="url(#cp2-m)"/>
-<text class="ts tc" x="162" y="236">Layer 1: tiles → vectors</text>
-<text class="ts tc" x="414" y="236">Layer 2: vectors → slide</text>
-<text class="ts tc" x="643" y="236">Layer 3: outputs</text>
-</svg>
-<figcaption>The stack most current systems share. Layer 1 is the expensive, reusable part; layers 2 and 3 are small and trained per task.</figcaption>
+<figure>
+<img src="/assets/img/journal/cpath-stack.jpg" alt="The three layers on a real slide: tiles go through a frozen tile encoder into a feature matrix; an attention aggregator turns it into one slide vector and a map of where it looked; heads or a language model produce outputs" style="width:100%;height:auto">
+<figcaption>The stack most current systems share, on the slide from above. Layer 1 is the expensive, reusable part; layers 2 and 3 are small and trained per task. The tiles and feature matrix are real Phikon features. No aggregator was trained here, so the map in layer 2 is a stand-in: the first unsupervised feature component, which follows the pathologists' tumour outline closely (AUROC 0.99). Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
 Almost every current system has the same three layers:
@@ -99,7 +49,7 @@ Almost every current system has the same three layers:
 
 This split exists because of cost. Encoding every tile of a slide with a large model takes minutes on a GPU; training a small aggregator on the stored vectors takes seconds per slide. So teams encode their slides once, save the vectors to disk, and run many experiments on top.
 
-Background: [Vision Transformer](/notebooks/ml/vision-multimodal/vision-transformer/), [Multiple Instance Learning](/notebooks/ml/vision-multimodal/multiple-instance-learning/).
+Background: [Vision Transformer](/notebooks/ml/vision-multimodal/vision-transformer/), [Multiple Instance Learning](/notebooks/ml/limited-labels/multiple-instance-learning/).
 
 ## Layer 1: tile foundation models
 
@@ -109,7 +59,7 @@ A tile foundation model is a vision transformer trained with **self-supervised l
 
 A second family is trained with **image-text pairs** instead (contrastive learning, as in CLIP): images from papers, textbooks and educational videos paired with their captions. These models learn features that line up with how pathologists describe tissue, and they can classify without any training examples ("zero-shot"). More on this in layer 3.
 
-Background: [Contrastive Learning](/notebooks/ml/vision-multimodal/contrastive-learning/), [CLIP](/notebooks/ml/vision-multimodal/clip/).
+Background: [Self-Supervised Learning](/notebooks/ml/limited-labels/self-supervised-learning/), [Contrastive Learning](/notebooks/ml/vision-multimodal/contrastive-learning/), [CLIP](/notebooks/ml/vision-multimodal/clip/).
 
 ### The main families
 
@@ -168,66 +118,9 @@ The practical conclusion: for most tasks, any of the top encoders is fine. The e
 
 The slide is treated as a **bag** of tile vectors with one label for the bag. This is called multiple instance learning (MIL). The simplest aggregator averages all tile vectors, but that drowns a small tumour region in healthy tissue. The standard fix is **attention-based MIL** ([ABMIL](https://arxiv.org/abs/1802.04712)):
 
-<figure class="nb-fig">
-<svg viewBox="0 0 720 250" width="720" role="img" aria-label="Attention-based multiple instance learning: score each tile, take a weighted average, classify">
-<defs><marker id="cp3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="f1" fill-opacity="0.3" x="20" y="34" width="70" height="22" rx="2"/>
-<rect class="ax thin" x="20" y="34" width="70" height="22" rx="2"/>
-<text class="t tc" x="55" y="49">h1</text>
-<line class="cm" x1="92" y1="45" x2="128" y2="45" marker-end="url(#cp3-m)"/>
-<rect class="f2" fill-opacity="0.6" x="312" y="37" width="11.1111" height="16" rx="2"/>
-<text class="ts" x="329.111" y="49">a = 0.04</text>
-<line class="cm" x1="292" y1="45" x2="308" y2="45" marker-end="url(#cp3-m)"/>
-<rect class="f1" fill-opacity="0.3" x="20" y="72" width="70" height="22" rx="2"/>
-<rect class="ax thin" x="20" y="72" width="70" height="22" rx="2"/>
-<text class="t tc" x="55" y="87">h2</text>
-<line class="cm" x1="92" y1="83" x2="128" y2="83" marker-end="url(#cp3-m)"/>
-<rect class="f2" fill-opacity="0.6" x="312" y="75" width="86.1111" height="16" rx="2"/>
-<text class="ts" x="404.111" y="87">a = 0.31</text>
-<line class="cm" x1="292" y1="83" x2="308" y2="83" marker-end="url(#cp3-m)"/>
-<rect class="f1" fill-opacity="0.3" x="20" y="110" width="70" height="22" rx="2"/>
-<rect class="ax thin" x="20" y="110" width="70" height="22" rx="2"/>
-<text class="t tc" x="55" y="125">h3</text>
-<line class="cm" x1="92" y1="121" x2="128" y2="121" marker-end="url(#cp3-m)"/>
-<rect class="f2" fill-opacity="0.6" x="312" y="113" width="16.6667" height="16" rx="2"/>
-<text class="ts" x="334.667" y="125">a = 0.06</text>
-<line class="cm" x1="292" y1="121" x2="308" y2="121" marker-end="url(#cp3-m)"/>
-<rect class="f1" fill-opacity="0.3" x="20" y="148" width="70" height="22" rx="2"/>
-<rect class="ax thin" x="20" y="148" width="70" height="22" rx="2"/>
-<text class="t tc" x="55" y="163">h4</text>
-<line class="cm" x1="92" y1="159" x2="128" y2="159" marker-end="url(#cp3-m)"/>
-<rect class="f2" fill-opacity="0.6" x="312" y="151" width="125" height="16" rx="2"/>
-<text class="ts" x="443" y="163">a = 0.45</text>
-<line class="cm" x1="292" y1="159" x2="308" y2="159" marker-end="url(#cp3-m)"/>
-<rect class="f1" fill-opacity="0.3" x="20" y="186" width="70" height="22" rx="2"/>
-<rect class="ax thin" x="20" y="186" width="70" height="22" rx="2"/>
-<text class="t tc" x="55" y="201">hN</text>
-<line class="cm" x1="92" y1="197" x2="128" y2="197" marker-end="url(#cp3-m)"/>
-<rect class="f2" fill-opacity="0.6" x="312" y="189" width="8.33333" height="16" rx="2"/>
-<text class="ts" x="326.333" y="201">a = 0.03</text>
-<line class="cm" x1="292" y1="197" x2="308" y2="197" marker-end="url(#cp3-m)"/>
-<text class="ts tc" x="55" y="24">tile vectors</text>
-<rect class="f2" fill-opacity="0.15" x="130" y="30" width="160" height="180" rx="5"/>
-<rect class="ax thin" x="130" y="30" width="160" height="180" rx="5"/>
-<text class="tb tc" x="210" y="91.5">Attention net</text>
-<text class="ts tc" x="210" y="106.5">small MLP gives each</text>
-<text class="ts tc" x="210" y="119.5">tile a score;</text>
-<text class="ts tc" x="210" y="132.5">softmax over all tiles</text>
-<text class="ts tc" x="210" y="145.5">turns scores into</text>
-<text class="ts tc" x="210" y="158.5">weights that sum to 1</text>
-<text class="ts tc" x="385" y="24">attention weights</text>
-<circle class="fb" cx="560" cy="121" r="24"/><circle class="ax" cx="560" cy="121" r="24"/>
-<text class="tb tc" x="560" y="126">Σ a·h</text>
-<line class="c1" x1="505" y1="121" x2="534" y2="121" marker-end="url(#cp3-a)"/>
-<line class="c1" x1="585" y1="121" x2="616" y2="121" marker-end="url(#cp3-a)"/>
-<rect class="fm" x="618" y="96" width="92" height="50" rx="5"/>
-<rect class="ax thin" x="618" y="96" width="92" height="50" rx="5"/>
-<text class="tb tc" x="664" y="118.5">Classifier</text>
-<text class="ts tc" x="664" y="133.5">→ class</text>
-<text class="ts tc" x="560" y="162">slide vector</text>
-<text class="ts tc" x="360" y="238">The weights double as a heatmap: high-weight tiles are where the model found its evidence.</text>
-</svg>
-<figcaption>Attention-based MIL. The slide label supervises the whole bag; the model learns which tiles matter on its own.</figcaption>
+<figure>
+<img src="/assets/img/journal/cpath-abmil.jpg" alt="Attention MIL on a real slide: five real tiles with their feature vectors and illustrative attention weights, the weighted sum and the classifier, and an unsupervised feature map painted on the slide against the pathologists tumour outline" style="width:100%;height:auto">
+<figcaption>Attention-based MIL on real tiles and their real Phikon feature vectors. The attention weights are illustrative: a trained model gives high weight to tumour tiles and near zero to the rest. Right: what such a heatmap looks like on the slide, using the unsupervised first feature component as a stand-in, against the pathologists' outline in blue. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
 1. A small network gives each tile a score: how relevant is this tile to the label?
@@ -251,70 +144,16 @@ On benchmarks these models are strongest when labelled data is scarce: few-shot 
 
 ## Layer 3: connecting slides to language
 
-<figure class="nb-fig">
-<svg viewBox="0 0 710 330" width="710" role="img" aria-label="Contrastive vision-language models align images and captions; generative ones feed slide features into a language model">
-<defs><marker id="cp4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<text class="tb" x="15" y="22">Contrastive (CLIP-style): match images to text</text>
-<image href="/assets/img/journal/cpath-tile-tumour.jpg" x="20" y="40" width="46" height="46"/>
-<rect class="ax thin" x="20" y="40" width="46" height="46" rx="5"/>
-<text class="ts tc" x="43" y="102">tile</text>
-<line class="c1" x1="70" y1="63" x2="98" y2="63" marker-end="url(#cp4-a)"/>
-<rect class="f1" fill-opacity="0.28" x="100" y="38" width="120" height="50" rx="5"/>
-<rect class="ax thin" x="100" y="38" width="120" height="50" rx="5"/>
-<text class="tb tc" x="160" y="67">Image encoder</text>
-<line class="c1" x1="222" y1="63" x2="268" y2="88" marker-end="url(#cp4-a)"/>
-<rect class="fm" x="15" y="118" width="205" height="50" rx="5"/>
-<rect class="ax thin" x="15" y="118" width="205" height="50" rx="5"/>
-<text class="tb tc" x="117.5" y="140.5">“nests of atypical glands</text>
-<text class="ts tc" x="117.5" y="155.5">with cribriform pattern”</text>
-<line class="c1" x1="222" y1="143" x2="268" y2="118" marker-end="url(#cp4-a)"/>
-<rect class="f3" fill-opacity="0.28" x="262" y="78" width="178" height="50" rx="5"/>
-<rect class="ax thin" x="262" y="78" width="178" height="50" rx="5"/>
-<text class="tb tc" x="351" y="100.5">Shared space</text>
-<text class="ts tc" x="351" y="115.5">matching pairs end up close</text>
-<text class="ts tc" x="345" y="140">zero-shot: compare a slide to</text>
-<text class="ts tc" x="345" y="153">“an H&amp;E image of &lt;class&gt;”</text>
-<line class="cm dash" x1="445" y1="20" x2="445" y2="180"/>
-<text class="tb" x="460" y="40">Used for</text>
-<text class="ts" x="460" y="60">zero-shot classification</text>
-<text class="ts" x="460" y="76">image ↔ text retrieval</text>
-<text class="ts" x="460" y="92">a strong tile encoder</text>
-<text class="ts" x="460" y="108">for layer 1</text>
-<text class="tb" x="15" y="208">Generative: let a language model read the slide</text>
-<rect class="f1" fill-opacity="0.3" x="20" y="222" width="50" height="7" rx="1"/>
-<rect class="f1" fill-opacity="0.4" x="20" y="232" width="50" height="7" rx="1"/>
-<rect class="f1" fill-opacity="0.5" x="20" y="242" width="50" height="7" rx="1"/>
-<rect class="f1" fill-opacity="0.6000000000000001" x="20" y="252" width="50" height="7" rx="1"/>
-<rect class="f1" fill-opacity="0.7" x="20" y="262" width="50" height="7" rx="1"/>
-<text class="ts tc" x="45" y="288">slide tokens</text>
-<line class="c1" x1="75" y1="245" x2="103" y2="245" marker-end="url(#cp4-a)"/>
-<rect class="f2" fill-opacity="0.28" x="105" y="222" width="110" height="46" rx="5"/>
-<rect class="ax thin" x="105" y="222" width="110" height="46" rx="5"/>
-<text class="tb tc" x="160" y="242.5">Projector</text>
-<text class="ts tc" x="160" y="257.5">into LLM space</text>
-<line class="c1" x1="217" y1="245" x2="263" y2="245" marker-end="url(#cp4-a)"/>
-<rect class="fm" x="265" y="218" width="150" height="54" rx="5"/>
-<rect class="ax thin" x="265" y="218" width="150" height="54" rx="5"/>
-<text class="tb tc" x="340" y="242.5">Language model</text>
-<text class="ts tc" x="340" y="257.5">(often frozen or LoRA)</text>
-<rect class="fm" x="245" y="296" width="190" height="26" rx="5"/>
-<rect class="ax thin" x="245" y="296" width="190" height="26" rx="5"/>
-<text class="tb tc" x="340" y="313">question: “What grade?”</text>
-<line class="cm" x1="340" y1="294" x2="340" y2="274" marker-end="url(#cp4-m)"/>
-<line class="c1" x1="417" y1="245" x2="445" y2="245" marker-end="url(#cp4-a)"/>
-<rect class="fm" x="447" y="222" width="255" height="46" rx="5"/>
-<rect class="ax thin" x="447" y="222" width="255" height="46" rx="5"/>
-<text class="tb tc" x="574.5" y="242.5">“Invasive carcinoma, grade 2 …”</text>
-<text class="ts tc" x="574.5" y="257.5">report, answer, explanation</text>
-</svg>
-<figcaption>Two ways to connect slides and language. Contrastive models give strong encoders and zero-shot labels; generative models answer questions and write reports.</figcaption>
+<figure>
+<img src="/assets/img/journal/cpath-vlm.jpg" alt="Top: a real zero-shot run of PLIP on tiles of the slide, with a table of image-text scores for four tiles and a map of tumour scores over the slide. Bottom: a schematic of a generative slide-language model" style="width:100%;height:auto">
+<figcaption>Two ways to connect slides and language. Top: a real zero-shot run with <a href="https://huggingface.co/vinid/plip">PLIP</a>, a CLIP model trained on pathology image–caption pairs; only the four text prompts were given, no labels and no training. Bottom: generative models, as a schematic; the answer text is an example of the kind of output, not a model output. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0).</figcaption>
 </figure>
 
 ### Contrastive models
 
 Contrastive vision-language models (PLIP, QuiltNet, CONCH) train an image encoder and a text encoder so that matching image-caption pairs end up close together in a shared space. Two uses follow directly:
 
-- **Zero-shot classification.** Write one text prompt per class ("an H&E image of lung adenocarcinoma", "... squamous cell carcinoma"), embed them, and assign each tile or slide to the closest prompt. No labelled training data needed. Accuracy is below supervised models but often surprisingly good.
+- **Zero-shot classification.** Write one text prompt per class ("an H&E image of lung adenocarcinoma", "... squamous cell carcinoma"), embed them, and assign each tile or slide to the closest prompt. No labelled training data needed. Accuracy is below supervised models but often surprisingly good. In the figure above, PLIP's tumour score ranks the tiles of the slide well (AUROC 0.95), but simply picking the best-matching prompt calls 60% of the non-tumour tiles "tumor": raw zero-shot scores are poorly calibrated, and in practice they need a threshold, better prompts or a few labelled examples.
 - **Retrieval.** Search a slide archive with text, or find similar cases for a query image.
 
 They also make good tile encoders for layer 1, which is why CONCH competes with vision-only models trained on much more data.
@@ -367,7 +206,7 @@ Putting the layers together, this is the shape almost every current system takes
 
 <figure>
 <img src="/assets/img/journal/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto">
-<figcaption>The common pipeline on one real slide. Steps 1–4 and 7–8 show real data: the slide, its tiles, real Phikon features and the pathologists' outline. Step 5 is schematic: the attention weights are illustrative, since training an aggregator needs many labelled slides. Step 7 uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
+<figcaption>The common pipeline on one real slide: read the top row left to right, then the bottom row right to left. Steps 1–4 and 8 show real data: the slide, its tiles, real Phikon features and the pathologists' outline. In step 5 the tiles are real but the attention weights are illustrative, and step 7 uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
 1. **Scan.** The glass slide is digitised by a slide scanner into a multi-resolution pyramid file (formats such as SVS, NDPI or MRXS; read with libraries such as OpenSlide).
