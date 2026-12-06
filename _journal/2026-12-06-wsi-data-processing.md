@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "A comprehensive guide to WSI data processing: from download to embeddings"
+title: "A comprehensive guide to WSI data processing"
 date: 2026-12-06
 tags: [pathology, medical-imaging, preprocessing, how-to]
 related_posts: false
