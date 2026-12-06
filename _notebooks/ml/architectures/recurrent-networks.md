@@ -152,7 +152,7 @@ Here $$[h_{t-1}, x_t]$$ is the concatenation of the previous output and the new 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/recurrent-networks-lstm-chain.png" alt="Three LSTM cells in a row, the outer two faded. In the middle cell, a horizontal line along the top carries the cell state through a multiply node and an add node; below it, four yellow boxes (sigma, sigma, tanh, sigma) read the previous output and the input x_t from a line along the bottom, and feed the multiply and add nodes; a tanh of the cell state is multiplied by the last gate to give the output h_t." width="640" loading="lazy">
 <figcaption>Figure 2. The LSTM unrolled over three steps, with the middle one drawn out. The line along the top is the cell c_t: it is only multiplied by the forget gate (×) and added to (+), never passed through a weight matrix. The four yellow boxes are the learned layers, from left to right f_t, i_t, the candidate c̃_t (tanh) and o_t, all reading [h_{t−1}, x_t] from the line along the bottom; h_t = o_t ⊙ tanh(c_t) leaves at the top.
-<span class="nb-credit">Reproduced from Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a>.</span></figcaption>
+<span class="nb-credit">Source: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a>.</span></figcaption>
 </figure>
 
 **Why gradients survive.** Along the cell path, ignoring the indirect dependence of the gates on $$c_{t-1}$$ through $$h_{t-1}$$,

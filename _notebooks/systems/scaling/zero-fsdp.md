@@ -64,7 +64,7 @@ Stage 1 alone removes three quarters of the memory, because optimizer state is 1
 <figure class="nb-fig">
 <img src="/assets/img/notebook/zero-fsdp-stage-memory.png" alt="Diagram with four rows, Baseline, P_os, P_os+g and P_os+g+p, each showing GPU 0, GPU i and GPU N-1 as stacked bars of parameters (blue), gradients (orange) and optimizer states (green). Baseline bars are full on every GPU; in later rows more of each bar is reduced to a thin slice per GPU. Columns on the right give the memory formula and the value for K = 12, 7.5B parameters and 64 GPUs: 120 GB, 31.4 GB, 16.6 GB and 1.9 GB." width="640" loading="lazy">
 <figcaption>Figure 1. The three stages for the example above, in the paper's notation (Ψ parameters, K = 12 bytes of optimizer state per parameter, N<sub>d</sub> = 64 GPUs). In the baseline every GPU holds all three kinds of state; P<sub>os</sub> (stage 1), P<sub>os+g</sub> (stage 2) and P<sub>os+g+p</sub> (stage 3) each leave one more of them as a 1/N<sub>d</sub> slice per GPU. The green optimizer state is the biggest block, which is why stage 1 already saves most of the memory.
-<span class="nb-credit">Reproduced from Rajbhandari et al. (2020), <a href="https://arxiv.org/abs/1910.02054">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Rajbhandari et al. (2020), <a href="https://arxiv.org/abs/1910.02054">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### A 7B model on one 8-GPU server
@@ -227,6 +227,14 @@ The same machinery covers the whole family:
 
 **Hybrid sharding** (HSDP) uses the network's shape. With groups of $$g$$ GPUs, typically one 8-GPU server, the weights are sharded only within the group, so all-gathers stay on NVLink. Across the $$p/g$$ groups the model is replicated, and each GPU all-reduces only the gradients of its own shard with the GPUs holding the same shard in other servers: about $$2\Psi/g$$ bytes per GPU over the slow network, instead of the full $$3\Psi$$. The price is memory: $$16N/g$$ instead of $$16N/p$$.
 
+Figure 3 draws this layout for two 8-GPU servers.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/zero-fsdp-hybrid-sharding.svg" alt="A FlatParameter split into eight shards numbered 0 to 7. Below, sixteen GPUs, ranks 0 to 15, in two rows of eight. Each row is a sharding group (pink); rank 0 to 7 hold shards 0 to 7, and ranks 8 to 15 also hold shards 0 to 7. Each column, such as ranks 0 and 8, is a replication group (blue) holding the same shard." width="560" loading="lazy">
+<figcaption>Figure 3. Hybrid sharding on 16 GPUs with groups of g = 8. Each row (a sharding group, typically one server) splits the flattened parameters into 8 shards, one per GPU, and all-gathers them over NVLink. Each column (a replication group) holds the same shard on different servers, so the gradients of that shard are all-reduced only between the two GPUs in the column.
+<span class="nb-credit">Source: Zhao et al. (2023), <a href="https://arxiv.org/abs/2304.11277">PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</a>, Fig. 4. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 ### Mixed precision inside FSDP
 FSDP usually keeps each shard of the parameters in fp32, casts it to bf16 *before* the all-gather (so the gather moves 2 bytes per parameter, not 4), runs the forward and backward in bf16, and reduce-scatters the gradients in bf16 or fp32. The sharded gradient and the Adam moments live in fp32. Bookkeeping per parameter: fp32 shard 4, fp32 gradient shard 4, Adam $$m$$ and $$v$$ 8, still 16 bytes divided by $$p$$, with the bf16 copies existing only while a unit is gathered.
 
@@ -242,8 +250,8 @@ Whether this is affordable is again a bandwidth question. For the 7B model under
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/zero-fsdp-offload-dataflow.png" alt="Left: a dataflow graph of one training step with nodes FWD, BWD, param update and float2half, and data nodes for 16-bit activations, parameters and gradients and 32-bit parameters, momentum and variance, with edges labelled 2M, 4M and 12M. Right: the same graph split into a GPU part holding a FWD-BWD super node and a CPU part holding an update super node with the 32-bit state, connected by a 2M gradient edge down and a 2M parameter edge up." width="640" loading="lazy">
-<figcaption>Figure 3. Where ZeRO-Offload cuts the training step, for a model with M parameters. Left: the dataflow of one step, with each edge labelled by its size in bytes. Right: forward and backward stay on the GPU; the fp32 parameters, momentum and variance and the update stay on the CPU. Only the 16-bit gradients (2M bytes) go down over PCIe and the 16-bit parameters (2M bytes) come back up; the 12M-byte traffic of the optimizer state never crosses the bus.
-<span class="nb-credit">From Ren et al. (2021), <a href="https://arxiv.org/abs/2101.06840">ZeRO-Offload: Democratizing Billion-Scale Model Training</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+<figcaption>Figure 4. Where ZeRO-Offload cuts the training step, for a model with M parameters. Left: the dataflow of one step, with each edge labelled by its size in bytes. Right: forward and backward stay on the GPU; the fp32 parameters, momentum and variance and the update stay on the CPU. Only the 16-bit gradients (2M bytes) go down over PCIe and the 16-bit parameters (2M bytes) come back up; the 12M-byte traffic of the optimizer state never crosses the bus.
+<span class="nb-credit">Source: Ren et al. (2021), <a href="https://arxiv.org/abs/2101.06840">ZeRO-Offload: Democratizing Billion-Scale Model Training</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
 ## When to add tensor parallelism

@@ -66,7 +66,7 @@ To generate, we need the reverse steps $$q(x_{t-1} \mid x_t)$$. These depend on 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/diffusion-models-ddpm-chain.png" alt="A chain of nodes from x_T on the left through x_t and x_{t-1} to x_0 on the right, joined by right-pointing arrows. The arrow from x_t to x_{t-1} is labelled p_theta(x_{t-1} given x_t); a dashed arrow back from x_{t-1} to x_t is labelled q(x_t given x_{t-1}). Thumbnails under x_T, x_{t-1} and x_0 show pure noise, a noisy face and a clean face photograph." width="680" loading="lazy">
 <figcaption>Figure 1. Diffusion as a chain of latent variables, from pure noise x_T (left) to data x_0 (right). The forward step q(x_t | x_{t−1}) (dashed) adds a little noise and is fixed; generation runs the learned reverse step p_θ(x_{t−1} | x_t) (solid) from noise to an image. The thumbnails show one image at three points of the chain.
-<span class="nb-credit">Reproduced from Ho, Jain and Abbeel (2020), <a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a>, Fig. 2.</span></figcaption>
+<span class="nb-credit">Source: Ho, Jain and Abbeel (2020), <a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a>, Fig. 2.</span></figcaption>
 </figure>
 
 **Small steps have Gaussian reverses.** When $$\beta_t$$ is small, the reverse step is close to a Gaussian, so the model can take the form
@@ -139,7 +139,7 @@ $$
 <figure class="nb-fig">
 <img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Left, a heat map of density over values from −3 to 3 (horizontal) and steps from z_100 at the bottom to x at the top, with several jagged light paths rising from bottom to top and three marked points z*_20, z*_10 and z*_3 on one path. Right, three plots at steps 3, 10 and 20, each with a narrow orange curve and a nearly identical narrow cyan curve near the marked point, above broad, low marginal curves." width="640" loading="lazy">
 <figcaption>Figure 2. Ancestral sampling with a trained model on 1-D data, T = 100. (a) The heat map is the model's marginal density at each step (noise z_100 at the bottom, data x at the top); the light curves are sampling paths, each started from a standard normal draw and moved up by repeated draws from the learned reverse step. (b) At three points z_t* on one path, the learned reverse distribution Pr(z_{t−1} | z_t*) (orange) almost coincides with the true one q(z_{t−1} | z_t*) (cyan), and both are far narrower than the marginal: each step removes only a little noise. The book writes z_t for what this note calls x_t.
-<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ### DDIM: fewer, deterministic steps
@@ -184,7 +184,7 @@ Running hundreds of steps on full-resolution pixels is expensive. **Latent diffu
 <figure class="nb-fig">
 <img src="/assets/img/notebook/diffusion-models-latent-diffusion.png" alt="Architecture diagram in three regions. Pixel space (red): an encoder E maps x to a latent z, and a decoder D maps a latent back to x-tilde. Latent space (green): a diffusion process takes z to z_T, and a denoising U-Net epsilon_theta with Q, K, V cross-attention blocks and skip connections maps z_T to z_{T-1}, repeated T−1 times. Conditioning (gray): semantic maps, text, representations or images pass through an encoder tau_theta whose output feeds the cross-attention blocks or is concatenated to the input." width="600" loading="lazy">
 <figcaption>Figure 3. Latent diffusion. An encoder ℰ compresses the image x to a latent z; the forward process and the denoising U-Net ε_θ work entirely on latents, and the decoder 𝒟 turns the final latent into pixels once. Conditioning inputs (text, semantic maps, images) are encoded by τ_θ and enter the U-Net through cross-attention (the Q/KV blocks) or by concatenation.
-<span class="nb-credit">Reproduced from Rombach et al. (2021), <a href="https://arxiv.org/abs/2112.10752">High-Resolution Image Synthesis with Latent Diffusion Models</a>, Fig. 3.</span></figcaption>
+<span class="nb-credit">Source: Rombach et al. (2021), <a href="https://arxiv.org/abs/2112.10752">High-Resolution Image Synthesis with Latent Diffusion Models</a>, Fig. 3.</span></figcaption>
 </figure>
 
 Diffusion also links to reinforcement learning, the next chapter. The chain of denoising steps can be treated as a sequence of actions, which lets a trained model be fine-tuned with [[Policy Gradients]] to maximize a reward (aesthetic scores, prompt alignment), and diffusion models are used in robotics to model multi-modal action distributions.

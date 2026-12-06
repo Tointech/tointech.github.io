@@ -19,7 +19,7 @@ Figure 1 shows the same failure on samples. In the bottom row the two variables 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Twenty-one small scatter plots in three rows, each titled with its Pearson r and MIC. Top row: Gaussian clouds with r from 1 to −1, where MIC falls from 1.0 to 0.1 and back. Middle row: perfect straight lines of different slopes, MIC 1.0 for all except the horizontal line. Bottom row: nonlinear shapes such as a sine wave, rotated squares, a parabola, an X, a circle and four clusters, all with r between −0.0 and 0.1 but MIC up to 0.8." width="680" loading="lazy">
 <figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both measures track the strength of the linear trend. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the sine and 0.6 for the circle, because knowing x does narrow down y.
-<span class="nb-credit">From Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. Figure file MIT licence (probml/pml-book).</span></figcaption>
+<span class="nb-credit">Source: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. Figure file MIT licence (probml/pml-book).</span></figcaption>
 </figure>
 
 We want a measure that is zero exactly when the variables are independent and that grows with how much one reveals about the other, whatever the shape of the relationship. [[Entropy]] gives it directly.

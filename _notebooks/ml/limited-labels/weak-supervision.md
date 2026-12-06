@@ -144,6 +144,14 @@ $$
 
 taking the positive root by assuming LFs are better than random. For the spam LFs, $$\mu = (0.9, 0.2, 0.2)$$, so the observed agreement products would be $$0.18$$, $$0.18$$ and $$0.04$$, and $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, i.e. $$a_1 = 0.95$$: the LF that agrees most with the others is recognised as the most accurate. Snorkel fits the generative model by maximising the marginal likelihood of $$\Lambda$$ (or with a matrix-completion method based on the same moments); closed-form triplet estimates like the one above are a fast alternative. The estimates need enough LFs, enough overlap, and LFs that are not all copies of one heuristic: two correlated LFs look like independent confirmations and get double-counted, which is why modelling dependencies matters.
 
+Whether the label model is worth fitting depends on how many LFs vote on each example (Figure 2). With very few LFs most examples get one vote or none, so there is nothing to weigh; with very many, the majority is almost always right anyway. The gain from learned weights is largest in between.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Line plot of modelling advantage, from 0 to 0.2, against the number of labelling functions on a log axis from 1 to 1000. Two vertical lines split the axis into low density (choose MV) below about 6 LFs, mid density (choose GM) from about 6 to 150, and high density (choose MV) above. The learned generative model's advantage (red) rises from 0 to a peak of about 0.08 near 25 to 40 LFs and falls back to 0 by about 250. The optimal model (green) and the optimizer's upper bound (orange) have the same hump shape, higher; a low-density bound (blue) rises steeply on the left." width="520" loading="lazy">
+<figcaption>Figure 2. How much label accuracy a learned label model gains over majority vote (the "modelling advantage"), against the number of labelling functions, on synthetic data where each LF is 75% accurate and votes on 10% of examples. The learned model (red) helps only in the middle regime; with few LFs (left) or many (right) majority vote is as good. The other curves are the gain of the optimal weights (green) and bounds used by Snorkel to decide whether to fit the model at all.
+<span class="nb-credit">Source: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption>
+</figure>
+
 ### Why train an end model on the soft labels
 Once every example has a probabilistic label $$\tilde p_i = P(y \mid \Lambda_i)$$, train an ordinary network on the raw inputs with the expected cross-entropy, a **noise-aware loss**:
 

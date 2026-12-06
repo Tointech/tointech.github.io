@@ -86,7 +86,7 @@ Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that i
 <figure class="nb-fig">
 <img src="/assets/img/notebook/k-nearest-neighbors-cifar10-pixel-tsne.jpg" alt="Several hundred small CIFAR-10 thumbnails (cars, trucks, ships, planes, horses, dogs, cats, birds, frogs) arranged in a two-dimensional cloud on a black background. Images with similar colours sit together: bright and sky-blue images in one area, green outdoor scenes in another, dark images in another, with different object classes mixed within each area." width="640" loading="lazy">
 <figcaption>Figure 2. CIFAR-10 images embedded in two dimensions with t-SNE so that nearby images are close in L2 pixel distance. Look within any small patch: it mixes cars, animals and planes that share a colour scheme or background, which is exactly what a kNN classifier on raw pixels would treat as "similar".
-<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, "k-Nearest Neighbor Classifier". MIT.</span></figcaption>
+<span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, "k-Nearest Neighbor Classifier". MIT.</span></figcaption>
 </figure>
 
 ### The curse of dimensionality

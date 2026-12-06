@@ -176,13 +176,21 @@ Each factor of the size formula has been attacked.
 - **Fewer tokens ($$t$$).** Sliding-window attention lets each token attend only to the last $$W$$ tokens, so the cache stops growing at $$W$$ per layer; some models alternate window layers with full-attention layers. Eviction schemes drop tokens judged unimportant, at some risk to quality.
 - **Fewer layers holding their own cache.** Some architectures share one layer's keys and values across neighbouring layers.
 
+Figure 2 shows the first of these: how many key and value heads the queries share.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/kv-cache-gqa.png" alt="Three panels of coloured bars for values (orange), keys (red) and queries (blue). Multi-head: eight value heads, eight key heads and eight query heads, each query linked to its own key. Grouped-query: four value and four key heads, each linked to a pair of the eight query heads. Multi-query: one value and one key head, linked to all eight query heads." width="640" loading="lazy">
+<figcaption>Figure 2. Multi-head, grouped-query and multi-query attention with eight query heads. Only keys and values (red and orange) are cached, so the cache shrinks with the number of KV heads: by 2× for the four groups drawn here, and by 8× for multi-query attention, while every query head is kept.
+<span class="nb-credit">Source: Ainslie et al. (2023), <a href="https://arxiv.org/abs/2305.13245">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+</figure>
+
 ### Paged memory
-A cache that grows one token at a time is awkward to allocate. A naive server reserves a contiguous buffer for the maximum length of each request up front. Most requests end far earlier, so much of the reserved memory is never used, and the gaps between buffers of different sizes fragment the rest. Figure 2 shows the three kinds of waste.
+A cache that grows one token at a time is awkward to allocate. A naive server reserves a contiguous buffer for the maximum length of each request up front. Most requests end far earlier, so much of the reserved memory is never used, and the gaps between buffers of different sizes fragment the rest. Figure 3 shows the three kinds of waste.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kv-cache-fragmentation.svg" alt="A row of memory slots holding the KV cache of two requests. Request A: seven slots for its prompt tokens, one slot for the token being generated, two reserved slots for future tokens, then 2038 slots that will never be used. Then two empty slots between the buffers, labelled external fragmentation. Request B: three prompt slots, one current slot, one reserved slot, then 507 slots never used." width="680" loading="lazy">
-<figcaption>Figure 2. KV cache memory under contiguous pre-allocation, for two requests (one word per slot). Each buffer is sized for the maximum length, so beyond the slots in use it holds <em>reserved</em> slots that will be filled later, and a long tail that the request ends before reaching (<em>internal fragmentation</em>: 2038 slots for request A, 507 for B). The gap between the two buffers is too small for another request (<em>external fragmentation</em>). Paging removes the tail and the gaps.
-<span class="nb-credit">From Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
+<figcaption>Figure 3. KV cache memory under contiguous pre-allocation, for two requests (one word per slot). Each buffer is sized for the maximum length, so beyond the slots in use it holds <em>reserved</em> slots that will be filled later, and a long tail that the request ends before reaching (<em>internal fragmentation</em>: 2038 slots for request A, 507 for B). The gap between the two buffers is too small for another request (<em>external fragmentation</em>). Paging removes the tail and the gaps.
+<span class="nb-credit">Source: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
 vLLM's **PagedAttention** borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens by default), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be **shared**: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. **Prefix caching** keeps such blocks around between requests so a repeated prompt skips its prefill.

@@ -49,7 +49,7 @@ Figure 1 puts the two routes next to the attention pooling of the next section.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/multiple-instance-learning-pooling-architectures.png" alt="Three rows of network diagrams, each starting from a stack of instance images passed through CNN and fully connected layers to one feature vector per instance. (a) A further FCN gives one score per instance (red squares), and an MIL pooling arrow turns them into a single bag output. (b) An MIL pooling arrow turns the instance vectors into one bag vector (blue bar), which an FCN maps to the bag output. (c) A small network computes weights a1, a2 to aK from the instance vectors; the weighted vectors are summed into the bag vector, which an FCN maps to the output." width="640" loading="lazy">
 <figcaption>Figure 1. Three ways to build a deep MIL network. (a) Instance-level: classify each instance, then pool the instance scores. (b) Embedding-level: pool the instance embeddings into a bag vector, then classify it. (c) Attention-based: embedding-level pooling with weights a<sub>k</sub> computed by a small network from each embedding, so the pool is a learned weighted average.
-<span class="nb-credit">Reproduced from Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption>
+<span class="nb-credit">Source: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption>
 </figure>
 
 ## Max and mean pooling, and one positive in five instances
@@ -99,7 +99,7 @@ When instances have positions (patches of an image, segments of a video, sentenc
 <figure class="nb-fig">
 <img src="/assets/img/notebook/multiple-instance-learning-mnist-bag-attention.png" alt="A bag of 13 MNIST digit images in two rows: 1, 9, 6, 5, 4, 9, 5 and 7, 9, 2, 0, 5, 9, each with its attention weight printed below. The four images of the digit 9 are outlined in red and have weights between 0.23 and 0.28; every other digit has a weight below 0.0001." width="520" loading="lazy">
 <figcaption>Figure 2. Attention weights a<sub>k</sub> for a bag of MNIST digits whose label is positive if it contains a 9. The model was trained with bag labels only, yet it puts almost all of the weight on the four 9s (red boxes), roughly a quarter each, and next to none on the other digits.
-<span class="nb-credit">Reproduced from Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption>
+<span class="nb-credit">Source: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption>
 </figure>
 
 ## Beyond independent instances

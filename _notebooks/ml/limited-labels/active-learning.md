@@ -150,7 +150,7 @@ Figure 2 shows how these scores compare on a real problem: MNIST digits with a s
 <figure class="nb-fig">
 <img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Test accuracy in percent, 80 to 100, against the number of acquired images, 0 to 1000, for five acquisition functions. BALD, Var Ratios and Max Entropy rise fastest, reaching about 94% by 300 images and about 97.5% by 1000. Mean STD and Random overlap below them, reaching about 92% at 500 images and about 95% at 1000." width="520" loading="lazy">
 <figcaption>Figure 2. MNIST test accuracy (vertical axis, %) against the number of images acquired from the pool (horizontal axis) for five acquisition functions, each computed from MC-dropout samples. BALD, variation ratios and max entropy reach a given accuracy with roughly half the labels that random sampling needs; mean standard deviation does no better than random. The gap is widest early, when labels are scarcest.
-<span class="nb-credit">Reproduced from Gal, Islam &amp; Ghahramani (2017), <a href="https://arxiv.org/abs/1703.02910">Deep Bayesian Active Learning with Image Data</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Gal, Islam &amp; Ghahramani (2017), <a href="https://arxiv.org/abs/1703.02910">Deep Bayesian Active Learning with Image Data</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Expected model change
@@ -177,6 +177,12 @@ $$
 $$
 
 This is the $$k$$-center problem, NP-hard, but the greedy algorithm is a 2-approximation: repeat $$b$$ times, pick the pool point farthest from all labelled and already chosen points, and add it.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/active-learning-core-set-cover.png" alt="Diagram: about twenty red dots scattered in the plane and four blue dots, each blue dot at the centre of a large black circle of the same radius delta s, drawn as an arrow. The four overlapping circles together contain every red dot." width="420" loading="lazy">
+<figcaption>Figure 3. The covering picture behind core-set selection. Blue points are the labelled set, red points the rest of the pool; every red point lies within distance δ<sub>s</sub> of some blue point. Sener and Savarese show that the average loss on the whole pool then differs from the loss on the labelled points by at most O(δ<sub>s</sub>) plus a term that shrinks with pool size, so choosing the batch to make δ<sub>s</sub> small is the k-center problem above.
+<span class="nb-credit">Source: Sener &amp; Savarese (2018), <a href="https://arxiv.org/abs/1708.00489">Active Learning for Convolutional Neural Networks: A Core-Set Approach</a>, Fig. 1.</span></figcaption>
+</figure>
 
 A one-dimensional example: the pool is $$\{1, 2, 10, 11, 20\}$$ and $$\mathcal{L} = \{0\}$$, with $$b = 3$$. Distances to the nearest chosen point are 1, 2, 10, 11, 20, so pick 20. Now the distances are 1, 2, 10, 9: pick 10. Now 1, 2, 1: pick 2. The batch $$\{20, 10, 2\}$$ covers the line, while an uncertainty score that happened to peak around 10 and 11 would have spent two labels on one region. Core-set uses no uncertainty at all; it works best with good embeddings and moderate dimension, and the pairwise distances get expensive for very large pools.
 

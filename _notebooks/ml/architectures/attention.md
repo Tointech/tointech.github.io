@@ -18,7 +18,7 @@ So the new representation of *it* becomes mostly the value of *animal*, plus a l
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Attention visualisation for the sentence 'The animal didn't cross the street because it was too tired', split into word pieces and listed twice. Lines run from the token 'it' in the right-hand list to every token in the left-hand list; the shading is strongest for 'The' and 'animal' and weaker for the rest." width="400" loading="lazy">
 <figcaption>Figure 1. The lookup in a trained model: attention from the token "it" in one head of the fifth layer of a Transformer translation model, for the sentence above. The strongest weights go to "The animal", so the new representation of "it" is built mostly from their values.
-<span class="nb-credit">From Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption>
+<span class="nb-credit">Source: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption>
 </figure>
 
 ## Scaled dot-product attention
@@ -186,7 +186,7 @@ The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-multi-head.svg" alt="Block diagram: queries, keys and values each feed several groups of three fully connected (FC) layers; each group feeds its own attention block; the outputs of all attention blocks are concatenated and passed through a final FC layer." width="520" loading="lazy">
 <figcaption>Figure 3. Multi-head attention as a block diagram. Each head has its own three projections (the FC boxes: W_Q, W_K and W_V of head r) and runs attention independently; the h outputs are concatenated and mixed by one more linear layer, W_O.
-<span class="nb-credit">From Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 **What heads learn.** Studies of trained models find recognisable patterns: *previous-token* heads; heads that link words in a syntactic relation (a verb to its object, a determiner to its noun); coreference heads ("it" → "animal"); and *induction heads*, which find the previous occurrence of the current token and copy what followed it (… A B … A → predict B), a mechanism behind [[In-Context Learning]]. Many heads are less clean than this, and a sizeable fraction can often be removed after training with little loss. Treat such stories with care, though: an attention map shows where information was mixed from in one layer, not why the model made its prediction.
@@ -203,7 +203,7 @@ Each of the $$n$$ tokens reads from the $$m$$ source tokens; no causal mask is n
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Grayscale matrix with the English words 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;' along the top and the French words 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;' down the side. Bright cells run mostly along the diagonal, except for a block where 'zone économique européenne' links to 'European Economic Area' in reverse order." width="420" loading="lazy">
 <figcaption>Figure 4. Learned cross-attention weights of an English-to-French translation model. Each row is one generated French word, each column a source English word, and brighter cells mean larger weights. The weights mostly follow the diagonal, but "zone économique européenne" reads "European Economic Area" in reverse order, following French word order. The alignment is never supervised; it is learned from sentence pairs alone. (This early model is an RNN with additive scores rather than a Transformer, but its weights play the same role as each row of the softmax above.)
-<span class="nb-credit">Reproduced from Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
+<span class="nb-credit">Source: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
 ## Sharing keys and values: MQA and GQA

@@ -96,6 +96,14 @@ $$
 
 For a plain chain in which each layer's only activation is its output ($$c = A$$), $$k^\star = \sqrt{L}$$ and the memory falls from $$LA$$ to $$2\sqrt{L}\,A$$: **memory grows like $$\sqrt{L}$$ instead of $$L$$**. The compute cost does not depend on $$k$$: whatever the segment length, each layer is recomputed exactly once, so the price is always one extra forward pass.
 
+Chen et al. checked the prediction on residual networks of 100 to 1,000 layers (Figure 1). Ordinary training, and memory-sharing tricks that only save a constant factor, grow in proportion to depth; with the sublinear plan, ten times more layers cost only about 2.5 times more memory, close to the $$\sqrt{10} \approx 3.2$$ of the formula.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Log-log plot of intermediate feature map memory in GB against number of layers from about 100 to 1024 for deep residual networks. Four parallel straight lines with slope one: no optimization from about 16 to 140 GB, inplace, sharing, and drop bn, relu from about 4.5 to 34 GB. A much flatter line, sublinear plan, rises only from about 1.6 to 4 GB." width="480" loading="lazy">
+<figcaption>Figure 1. Feature-map memory of deep residual networks against depth, on log-log axes, from each method's memory plan. Without optimization, and with in-place operations or memory sharing, memory grows in proportion to the number of layers (parallel lines of slope 1, shifted down by a constant factor). The √L checkpointing plan (blue) has a much flatter slope, close to the ½ predicted above.
+<span class="nb-credit">Source: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption>
+</figure>
+
 ### Why Transformers checkpoint every layer
 A Transformer layer is not a plain chain link. Its input is $$2sbd$$ bytes, but its internal activations are $$34\,sbd$$, 17 times more. So $$c/A = 2/34$$ and
 
@@ -128,7 +136,7 @@ The optimum is at about one layer per segment. Checking the integers: $$M(1) = (
 <text class="ts" x="165.6" y="107.3">equal-size layers</text>
 <text class="ts" x="371.1" y="178.9">Transformer layers</text>
 </svg>
-<figcaption>Figure 1. Peak activation memory with checkpoints every k layers, for 32 layers, relative to storing everything. Blue: a chain of equal layers whose only activation is the output; the optimum k = √32 ≈ 5.7 keeps 35% of the memory. Orange: Transformer layers, whose internal activations are 17 times their input; the optimum is near k = 1 and keeps only 9%.</figcaption>
+<figcaption>Figure 2. Peak activation memory with checkpoints every k layers, for 32 layers, relative to storing everything. Blue: a chain of equal layers whose only activation is the output; the optimum k = √32 ≈ 5.7 keeps 35% of the memory. Orange: Transformer layers, whose internal activations are 17 times their input; the optimum is near k = 1 and keeps only 9%.</figcaption>
 </figure>
 
 Applying the idea recursively (checkpoint within segments, and within those) brings memory down to $$O(\log L)$$ at the cost of $$O(L \log L)$$ compute, which Chen et al. also describe. In practice the per-layer scheme is already so cheap in memory that the recursion is rarely worth its extra forward passes.
@@ -147,8 +155,8 @@ which for $$s = d = 4096$$ is $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reduc
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Block diagram of a self-attention layer: input X, a linear layer XW producing Q, K and V, a matrix product of Q and K, softmax, dropout, and a product with V giving output Y. A red dashed outline encloses Q, K, V, the two products, softmax and dropout." width="600" loading="lazy">
-<figcaption>Figure 2. The region of a self-attention block that selective recomputation drops (red dashed line): the score matmul, softmax, dropout and the product with V. These produce the s × s tensors of the 5as²b term but cost little to recompute from the stored Q, K and V; the linear projection outside the region is kept.
-<span class="nb-credit">Reproduced from Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption>
+<figcaption>Figure 3. The region of a self-attention block that selective recomputation drops (red dashed line): the score matmul, softmax, dropout and the product with V. These produce the s × s tensors of the 5as²b term but cost little to recompute from the stored Q, K and V; the linear projection outside the region is kept.
+<span class="nb-credit">Source: Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption>
 </figure>
 
 ### Pointwise ops
@@ -156,12 +164,12 @@ Within the remaining $$34\,sbd$$, some tensors are outputs of matmuls (Q, K, V, 
 
 This "save the matmul outputs, recompute the pointwise ops" policy is what JAX offers as `jax.checkpoint` with `policy=jax.checkpoint_policies.checkpoint_dots`, what recent PyTorch versions allow through per-op selective checkpointing policies, and roughly what the partitioner of `torch.compile` chooses on its own when it fuses pointwise ops ([[Kernels and Compilers]]).
 
-Figure 3 compares the three policies for an 8B model as the sequence grows.
+Figure 4 compares the three policies for an 8B model as the sequence grows.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Three panels of stacked bars for an 8B model at sequence lengths 1024, 2048, 4096 and 8192, titled Recomputation None, selective and full. Each bar stacks model parameters, gradients and optimizer states, about 100 GB together, plus activations in orange; a red line marks 80 GB. With no recomputation activations grow to about 350 GB at 8192 tokens; with selective recomputation they stay below about 35 GB; with full recomputation they are barely visible." width="680" loading="lazy">
-<figcaption>Figure 3. Estimated memory of an 8B model (no sharding) against sequence length under three recomputation policies. Without recomputation the activations (orange) grow quadratically with the sequence because of the attention scores and dominate at 8192 tokens. Selective recomputation removes that term and leaves a small, linearly growing remainder; full recomputation removes almost all activation memory, at the cost of a whole extra forward pass. The parameters, gradients and optimizer states alone already exceed the 80 GB line, which is what [[ZeRO and FSDP]] addresses.
-<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption>
+<figcaption>Figure 4. Estimated memory of an 8B model (no sharding) against sequence length under three recomputation policies. Without recomputation the activations (orange) grow quadratically with the sequence because of the attention scores and dominate at 8192 tokens. Selective recomputation removes that term and leaves a small, linearly growing remainder; full recomputation removes almost all activation memory, at the cost of a whole extra forward pass. The parameters, gradients and optimizer states alone already exceed the 80 GB line, which is what [[ZeRO and FSDP]] addresses.
+<span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption>
 </figure>
 
 ## In PyTorch

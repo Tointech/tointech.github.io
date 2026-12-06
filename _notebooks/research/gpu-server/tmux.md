@@ -79,6 +79,14 @@ The things a tmux server holds are organised in three levels:
 - A session has **windows**, like browser tabs, listed in the status bar at the bottom. One for the editor, one for training, one for monitoring.
 - A window is split into **panes**, several terminals visible side by side.
 
+Figure 2 shows what this looks like in a terminal.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/tmux-window-with-panes.png" alt="Screenshot of a terminal window running tmux. The window is split into three panes: the top half runs the Emacs editor, the bottom left pane shows an empty shell prompt, and the bottom right pane shows the start of the tmux manual page. A green status line along the bottom shows [0] and 0:emacs-26.3* on the left and the host name, time and date on the right." width="640" loading="lazy">
+<figcaption>Figure 2. One tmux window split into three panes: an editor on top, a shell at the bottom left and a manual page at the bottom right, each its own terminal running under the tmux server. The status line at the bottom shows the session name in brackets ([0]), then the window list, where the asterisk marks the current window (0:emacs-26.3), and on the right the host name and time.
+<span class="nb-credit">Source: the tmux project documentation, <a href="https://github.com/tmux/tmux/wiki/Getting-Started">tmux wiki: Getting Started</a>.</span></figcaption>
+</figure>
+
 `screen` is an older program built on the same idea. If a server has only screen: `screen -S name` to start, Ctrl-a then d to detach, `screen -r name` to reattach. Everything below uses tmux.
 
 ## Sessions: start, detach, attach

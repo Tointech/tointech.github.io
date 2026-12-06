@@ -159,7 +159,7 @@ If unlabelled target inputs are available during training, you can push the mode
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distribution-shift-gradient-reversal.png" alt="Network diagram. An input x passes through a green feature extractor G_f to features f, which feed two heads: a blue label predictor G_y ending in the class label y and loss L_y, and, through a gradient reversal layer, a pink domain classifier G_d ending in the domain label d and loss L_d. Backward arrows show the gradient of L_y reaching the feature extractor unchanged, and the gradient of L_d reaching it multiplied by minus lambda." width="640" loading="lazy">
 <figcaption>Figure 2. Domain-adversarial training. The feature extractor (green) feeds a label predictor (blue) and a domain classifier (pink). In the backward pass the label loss trains the features as usual, while the domain loss arrives through the gradient reversal layer multiplied by −λ: the domain head gets better at telling domains apart, and the features are pushed to make that impossible.
-<span class="nb-credit">Reproduced from Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Domain generalization: no target data
@@ -169,6 +169,14 @@ Often you must ship a model to sites, devices or users you have never seen. **Do
 ### Test-time adaptation
 
 A third option adapts the model on the deployment batch itself, without labels. The simplest form recomputes [[Initialization and Normalization|batch-normalization]] statistics on target data, so that features are re-centred for the new domain. **TENT** (Wang et al., 2021) goes further and updates only the normalization's scale and shift parameters to minimize the entropy of the model's predictions on the target batch. Both are cheap; both can fail silently when the batch is small or contains one class only, so they need monitoring like everything else.
+
+Why minimizing entropy should help at all is an empirical observation, shown in Figure 3: on shifted data, the model's confident predictions are much more often right than its uncertain ones, so pushing predictions toward confidence tends to push them toward the right answer. The same relation makes the average prediction entropy a useful label-free quantity to monitor in deployment.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/distribution-shift-entropy-vs-error.png" alt="Bar chart of error in percent against prediction entropy in ten bins from 0 to 1. The error rises steadily from about 17% in the lowest-entropy bin to about 45% in the second, 64% in the fourth and 88% in the highest-entropy bin." width="440" loading="lazy">
+<figcaption>Figure 3. Error rate of a classifier on corrupted CIFAR-100 images (CIFAR-100-C), with test predictions grouped by their entropy. Predictions with entropy below 0.1 are wrong 17% of the time, those above 0.9 are wrong 88% of the time. Entropy is computed without labels, which is what lets TENT use it as a training signal on the target batch.
+<span class="nb-credit">Source: Wang, Shelhamer, Liu, Olshausen and Darrell (2021), <a href="https://arxiv.org/abs/2006.10726">Tent: Fully Test-Time Adaptation by Entropy Minimization</a>, Fig. 1.</span></figcaption>
+</figure>
 
 ## Input-style shift: normalize or augment
 
@@ -195,8 +203,8 @@ The **WILDS** benchmark collects real shifts of this kind, with domains such as 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distribution-shift-iwildcam-locations.jpg" alt="Grid of camera-trap photos with species labels. Train section: photos from location 1 (a black-and-white scene with vulturine guineafowl, a close-up of a cow), location 2 (elephants and cows at a waterhole in daylight) and location 245 (dark forest frames, one labelled unknown, one with a pig-tailed macaque). Test (ID) section: new photos from the same three locations (giraffe, impala, sun bear). Test (OOD) section: photos from location 246, not seen in training, of a wild horse and a great curassow on a forest floor." width="600" loading="lazy">
-<figcaption>Figure 3. Holding out whole sites, in the iWildCam camera-trap dataset of WILDS. Each location d has its own background, lighting and camera. The in-distribution test set (ID) uses new photos from training locations; the out-of-distribution test set (OOD) uses locations never seen in training, which is the question that matters at deployment.
-<span class="nb-credit">Reproduced from Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption>
+<figcaption>Figure 4. Holding out whole sites, in the iWildCam camera-trap dataset of WILDS. Each location d has its own background, lighting and camera. The in-distribution test set (ID) uses new photos from training locations; the out-of-distribution test set (OOD) uses locations never seen in training, which is the question that matters at deployment.
+<span class="nb-credit">Source: Koh et al. (2021), <a href="https://arxiv.org/abs/2012.07421">WILDS: A Benchmark of in-the-Wild Distribution Shifts</a>, Fig. 3.</span></figcaption>
 </figure>
 
 ## Learn more

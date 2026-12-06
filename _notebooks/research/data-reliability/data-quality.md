@@ -26,7 +26,13 @@ Before any of the fixes below, look at the data. Open fifty random examples per 
 
 ## Duplicates and near-duplicates
 
-Duplicates do two kinds of harm. Inside the training set they waste compute and overweight whatever is repeated: a language model trained on a corpus where one boilerplate page appears ten thousand times will memorize it. Across the split they inflate the test score, because the model is tested on what it has already seen ([[Train, Validation and Test Sets]] calls this leakage). Deduplicating web text has been reported to reduce verbatim memorization and to save training steps without hurting quality (Lee et al., 2021).
+Duplicates do two kinds of harm. Inside the training set they waste compute and overweight whatever is repeated: a language model trained on a corpus where one boilerplate page appears ten thousand times will memorize it. Across the split they inflate the test score, because the model is tested on what it has already seen ([[Train, Validation and Test Sets]] calls this leakage). Deduplicating web text has been reported to reduce verbatim memorization and to save training steps without hurting quality (Lee et al., 2021). Figure 1 shows the memorization effect.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/data-quality-duplicates-memorization.png" alt="Horizontal bar chart. Rows are prompt sources: train dup, train unique, valid in train, valid unique. For each, three bars give the fraction of language-model continuations that match the true continuation, for models trained on the original data, on NearDup-deduplicated data and on ExactSubstr-deduplicated data. For train dup the original model reaches about 0.40 against about 0.08 for both deduplicated models; for valid in train about 0.25 against about 0.06. For the unique prompts all bars are near 0.01." width="520" loading="lazy">
+<figcaption>Figure 1. How often a language model reproduces its training text. Each prompt is the first 32 tokens of a document; a continuation counts as a match if its edit similarity to the document's real continuation is above 0.8. For documents that have near-duplicates in the training set (train dup, and validation documents with a copy in train), the model trained on the original C4 corpus reproduces about 40% and 25% of them; models trained on deduplicated versions reproduce about 8% and 6%. Unique documents are almost never reproduced.
+<span class="nb-credit">Source: Lee et al. (2021), <a href="https://arxiv.org/abs/2107.06499">Deduplicating Training Data Makes Language Models Better</a>, Fig. 3.</span></figcaption>
+</figure>
 
 ### Exact duplicates: hash after normalizing
 
@@ -100,7 +106,7 @@ With $$b = 20$$ and $$r = 5$$ (100 hashes), a pair at $$s = 0.8$$ is caught with
 <text class="ts" x="185.0" y="238.1">0.047</text>
 <text class="ts" x="378.0" y="46.0">0.9996</text>
 </svg>
-<figcaption>Figure 1. A single MinHash agrees with probability equal to the Jaccard similarity (dashed). Banding 100 hashes into 20 bands of 5 turns that line into a steep S-curve: pairs above about 0.55 are almost always compared, pairs below 0.3 almost never.</figcaption>
+<figcaption>Figure 2. A single MinHash agrees with probability equal to the Jaccard similarity (dashed). Banding 100 hashes into 20 bands of 5 turns that line into a steep S-curve: pairs above about 0.55 are almost always compared, pairs below 0.3 almost never.</figcaption>
 </figure>
 
 ### Images and embeddings
@@ -131,12 +137,12 @@ $$
 
 For $$\varepsilon < 0.5$$ this is an increasing function of $$p$$, and $$\tilde p = 0.5$$ exactly when $$p = 0.5$$. So a model that learns the noisy posterior perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary. What it does is squeeze the probabilities into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]], and it adds variance: with a finite training set, a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
 
-Figure 2 shows the memorization experiment.
+Figure 3 shows the memorization experiment.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-random-labels.png" alt="Three line plots for CIFAR-10. Left: average training loss against thousand steps for true labels, shuffled pixels, random pixels, Gaussian inputs and random labels; every curve reaches zero, true labels by about 5 thousand steps and random labels last, by about 15 thousand. Middle: time to overfit against label corruption from 0 to 1 for Inception, AlexNet and an MLP; it rises with corruption, for Inception from 1 to about 3.6. Right: test error against label corruption; it starts between 0.13 and 0.5 at zero corruption, depending on the model, and rises to 0.9, the chance level marked by a red dashed line." width="680" loading="lazy">
-<figcaption>Figure 2. Networks fit noise. (a) Training loss on CIFAR-10 reaches zero even with random labels or random pixels; it only takes longer. (b) The time to fit the training set grows with the fraction of corrupted labels, by up to about 3.5 times. (c) Test error grows steadily with the corruption, up to chance level (red dashed line) when every label is random. Wrong labels are memorized, not averaged out.
-<span class="nb-credit">Reproduced from Zhang, Bengio, Hardt, Recht and Vinyals (2017), <a href="https://arxiv.org/abs/1611.03530">Understanding Deep Learning Requires Rethinking Generalization</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 3. Networks fit noise. (a) Training loss on CIFAR-10 reaches zero even with random labels or random pixels; it only takes longer. (b) The time to fit the training set grows with the fraction of corrupted labels, by up to about 3.5 times. (c) Test error grows steadily with the corruption, up to chance level (red dashed line) when every label is random. Wrong labels are memorized, not averaged out.
+<span class="nb-credit">Source: Zhang, Bengio, Hardt, Recht and Vinyals (2017), <a href="https://arxiv.org/abs/1611.03530">Understanding Deep Learning Requires Rethinking Generalization</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Noisy test labels cap what you can measure
@@ -215,8 +221,8 @@ With $$\gamma = 2$$, an easy example at $$p_t = 0.9$$ has its loss multiplied by
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-focal-loss.png" alt="Line plot of loss against the probability of the ground-truth class, from 0 to 1, for gamma equal to 0, 0.5, 1, 2 and 5. All curves start high near probability 0 and fall to 0 at probability 1; larger gamma curves lie lower and reach nearly zero sooner. A brace marks probabilities from 0.6 to 1 as well-classified examples." width="480" loading="lazy">
-<figcaption>Figure 3. Focal loss against the predicted probability of the true class. γ = 0 is the ordinary cross-entropy. As γ grows, the loss on well-classified examples (p<sub>t</sub> above about 0.6) is pushed toward zero, while hard examples near p<sub>t</sub> = 0 keep most of their loss.
-<span class="nb-credit">Reproduced from Lin, Goyal, Girshick, He and Dollár (2017), <a href="https://arxiv.org/abs/1708.02002">Focal Loss for Dense Object Detection</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. Focal loss against the predicted probability of the true class. γ = 0 is the ordinary cross-entropy. As γ grows, the loss on well-classified examples (p<sub>t</sub> above about 0.6) is pushed toward zero, while hard examples near p<sub>t</sub> = 0 keep most of their loss.
+<span class="nb-credit">Source: Lin, Goyal, Girshick, He and Dollár (2017), <a href="https://arxiv.org/abs/1708.02002">Focal Loss for Dense Object Detection</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Evaluate with metrics that see the rare class

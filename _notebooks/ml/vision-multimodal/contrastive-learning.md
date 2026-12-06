@@ -67,7 +67,7 @@ Two reasons, both checkable with numbers. First, the task gets harder and more i
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Grouped bar chart of top-1 accuracy (50 to 70 percent) against training epochs from 100 to 1000, with six bars per group for batch sizes 256 to 8192. At 100 epochs accuracy rises from about 57.5 for batch 256 to about 64.8 for batch 8192; at 1000 epochs all batch sizes lie between about 67 and 69." width="560" loading="lazy">
 <figcaption>Figure 1. Batch size in SimCLR: linear-evaluation top-1 accuracy on ImageNet (ResNet-50) for batch sizes 256 to 8192 and 100 to 1000 training epochs. Larger batches, with more negatives per anchor, help most when training is short (about 57.5% against 64.8% at 100 epochs); with longer training the gap narrows, since more epochs also show each image more negatives.
-<span class="nb-credit">Reproduced from Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption>
+<span class="nb-credit">Source: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption>
 </figure>
 
 A consequence: do not compare losses across batch sizes or temperatures. The chance level $$\log(K+1)$$ moves with $$K$$; compare linear-probe accuracy instead.
@@ -112,6 +112,12 @@ $$
 
 **What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Ten versions of one photo of a dog on grass: (a) original, (b) crop and resize, (c) crop, resize and flip, (d) colour dropped to grayscale, (e) colour jitter, (f) rotation, (g) cutout with a gray square, (h) Gaussian noise, (i) Gaussian blur, (j) Sobel edge filtering." width="640" loading="lazy">
+<figcaption>Figure 3. The augmentation operators studied for SimCLR, applied to one image. Two random draws from such a family give the two views of a positive pair, which the encoder must map close together, so whatever the augmentations change (position, scale, colour) is what the representation learns to ignore. The final recipe uses only crop with flip and resize, colour distortion and blur.
+<span class="nb-credit">Source: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 4. Original photo by Von.grzanka, CC BY.</span></figcaption>
+</figure>
+
 So do not use the projection output downstream: $$z$$ is tuned to be invariant to the augmentations and loses information; use $$h$$.
 
 ## Shortcuts and false negatives
@@ -123,8 +129,8 @@ Other families keep the idea but change the negatives: MoCo keeps a queue of pas
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Diagram: x-query goes through an encoder to q; keys x0, x1, x2 and more go through a momentum encoder to k0, k1, k2 held in a queue; q and the keys meet in a similarity that feeds a contrastive loss, with gradient arrows only on the query side." width="320" loading="lazy">
-<figcaption>Figure 3. MoCo. The query (one view of an image) passes through the encoder being trained. The keys, its positive partner and many negatives, come from a momentum encoder, a slowly updated moving average of the query encoder that receives no gradient, and are kept in a queue spanning many past batches. The queue gives many negatives without a huge batch, and the slow encoder keeps the queued keys comparable.
-<span class="nb-credit">Reproduced from He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. MoCo. The query (one view of an image) passes through the encoder being trained. The keys, its positive partner and many negatives, come from a momentum encoder, a slowly updated moving average of the query encoder that receives no gradient, and are kept in a queue spanning many past batches. The queue gives many negatives without a huge batch, and the slow encoder keeps the queued keys comparable.
+<span class="nb-credit">Source: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ## Contrastive encoders in later chapters

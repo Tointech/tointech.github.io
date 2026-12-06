@@ -53,7 +53,7 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 <figure class="nb-fig">
 <img src="/assets/img/notebook/chain-rule-forward-reverse-paths.png" alt="Two copies of a graph with nodes X, Y and Z, three edges from X to Y labelled alpha, beta, gamma and three from Y to Z labelled delta, epsilon, zeta. Top, forward mode (arrow pointing right): the nodes hold dX/dX = 1, dY/dX = alpha + beta + gamma, and dZ/dX = (alpha + beta + gamma)(delta + epsilon + zeta). Bottom, reverse mode (arrow pointing left): the nodes hold dZ/dZ = 1, dZ/dY = delta + epsilon + zeta, and dZ/dX equal to the same product." width="600" loading="lazy">
 <figcaption>Figure 1. Summing over paths by merging at each node. Top: forward mode carries ∂(·)/∂X from left to right, adding the incoming edges at every node. Bottom: reverse mode carries ∂Z/∂(·) from right to left. Both reach (α + β + γ)(δ + ε + ζ) without enumerating the nine paths; the difference between the two directions is the subject of the section on forward and reverse mode below.
-<span class="nb-credit">Reproduced from Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, section "Factoring Paths".</span></figcaption>
+<span class="nb-credit">Source: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, section "Factoring Paths".</span></figcaption>
 </figure>
 
 ## Vectors: a product of Jacobians

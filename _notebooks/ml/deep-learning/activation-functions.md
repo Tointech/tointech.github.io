@@ -97,6 +97,14 @@ $$
 - **Sparse.** With inputs symmetric around 0, about half the units output exactly 0 on any given example. Each input activates a different subset of units.
 - **Piecewise linear.** The whole network is piecewise linear in its input: each unit's hyperplane $$w_j^\top x + b_j = 0$$ cuts the input space, and the network is linear inside each region ([[Neural Networks]]).
 
+The first property shows up directly in training speed. In the AlexNet paper, a small convolutional network with ReLUs reached 25% training error six times faster than the same network with tanh units (Figure 1).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-functions-relu-vs-tanh-convergence.jpg" alt="Training error rate from 0 to 0.75 against epochs from 0 to 40. A solid curve drops steeply and reaches 0.25 at about epoch 6; a dashed curve falls more slowly and reaches 0.25 at about epoch 36." width="400" loading="lazy">
+<figcaption>Figure 1. Training error on CIFAR-10 for a four-layer convolutional network with ReLU units (solid) and with tanh units (dashed), each with its own best learning rate and no regularization. The ReLU network reaches 25% training error in about 6 epochs, the tanh network in about 36.
+<span class="nb-credit">Source: Krizhevsky, Sutskever and Hinton (2012), <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">ImageNet Classification with Deep Convolutional Neural Networks</a>, Fig. 1, via <a href="https://cs231n.github.io/neural-networks-1/">CS231n</a>.</span></figcaption>
+</figure>
+
 ### Dead ReLUs
 The flat side has a cost. If a unit's pre-activation $$z = w^\top x + b$$ is negative for *every* training input, its output is always 0 and so is its gradient, for every weight feeding it. Nothing can push it back: the unit is **dead**. The usual cause is one large update (a learning rate set too high, or a gradient spike) that moves $$b$$ far negative. A dead unit wastes capacity but does not break training; in a badly tuned network a sizeable fraction of units can die.
 

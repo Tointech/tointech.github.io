@@ -211,7 +211,7 @@ The Euler error comes entirely from curvature. If every marginal trajectory were
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy">
 <figcaption>Figure 2. Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross. (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle). (c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and (d) the flow retrained on them is straight, so a single Euler step lands on the data.
-<span class="nb-credit">Reproduced from Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
+<span class="nb-credit">Source: Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
 </figure>
 
 **Better couplings.** Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.
@@ -230,7 +230,7 @@ with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': six coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': six straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">
 <figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed.
-<span class="nb-credit">Reproduced from Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
+<span class="nb-credit">Source: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
 </figure>
 
 ### Converting between predictions

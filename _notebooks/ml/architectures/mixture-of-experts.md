@@ -21,7 +21,7 @@ The idea is old. Jacobs, Jordan, Nowlan and Hinton (1991) trained several "local
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Two log-scale line plots of test perplexity. Left, against model parameters from 10 million to 10 billion at fixed compute: a baseline marker near 45, flat MoE models falling from 45 to about 36, hierarchical MoE models continuing down to about 34. Right, against computational budget from about 2 million to 100 million operations per timestep: LSTM models fall from about 54 to 35, MoE models lie well below them, from about 34 to 28." width="680" loading="lazy">
 <figcaption>Figure 1. The first large sparse MoE, on a 1-billion-word language-modelling benchmark (lower perplexity is better). Left: at a fixed cost of about 8 million operations per token, going from 4 to 4,096 experts multiplies the parameter count by several hundred and lowers test perplexity from about 45 to 34. Right: at every compute budget, 4-billion-parameter MoE models (green) beat dense LSTMs (blue) of the same cost.
-<span class="nb-credit">Reproduced from Shazeer et al. (2017), <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>, Fig. 2.</span></figcaption>
+<span class="nb-credit">Source: Shazeer et al. (2017), <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>, Fig. 2.</span></figcaption>
 </figure>
 
 ## The MoE layer
@@ -177,7 +177,7 @@ where the **capacity factor** CF is a little above 1. A token routed to an exper
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixture-of-experts-capacity-factor.svg" alt="Left, a terminology panel defining experts, expert capacity as tokens per batch divided by number of experts times capacity factor, and capacity factor. Middle, capacity factor 1.0: six coloured tokens on device 0 are routed by arrows to three experts on devices 0 to 2, each with two slots; three tokens choose expert 1, so one arrow is drawn red and dashed. Right, capacity factor 1.5: each expert has three slots, all tokens fit, and several slots are empty." width="680" loading="lazy">
 <figcaption>Figure 3. Capacity factor with top-1 routing: six tokens, three experts on three devices. With CF = 1.0 (middle) each expert has 6/3 = 2 slots; three tokens pick expert 1, so one overflows (red dashed line) and is dropped. With CF = 1.5 (right) each expert has 3 slots and nothing is dropped, but the empty slots (white) are padding that still costs memory and compute.
-<span class="nb-credit">Reproduced from Fedus, Zoph and Shazeer (2021), <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>, Fig. 3.</span></figcaption>
+<span class="nb-credit">Source: Fedus, Zoph and Shazeer (2021), <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>, Fig. 3.</span></figcaption>
 </figure>
 
 **How big must CF be?** Take $$T = 4096$$ tokens, $$E = 64$$, $$k = 2$$. The mean load is $$8192 / 64 = 128$$ slots, and CF = 1.25 gives $$C = 160$$. Even with *perfectly* uniform random routing, loads fluctuate: each expert's load is roughly binomial with standard deviation $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$, and the busiest of 64 experts sits near the mean plus about $$\sqrt{2 \ln 64} \approx 2.9$$ standard deviations. A simulation of this case gives a busiest expert of about 155 slots on average (5th–95th percentile 148–164), so even ideal routing needs CF ≈ 1.2 to avoid most drops; real routers are less even. A larger CF wastes compute and memory on padding; a smaller one drops tokens. Training commonly uses CF between 1 and 2, and evaluation a larger value.
@@ -214,6 +214,12 @@ How should a fixed budget of expert parameters be cut? DeepSeekMoE argued for **
 
 ### What experts learn
 "Expert" suggests topics, but the specialization found in practice is mostly shallow: routing correlates with token type, syntax and position more than with subject areas, and in Mixtral's own analysis the expert assignments looked broadly similar across domains such as arXiv papers, biology and philosophy texts. The experts are a way to add capacity cheaply, not interpretable specialists.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mixture-of-experts-mixtral-routing.png" alt="Three text samples, Python code for an MoE layer, maths questions with answers, and an English multiple-choice physics question, with each token's background coloured by the expert it was routed to in layer 31. In the code, the indentation at the start of each line is almost all the same yellow." width="400" loading="lazy">
+<figcaption>Figure 4. What a router does in practice: the tokens of three texts (Python code, maths problems, English prose) coloured by the first expert they were sent to, in the last layer of Mixtral 8x7B. The assignment follows token type more than topic: the indentation at the start of each code line goes to the same expert almost every time, and repeated words such as “Question” tend to be routed alike, whatever the subject.
+<span class="nb-credit">Source: adapted from Jiang et al. (2024), <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a>, Fig. 8 (layer-31 column only). CC BY 4.0.</span></figcaption>
+</figure>
 
 ### Quality per FLOP, not per parameter
 At equal training compute, MoE models reach a lower loss than dense ones, and adding experts helps with diminishing returns; this is why most very large models are sparse ([[Pretraining and Scaling Laws]]). Compared at equal *total* parameters, a dense model is usually better, since every parameter sees every token. The fair comparison depends on what is scarce: FLOPs favour MoE, memory favours dense.

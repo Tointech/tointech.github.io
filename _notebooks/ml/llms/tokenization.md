@@ -16,6 +16,14 @@ There are two bad extremes. **Characters** give a tiny vocabulary and never meet
 
 **Subword** tokenization sits in between: frequent words get a single token ("the", " language"), rare words are spelled out from frequent pieces ("token" + "ization"). Byte-pair encoding (BPE) finds those pieces with a greedy rule: start from single symbols and keep gluing together the pair that occurs most often.
 
+Figure 1 shows the difference on translation. Every system handles frequent words equally well; they part ways on rare words, where a word-level model runs out of vocabulary and a subword model does not.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/tokenization-rare-word-f1.png" alt="Line plot of unigram F1, 0 to 1, against training-set frequency rank of the word on a log axis from 1 to about 2 million, for five English to German translation systems. All curves coincide, falling from 0.83 to about 0.45, up to rank 50,000 (first grey line). Past rank 500,000 (second grey line) the word-level system with an unknown token (WUnk, dotted black) drops to 0, the word-level system with a back-off dictionary (WDict, solid black) falls to about 0.17, and the BPE (orange) and character-bigram (red, blue dashed) systems stay near 0.3." width="460" loading="lazy">
+<figcaption>Figure 1. Translation quality per word (unigram F1, English→German) against how frequent the word was in the training data, from the most common (rank 1) to words seen once or never. Up to rank 50,000 all systems are the same. Beyond the 500,000-word vocabulary of the word-level systems, the one that emits an unknown token (WUnk) gets nothing right, a back-off dictionary (WDict) recovers some words, and the subword systems (BPE in orange, character bigrams in red and blue) do best.
+<span class="nb-credit">Source: Sennrich, Haddow &amp; Birch (2016), <a href="https://arxiv.org/abs/1508.07909">Neural Machine Translation of Rare Words with Subword Units</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+</figure>
+
 The same idea reaches beyond text: a [[Vision Transformer]] tokenizes an image into fixed-size patches, which play the role of subwords.
 
 ## Byte-pair encoding: learning the merges
@@ -77,7 +85,7 @@ The merges discovered morphology on their own: a stem "low", a suffix "est". Tha
 <text class="ts" x="20" y="214">characters (base vocabulary)</text>
 <text class="tb" x="20" y="30">"lowest" → [low] [est]</text>
 <text class="ts" x="20" y="48">never seen in training, still encoded in 2 tokens</text>
-</svg><figcaption>Figure 1. Encoding the unseen word "lowest" by replaying the learned merges in order. Rare words decompose into frequent pieces; no word is ever "unknown".</figcaption>
+</svg><figcaption>Figure 2. Encoding the unseen word "lowest" by replaying the learned merges in order. Rare words decompose into frequent pieces; no word is ever "unknown".</figcaption>
 </figure>
 
 <figure class="nb-fig">
@@ -91,12 +99,12 @@ Unicode has about 150,000 characters, too many for a base vocabulary. Byte-level
 ## Pre-tokenization rules
 GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
 
-Pre-tokenization is one stage of a longer pipeline (Figure 2): normalization (for example lower-casing or Unicode clean-up), pre-tokenization into words, the subword model itself, and a post-processor that adds special tokens.
+Pre-tokenization is one stage of a longer pipeline (Figure 3): normalization (for example lower-casing or Unicode clean-up), pre-tokenization into words, the subword model itself, and a post-processor that adds special tokens.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/tokenization-pipeline.svg" alt="Flow diagram. Left column: 'Hello how are U tday?' becomes 'hello how are u tday?' after normalization, then the list [hello, how, are, u, tday, ?] after pre-tokenization, then [hello, how, are, u, td, ##ay, ?] after the model, then [CLS, hello, how, are, u, td, ##ay, ?, SEP] after the postprocessor. Right column labels the four stages: Normalization, Pre-tokenization, Model, Postprocessor." width="440" loading="lazy">
-<figcaption>Figure 2. The stages a tokenizer applies to raw text, shown for a BERT-style WordPiece tokenizer. Normalization lower-cases the text; pre-tokenization splits it into words and punctuation, so no merge can cross those boundaries; the subword model breaks the unknown word "tday" into "td" and "##ay" (## marks a word continuation in WordPiece; byte-level BPE marks word starts with the leading space instead); the post-processor adds the special tokens the model expects.
-<span class="nb-credit">From Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
+<figcaption>Figure 3. The stages a tokenizer applies to raw text, shown for a BERT-style WordPiece tokenizer. Normalization lower-cases the text; pre-tokenization splits it into words and punctuation, so no merge can cross those boundaries; the subword model breaks the unknown word "tday" into "td" and "##ay" (## marks a word continuation in WordPiece; byte-level BPE marks word starts with the leading space instead); the post-processor adds the special tokens the model expects.
+<span class="nb-credit">Source: Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
 </figure>
 
 Because ids are defined by all of these choices, the tokenizer used at inference must match the training one exactly, including special tokens and normalization; otherwise every id means something else.

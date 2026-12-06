@@ -218,6 +218,12 @@ $$
 
 Training on a hard label equal to the model's own argmax lowers the entropy of that prediction, so pseudo-labelling is a form of entropy minimisation that only acts on confident points.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/semi-supervised-learning-unlabelled-losses.png" alt="Three bell-shaped curves of loss on an unlabelled example, from 0 to 0.7, against the logit of a binary classifier from -8 to 8. All three peak at 0.69 at logit 0. Entropy minimization (blue) is the widest and smooth at the top; self-training (red) has a sharp cusp at 0 and falls fastest; the sharpened target with T = 1/2 (green) lies between them, smooth at the top." width="480" loading="lazy">
+<figcaption>Figure 2. The loss that three methods put on one unlabelled example of a binary classifier, against its logit (0 is the decision boundary). All three are largest, log 2 ≈ 0.69, on the boundary and vanish as the prediction becomes confident in either direction, so each pushes unlabelled points away from the boundary. Entropy minimisation (blue) reaches furthest; self-training on the model's own hard label (red) has a cusp at 0 and acts mostly near the boundary; a target sharpened with temperature ½, as in MixMatch (green), lies in between.
+<span class="nb-credit">Source: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 19.9. Figure file MIT licence (probml/pml-book).</span></figcaption>
+</figure>
+
 The central failure mode is **confirmation bias**. A wrong pseudo-label is trained on as if it were right, which makes the model more confident in the error, which keeps the pseudo-label in place in the next round. Errors also spread: a wrong label near a cluster's edge pulls its neighbours along. The defences all limit how much the model can believe itself:
 
 - a high **confidence threshold** $$\tau$$, so only predictions likely to be right are used (at the cost of ignoring hard examples);
@@ -252,6 +258,12 @@ $$
 
 with $$\alpha$$ between 0.99 and 0.999. Unrolling the recursion shows the teacher is a weighted average of past students with weights $$(1-\alpha)\alpha^k$$, an average over roughly $$1/(1-\alpha)$$ steps (the derivation is in [[Self-Supervised Learning]], where BYOL and DINO use the same update). An average of weights along the trajectory is usually more accurate than the latest weights, and it changes slowly, so the student gets better and steadier targets. Virtual adversarial training (VAT) uses the same consistency idea with the worst-case small perturbation instead of a random one.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/semi-supervised-learning-mean-teacher.png" alt="Diagram. A labelled input image of a house number 3 goes into two networks drawn as stacks of layers: an orange student model with parameters theta and noise eta, and a blue teacher model with parameters theta prime and noise eta prime. An arrow labelled exponential moving average goes from theta to theta prime. Each network outputs a bar chart of class probabilities, both peaking at 3. A classification cost links the student's output to the one-hot label 3 on the left; a consistency cost links the student's and the teacher's outputs." width="640" loading="lazy">
+<figcaption>Figure 3. Mean Teacher on one labelled example. The same input passes through the student (orange) and the teacher (blue), each with its own noise η, η′. The student is trained on two costs: classification against the label, used only for labelled data, and consistency with the teacher's prediction, used for every example. The teacher is never trained by gradient: its weights θ′ are the moving average of the student's θ.
+<span class="nb-credit">Source: Tarvainen &amp; Valpola (2017), <a href="https://arxiv.org/abs/1703.01780">Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results</a>, Fig. 2.</span></figcaption>
+</figure>
+
 ## FixMatch: pseudo-labels from weak views, consistency on strong views
 FixMatch (Sohn et al. 2020) combines the two previous ideas into a method that is simple and, at the time, best on standard benchmarks. For each unlabelled image it makes two views:
 
@@ -280,12 +292,12 @@ The paper uses $$\tau = 0.95$$, $$\mu = 7$$ (seven unlabelled images per labelle
 
 Why the asymmetry works: the weak view is close to the training distribution, so its prediction is the most trustworthy pseudo-label the model can produce. The strong view is hard, so matching the label there forces the model to become invariant to large distortions, which is the consistency regularisation. Predicting the label of a hard view from the label of an easy view is also exactly what prevents the model from simply confirming itself on the same input.
 
-Figure 2 shows the whole method for one unlabelled image.
+Figure 4 shows the whole method for one unlabelled image.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/semi-supervised-learning-fixmatch.png" alt="Diagram: an unlabelled image of a horse branches into a weakly augmented copy (almost unchanged) and a strongly augmented copy (heavily distorted colours and a blanked region). The weak copy goes through the model to a prediction bar chart with a dashed threshold line, which one bar exceeds; this becomes a one-hot pseudo-label. The strong copy goes through the same model to a flatter prediction, and the cross-entropy H(p, q) between the pseudo-label and that prediction is the loss." width="600" loading="lazy">
-<figcaption>Figure 2. FixMatch on one unlabelled image. The prediction on the weakly augmented view (top) clears the confidence threshold (dashed line), so its arg max becomes a one-hot pseudo-label. The same model's prediction on the strongly augmented view (bottom) is trained toward that label with cross-entropy. Had no class cleared the threshold, the image would contribute nothing to the loss.
-<span class="nb-credit">Reproduced from Sohn et al. (2020), <a href="https://arxiv.org/abs/2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. FixMatch on one unlabelled image. The prediction on the weakly augmented view (top) clears the confidence threshold (dashed line), so its arg max becomes a one-hot pseudo-label. The same model's prediction on the strongly augmented view (bottom) is trained toward that label with cross-entropy. Had no class cleared the threshold, the image would contribute nothing to the loss.
+<span class="nb-credit">Source: Sohn et al. (2020), <a href="https://arxiv.org/abs/2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Which unlabelled images pass the threshold

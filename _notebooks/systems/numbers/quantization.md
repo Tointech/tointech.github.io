@@ -104,6 +104,14 @@ An outlier inflates $$s$$ for every value sharing its scale. Append one outlier,
 
 Large Transformers have a worse version in their *activations*: beyond a few billion parameters, a handful of hidden dimensions carry values far larger than all the others, in most tokens and most layers (LLM.int8()). A per-token int8 scale then has to cover those few channels, and the ordinary channels get only a few levels.
 
+The effect on accuracy is abrupt (Figure 1). Plain 8-bit quantization of OPT models matches 16 bits up to 2.7B parameters, then collapses once the outlier dimensions appear at 6.7B.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Line plot of mean zero-shot accuracy against OPT model size from 125M to 175B parameters. The 16-bit baseline and LLM.int8() rise together from 0.45 to about 0.77. The 8-bit baseline follows them up to 2.7B, then drops to 0.45 at 6.7B and to about 0.32 from 13B on. A vertical line at 6.7B is labelled emergence of outlier features." width="540" loading="lazy">
+<figcaption>Figure 1. Mean zero-shot accuracy of OPT models on four benchmarks against model size. A standard 8-bit method (orange) keeps up with 16 bits (green) for small models and breaks down from 6.7B parameters, where outlier features emerge; LLM.int8() (blue), which keeps the outlier dimensions in fp16, stays on the 16-bit curve at every size.
+<span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
+
 The main fixes:
 
 - **Keep outliers apart.** LLM.int8() does the few outlier dimensions in fp16 and the rest in int8.
@@ -111,12 +119,12 @@ The main fixes:
 - **Rotate.** Multiplying by an orthogonal matrix $$R$$ and its transpose, $$XW = (XR)(R^\top W)$$, spreads one large channel over many, so no single value dominates.
 - **Compensate the rounding.** For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.
 
-Figure 1 shows the first fix, LLM.int8()'s split of one matrix multiplication into an int8 part and a small fp16 part.
+Figure 2 shows the first fix, LLM.int8()'s split of one matrix multiplication into an int8 part and a small fp16 part.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Schematic of LLM.int8(). An fp16 input X with two outlier columns highlighted in yellow and a weight matrix W with the matching two rows highlighted are split in two paths. The top path, 8-bit vector-wise quantization, takes the regular columns, finds absmax constants per row of X and per column of W, quantizes to int8, does an int8 matmul to int32, and dequantizes. The bottom path, 16-bit decomposition, takes the outlier columns of X and rows of W and multiplies them in fp16. The two fp16 outputs are added." width="680" loading="lazy">
-<figcaption>Figure 1. LLM.int8() on a toy matrix product XW. The columns of X that contain outliers (yellow, values such as 45 and −83) and the matching rows of W are taken out and multiplied in fp16 (bottom). The remaining regular values (blue) are quantized with one absmax scale per row of X (C<sub>x</sub>) and per column of W (C<sub>w</sub>), multiplied in int8 with int32 accumulation, and rescaled by C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (top). The sum of the two parts is the output; since outliers live in only a few channels, almost all the work stays in int8.
-<span class="nb-credit">From Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+<figcaption>Figure 2. LLM.int8() on a toy matrix product XW. The columns of X that contain outliers (yellow, values such as 45 and −83) and the matching rows of W are taken out and multiplied in fp16 (bottom). The remaining regular values (blue) are quantized with one absmax scale per row of X (C<sub>x</sub>) and per column of W (C<sub>w</sub>), multiplied in int8 with int32 accumulation, and rescaled by C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (top). The sum of the two parts is the output; since outliers live in only a few channels, almost all the work stays in int8.
+<span class="nb-credit">Source: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
 ## A 7B model in 16, 8 and 4 bits

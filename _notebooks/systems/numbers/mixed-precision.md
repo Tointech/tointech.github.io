@@ -72,6 +72,14 @@ A weight $$w = 1.0$$ gets an update of $$5 \times 10^{-4}$$ at each of 100 steps
 - Pure bf16: the gap above 1.0 is $$2^{-7} = 0.0078$$, half of that is $$0.0039 > 0.0005$$, so every sum rounds back to 1.0. After 100 steps, $$w = 1.0$$ — no learning.
 - fp32 master: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 gives 1.0499964). Cast to bf16 for the next forward pass it is 1.046875 — the computation copy is coarse, but the progress is kept.
 
+Lost updates show up in real training. In Figure 2, a speech-recognition model trained with fp16 arithmetic but no fp32 master copy ends with a clearly higher loss than the fp32 baseline, while the run with a master copy matches it.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mixed-precision-master-copy-curves.png" alt="Training cost against epoch number, from 0 to 20, for three runs with training curves and dev-set points. The fp32 baseline (blue) and mixed precision with an fp32 weight copy (orange) fall together to about 5. Mixed precision without an fp32 weight copy (green) falls more slowly and levels off around 10 to 11 for training and about 8 on the dev set." width="520" loading="lazy">
+<figcaption>Figure 2. Training a Mandarin speech-recognition model in fp32 (blue), in fp16 arithmetic with fp32 master weights (orange), and in fp16 without them (green); lines are training cost, dots the dev-set cost. With the master copy the curves match the baseline; without it, small updates are rounded away and the model plateaus at a much higher cost.
+<span class="nb-credit">Source: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 2(a).</span></figcaption>
+</figure>
+
 **The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16; keep optimizer states in fp32.
 
 ## Loss scaling: rescuing small fp16 gradients
@@ -81,12 +89,12 @@ A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 
 - With $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ is a normal fp16 number; unscaled it is $$0.99972 \times 10^{-8}$$ (0.03% error).
 - But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow — the step is skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
 
-Figure 2 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
+Figure 3 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram of activation gradient magnitudes on a log2 axis from minus 60 to plus 16, with the percentage of values on a log axis. A tall bar at zero holds about 64 percent. The remaining values form a hump centred near 2 to the minus 28. A red line at 2 to the minus 24 marks where values become zero in FP16, a blue line at 2 to the minus 14 ends the denormal range, and the representable range extends to 2 to the 15, with no gradients above about 2 to the minus 10." width="560" loading="lazy">
-<figcaption>Figure 2. Activation gradients collected while training an SSD object detector in fp32, by magnitude (log₂). Apart from the exact zeros (left bar), most values lie left of the red line at 2⁻²⁴ and would flush to zero in fp16, and the rest sit in the subnormal range; nothing comes near the top of fp16's range at 2¹⁵. Multiplying the loss by S = 2ᵏ shifts the whole histogram k bars to the right, into the representable range.
-<span class="nb-credit">Reproduced from Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
+<figcaption>Figure 3. Activation gradients collected while training an SSD object detector in fp32, by magnitude (log₂). Apart from the exact zeros (left bar), most values lie left of the red line at 2⁻²⁴ and would flush to zero in fp16, and the rest sit in the subnormal range; nothing comes near the top of fp16's range at 2¹⁵. Multiplying the loss by S = 2ᵏ shifts the whole histogram k bars to the right, into the representable range.
+<span class="nb-credit">Source: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
 </figure>
 
 <figure class="nb-fig">

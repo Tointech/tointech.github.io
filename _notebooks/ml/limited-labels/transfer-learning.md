@@ -33,7 +33,7 @@ The picture to keep: early layers are broadly reusable, later ones increasingly 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-yosinski-layers.svg" alt="Top-1 accuracy, 0.54 to 0.65, against the layer n at which the network is chopped and retrained, 0 to 7. A black horizontal line at about 0.625 marks the base network trained on B. The frozen self-transfer line (dark blue) dips to about 0.59 at n = 5 and recovers by n = 7, shaded as 'performance drops due to fragile co-adaptation'. The frozen transfer-from-A line (red) falls steadily to about 0.54 at n = 7, the extra drop shaded as 'performance drops due to representation specificity'. The fine-tuned self-transfer line (light blue) stays near the baseline ('fine-tuning recovers co-adapted interactions'), and the fine-tuned transfer line (light red) stays above it at about 0.64 ('transfer + fine-tuning improves generalization')." width="600" loading="lazy">
 <figcaption>Figure 1. Yosinski et al.'s experiment: accuracy on task B when the first n layers are copied (from a network trained on B itself, blue, or on the disjoint task A, red) and the rest retrained. Dark lines keep the copied layers frozen, light lines fine-tune them. The blue dip in the middle layers is co-adaptation, the further red drop at deep layers is specificity, and fine-tuned transfer from A stays above the baseline at every n.
-<span class="nb-credit">Reproduced from Yosinski et al. (2014), <a href="https://arxiv.org/abs/1411.1792">How transferable are features in deep neural networks?</a>, Fig. 2 (bottom).</span></figcaption>
+<span class="nb-credit">Source: Yosinski et al. (2014), <a href="https://arxiv.org/abs/1411.1792">How transferable are features in deep neural networks?</a>, Fig. 2 (bottom).</span></figcaption>
 </figure>
 
 ### What makes a backbone good to transfer
@@ -141,6 +141,12 @@ Every term is an outer product with some training input $$x_i^\top$$. So the upd
 
 If instead the head starts near its best value for the pretrained features, the residuals start small, $$B$$ moves less, and the inconsistency is smaller. That is **LP-FT**: first train a linear probe with the backbone frozen, then fine-tune everything starting from that head, typically with a small learning rate. In their experiments LP-FT kept most of fine-tuning's in-distribution accuracy while recovering much of linear probing's robustness to shift. The analysis is for linear networks; for deep networks it is a well-supported heuristic, and LP-FT is cheap enough to try by default.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Top: small network diagrams for pretraining, (a) fine-tuning with a randomly initialized head and backprop through all layers, (b) linear probing with frozen features and backprop stopped at the head, and (c) LP-FT, where the probe's head initializes a full fine-tune. Bottom: a table of average accuracies over 10 distribution shifts. In-distribution: fine-tuning 85.1%, linear probing 82.9%, LP-FT 85.7%. Out-of-distribution: fine-tuning 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy">
+<figcaption>Figure 3. The three ways of training a new head on pretrained features, and their average accuracy over 10 benchmarks with a distribution shift. Fine-tuning from a random head wins in distribution (85.1% against 82.9%) but loses out of distribution (59.3% against 66.2%), as the distortion argument predicts; LP-FT, which starts fine-tuning from the trained probe, is best on both rows.
+<span class="nb-credit">Source: Kumar et al. (2022), <a href="https://arxiv.org/abs/2202.10054">Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
+
 ### Parameter-efficient fine-tuning
 A middle ground freezes the backbone but adds a small number of trainable parameters inside it: low-rank updates (LoRA), adapters, prompt or prefix tokens. They reach accuracy close to full fine-tuning with a small fraction of the trainable parameters and one small file per task. The details, including why low rank suffices and the memory arithmetic, are in [[Fine-Tuning and LoRA]].
 
@@ -217,8 +223,8 @@ Plot target accuracy against the number of labelled examples for three strategie
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="COCO bounding-box AP, 0 to 45, against training iterations, 0 to 5.4 times 10 to the 5, for Mask R-CNN with a ResNet-50 FPN and GroupNorm backbone, randomly initialized (purple) and ImageNet-pretrained (grey), under several learning-rate schedules. Each schedule shows a jump in AP where the learning rate drops. A vertical line near 1.8 times 10 to the 5 marks the typical fine-tuning schedule, where pretraining reaches about 40 AP and random init about 37. With longer schedules random init reaches about 41 AP, matching the pretrained model." width="480" loading="lazy">
-<figcaption>Figure 3. Object-detection accuracy on the full COCO training set for a randomly initialized (purple) and an ImageNet-pretrained (grey) detector, under learning-rate schedules of increasing length; AP jumps where the learning rate is reduced. At the usual fine-tuning schedule (vertical line) pretraining is clearly ahead; with about three times as many iterations, training from scratch catches up.
-<span class="nb-credit">Reproduced from He, Girshick &amp; Dollár (2019), <a href="https://arxiv.org/abs/1811.08883">Rethinking ImageNet Pre-training</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. Object-detection accuracy on the full COCO training set for a randomly initialized (purple) and an ImageNet-pretrained (grey) detector, under learning-rate schedules of increasing length; AP jumps where the learning rate is reduced. At the usual fine-tuning schedule (vertical line) pretraining is clearly ahead; with about three times as many iterations, training from scratch catches up.
+<span class="nb-credit">Source: He, Girshick &amp; Dollár (2019), <a href="https://arxiv.org/abs/1811.08883">Rethinking ImageNet Pre-training</a>, Fig. 1.</span></figcaption>
 </figure>
 
 So pretraining is most valuable exactly when labels are scarce, and least valuable when the target dataset is large and long training is affordable.

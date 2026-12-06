@@ -105,7 +105,7 @@ Nothing in pretraining asks for ICL explicitly, yet the next-token objective rew
 <figure class="nb-fig">
 <img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy in percent against the number of examples in context K, on a log axis from 0 to about 100, for GPT-3 models of 1.3B, 13B and 175B parameters, each with a natural-language prompt (solid) and without one (dashed). The 175B model rises from under 10% at zero-shot to about 45% one-shot and about 67% with many examples; 13B rises slowly to about 25%; 1.3B stays below 5%." width="640" loading="lazy">
 <figcaption>Figure 2. In-context learning curves for GPT-3 on a task that asks the model to remove random symbols inserted into a word. The weights never change; only the number of demonstrations K in the prompt does. The 175B model improves steeply with each extra example, the 1.3B model hardly at all. A task description (solid lines) helps most when there are few or no examples and matters little once many are given.
-<span class="nb-credit">Reproduced from Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Fig. 1.2.</span></figcaption>
+<span class="nb-credit">Source: Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Fig. 1.2.</span></figcaption>
 </figure>
 
 ## What matters in a prompt

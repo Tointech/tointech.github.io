@@ -35,7 +35,7 @@ The reduction is usually a sum, but max or min work too. All-to-all is a distrib
 <figure class="nb-fig">
 <img src="/assets/img/notebook/collective-communication-primitives.png" alt="Three diagrams on GPUs 0, 1 and 2. AllGather: each GPU starts with one coloured block and ends with all three. ReduceScatter: each GPU starts with chunks 1, 2, 3, they pass through a reduction box, and GPU k ends with the reduced chunk k. AllToAll: each GPU starts with chunks 1, 2, 3 and GPU k ends with chunk k from every GPU." width="600" loading="lazy">
 <figcaption>Figure 1. Three of the primitives on 3 GPUs. All-gather: each rank contributes one chunk and every rank ends with all of them. Reduce-scatter: chunk k of every rank is reduced, and only rank k keeps the result. All-to-all: rank k receives chunk k from every rank, a transpose with no arithmetic.
-<span class="nb-credit">From Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/sharding/">How to Scale Your Model</a>, "Sharded Matrices and How to Multiply Them". MIT.</span></figcaption>
+<span class="nb-credit">Source: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/sharding/">How to Scale Your Model</a>, "Sharded Matrices and How to Multiply Them". MIT.</span></figcaption>
 </figure>
 
 Two of these are halves of a third:
@@ -197,7 +197,7 @@ Figure 3 shows both regimes in a measurement on one 8-GPU node.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/collective-communication-allreduce-bandwidth.png" alt="Line plot of all-reduce bandwidth in bytes per second against message size from 10 kilobytes to 10 gigabytes on a log axis, on an 8xH100 node. Bus bandwidth (blue) and algorithm bandwidth (orange) are near zero below 1 megabyte, rise steeply between 1 and 100 megabytes, and level off near 370 and 210 gigabytes per second; a horizontal line marks 450 gigabytes per second." width="600" loading="lazy">
 <figcaption>Figure 3. Measured all-reduce throughput on an 8×H100 node against message size. Algorithm bandwidth (orange) is N divided by the time; bus bandwidth (blue) multiplies it by 2(p − 1)/p, the bytes each GPU actually sends, so it can be compared with the link speed (horizontal line, 450 GB/s). Below about 1 MB the α term dominates and almost no bandwidth is achieved; only messages of hundreds of MB come close to the β limit, and even they stop at about 80% of it.
-<span class="nb-credit">From Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
+<span class="nb-credit">Source: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
 </figure>
 
 ### Where the links are fast and slow

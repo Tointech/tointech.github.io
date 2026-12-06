@@ -379,6 +379,14 @@ The table lists the operators that took the most GPU time: in a healthy Transfor
 - **A long row of tiny kernels**: overhead-bound; fusion and compilation help.
 - **Unexpected `cudaStreamSynchronize` or memcpy calls**: something forces the CPU to wait for the GPU, often a `.item()`, `.cpu()` or `print(loss)` inside the loop. Log the loss every *n* steps instead of every step.
 
+Figure 2 is a real trace of one data-parallel training step, annotated.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="A PyTorch profiler trace opened in a timeline viewer. Top: two CPU threads, one running the forward pass and one the backward pass, launching kernels. Bottom: GPU 0 rows with SM efficiency, utilization, a compute stream and two communication streams. Arrows show the CPU launching kernels ahead of the GPU; the gradient all-reduce overlaps the backward computation, and at the end the compute stream sits idle while a final NCCL all-reduce kernel runs." width="680" loading="lazy">
+<figcaption>Figure 2. One training step of a data-parallel run in the trace viewer. The CPU threads (top) run ahead and queue kernels asynchronously; the GPU rows (bottom) show when the work actually executes. Compute (stream 7) and the gradient all-reduce (streams 32 and 40) overlap during the backward pass, but at the end the compute stream sits idle for almost a second while the last all-reduce finishes: a gap on the GPU row, caused by communication rather than the data loader.
+<span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Profiling GPU compute and communication". Apache-2.0.</span></figcaption>
+</figure>
+
 For deeper work, NVIDIA's **Nsight Systems** (`nsys profile python train.py`) records a similar timeline for the whole process, including NCCL communication.
 
 ## Cheat sheet

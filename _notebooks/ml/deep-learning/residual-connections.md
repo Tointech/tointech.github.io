@@ -17,7 +17,7 @@ By 2015 the recipe for deep networks seemed complete: [[ReLU]] activations, He i
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-degradation.png" alt="Two plots of percent error against training step from 0 to 60000 for plain convolutional networks of 20 and 56 layers. Left, test error; right, training error. In both, the 56-layer curve stays above the 20-layer curve throughout training, and both drop sharply at the same step when the learning rate is reduced." width="640" loading="lazy">
 <figcaption>Figure 1. Plain (non-residual) convolutional networks of 20 and 56 layers on CIFAR-10. (a) Test error. (b) Training error. The deeper network is worse on both, and the gap is already there on the training set, so the extra layers are not overfitting: the optimizer fails to use them.
-<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.2 (adapted there from He et al., 2016). CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.2 (adapted there from He et al., 2016). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 That rules out the obvious explanations. It is not [[Overfitting]]: overfitting means low training error and high test error, and here the training error itself is worse. It is not vanishing gradients in the crude sense either: normalization kept the signals well-scaled. They called it the **degradation problem**, and it is an *optimization* failure, for a simple reason.
@@ -97,7 +97,7 @@ The same difference is visible in the loss itself. Figure 3 plots the training l
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Two 3-D loss surfaces coloured from blue (low) to red (high). Left, residual connections: a smooth, gently sloping surface with a single round funnel at the centre. Right, no residual connections: a chaotic surface of jagged peaks and ridges around a narrow central minimum." width="640" loading="lazy">
 <figcaption>Figure 3. The loss around the trained weights of a 56-layer network, along two random directions in weight space: (a) with residual connections, (b) the same architecture without them. The skips turn a rugged surface into a smooth basin, which is easier for gradient-based training to descend.
-<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.13 (adapted there from Li et al., 2018). CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.13 (adapted there from Li et al., 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ### Twenty layers by hand
@@ -129,6 +129,12 @@ $$
 $$
 
 Each term is one path through the network: the skip at some blocks, the branch at others. With $$L$$ blocks there are $$2^{L}$$ paths, and their lengths follow a binomial distribution, mostly around $$L/2$$. The gradient is a sum over all of them, and the short paths, which pass through few Jacobians, carry most of it. One reading (Veit et al., 2016) is that a ResNet behaves like an ensemble of many shallower networks sharing weights. Consistent with this, deleting a single middle block of a trained ResNet hurts accuracy only slightly, while deleting one layer of a plain network destroys it.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/residual-connections-unravelled-paths.png" alt="Two diagrams. (a) A chain of four residual blocks f1 to f4, each with a skip arrow around it and a plus node after it, from input x to output y; one route is drawn dashed. (b) The same network expanded into a sum: the input x, the output of f1 alone (white), a small network f1 then f2 (orange), a network built from f1, f2 and f3 (grey), and a larger network ending in f4 (teal), all feeding one plus node that gives y. The dashed route from (a) appears again in (b)." width="560" loading="lazy">
+<figcaption>Figure 4. (a) Four residual blocks in sequence. (b) The same network with the additions multiplied out: the output is the input plus four sub-networks of growing depth (white, orange, grey, teal), and the teal one is itself built from the earlier ones. Counting every choice of skip or branch at each block gives 2⁴ = 16 paths from x to y; the dashed one, which uses f₁, f₂ and f₄ but skips f₃, is marked in both panels.
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.4. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 ## ResNet in practice
 ### Basic and bottleneck blocks

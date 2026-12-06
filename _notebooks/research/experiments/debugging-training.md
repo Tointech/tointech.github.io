@@ -193,7 +193,7 @@ Figure 2 sketches these shapes as loss curves, the form in which you will meet t
 <figure class="nb-fig">
 <img src="/assets/img/notebook/debugging-training-learning-rates.jpg" alt="Sketch of loss against epoch for four learning rates. Very high (yellow): the loss rises sharply after the first few steps. Low (blue): the loss falls almost linearly and is still decreasing at the end. High (green): the loss drops very fast and then flattens at a high plateau. Good (red): the loss falls quickly and keeps decreasing to the lowest value." width="400" loading="lazy">
 <figcaption>Figure 2. Typical loss curves for different learning rates (a schematic, not a measured run). A low rate gives slow, nearly linear progress; a high rate drops fast and then stalls at a worse loss; a very high rate blows up; a good rate drops fast and keeps improving.
-<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Neural Networks Part 3</a>, Stanford. MIT licence.</span></figcaption>
+<span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Neural Networks Part 3</a>, Stanford. MIT licence.</span></figcaption>
 </figure>
 
 <figure class="nb-fig">

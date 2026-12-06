@@ -107,7 +107,7 @@ Why squeezing is safer than extending is shown in Figure 1. An attention score, 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-interpolation-vs-extrapolation.png" alt="Three panels against positional difference s. Left: random target points between -3 and 3 for s from 0 to 2048, with a red fitted attention-score curve staying roughly between -1 and 1. Middle, Effect of Extrapolation: the same fitted curve is flat near 0 up to s = 2048 and then swings to about 9000 between 3000 and 4000. Right, Effect of Interpolation: the curve between s = 25 and 75 with vertical lines at every integer, staying between -0.2 and 0.3 and smooth between the lines." width="680" loading="lazy">
 <figcaption>Figure 1. An attention score written as a sum of RoPE sinusoids (head size 128) and fitted to random values at distances 0 to 2048 (left). Beyond the trained range the fitted function explodes to thousands (middle), which is what happens to a model asked to attend over unseen distances. At fractional positions between trained integers, which is all that position interpolation asks for, it stays small and smooth (right).
-<span class="nb-credit">From Chen et al. (2023), <a href="https://arxiv.org/abs/2306.15595">Extending Context Window of Large Language Models via Positional Interpolation</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+<span class="nb-credit">Source: Chen et al. (2023), <a href="https://arxiv.org/abs/2306.15595">Extending Context Window of Large Language Models via Positional Interpolation</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Raising the base (NTK-aware scaling)
@@ -300,7 +300,7 @@ Liu et al. (2023) gave models a question plus 20 retrieved documents, exactly on
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-lost-in-the-middle.svg" alt="Accuracy against the position of the document containing the answer, 1st to 20th, for gpt-3.5-turbo-0613 with 20 retrieved documents (about 4K tokens). Accuracy is about 76% at position 1, falls to about 54% around position 10, and rises to about 63% at position 20. A horizontal red line marks closed-book accuracy, about 56%." width="420" loading="lazy">
 <figcaption>Figure 4. Lost in the middle: question-answering accuracy of one chat model given 20 retrieved documents, as the document that contains the answer moves from first to last place. The U shape is the primacy and recency effect. In the middle positions accuracy falls below the red line, the score with no documents at all.
-<span class="nb-credit">Reproduced from Liu et al. (2023), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Liu et al. (2023), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>, Fig. 1.</span></figcaption>
 </figure>
 
 Practical consequences follow directly:

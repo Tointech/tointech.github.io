@@ -45,6 +45,14 @@ An illustrative example: "The capital of Australia is" with options " Sydney" (o
 
 The model finds "Can" fairly unlikely as a first token, but once it has started, "berra" is nearly certain. The raw sum prefers Sydney (wrong); the per-token mean prefers Canberra (right). Neither rule is correct in general, which is the point: two papers that evaluate the same model with different rules can report different numbers, and comparisons are only meaningful under the same harness.
 
+Figure 1 shows how large the effect is on real benchmarks: the same six models scored three ways.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/evaluating-llms-multiple-choice-scoring.png" alt="Two grouped bar charts of exact-match accuracy for six base models (Anthropic-LM v4-s3 52B, BLOOM 176B, GPT-J 6B, GPT-NeoX 20B, OPT 175B, OPT 66B), three bars each. HellaSwag, left: orange bars are highest, 0.66 to 0.80; green 0.49 to 0.59; blue lowest, about 0.26 to 0.30 except 0.54 for Anthropic-LM. OpenbookQA, right: green bars highest for five models, 0.51 to 0.58; orange about 0.41 to 0.45; blue 0.26 to 0.33, except Anthropic-LM, whose blue bar is the highest of all at 0.69." width="640" loading="lazy">
+<figcaption>Figure 1. Accuracy of six base models on two multiple-choice benchmarks under three scoring rules: lettered options in one prompt, scored by the letter's probability (blue); each option scored separately by its likelihood, the cloze method (orange); and the same likelihood divided by the option's probability after a neutral prompt (green). On HellaSwag the cloze score is best by up to 50 points; on OpenbookQA the calibrated one is, except for the one model that handles the lettered format, for which letters win. The best rule depends on both the benchmark and the model.
+<span class="nb-credit">Source: adapted from Liang et al. (2022), <a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models</a>, Fig. 33 (two of eight panels, cropped; colour key in the caption). CC BY 4.0.</span></figcaption>
+</figure>
+
 ## Code and pass@k
 For code, the answer is checked by running unit tests, and a model may get a problem right on one sample and wrong on the next. **pass@k** is the probability that at least one of $$k$$ samples passes. If a single sample passes with probability $$p$$ and samples are independent,
 
@@ -142,15 +150,15 @@ while the naive estimate is $$1 - 0.8^5 = 0.672$$. Note also that if $$n - c < k
 <circle class="f1" cx="261" cy="188" r="2.5"/><text class="ts" x="278" y="192">mean of the unbiased estimator</text>
 <line class="c2 thick dash" x1="250" y1="206" x2="272" y2="206"/><text class="ts" x="278" y="210">mean of the naive 1 − (1 − c/n)^k</text>
 </svg>
-<figcaption>Figure 1. Average pass@k estimate when each problem gets n = 20 samples and a single sample passes with probability p = 0.1, computed exactly over the binomial distribution of c. The unbiased estimator (dots) lies on the true curve for every k. The naive plug-in estimate (dashed) falls further below it as k grows: at k = 20 it averages 0.74 against a true 0.88.</figcaption>
+<figcaption>Figure 2. Average pass@k estimate when each problem gets n = 20 samples and a single sample passes with probability p = 0.1, computed exactly over the binomial distribution of c. The unbiased estimator (dots) lies on the true curve for every k. The naive plug-in estimate (dashed) falls further below it as k grows: at k = 20 it averages 0.74 against a true 0.88.</figcaption>
 </figure>
 
-pass@1 with greedy decoding measures what a user gets from one try; pass@k for larger $$k$$ measures what a perfect verifier could pick out from $$k$$ tries, which is why it matters for [[Reasoning and Chain-of-Thought|reasoning]] and agents that can run tests. The two can rank models differently: sampling at a higher temperature usually lowers pass@1 and raises pass@100 (Figure 2).
+pass@1 with greedy decoding measures what a user gets from one try; pass@k for larger $$k$$ measures what a perfect verifier could pick out from $$k$$ tries, which is why it matters for [[Reasoning and Chain-of-Thought|reasoning]] and agents that can run tests. The two can rank models differently: sampling at a higher temperature usually lowers pass@1 and raises pass@100 (Figure 3).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluating-llms-pass-at-k-temperature.png" alt="Two stacked plots against the number of samples k on a log axis from 1 to 100. Top: pass@k curves for temperatures 0.0 to 1.2. T = 0 is flat at about 0.16; at k = 1 low temperatures score highest, while at k = 100 temperatures 0.6 and 0.8 reach about 0.40 and T = 0.2 only about 0.27. Bottom: the best temperature as a step function of k, rising from 0.2 at k = 1 to 0.4, 0.6 and 0.8 by k = 100." width="400" loading="lazy">
-<figcaption>Figure 2. pass@k of a 679M-parameter code model on HumanEval for several sampling temperatures (top) and the temperature that maximizes pass@k for each k (bottom). Greedy decoding (T = 0) cannot gain from more samples, because every sample is the same. The more samples a verifier can choose from, the more it pays to sample diversely: the best temperature rises from 0.2 for pass@1 to 0.8 for pass@100.
-<span class="nb-credit">Reproduced from Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
+<figcaption>Figure 3. pass@k of a 679M-parameter code model on HumanEval for several sampling temperatures (top) and the temperature that maximizes pass@k for each k (bottom). Greedy decoding (T = 0) cannot gain from more samples, because every sample is the same. The more samples a verifier can choose from, the more it pays to sample diversely: the best temperature rises from 0.2 for pass@1 to 0.8 for pass@100.
+<span class="nb-credit">Source: Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
 </figure>
 
 ## How uncertain is a score?

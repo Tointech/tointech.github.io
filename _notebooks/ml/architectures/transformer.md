@@ -141,6 +141,12 @@ Token embeddings plus [[Positional Encoding]] → $$N$$ blocks → final LayerNo
 
 Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transformer-decoder-model.png" alt="Diagram of a decoder-only Transformer during training. Left, the tokens start, It, takes, great, courage, to, let are mapped to word embeddings. Middle, a gray block with masked self-attention and an MLP, each with a residual addition, repeated K times. Right, each position goes through a linear and softmax layer to a probability vector over the vocabulary (a, aardvark, abacus, ..., zero, zeta), whose target is the next word: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
+<figcaption>Figure 2. A decoder-only model in training. The targets are the input shifted by one: position t sees tokens up to t through masked self-attention, and its linear + softmax output must give high probability to token t + 1 (right). All positions are trained at once, so one sequence of n tokens yields n next-token predictions; each of the K stacked blocks is a block like the one in Figure 1.
+<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 12.12. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 ## Counting parameters: 12d² per layer
 Ignore biases and norms (they are $$O(d)$$). Attention has four $$d \times d$$ projections, $$4d^2$$; the MLP has two $$d \times 4d$$ matrices, $$8d^2$$. So one block has about $$12 d^2$$ parameters, and a model with $$N$$ blocks and vocabulary $$V$$ has about
 

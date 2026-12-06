@@ -132,6 +132,14 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 
 For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
 
+Raw pixels show a second problem: the distance between two inputs need not track what we mean by similar. Figure 2 shows an image and three edits of it that are all at the same Euclidean distance from the original, treating each image as one long vector of pixel values.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/euclidean-distance-same-l2-distance.jpg" alt="Four versions of a computer-rendered portrait of a woman, labelled original, shifted, messed up and darkened. The shifted copy is moved by a few pixels, the messed-up copy has black rectangles over both eyes and the mouth, and the darkened copy is uniformly darker." width="680" loading="lazy">
+<figcaption>Figure 2. An image (left) and three altered copies: shifted by a few pixels, with eyes and mouth blacked out, and uniformly darkened. All three are the same L2 pixel distance from the original, although a person would call the shifted and darkened copies nearly identical to it and the blacked-out one clearly different. Distances between raw inputs measure pixel overlap, not content.
+<span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, Stanford. MIT licence.</span></figcaption>
+</figure>
+
 ## Euclidean distance inside ML
 
 - [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.

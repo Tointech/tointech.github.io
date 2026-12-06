@@ -207,6 +207,14 @@ The table counts only weights and training state (bytes per parameter from the V
 
 How to read it: a 7B model can be served on an A5000, LoRA-tuned comfortably on an A6000, and fully fine-tuned only across several cards with [[ZeRO and FSDP|FSDP or ZeRO]] sharding: eight A6000s give 384 GB, or 14 GB of state per card with full sharding. The QLoRA paper fine-tuned a 65B model on a single 48 GB GPU, which is the reason the 70B row of QLoRA says one 48 GB card. A 70B model is the scale where datacenter hardware stops being optional for full training.
 
+Figure 1 shows why the LoRA and QLoRA rows are so much smaller than full fine-tuning: the large optimizer state exists only for the small adapters, and QLoRA also stores the frozen base model in 4 bits.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/comparing-gpus-qlora-memory.png" alt="Three columns, Full Finetuning, LoRA and QLoRA, each with rows for optimizer state (32 bit), adapters (16 bit) and base model. Full fine-tuning has one large optimizer-state block updating a 16-bit Transformer directly. LoRA has three small optimizer-state blocks updating three small adapters on a frozen 16-bit Transformer. QLoRA has the same small blocks on a smaller 4-bit Transformer, with a curved arrow paging optimizer state to and from a CPU box." width="640" loading="lazy">
+<figcaption>Figure 1. Where the memory goes in three ways of fine-tuning. Full fine-tuning keeps 32-bit optimizer state for every weight of the 16-bit model. LoRA freezes the base model and keeps optimizer state only for small 16-bit adapters, so the base weights (2 bytes per parameter) dominate. QLoRA shrinks the frozen base to 4 bits (about 0.5 bytes per parameter) and pages optimizer state to CPU memory when a memory spike would otherwise cause an out-of-memory error.
+<span class="nb-credit">Source: Dettmers et al. (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
+
 ## Current top training GPUs (as of late 2026)
 The lineup changes every year; check vendor pages before buying or renting, and compare dense numbers in the precision you will use. As of late 2026 the main options are:
 

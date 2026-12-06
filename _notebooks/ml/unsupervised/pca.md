@@ -152,6 +152,12 @@ A common rule is to keep enough components for 90% or 95%; another is to plot th
 - **Analysing models.** The spectrum of a weight matrix or of a set of activations shows how many directions really matter. The observation that weight updates during fine-tuning are close to low rank motivates [[Fine-Tuning and LoRA|LoRA]].
 - **Ridge regression.** [[Regularization]] shows that ridge shrinks the weights most along the low-variance principal directions: a soft version of regressing on the top components.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/pca-cifar10-eigenvectors.jpg" alt="Four grids of small images side by side. Original images: 49 colour photos of planes, cars, animals and ships. Top 144 eigenvectors: smooth patterns that start as uniform patches and blobs and become finer checkerboard-like stripes further down the grid. Reduced images: the same 49 photos, recognisable but blurred. Whitened images: the same photos as grey images with only edges and fine detail visible." width="680" loading="lazy">
+<figcaption>Figure 2. PCA on CIFAR-10, where each 32×32 colour image is a vector of 3072 numbers. From left: 49 example images; the top 144 principal directions, each shown as an image (the first ones are smooth, low-frequency patterns; later ones get finer); the 49 images projected onto those 144 directions and reconstructed, blurred but recognisable from under 5% of the dimensions; and the whitened images, in which every direction is rescaled to unit variance, so the weak high-frequency directions (edges) are boosted as much as the strong ones.
+<span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-2/">CS231n: Neural Networks Part 2</a>, "Data Preprocessing". MIT.</span></figcaption>
+</figure>
+
 Probabilistic PCA writes the same model as a [[Gaussian Distribution|Gaussian]] latent variable, $$x = W z + \mu + \varepsilon$$ with $$z \sim \mathcal{N}(0, I)$$, fitted by maximum likelihood. Mixtures of such models and the EM algorithm that fits them lead to [[Gaussian Mixture Models and EM]], and replacing $$W z$$ by a neural network leads to the VAE.
 
 ## Learn more

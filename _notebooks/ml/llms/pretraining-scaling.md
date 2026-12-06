@@ -43,7 +43,7 @@ i.e. put most of a bigger budget into a bigger model. GPT-3 (175B parameters, 30
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pretraining-scaling-kaplan-power-laws.png" alt="Three log-log panels of test loss. Left: test loss against compute in PF-days from 1e-9 to 10, with many faint blue learning curves whose lower envelope follows an orange line L = (C_min / 2.3e8)^-0.050. Middle: loss against dataset size in tokens from about 2e7 to 2e9, points on a straight line L = (D / 5.4e13)^-0.095. Right: loss against non-embedding parameters from about 1e4 to 1e9, points on a straight line L = (N / 8.8e13)^-0.076." width="680" loading="lazy">
 <figcaption>Figure 1. Kaplan's three power laws: language-model test loss against compute, dataset size and parameters, each on log-log axes, where a power law is a straight line. On the left every faint curve is one training run; the black lower envelope is the best loss reachable at each compute budget. In the middle and right panels the other two resources are made large enough not to limit the loss.
-<span class="nb-credit">Reproduced from Kaplan et al. (2020), <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Kaplan et al. (2020), <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ## Chinchilla's loss surface
@@ -58,7 +58,7 @@ Each term has a meaning: $$E$$ is the irreducible loss (the entropy of text itse
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pretraining-scaling-chinchilla-isoflop.svg" alt="Three panels. Left: training loss against parameters from about 50M to 30B on a log axis, one U-shaped curve of points for each of nine compute budgets from 6e18 to 3e21 FLOPs; higher budgets give lower curves whose minimum moves to larger models. Centre: the optimal parameter count at each budget, black dots on a straight orange line on log-log axes, extrapolated to 63B parameters at about 5.8e23 FLOPs. Right: the optimal number of tokens, also on a straight line, extrapolated to 1.4T tokens at the same budget." width="680" loading="lazy">
 <figcaption>Figure 2. The iso-FLOP method on Chinchilla's own runs. Left: at each fixed budget (one colour per budget, from 6 × 10¹⁸ to 3 × 10²¹ FLOPs) final loss against model size has a clear valley. Centre and right: the valley positions lie on straight lines in log-log space, for the optimal parameter count and for the optimal token count. Extrapolated to Gopher's budget, the lines give 63B parameters and 1.4T tokens, which led to the 70B Chinchilla model.
-<span class="nb-credit">Reproduced from Hoffmann et al. (2022), <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>, Fig. 3.</span></figcaption>
+<span class="nb-credit">Source: Hoffmann et al. (2022), <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>, Fig. 3.</span></figcaption>
 </figure>
 
 The numbers in this note and in the widget below use Chinchilla's fitted loss as refitted by Besiroglu et al. (2024): $$E = 1.82$$, $$A = 482.0$$, $$B = 2085.4$$, $$\alpha = 0.348$$, $$\beta = 0.366$$. Then $$\beta/(\alpha+\beta) = 0.51$$, consistent with "grow N and D equally".
@@ -176,6 +176,14 @@ In short, compute-optimal is not deployment-optimal: when inference dominates th
 
 ## What scaling laws do not tell you
 The laws hold for a fixed architecture, data mix and well-tuned hyperparameters; changing any of these (or running out of unique data and repeating epochs) shifts the curves, so extrapolating far beyond the fitted range is risky.
+
+Even within the fitted range, the constants are uncertain. A replication that refitted Chinchilla's parametric law to data points read off the paper's own plots found that the published fit implies a tokens-per-parameter ratio that keeps rising with compute, at odds with the 20:1 that Chinchilla's other two methods give; the refitted law agrees with 20:1, but with a wide confidence band (Figure 4).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/pretraining-scaling-tokens-per-parameter.svg" alt="Log-log plot of the compute-optimal ratio of training tokens to parameters, from 5 to 200, against training compute from 10^18 to 10^28 FLOP. A grey horizontal line marks the D/N = 20 rule of thumb, and a black dot marks the Chinchilla model on it at about 6 times 10^23 FLOP. The green line from Hoffmann et al.'s published parametric fit rises from about 22 to about 180. The blue line from the replication's refit falls slowly from about 26 to 14, inside a shaded 80% confidence band that widens from about 20 to 30 at the left to about 5 to 40 at the right." width="560" loading="lazy">
+<figcaption>Figure 4. The compute-optimal number of training tokens per parameter implied by two fits of the same loss law L(N, D), against the training budget. The published fit (green) drifts far from the 20:1 rule that Chinchilla itself was trained with (black dot); a refit on the same data (blue, with an 80% confidence band) stays near 20 but cannot pin the ratio down at large budgets, where it could be anywhere from about 5 to 40.
+<span class="nb-credit">Source: Besiroglu et al. (2024), <a href="https://arxiv.org/abs/2404.10102">Chinchilla Scaling: A replication attempt</a>, Fig. 5. CC BY 4.0.</span></figcaption>
+</figure>
 
 "Tokens" in $$D$$ depend on the [[Tokenization|tokenizer]], so token counts from different models are not directly comparable.
 

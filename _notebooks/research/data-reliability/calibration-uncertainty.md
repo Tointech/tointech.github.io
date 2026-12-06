@@ -109,7 +109,7 @@ Figure 2 shows the effect in their data.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-reliability-diagrams.png" alt="Four panels for LeNet (1998, left column) and ResNet (2016, right column) on CIFAR-100. Top row: histograms of confidence; LeNet's are spread out, with average confidence and accuracy both near 0.5, while ResNet's pile up near 1.0, with average confidence near 0.9 and accuracy near 0.7. Bottom row: reliability diagrams; LeNet's blue bars sit close to the diagonal, while ResNet's bars sit well below it, with large pink gap regions. LeNet's test error is 44.9, ResNet's 30.6." width="520" loading="lazy">
 <figcaption>Figure 2. An older and a modern network on CIFAR-100. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
-<span class="nb-credit">Reproduced from Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1, so the loss stops rewarding larger logits beyond a point, which usually reduces overconfidence (and can overshoot into underconfidence). **Focal loss** ([[Data Quality]]) down-weights confident examples and has a similar effect. Neither replaces measuring calibration on held-out data.
@@ -203,14 +203,22 @@ The first term is the average uncertainty each member has on its own: high when 
 
 Both produce the member predictions needed for the decomposition above. Cheaper single-model scores, such as the maximum softmax probability or the entropy of $$\hat p$$, are good baselines for flagging errors but cannot separate the two kinds.
 
+Figure 3 shows what the disagreement between members looks like on a regression problem, where epistemic uncertainty is easy to see: inside the training range the members agree, outside it they fan out.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/calibration-uncertainty-mc-dropout-extrapolation.png" alt="Two stacked line plots of a normalised time series, x from about -1.7 to 3.7, with a vertical dashed blue line at x of about 1.7 marking the end of the training data. In both, the red observed series and the blue model prediction oscillate together to the left of the line. Top (a): to the right, a single network's prediction continues as a flat line with no uncertainty band, up to a point x-star marked by a dashed red line. Bottom (b): to the right, the predictive mean rises slowly while shaded blue bands widen steadily, reaching from about -20 to 20 at the right edge." width="640" loading="lazy">
+<figcaption>Figure 3. A network fitted to atmospheric CO<sub>2</sub> measurements (normalised), with training data only left of the dashed blue line. (a) Standard dropout used deterministically gives one confident prediction everywhere, including at a point x* far from the data. (b) MC dropout averages many stochastic passes: shades of blue mark the mean plus or minus up to two standard deviations, and the band grows with the distance from the training data. That growth is epistemic uncertainty; the mean itself is no better than in (a).
+<span class="nb-credit">Source: Gal and Ghahramani (2016), <a href="https://arxiv.org/abs/1506.02142">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning</a>, Fig. 2 (panels a and c, stacked).</span></figcaption>
+</figure>
+
 ## Conformal prediction: sets with a guarantee
 
 Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs of fox squirrels with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, a blurry, partly hidden animal on gravel: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
-<figcaption>Figure 3. Conformal prediction sets from an ImageNet classifier for three increasingly hard pictures of a fox squirrel; each label is shown with its softmax score. On the easy image the set is a single label; on the hardest it grows to six, and the true class is still inside. The size of the set is the model's uncertainty, stated in labels.
-<span class="nb-credit">Reproduced from Angelopoulos and Bates (2021), <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. Conformal prediction sets from an ImageNet classifier for three increasingly hard pictures of a fox squirrel; each label is shown with its softmax score. On the easy image the set is a single label; on the hardest it grows to six, and the true class is still inside. The size of the set is the model's uncertainty, stated in labels.
+<span class="nb-credit">Source: Angelopoulos and Bates (2021), <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Split conformal, step by step

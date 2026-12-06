@@ -162,7 +162,7 @@ The same knob works for classifiers. Figure 3 keeps a network's size fixed and c
 <figure class="nb-fig">
 <img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Three panels of the same two-class data set of red and green points, each showing the decision regions of a neural network with 20 hidden neurons. With lambda = 0.001 the regions have thin fingers and islands around individual points; with lambda = 0.01 the boundary is a single curved line; with lambda = 0.1 it is almost straight." width="640" loading="lazy">
 <figcaption>Figure 3. Decision regions of the same network (one hidden layer of 20 neurons) trained on the same 2-D data with an L2 penalty of strength λ = 0.001, 0.01 and 0.1. Capacity is unchanged; only the penalty grows, and the boundary goes from fitting individual points to a smooth curve.
-<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
+<span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
 
 Two practical points. Standardize the features first: the penalty treats all weights alike, so a feature measured in millimetres (large values, small weight) would be penalized less than the same feature in metres. And the right $$\lambda$$ depends on $$n$$: with more data the training loss carries more information, so the best penalty shrinks.

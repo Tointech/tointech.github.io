@@ -100,7 +100,7 @@ Instead of feeding every patch, a *resampler* can compress them into a fixed sma
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-flamingo.png" alt="Architecture diagram. Two images, a dog and a cat, each go through a frozen vision encoder and a trained Perceiver Resampler. Their outputs feed trained GATED XATTN-DENSE layers interleaved with frozen LM blocks, from the first to the n-th. The processed text '&lt;image&gt; This is a very cute dog. &lt;image&gt; This is' enters at the bottom, built from interleaved images and text, and the output text is 'a very serious cat.'" width="680" loading="lazy">
 <figcaption>Figure 2. Flamingo, the cross-attention design. A frozen vision encoder embeds each image, a Perceiver Resampler compresses its features to a fixed small number of tokens, and new gated cross-attention layers (GATED XATTN-DENSE), inserted between the frozen language-model blocks, let the text read them. Images and text can be interleaved in one sequence. Blue parts are frozen, purple parts trained.
-<span class="nb-credit">Reproduced from Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
+<span class="nb-credit">Source: Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
 </figure>
 
 Resolution is the other side of the trade-off. At 336 pixels, small text and fine detail are gone. Scale matters too: a crop at the wrong zoom level hides the very features (small print in a document, small vehicles in an aerial photo) the question is about.

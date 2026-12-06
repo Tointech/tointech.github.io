@@ -114,6 +114,14 @@ $$
 1. Mean: $$0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5$$.
 2. $$\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9$$, so $$\operatorname{Var} = 12.9 - 12.25 = 0.65$$ and $$\sigma \approx 0.81$$.
 
+The mean and the variance answer different questions about a measurement: where it is centred, and how far a single draw strays. Figure 2 separates them with real data. When the true value is known, the gap between the mean and the truth is the **bias**, and the variance is the noise around the mean; a measurement can be good on one and bad on the other.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/expectation-variance-peer-graders.png" alt="Three histograms of the grades G given by three peer graders, with grade from about 30 to 105 on the horizontal axis, probability on the vertical axis and a black vertical line at the correct grade of 70. Grader A: a wide histogram centred near 70, spread from about 35 to 100. Grader B: a narrow histogram centred on 70, almost all mass between 65 and 75. Grader C: an equally narrow histogram, but centred near 55, well left of the correct grade." width="680" loading="lazy">
+<figcaption>Figure 2. Distributions of the grades three kinds of peer graders gave in a large online course, against the correct grade of 70 (black line). Grader A is right on average but has a large variance; grader B is right on average with a small variance; grader C has a small variance too, but its mean sits about 15 points too low. A small variance does not make C accurate: averaging many of C's grades converges to the wrong value.
+<span class="nb-credit">Source: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/variance/">Probability for Computer Scientists</a>, "Variance".</span></figcaption>
+</figure>
+
 ## Linearity of expectation
 **Claim:** $$\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c$$ for *any* $$X, Y$$, dependent or not.
 

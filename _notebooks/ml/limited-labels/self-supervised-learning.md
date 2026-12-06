@@ -35,7 +35,7 @@ Figure 1 shows the rotation task: the labels 0 to 3 come from the transformation
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-rotation-pretext.png" alt="Diagram: one photo of a blue bird on a branch is rotated by 0, 90, 180 and 270 degrees, giving four images X0 to X3. Each rotated image goes through the same ConvNet model F, and the objective for each is to maximise the probability of the correct rotation class, y = 0, 1, 2 or 3." width="600" loading="lazy">
 <figcaption>Figure 1. The rotation pretext task. Each training image is rotated by one of four angles and the network is trained, with ordinary cross-entropy, to say which one was applied. Telling an upside-down bird from an upright one requires knowing what birds, branches and sky look like, so the features learned for this 4-way puzzle are useful for recognition.
-<span class="nb-credit">Reproduced from Gidaris, Singh &amp; Komodakis (2018), <a href="https://arxiv.org/abs/1803.07728">Unsupervised Representation Learning by Predicting Image Rotations</a>, Fig. 2.</span></figcaption>
+<span class="nb-credit">Source: Gidaris, Singh &amp; Komodakis (2018), <a href="https://arxiv.org/abs/1803.07728">Unsupervised Representation Learning by Predicting Image Rotations</a>, Fig. 2.</span></figcaption>
 </figure>
 
 These worked better than random initialisation but clearly worse than supervised pretraining on ImageNet. Their weakness is **shortcuts**: any low-level cue that solves the puzzle will be learned instead of semantics. The relative-position network learned to exploit chromatic aberration of camera lenses (colour fringes that shift towards the image corners) to tell where a patch came from, and jigsaw solvers can match tiles by their edges. Each puzzle needed hand-made defences (gaps between tiles, colour dropping). The puzzles were also arbitrary: there is no principled reason why predicting rotations should produce the features a downstream task needs. The next generation replaced puzzles with a general principle, **invariance to augmentations**.
@@ -179,7 +179,7 @@ The first term asks each dimension to be perfectly correlated across the two vie
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-barlow-twins.png" alt="Diagram: an image X is distorted twice into YA and YB; each passes through a shared encoder and projector, f theta, giving embeddings ZA and ZB, with the encoder output marked as the representation used for transfer tasks. The embeddings give an empirical cross-correlation matrix C across the feature dimension, shown as a grey matrix with a dark diagonal, which the loss L_BT pulls toward a target identity matrix I." width="600" loading="lazy">
 <figcaption>Figure 3. Barlow Twins. Two distorted views of each image in a batch pass through the same encoder and projector; the loss compares the d × d cross-correlation matrix of the two batches of embeddings with the identity. The diagonal term makes each feature agree across views; the off-diagonal term decorrelates different features. After training, the projector is dropped and the encoder output is used downstream.
-<span class="nb-credit">Reproduced from Zbontar et al. (2021), <a href="https://arxiv.org/abs/2103.03230">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Zbontar et al. (2021), <a href="https://arxiv.org/abs/2103.03230">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### VICReg: variance, invariance, covariance
@@ -252,7 +252,7 @@ The design follows from the high ratio:
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-mae.png" alt="Diagram: an input image of a flamingo cut into a 5 by 5 grid of patches, most of them greyed out as masked. The few visible patches go into a large encoder, producing a short column of encoded tokens. These are placed back among grey mask tokens in a full-length sequence, which a small decoder turns into a full set of patches forming the reconstructed target image." width="520" loading="lazy">
 <figcaption>Figure 4. The MAE architecture. Most patches are masked (grey); the encoder sees only the visible ones, so its cost scales with a quarter of the sequence. Mask tokens are inserted only before the small decoder, which reconstructs the pixels of the full image; the loss is computed on the masked patches.
-<span class="nb-credit">From He et al. (2021), <a href="https://arxiv.org/abs/2111.06377">Masked Autoencoders Are Scalable Vision Learners</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+<span class="nb-credit">Source: He et al. (2021), <a href="https://arxiv.org/abs/2111.06377">Masked Autoencoders Are Scalable Vision Learners</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
 After pretraining the decoder is thrown away. MAE features are weaker than DINO's under a linear probe (the pixel-level target keeps a lot of low-level detail) but excellent after fine-tuning, and the method scales to very large ViTs. The same idea transfers across data types with a ratio that matches each one's redundancy: video is even more redundant than images, and VideoMAE masks around 90% of space-time patches; for speech, HuBERT masks spans of audio frames and predicts discrete cluster targets.

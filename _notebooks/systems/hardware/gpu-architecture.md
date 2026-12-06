@@ -245,6 +245,14 @@ Take $$C = AB$$ in bf16 with an inner dimension $$k$$.
 1. The block's threads load a $$T \times k_t$$ slice of $$A$$ and a $$k_t \times T$$ slice of $$B$$ into shared memory: $$2Tk_t$$ numbers from HBM.
 2. Every one of the $$T^2$$ outputs does $$k_t$$ multiply-adds with them: $$2T^2 k_t$$ FLOPs, all from shared memory and registers.
 
+Figure 3 shows the walk along $$k$$ for one tile.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gpu-architecture-matmul-tiling.png" alt="Matrices A (M by K), B (K by N) and C (M by N) drawn as grids. One 3 by 3 tile of C is purple. The matching rows of A are split into a light-green and a dark-green 3 by 3 tile along K, and the matching columns of B into a light-blue and a dark-blue tile. Below, the equation: purple tile equals light-green times light-blue plus dark-green times dark-blue." width="400" loading="lazy">
+<figcaption>Figure 3. Tiling C = AB. One block owns the purple tile of C. It loads the first slice of A's rows (light green) and B's columns (light blue) into shared memory and accumulates their product, then does the same with the next slice (dark green, dark blue), and so on along K. Every number loaded is used by a whole row or column of the tile, not by one output.
+<span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tiling". Apache-2.0.</span></figcaption>
+</figure>
+
 The intensity is
 
 $$

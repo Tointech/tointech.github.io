@@ -24,7 +24,7 @@ Figure 1 contrasts the two ways a version-control system can store history.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/git-cli-deltas-vs-snapshots.png" alt="Two diagrams of five versions of a project containing files A, B and C, laid out along a time arrow. Top (a): each file has its own chain of changes, delta 1, delta 2, attached only at the versions where it changed. Bottom (b): every version is a column listing all three files; files that did not change since the previous version are drawn with dashed outlines, meaning a link to the stored copy rather than a new one." width="600" loading="lazy">
 <figcaption>Figure 1. Two ways to record history. (a) Storing each file as a chain of changes (deltas), the model of older systems such as Subversion: to rebuild version 5, the deltas must be replayed. (b) Git's model: each version is a full snapshot of the project, and a file that did not change (dashed) is not stored again but points to the identical copy already in the database.
-<span class="nb-credit">From Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Pro Git</a> (2nd ed.), Sec. 1.3, Figs. 4 and 5 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
+<span class="nb-credit">Source: Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Pro Git</a> (2nd ed.), Sec. 1.3, Figs. 4 and 5 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
 </figure>
 
 Because every commit points to its parent, the commits form a graph that only grows: a *directed acyclic graph* (DAG). A branch that splits off makes a fork in the graph, and a merge joins two lines back together with a commit that has two parents. **HEAD** is one more pointer: it says which branch (and so which commit) you currently have checked out. Figure 2 shows a small history.
@@ -214,7 +214,7 @@ Figure 4 shows the two results side by side for a branch `experiment` that split
 <figure class="nb-fig">
 <img src="/assets/img/notebook/git-cli-merge-vs-rebase.png" alt="Two commit graphs with commits C0, C1, C2 in a line, then C3 on the master line and C4 on a branch called experiment, both children of C2. Top (a): a new commit C5 has two parents, C3 and C4, and master points to C5. Bottom (b): C4 is greyed out; a new commit C4-prime sits after C3 in a straight line, experiment points to C4-prime and master still points to C3." width="600" loading="lazy">
 <figcaption>Figure 4. The same diverged history integrated two ways. (a) Merge: a new commit C5 with two parents, C3 and C4; the fork stays visible in the graph. (b) Rebase: the change of C4 is replayed on top of C3 as a new commit C4′ with a new hash, giving a straight line; the old C4 (grey) is abandoned, and a fast-forward of <code>master</code> to C4′ finishes the job.
-<span class="nb-credit">From Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (2nd ed.), Sec. 3.6, Figs. 28 and 29 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
+<span class="nb-credit">Source: Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (2nd ed.), Sec. 3.6, Figs. 28 and 29 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
 </figure>
 
 **Conflicts.** If both sides changed the same lines, Git stops and marks the file:

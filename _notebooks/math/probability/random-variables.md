@@ -90,7 +90,7 @@ Figure 2 builds a density as the limit of a PMF. Chop a waiting time into 5-minu
 <figure class="nb-fig">
 <img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. Left: a bar chart of probability mass in 5-minute bins, with the bin from 15 to 20 highlighted in orange at about 0.15. Middle: the same with 2.5-minute bins, about half as tall, with the two bins from 15 to 20 highlighted. Right: a smooth probability density curve peaking near t = 8 at about 0.032, with the area between 15 and 20 shaded in orange." width="680" loading="lazy">
 <figcaption>Figure 2. From mass to density for the arrival time of a bus. Left and middle: probability mass in 5-minute and 2.5-minute bins; the orange bars cover the same interval, 15 to 20 minutes, and their total stays at about 0.15 even though each bar shrinks. Right: in the limit of zero bin width the bars become a density, with units of probability per minute, and P(15 ≤ T ≤ 20) is the orange area under it.
-<span class="nb-credit">Reproduced from Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distributions".</span></figcaption>
+<span class="nb-credit">Source: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distributions".</span></figcaption>
 </figure>
 
 **Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:

@@ -141,6 +141,12 @@ $$
 
 This is a mixture model: each passage proposes an answer distribution, weighted by how relevant the retriever thinks it is. Training maximizes $$\log p(y \mid x)$$ on question–answer pairs, so gradients reach the retriever through $$p_\eta(z \mid x)$$ even though no one labelled which passage was relevant: passages whose conditional makes the right answer likely gain weight. In their setup the query encoder and generator were fine-tuned while the document encoder, and hence the index, stayed fixed, so the index never had to be rebuilt. "RAG-sequence" uses one passage for the whole answer; "RAG-token" lets each generated token marginalize over passages separately.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rag-lewis-architecture.svg" alt="Diagram. Left: example inputs x for question answering, fact verification and Jeopardy question generation. A query encoder q maps x to a vector q(x); maximum inner product search (MIPS) over a document index returns passages z1 to z4. Each passage, together with x, goes to a generator p theta; the outputs are marginalized into the answer y, shown on the right for each task. A dashed arrow across the top reads End-to-End Backprop through q and p theta. The retriever block is labelled non-parametric and the generator parametric." width="680" loading="lazy">
+<figcaption>Figure 2. The original RAG model. The query encoder and the document index form the retriever p<sub>η</sub>; maximum inner product search (MIPS) returns the top passages z, the generator p<sub>θ</sub> conditions on each one together with the input, and the per-passage outputs are marginalized into one answer. The dashed arrow is the point of the design: the loss on the answer trains the query encoder and the generator together, with no labels saying which passage was relevant. The same model serves question answering, fact verification and question generation.
+<span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 1.</span></figcaption>
+</figure>
+
 Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen LLM, and the retrieved passages concatenated in the prompt. The marginalization is replaced by letting the model attend to all $$k$$ passages at once.
 
 ## The practical knobs
@@ -148,6 +154,14 @@ Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen L
 - **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
 - **Prompt and citations.** Instruct the model to answer only from the passages, to cite them by number, and to say so when they do not contain the answer. Citations make errors checkable.
 - **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a standalone query before retrieval.
+
+Figure 3 shows the $$k$$ trade-off in the original RAG model on Natural Questions: recall keeps rising with $$k$$, but answer accuracy stops improving after about ten passages.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rag-retrieved-docs-k.png" alt="Two line plots against the number of retrieved documents K, from 1 to 50, on Natural Questions. Left: exact match for RAG-Tok rises from about 40 to a peak of 43.6 near K = 10 and then drifts down to 43; RAG-Seq rises from 38.8 to about 44 and stays flat. Right: answer recall at K rises steeply and then slowly, reaching about 83 at K = 50 for RAG-Tok and RAG-Seq, 81 for fixed DPR and 65 for BM25." width="640" loading="lazy">
+<figcaption>Figure 3. The effect of k on Natural Questions. Right: the share of questions whose answer appears in the top k passages (recall@k) climbs quickly up to about k = 10 and slowly after that; the learned dense retriever (RAG, Fixed DPR) is far ahead of the keyword baseline BM25. Left: answer accuracy (exact match) gains almost nothing past k ≈ 10, and for RAG-token it even falls slightly as k grows.
+<span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 3 (left and middle panels).</span></figcaption>
+</figure>
 
 ## Where RAG fails
 Debug the two halves separately. If the right passage is not in the top $$k$$ (measure **recall@k** on a set of questions with known source passages), no generator can fix it: improve chunking, the embedding model, hybrid search or re-ranking. If it was retrieved but the answer is wrong, the generator ignored or misread the context, or followed a distractor: improve the prompt, reduce $$k$$, re-rank, or use a stronger model. Other failure modes: conflicts between retrieved text and the model's parametric knowledge, outdated or contradictory documents in the index, and context that is simply too long for the model to use well. Retrieved text is also untrusted input: a document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do.

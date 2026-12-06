@@ -66,7 +66,7 @@ Figure 2 shows both passes for a deeper, narrower network (50 layers of 100 ReLU
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-variance-forward-backward.png" alt="Two plots on a log vertical axis from 10 to the minus 100 to 10 to the 100, horizontal axis layer 0 to 50. Left, forward pass: variance of the hidden units as straight arrows from layer 0 to 50 for weight variances 1.0, 0.1, 0.02, 0.01 and 0.001; larger variances rise, smaller ones fall, 0.02 stays flat. Right, backward pass: gradient variance as arrows running from layer 50 back to layer 0, each continuing the trend of its forward line, with 0.02 again flat." width="620" loading="lazy">
 <figcaption>Figure 2. A 50-layer ReLU network with 100 units per layer and weights of variance σ² from 0.001 to 1.0 (log vertical axes). (a) Variance of the activations along the forward pass. (b) Variance of the gradients along the backward pass (solid arrows, from layer 50 back to layer 0; the dashed lines repeat the forward pass). Only σ² = 0.02 = 2/n, He initialization, keeps both flat.
-<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 7.7. CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 7.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## Variance bookkeeping for one layer
@@ -187,7 +187,7 @@ Figure 3 draws the same choices on an activation tensor with a batch axis, a cha
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-batch-layer-group-norm.png" alt="Five cubes of grey cells with axes labelled position, channel and batch index, each with a different block shaded orange. BatchNorm: one channel across all batch members and positions. GhostNorm: one channel across part of the batch. LayerNorm: all channels and positions of one batch member. GroupNorm: a group of channels for one batch member. InstanceNorm: one channel of one batch member." width="640" loading="lazy">
 <figcaption>Figure 3. Which entries share statistics. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, over a sub-batch. (c) LayerNorm: one example, across all channels and positions. (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
-<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.14 (adapted there from Wu and He, 2018). CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.14 (adapted there from Wu and He, 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## The gradient through a normalization layer

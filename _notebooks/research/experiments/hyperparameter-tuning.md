@@ -98,11 +98,19 @@ Record the training loss (smoothed with a moving average, since mini-batch losse
 
 Reading the plot takes care, because the range test is not a fixed-rate experiment. The loss at a given $$\eta$$ reflects all the progress made at smaller rates before it, and the moving average lags. So the minimum of the range-test curve overestimates the best fixed rate. In Figure 1, the range-test minimum is at $$\eta \approx 0.4$$, while the fixed-rate runs are best between $$0.1$$ and $$0.3$$, and a fixed rate of $$2$$, where the range-test run has not yet diverged, is already clearly worse. Common rules are to take a value a few times below the minimum, or about one decade below the point where the loss blows up, then confirm with two or three fixed-rate runs around it. The test costs one short run. It does not replace a proper search, but it tells you which decades to search.
 
+The stability limit is not a property of the learning rate alone. Figure 2 shows it in real sweeps of fixed-rate runs: past a threshold the run fails outright rather than getting gradually worse, and the threshold moves with the architecture and with warmup.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Line plot of validation loss at step 76,619 against base learning rate on a log axis from 1e-4 to 1e-2, for a 6-layer Transformer on WMT14 English-German. Four curves: PostLN, PostLN with warmup, PreLN, PreLN with warmup. Each stays near a loss of 2 up to some learning rate and then jumps to between 6 and 11 (PreLN with warmup only to 4.4 at the largest rate), with crosses marking poorly optimized runs and stars marking the best rate. PostLN jumps just above 1e-4, PostLN with warmup near 8e-4, PreLN near 2e-3, and PreLN with warmup only at about 6e-3." width="660" loading="lazy">
+<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one fixed-rate run per point; crosses mark runs that failed to optimise, stars the best rate of each curve. Each curve is flat and then jumps several-fold: the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
+<span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
+</figure>
+
 ## Grid search versus random search
 
 Suppose you can afford $$n$$ trials to tune $$d$$ hyperparameters. A **grid** puts $$n^{1/d}$$ values on each axis and tries every combination. **Random search** draws each trial's $$d$$ values independently from their ranges (log-uniform where appropriate).
 
-When all $$d$$ hyperparameters matter equally, the two do about equally well. But usually only a few matter, and you do not know which in advance. Say only $$k$$ of the $$d$$ affect the result. The grid then tests only $$n^{k/d}$$ distinct combinations of the important ones: every other trial repeats an important value with a different, irrelevant setting of the rest. Random search tests $$n$$ distinct values of every hyperparameter, important or not. With $$n = 9$$, $$d = 2$$, $$k = 1$$: the grid tries 3 values of the one that matters, random search tries 9 (Figure 2). With $$n = 81$$ and $$d = 4$$, the grid tries only 3 values per axis.
+When all $$d$$ hyperparameters matter equally, the two do about equally well. But usually only a few matter, and you do not know which in advance. Say only $$k$$ of the $$d$$ affect the result. The grid then tests only $$n^{k/d}$$ distinct combinations of the important ones: every other trial repeats an important value with a different, irrelevant setting of the rest. Random search tests $$n$$ distinct values of every hyperparameter, important or not. With $$n = 9$$, $$d = 2$$, $$k = 1$$: the grid tries 3 values of the one that matters, random search tries 9 (Figure 3). With $$n = 81$$ and $$d = 4$$, the grid tries only 3 values per axis.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Nine grid trials versus nine random trials in two dimensions where only the horizontal hyperparameter matters">
@@ -176,7 +184,7 @@ When all $$d$$ hyperparameters matter equally, the two do about equally well. Bu
 <text class="ts" x="326" y="256" text-anchor="end">score</text>
 <text class="t tc" x="285" y="312">important hyperparameter x →</text>
 </svg>
-<figcaption>Figure 2. Nine trials, two hyperparameters, only x matters (its score is the green curve, peaked near x = 0.62). The 3 × 3 grid (left) tests only three values of x and all miss the peak: best 0.05 of the peak height. Nine random trials (right, numpy seed 2) test nine different values of x, and one lands near the peak: 0.92. Over 100,000 random draws, the best of nine random trials reaches 0.64 of the peak on average.</figcaption>
+<figcaption>Figure 3. Nine trials, two hyperparameters, only x matters (its score is the green curve, peaked near x = 0.62). The 3 × 3 grid (left) tests only three values of x and all miss the peak: best 0.05 of the peak height. Nine random trials (right, numpy seed 2) test nine different values of x, and one lands near the peak: 0.92. Over 100,000 random draws, the best of nine random trials reaches 0.64 of the peak on average.</figcaption>
 </figure>
 
 There is also a clean way to say how many random trials are enough. Call a trial "good" if it lands in the best 5% of the search space (by volume, measured in whatever coordinates you sample in). Each random trial is good with probability $$q = 0.05$$, independently, so
@@ -185,7 +193,7 @@ $$
 P(\text{at least one good trial among } n) = 1 - (1 - q)^{n}.
 $$
 
-For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% configuration with about 95% probability, whatever the number of dimensions. A grid has no such guarantee: its points can all miss a narrow good region, as in Figure 2. This argument and the low-effective-dimension observation are from Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
+For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% configuration with about 95% probability, whatever the number of dimensions. A grid has no such guarantee: its points can all miss a narrow good region, as in Figure 3. This argument and the low-effective-dimension observation are from Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
 Two refinements are common. **Quasi-random** sequences (such as Sobol sequences) spread points more evenly than independent draws while keeping the many-distinct-values property; the Tuning Playbook recommends them for exploration. **Bayesian optimisation** fits a model of score versus hyperparameters (a Gaussian process, or a tree-structured density estimator) to the trials so far and proposes the next trial where improvement looks likely. It helps most when trials are expensive and the search space is small; for a first exploration of an unfamiliar problem, quasi-random search is simpler and easier to analyse.
 
@@ -225,8 +233,8 @@ If the gradient changes little over those $$k$$ steps, $$\hat g_j(\theta_{j-1}) 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-batch-size-error.png" alt="Line plot of ImageNet top-1 validation error against mini-batch size on a log axis from 64 to 64k. The error stays flat near 23.5% from batch 64 to 8k, then rises to about 24.8% at 16k, 27.6% at 32k and 34% at 64k, with a shaded band that widens at the largest batches." width="560" loading="lazy">
-<figcaption>Figure 3. ResNet-50 on ImageNet with the learning rate scaled linearly with the batch size (plus warmup). Validation error is flat from batch 64 to 8k: the rule holds. Beyond 8k it climbs steeply, which is where the approximation behind the rule, and eventually the stability limit, breaks down. The band is ±2 standard deviations.
-<span class="nb-credit">Reproduced from Goyal et al. (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
+<figcaption>Figure 4. ResNet-50 on ImageNet with the learning rate scaled linearly with the batch size (plus warmup). Validation error is flat from batch 64 to 8k: the rule holds. Beyond 8k it climbs steeply, which is where the approximation behind the rule, and eventually the stability limit, breaks down. The band is ±2 standard deviations.
+<span class="nb-credit">Source: Goyal et al. (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
 </figure>
 
 **Square-root scaling for Adam.** Adam's step does not grow with the gradient size, so the argument above does not carry over. A common heuristic keeps the variance of the update constant instead: the mini-batch noise variance falls as $$1/b$$, an update proportional to $$\eta$$ times that noise has variance proportional to $$\eta^2 / b$$, and keeping it fixed gives $$\eta \propto \sqrt{b}$$. Treat it as a starting point for a search, not a law.
@@ -282,12 +290,12 @@ Under μP the optimal learning rate, initialisation scale and similar settings s
 
 Log every trial, including the failures. Plotting the score against each hyperparameter for all trials shows which ones matter, whether the optimum is inside the searched range, and how flat the good region is.
 
-Figure 4 shows the check for the learning rate on real trials: when the best trials crowd against one end of the range, the range was too narrow.
+Figure 5 shows the check for the learning rate on real trials: when the best trials crowd against one end of the range, the range was too narrow.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-search-space-boundaries.png" alt="Two scatter plots of validation error rate against peak learning rate on a log axis, with infeasible trials as red crosses at the top, feasible trials as blue dots and the top three trials as green stars. Left, learning rates from 1e-5 to about 2e-4: error falls steadily from left to right and the three best trials sit at the right edge. Right, learning rates from 1e-5 to 1e-1: error traces a U shape with the best trials near 1.5e-3 to 3e-3, and runs above about 1e-2 are mostly infeasible." width="680" loading="lazy">
-<figcaption>Figure 4. Validation error against peak learning rate for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so the optimum has not been bracketed. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
-<span class="nb-credit">From Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (two panels side by side). CC BY 4.0.</span></figcaption>
+<figcaption>Figure 5. Validation error against peak learning rate for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so the optimum has not been bracketed. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
+<span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (two panels side by side). CC BY 4.0.</span></figcaption>
 </figure>
 
 ## Learn more

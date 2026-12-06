@@ -140,7 +140,7 @@ Figure 2 shows the model-randomization test on a real image.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="A grid of saliency maps for a photo of a small grey bird on a branch. Rows are eight methods: Gradient, SmoothGrad, Gradient times Input, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients and Integrated Gradients with SmoothGrad. Columns go from the original explanation through 17 stages in which the network's layers are randomized, from the logits down to the first convolution. The Guided Back-propagation and Guided GradCAM rows keep showing a clear bird outline in every column; the Gradient and GradCAM rows lose the bird after the first few columns." width="680" loading="lazy">
 <figcaption>Figure 2. Cascading randomization of Inception v3: moving right, the weights are re-initialized one block at a time, from the logits down to the first convolution. Grad-CAM maps change as soon as the top block is randomized and gradient maps keep changing as more layers go, so both depend on what the network learned. Guided backpropagation and guided Grad-CAM still draw the bird's outline when almost the whole network is random: they reflect the image, not the model.
-<span class="nb-credit">Reproduced from Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
+<span class="nb-credit">Source: Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
 Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
@@ -157,7 +157,7 @@ Attention weights are tempting to read as explanations: they are positive, sum t
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-attention-not-explanation.png" alt="The same negative movie review shown twice with attention highlighted. Left, original attention: the strongest highlight is on the word waste, a lighter one on asking. Right, adversarial attention: the highlights are on myself and was instead. Under both, the model's output f is 0.01." width="560" loading="lazy">
 <figcaption>Figure 3. Two attention distributions over the same review, one learned (left) and one constructed adversarially (right). The model's prediction is 0.01 (negative) in both cases, although the learned attention points at "waste" and the constructed one at "myself" and "was". An attention map that can be swapped this freely without changing the output does not by itself say why the output is what it is.
-<span class="nb-credit">Reproduced from Jain and Wallace (2019), <a href="https://arxiv.org/abs/1902.10186">Attention is not Explanation</a>, Fig. 1.</span></figcaption>
+<span class="nb-credit">Source: Jain and Wallace (2019), <a href="https://arxiv.org/abs/1902.10186">Attention is not Explanation</a>, Fig. 1.</span></figcaption>
 </figure>
 
 **Attention rollout** (Abnar and Zuidema) partly addresses mixing by multiplying the attention matrices of successive layers, with the identity added for the residual path, to trace how much each input token flows to the output. It is still a heuristic: if you need attributions, use a gradient-based method and test it.
@@ -192,7 +192,7 @@ Mechanistic interpretability asks for the algorithm itself, reverse-engineering 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-polysemantic-neuron.jpg" alt="Three square feature-visualization images generated to excite one neuron: the first is full of cat faces, the second shows the curved bodies and windows of cars seen from the front, the third shows furry cat legs and bodies." width="640" loading="lazy">
 <figcaption>Figure 4. A polysemantic neuron (unit 4e:55 of InceptionV1). Each image is synthesized to excite the neuron strongly, and the neuron responds to cat faces, the fronts of cars and cat legs: three unrelated features sharing one neuron, as superposition predicts.
-<span class="nb-credit">From Olah et al. (2020), <a href="https://distill.pub/2020/circuits/zoom-in/">Zoom In: An Introduction to Circuits</a>, Distill. CC BY 4.0.</span></figcaption>
+<span class="nb-credit">Source: Olah et al. (2020), <a href="https://distill.pub/2020/circuits/zoom-in/">Zoom In: An Introduction to Circuits</a>, Distill. CC BY 4.0.</span></figcaption>
 </figure>
 
 **Sparse autoencoders** recover the features from superposition. Train an autoencoder on a layer's activations $$h \in \mathbb{R}^d$$ with a much wider hidden layer of size $$m \gg d$$ and a sparsity penalty:

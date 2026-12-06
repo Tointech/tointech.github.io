@@ -52,6 +52,14 @@ Elementwise and reduction ops have intensity far below the A100's ridge point of
 <figcaption>Try it: LayerNorm does about 7 FLOPs per element while reading and writing 2 bytes each way, about 1.75 FLOPs per byte, two orders of magnitude left of the ridge. Making it bigger never moves it up the slope; only moving fewer bytes does, which is what fusion is for.</figcaption>
 </figure>
 
+Figure 1 shows what this costs in a real model, a BERT encoder layer in PyTorch: the normalizations (softmax, LayerNorm) and elementwise ops (bias, dropout, activations) account for under 0.2% of the FLOPs but almost 40% of the runtime, all of it spent moving bytes.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Table with columns operator class, percent of FLOPs and percent of runtime. Tensor contraction: 99.80 percent of FLOPs, 61.0 percent of runtime. Statistical normalization: 0.17 and 25.5. Element-wise: 0.03 and 13.5." width="420" loading="lazy">
+<figcaption>Figure 1. Share of FLOPs and of runtime by operator class when training a BERT-large encoder layer in PyTorch. Matrix multiplications do almost all the arithmetic but take only 61% of the time; the memory-bound normalizations and elementwise ops take the other 39%, which is the time fusion can win back.
+<span class="nb-credit">Source: Ivanov et al. (2021), <a href="https://arxiv.org/abs/2007.00072">Data Movement Is All You Need: A Case Study on Optimizing Transformers</a>, Table 1.</span></figcaption>
+</figure>
+
 ### Softmax, kernel by kernel
 Take a row-wise [[Softmax]] of a bf16 tensor with $$M$$ elements, written in the numerically stable way of [[Numerical Stability|Log-Sum-Exp]]: subtract the row max, exponentiate, divide by the row sum. In eager mode that is five kernels. Count the HBM bytes of each (2 bytes per element; the row maxima and sums are tiny and ignored):
 
@@ -108,7 +116,7 @@ a quarter of the traffic, so about 4× faster for the same FLOPs. It also never 
 <line class="ax" x1="420" y1="150" x2="420" y2="154"/><text class="ts tc" x="420" y="166">12M</text>
 <line class="ax" x1="520" y1="150" x2="520" y2="154"/><text class="ts tc" x="520" y="166">16M</text>
 </svg>
-<figcaption>Figure 1. HBM traffic of a row softmax over M bf16 elements. Five eager kernels each read and write the full tensor (16M bytes in total); one fused kernel reads x once and writes y once (4M bytes).</figcaption>
+<figcaption>Figure 2. HBM traffic of a row softmax over M bf16 elements. Five eager kernels each read and write the full tensor (16M bytes in total); one fused kernel reads x once and writes y once (4M bytes).</figcaption>
 </figure>
 
 When a row is too long for SRAM, a fused kernel can still make a single pass with the online softmax trick, a running max and a rescaled running sum. That is exactly the step that lets [[FlashAttention]] fuse a whole attention layer into one kernel.
@@ -138,7 +146,7 @@ A Triton kernel is a Python function decorated with `@triton.jit`. Inside it:
 - `tl.load(ptr + offsets, mask=...)` and `tl.store(...)` move whole tiles between HBM and on-chip memory; the mask handles the ragged edge;
 - arithmetic, `tl.max`, `tl.sum`, `tl.exp` and `tl.dot` act on whole tiles.
 
-Here is the fused softmax of Figure 1, one program per row:
+Here is the fused softmax of Figure 2, one program per row:
 
 ```python
 import triton
@@ -302,15 +310,15 @@ A **CUDA graph** records a sequence of kernel launches once, with their argument
 <line class="ax" x1="550" y1="200" x2="550" y2="204"/><text class="ts tc" x="550" y="216">70</text>
 <text class="ts" x="546" y="228" text-anchor="end">µs</text>
 </svg>
-<figcaption>Figure 2. Six small kernels of 4 µs each, with 10 µs of CPU time per launch (illustrative numbers). In eager mode each kernel starts only when the CPU has launched it, so the GPU is busy 24 µs out of 64. A CUDA graph launches all six with one replay and the GPU runs them back to back.</figcaption>
+<figcaption>Figure 3. Six small kernels of 4 µs each, with 10 µs of CPU time per launch (illustrative numbers). In eager mode each kernel starts only when the CPU has launched it, so the GPU is busy 24 µs out of 64. A CUDA graph launches all six with one replay and the GPU runs them back to back.</figcaption>
 </figure>
 
-Figure 3 shows the same pattern in a real PyTorch profiler trace, together with the opposite case, where the kernels are large enough that the CPU stays ahead.
+Figure 4 shows the same pattern in a real PyTorch profiler trace, together with the opposite case, where the kernels are large enough that the CPU stays ahead.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kernels-compilers-overhead-trace.png" alt="Two PyTorch profiler timelines. Top: a CPU row of aten::cos calls, each linked by an arrow to a tiny GPU kernel on the row below, with long idle gaps between kernels. Bottom: the same aten::cos calls on the CPU, but the GPU row is filled by long back-to-back elementwise kernels, with arrows pointing far ahead in time." width="680" loading="lazy">
-<figcaption>Figure 3. Two profiler traces of repeated <code>torch.cos</code> calls; in each, the upper rows are CPU work (blue: the PyTorch op, pink: the launch) and the bottom row is the GPU. Top, small tensors: each GPU kernel (orange slivers) lasts a few µs and then waits for the next launch, so the GPU is mostly idle, the overhead-bound case of Figure 2. Bottom, large tensors: the kernels are long, the CPU queues launches far ahead of the GPU, and the GPU never waits.
-<span class="nb-credit">Reproduced from Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
+<figcaption>Figure 4. Two profiler traces of repeated <code>torch.cos</code> calls; in each, the upper rows are CPU work (blue: the PyTorch op, pink: the launch) and the bottom row is the GPU. Top, small tensors: each GPU kernel (orange slivers) lasts a few µs and then waits for the next launch, so the GPU is mostly idle, the overhead-bound case of Figure 3. Bottom, large tensors: the kernels are long, the CPU queues launches far ahead of the GPU, and the GPU never waits.
+<span class="nb-credit">Source: Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
 </figure>
 
 The price is rigidity. A graph replays exactly what was recorded:

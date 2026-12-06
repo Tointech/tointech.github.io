@@ -258,7 +258,7 @@ The VS Code **Remote-SSH** extension reads your `~/.ssh/config`, connects to a h
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ssh-vscode-remote-architecture.png" alt="Two boxes. Left, Local OS: VS Code containing two Theme/UI Extension blocks. Right, Remote Machine / VM: VS Code Server containing two Workspace Extension blocks, with arrows to Source Code, Terminal Processes, Running Application and Debugger. An arrow labelled SSH Tunnel connects the local VS Code to the VS Code Server." width="600" loading="lazy">
 <figcaption>Figure 2. Where the pieces of Remote-SSH run. Only the window and UI-only extensions (themes, keymaps) stay on the laptop; the VS Code server, the workspace extensions (Python, linters, debuggers), the files, the terminals and the running program all live on the remote machine, reached through one SSH tunnel.
-<span class="nb-credit">From Microsoft, <a href="https://code.visualstudio.com/docs/remote/ssh">Remote Development using SSH</a>, Visual Studio Code documentation. CC BY 3.0 US.</span></figcaption>
+<span class="nb-credit">Source: Microsoft, <a href="https://code.visualstudio.com/docs/remote/ssh">Remote Development using SSH</a>, Visual Studio Code documentation. CC BY 3.0 US.</span></figcaption>
 </figure>
 
 Things to know:

@@ -72,7 +72,7 @@ In more than one dimension each component also has its own covariance, so the bu
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-mixtures-2d-mixture.png" alt="Three panels on the unit square. (a) Contours of three tilted elliptical Gaussians in red, green and blue, labelled with mixing weights 0.5, 0.3 and 0.2. (b) Magenta contours of their weighted sum, a single irregular shape with two main peaks. (c) The same mixture density drawn as a 3-D surface with a tall peak, a lower shoulder and a small third peak." width="660" loading="lazy">
 <figcaption>Figure 2. A mixture of three Gaussians in two dimensions. (a) Contours of each component, labelled with its mixing weight π_k. (b) Contours of the mixture density p(x). (c) The same density as a surface: the heights of the modes reflect the mixing weights. If the colours in (a) are hidden, only (b) is left, which is what the data look like when z is latent.
-<span class="nb-credit">Reproduced from Christopher M. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/">Pattern Recognition and Machine Learning</a>, Fig. 2.23, via the <a href="https://ermongroup.github.io/cs228-notes/learning/latent/">CS228 notes</a>.</span></figcaption>
+<span class="nb-credit">Source: Christopher M. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/">Pattern Recognition and Machine Learning</a>, Fig. 2.23, via the <a href="https://ermongroup.github.io/cs228-notes/learning/latent/">CS228 notes</a>.</span></figcaption>
 </figure>
 
 ## Why maximum likelihood is awkward here

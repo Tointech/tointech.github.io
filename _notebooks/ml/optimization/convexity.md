@@ -186,6 +186,14 @@ None of the convex guarantees apply, yet SGD trains networks reliably. The full 
 - **Locally, it looks convex.** Near a reasonable minimum the loss is approximately quadratic with a positive semidefinite Hessian ([[Taylor Series]]), so the convex analysis above describes the end of training even if not the beginning.
 - **The goal is not the global minimum.** For [[Overfitting and Generalization|generalization]] the exact training optimum does not matter much; which of the many good minima the optimizer finds, shaped by learning rate, batch size and architecture, matters more.
 
+The slow-down near a saddle is easy to see on a two-dimensional example (Figure 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/convexity-optimizers-saddle-point.png" alt="A 3-D saddle surface, curving up along one horizontal axis and down along the other, with optimizer paths drawn on it. Legend: SGD (red), Momentum (green), NAG (magenta), Adagrad (blue), Adadelta (yellow), RMSprop (black). The red path stays at the saddle point, the green and magenta paths have moved a little, the blue and black paths run down the falling side, and the yellow path has left the plotted surface." width="480" loading="lazy">
+<figcaption>Figure 2. Six optimizers started near the saddle point of a surface that curves up in one direction and down in the other, shown part-way through the run. Plain gradient descent (red) barely moves: near the saddle the gradient along the escape direction is tiny. Momentum and Nesterov (green, magenta) build up speed only slowly, while the per-coordinate methods (Adagrad, RMSprop, Adadelta) rescale that small component and head down the negative-curvature side.
+<span class="nb-credit">Source: Sebastian Ruder (2016), <a href="https://arxiv.org/abs/1609.04747">An overview of gradient descent optimization algorithms</a>, Fig. 4b (animation frame by Alec Radford).</span></figcaption>
+</figure>
+
 So the practical lesson: for convex models, trust the optimizer and tune for speed; for neural networks, the convex picture explains the local behaviour (step sizes, conditioning, why [[Momentum and Adam]] help), while initialization, normalization and architecture take care of the global landscape.
 
 ## Learn more

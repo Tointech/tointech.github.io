@@ -23,7 +23,7 @@ Figure 1 shows the zoom on a function that is anything but simple at first sight
 <figure class="nb-fig">
 <img src="/assets/img/notebook/derivatives-zoom-to-a-line.png" alt="Three line plots of f(x) = sin(x to the power x). Left, x from 0 to 3: the curve oscillates faster and faster between −1 and 1. Middle, x from 1.75 to 2.25: a single smooth dip down to −1 near x = 2.1. Right, x from 2.000 to 2.010: a straight line falling from about −0.757 to −0.80." width="680" loading="lazy">
 <figcaption>Figure 1. Zooming in on f(x) = sin(xˣ). (a) On [0, 3] the function oscillates wildly. (b) On [1.75, 2.25] it is a smooth curve. (c) On [2.0, 2.01] it is indistinguishable from a straight line, falling about 0.043 over a width of 0.01: a slope of about −4.3, close to f′(2) ≈ −4.4.
-<span class="nb-credit">From Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1 (three plots placed side by side). CC BY-SA 4.0.</span></figcaption>
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1 (three plots placed side by side). CC BY-SA 4.0.</span></figcaption>
 </figure>
 
 ## The derivative as a limit of secant slopes
@@ -57,7 +57,13 @@ $$
 f(x + h) \approx f(x) + f'(x)\, h \qquad (\text{small } h).
 $$
 
-This "linear approximation" is the single idea behind gradient-based learning.
+This "linear approximation" is the single idea behind gradient-based learning. Figure 2 shows how local it is.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/derivatives-tangent-lines.png" alt="Plot of f(x) = sin x for x from minus pi to pi, with three straight tangent lines. A dashed magenta line touches the curve at its minimum near x = -1.5 and is almost flat. A dash-dotted green line passes through the origin with slope 1. A dotted red line touches the curve near x = 2 with a negative slope. Each line lies on the curve near its touching point and separates from it further away." width="460" loading="lazy">
+<figcaption>Figure 2. The sine function (blue) and its tangent lines at x = −1.5, 0 and 2. Each line has the slope f′(x) = cos x at its point and matches the curve closely nearby; a short distance away the curve bends off and the gap grows, roughly with the square of the distance.
+<span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1, "Linear Approximation". CC BY-SA 4.0.</span></figcaption>
+</figure>
 
 ### How good is the tangent line?
 "Approximately" can be made precise, and the precise version is the definition that carries over to many variables. Write the error of the tangent line as

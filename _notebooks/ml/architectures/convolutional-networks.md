@@ -22,7 +22,7 @@ A convolutional layer builds both facts in: each output looks only at a small wi
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Two line plots of percent error against training step, 0 to 100,000. Left, a convolutional network with 2,050 parameters: training error falls slowly to near zero, test error levels off at about 17 percent. Right, a fully connected network with 150,185 parameters: training error reaches zero within about 20,000 steps, but test error stays flat at about 40 percent." width="640" loading="lazy">
 <figcaption>Figure 1. Training and test error on MNIST-1D (1-D signals, 10 classes) for (a) a convolutional network with 2,050 parameters and (b) a fully connected network with the same number of hidden layers and 150,185 parameters. Both fit the training set perfectly, but the convolutional network ends near 17% test error and the dense one near 40%: with locality and weight sharing built in, the same data goes much further.
-<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8. CC BY-NC-ND 4.0.</span></figcaption>
+<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## The convolution operation
@@ -79,6 +79,12 @@ $$
 
 The output shifts by the same amount: a cat moved 10 pixels right produces the same feature maps, moved 10 pixels right. This is **equivariance** (the output transforms like the input), not invariance (the output unchanged). Invariance, which a classifier wants ("cat" regardless of position), comes later from pooling and from a global average at the end. Equivariance holds only up to the borders and only for shifts that are multiples of the stride; strided networks are therefore less shift-invariant than this ideal suggests.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/convolutional-networks-alexnet-filters.jpg" alt="Grid of 96 small square image patches in six rows. The top three rows are mostly gray with black-and-white oriented stripes and edges at many angles and spacings; the bottom three rows hold coloured blobs, colour-contrast patterns and a few checkerboards." width="600" loading="lazy">
+<figcaption>Figure 2. The 96 first-layer kernels of AlexNet after training on ImageNet, each 11×11×3 and shown as a small colour image. Each kernel is slid over the whole image, so it is one detector used at every position: most became detectors of oriented edges and stripes at different angles and frequencies, the rest detectors of colour blobs and colour contrasts. (The top and bottom halves were trained on two different GPUs, which ended up specialising differently.)
+<span class="nb-credit">Source: Krizhevsky, Sutskever and Hinton (2012), <a href="https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">ImageNet Classification with Deep Convolutional Neural Networks</a>, Fig. 3, via <a href="https://cs231n.github.io/convolutional-networks/">CS231n</a>.</span></figcaption>
+</figure>
+
 **Compute is not shared.** Weight sharing saves parameters, not arithmetic: the kernel is still applied at every position. A layer costs about
 
 $$
@@ -118,8 +124,8 @@ Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Four diagrams of a 1-D network drawn as columns of circles: an input column of 11 units and hidden layers with several channels each. Gray wedges trace which inputs influence the highlighted units. (a) First hidden layer: 3 inputs. (b) Second hidden layer: 5 inputs. (c) Third hidden layer, with stride 2: 7 inputs. (d) Fourth hidden layer: the entire input." width="520" loading="lazy">
-<figcaption>Figure 2. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so each of its steps adds 4 and one unit covers the entire 11-element input, as the formula above predicts.
-<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
+<figcaption>Figure 3. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so each of its steps adds 4 and one unit covers the entire 11-element input, as the formula above predicts.
+<span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 **Why stacks of 3×3.** Two 3×3 layers have a 5×5 receptive field, like one 5×5 layer, but with $$2 \cdot 9 = 18$$ instead of 25 weights per channel pair, and an extra nonlinearity in between. Three 3×3 layers match a 7×7 layer with 27 instead of 49. This observation (from VGG) is why almost all modern CNNs use 3×3 kernels.

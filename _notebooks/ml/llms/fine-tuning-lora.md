@@ -95,6 +95,14 @@ Three observations suggest they do:
 - **Small ranks match full fine-tuning.** The LoRA paper found that very small ranks (single digits) on the attention projections already matched full fine-tuning on their benchmarks, and that the top directions learned with $$r = 8$$ and $$r = 64$$ largely coincide: the extra rank mostly adds noise.
 - **The update amplifies what is already there.** In the paper's analysis, $$\Delta W$$ points along directions that $$W_0$$ contains but does not emphasize, and scales them up. That is "steering" in matrix form.
 
+Figure 2 shows the second point on GPT-3 175B: LoRA reaches the accuracy of full fine-tuning while training about ten thousand times fewer parameters.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/fine-tuning-lora-trainable-params.svg" alt="Two scatter plots of validation accuracy against log10 of the number of trainable parameters, for GPT-3 175B on WikiSQL (left) and MultiNLI-matched (right). Methods: full fine-tuning (one blue dot at about 11.3), prefix embedding, prefix layer, adapters and LoRA. On WikiSQL the LoRA points sit flat at about 0.74 from 10^6.7 to 10^8.8 parameters, level with full fine-tuning; prefix-embedding and prefix-layer curves peak lower and then fall as parameters grow. On MultiNLI LoRA stays at about 0.917, above full fine-tuning at 0.895." width="680" loading="lazy">
+<figcaption>Figure 2. Validation accuracy of GPT-3 175B adapted with different methods, against the number of trainable parameters on a log scale (full fine-tuning trains all 175B, the single blue dot at 10<sup>11.2</sup>). LoRA (pink) is flat: it matches full fine-tuning on WikiSQL and beats it on MultiNLI with 10<sup>7</sup> parameters or fewer, and adding rank does not help. Prefix-based methods (orange, green) get worse when given more parameters.
+<span class="nb-credit">Source: Hu et al. (2021), <a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>, Fig. 2.</span></figcaption>
+</figure>
+
 When the new task is far from pretraining (a new language, a lot of new knowledge), the ideal update is not low-rank, and larger ranks or full fine-tuning do better.
 
 ## Counting parameters and memory for a 7B model
@@ -128,6 +136,12 @@ The alternative is to keep the adapters separate: one base model in memory and a
 - **Paged optimizers** move optimizer state to CPU memory during memory spikes instead of running out of GPU memory.
 
 In each forward and backward pass a 4-bit block is dequantized to bf16 on the fly for the matrix product. Gradients flow *through* $$W_0$$ (adapters in earlier layers need $$\partial \mathcal{L} / \partial x$$) but never *into* it. One catch: merging a QLoRA adapter means adding a bf16 update to a 4-bit matrix, so you dequantize, add, and re-quantize if you want a 4-bit model again; the result differs slightly from what was trained.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/fine-tuning-lora-qlora-memory.png" alt="Three columns of boxes and arrows: Full Finetuning, LoRA and QLoRA, each with rows for optimizer state (32 bit), adapters (16 bit) and base model. Full fine-tuning has one large optimizer-state box updating a 16-bit transformer directly. LoRA has small optimizer boxes updating small adapters on a 16-bit transformer, with gradients flowing up from the base model to the adapters. QLoRA has the same adapters on a much smaller 4-bit transformer box, and a pink paging arrow moves optimizer state to and from a dotted CPU box." width="600" loading="lazy">
+<figcaption>Figure 3. Where the memory goes in three ways of fine-tuning. Full fine-tuning keeps 32-bit optimizer state for every weight; LoRA keeps it only for the small 16-bit adapters (blue arrows: parameter updates; green: gradient flow); QLoRA also shrinks the frozen base to 4 bits and pages optimizer state to CPU memory when the GPU runs short (pink).
+<span class="nb-credit">Source: Dettmers et al. (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
 
 ## Learn more
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): the method, the parameter and memory savings on GPT-3, and the analysis of the rank of the update.

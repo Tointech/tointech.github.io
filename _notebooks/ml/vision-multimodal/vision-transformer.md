@@ -123,6 +123,12 @@ So patch size is not a detail: ViT-B/16 and ViT-B/8 have nearly the same paramet
 ## Changing resolution after pre-training
 Models are often pre-trained at 224×224 and fine-tuned at a higher resolution with the same patch size. At 384×384 with $$P = 16$$: $$24^2 = 576$$ tokens, about $$8.6\times$$ the attention cost of 224. The 14×14 grid of learned position embeddings no longer fits a 24×24 grid, so it is resized by 2D interpolation.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vision-transformer-position-embedding-similarity.png" alt="A 7 by 7 grid of small heat maps titled Position embedding similarity, indexed by input patch row (1 to 7) and column (1 to 7). Each small map shows the cosine similarity, from −1 (dark blue) to 1 (yellow), between one patch's position embedding and those of all patches; it is brightest at the patch's own location and along its row and column." width="380" loading="lazy">
+<figcaption>Figure 2. What the learned position embeddings of a ViT-L/32 contain: tile (r, c) shows the cosine similarity between the embedding of the patch at row r, column c and the embeddings of all 49 patches. Nearby patches, and patches in the same row or column, get similar embeddings, so the table has learned the 2-D grid from data; this smooth structure is what makes resizing it by interpolation work.
+<span class="nb-credit">Source: Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 7 (centre).</span></figcaption>
+</figure>
+
 Skipping this step silently breaks a pre-trained model (or crashes it on a shape mismatch).
 
 The same care applies to preprocessing: each checkpoint expects its own resize, crop and normalisation; feeding raw [0, 255] pixels or the wrong mean/std degrades features quietly.
@@ -136,8 +142,8 @@ In the original paper, trained on ImageNet alone (1.3M images) they trailed comp
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-transformer-data-scaling.svg" alt="Scatter plot of ImageNet top-1 accuracy (70 to 90 percent) against pre-training dataset: ImageNet, ImageNet-21k and JFT-300M. A gray band shows the range of BiT ResNets, from about 77 to 81 on ImageNet up to about 79 to 88 on JFT-300M. ViT models of five sizes are circles: on ImageNet most lie below the band, on ImageNet-21k the largest reach its top, and on JFT-300M ViT-H/14 lies above it at about 88." width="480" loading="lazy">
-<figcaption>Figure 2. ImageNet accuracy after pre-training on datasets of increasing size (ImageNet, 1.3M images; ImageNet-21k, 14M; JFT-300M, 300M) and fine-tuning on ImageNet; the gray band spans the BiT ResNets. Pre-trained on ImageNet alone, the large ViTs fall below the ResNets; with ImageNet-21k they catch up; with JFT-300M the largest ViT comes out on top.
-<span class="nb-credit">Reproduced from Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 3.</span></figcaption>
+<figcaption>Figure 3. ImageNet accuracy after pre-training on datasets of increasing size (ImageNet, 1.3M images; ImageNet-21k, 14M; JFT-300M, 300M) and fine-tuning on ImageNet; the gray band spans the BiT ResNets. Pre-trained on ImageNet alone, the large ViTs fall below the ResNets; with ImageNet-21k they catch up; with JFT-300M the largest ViT comes out on top.
+<span class="nb-credit">Source: Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 3.</span></figcaption>
 </figure>
 
 The practical rule: on a small dataset, do not train a ViT from scratch. Without CNN priors it overfits; start from a pre-trained checkpoint, or use a CNN.
