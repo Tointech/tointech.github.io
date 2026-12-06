@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/foundations/evaluation-metrics/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/foundations">Foundations</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.1.7</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Evaluation Metrics</h1> </div> <p class="nb-meta"> <span title="seed: not written yet"><span class="nb-toc-status">🌱</span> <span class="nb-status-name">seed</span></span> · updated Dec 05, 2026 <span class="nb-tag">#foundations</span><span class="nb-tag">#evaluation</span> </p> </header> <p class="nb-seed-banner">🌱 <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The loss you train on is rarely the number you care about. A cancer screen that is 99% accurate can still miss every patient when only 1% are sick; precision, recall and the ROC curve say what a model actually gets right, and picking the wrong metric is one of the most common ways to fool yourself.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/ml/supervised/decision-trees/">Decision Trees and Ensembles</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></p> <p><em>Not written yet — outline below.</em></p> <h2 id="to-write">To write</h2> <ul> <li>Accuracy and why it fails under class imbalance; the confusion matrix (TP, FP, FN, TN).</li> <li>Precision \(= \mathrm{TP}/(\mathrm{TP} + \mathrm{FP})\), recall \(= \mathrm{TP}/(\mathrm{TP} + \mathrm{FN})\), their harmonic mean F1, and the threshold that trades one for the other.</li> <li>ROC curve (true-positive rate vs false-positive rate as the threshold moves) and AUC = the probability that a random positive scores above a random negative; the precision–recall curve when positives are rare.</li> <li>Worked example idea: 1000 patients, 10 sick; a model flags 30, catching 8: precision 0.27, recall 0.8, accuracy 0.976 (and “always healthy” scores 0.99).</li> <li>Beyond classification: MSE/MAE for regression, calibration of predicted probabilities, and perplexity for <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a>.</li> <li>Figure idea: an ROC curve for a few thresholds, with the diagonal (random guessing, AUC 0.5) for comparison.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/" rel="external nofollow noopener" target="_blank">CS229 cheatsheets (Amidi)</a>: the “Machine learning tips and tricks” sheet (confusion matrix, ROC, AUC, metrics).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>: ch. 4 (Classification), the discussion of error types, thresholds and the ROC curve.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 1, the decision theory chapter (ROC and precision–recall curves).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/foundations/euclidean-distance/"><span>← previous</span>Euclidean Distance</a> <a class="nb-next" href="/notebooks/ml/supervised/linear-regression/"><span>next →</span>Linear Regression</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/foundations">Foundations</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.1.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Evaluation Metrics</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/foundations/evaluation-metrics/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/foundations/evaluation-metrics/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#foundations</span><span class="nb-tag">#evaluation</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.1</span><a href="#when-99-accuracy-means-nothing">When 99% accuracy means nothing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.2</span><a href="#the-confusion-matrix">The confusion matrix</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.3</span><a href="#screening-1000-patients-by-hand">Screening 1,000 patients by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.6.3.1</span><a href="#precision-depends-on-how-rare-positives-are">Precision depends on how rare positives are</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.4</span><a href="#f1-and-the-threshold">F1 and the threshold</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.5</span><a href="#the-roc-curve-and-auc">The ROC curve and AUC</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.6.5.1</span><a href="#auc-is-a-ranking-probability">AUC is a ranking probability</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.6.5.2</span><a href="#when-positives-are-rare-the-precision-recall-curve">When positives are rare: the precision-recall curve</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.6</span><a href="#are-the-probabilities-right-calibration">Are the probabilities right? Calibration</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.7</span><a href="#more-than-two-classes">More than two classes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.8</span><a href="#regression-and-language-models">Regression and language models</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.6.9</span><a href="#choosing-a-metric">Choosing a metric</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The loss you train on is rarely the number you care about. A cancer screen that is 99% accurate can still miss every patient when only 1% are sick; precision, recall and the ROC curve say what a model actually gets right, and picking the wrong metric is one of the most common ways to fool yourself.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> · <a class="wikilink" href="/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/ml/supervised/decision-trees/">Decision Trees and Ensembles</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a> · <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></p> <h2 id="when-99-accuracy-means-nothing"><span class="nb-sec-num">1.6.1</span> When 99% accuracy means nothing</h2> <p>A screening test is run on 1,000 patients, of whom 10 are sick. A model that answers “healthy” for everyone is right 990 times: <strong>accuracy</strong> 0.99. It never finds a single sick patient. Accuracy, the fraction of correct predictions, counts every example equally, so when one class makes up 99% of the data it mostly measures how well you predict that class. Fraud detection, disease screening, defect detection and information retrieval all look like this.</p> <p>The fix is to count the two kinds of mistakes separately, and to ask which one you care about. Missing a cancer (a false negative) and sending a healthy patient for a biopsy (a false positive) have very different costs. A single number cannot know which matters more; you have to tell it.</p> <h2 id="the-confusion-matrix"><span class="nb-sec-num">1.6.2</span> The confusion matrix</h2> <p>For a binary classifier, call the class of interest “positive” (sick, fraud, relevant). Every prediction falls into one of four cells:</p> <table> <thead> <tr> <th> </th> <th>predicted positive</th> <th>predicted negative</th> </tr> </thead> <tbody> <tr> <td><strong>actually positive</strong></td> <td>true positive (TP)</td> <td>false negative (FN)</td> </tr> <tr> <td><strong>actually negative</strong></td> <td>false positive (FP)</td> <td>true negative (TN)</td> </tr> </tbody> </table> <p>Every metric for binary classification is a ratio of these four counts. The most used:</p> <ul> <li> <strong>Precision</strong> \(= \mathrm{TP} / (\mathrm{TP} + \mathrm{FP})\): of the cases the model flagged, the fraction that are really positive. “When it raises an alarm, how often is it right?”</li> <li> <strong>Recall</strong> \(= \mathrm{TP} / (\mathrm{TP} + \mathrm{FN})\), also called sensitivity or <strong>true-positive rate</strong> (TPR): of the real positives, the fraction it caught.</li> <li> <strong>Specificity</strong> \(= \mathrm{TN} / (\mathrm{TN} + \mathrm{FP})\): of the real negatives, the fraction it cleared. One minus specificity is the <strong>false-positive rate</strong> (FPR), \(\mathrm{FP} / (\mathrm{FP} + \mathrm{TN})\).</li> <li> <strong>Accuracy</strong> \(= (\mathrm{TP} + \mathrm{TN}) / N\).</li> </ul> <p>Precision and recall share the numerator TP but have different denominators: precision divides by the predicted positives (a column), recall by the actual positives (a row).</p> <h2 id="screening-1000-patients-by-hand"><span class="nb-sec-num">1.6.3</span> Screening 1,000 patients by hand</h2> <p>Back to the 1,000 patients with 10 sick. A model flags 30 patients, and 8 of them are among the 10 sick. Fill in the matrix: \(\mathrm{TP} = 8\); the other 22 flagged are healthy, so \(\mathrm{FP} = 22\); 2 sick patients were missed, \(\mathrm{FN} = 2\); and \(\mathrm{TN} = 1000 - 8 - 22 - 2 = 968\).</p> <ul> <li>Precision \(= 8 / 30 = 0.267\): only about one alarm in four is real.</li> <li>Recall \(= 8 / 10 = 0.80\): it catches four of every five sick patients.</li> <li>FPR \(= 22 / 990 = 0.022\): it bothers about 2% of healthy patients.</li> <li>Accuracy \(= (8 + 968) / 1000 = 0.976\), <em>lower</em> than the 0.99 of “always healthy”, although this model is far more useful.</li> </ul> <h3 id="precision-depends-on-how-rare-positives-are"><span class="nb-sec-num">1.6.3.1</span> Precision depends on how rare positives are</h3> <p>Recall and FPR are rates within one true class, so they do not depend on how common the class is. Precision mixes the two classes, so it does. By <a class="wikilink" href="/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>, with prevalence \(\pi = P(\text{positive})\):</p> \[\text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .\] <p>With \(\mathrm{TPR} = 0.8\) and \(\mathrm{FPR} = 0.022\): at \(\pi = 0.01\) this is \(0.008 / (0.008 + 0.022) = 0.267\), as counted above. The same classifier used in a higher-risk population where \(\pi = 0.1\) has precision \(0.08 / (0.08 + 0.02) = 0.80\). Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.</p> <h2 id="f1-and-the-threshold"><span class="nb-sec-num">1.6.4</span> F1 and the threshold</h2> <p>Most classifiers output a score, such as a probability \(\hat p(x)\) from <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>, and predict positive when the score exceeds a <strong>threshold</strong> \(t\). The default \(t = 0.5\) is arbitrary. Lowering \(t\) flags more cases: recall goes up (fewer misses) and precision usually goes down (more false alarms). Raising \(t\) does the opposite. Choosing \(t\) is a decision about costs, and it should be made on validation data, not test data (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>).</p> <p>When one number is needed, the <strong>F1 score</strong> is the harmonic mean of precision \(P\) and recall \(R\):</p> \[F_1 = \frac{2}{1/P + 1/R} = \frac{2PR}{P + R} .\] <p>Why harmonic rather than arithmetic? The harmonic mean is dominated by the smaller value. A classifier that flags everyone has \(R = 1\) and \(P = \pi\); with \(\pi = 0.01\) the arithmetic mean is 0.505, which looks decent, while \(F_1 = 0.0198\), which is honest. For the screening model, \(F_1 = 2 \times 0.267 \times 0.8 / 1.067 = 0.40\). The general \(F_\beta = (1 + \beta^2) P R / (\beta^2 P + R)\) weights recall \(\beta\) times as much as precision; for screening, where misses are expensive, \(F_2\) is common (\(0.57\) here). F1 ignores TN entirely, which is what you want when negatives are the uninteresting majority.</p> <h2 id="the-roc-curve-and-auc"><span class="nb-sec-num">1.6.5</span> The ROC curve and AUC</h2> <p>A threshold-free view: sweep \(t\) from \(+\infty\) (flag nothing) to \(-\infty\) (flag everything) and plot, for each threshold, the true-positive rate against the false-positive rate. That is the <strong>ROC curve</strong> (receiver operating characteristic, a name from radar engineering). It starts at \((0, 0)\), ends at \((1, 1)\), and a better classifier bows toward the top-left corner \((0, 1)\): all positives caught, no false alarms.</p> <p>Take ten examples, four positive and six negative, with model scores</p> <ul> <li>positives: 0.9, 0.8, 0.55, 0.4;</li> <li>negatives: 0.7, 0.5, 0.35, 0.3, 0.2, 0.1.</li> </ul> <p>Sort all ten by score and lower the threshold one example at a time. Each positive passed moves the curve up by \(1/4\); each negative moves it right by \(1/6\). The order P, P, N, P, N, P, N, N, N, N draws the staircase in Figure 1. At \(t = 0.5\) (flag the five scores \(\ge 0.5\)), three positives and two negatives are flagged: TPR \(= 3/4\), FPR \(= 2/6\), precision \(3/5\).</p> <figure class="nb-fig"> <svg viewbox="0 0 460 300" width="460" role="img" aria-label="ROC curve of ten scored examples: a staircase from (0,0) to (1,1) with area 0.875, above the diagonal of random guessing"> <rect class="fm" x="60" y="30" width="220" height="220" fill-opacity="0"></rect> <line class="grid" x1="115" y1="250" x2="115" y2="30"></line><line class="grid" x1="60" y1="195" x2="280" y2="195"></line> <line class="grid" x1="170" y1="250" x2="170" y2="30"></line><line class="grid" x1="60" y1="140" x2="280" y2="140"></line> <line class="grid" x1="225" y1="250" x2="225" y2="30"></line><line class="grid" x1="60" y1="85" x2="280" y2="85"></line> <line class="grid" x1="280" y1="250" x2="280" y2="30"></line><line class="grid" x1="60" y1="30" x2="280" y2="30"></line> <path class="f1" fill-opacity="0.15" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0 L280.0,250.0 Z"></path> <line class="ax" x1="60" y1="250" x2="280" y2="250"></line><line class="ax" x1="60" y1="250" x2="60" y2="30"></line> <line class="cm dash" x1="60" y1="250" x2="280" y2="30"></line> <path class="c1 thick" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0"></path> <circle class="f1" cx="60.0" cy="250.0" r="3.5"></circle> <circle class="f1" cx="60.0" cy="195.0" r="3.5"></circle> <text class="ts" x="66.0" y="208.0">t = 0.9</text> <circle class="f1" cx="60.0" cy="140.0" r="3.5"></circle> <text class="ts" x="66.0" y="153.0">t = 0.8</text> <circle class="f1" cx="96.7" cy="140.0" r="3.5"></circle> <text class="ts" x="102.7" y="153.0">t = 0.7</text> <circle class="f1" cx="96.7" cy="85.0" r="3.5"></circle> <text class="ts" x="102.7" y="98.0">t = 0.55</text> <circle class="f1" cx="133.3" cy="85.0" r="3.5"></circle> <text class="ts" x="139.3" y="98.0">t = 0.5</text> <circle class="f1" cx="133.3" cy="30.0" r="3.5"></circle> <text class="ts" x="139.3" y="43.0">t = 0.4</text> <circle class="f1" cx="170.0" cy="30.0" r="3.5"></circle> <circle class="f1" cx="206.7" cy="30.0" r="3.5"></circle> <circle class="f1" cx="243.3" cy="30.0" r="3.5"></circle> <circle class="f1" cx="280.0" cy="30.0" r="3.5"></circle> <text class="ts tc" x="60" y="266">0</text><text class="ts" x="38" y="254">0</text> <text class="ts tc" x="170" y="266">0.5</text><text class="ts" x="38" y="144">0.5</text> <text class="ts tc" x="280" y="266">1</text><text class="ts" x="38" y="34">1</text> <text class="t tc" x="170" y="286">false-positive rate (FPR)</text> <text class="t tc" transform="rotate(-90 24 140)" x="24" y="140">true-positive rate (recall)</text> <text class="ts" x="181" y="184">random: AUC 0.5</text> <text class="tb" x="152" y="114">AUC = 21/24 = 0.875</text> </svg> <figcaption>Figure 1. ROC curve of the ten scored examples. Each point is one threshold t (flag scores ≥ t); a positive moves the curve up, a negative moves it right. The shaded area is the AUC, 0.875. The dashed diagonal is a classifier that scores at random (AUC 0.5).</figcaption> </figure> <h3 id="auc-is-a-ranking-probability"><span class="nb-sec-num">1.6.5.1</span> AUC is a ranking probability</h3> <p>The <strong>area under the ROC curve</strong> (AUC) has a clean meaning:</p> \[\mathrm{AUC} = P\big(S^{+} &gt; S^{-}\big),\] <p>the probability that a randomly chosen positive gets a higher score than a randomly chosen negative (\(S^{+}\) and \(S^{-}\) are their scores; ties count one half).</p> <p>Derivation. At threshold \(t\), \(\mathrm{TPR}(t) = P(S^{+} &gt; t)\) and \(\mathrm{FPR}(t) = P(S^{-} &gt; t)\). Let \(f^{-}\) be the density of negative scores. As \(t\) decreases by \(dt\), FPR grows by \(f^{-}(t)\, dt\), so</p> \[\mathrm{AUC} = \int \mathrm{TPR}\; d\,\mathrm{FPR} = \int_{-\infty}^{\infty} P(S^{+} &gt; t)\, f^{-}(t)\, dt .\] <p>The integrand is “the negative’s score is \(t\), and the positive beats it”. Integrating over \(t\) averages over the negative’s score:</p> \[\mathrm{AUC} = \mathbb{E}_{S^{-}}\big[P(S^{+} &gt; S^{-} \mid S^{-})\big] = P(S^{+} &gt; S^{-}) .\] <p><strong>Check by counting pairs.</strong> There are \(4 \times 6 = 24\) positive-negative pairs. The positive 0.9 beats all 6 negatives, 0.8 beats 6, 0.55 beats 5 (all but 0.7), 0.4 beats 4. Total \(21\), so \(\mathrm{AUC} = 21/24 = 0.875\): exactly the shaded area in Figure 1.</p> <p>So AUC measures <strong>ranking</strong> quality only. Any monotone transformation of the scores leaves it unchanged, so it says nothing about whether the probabilities are right, and nothing about which threshold to use. A random scorer gets 0.5; a perfect ranker gets 1; below 0.5 means the scores are upside down.</p> <h3 id="when-positives-are-rare-the-precision-recall-curve"><span class="nb-sec-num">1.6.5.2</span> When positives are rare: the precision-recall curve</h3> <p>ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, and a weakness when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The <strong>precision-recall curve</strong> (precision against recall as \(t\) sweeps) shows this directly, because precision feels the prevalence. Its area, <strong>average precision</strong> (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence \(\pi\), not 0.5, so AP values must be read against that baseline.</p> <h2 id="are-the-probabilities-right-calibration"><span class="nb-sec-num">1.6.6</span> Are the probabilities right? Calibration</h2> <p>A model is <strong>calibrated</strong> if, among all cases where it predicts probability 0.8, about 80% are positive. Calibration matters whenever the probability itself is used: deciding whom to treat, combining models, or abstaining when unsure. AUC cannot see it, since it only uses the ranking.</p> <p>To check, bin the predictions by confidence (0 to 0.1, 0.1 to 0.2, …), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a <strong>reliability diagram</strong>; a calibrated model lies on the diagonal. The <strong>expected calibration error</strong> summarizes it as the bin-size-weighted average gap,</p> \[\mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,\] <p>where bin \(b\) holds \(n_b\) of the \(N\) predictions, \(\mathrm{conf}_b\) is their mean predicted probability and \(\mathrm{acc}_b\) their observed accuracy.</p> <p>Modern deep classifiers are often <strong>overconfident</strong>: training with cross-entropy keeps pushing the logits apart (see <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>). A cheap fix is <strong>temperature scaling</strong>: divide all logits by a single scalar \(T &gt; 1\) fitted to minimize the log loss on the validation set. It changes confidences without changing any prediction or the AUC.</p> <p>Two metrics reward both ranking and calibration, because they are minimized in expectation by the true probabilities (they are <em>proper scoring rules</em>): the <strong>log loss</strong> (the cross-entropy of <a class="wikilink" href="/notebooks/ml/foundations/loss-functions/">Loss Functions</a>) and the <strong>Brier score</strong>, the mean squared error between predicted probability and the 0/1 label.</p> <h2 id="more-than-two-classes"><span class="nb-sec-num">1.6.7</span> More than two classes</h2> <p>With \(K\) classes the confusion matrix is \(K \times K\), and precision and recall are computed per class (that class against the rest). Two ways to average them:</p> <ul> <li> <strong>Macro</strong>-averaging takes the plain mean over classes, so a rare class counts as much as a common one.</li> <li> <strong>Micro</strong>-averaging pools all the TP, FP, FN counts first; for single-label classification micro-averaged precision, recall and F1 all equal accuracy.</li> </ul> <p>When classes are imbalanced and the rare ones matter, report macro scores. For large label spaces (ImageNet’s 1,000 classes), <strong>top-5 accuracy</strong> counts a prediction as correct if the true class is among the five highest scores.</p> <h2 id="regression-and-language-models"><span class="nb-sec-num">1.6.8</span> Regression and language models</h2> <p>For real-valued predictions with errors \(e_i = y_i - \hat y_i\):</p> <ul> <li> <strong>MSE</strong> \(= \frac{1}{N} \sum_i e_i^2\) and its square root <strong>RMSE</strong>, which has the units of \(y\). Squaring makes large errors dominate.</li> <li> <strong>MAE</strong> \(= \frac{1}{N} \sum_i \lvert e_i \rvert\), more robust to outliers. The constant that minimizes MSE is the mean of \(y\); the one that minimizes MAE is the median.</li> <li>\(R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)\): the fraction of the variance explained, relative to always predicting the mean.</li> </ul> <p>Errors \((1, -1, 2, -10)\) give MSE \(= (1 + 1 + 4 + 100)/4 = 26.5\), RMSE \(= 5.15\) and MAE \(= 3.5\): the single error of 10 contributes 100 of the 106 squared units.</p> <p><a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> are scored by <strong>perplexity</strong>, the exponential of the average per-token cross-entropy on held-out text:</p> \[\mathrm{PPL} = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p(x_t \mid x_{&lt;t}) \Big).\] <p>A model that is uniform over a vocabulary of \(V\) tokens has perplexity \(V\), so perplexity reads as an “effective number of choices” per token; an average loss of 2.0 nats gives \(e^{2} = 7.39\). Perplexities are only comparable with the same <a class="wikilink" href="/notebooks/ml/llms/tokenization/">tokenizer</a>, since the number of tokens \(T\) for the same text changes with it. For deployed language models, task benchmarks and human or model-graded preferences carry most of the weight.</p> <h2 id="choosing-a-metric"><span class="nb-sec-num">1.6.9</span> Choosing a metric</h2> <p>The metric should come from the decision the model supports, and it should be fixed before looking at test results. A few rules of thumb follow from the sections above. With balanced classes and equal error costs, accuracy is fine. With rare positives, report precision and recall at the operating threshold, plus the PR curve or AP; ROC AUC to compare rankings across settings. When probabilities feed decisions, report calibration and log loss as well. And whatever the metric, report its uncertainty: as <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> shows, an accuracy measured on 1,000 examples carries a 95% interval of about \(\pm 2\) points.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://stanford.edu/~shervine/teaching/cs-229/" rel="external nofollow noopener" target="_blank">CS229 cheatsheets (Amidi)</a>: the “Machine learning tips and tricks” sheet (confusion matrix, ROC, AUC, metrics).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>: ch. 4 (Classification), the discussion of error types, thresholds and the ROC curve.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: book 1, the decision theory chapter (ROC and precision–recall curves).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></li> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/foundations/train-validation-test/"><span>← previous</span>Train, Validation and Test Sets</a> <a class="nb-next" href="/notebooks/ml/supervised/linear-regression/"><span>next →</span>Linear Regression</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -95,6 +95,16 @@ ninja.data = [{
           description: "",
           section: "Journal",handler: () => {
               window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
             },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
           title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
           description: "",
@@ -155,6 +165,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -165,6 +185,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
             },},{id: "notebooks-matrices",
           title: 'Matrices',
           description: "",
@@ -235,6 +260,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
             },},{id: "notebooks-positional-encoding",
           title: 'Positional Encoding',
           description: "",
@@ -245,6 +275,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
             },},{id: "notebooks-transformer",
           title: 'Transformer',
           description: "",
@@ -275,21 +310,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks-cosine-similarity",
-          title: 'Cosine Similarity',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
-            },},{id: "notebooks-distance-measures",
-          title: 'Distance Measures',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/distance-measures/";
-            },},{id: "notebooks-euclidean-distance",
-          title: 'Euclidean Distance',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
             },},{id: "notebooks-evaluation-metrics",
           title: 'Evaluation Metrics',
           description: "",
@@ -330,6 +350,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
             },},{id: "notebooks-generative-adversarial-networks",
           title: 'Generative Adversarial Networks',
           description: "",
@@ -345,6 +370,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
             },},{id: "notebooks-fine-tuning-and-lora",
           title: 'Fine-Tuning and LoRA',
           description: "",
@@ -360,6 +395,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
             },},{id: "notebooks-pretraining-and-scaling-laws",
           title: 'Pretraining and Scaling Laws',
           description: "",
@@ -495,16 +535,126 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks-ai-systems",
-          title: 'AI Systems',
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
             },},{id: "notebooks-how-a-gpu-works",
           title: 'How a GPU Works',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
             },},{id: "notebooks-memory-hierarchy-and-bandwidth",
           title: 'Memory Hierarchy and Bandwidth',
           description: "",
@@ -535,6 +685,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
             },},{id: "notebooks-collective-communication",
           title: 'Collective Communication',
           description: "",
@@ -570,6 +725,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',

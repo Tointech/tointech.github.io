@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/generative-models/gans/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/generative-models">Generative models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.7.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Generative Adversarial Networks</h1> </div> <p class="nb-meta"> <span title="seed: not written yet"><span class="nb-toc-status">🌱</span> <span class="nb-status-name">seed</span></span> · updated Dec 05, 2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#deep-learning</span> </p> </header> <p class="nb-seed-banner">🌱 <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A GAN learns to generate data without ever writing down a likelihood: a generator tries to fool a discriminator, and the discriminator tries not to be fooled. This two-player game produced the first photorealistic faces and still underlies fast one-step generators and adversarial losses in image and audio models.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></p> <p><em>Not written yet — outline below.</em></p> <h2 id="to-write">To write</h2> <ul> <li>The setup: generator \(G(z)\) maps noise \(z \sim \mathcal{N}(0, I)\) to a sample; discriminator \(D(x) \in (0, 1)\) is a binary classifier (a <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">logistic</a> output) for “real vs fake”.</li> <li>The minimax objective \(\min_G \max_D \; \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z}[\log(1 - D(G(z)))]\), i.e. binary <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a> for \(D\).</li> <li>Why it works: for the optimal \(D\), the generator minimizes the Jensen–Shannon divergence between data and model distributions.</li> <li>The non-saturating generator loss \(-\log D(G(z))\) and why the original one gives vanishing gradients early in training.</li> <li>Failure modes: mode collapse, oscillation, no likelihood to monitor; fixes in one line each (Wasserstein GAN, spectral normalization).</li> <li>Figure idea: 1-D toy where the generated density (orange) moves toward the data density (blue) while \(D(x)\) flattens to 1/2.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models notes</a>: the notes on generative adversarial networks.</li> <li> <a href="https://lilianweng.github.io/posts/2017-08-20-gan/" rel="external nofollow noopener" target="_blank">Lilian Weng, “From GAN to WGAN”</a>: the JS-divergence view, training problems, and the Wasserstein fix.</li> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: the chapter on generative adversarial networks, with clear figures.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/autoencoders/"><span>← previous</span>Autoencoders and VAEs</a> <a class="nb-next" href="/notebooks/ml/generative-models/diffusion-models/"><span>next →</span>Diffusion Models</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/generative-models">Generative models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.7.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Generative Adversarial Networks</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/generative-models/gans/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/generative-models/gans/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#deep-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.1</span><a href="#a-forger-and-a-detective">A forger and a detective</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.2</span><a href="#the-minimax-objective">The minimax objective</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.3</span><a href="#what-the-game-optimizes">What the game optimizes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.2.3.1</span><a href="#the-optimal-discriminator">The optimal discriminator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.2.3.2</span><a href="#the-generator-minimizes-a-jensenshannon-divergence">The generator minimizes a Jensen–Shannon divergence</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.4</span><a href="#the-non-saturating-generator-loss">The non-saturating generator loss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.5</span><a href="#why-gans-are-hard-to-train">Why GANs are hard to train</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.6</span><a href="#fixes-that-made-gans-work">Fixes that made GANs work</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.2.7</span><a href="#where-adversarial-training-lives-today">Where adversarial training lives today</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A GAN learns to generate data without ever writing down a likelihood: a generator tries to fool a discriminator, and the discriminator tries not to be fooled. This two-player game produced the first photorealistic generated faces, and adversarial losses still sharpen image autoencoders, super-resolution models and fast few-step generators. Its training difficulties are also a lesson in why the field moved to <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></p> <h2 id="a-forger-and-a-detective"><span class="nb-sec-num">7.2.1</span> A forger and a detective</h2> <p>A <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">VAE</a> generates blurry images because its training signal is a pixel-wise likelihood: when several sharp images are plausible, the average of them scores best. What if, instead of a fixed formula, the training signal came from a <em>learned critic</em> that judges whether an image looks real? That is the idea of the generative adversarial network (Goodfellow et al., 2014).</p> <p>Two networks play against each other:</p> <ul> <li>The <strong>generator</strong> \(G_\theta\) maps a noise vector \(z \sim p(z) = \mathcal{N}(0, I)\) to a sample \(G_\theta(z)\), an image say. Its samples define a distribution \(p_g\), which we can sample from but whose density we never compute.</li> <li>The <strong>discriminator</strong> \(D_\psi\) maps a sample \(x\) to a number \(D_\psi(x) \in (0, 1)\), its estimate of the probability that \(x\) is real. It is a binary classifier: a network ending in a <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">sigmoid</a>, exactly like <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> on learned features.</li> </ul> <p>The discriminator is trained to tell real data from generated samples; the generator is trained to make the discriminator wrong. Like a forger and a detective improving each other, the hope is that the game ends when the forgeries are indistinguishable from the real thing.</p> <h2 id="the-minimax-objective"><span class="nb-sec-num">7.2.2</span> The minimax objective</h2> <p>Label real data 1 and generated data 0. The discriminator’s natural loss is binary <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">cross-entropy</a>; written as a quantity to <em>maximize</em>, its value is</p> \[V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}} \big[ \log D(x) \big] + \mathbb{E}_{z \sim p(z)} \big[ \log \big(1 - D(G(z))\big) \big] .\] <p>The first term rewards \(D(x) \to 1\) on real data, the second \(D(G(z)) \to 0\) on fakes. The generator only appears in the second term and wants it as <em>small</em> as possible. The GAN game is</p> \[\min_G \, \max_D \; V(D, G) .\] <p>In practice the two are trained by alternating gradient steps on mini-batches: one (or a few) ascent steps on \(\psi\) with real and fake examples, then one descent step on \(\theta\), backpropagating through \(D\) into \(G\). The generator never sees a real image; everything it learns about the data arrives through the discriminator’s gradient \(\nabla_x D(x)\), which says how to change a sample to make it look more real.</p> <h2 id="what-the-game-optimizes"><span class="nb-sec-num">7.2.3</span> What the game optimizes</h2> <p>To see what this achieves, solve the inner maximization exactly, for a fixed \(G\) and a discriminator that can be any function.</p> <h3 id="the-optimal-discriminator"><span class="nb-sec-num">7.2.3.1</span> The optimal discriminator</h3> <p>Write both expectations as integrals over \(x\) (the second one over the generator’s distribution \(p_g\)):</p> \[V(D, G) = \int \Big( p_{\text{data}}(x) \log D(x) + p_g(x) \log\big(1 - D(x)\big) \Big) \, dx .\] <p>\(D\) can be chosen separately at every point \(x\), so maximize the integrand pointwise. With \(a = p_{\text{data}}(x)\), \(b = p_g(x)\) and \(y = D(x)\), the function \(a \log y + b \log(1 - y)\) has derivative</p> \[\frac{a}{y} - \frac{b}{1 - y} = 0 \quad \Longrightarrow \quad a(1 - y) = b y \quad \Longrightarrow \quad y = \frac{a}{a + b} .\] <p>So the optimal discriminator is</p> \[D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)} .\] <p>It is the probability that \(x\) came from the data, if real and fake examples are equally common. Where the data density is 0.3 and the model density 0.1, \(D^* = 0.3 / 0.4 = 0.75\). Where the two densities are equal, \(D^* = 1/2\): the discriminator cannot tell.</p> <h3 id="the-generator-minimizes-a-jensenshannon-divergence"><span class="nb-sec-num">7.2.3.2</span> The generator minimizes a Jensen–Shannon divergence</h3> <p>Substitute \(D^*\) back into \(V\). Let \(m = \tfrac12 (p_{\text{data}} + p_g)\) be the mixture of the two distributions, so \(p_{\text{data}} + p_g = 2m\):</p> \[V(D^*, G) = \mathbb{E}_{p_{\text{data}}} \left[ \log \frac{p_{\text{data}}}{2m} \right] + \mathbb{E}_{p_g} \left[ \log \frac{p_g}{2m} \right]\] \[= \mathbb{E}_{p_{\text{data}}} \left[ \log \frac{p_{\text{data}}}{m} \right] + \mathbb{E}_{p_g} \left[ \log \frac{p_g}{m} \right] - 2 \log 2\] \[= \mathrm{KL}(p_{\text{data}} \,\Vert\, m) + \mathrm{KL}(p_g \,\Vert\, m) - \log 4\] \[= 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .\] <p>The <strong>Jensen–Shannon divergence</strong> \(\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)\) is a symmetric, bounded relative of the <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">KL Divergence</a>: it lies between 0 and \(\log 2\) and is 0 only when \(p = q\). So, <em>if</em> the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data, and the unique global optimum is \(p_g = p_{\text{data}}\), with \(D^* = 1/2\) everywhere and \(V = -\log 4\). Figure 1 shows the picture in one dimension.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 230" width="600" role="img" aria-label="Two panels: early in training the generated density is far from the data density and the optimal discriminator is near 0 or 1; late in training the densities nearly match and the discriminator is close to one half"> <text class="tb tc" x="144.0" y="22">early in training</text> <line class="ax" x1="24" y1="190" x2="264" y2="190"></line> <line class="grid dash" x1="24" y1="115.0" x2="264" y2="115.0"></line> <line class="grid" x1="24" y1="40" x2="264" y2="40"></line> <text class="ts" x="268" y="44">D = 1</text><text class="ts" x="268" y="119.0">D = ½</text> <path class="c1 thick" d="M24,190.0 L28,190.0 L33,190.0 L37,190.0 L41,190.0 L45,190.0 L50,190.0 L54,190.0 L58,190.0 L63,190.0 L67,190.0 L71,190.0 L75,190.0 L80,190.0 L84,190.0 L88,190.0 L93,190.0 L97,190.0 L101,190.0 L105,189.9 L110,189.8 L114,189.5 L118,188.9 L123,187.8 L127,185.7 L131,182.2 L135,176.6 L140,168.3 L144,156.8 L148,142.1 L153,124.5 L157,105.5 L161,87.0 L165,71.3 L170,60.7 L174,57.0 L178,60.7 L183,71.3 L187,87.0 L191,105.5 L195,124.5 L200,142.1 L204,156.8 L208,168.3 L213,176.6 L217,182.2 L221,185.7 L225,187.8 L230,188.9 L234,189.5 L238,189.8 L243,189.9 L247,190.0 L251,190.0 L255,190.0 L260,190.0 L264,190.0"></path> <path class="c2 thick" d="M24,189.2 L28,188.7 L33,187.8 L37,186.5 L41,184.5 L45,181.7 L50,177.9 L54,172.8 L58,166.3 L63,158.5 L67,149.3 L71,139.1 L75,128.4 L80,117.8 L84,108.0 L88,99.7 L93,93.8 L97,90.7 L101,90.7 L105,93.8 L110,99.7 L114,108.0 L118,117.8 L123,128.4 L127,139.1 L131,149.3 L135,158.5 L140,166.3 L144,172.8 L148,177.9 L153,181.7 L157,184.5 L161,186.5 L165,187.8 L170,188.7 L174,189.2 L178,189.6 L183,189.8 L187,189.9 L191,189.9 L195,190.0 L200,190.0 L204,190.0 L208,190.0 L213,190.0 L217,190.0 L221,190.0 L225,190.0 L230,190.0 L234,190.0 L238,190.0 L243,190.0 L247,190.0 L251,190.0 L255,190.0 L260,190.0 L264,190.0"></path> <path class="c3 dash" d="M24,190.0 L28,190.0 L33,190.0 L37,190.0 L41,190.0 L45,190.0 L50,190.0 L54,190.0 L58,190.0 L63,190.0 L67,190.0 L71,190.0 L75,190.0 L80,190.0 L84,190.0 L88,190.0 L93,190.0 L97,190.0 L101,189.9 L105,189.9 L110,189.6 L114,189.1 L118,187.7 L123,184.7 L127,178.3 L131,165.8 L135,145.3 L140,118.3 L144,91.2 L148,70.3 L153,56.8 L157,49.1 L161,44.9 L165,42.7 L170,41.5 L174,40.8 L178,40.5 L183,40.3 L187,40.2 L191,40.1 L195,40.1 L200,40.0 L204,40.0 L208,40.0 L213,40.0 L217,40.0 L221,40.0 L225,40.0 L230,40.0 L234,40.0 L238,40.0 L243,40.0 L247,40.0 L251,40.0 L255,40.0 L260,40.0 L264,40.0"></path> <text class="tb tc" x="430.0" y="22">late in training</text> <line class="ax" x1="310" y1="190" x2="550" y2="190"></line> <line class="grid dash" x1="310" y1="115.0" x2="550" y2="115.0"></line> <line class="grid" x1="310" y1="40" x2="550" y2="40"></line> <text class="ts" x="554" y="44">D = 1</text><text class="ts" x="554" y="119.0">D = ½</text> <path class="c1 thick" d="M310,190.0 L314,190.0 L319,190.0 L323,190.0 L327,190.0 L331,190.0 L336,190.0 L340,190.0 L344,190.0 L349,190.0 L353,190.0 L357,190.0 L361,190.0 L366,190.0 L370,190.0 L374,190.0 L379,190.0 L383,190.0 L387,190.0 L391,189.9 L396,189.8 L400,189.5 L404,188.9 L409,187.8 L413,185.7 L417,182.2 L421,176.6 L426,168.3 L430,156.8 L434,142.1 L439,124.5 L443,105.5 L447,87.0 L451,71.3 L456,60.7 L460,57.0 L464,60.7 L469,71.3 L473,87.0 L477,105.5 L481,124.5 L486,142.1 L490,156.8 L494,168.3 L499,176.6 L503,182.2 L507,185.7 L511,187.8 L516,188.9 L520,189.5 L524,189.8 L529,189.9 L533,190.0 L537,190.0 L541,190.0 L546,190.0 L550,190.0"></path> <path class="c2 thick" d="M310,190.0 L314,190.0 L319,190.0 L323,190.0 L327,190.0 L331,190.0 L336,190.0 L340,190.0 L344,190.0 L349,190.0 L353,190.0 L357,190.0 L361,190.0 L366,190.0 L370,190.0 L374,190.0 L379,190.0 L383,190.0 L387,189.9 L391,189.9 L396,189.7 L400,189.3 L404,188.6 L409,187.2 L413,184.7 L417,180.5 L421,174.1 L426,164.7 L430,152.0 L434,136.2 L439,118.0 L443,98.8 L447,81.0 L451,66.9 L456,58.6 L460,57.5 L464,63.7 L469,76.3 L473,93.3 L477,112.2 L481,130.9 L486,147.6 L490,161.2 L494,171.6 L499,178.8 L503,183.6 L507,186.5 L511,188.2 L516,189.1 L520,189.6 L524,189.8 L529,189.9 L533,190.0 L537,190.0 L541,190.0 L546,190.0 L550,190.0"></path> <path class="c3 dash" d="M310,139.9 L314,139.3 L319,138.6 L323,137.9 L327,137.2 L331,136.6 L336,135.9 L340,135.2 L344,134.5 L349,133.8 L353,133.1 L357,132.4 L361,131.7 L366,131.0 L370,130.3 L374,129.6 L379,128.8 L383,128.1 L387,127.4 L391,126.7 L396,126.0 L400,125.2 L404,124.5 L409,123.8 L413,123.0 L417,122.3 L421,121.5 L426,120.8 L430,120.1 L434,119.3 L439,118.6 L443,117.8 L447,117.1 L451,116.4 L456,115.6 L460,114.9 L464,114.1 L469,113.4 L473,112.6 L477,111.9 L481,111.2 L486,110.4 L490,109.7 L494,108.9 L499,108.2 L503,107.5 L507,106.7 L511,106.0 L516,105.3 L520,104.5 L524,103.8 L529,103.1 L533,102.3 L537,101.6 L541,100.9 L546,100.2 L550,99.5"></path> <line class="c1 thick" x1="120" y1="216" x2="145" y2="216"></line><text class="ts" x="150" y="220">data p_data</text> <line class="c2 thick" x1="250" y1="216" x2="275" y2="216"></line><text class="ts" x="280" y="220">generator p_g</text> <line class="c3 dash" x1="390" y1="216" x2="415" y2="216"></line><text class="ts" x="420" y="220">optimal D*(x)</text> </svg> <figcaption>Figure 1. A 1-D toy. Data N(1, 0.6²) in blue, generator in orange, and the optimal discriminator D* = p_data / (p_data + p_g) in dashed green (scale 0 to 1 on the right). Early on, D* is near 0 under the fakes and near 1 under the data: easy to tell apart. Once the generator nearly matches the data, D* is close to ½ where the samples are; it becomes exactly ½ everywhere only when p_g = p_data.</figcaption> </figure> <p>Compare with maximum likelihood, which minimizes \(\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)\) (<a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a>). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is <em>no</em> data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below).</p> <h2 id="the-non-saturating-generator-loss"><span class="nb-sec-num">7.2.4</span> The non-saturating generator loss</h2> <p>Theory says the generator should minimize \(\mathbb{E}_z \log(1 - D(G(z)))\). In practice this fails at the start of training, and the reason is a derivative.</p> <p>Write the discriminator’s output on a fake as \(D = \sigma(a)\), where \(a\) is its logit. Early on, fakes are obviously fake, so \(a\) is very negative and \(D \approx 0\). Differentiate both candidate generator losses with respect to \(a\):</p> \[\frac{d}{da} \log\big(1 - \sigma(a)\big) = -\sigma(a) = -D ,\] \[\frac{d}{da} \Big( -\log \sigma(a) \Big) = -\big(1 - \sigma(a)\big) = -(1 - D) .\] <p>With \(D = 0.01\), the original (minimax) loss gives a gradient of magnitude \(0.01\): the loss is flat, <strong>saturated</strong>, exactly when the generator is worst and most needs a signal. The alternative, <strong>non-saturating</strong> loss \(-\log D(G(z))\) (“maximize the probability that the fake is called real”) gives \(0.99\), about 99 times stronger. Both losses push in the same direction and have the same fixed point, so practical GANs train the generator with</p> \[L_G = -\mathbb{E}_{z} \big[ \log D(G(z)) \big] .\] <p>This is the same cancellation as in <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a>: the log of a sigmoid has a gradient that does not vanish when the prediction is confidently wrong.</p> <h2 id="why-gans-are-hard-to-train"><span class="nb-sec-num">7.2.5</span> Why GANs are hard to train</h2> <p>The derivation assumed an optimal discriminator and a generator moving in the space of all distributions. Real training alternates small steps on two finite networks, and three problems follow.</p> <p><strong>Disjoint supports.</strong> Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator’s outputs (they are a \(k\)-dimensional noise vector pushed through a network). Two such sets typically barely overlap. Then a discriminator can separate them almost perfectly, the JSD sits at its maximum \(\log 2\) no matter how close the two sets are, and its gradient tells the generator nothing about which way to move. In practice the discriminator must be kept from winning too easily.</p> <p><strong>Mode collapse.</strong> The generator is rewarded for samples that fool the <em>current</em> discriminator, not for covering the data. It can find a few outputs that work and produce only those: one face, one digit, one texture. The discriminator then learns to reject them, the generator jumps to another mode, and the two may chase each other around instead of converging. Collapse is partial in most real failures: reduced diversity rather than literally one output.</p> <p><strong>No convergence guarantee and no likelihood.</strong> Gradient descent on a minimax game is not guaranteed to converge; it can oscillate. Simple example: for \(\min_x \max_y \, xy\), simultaneous gradient steps spiral away from the equilibrium at \((0, 0)\). And since the model has no likelihood, the loss values say little about sample quality; GANs are evaluated with sample-based metrics such as the Fréchet Inception Distance (FID), which compares statistics of features of real and generated images.</p> <h2 id="fixes-that-made-gans-work"><span class="nb-sec-num">7.2.6</span> Fixes that made GANs work</h2> <ul> <li> <strong>Wasserstein GAN.</strong> Replace the JSD with the Wasserstein (earth mover’s) distance, which measures how far mass must move to turn \(p_g\) into \(p_{\text{data}}\). It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a <em>critic</em> (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic’s gradient norm.</li> <li> <strong>Spectral normalization.</strong> Divide each discriminator weight matrix by its largest singular value (estimated cheaply by power iteration). Each linear layer then has Lipschitz constant 1, and with 1-Lipschitz activations such as ReLU so does the whole discriminator, which keeps its gradients well-behaved.</li> <li> <strong>Architecture and conditioning.</strong> Convolutional GANs (DCGAN) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).</li> </ul> <h2 id="where-adversarial-training-lives-today"><span class="nb-sec-num">7.2.7</span> Where adversarial training lives today</h2> <p>For general-purpose image generation, <a class="wikilink" href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> have largely replaced GANs: they train with a stable regression loss, cover the data distribution better and scale more predictably. The adversarial idea survives as a component. The autoencoders of latent diffusion are trained with an adversarial loss so that decoded images are sharp (<a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>); super-resolution and audio vocoders use discriminators for the same reason; and several methods distil a many-step diffusion model into a one- or few-step generator with an adversarial loss. The lesson carries over too: a learned critic can provide a training signal that a fixed likelihood cannot.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models notes</a>: the notes on generative adversarial networks.</li> <li> <a href="https://lilianweng.github.io/posts/2017-08-20-gan/" rel="external nofollow noopener" target="_blank">Lilian Weng, “From GAN to WGAN”</a>: the JS-divergence view, training problems, and the Wasserstein fix.</li> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: the chapter on generative adversarial networks, with clear figures.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/autoencoders/"><span>← previous</span>Autoencoders and VAEs</a> <a class="nb-next" href="/notebooks/ml/generative-models/diffusion-models/"><span>next →</span>Diffusion Models</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -95,6 +95,16 @@ ninja.data = [{
           description: "",
           section: "Journal",handler: () => {
               window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
             },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
           title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
           description: "",
@@ -155,6 +165,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -165,6 +185,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
             },},{id: "notebooks-matrices",
           title: 'Matrices',
           description: "",
@@ -235,6 +260,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
             },},{id: "notebooks-positional-encoding",
           title: 'Positional Encoding',
           description: "",
@@ -245,6 +275,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
             },},{id: "notebooks-transformer",
           title: 'Transformer',
           description: "",
@@ -275,21 +310,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks-cosine-similarity",
-          title: 'Cosine Similarity',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
-            },},{id: "notebooks-distance-measures",
-          title: 'Distance Measures',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/distance-measures/";
-            },},{id: "notebooks-euclidean-distance",
-          title: 'Euclidean Distance',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
             },},{id: "notebooks-evaluation-metrics",
           title: 'Evaluation Metrics',
           description: "",
@@ -330,6 +350,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
             },},{id: "notebooks-generative-adversarial-networks",
           title: 'Generative Adversarial Networks',
           description: "",
@@ -345,6 +370,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
             },},{id: "notebooks-fine-tuning-and-lora",
           title: 'Fine-Tuning and LoRA',
           description: "",
@@ -360,6 +395,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
             },},{id: "notebooks-pretraining-and-scaling-laws",
           title: 'Pretraining and Scaling Laws',
           description: "",
@@ -495,16 +535,126 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks-ai-systems",
-          title: 'AI Systems',
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
             },},{id: "notebooks-how-a-gpu-works",
           title: 'How a GPU Works',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
             },},{id: "notebooks-memory-hierarchy-and-bandwidth",
           title: 'Memory Hierarchy and Bandwidth',
           description: "",
@@ -535,6 +685,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
             },},{id: "notebooks-collective-communication",
           title: 'Collective Communication',
           description: "",
@@ -570,6 +725,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',

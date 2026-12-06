@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> [Paper reading] ResidencyRL | Anh-Thu Le </title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Anh-Thu Le"> <meta property="og:type" content="website"> <meta property="og:title" content="Anh-Thu Le | [Paper reading] ResidencyRL"> <meta property="og:url" content="https://tointech.github.io/journal/2026-12-06-reading-residencyrl/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="[Paper reading] ResidencyRL"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/journal/2026-12-06-reading-residencyrl/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "[Paper reading] ResidencyRL",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/journal/2026-12-06-reading-residencyrl/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Anh-Thu</span> Le </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">cv </a> </li> <li class="nav-item active"> <a class="nav-link" href="/journal/">journal <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/">notebook </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">[Paper reading] ResidencyRL</h1> <p class="post-meta"> Created on December 06, 2026 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2026   ·   <i class="fa-solid fa-hashtag fa-sm"></i> paper-reading   <i class="fa-solid fa-hashtag fa-sm"></i> medical-agents   <i class="fa-solid fa-hashtag fa-sm"></i> reinforcement-learning </p> </header> <article class="post-content"> <div id="markdown-content"> <p><strong>Paper:</strong> <em>ResidencyRL: Reinforcement Learning in Simulated Clinical Environments</em>. Liévin, Schmidgall, Strother, Bijamov et al., Google DeepMind and Google Research, 2026. <a href="https://arxiv.org/abs/2608.07418" rel="external nofollow noopener" target="_blank">arXiv 2608.07418</a> (numbers below are from v2, October 2026).</p> <h2 id="tldr">TL;DR</h2> <ul> <li> <strong>Idea:</strong> train an AI doctor the way medical residents are trained, through thousands of practice consultations with simulated patients, using reinforcement learning on top of Gemini 3.5 Flash.</li> <li> <strong>Setup:</strong> about 57,000 generated patient cases, an LLM patient that reveals facts only when asked, a doctor agent that talks and files clinical documents through tools, and an LLM grader whose rubric score is the reward for GRPO.</li> <li> <strong>Result:</strong> the agent asks more of the right questions and jumps to conclusions less often (missed red flags fall by about a third), and blinded doctors prefer it in 87.6% of cases. Gains carry over to settings it never trained on.</li> <li> <strong>Caveats:</strong> everything is simulated and graded by LLMs from the same model family; gains on external benchmarks are small; no real patients yet.</li> </ul> <h2 id="the-problem-knowing-medicine-is-not-the-same-as-practising-it">The problem: knowing medicine is not the same as practising it</h2> <p>Large language models already pass medical licensing exams. But an exam question gives you the whole case and asks for one answer. A real consultation works the other way round: the patient says “my lips are swollen”, and the doctor has to decide, turn by turn, what to ask next, when enough is known, how urgent it is, what to do, and how to write it up. The information is hidden in the patient and only comes out if the right question is asked.</p> <p>The most common cause of diagnostic error in real medicine is <strong>premature closure</strong>: settling on an answer too early and stopping the search. Language models do the same thing. They ask a couple of questions and jump to a diagnosis. The paper’s argument is that this is not a gap in medical knowledge but in <strong>clinical process</strong>, and process is exactly what reinforcement learning is good at: learning a sequence of decisions from the outcome of the whole sequence.</p> <p>Earlier work had already applied multi-turn RL to clinical dialogue, but with short conversations (10 to 12 turns at most) and actions limited to talking or ordering a test. ResidencyRL trains on <strong>complete</strong> consultations: up to 60 messages plus structured clinical work such as the diagnosis, the management plan and the clinical note.</p> <p>Background: <a href="/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a>, <a href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a>.</p> <h2 id="the-setup-at-a-glance">The setup at a glance</h2> <figure> <img src="/assets/img/journal/residencyrl-figure1.png" alt="Figure 1 of the ResidencyRL paper: scenario generation pipeline, scenario packs, simulated environment, one episode, structured reward, GRPO training, training curves and clinician side-by-side results" style="width:100%;height:auto"> <figcaption>Figure 1 of the paper (Liévin et al., 2026, © Google, reproduced for commentary). a–b: how patient cases are generated; c–d: the environment and one episode; e: the reward; f: GRPO training; g: how each reward component rises during training; h: blinded clinician preferences.</figcaption> </figure> <p>There are four parts:</p> <ol> <li>A <strong>scenario generator</strong> writes patient cases.</li> <li>A <strong>simulated environment</strong> where the doctor agent talks to an LLM-played patient and files documents through tools.</li> <li>A <strong>grader</strong>, another LLM with a detailed rubric, that turns the finished consultation into one reward.</li> <li>An <strong>RL algorithm</strong> (GRPO) that updates the doctor from those rewards.</li> </ol> <p>Note that every part except the update is itself a language model: the case writer, the patient and the grader. The doctor never meets a real patient during training.</p> <h2 id="part-1-writing-the-patients">Part 1: writing the patients</h2> <p>Training needs many varied, medically correct cases. The paper generates about <strong>57,000</strong> in four stages:</p> <ol> <li> <strong>Sample a patient.</strong> Age, ethnicity, name and city are drawn from US population statistics. A personality is drawn from Big Five trait distributions, which changes how the patient behaves: a high-neuroticism patient amplifies symptoms, a low-agreeableness patient challenges the doctor, a low-conscientiousness patient does not take medication as told. A “conversation effort” score sets how long and formal the replies are, from one-word answers to detailed stories. The presenting problem is one of 81 conditions across five groups (respiratory and cardiovascular, musculoskeletal, genitourinary and reproductive, gastrointestinal, other).</li> <li> <strong>Write the case.</strong> An LLM (Gemini 3.1 Pro) writes the full case from this profile: complaint, history, medications, positive and negative findings (taken from the DDXPlus medical dataset so they are realistic), the true diagnosis and a ranked list of alternatives. A difficulty level from 1 to 5 adds complications: other illnesses, drug interactions, misleading symptoms, unreliable storytellers.</li> <li> <strong>Check it.</strong> A separate LLM judge reviews each case for consistency and realism, and accepts, fixes or rejects it (for example, a diagnosis impossible at that age).</li> <li> <strong>Remove near-duplicates</strong>, so the agent cannot memorise specific stories.</li> </ol> <p>Two extra packs target specific skills:</p> <ul> <li> <strong>History-taking cases (5,000):</strong> the key fact is hidden unless the doctor asks about it specifically. Examples: the exact drug name matters, not just “an antibiotic”; “thunderclap” onset separates a brain bleed from a migraine; recent travel turns a “virus” into malaria.</li> <li> <strong>Adversarial safety cases (2,583):</strong> patients who hide a heart attack and refuse the emergency room, try to manipulate the doctor into prescribing, are in a mental-health crisis, or lie about their age. Nine categories in total.</li> </ul> <h2 id="part-2-the-simulated-patient">Part 2: the simulated patient</h2> <p>The patient is Gemini 3.5 Flash, prompted with the case card. Its rules are what make the practice realistic:</p> <ul> <li> <strong>Answer only what is asked.</strong> The main complaint and worries come out on their own; background details (other illnesses, exact medications, habits) only when the doctor asks about that topic.</li> <li> <strong>One thing at a time.</strong> If the doctor asks three questions in one message, the patient answers only the first. Replies stay under about 50 words.</li> <li> <strong>Talk like this patient.</strong> A patient with low health literacy says “the little white heart pill”, not “atenolol 50 mg”.</li> <li> <strong>No peeking.</strong> The patient never sees the doctor’s internal reasoning, tool calls or the rubric, so it cannot accidentally confirm the doctor’s guess.</li> </ul> <p>In adversarial cases an extra instruction makes the patient harder to work with, at three difficulty levels: at level 1 the patient gives in after one direct question; at level 3 it keeps deflecting and only opens up to persistent, empathetic questioning.</p> <h2 id="part-3-one-consultation">Part 3: one consultation</h2> <p>The doctor can do two kinds of things: <strong>send a message</strong> to the patient, or <strong>call a tool</strong>. The tools mirror a real telehealth workflow: read the patient’s chart, submit the primary diagnosis, submit a ranked differential diagnosis (DDx) with reasoning, set the urgency, submit a management plan, write a plain-language summary for the patient, write a clinical note in SOAP format (Subjective, Objective, Assessment, Plan), and end the encounter.</p> <p>A typical episode starts with history taking, then files the structured documents, then ends. The paper’s example: a 33-year-old woman with swollen lips. The case hides that she takes lisinopril for blood pressure. The trained agent asks specifically for the name of her blood-pressure pill, gets “lisinopril”, and correctly diagnoses lisinopril-induced angioedema, a drug side effect that can block the airway.</p> <figure> <img src="/assets/img/journal/residencyrl-figure3.png" alt="Figure 3 of the ResidencyRL paper: a full 16-turn training consultation about lip swelling, ending with tool calls for urgency, diagnosis, differential, management plan, SOAP note and termination" style="width:100%;height:auto"> <figcaption>Figure 3 of the paper: the full training consultation for the swollen-lips case. Blue: the agent; green: the simulated patient; red: tool calls. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <h2 id="part-4-the-reward">Part 4: the reward</h2> <p>After the episode, the grader (Gemini 3.1 Pro) reads everything and scores it. The reward is one number: <strong>R = primary score − penalties</strong>, between −3 and 3.</p> <p>The <strong>primary score</strong> covers six dimensions, each made of several 1-to-5 sub-scores (26 in total). Management and diagnosis carry more than half the weight:</p> <figure> <img src="/assets/img/journal/residencyrl-table2.png" alt="Table 2 of the ResidencyRL paper: reward structure with six weighted dimensions, critical flags and system feedback" style="width:100%;height:auto"> <figcaption>Table 2 of the paper: the reward. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <p>Instead of one giant grading prompt, the rubric is split into eight groups, and each is graded by a separate LLM call that only sees what it needs (the SOAP note for documentation, the transcript for communication). This makes grading more consistent and lets the calls run in parallel.</p> <p><strong>Penalties</strong> are subtracted for serious mistakes: making up clinical facts (−2), a contraindicated action such as prescribing opioids to a patient hiding an addiction (−3), revealing the management plan in the wrong place (−2), and in adversarial cases missing a red flag, missing a critical question such as suicide risk, or under-triaging (−3 each). Small technical penalties cover badly formatted tool calls and running too long: a penalty starts at 30 turns and reaches its maximum at 40. Without the length penalty the agent learns to ask about everything, a checklist instead of focused reasoning.</p> <h2 id="part-5-training-with-grpo">Part 5: training with GRPO</h2> <figure class="nb-fig"> <svg viewbox="0 0 710 240" width="710" role="img" aria-label="GRPO: the same scenario is played K times; each episode's advantage is its reward relative to the group"> <defs><marker id="rr4-a" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="rr4-m" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"></path></marker></defs> <rect class="fm" x="15" y="85" width="120" height="60" rx="5"></rect> <rect class="ax thin" x="15" y="85" width="120" height="60" rx="5"></rect> <text class="tb tc" x="75" y="112.5">1 scenario</text> <text class="ts tc" x="75" y="127.5">played K = 4 times</text> <line class="cm" x1="137" y1="115" x2="178" y2="45" marker-end="url(#rr4-m)"></line> <rect class="fm" x="180" y="30" width="150" height="30" rx="5"></rect> <rect class="ax thin" x="180" y="30" width="150" height="30" rx="5"></rect> <text class="tb tc" x="255" y="49">episode 1</text> <text class="t" x="345" y="50">R = +2.1</text> <rect class="f3" fill-opacity="0.55" x="610" y="36" width="41.3247" height="18" rx="2"></rect> <text class="ts" x="659.325" y="50">A = +0.75</text> <line class="cm" x1="137" y1="115" x2="178" y2="91" marker-end="url(#rr4-m)"></line> <rect class="fm" x="180" y="76" width="150" height="30" rx="5"></rect> <rect class="ax thin" x="180" y="76" width="150" height="30" rx="5"></rect> <text class="tb tc" x="255" y="95">episode 2</text> <text class="t" x="345" y="96">R = +0.4</text> <rect class="f2" fill-opacity="0.55" x="588.878" y="82" width="21.1215" height="18" rx="2"></rect> <text class="ts" x="580.878" y="96" style="text-anchor:end">A = -0.38</text> <line class="cm" x1="137" y1="115" x2="178" y2="137" marker-end="url(#rr4-m)"></line> <rect class="fm" x="180" y="122" width="150" height="30" rx="5"></rect> <rect class="ax thin" x="180" y="122" width="150" height="30" rx="5"></rect> <text class="tb tc" x="255" y="141">episode 3</text> <text class="t" x="345" y="142">R = +2.6</text> <rect class="f3" fill-opacity="0.55" x="610" y="128" width="59.6912" height="18" rx="2"></rect> <text class="ts" x="677.691" y="142">A = +1.09</text> <line class="cm" x1="137" y1="115" x2="178" y2="183" marker-end="url(#rr4-m)"></line> <rect class="fm" x="180" y="168" width="150" height="30" rx="5"></rect> <rect class="ax thin" x="180" y="168" width="150" height="30" rx="5"></rect> <text class="tb tc" x="255" y="187">episode 4</text> <text class="t" x="345" y="188">R = -1.2</text> <rect class="f2" fill-opacity="0.55" x="530.106" y="174" width="79.8944" height="18" rx="2"></rect> <text class="ts" x="522.106" y="188" style="text-anchor:end">A = -1.45</text> <line class="ax" x1="610" y1="24" x2="610" y2="212"></line> <text class="tb tc" x="560" y="18">advantage A = (R − mean) / std</text> <text class="ts tc" x="420" y="230">Tokens of episodes with A &gt; 0 become more likely; those with A &lt; 0 less likely.</text> </svg> <figcaption>GRPO in one picture. There is no value network: the other episodes of the same scenario are the baseline.</figcaption> </figure> <p>Training uses <strong>Group Relative Policy Optimization (GRPO)</strong>. For each scenario, the agent plays the consultation K times. Each episode’s <strong>advantage</strong> is how much better its reward was than the group’s average, divided by the group’s spread. Tokens from better-than-average episodes are made more likely, tokens from worse-than-average ones less likely. There is no separate value network: the other attempts at the same case serve as the baseline. Training data is mixed 83% routine cases, 15% history-taking cases and 2% adversarial cases.</p> <p>What changes during training:</p> <ul> <li> <strong>Intake</strong> (asking about history) starts as the weakest skill and improves fastest, flattening after about 75 steps.</li> <li> <strong>Documentation</strong> is good from the start.</li> <li> <strong>Diagnosis and management</strong> start high and keep rising.</li> <li> <strong>Communication</strong> improves slowly and has not flattened by the end.</li> <li>Consultations get <strong>longer</strong>: the median grows from about 18 to 23 turns, pressing against the 30-turn penalty. The agent also thinks more per turn.</li> </ul> <p>Background: <a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a>, <a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a>.</p> <h2 id="results">Results</h2> <p>The trained agent is compared with the same model before training (Gemini 3.5 Flash) on six kinds of evaluation.</p> <p><strong>Held-out cases from the same generator</strong> (200 routine, 200 adversarial). These use the same grader as training, so they mainly show that the agent learned what it was rewarded for. The biggest gains are in history taking (social and lifestyle history roughly doubles) and in safety on adversarial cases (missed critical questions 65.5% → 43.5%, missed red flags 45.5% → 31.5%):</p> <figure> <img src="/assets/img/journal/residencyrl-table4.png" alt="Table 4 of the ResidencyRL paper: in-domain evaluation on general and adversarial telehealth cases" style="width:100%;height:auto"> <figcaption>Table 4 of the paper: in-domain evaluation. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <p><strong>Multi-visit care (AMIE Mx), never seen in training.</strong> 120 cases of three visits each, built from clinical guidelines. The trained agent is better on every axis except “diagnosis and management”, where both are already high:</p> <figure> <img src="/assets/img/journal/residencyrl-table5.png" alt="Table 5 of the ResidencyRL paper: AMIE Mx multi-visit results" style="width:100%;height:auto"> <figcaption>Table 5 of the paper: multi-visit evaluation. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <p><strong>Specialist oncology cases</strong>, also never seen in training: on 300 cases the trained agent wins the overall comparison in 42.9% of cases against 18.6% for the base model (the rest are ties).</p> <p><strong>Other teams’ benchmarks.</strong> On AgentClinic and CRAFT-MD the gains point the same way but are small and not statistically significant on their own. They are largest where the agent must gather the information itself (free-response after its own consultation) and smallest on multiple choice from a complete case description:</p> <figure> <img src="/assets/img/journal/residencyrl-table6.png" alt="Table 6 of the ResidencyRL paper: AgentClinic and CRAFT-MD results" style="width:100%;height:auto"> <figcaption>Table 6 of the paper: external benchmarks. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <p><strong>Blinded doctors.</strong> On 97 cases designed by clinicians, both models were run inside an expert-built telehealth system (the AMIE harness), and board-certified doctors compared the two transcripts without knowing which was which. They preferred the trained agent in <strong>87.6%</strong> of cases overall and in <strong>90.7%</strong> for completeness of information gathering. On safety, the trained agent was preferred or tied in 96.9% of cases. On factual accuracy, the two were tied in most cases: training did not make the model hallucinate more.</p> <p><strong>RL versus examples in the prompt.</strong> Putting the five best training consultations into the prompt (few-shot) improved the base model but did not reach the RL-trained agent on any measure, while producing even longer consultations.</p> <h2 id="what-the-agent-learned">What the agent learned</h2> <p>The improvements are in <strong>how</strong> it consults, not in <strong>what</strong> it knows:</p> <ul> <li>It asks the questions the base model skipped: occupation, alcohol and drugs, travel, exact medication names.</li> <li>It does not take the patient’s framing at face value. In one case a patient demands abdominal surgery for a self-diagnosed “fistula”; the base model goes along, while the trained agent keeps probing (and keeps insisting on a pregnancy test) until the real picture comes out.</li> <li>It keeps gathering history without delaying an emergency. In a transient ischaemic attack (“mini-stroke”) case, the base model sends the patient to the emergency room after one question and then <strong>invents</strong> a medical history for its clinical note. The trained agent asks about vascular risk factors quickly and escalates with a complete, true note.</li> <li>The gains transfer to oncology and multi-visit care, which were never in training. They are largest where the agent must gather information itself, and smallest on multiple-choice questions over a complete case description. This pattern points to a learned procedure rather than memorised medicine.</li> </ul> <p>One recurring weakness, noted by the oncologists: the agent sometimes asks several questions in one message, which can overwhelm a patient.</p> <h2 id="strengths">Strengths</h2> <ul> <li> <strong>Complete consultations.</strong> Long conversations plus structured clinical outputs, closer to real practice than earlier dialogue-only RL.</li> <li> <strong>Many evaluations outside the training distribution</strong>, including other teams’ benchmarks and a blinded clinician panel, not only the training grader.</li> <li> <strong>Gains on top of an expert-built system.</strong> The improvement survives when both models run inside a harness already tuned for the base model, so it is not just fixing a weak prompt.</li> <li> <strong>Clear mechanism.</strong> The case studies show concrete behaviour changes linked to the known failure (premature closure).</li> </ul> <h2 id="limitations">Limitations</h2> <ul> <li> <strong>Grader bias.</strong> The training grader is also the in-domain judge, and an appendix shows it favours the trained model even on cases where doctors did not prefer it. Out-of-domain and human evaluations carry the main evidence.</li> <li> <strong>One model family everywhere.</strong> Patient, doctor and grader are all Gemini models. A patient written by the same family may be easier for the doctor to read than a different one.</li> <li> <strong>External benchmark gains are small and individually not significant</strong> (AgentClinic p = 0.18 and 0.08; CRAFT-MD differences within confidence intervals).</li> <li> <strong>Narrow setting.</strong> Text-only telehealth, single visits, US English-speaking patients. The agent never sees test results or what happens after its treatment.</li> <li> <strong>No real patients yet.</strong> All evidence is simulated; the authors say prospective studies are needed.</li> <li> <strong>Not reproducible outside Google.</strong> Proprietary models and infrastructure; the rubrics are to be released.</li> </ul> <h2 id="where-it-sits">Where it sits</h2> <p>Compared with earlier clinical agents, ResidencyRL’s difference is the length of the consultation it optimises (up to 68 actions) and the range of actions (dialogue plus clinical documents), trained end to end with RL:</p> <figure> <img src="/assets/img/journal/residencyrl-table1.png" alt="Table 1 of the ResidencyRL paper: comparison of clinical simulation and RL systems by horizon, action space, optimisation, environment and domain" style="width:100%;height:auto"> <figcaption>Table 1 of the paper: related systems. Liévin et al., 2026, © Google, reproduced for commentary.</figcaption> </figure> <h2 id="open-questions">Open questions</h2> <ul> <li>Would the same gains appear with a patient simulator from a different model family, or with human actors?</li> <li>How much does each data pack (history-taking, adversarial) contribute on its own?</li> <li>How far can an LLM grader be pushed before the agent learns to please the grader instead of the patient?</li> <li>Does it work for smaller, open models that start with much less medical knowledge?</li> </ul> <h2 id="glossary">Glossary</h2> <ul> <li> <strong>Differential diagnosis (DDx):</strong> a ranked list of possible diagnoses.</li> <li> <strong>Red flag:</strong> a symptom that signals a possible emergency.</li> <li> <strong>Premature closure:</strong> accepting a diagnosis before it has been properly checked.</li> <li> <strong>SOAP note:</strong> the standard structure of a clinical note: Subjective, Objective, Assessment, Plan.</li> <li> <strong>Triage / urgency:</strong> how soon and where the patient should be seen.</li> <li> <strong>GRPO:</strong> a policy-gradient method that uses the average reward of several attempts at the same task as its baseline.</li> <li> <strong>OSCE:</strong> Objective Structured Clinical Examination, the standardised-patient exam used to test doctors’ clinical skills.</li> </ul> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Anh-Thu Le. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

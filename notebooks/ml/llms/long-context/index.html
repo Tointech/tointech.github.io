@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Long Context · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Long Context · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/long-context/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Long Context · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/ml/llms/long-context/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Long Context",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/llms/long-context/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Long Context</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/long-context/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/long-context/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#attention</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.1</span><a href="#three-walls-between-4k-and-128k-tokens">Three walls between 4K and 128K tokens</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.2</span><a href="#what-a-longer-window-costs">What a longer window costs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.2.1</span><a href="#compute-the-quadratic-term">Compute: the quadratic term</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.2.2</span><a href="#memory-the-kv-cache">Memory: the KV cache</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.2.3</span><a href="#why-models-are-pretrained-short">Why models are pretrained short</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.3</span><a href="#why-rope-fails-past-the-trained-length">Why RoPE fails past the trained length</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.4</span><a href="#stretching-the-rotations">Stretching the rotations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.4.1</span><a href="#position-interpolation">Position interpolation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.4.2</span><a href="#raising-the-base-ntk-aware-scaling">Raising the base (NTK-aware scaling)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.4.3</span><a href="#yarn-decide-pair-by-pair">YaRN: decide pair by pair</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.5</span><a href="#attending-to-fewer-tokens">Attending to fewer tokens</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.5.1</span><a href="#sliding-windows">Sliding windows</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.5.2</span><a href="#sparse-patterns-and-global-tokens">Sparse patterns and global tokens</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.4.6</span><a href="#does-the-model-use-its-context">Does the model use its context?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.6.1</span><a href="#needle-in-a-haystack">Needle in a haystack</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.6.2</span><a href="#lost-in-the-middle">Lost in the middle</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.4.6.3</span><a href="#long-context-or-retrieval">Long context or retrieval?</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A model can only use what fits in its context window: a whole codebase, a long contract, a book, hours of an agent’s tool calls. Going from 4K to 128K tokens or more is not just a config change. Attention cost grows quadratically, the KV cache grows linearly, the position encoding has never seen the new distances, and even a model that accepts a million tokens may not actually use the middle of them.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a> · <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> · <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> · <a class="wikilink" href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a> · <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></p> <h2 id="three-walls-between-4k-and-128k-tokens"><span class="nb-sec-num">9.4.1</span> Three walls between 4K and 128K tokens</h2> <p>Suppose a model was pretrained on 4,096-token sequences and we want it to read 131,072 tokens (128K), 32 times more. Three things break, and they need different fixes.</p> <ol> <li> <strong>Compute.</strong> Every token attends to every earlier token, so attention work grows with the square of the length.</li> <li> <strong>Memory.</strong> Every token’s keys and values must be kept while generating, so the <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/">KV Cache</a> grows linearly with the length.</li> <li> <strong>Positions.</strong> The model has never seen a distance larger than 4,095. With <a class="wikilink" href="/notebooks/ml/architectures/positional-encoding/#rotations-encode-relative-position-rope">RoPE</a>, larger distances mean rotation angles it was never trained on, and quality collapses just past the trained length.</li> </ol> <p>A fourth problem only shows up once the first three are solved: the model accepts the long input but does not use all of it well. We take them in turn.</p> <h2 id="what-a-longer-window-costs"><span class="nb-sec-num">9.4.2</span> What a longer window costs</h2> <h3 id="compute-the-quadratic-term"><span class="nb-sec-num">9.4.2.1</span> Compute: the quadratic term</h3> <p>From <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/#attention-flops">counting FLOPs</a>, a token that attends to \(n\) earlier tokens costs \(4 n d\) attention FLOPs per layer (scores plus weighted sum, \(d\) the model width), against about \(24 d^2\) FLOPs per layer for the weight matrices. Their ratio is</p> \[\frac{4 n d}{24 d^2} = \frac{n}{6d} .\] <p>With a causal mask, the token at position \(t\) sees \(t\) earlier tokens, so over a sequence of length \(n\) the average is \(n/2\) and the ratio of total attention FLOPs to total weight FLOPs is about \(n / (12 d)\). For a 7B-class model with \(d = 4096\):</p> <table> <thead> <tr> <th>context \(n\)</th> <th>attention / weight FLOPs, \(n/(12d)\)</th> </tr> </thead> <tbody> <tr> <td>4,096</td> <td>0.08</td> </tr> <tr> <td>32,768</td> <td>0.67</td> </tr> <tr> <td>131,072</td> <td>2.7</td> </tr> </tbody> </table> <p>At 4K, attention is a rounding error next to the matmuls with the weights. At 128K, it is almost three times larger, and the cost of reading a document grows faster than its length: doubling \(n\) doubles the weight FLOPs but quadruples the attention FLOPs. This is the cost of <strong>prefill</strong>, processing the prompt before the first output token appears.</p> <p><a class="wikilink" href="/notebooks/systems/scaling/flashattention/">FlashAttention</a> does not change these FLOPs. It removes the memory of the \(n \times n\) score matrix (which at 128K tokens would be \(1.7 \times 10^{10}\) entries per head per layer), so long-context attention becomes possible at all, but the arithmetic stays quadratic.</p> <h3 id="memory-the-kv-cache"><span class="nb-sec-num">9.4.2.2</span> Memory: the KV cache</h3> <p>During generation, each layer keeps one key and one value per token for every KV head. The cache costs \(2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b\) bytes per token, so its size is linear in \(n\):</p> <ul> <li>a 7B model with full multi-head attention (\(L = 32\), 32 KV heads of size 128, bf16): 0.5 MiB per token, <strong>64 GiB</strong> at 128K, for a single sequence;</li> <li>an 8B model with <a class="wikilink" href="/notebooks/ml/architectures/attention/#sharing-keys-and-values-mqa-and-gqa">grouped-query attention</a> (8 KV heads): 128 KiB per token, <strong>16 GiB</strong> at 128K;</li> <li>a 70B model with GQA (80 layers, 8 KV heads): 320 KiB per token, <strong>40 GiB</strong> at 128K.</li> </ul> <figure class="nb-fig"> <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":8,"head_dim":128,"context":131072,"batch":1,"bytes":2,"gpu_gb":80}'></div> <figcaption>Try it: an 8B model with grouped-query attention reading one 128K-token document needs 16 GiB of cache. Press the Llama-2-7B preset (32 KV heads) and it becomes 64 GiB for one request; raise the batch to 4 and no single 80 GB GPU can hold it.</figcaption> </figure> <p>Long context therefore pushes architectures toward fewer KV heads, quantized caches and window layers, and pushes serving systems toward <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">paged memory and careful batching</a>. When one sequence is too long for a single GPU even in training, <strong>context parallelism</strong> splits the sequence across GPUs: each holds a block of queries, and blocks of keys and values are passed around a ring so every query block eventually meets every key block (ring attention), with the same online-softmax bookkeeping that FlashAttention uses inside one GPU.</p> <h3 id="why-models-are-pretrained-short"><span class="nb-sec-num">9.4.2.3</span> Why models are pretrained short</h3> <p>Since attention cost per token grows with \(n\), and long documents are a small fraction of web text, models are pretrained mostly at a few thousand tokens and given long context in a short final stage: continued pretraining on long documents (books, code repositories, long papers), often in several steps of increasing length, mixed with ordinary short data so short-context skills do not degrade. Llama 3.1, for example, was pretrained at 8K and extended to 128K late in pretraining. The extension stage is cheap compared with pretraining, but it only works if the position encoding can be stretched. That is the next problem.</p> <h2 id="why-rope-fails-past-the-trained-length"><span class="nb-sec-num">9.4.3</span> Why RoPE fails past the trained length</h2> <p>RoPE splits each query and key of size \(d\) (here the head size) into \(d/2\) coordinate pairs and rotates pair \(i\) at position \(m\) by the angle \(m\,\omega_i\), with</p> \[\omega_i = b^{-2i/d}, \qquad i = 0, 1, \dots, d/2 - 1 ,\] <p>and base \(b = 10000\) in the original recipe. The score between a query at \(m\) and a key at \(n\) depends on the angles \((n - m)\,\omega_i\) only. Pair \(i\) completes a full turn every</p> \[\lambda_i = \frac{2\pi}{\omega_i} = 2\pi\, b^{2i/d}\] <p>positions, its <strong>wavelength</strong>.</p> <p>Take \(d = 128\) and a training length \(L = 4096\). The fastest pair (\(i = 0\)) has \(\lambda_0 = 2\pi \approx 6.3\) and turns about 650 times within 4,096 tokens: during training it has seen every angle many times over, so a larger distance shows it nothing new. The slowest pair (\(i = 63\)) has \(\lambda_{63} \approx 54{,}000\) and turns only \(0.08\) of a circle. Its largest training angle is \(4095 \cdot \omega_{63} \approx 0.47\) radians; at distance 32,768 the angle would be \(3.8\) radians, a region the model has never seen.</p> <p>Which pairs are at risk? Those whose wavelength exceeds the training length:</p> \[\lambda_i &gt; L\] \[\iff b^{2i/d} &gt; \frac{L}{2\pi}\] \[\iff i &gt; \frac{d}{2} \cdot \frac{\ln (L / 2\pi)}{\ln b} = 64 \cdot \frac{\ln 651.9}{\ln 10000} = 45.0 .\] <p>So pairs 46 to 63, 18 of the 64, never complete a turn in training. They are the slow pairs that let queries match keys by content over long distances, and they are the ones that go off-distribution when the context grows. Every context-extension method below is a way of keeping their angles inside the trained range without ruining the fast pairs.</p> <h2 id="stretching-the-rotations"><span class="nb-sec-num">9.4.4</span> Stretching the rotations</h2> <p>Let \(s = L'/L\) be the extension factor, for example \(s = 8\) to go from 4K to 32K.</p> <h3 id="position-interpolation"><span class="nb-sec-num">9.4.4.1</span> Position interpolation</h3> <p>The simplest idea (Chen et al., 2023): divide every position by \(s\) before rotating,</p> \[m\,\omega_i \;\longrightarrow\; \frac{m}{s}\,\omega_i ,\] <p>so the largest position \(L' - 1\) produces at most the angle that \(L - 1\) produced in training. No angle is new. The price is that every pair is slowed down by the same factor, including the fast ones: two neighbouring tokens now differ by \(1/8\) of a radian in pair 0 instead of 1 radian, so the model must learn to resolve local order more finely. Without training, quality is poor; after a short fine-tune at the new length (on the order of a thousand steps in the paper), LLaMA models worked at 32K.</p> <h3 id="raising-the-base-ntk-aware-scaling"><span class="nb-sec-num">9.4.4.2</span> Raising the base (NTK-aware scaling)</h3> <p>The fast pairs never needed help: they already see every angle at short range. A better plan slows down only the slow pairs. Changing the base from \(b\) to \(b'\) does exactly this, because \(\omega_i = b^{-2i/d}\) depends on \(b\) more strongly for larger \(i\). Choose \(b'\) so that the slowest pair, \(i = d/2 - 1\), is slowed by the full factor \(s\):</p> \[b'^{-(d-2)/d} = \frac{1}{s}\, b^{-(d-2)/d}\] \[\iff \left(\frac{b'}{b}\right)^{(d-2)/d} = s\] \[\iff b' = b \cdot s^{d/(d-2)} .\] <p>Then for every pair</p> \[\frac{\omega_i'}{\omega_i} = \left(\frac{b'}{b}\right)^{-2i/d} = s^{-2i/(d-2)} ,\] <p>which is 1 for the fastest pair, \(1/s\) for the slowest, and geometric in between. For \(d = 128\) and \(s = 8\), the base goes from 10,000 to about 82,700. This trick, proposed informally in 2023 under the name “NTK-aware” scaling, already works reasonably without fine-tuning and better with it. Raising the base is now common practice even without a specific extension target: Code Llama used a base of 1,000,000 for its long-context fine-tune, and Llama 3 trains with 500,000 from the start.</p> <h3 id="yarn-decide-pair-by-pair"><span class="nb-sec-num">9.4.4.3</span> YaRN: decide pair by pair</h3> <p>YaRN (Peng et al., 2023) makes the decision explicit. For each pair, count how many turns it makes within the training length, \(r_i = L/\lambda_i\):</p> <ul> <li>\(r_i\) large (many turns, \(r_i &gt; \beta\)): the pair has seen every angle; leave it alone.</li> <li>\(r_i\) small (less than one turn, \(r_i &lt; \alpha\)): interpolate it fully, \(\omega_i \to \omega_i/s\).</li> <li>in between: blend linearly between the two.</li> </ul> <p>With the paper’s values for Llama, \(\alpha = 1\) and \(\beta = 32\), at \(L = 4096\) the 18 pairs that make less than one turn are fully interpolated, the 21 fastest pairs are untouched and the 25 in between are blended. YaRN also sharpens attention slightly: in the paper both queries and keys are scaled by \(0.1 \ln s + 1\), which at \(s = 8\) is \(1.21\), so the logits grow by \(1.21^2 \approx 1.46\). The reason is that a longer context spreads the softmax over more keys and flattens it, and the factor restores its sharpness. Llama 3.1’s RoPE scaling is a frequency-dependent scheme of the same kind.</p> <figure class="nb-fig"> <svg viewbox="0 0 520 280" width="520" role="img" aria-label="Per-pair frequency scale factor for position interpolation, NTK-aware scaling and YaRN when extending a 4K RoPE model eight times"> <line class="grid" x1="60" y1="40.0" x2="470" y2="40.0"></line> <text class="ts" text-anchor="end" x="52" y="44.0">1</text> <line class="grid" x1="60" y1="100.0" x2="470" y2="100.0"></line> <text class="ts" text-anchor="end" x="52" y="104.0">1/2</text> <line class="grid" x1="60" y1="160.0" x2="470" y2="160.0"></line> <text class="ts" text-anchor="end" x="52" y="164.0">1/4</text> <line class="grid" x1="60" y1="220.0" x2="470" y2="220.0"></line> <text class="ts" text-anchor="end" x="52" y="224.0">1/8</text> <line class="ax" x1="60" y1="220" x2="470" y2="220"></line> <line class="ax" x1="60" y1="30" x2="60" y2="220"></line> <text class="ts tc" x="60.0" y="236">0</text> <text class="ts tc" x="164.1" y="236">16</text> <text class="ts tc" x="268.3" y="236">32</text> <text class="ts tc" x="359.4" y="236">46</text> <text class="ts tc" x="470.0" y="236">63</text> <text class="ts tc" x="265" y="254">pair index i (fast, short wavelength → slow, long wavelength)</text> <text class="ts" x="8" y="22">new ω / old ω</text> <rect class="fm" x="353.1" y="30" width="116.9" height="190"></rect> <text class="ts" x="357.1" y="42">less than one turn in 4K</text> <path class="c2 thick" d="M60.0,220.0 L66.5,220.0 L73.0,220.0 L79.5,220.0 L86.0,220.0 L92.5,220.0 L99.0,220.0 L105.6,220.0 L112.1,220.0 L118.6,220.0 L125.1,220.0 L131.6,220.0 L138.1,220.0 L144.6,220.0 L151.1,220.0 L157.6,220.0 L164.1,220.0 L170.6,220.0 L177.1,220.0 L183.7,220.0 L190.2,220.0 L196.7,220.0 L203.2,220.0 L209.7,220.0 L216.2,220.0 L222.7,220.0 L229.2,220.0 L235.7,220.0 L242.2,220.0 L248.7,220.0 L255.2,220.0 L261.7,220.0 L268.3,220.0 L274.8,220.0 L281.3,220.0 L287.8,220.0 L294.3,220.0 L300.8,220.0 L307.3,220.0 L313.8,220.0 L320.3,220.0 L326.8,220.0 L333.3,220.0 L339.8,220.0 L346.3,220.0 L352.9,220.0 L359.4,220.0 L365.9,220.0 L372.4,220.0 L378.9,220.0 L385.4,220.0 L391.9,220.0 L398.4,220.0 L404.9,220.0 L411.4,220.0 L417.9,220.0 L424.4,220.0 L431.0,220.0 L437.5,220.0 L444.0,220.0 L450.5,220.0 L457.0,220.0 L463.5,220.0 L470.0,220.0"></path> <path class="c1 thick" d="M60.0,40.0 L66.5,42.9 L73.0,45.7 L79.5,48.6 L86.0,51.4 L92.5,54.3 L99.0,57.1 L105.6,60.0 L112.1,62.9 L118.6,65.7 L125.1,68.6 L131.6,71.4 L138.1,74.3 L144.6,77.1 L151.1,80.0 L157.6,82.9 L164.1,85.7 L170.6,88.6 L177.1,91.4 L183.7,94.3 L190.2,97.1 L196.7,100.0 L203.2,102.9 L209.7,105.7 L216.2,108.6 L222.7,111.4 L229.2,114.3 L235.7,117.1 L242.2,120.0 L248.7,122.9 L255.2,125.7 L261.7,128.6 L268.3,131.4 L274.8,134.3 L281.3,137.1 L287.8,140.0 L294.3,142.9 L300.8,145.7 L307.3,148.6 L313.8,151.4 L320.3,154.3 L326.8,157.1 L333.3,160.0 L339.8,162.9 L346.3,165.7 L352.9,168.6 L359.4,171.4 L365.9,174.3 L372.4,177.1 L378.9,180.0 L385.4,182.9 L391.9,185.7 L398.4,188.6 L404.9,191.4 L411.4,194.3 L417.9,197.1 L424.4,200.0 L431.0,202.9 L437.5,205.7 L444.0,208.6 L450.5,211.4 L457.0,214.3 L463.5,217.1 L470.0,220.0"></path> <path class="c3 thick" d="M60.0,40.0 L66.5,40.0 L73.0,40.0 L79.5,40.0 L86.0,40.0 L92.5,40.0 L99.0,40.0 L105.6,40.0 L112.1,40.0 L118.6,40.0 L125.1,40.0 L131.6,40.0 L138.1,40.0 L144.6,40.0 L151.1,40.0 L157.6,40.0 L164.1,40.0 L170.6,40.0 L177.1,40.0 L183.7,40.0 L190.2,40.0 L196.7,40.6 L203.2,51.8 L209.7,62.8 L216.2,73.6 L222.7,84.1 L229.2,94.4 L235.7,104.5 L242.2,114.3 L248.7,123.7 L255.2,132.8 L261.7,141.6 L268.3,149.9 L274.8,157.9 L281.3,165.4 L287.8,172.5 L294.3,179.2 L300.8,185.4 L307.3,191.2 L313.8,196.5 L320.3,201.4 L326.8,205.9 L333.3,209.9 L339.8,213.6 L346.3,216.9 L352.9,219.9 L359.4,220.0 L365.9,220.0 L372.4,220.0 L378.9,220.0 L385.4,220.0 L391.9,220.0 L398.4,220.0 L404.9,220.0 L411.4,220.0 L417.9,220.0 L424.4,220.0 L431.0,220.0 L437.5,220.0 L444.0,220.0 L450.5,220.0 L457.0,220.0 L463.5,220.0 L470.0,220.0"></path> <line class="c2 thick" x1="80" y1="164" x2="102" y2="164"></line> <text class="ts" x="108" y="168">position interpolation</text> <line class="c1 thick" x1="80" y1="181" x2="102" y2="181"></line> <text class="ts" x="108" y="185">NTK-aware (base raised)</text> <line class="c3 thick" x1="80" y1="198" x2="102" y2="198"></line> <text class="ts" x="108" y="202">YaRN (by parts)</text> </svg> <figcaption>Figure 1. How much each RoPE pair is slowed down when a model trained at 4K (head size 128, base 10,000) is extended 8× to 32K. Position interpolation (orange) slows every pair by 8. NTK-aware scaling (blue) leaves the fastest pair alone and slows the slowest by 8, geometrically in between. YaRN (green) leaves every pair with more than 32 turns in 4K alone, fully interpolates the 18 pairs with less than one turn (shaded) and blends the rest.</figcaption> </figure> <p><strong>What fine-tuning still does.</strong> All three methods change the angles the model sees, and attention heads were tuned to the old ones, so a short continued-training phase on long documents remains standard. The methods differ in how much they disturb the model before that phase and how little data they need after it. ALiBi, which replaces position vectors with a distance penalty on the scores (<a class="wikilink" href="/notebooks/ml/architectures/positional-encoding/#long-contexts">see Positional Encoding</a>), was designed to extrapolate without any of this, but most large open models use RoPE with one of the scalings above.</p> <h2 id="attending-to-fewer-tokens"><span class="nb-sec-num">9.4.5</span> Attending to fewer tokens</h2> <p>The other route attacks the quadratic cost directly: let each query look at only some of the keys.</p> <h3 id="sliding-windows"><span class="nb-sec-num">9.4.5.1</span> Sliding windows</h3> <p>In <strong>sliding-window attention</strong>, the query at position \(t\) attends only to the last \(W\) positions, \(t - W + 1, \dots, t\). Cost per token is \(O(W d)\) instead of \(O(n d)\), so total cost is linear in \(n\), and the KV cache stops growing at \(W\) tokens per layer.</p> <p>Information still travels further than \(W\), through depth. Layer 1 lets position \(t\) see \(t - W + 1\); layer 2 lets it see what <em>that</em> position saw in layer 1, so up to \(2(W - 1)\) back; after \(\ell\) layers the receptive field is about \(\ell\, W\) tokens, exactly as stacked convolutions grow theirs (<a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a>). Mistral 7B used \(W = 4096\) with 32 layers, a theoretical span of about \(32 \times 4096 = 131{,}072\) tokens. “Theoretical” matters: information that must hop through many layers is squeezed into the residual stream at each hop, and in practice precise retrieval from far beyond the window is weak.</p> <p>Two refinements are common. <strong>Interleaving</strong>: some recent models (Gemma 2 and 3, for example) alternate sliding-window layers with full-attention layers, so most layers are cheap but a few can still look anywhere. <strong>Attention sinks</strong>: models put a lot of attention mass on the very first tokens, whatever they are, as a place to “park” attention when nothing is relevant (the softmax must sum to 1). Xiao et al. (2023, StreamingLLM) found that a sliding window which drops these first tokens breaks the model, and keeping a few of them, plus the window, lets it run on streams far longer than its training length.</p> <h3 id="sparse-patterns-and-global-tokens"><span class="nb-sec-num">9.4.5.2</span> Sparse patterns and global tokens</h3> <p>Longformer (Beltagy et al., 2020) combined a local window with a few <strong>global</strong> tokens that attend to, and are attended by, every position; BigBird added random connections on top. Any query can then reach any key in two hops through a global token. Figure 2 compares the masks.</p> <figure class="nb-fig"> <svg viewbox="0 0 624 258" width="624" role="img" aria-label="Attention masks: full causal, sliding window of 4, and window of 3 plus one global first token"> <rect class="fm" x="20" y="40" width="166" height="12"></rect> <rect class="f1" x="20" y="40" width="12" height="12"></rect> <rect class="fm" x="20" y="54" width="166" height="12"></rect> <rect class="f1" x="20" y="54" width="26" height="12"></rect> <rect class="fm" x="20" y="68" width="166" height="12"></rect> <rect class="f1" x="20" y="68" width="40" height="12"></rect> <rect class="fm" x="20" y="82" width="166" height="12"></rect> <rect class="f1" x="20" y="82" width="54" height="12"></rect> <rect class="fm" x="20" y="96" width="166" height="12"></rect> <rect class="f1" x="20" y="96" width="68" height="12"></rect> <rect class="fm" x="20" y="110" width="166" height="12"></rect> <rect class="f1" x="20" y="110" width="82" height="12"></rect> <rect class="fm" x="20" y="124" width="166" height="12"></rect> <rect class="f1" x="20" y="124" width="96" height="12"></rect> <rect class="fm" x="20" y="138" width="166" height="12"></rect> <rect class="f1" x="20" y="138" width="110" height="12"></rect> <rect class="fm" x="20" y="152" width="166" height="12"></rect> <rect class="f1" x="20" y="152" width="124" height="12"></rect> <rect class="fm" x="20" y="166" width="166" height="12"></rect> <rect class="f1" x="20" y="166" width="138" height="12"></rect> <rect class="fm" x="20" y="180" width="166" height="12"></rect> <rect class="f1" x="20" y="180" width="152" height="12"></rect> <rect class="fm" x="20" y="194" width="166" height="12"></rect> <rect class="f1" x="20" y="194" width="166" height="12"></rect> <text class="ts tc" x="104" y="30">full causal: 78 scores</text> <text class="ts tc" x="104" y="222">key position →</text> <rect class="fm" x="228" y="40" width="166" height="12"></rect> <rect class="f1" x="228" y="40" width="12" height="12"></rect> <rect class="fm" x="228" y="54" width="166" height="12"></rect> <rect class="f1" x="228" y="54" width="26" height="12"></rect> <rect class="fm" x="228" y="68" width="166" height="12"></rect> <rect class="f1" x="228" y="68" width="40" height="12"></rect> <rect class="fm" x="228" y="82" width="166" height="12"></rect> <rect class="f1" x="228" y="82" width="54" height="12"></rect> <rect class="fm" x="228" y="96" width="166" height="12"></rect> <rect class="f1" x="242" y="96" width="54" height="12"></rect> <rect class="fm" x="228" y="110" width="166" height="12"></rect> <rect class="f1" x="256" y="110" width="54" height="12"></rect> <rect class="fm" x="228" y="124" width="166" height="12"></rect> <rect class="f1" x="270" y="124" width="54" height="12"></rect> <rect class="fm" x="228" y="138" width="166" height="12"></rect> <rect class="f1" x="284" y="138" width="54" height="12"></rect> <rect class="fm" x="228" y="152" width="166" height="12"></rect> <rect class="f1" x="298" y="152" width="54" height="12"></rect> <rect class="fm" x="228" y="166" width="166" height="12"></rect> <rect class="f1" x="312" y="166" width="54" height="12"></rect> <rect class="fm" x="228" y="180" width="166" height="12"></rect> <rect class="f1" x="326" y="180" width="54" height="12"></rect> <rect class="fm" x="228" y="194" width="166" height="12"></rect> <rect class="f1" x="340" y="194" width="54" height="12"></rect> <text class="ts tc" x="312" y="30">sliding window W = 4: 42</text> <text class="ts tc" x="312" y="222">key position →</text> <rect class="fm" x="436" y="40" width="166" height="12"></rect> <rect class="f1" x="436" y="40" width="12" height="12"></rect> <rect class="fm" x="436" y="54" width="166" height="12"></rect> <rect class="f1" x="436" y="54" width="26" height="12"></rect> <rect class="fm" x="436" y="68" width="166" height="12"></rect> <rect class="f1" x="436" y="68" width="40" height="12"></rect> <rect class="fm" x="436" y="82" width="166" height="12"></rect> <rect class="f1" x="436" y="82" width="54" height="12"></rect> <rect class="fm" x="436" y="96" width="166" height="12"></rect> <rect class="f1" x="436" y="96" width="12" height="12"></rect> <rect class="f1" x="464" y="96" width="40" height="12"></rect> <rect class="fm" x="436" y="110" width="166" height="12"></rect> <rect class="f1" x="436" y="110" width="12" height="12"></rect> <rect class="f1" x="478" y="110" width="40" height="12"></rect> <rect class="fm" x="436" y="124" width="166" height="12"></rect> <rect class="f1" x="436" y="124" width="12" height="12"></rect> <rect class="f1" x="492" y="124" width="40" height="12"></rect> <rect class="fm" x="436" y="138" width="166" height="12"></rect> <rect class="f1" x="436" y="138" width="12" height="12"></rect> <rect class="f1" x="506" y="138" width="40" height="12"></rect> <rect class="fm" x="436" y="152" width="166" height="12"></rect> <rect class="f1" x="436" y="152" width="12" height="12"></rect> <rect class="f1" x="520" y="152" width="40" height="12"></rect> <rect class="fm" x="436" y="166" width="166" height="12"></rect> <rect class="f1" x="436" y="166" width="12" height="12"></rect> <rect class="f1" x="534" y="166" width="40" height="12"></rect> <rect class="fm" x="436" y="180" width="166" height="12"></rect> <rect class="f1" x="436" y="180" width="12" height="12"></rect> <rect class="f1" x="548" y="180" width="40" height="12"></rect> <rect class="fm" x="436" y="194" width="166" height="12"></rect> <rect class="f1" x="436" y="194" width="12" height="12"></rect> <rect class="f1" x="562" y="194" width="40" height="12"></rect> <text class="ts tc" x="520" y="30">window 3 + first token: 42</text> <text class="ts tc" x="520" y="222">key position →</text> <text class="ts" x="20" y="242">rows: query positions 1 to 12, top to bottom; blue = attended</text> </svg> <figcaption>Figure 2. Which keys (columns) each query (row) may attend to, for 12 tokens. Full causal attention computes 78 scores and grows as n²/2. A window of 4 computes at most 4 per row (42 here) and grows as nW. A window of 3 plus the first token, the attention-sink pattern, also computes 42, but every query keeps a direct line to the start of the sequence.</figcaption> </figure> <p>Taking this further gives up softmax attention altogether: linear attention and <a class="wikilink" href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a> keep a fixed-size state instead of a growing cache, so each new token costs the same no matter how long the context. Their weakness is the mirror image: a fixed state must compress the past, so exact recall of an arbitrary earlier token is hard. Hybrids that mix a few full-attention layers into a mostly recurrent or windowed stack are a common compromise.</p> <h2 id="does-the-model-use-its-context"><span class="nb-sec-num">9.4.6</span> Does the model use its context?</h2> <p>A model that runs at 128K tokens without errors does not necessarily use 128K tokens of information. The advertised context is a property of the code; the <strong>effective context</strong> has to be measured.</p> <h3 id="needle-in-a-haystack"><span class="nb-sec-num">9.4.6.1</span> Needle in a haystack</h3> <p>The simplest probe hides one fact (the “needle”, say “The secret code is 7341”) at a chosen depth inside a long irrelevant text (the “haystack”), then asks for it. Varying the total length and the depth gives a grid of accuracies, usually drawn as a heatmap. Weak models fail in a band of depths or beyond some length. Strong models now score near 100% on the basic version, which shows that pure retrieval of one distinctive string is the easy case: the needle is unlike its surroundings, and one attention head can find it by content.</p> <p>Harder tests (RULER, Hsieh et al., 2024, is a widely used suite) add several needles, distractors that look like the needle, variable tracking across the document (x = 5, then y = x, then …), and aggregation (count or list the most frequent words). On these, accuracy usually falls well before the advertised length, so the useful context of many models is a fraction of the number on the model card. Evaluating such claims carefully is part of <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a>.</p> <h3 id="lost-in-the-middle"><span class="nb-sec-num">9.4.6.2</span> Lost in the middle</h3> <p>Liu et al. (2023) gave models a question plus 20 retrieved documents, exactly one of which contained the answer, and moved that document from first to last. Accuracy was <strong>U-shaped</strong>: best when the relevant document came first or last, clearly worse in the middle, sometimes worse than giving the model no documents at all. Two plausible causes: training data puts important content at the start (titles, instructions) and the end (the text being continued), and RoPE’s slow decay of attention with distance favours recent tokens.</p> <p>Practical consequences follow directly:</p> <ul> <li>Put instructions and the question <strong>after</strong> a long document as well as, or instead of, before it.</li> <li>Do not assume that more context is better. A <a class="wikilink" href="/notebooks/ml/llms/rag/">retriever</a> that selects the 5 most relevant chunks often beats pasting 200 chunks, and costs far less prefill compute and cache.</li> <li>Measure on your own task at your own lengths: a long-context model that is fine at 16K may degrade at 100K.</li> </ul> <h3 id="long-context-or-retrieval"><span class="nb-sec-num">9.4.6.3</span> Long context or retrieval?</h3> <p>The two are complements more than rivals. Retrieval scales to corpora of any size and keeps prompts cheap, but can miss what it fails to retrieve. Long context lets the model see everything and reason across distant parts (a whole codebase, a whole contract), at quadratic prefill cost and a large cache, which <a class="wikilink" href="/notebooks/systems/scaling/kv-cache/#paged-memory">prefix caching</a> helps to amortize when the same long document is queried many times. Agents (<a class="wikilink" href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a>) sit in between: they accumulate long transcripts of tool calls and must decide what to keep, summarize or drop.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/2104.09864" rel="external nofollow noopener" target="_blank">Su et al., RoFormer</a>: the RoPE paper, with the rotation derivation and the long-range decay argument.</li> <li> <a href="https://arxiv.org/abs/2306.15595" rel="external nofollow noopener" target="_blank">Chen et al., Extending Context Window of Large Language Models via Positional Interpolation</a>: position interpolation, and why extrapolating RoPE fails.</li> <li> <a href="https://arxiv.org/abs/2309.00071" rel="external nofollow noopener" target="_blank">Peng et al., YaRN</a>: the by-parts interpolation and attention temperature, with a clear review of NTK-aware scaling.</li> <li> <a href="https://arxiv.org/abs/2307.03172" rel="external nofollow noopener" target="_blank">Liu et al., Lost in the Middle</a>: the U-shaped accuracy curves for multi-document QA and key-value retrieval.</li> <li> <a href="https://arxiv.org/abs/2004.05150" rel="external nofollow noopener" target="_blank">Beltagy et al., Longformer</a>: sliding windows with dilation and global tokens.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: the section on context parallelism and ring attention for training on very long sequences.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a></li> <li><a href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a></li> <li><a href="/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/llms/pretraining-scaling/"><span>← previous</span>Pretraining and Scaling Laws</a> <a class="nb-next" href="/notebooks/ml/llms/decoding/"><span>next →</span>Decoding and Sampling</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

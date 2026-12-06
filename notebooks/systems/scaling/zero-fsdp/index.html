@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>ZeRO and FSDP · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="ZeRO and FSDP · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/systems/scaling/zero-fsdp/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="ZeRO and FSDP · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/systems/scaling/zero-fsdp/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "ZeRO and FSDP",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/systems/scaling/zero-fsdp/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#systems">Systems</a> / <a href="/notebooks/#systems/scaling">Training and serving at scale</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ III.3.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">ZeRO and FSDP</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/systems/scaling/zero-fsdp/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/systems/scaling/zero-fsdp/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#distributed</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.1</span><a href="#redundancy-in-data-parallelism">Redundancy in data parallelism</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.1.1</span><a href="#the-two-collectives-it-needs">The two collectives it needs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2</span><a href="#three-stages-of-sharding">Three stages of sharding</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.1</span><a href="#the-zero-papers-example">The ZeRO paper’s example</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.2</span><a href="#a-7b-model-on-one-8-gpu-server">A 7B model on one 8-GPU server</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.3</span><a href="#what-a-sharded-step-costs-in-communication">What a sharded step costs in communication</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4</span><a href="#the-fsdp-schedule">The FSDP schedule</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.1</span><a href="#when-does-prefetching-hide-the-gathers">When does prefetching hide the gathers?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.2</span><a href="#unit-size-and-peak-memory">Unit size and peak memory</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5</span><a href="#fsdp-in-pytorch">FSDP in PyTorch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5.1</span><a href="#sharding-strategies">Sharding strategies</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5.2</span><a href="#mixed-precision-inside-fsdp">Mixed precision inside FSDP</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5.3</span><a href="#things-that-break">Things that break</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.6</span><a href="#cpu-and-nvme-offload">CPU and NVMe offload</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7</span><a href="#when-to-add-tensor-parallelism">When to add tensor parallelism</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Plain <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">data parallelism</a> stores the whole training state, 16 bytes per parameter with mixed-precision Adam, on every GPU: 112 GB for a 7B model, more than any single 80 GB card. ZeRO and its PyTorch implementation FSDP keep the data-parallel computation but store each piece of that state on only one GPU and fetch it just in time. This is how most models from a few billion to tens of billions of parameters are trained today, often with no change to the model code.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a> · <a class="wikilink" href="/notebooks/systems/scaling/collective-communication/">Collective Communication</a> · <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a> · <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a></p> <h2 id="redundancy-in-data-parallelism"><span class="nb-sec-num">3.4.1</span> Redundancy in data parallelism</h2> <p>In DDP, \(p\) GPUs each hold a full copy of the training state. With <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">mixed-precision</a> <a class="wikilink" href="/notebooks/ml/optimization/momentum-adam/">Adam</a> and \(N\) parameters that is (<a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/#bytes-per-parameter">Bytes per parameter</a>)</p> \[\underbrace{2N}_{\text{bf16 weights}} + \underbrace{2N}_{\text{bf16 gradients}} + \underbrace{12N}_{\text{fp32 master copy, Adam } m, v} = 16N \text{ bytes per GPU}.\] <p>Across the cluster that is \(16Np\) bytes to store \(16N\) bytes of distinct information. Each GPU uses its copy of \(m\) and \(v\) once per step, for a cheap elementwise update that every other GPU repeats on identical numbers. <strong>ZeRO</strong> (Zero Redundancy Optimizer, Rajbhandari et al.) removes the redundancy: partition the state into \(p\) slices, make GPU \(k\) the only owner of slice \(k\), and move data over the network only when someone else needs it. The computation stays exactly data parallelism: each GPU still runs the full model on its own part of the batch, and the result is the same SGD or Adam step on the full batch.</p> <h3 id="the-two-collectives-it-needs"><span class="nb-sec-num">3.4.1.1</span> The two collectives it needs</h3> <p>ZeRO is built from two collectives of <a class="wikilink" href="/notebooks/systems/scaling/collective-communication/">Collective Communication</a>, the two halves of a ring all-reduce. For a buffer of \(\Psi\) bytes split into \(p\) slices:</p> <ul> <li> <strong>reduce-scatter</strong>: every GPU contributes a full buffer, and GPU \(k\) receives the <em>sum</em> of slice \(k\) over all GPUs;</li> <li> <strong>all-gather</strong>: GPU \(k\) contributes slice \(k\), and every GPU receives the full buffer.</li> </ul> <p>With the ring algorithm each sends and receives \(\frac{p-1}{p}\Psi \approx \Psi\) bytes per GPU, and an all-reduce is exactly a reduce-scatter followed by an all-gather, \(\approx 2\Psi\). This identity is why the first two stages of ZeRO cost no extra communication.</p> <h2 id="three-stages-of-sharding"><span class="nb-sec-num">3.4.2</span> Three stages of sharding</h2> <p>Each stage shards one more kind of state. Write \(N\) for the number of parameters and \(p\) for the number of data-parallel GPUs.</p> <p><strong>Stage 1: shard the optimizer state.</strong> GPU \(k\) keeps the fp32 master weights and Adam moments only for its \(1/p\) slice of the parameters. After the backward pass, instead of all-reducing the gradients, the GPUs <strong>reduce-scatter</strong> them: GPU \(k\) receives the summed (then averaged) gradient of its own slice, which is all it needs to update that slice. An <strong>all-gather</strong> then sends each slice’s new bf16 weights to everyone, so all GPUs start the next step with the full weights. Memory per GPU:</p> \[M_1 = 2N + 2N + \frac{12N}{p} .\] <p><strong>Stage 2: also shard the gradients.</strong> GPU \(k\) only ever uses the reduced gradient of its own slice. So during the backward pass, as soon as a bucket of gradients has been reduce-scattered, every GPU can free the parts it does not own. Same communication as stage 1:</p> \[M_2 = 2N + \frac{2N + 12N}{p} .\] <p><strong>Stage 3: also shard the weights.</strong> Each GPU keeps only its slice of the weights too. Before a layer runs, an all-gather assembles its full weights, the layer computes, and the gathered copy is freed. The backward pass gathers each layer’s weights again, computes its gradients, and reduce-scatters them. Memory per GPU:</p> \[M_3 = \frac{2N + 2N + 12N}{p} = \frac{16N}{p} ,\] <p>plus the few layers that are gathered at any moment. PyTorch’s <strong>FSDP</strong> (Fully Sharded Data Parallel) implements stage 3 by default and can be configured to behave like stage 2.</p> <h3 id="the-zero-papers-example"><span class="nb-sec-num">3.4.2.1</span> The ZeRO paper’s example</h3> <p>The ZeRO paper illustrates the stages with a 7.5B-parameter model on 64 GPUs. Plugging \(N = 7.5 \times 10^9\) and \(p = 64\) into the formulas:</p> <ul> <li>DDP: \(16 \cdot 7.5 = 120\) GB per GPU.</li> <li>Stage 1: \(4 \cdot 7.5 + 12 \cdot 7.5 / 64 \approx 30 + 1.4 = 31.4\) GB.</li> <li>Stage 2: \(2 \cdot 7.5 + 14 \cdot 7.5 / 64 \approx 15 + 1.6 = 16.6\) GB.</li> <li>Stage 3: \(16 \cdot 7.5 / 64 \approx 1.9\) GB.</li> </ul> <p>Stage 1 alone removes three quarters of the memory, because optimizer state is 12 of the 16 bytes. Stage 3 makes the per-GPU state shrink without limit as GPUs are added, so the largest trainable model grows linearly with the cluster.</p> <h3 id="a-7b-model-on-one-8-gpu-server"><span class="nb-sec-num">3.4.2.2</span> A 7B model on one 8-GPU server</h3> <p>For the 7B model, 112 GB of training state, on 8 A100 80GB GPUs:</p> <table> <thead> <tr> <th>strategy</th> <th>per-GPU state</th> <th>formula</th> </tr> </thead> <tbody> <tr> <td>DDP</td> <td>112 GB</td> <td>\(16N\)</td> </tr> <tr> <td>ZeRO-1</td> <td>38.5 GB</td> <td>\(4N + 12N/8\)</td> </tr> <tr> <td>ZeRO-2</td> <td>26.25 GB</td> <td>\(2N + 14N/8\)</td> </tr> <tr> <td>ZeRO-3 / FSDP</td> <td>14 GB</td> <td>\(16N/8\)</td> </tr> </tbody> </table> <p>DDP does not fit at all. ZeRO-1 fits with about 40 GB left for activations; ZeRO-3 leaves about 65 GB. Activations are not touched by any stage, because each GPU still runs the whole model on its own micro-batch. Those are the job of <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a>.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3"}'></div> <figcaption>Try it: a 7B model with mixed-precision Adam. Plain data parallelism keeps all 112 GB of training state on every GPU, so it cannot fit in 80 GB however many GPUs you add. Step through ZeRO-1, 2 and 3 to see the optimizer states, then the gradients, then the weights divided by the number of GPUs, and raise the GPU count to watch ZeRO-3 keep shrinking. The orange activations do not shrink; the checkpointing toggle does that.</figcaption> </figure> <h2 id="what-a-sharded-step-costs-in-communication"><span class="nb-sec-num">3.4.3</span> What a sharded step costs in communication</h2> <p>Count the bytes each GPU sends per step in units of the bf16 model size \(\Psi = 2N\), approximating the ring factor \((p-1)/p\) by 1:</p> <ul> <li> <strong>DDP</strong>: one all-reduce of the gradients, \(2\Psi\).</li> <li> <strong>Stages 1 and 2</strong>: a reduce-scatter of the gradients (\(\Psi\)) plus an all-gather of the updated weights (\(\Psi\)), \(2\Psi\). The same bytes as DDP, so the memory saving is free.</li> <li> <strong>Stage 3</strong>: an all-gather of the weights in the forward pass (\(\Psi\)), another in the backward pass (\(\Psi\)), and a reduce-scatter of the gradients (\(\Psi\)), \(3\Psi\). No all-gather is needed after the optimizer step, since the next forward pass gathers the weights anyway.</li> </ul> <p>So ZeRO-3 moves <strong>1.5×</strong> the bytes of DDP. Worse, its all-gathers sit on the critical path: a layer cannot start until its weights arrive, while DDP’s all-reduce only has to finish before the optimizer step. Whether stage 3 is nearly free or painfully slow therefore depends on overlapping those gathers with computation.</p> <h2 id="the-fsdp-schedule"><span class="nb-sec-num">3.4.4</span> The FSDP schedule</h2> <p>FSDP groups the model’s parameters into <strong>units</strong>, usually one per Transformer block plus a root unit for whatever is left (embeddings, the final norm and output layer). The unit is the granularity of everything: a unit’s parameters are gathered together, used together, and freed together. One training step then runs:</p> <ol> <li> <strong>Forward, unit by unit</strong>: all-gather the unit’s weights, run its forward, free the gathered weights (keeping only the local shard).</li> <li> <strong>Backward, unit by unit in reverse</strong>: all-gather the unit’s weights again, run its backward to get the full gradients of its parameters, reduce-scatter those gradients so each GPU keeps the averaged gradient of its own shard, then free the gathered weights and full gradients.</li> <li> <strong>Optimizer step</strong>: each GPU updates its own shard with its own gradient shard and its own Adam state. No communication.</li> </ol> <p>Done naively, each all-gather stalls the GPU. FSDP instead <strong>prefetches</strong>: while unit \(i\) computes, the all-gather for unit \(i+1\) (in the forward pass) or unit \(i-1\) (in the backward pass) already runs on a separate CUDA stream. In the backward pass the next unit’s all-gather is usually issued before the current unit’s reduce-scatter, so the weights needed next are not stuck behind gradient traffic.</p> <figure class="nb-fig"> <svg viewbox="0 0 620 190" width="620" role="img" aria-label="FSDP schedule for four units: all-gathers prefetched on the communication stream overlap with forward and backward compute; reduce-scatters follow each backward"> <text class="t" x="62" y="55" text-anchor="end">compute</text> <text class="t" x="62" y="95" text-anchor="end">comm</text> <rect class="f3" fill-opacity="0.5" x="94.5" y="38" width="36.8" height="24"></rect> <rect class="ax thin" x="94.5" y="38" width="36.8" height="24"></rect> <text class="ts tc" x="112.9" y="54">F1</text> <rect class="f3" fill-opacity="0.5" x="131.2" y="38" width="36.8" height="24"></rect> <rect class="ax thin" x="131.2" y="38" width="36.8" height="24"></rect> <text class="ts tc" x="149.6" y="54">F2</text> <rect class="f3" fill-opacity="0.5" x="168.0" y="38" width="36.8" height="24"></rect> <rect class="ax thin" x="168.0" y="38" width="36.8" height="24"></rect> <text class="ts tc" x="186.4" y="54">F3</text> <rect class="f3" fill-opacity="0.5" x="204.8" y="38" width="36.8" height="24"></rect> <rect class="ax thin" x="204.8" y="38" width="36.8" height="24"></rect> <text class="ts tc" x="223.1" y="54">F4</text> <rect class="f3" fill-opacity="0.5" x="266.0" y="38" width="73.5" height="24"></rect> <rect class="ax thin" x="266.0" y="38" width="73.5" height="24"></rect> <text class="ts tc" x="302.8" y="54">B4</text> <rect class="f3" fill-opacity="0.5" x="339.5" y="38" width="73.5" height="24"></rect> <rect class="ax thin" x="339.5" y="38" width="73.5" height="24"></rect> <text class="ts tc" x="376.2" y="54">B3</text> <rect class="f3" fill-opacity="0.5" x="413.0" y="38" width="73.5" height="24"></rect> <rect class="ax thin" x="413.0" y="38" width="73.5" height="24"></rect> <text class="ts tc" x="449.8" y="54">B2</text> <rect class="f3" fill-opacity="0.5" x="486.5" y="38" width="73.5" height="24"></rect> <rect class="ax thin" x="486.5" y="38" width="73.5" height="24"></rect> <text class="ts tc" x="523.2" y="54">B1</text> <rect class="fm" fill-opacity="0.5" x="584.5" y="38" width="24.5" height="24"></rect> <rect class="ax thin" x="584.5" y="38" width="24.5" height="24"></rect> <text class="ts tc" x="596.8" y="54">opt</text> <rect class="f1" fill-opacity="0.5" x="70.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="70.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="82.2" y="94">AG1</text> <rect class="f1" fill-opacity="0.5" x="94.5" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="94.5" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="106.8" y="94">AG2</text> <rect class="f1" fill-opacity="0.5" x="131.2" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="131.2" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="143.5" y="94">AG3</text> <rect class="f1" fill-opacity="0.5" x="168.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="168.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="180.2" y="94">AG4</text> <rect class="f1" fill-opacity="0.5" x="241.5" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="241.5" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="253.8" y="94">AG4</text> <rect class="f1" fill-opacity="0.5" x="266.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="266.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="278.2" y="94">AG3</text> <rect class="f1" fill-opacity="0.5" x="339.5" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="339.5" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="351.8" y="94">AG2</text> <rect class="f2" fill-opacity="0.5" x="364.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="364.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="376.2" y="94">RS4</text> <rect class="f1" fill-opacity="0.5" x="413.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="413.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="425.2" y="94">AG1</text> <rect class="f2" fill-opacity="0.5" x="437.5" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="437.5" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="449.8" y="94">RS3</text> <rect class="f2" fill-opacity="0.5" x="486.5" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="486.5" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="498.8" y="94">RS2</text> <rect class="f2" fill-opacity="0.5" x="560.0" y="78" width="24.5" height="24"></rect> <rect class="ax thin" x="560.0" y="78" width="24.5" height="24"></rect> <text class="ts tc" x="572.2" y="94">RS1</text> <line class="cm dash" x1="253.8" y1="26" x2="253.8" y2="112"></line> <text class="ts tc" x="155.8" y="24">forward</text><text class="ts tc" x="425.2" y="24">backward</text> <line class="ax" x1="70" y1="122" x2="609.0" y2="122"></line><text class="ts" x="609.0" y="136" text-anchor="end">time →</text> <rect class="f3" fill-opacity="0.5" x="20" y="156" width="12" height="12"></rect><text class="ts" x="36" y="166">compute a unit (F forward, B backward)</text> <rect class="f1" fill-opacity="0.5" x="272.79999999999995" y="156" width="12" height="12"></rect><text class="ts" x="288.79999999999995" y="166">AG all-gather weights</text> <rect class="f2" fill-opacity="0.5" x="430.4" y="156" width="12" height="12"></rect><text class="ts" x="446.4" y="166">RS reduce-scatter grads</text> </svg> <figcaption>Figure 1. The FSDP schedule for a model with four units (schematic, times not to scale). The all-gather (AG) of the next unit runs on the communication stream while the current unit computes, so only the first gather is exposed. In the backward pass each unit's weights are gathered again, and its gradients are reduce-scattered (RS) as soon as its backward ends. The optimizer step touches only local shards.</figcaption> </figure> <h3 id="when-does-prefetching-hide-the-gathers"><span class="nb-sec-num">3.4.4.1</span> When does prefetching hide the gathers?</h3> <p>Take one unit with \(n_u\) parameters and let each GPU process \(b\) tokens per micro-batch. The forward pass of the unit costs about \(2 n_u b\) FLOPs (<a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/#forward-pass-2-flops-per-parameter-per-token">2 FLOPs per parameter per token</a>); at peak \(\pi\) and utilization \(u\) that takes</p> \[t_{\text{comp}} = \frac{2 n_u b}{u \pi} .\] <p>Gathering the unit’s bf16 weights moves about \(2 n_u\) bytes per GPU; at per-GPU link bandwidth \(\beta\) that takes</p> \[t_{\text{comm}} = \frac{2 n_u}{\beta} .\] <p>The gather hides behind the previous unit’s compute if \(t_{\text{comp}} \ge t_{\text{comm}}\):</p> \[\frac{2 n_u b}{u \pi} \ge \frac{2 n_u}{\beta} \quad \Longleftrightarrow \quad b \ge \frac{u \pi}{\beta} .\] <p>The unit size cancels: the condition is on <strong>tokens per GPU</strong>, and it is an <a class="wikilink" href="/notebooks/systems/hardware/roofline-model/">arithmetic intensity</a> condition in disguise. Each gathered weight byte must be used by enough tokens. The backward pass has twice the FLOPs and twice the bytes (a gather and a reduce-scatter), so it gives the same condition.</p> <p>With an A100’s \(\pi \approx 312\) TFLOP/s and \(u = 0.5\):</p> <ul> <li>inside one server over NVLink, \(\beta \approx 300\) GB/s per direction: \(b \ge 156 \times 10^{12} / 300 \times 10^9 = 520\) tokens;</li> <li>across servers with, for example, one 200 Gb/s network adapter per GPU, \(\beta \approx 25\) GB/s: \(b \ge 6{,}240\) tokens.</li> </ul> <p>One 4096-token sequence per GPU is plenty inside a node and about two sequences per GPU are needed across nodes. Below the threshold FSDP becomes communication-bound, which is the most common reason it “scales badly”.</p> <h3 id="unit-size-and-peak-memory"><span class="nb-sec-num">3.4.4.2</span> Unit size and peak memory</h3> <p>The unit size does not change the overlap condition, but it sets two other costs. <strong>Memory</strong>: at any moment a GPU holds its shards, the gathered weights of the current and the prefetched unit, and in the backward pass the current unit’s full gradients. For a 7B-class block, \(n_u = 12d^2 \approx 2.0 \times 10^8\) parameters with \(d = 4096\), a gathered unit is about 0.4 GB in bf16, so the overhead is around 1–1.5 GB on top of the 14 GB of shards. Wrapping the whole model as one unit would gather all 14 GB at once and defeat the purpose. <strong>Latency</strong>: every collective pays a fixed startup cost, so units that are too small (single linear layers) turn the step into thousands of tiny collectives. One Transformer block per unit balances the two.</p> <h2 id="fsdp-in-pytorch"><span class="nb-sec-num">3.4.5</span> FSDP in PyTorch</h2> <p>Two generations of the API exist. The original <code class="language-plaintext highlighter-rouge">FullyShardedDataParallel</code> wrapper flattens all parameters of a unit into one contiguous <code class="language-plaintext highlighter-rouge">FlatParameter</code> and shards that buffer evenly, which makes each gather a single large collective. The newer <code class="language-plaintext highlighter-rouge">fully_shard</code> (often called FSDP2) shards each parameter separately along its first dimension as a distributed tensor (DTensor), which makes per-parameter handling such as freezing some weights, mixing dtypes or saving sharded checkpoints simpler. Both run the schedule above.</p> <h3 id="sharding-strategies"><span class="nb-sec-num">3.4.5.1</span> Sharding strategies</h3> <p>The same machinery covers the whole family:</p> <table> <thead> <tr> <th>strategy</th> <th>behaves like</th> <th>memory per GPU</th> </tr> </thead> <tbody> <tr> <td>no sharding</td> <td>DDP</td> <td>\(16N\)</td> </tr> <tr> <td>shard gradients and optimizer</td> <td>ZeRO-2</td> <td>\(2N + 14N/p\)</td> </tr> <tr> <td>full sharding</td> <td>ZeRO-3</td> <td>\(16N/p\)</td> </tr> <tr> <td>hybrid sharding</td> <td>ZeRO-3 inside a group, DDP across groups</td> <td>\(16N/g\)</td> </tr> </tbody> </table> <p><strong>Hybrid sharding</strong> (HSDP) uses the network’s shape. With groups of \(g\) GPUs, typically one 8-GPU server, the weights are sharded only within the group, so all-gathers stay on NVLink. Across the \(p/g\) groups the model is replicated, and each GPU all-reduces only the gradients of its own shard with the GPUs holding the same shard in other servers: about \(2\Psi/g\) bytes per GPU over the slow network, instead of the full \(3\Psi\). The price is memory: \(16N/g\) instead of \(16N/p\).</p> <h3 id="mixed-precision-inside-fsdp"><span class="nb-sec-num">3.4.5.2</span> Mixed precision inside FSDP</h3> <p>FSDP usually keeps each shard of the parameters in fp32, casts it to bf16 <em>before</em> the all-gather (so the gather moves 2 bytes per parameter, not 4), runs the forward and backward in bf16, and reduce-scatters the gradients in bf16 or fp32. The sharded gradient and the Adam moments live in fp32. Bookkeeping per parameter: fp32 shard 4, fp32 gradient shard 4, Adam \(m\) and \(v\) 8, still 16 bytes divided by \(p\), with the bf16 copies existing only while a unit is gathered.</p> <h3 id="things-that-break"><span class="nb-sec-num">3.4.5.3</span> Things that break</h3> <ul> <li> <strong>Touching parameters outside forward.</strong> Between units the parameters are only shards. Code that reads a weight directly, for example tied input and output embeddings that live in different units, or a custom norm computed on a weight, must run inside the unit that owns it or gather it explicitly.</li> <li> <strong>Checkpoints.</strong> A naive <code class="language-plaintext highlighter-rouge">state_dict()</code> would gather the whole model onto one GPU. Large runs save <em>sharded</em> checkpoints, each rank writing its own slice, and reshard on load if the GPU count changes.</li> <li> <strong>Gradient clipping.</strong> The global gradient norm needs a sum of squares over all shards, so it is an all-reduce of one number per GPU. Clipping each shard locally would give a different update on each rank.</li> </ul> <h2 id="cpu-and-nvme-offload"><span class="nb-sec-num">3.4.6</span> CPU and NVMe offload</h2> <p>When even \(16N/p\) is too much, or there are few GPUs, ZeRO-Offload moves the optimizer state and the optimizer step to the CPU. Each step the GPUs send their gradient shards to host memory over PCIe, the CPU runs Adam on the fp32 state, and the updated bf16 weights come back. The GPU then holds only bf16 weights (sharded or not) and activations.</p> <p>Whether this is affordable is again a bandwidth question. For the 7B model under ZeRO-3 on 8 GPUs, each GPU’s gradient shard is \(2N / 8 = 1.75\) GB. At about 32 GB/s over PCIe 4.0 x16 (<a class="wikilink" href="/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a>) it takes about 55 ms down and as long back up, against a step of several seconds when each GPU processes a few 4096-token sequences: affordable, especially since the transfers overlap with the backward pass. The CPU Adam step itself is limited by host memory bandwidth, since it reads and writes the 12 bytes per parameter of state. With one GPU and no sharding, the transfer is the full 14 GB each way, about 0.45 s per direction, and the CPU update of 84 GB of state dominates. That is why offload is the tool for fine-tuning a large model on a small machine, not for large clusters. ZeRO-Infinity extends the same idea to NVMe SSDs for models whose state does not fit in host memory either.</p> <h2 id="when-to-add-tensor-parallelism"><span class="nb-sec-num">3.4.7</span> When to add tensor parallelism</h2> <p>FSDP alone takes most runs a long way. Three things eventually force a second dimension of parallelism (<a class="wikilink" href="/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a>):</p> <p><strong>The global batch.</strong> The overlap condition asks for \(b \gtrsim 6{,}000\) tokens per GPU across nodes. On 4,096 GPUs that is about 25M tokens per step, beyond the batch size at which more data per step still speeds up training. Tensor parallelism of degree \(t\) fixes this. Each FSDP rank now holds a \(1/t\) slice of every matrix, so it gathers \(\Psi/t\) bytes per unit and does \(1/t\) of the FLOPs. The ratio, and so the threshold on \(b\), is unchanged. But \(b\) now counts tokens per <em>group</em> of \(t\) GPUs that share a micro-batch, so the global batch is \(b \cdot p / t\): \(t\) times smaller for the same number of GPUs.</p> <p><strong>Activations.</strong> FSDP shards state, not activations. Every GPU stores the activations of its own micro-batch for every layer, about 18 GB for one 4096-token sequence of a 7B model without recomputation. Tensor parallelism (with sequence parallelism) divides most of them by \(t\); checkpointing trades them for compute.</p> <p><strong>One layer must fit and be fast.</strong> FSDP gathers a whole unit on every GPU and runs it there. For a 70B model with 80 layers, a block is about 0.9B parameters, 1.75 GB gathered in bf16: still fine. But per-GPU compute per layer does not shrink as GPUs are added, so at some point the only way to make each step faster is to split the layers themselves.</p> <p>The common recipe for large dense models is therefore 2D: tensor parallelism of degree 8 inside each server, where its per-layer all-reduces run on NVLink, and FSDP (or ZeRO-1, with pipeline parallelism) across servers. For example, a 70B model on 64 GPUs with FSDP alone has \(16 \cdot 70 / 64 = 17.5\) GB of state per GPU, which fits, but needs about two sequences per GPU, 128 sequences per step, to hide the cross-node gathers; with \(t = 8\) the same condition is met with 16 sequences per step.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/1910.02054" rel="external nofollow noopener" target="_blank">ZeRO paper (Rajbhandari et al.)</a>: the memory breakdown, the three stages (\(P_{os}\), \(P_{os+g}\), \(P_{os+g+p}\)) and their communication analysis.</li> <li> <a href="https://arxiv.org/abs/2304.11277" rel="external nofollow noopener" target="_blank">PyTorch FSDP paper (Zhao et al.)</a>: units, the flat-parameter design, prefetching, hybrid sharding and measured scaling.</li> <li> <a href="https://arxiv.org/abs/2101.06840" rel="external nofollow noopener" target="_blank">ZeRO-Offload paper (Ren et al.)</a>: what to move to the CPU and why the optimizer step is the right piece.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: the ZeRO sections, with diagrams of each stage and measured throughput.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: the chapter on parallelizing training, which derives when FSDP is compute-bound from the same roofline argument as above.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: the parallelism lectures, and the assignment where you implement DDP and optimizer-state sharding.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a></li> <li><a href="/notebooks/systems/scaling/collective-communication/">Collective Communication</a></li> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/systems/scaling/data-parallelism/"><span>← previous</span>Data Parallelism</a> <a class="nb-next" href="/notebooks/systems/scaling/model-parallelism/"><span>next →</span>Tensor and Pipeline Parallelism</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

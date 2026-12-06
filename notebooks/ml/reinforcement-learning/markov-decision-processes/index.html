@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/reinforcement-learning/markov-decision-processes/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/reinforcement-learning">Reinforcement learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.8.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Markov Decision Processes</h1> </div> <p class="nb-meta"> <span title="seed: not written yet"><span class="nb-toc-status">🌱</span> <span class="nb-status-name">seed</span></span> · updated Dec 05, 2026 <span class="nb-tag">#reinforcement-learning</span> </p> </header> <p class="nb-seed-banner">🌱 <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The MDP is the standard language of reinforcement learning: an agent sees a state, takes an action, gets a reward and lands in a new state. Every RL algorithm, from game-playing agents to RLHF for language models, is a way to find a good policy in some MDP.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></p> <p><em>Not written yet — outline below.</em></p> <h2 id="to-write">To write</h2> <ul> <li>The tuple \((\mathcal{S}, \mathcal{A}, P, R, \gamma)\): states, actions, transition probabilities \(P(s' \mid s, a)\), reward, discount \(\gamma \in [0, 1)\); the Markov property (the future depends only on the current state).</li> <li>Policy \(\pi(a \mid s)\), return \(G_t = \sum_{k \ge 0} \gamma^k r_{t+k+1}\), and the value functions \(V^\pi(s)\) and \(Q^\pi(s, a)\) as <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">expected</a> returns.</li> <li>The Bellman equation in words: value now = immediate reward + discounted value of where you land; the optimality version \(V^*(s) = \max_a \big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a) V^*(s') \big]\).</li> <li>Solving a known MDP with dynamic programming: value iteration and policy iteration, and why they converge (the Bellman operator is a \(\gamma\)-contraction).</li> <li>Worked example idea: a 4-cell gridworld with one goal, three sweeps of value iteration by hand.</li> <li>Figure idea: a two-state MDP drawn as a graph with action arrows labelled by probability and reward.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="http://incompleteideas.net/book/the-book-2nd.html" rel="external nofollow noopener" target="_blank">Sutton &amp; Barto, Reinforcement Learning: An Introduction</a>: ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).</li> <li> <a href="https://web.stanford.edu/class/cs234/" rel="external nofollow noopener" target="_blank">CS234 Reinforcement Learning</a>: the opening lectures on MDPs, policy evaluation and planning.</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 lecture notes</a>: the reinforcement learning and control notes (MDPs, value and policy iteration).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/diffusion-models/"><span>← previous</span>Diffusion Models</a> <a class="nb-next" href="/notebooks/ml/reinforcement-learning/q-learning/"><span>next →</span>Q-Learning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/reinforcement-learning">Reinforcement learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.8.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Markov Decision Processes</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/reinforcement-learning/markov-decision-processes/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/reinforcement-learning/markov-decision-processes/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#reinforcement-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.1</span><a href="#an-agent-in-a-loop">An agent in a loop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.2</span><a href="#the-five-ingredients">The five ingredients</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.3</span><a href="#policies-and-returns">Policies and returns</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.4</span><a href="#value-functions">Value functions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.5</span><a href="#the-bellman-equation">The Bellman equation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">8.1.5.1</span><a href="#evaluating-a-policy-on-the-two-state-mdp">Evaluating a policy on the two-state MDP</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.6</span><a href="#optimal-values-and-the-bellman-optimality-equation">Optimal values and the Bellman optimality equation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.7</span><a href="#value-iteration">Value iteration</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">8.1.7.1</span><a href="#three-sweeps-on-a-22-gridworld">Three sweeps on a 2×2 gridworld</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.8</span><a href="#why-value-iteration-converges">Why value iteration converges</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.9</span><a href="#policy-iteration">Policy iteration</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">8.1.10</span><a href="#when-the-model-is-unknown">When the model is unknown</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The MDP is the standard language of reinforcement learning: an agent sees a state, takes an action, gets a reward and lands in a new state. Every RL algorithm, from game-playing agents to RLHF for language models, is a way to find a good policy in some MDP.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a> · <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></p> <h2 id="an-agent-in-a-loop"><span class="nb-sec-num">8.1.1</span> An agent in a loop</h2> <p>A robot vacuum must decide where to go next. A game-playing program must pick a move. A language model must pick the next token of a reply that a reward model will score. All three share one structure: at each step the agent <strong>observes a state</strong>, <strong>chooses an action</strong>, receives a <strong>reward</strong>, and the world moves to a <strong>new state</strong>, partly at random. The agent wants to collect as much reward as possible over time, not just right now.</p> <p>The difficulty is the “over time”. A move that costs something now (paying to cross to a better room, sacrificing a piece) can pay off later. A Markov decision process (MDP) is the minimal mathematical model in which this trade-off can be stated precisely, and in which “the best way to act” has a clean answer.</p> <h2 id="the-five-ingredients"><span class="nb-sec-num">8.1.2</span> The five ingredients</h2> <p>An MDP is a tuple \((\mathcal{S}, \mathcal{A}, P, R, \gamma)\):</p> <ul> <li>\(\mathcal{S}\), the set of <strong>states</strong>: everything the agent needs to know about the situation.</li> <li>\(\mathcal{A}\), the set of <strong>actions</strong>.</li> <li>\(P(s' \mid s, a)\), the <strong>transition probabilities</strong>: the <a class="wikilink" href="/notebooks/math/probability/random-variables/">distribution</a> of the next state \(s'\) when action \(a\) is taken in state \(s\). For each \((s, a)\) they sum to 1 over \(s'\).</li> <li>\(R(s, a)\), the <strong>expected reward</strong> for taking \(a\) in \(s\): \(R(s,a) = \mathbb{E}[r_{t+1} \mid s_t = s, a_t = a]\). (Some books let the reward depend on \(s'\) too; averaging over \(s'\) brings it to this form.)</li> <li>\(\gamma \in [0, 1)\), the <strong>discount factor</strong>: a reward \(k\) steps in the future is worth \(\gamma^k\) as much as one now.</li> </ul> <p>The word <em>Markov</em> is the key assumption. The next state and reward depend only on the current state and action, not on how the agent got there:</p> \[P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \dots, s_0) = P(s_{t+1} \mid s_t, a_t) .\] <p>This is a statement about what we put in the state, not about the world. A chess position is Markov; a single video frame of a moving ball is not (the velocity is missing), but a stack of the last few frames is. When the agent cannot see the full state, the problem becomes a <em>partially observable</em> MDP, and the usual fix is to treat the history of observations as the state. For a <a class="wikilink" href="/notebooks/ml/llms/language-models/">language model</a>, the state is the prompt plus every token generated so far, so the Markov property holds by construction.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 300" width="600" role="img" aria-label="Two-state Markov decision process with states A and B, actions stay and go, transition probabilities and rewards"> <circle class="fb" cx="140" cy="150" r="32"></circle><circle class="c1 thick" cx="140" cy="150" r="32"></circle> <text class="tb tc" x="140" y="155">A</text> <circle class="fb" cx="460" cy="150" r="32"></circle><circle class="c1 thick" cx="460" cy="150" r="32"></circle> <text class="tb tc" x="460" y="155">B</text> <line class="ax" x1="165" y1="131" x2="300" y2="70"></line> <circle class="f2" cx="300" cy="70" r="5"></circle> <line class="ax" x1="300" y1="70" x2="437" y2="128"></line> <polygon class="f1" points="437,128 428.1,128.6 431.2,121.2"></polygon> <path class="ax" d="M300,70 Q175,30 146,118"></path> <polygon class="f1" points="146,118 144.7,109.1 152.3,111.7"></polygon> <text class="t tc" x="325" y="58">go (r = −1)</text> <text class="ts" x="385" y="90">0.8</text> <text class="ts" x="186" y="46">0.2</text> <line class="ax" x1="437" y1="172" x2="300" y2="230"></line> <circle class="f2" cx="300" cy="230" r="5"></circle> <line class="ax" x1="300" y1="230" x2="165" y2="172"></line> <polygon class="f1" points="165,172 173.9,171.5 170.8,178.8"></polygon> <text class="t tc" x="300" y="252">go (r = 0)</text> <text class="ts" x="222" y="214">1.0</text> <line class="ax" x1="108" y1="150" x2="45" y2="150"></line> <circle class="f2" cx="45" cy="150" r="5"></circle> <path class="ax" d="M45,150 Q55,215 117,173"></path> <polygon class="f1" points="117,173 112.6,180.8 108.1,174.2"></polygon> <text class="t tc" x="45" y="136">stay (r = 0)</text> <text class="ts" x="30" y="200">1.0</text> <line class="ax" x1="492" y1="150" x2="555" y2="150"></line> <circle class="f2" cx="555" cy="150" r="5"></circle> <path class="ax" d="M555,150 Q545,215 483,173"></path> <polygon class="f1" points="483,173 491.9,174.2 487.4,180.8"></polygon> <text class="t tc" x="552" y="136">stay (r = +2)</text> <text class="ts" x="498" y="206">0.9</text> <path class="ax" d="M555,150 C590,330 150,330 140,183"></path> <polygon class="f1" points="140,183 144.5,190.7 136.6,191.3"></polygon> <text class="ts" x="400" y="272">0.1</text> <text class="ts" x="10" y="20">γ = 0.9. V* = (13.74, 17.03): go in A, stay in B</text> </svg> <figcaption>Figure 1. A two-state MDP. Each state offers two actions (orange dots); each action has a reward and branches to next states with the probabilities on the arrows. Staying in B pays +2 per step but slips back to A 10% of the time; going from A to B costs 1 and succeeds 80% of the time.</figcaption> </figure> <p>Figure 1 is the running example. In A the agent can <em>stay</em> (reward 0, stay in A) or <em>go</em> (pay 1, reach B with probability 0.8). In B it can <em>stay</em> (earn 2, but slip back to A with probability 0.1) or <em>go</em> back to A (reward 0). The obvious policy (go to B, then stay) is right, but we want a method that would find it in a million-state MDP.</p> <h2 id="policies-and-returns"><span class="nb-sec-num">8.1.3</span> Policies and returns</h2> <p>A <strong>policy</strong> \(\pi(a \mid s)\) is the agent’s rule for choosing actions: a distribution over actions for each state. A deterministic policy puts probability 1 on one action.</p> <p>Running a policy produces a trajectory \(s_0, a_0, r_1, s_1, a_1, r_2, \dots\). The <strong>return</strong> from time \(t\) is the discounted sum of future rewards:</p> \[G_t = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots = \sum_{k \ge 0} \gamma^k r_{t+k+1} .\] <p>Why discount? Three reasons. First, the sum stays finite: if every reward satisfies \(\lvert r \rvert \le R_{\max}\), a geometric series gives</p> \[\lvert G_t \rvert \le \sum_{k \ge 0} \gamma^k R_{\max} = \frac{R_{\max}}{1 - \gamma} .\] <p>Second, \(1/(1-\gamma)\) acts as an <strong>effective horizon</strong>: with \(\gamma = 0.9\) rewards more than about 10 steps away count little, with \(\gamma = 0.99\) about 100. Third, it encodes a mild preference for sooner rewards and for less uncertainty about the far future. For tasks that always end (a game, one chat response) \(\gamma = 1\) is also fine, because the sum is finite anyway; RLHF typically scores a whole response without discounting.</p> <p>The return has a one-line recursion that everything below relies on. Pull out the first term:</p> \[G_t = r_{t+1} + \gamma \big( r_{t+2} + \gamma r_{t+3} + \dots \big) = r_{t+1} + \gamma G_{t+1} .\] <h2 id="value-functions"><span class="nb-sec-num">8.1.4</span> Value functions</h2> <p>The return is random: it depends on which actions the policy samples and where the transitions land. Its <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">expected value</a> is what we can optimize. Two versions are useful:</p> \[V^\pi(s) = \mathbb{E}_\pi \big[ G_t \mid s_t = s \big], \qquad Q^\pi(s, a) = \mathbb{E}_\pi \big[ G_t \mid s_t = s, a_t = a \big] .\] <p>\(V^\pi(s)\), the <strong>state value</strong>, is how good it is to be in \(s\) and follow \(\pi\). \(Q^\pi(s, a)\), the <strong>action value</strong>, is how good it is to take \(a\) first and follow \(\pi\) afterwards. They are tied together in both directions:</p> \[V^\pi(s) = \sum_a \pi(a \mid s)\, Q^\pi(s, a), \qquad Q^\pi(s, a) = R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') .\] <p>The first says: the value of a state is the policy-weighted average of its action values. The second says: the value of an action is its immediate reward plus the discounted value of where it lands, averaged over landing spots. \(Q\) is the more practical object, because it lets you compare actions without knowing \(P\); that is the basis of <a class="wikilink" href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a>.</p> <h2 id="the-bellman-equation"><span class="nb-sec-num">8.1.5</span> The Bellman equation</h2> <p>Value now = immediate reward + discounted value of where you land. Here is the derivation, one step per line. Start from the definition and use the return recursion:</p> \[V^\pi(s) = \mathbb{E}_\pi \big[ r_{t+1} + \gamma G_{t+1} \mid s_t = s \big] .\] <p>Condition on the action \(a \sim \pi(\cdot \mid s)\) and the next state \(s' \sim P(\cdot \mid s, a)\) (law of total expectation):</p> \[V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, \mathbb{E}_\pi \big[ G_{t+1} \mid s_t = s, a_t = a, s_{t+1} = s' \big] \Big] .\] <p>By the Markov property, once we know \(s_{t+1} = s'\) the earlier \(s\) and \(a\) tell us nothing more about future rewards, so the inner expectation is just \(V^\pi(s')\):</p> \[V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') \Big] .\] <p>This is the <strong>Bellman expectation equation</strong>. It is one linear equation per state. With \(n = \lvert \mathcal{S} \rvert\) states, collect the values in a vector \(V^\pi \in \mathbb{R}^n\), the policy-averaged rewards in \(R^\pi\), and the policy-averaged transitions in a matrix \(P^\pi\) with \(P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)\):</p> \[V^\pi = R^\pi + \gamma P^\pi V^\pi \quad\Longrightarrow\quad (I - \gamma P^\pi)\, V^\pi = R^\pi \quad\Longrightarrow\quad V^\pi = (I - \gamma P^\pi)^{-1} R^\pi .\] <p>The inverse exists because every row of \(P^\pi\) sums to 1, so every eigenvalue of \(\gamma P^\pi\) has modulus at most \(\gamma &lt; 1\) and \(I - \gamma P^\pi\) cannot have a zero eigenvalue.</p> <h3 id="evaluating-a-policy-on-the-two-state-mdp"><span class="nb-sec-num">8.1.5.1</span> Evaluating a policy on the two-state MDP</h3> <p>Take the policy “go in A, stay in B” with \(\gamma = 0.9\). Writing out the Bellman equation for each state:</p> \[V_A = -1 + 0.9\,(0.2\, V_A + 0.8\, V_B), \qquad V_B = 2 + 0.9\,(0.1\, V_A + 0.9\, V_B) .\] <p>Move the unknowns to the left:</p> \[0.82\, V_A - 0.72\, V_B = -1, \qquad -0.09\, V_A + 0.19\, V_B = 2 .\] <p>From the second, \(V_A = (0.19\, V_B - 2)/0.09\). Substitute into the first and multiply by 0.09: \(0.1558\, V_B - 1.64 - 0.0648\, V_B = -0.09\), so \(0.091\, V_B = 1.55\) and</p> \[V_B = 17.03, \qquad V_A = \frac{0.19 \cdot 17.03 - 2}{0.09} = 13.74 .\] <p>Sanity check: in B the agent earns 2 per step for about 10 effective steps, so a value near 20 is expected; occasional slips back to A, where it must pay to return, pull it down to 17. The lazy policy “stay everywhere” gives \(V_A = 0\) and \(V_B = 2/(1 - 0.9 \cdot 0.9) = 10.53\): it never pays to leave A, and in B it eventually slips into A and stays there.</p> <h2 id="optimal-values-and-the-bellman-optimality-equation"><span class="nb-sec-num">8.1.6</span> Optimal values and the Bellman optimality equation</h2> <p>A policy \(\pi\) is at least as good as \(\pi'\) if \(V^\pi(s) \ge V^{\pi'}(s)\) in <em>every</em> state. A finite MDP always has an optimal policy \(\pi^*\) that is best in every state at once, and it can be taken deterministic. Its values are written \(V^*\) and \(Q^*\).</p> <p>The optimal agent picks the best action instead of averaging over a policy, so the average over \(a\) in the Bellman equation becomes a maximum:</p> \[V^*(s) = \max_a \Big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^*(s') \Big], \qquad Q^*(s, a) = R(s, a) + \gamma \sum_{s'} P(s' \mid s, a) \max_{a'} Q^*(s', a') .\] <p>Once \(Q^*\) is known, acting optimally is trivial: \(\pi^*(s) = \arg\max_a Q^*(s, a)\). This is why so much of RL is about estimating \(Q^*\). The max makes the equation nonlinear, so there is no matrix inverse; instead we iterate.</p> <h2 id="value-iteration"><span class="nb-sec-num">8.1.7</span> Value iteration</h2> <p>Turn the optimality equation into an update. Start from any \(V_0\) (say all zeros) and repeat for every state:</p> \[V_{k+1}(s) = \max_a \Big[ R(s,a) + \gamma \sum_{s'} P(s' \mid s, a)\, V_k(s') \Big] .\] <p>Write this as \(V_{k+1} = \mathcal{T} V_k\), where \(\mathcal{T}\) is the <strong>Bellman optimality operator</strong>. After \(k\) sweeps, \(V_k(s)\) is the best expected return achievable in \(k\) steps (plus a discounted \(V_0\) at the end), so information about rewards spreads outward from where they occur, one step per sweep.</p> <h3 id="three-sweeps-on-a-22-gridworld"><span class="nb-sec-num">8.1.7.1</span> Three sweeps on a 2×2 gridworld</h3> <p>Four cells: A (top left), B (top right), C (bottom left) and the goal G (bottom right). Actions are up, down, left, right. A move succeeds with probability 0.8; otherwise the agent stays where it is (slippery floor). Entering G pays +1 and ends the episode, so \(V(G) = 0\); every other reward is 0; \(\gamma = 0.9\).</p> <p>By symmetry B and C have the same value; their best move is into G. A’s best move is toward B (or C). The two updates are:</p> \[V_{k+1}(B) = 0.8 \cdot 1 + 0.2 \cdot 0.9\, V_k(B), \qquad V_{k+1}(A) = 0.8 \cdot 0.9\, V_k(B) + 0.2 \cdot 0.9\, V_k(A) .\] <p>The table lists values after each synchronous sweep, starting from zeros.</p> <table> <thead> <tr> <th>sweep</th> <th>V(A)</th> <th>V(B) = V(C)</th> <th>how it was computed</th> </tr> </thead> <tbody> <tr> <td>0</td> <td>0</td> <td>0</td> <td>start</td> </tr> <tr> <td>1</td> <td>0</td> <td>0.800</td> <td>B: 0.8 · 1 + 0.18 · 0; A sees only zeros</td> </tr> <tr> <td>2</td> <td>0.576</td> <td>0.944</td> <td>B: 0.8 + 0.18 · 0.8; A: 0.72 · 0.8 + 0.18 · 0</td> </tr> <tr> <td>3</td> <td>0.783</td> <td>0.970</td> <td>B: 0.8 + 0.18 · 0.944; A: 0.72 · 0.944 + 0.18 · 0.576</td> </tr> <tr> <td>∞</td> <td>0.857</td> <td>0.976</td> <td>fixed point: B = 0.8/0.82, A = 0.72 B / 0.82</td> </tr> </tbody> </table> <p>After sweep 1 only the cells next to the goal know about it; after sweep 2 the news has reached A. The remaining sweeps refine numbers for the slip probability, with the error shrinking by roughly a constant factor each time. Taking the argmax at any sweep from 2 on already gives the optimal policy, long before the values have converged; that observation motivates policy iteration below.</p> <h2 id="why-value-iteration-converges"><span class="nb-sec-num">8.1.8</span> Why value iteration converges</h2> <p>The claim: \(\mathcal{T}\) is a <strong>contraction</strong> in the max norm \(\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert\). For any two value vectors \(V\) and \(U\):</p> \[\lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .\] <p>Proof for one state \(s\). Write \(f(a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')\) and \(g(a)\) the same with \(U\). A maximum cannot move more than the largest pointwise change, \(\lvert \max_a f(a) - \max_a g(a) \rvert \le \max_a \lvert f(a) - g(a) \rvert\). The rewards cancel in \(f - g\):</p> \[\lvert (\mathcal{T}V)(s) - (\mathcal{T}U)(s) \rvert \le \max_a \Big\lvert \gamma \sum_{s'} P(s' \mid s, a) \big( V(s') - U(s') \big) \Big\rvert\] \[\le \gamma \max_a \sum_{s'} P(s' \mid s, a)\, \lvert V(s') - U(s') \rvert\] \[\le \gamma \max_a \sum_{s'} P(s' \mid s, a)\, \lVert V - U \rVert_\infty = \gamma\, \lVert V - U \rVert_\infty .\] <p>The last step uses that the probabilities sum to 1: an average of numbers is no bigger than their maximum. Taking the max over \(s\) on the left gives the claim.</p> <p>By the Banach fixed-point theorem, a contraction has exactly one fixed point, and iterating it from anywhere converges there. The fixed point of \(\mathcal{T}\) is \(V^*\), since \(V^*\) satisfies the optimality equation. Applying the inequality with \(U = V^*\) (so \(\mathcal{T}U = U\)) \(k\) times gives a concrete rate:</p> \[\lVert V_k - V^* \rVert_\infty \le \gamma^k \lVert V_0 - V^* \rVert_\infty .\] <p>With \(\gamma = 0.9\), cutting the initial error to 1% takes \(k \ge \ln 0.01 / \ln 0.9 \approx 44\) sweeps; with \(\gamma = 0.99\) it takes about 459. Long horizons make planning slow, which is a recurring theme in RL. The same argument (without the max) shows that iterating the Bellman <em>expectation</em> operator converges to \(V^\pi\), which is how policies are evaluated when \(n\) is too large for a matrix inverse.</p> <h2 id="policy-iteration"><span class="nb-sec-num">8.1.9</span> Policy iteration</h2> <p>Value iteration mixes evaluation and improvement in every sweep. <strong>Policy iteration</strong> separates them:</p> <ol> <li> <strong>Evaluate</strong>: compute \(V^\pi\) exactly (solve the linear system, or iterate the expectation operator).</li> <li> <strong>Improve</strong>: act greedily with respect to it, \(\pi'(s) = \arg\max_a Q^\pi(s, a)\) with \(Q^\pi(s,a) = R(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V^\pi(s')\).</li> <li>Repeat until the policy stops changing.</li> </ol> <p>Why does improvement never hurt? By construction \(Q^\pi(s, \pi'(s)) \ge Q^\pi(s, \pi(s)) = V^\pi(s)\) in every state: taking \(\pi'\) for one step and then \(\pi\) is at least as good as \(\pi\). Applying this argument at every later step as well (the <strong>policy improvement theorem</strong>) gives \(V^{\pi'} \ge V^\pi\) everywhere. If nothing changes, \(V^\pi\) satisfies the optimality equation, so \(\pi\) is optimal. There are only \(\lvert \mathcal{A} \rvert^{\lvert \mathcal{S} \rvert}\) deterministic policies, and none can repeat, so the loop terminates, usually in very few iterations.</p> <p>On the two-state MDP, start from the lazy policy “stay, stay” with \(V = (0, 10.53)\):</p> <ul> <li>In A: \(Q(A, \text{go}) = -1 + 0.9\,(0.2 \cdot 0 + 0.8 \cdot 10.53) = 6.58 &gt; Q(A, \text{stay}) = 0\), so switch to <em>go</em>.</li> <li>In B: \(Q(B, \text{stay}) = 2 + 0.9\,(0.9 \cdot 10.53) = 10.53 &gt; Q(B, \text{go}) = 0\), so keep <em>stay</em>.</li> </ul> <p>Evaluating “go, stay” gives \(V = (13.74, 17.03)\), as computed above. Improving again: \(Q(A, \text{stay}) = 0.9 \cdot 13.74 = 12.36 &lt; 13.74\) and \(Q(B, \text{go}) = 12.36 &lt; 17.03\), so nothing changes and “go in A, stay in B” is optimal after two rounds. Value iteration from zeros, by contrast, gives \((0, 2)\), \((0.44, 3.62)\), \((1.69, 4.97)\) after three sweeps, still far from \((13.74, 17.03)\), because with \(\gamma = 0.9\) the error shrinks by only 10% per sweep.</p> <h2 id="when-the-model-is-unknown"><span class="nb-sec-num">8.1.10</span> When the model is unknown</h2> <p>Value and policy iteration are <strong>planning</strong>: they need \(P\) and \(R\) written down, and they sweep over every state. Both assumptions fail in most interesting problems. Nobody hands you the transition probabilities of Atari or of a human conversation, and Go has more states than could ever be enumerated.</p> <p>Reinforcement learning keeps the Bellman equations but replaces the sums over \(s'\) by <strong>samples</strong> from experience, and the tables by function approximators such as <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a>. Two families follow:</p> <ul> <li> <strong>Value-based</strong>: estimate \(Q^*\) from sampled transitions and act greedily. <a class="wikilink" href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a> is the Bellman optimality equation turned into a stochastic update; DQN adds a neural network.</li> <li> <strong>Policy-based</strong>: parameterize \(\pi_\theta\) directly and climb the gradient of \(V^{\pi_\theta}\) estimated from sampled returns. <a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> (REINFORCE, actor–critic, PPO) take this route, and they are what <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF</a> uses to fine-tune language models, where the state is the text so far, the action is the next token, transitions are deterministic (append the token), and the reward arrives at the end of the response.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="http://incompleteideas.net/book/the-book-2nd.html" rel="external nofollow noopener" target="_blank">Sutton &amp; Barto, Reinforcement Learning: An Introduction</a>: ch. 3 (Finite MDPs) and ch. 4 (Dynamic Programming).</li> <li> <a href="https://web.stanford.edu/class/cs234/" rel="external nofollow noopener" target="_blank">CS234 Reinforcement Learning</a>: the opening lectures on MDPs, policy evaluation and planning.</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 lecture notes</a>: the reinforcement learning and control notes (MDPs, value and policy iteration).</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/llms/agents/">LLM Agents and Tool Use</a></li> <li><a href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/generative-models/flow-matching/"><span>← previous</span>Flow Matching</a> <a class="nb-next" href="/notebooks/ml/reinforcement-learning/q-learning/"><span>next →</span>Q-Learning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -95,6 +95,16 @@ ninja.data = [{
           description: "",
           section: "Journal",handler: () => {
               window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
             },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
           title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
           description: "",
@@ -155,6 +165,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -165,6 +185,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
             },},{id: "notebooks-matrices",
           title: 'Matrices',
           description: "",
@@ -235,6 +260,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
             },},{id: "notebooks-positional-encoding",
           title: 'Positional Encoding',
           description: "",
@@ -245,6 +275,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
             },},{id: "notebooks-transformer",
           title: 'Transformer',
           description: "",
@@ -275,21 +310,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks-cosine-similarity",
-          title: 'Cosine Similarity',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
-            },},{id: "notebooks-distance-measures",
-          title: 'Distance Measures',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/distance-measures/";
-            },},{id: "notebooks-euclidean-distance",
-          title: 'Euclidean Distance',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
             },},{id: "notebooks-evaluation-metrics",
           title: 'Evaluation Metrics',
           description: "",
@@ -330,6 +350,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
             },},{id: "notebooks-generative-adversarial-networks",
           title: 'Generative Adversarial Networks',
           description: "",
@@ -345,6 +370,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
             },},{id: "notebooks-fine-tuning-and-lora",
           title: 'Fine-Tuning and LoRA',
           description: "",
@@ -360,6 +395,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
             },},{id: "notebooks-pretraining-and-scaling-laws",
           title: 'Pretraining and Scaling Laws',
           description: "",
@@ -495,16 +535,126 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks-ai-systems",
-          title: 'AI Systems',
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
             },},{id: "notebooks-how-a-gpu-works",
           title: 'How a GPU Works',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
             },},{id: "notebooks-memory-hierarchy-and-bandwidth",
           title: 'Memory Hierarchy and Bandwidth',
           description: "",
@@ -535,6 +685,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
             },},{id: "notebooks-collective-communication",
           title: 'Collective Communication',
           description: "",
@@ -570,6 +725,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',

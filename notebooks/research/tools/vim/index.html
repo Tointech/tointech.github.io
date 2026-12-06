@@ -1,0 +1,863 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Vim · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Vim · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/tools/vim/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Vim · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/tools/vim/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Vim",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/tools/vim/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/tools">Editors and tools</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.5.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Vim</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/tools/vim/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/tools/vim/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#tools</span><span class="nb-tag">#vim</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.1</span><a href="#why-an-editor-in-the-terminal">Why an editor in the terminal</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.2</span><a href="#surviving-open-edit-save-quit">Surviving: open, edit, save, quit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.3</span><a href="#modes-why-vim-has-them">Modes: why Vim has them</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.4</span><a href="#moving-around-motions">Moving around: motions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5</span><a href="#the-grammar-operator--count--motion">The grammar: operator + count + motion</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.1</span><a href="#text-objects-edit-the-thing-not-the-distance">Text objects: edit the thing, not the distance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.2</span><a href="#undo-redo-and-the-dot">Undo, redo and the dot</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.1.5.3</span><a href="#visual-mode">Visual mode</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.6</span><a href="#search-and-replace">Search and replace</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.7</span><a href="#registers-and-the-clipboard">Registers and the clipboard</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.8</span><a href="#files-buffers-windows-and-tabs">Files, buffers, windows and tabs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.9</span><a href="#recording-a-macro">Recording a macro</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.10</span><a href="#a-minimal-vimrc">A minimal vimrc</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.11</span><a href="#how-to-learn-it-and-where-else-it-lives">How to learn it, and where else it lives</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.1.12</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Sooner or later you will need to edit a file on a server with no graphical editor: a config in <code class="language-plaintext highlighter-rouge">/etc</code>, a training script on a compute node, the message <code class="language-plaintext highlighter-rouge">git commit</code> opens for you. Some <code class="language-plaintext highlighter-rouge">vi</code> is installed on almost every Linux machine, and Vim is the editor <code class="language-plaintext highlighter-rouge">git</code> opens on many of them. Ten minutes of Vim gets you safely in and out of any file. A few weeks of practice turns its small “editing language” into the fastest way to change code over SSH.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/tools/git-cli/">Git on the Command Line</a> · <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></p> <h2 id="why-an-editor-in-the-terminal"><span class="nb-sec-num">5.1.1</span> Why an editor in the terminal</h2> <p>Over SSH you only have a terminal: a grid of characters and a keyboard. There is no mouse-driven window to open. Your options are to edit on your laptop and copy files across (slow, and easy to get out of sync), to use a remote-editing tool such as VS Code Remote-SSH (great when it works, but it needs a server process on the remote machine and is often blocked on compute nodes), or to use an editor that runs <em>inside</em> the terminal. Vim is the standard choice for that last option.</p> <ul> <li> <code class="language-plaintext highlighter-rouge">vi</code> was written by Bill Joy in 1976. It is part of the POSIX standard, so some version of it exists on almost every Unix system.</li> <li>Vim (“Vi IMproved”, Bram Moolenaar, 1991) is what you usually get when you type <code class="language-plaintext highlighter-rouge">vi</code> or <code class="language-plaintext highlighter-rouge">vim</code> on Linux today.</li> <li>Neovim (2014) is a modern fork of Vim with the same keys, better defaults and Lua scripting. Everything in this note works in both.</li> </ul> <p>On a fresh Ubuntu server, <code class="language-plaintext highlighter-rouge">vi</code> may be a stripped-down build called vim-tiny (no syntax colours, limited undo). If you have admin rights, <code class="language-plaintext highlighter-rouge">sudo apt install vim</code> gives you the full editor; otherwise ask the admin, or use what is there, since the core keys are the same.</p> <p>The second reason to learn Vim is speed. Most editors are built around typing. Vim is built around <em>changing</em> text that already exists, which is most of what programmers do. Instead of selecting text with the mouse, you describe the change in a few keystrokes: <code class="language-plaintext highlighter-rouge">ci"</code> means “change inside the quotes”, <code class="language-plaintext highlighter-rouge">dap</code> means “delete a paragraph”. That idea, a small language for edits, is what makes Vim worth the learning curve, and it is the main subject of this note.</p> <h2 id="surviving-open-edit-save-quit"><span class="nb-sec-num">5.1.2</span> Surviving: open, edit, save, quit</h2> <p>Start with the five things that get you out of trouble. Open a file:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim train.py          <span class="c"># open (or create) train.py</span>
+vim +42 train.py      <span class="c"># open with the cursor on line 42 (useful with a line number from a traceback)</span>
+view config.yaml      <span class="c"># open read-only, so you cannot change it by accident</span>
+</code></pre></div></div> <p>You land in <strong>Normal mode</strong>, where keys are commands, not text. This is why typing into Vim for the first time does strange things: <code class="language-plaintext highlighter-rouge">d</code>, <code class="language-plaintext highlighter-rouge">x</code> and <code class="language-plaintext highlighter-rouge">u</code> delete and undo instead of appearing on screen. To type:</p> <ol> <li>Press <code class="language-plaintext highlighter-rouge">i</code>. The bottom line shows <code class="language-plaintext highlighter-rouge">-- INSERT --</code>. Now keys insert text.</li> <li>Press <code class="language-plaintext highlighter-rouge">Esc</code> to return to Normal mode. When in doubt, press <code class="language-plaintext highlighter-rouge">Esc</code>. Pressing it twice is harmless.</li> <li>Type <code class="language-plaintext highlighter-rouge">:w</code> and Enter to write (save). The <code class="language-plaintext highlighter-rouge">:</code> opens a command line at the bottom of the screen.</li> <li>Type <code class="language-plaintext highlighter-rouge">:q</code> and Enter to quit. <code class="language-plaintext highlighter-rouge">:wq</code> (or <code class="language-plaintext highlighter-rouge">:x</code>, or <code class="language-plaintext highlighter-rouge">ZZ</code>) saves and quits.</li> <li>Type <code class="language-plaintext highlighter-rouge">:q!</code> and Enter to quit and throw away your changes. Use it whenever you are lost.</li> </ol> <p>If Vim refuses to quit with <code class="language-plaintext highlighter-rouge">E37: No write since last change</code>, you have unsaved edits: choose <code class="language-plaintext highlighter-rouge">:wq</code> or <code class="language-plaintext highlighter-rouge">:q!</code>. If you opened several files, <code class="language-plaintext highlighter-rouge">:qa!</code> quits all of them.</p> <p>Two traps that have nothing to do with Vim’s modes:</p> <ul> <li> <strong>The frozen screen.</strong> If you press <code class="language-plaintext highlighter-rouge">Ctrl-s</code> by habit, many terminals stop drawing output (an old flow-control feature called XOFF). Nothing is broken: press <code class="language-plaintext highlighter-rouge">Ctrl-q</code> to resume.</li> <li> <strong>The swap-file warning.</strong> Vim keeps unsaved changes in a hidden swap file (<code class="language-plaintext highlighter-rouge">.train.py.swp</code>). If you open a file and see <code class="language-plaintext highlighter-rouge">E325: ATTENTION Found a swap file</code>, either the file is already open in another Vim (maybe in a forgotten tmux window, see <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>) or an earlier session crashed. Press <code class="language-plaintext highlighter-rouge">q</code> to quit and find the other Vim, or <code class="language-plaintext highlighter-rouge">r</code> to recover the unsaved changes. Vim only offers <code class="language-plaintext highlighter-rouge">d</code> to delete the swap file when the process that made it is gone. Do not just choose “Edit anyway” on a shared project: two editors on one file means one person’s save silently overwrites the other’s.</li> </ul> <h2 id="modes-why-vim-has-them"><span class="nb-sec-num">5.1.3</span> Modes: why Vim has them</h2> <p>A normal editor has one mode: every key types a character, and commands need modifier keys (<code class="language-plaintext highlighter-rouge">Ctrl-Shift-K</code>) or the mouse. Vim gives the whole keyboard to commands in Normal mode, so the most frequent actions are single unshifted keys: <code class="language-plaintext highlighter-rouge">w</code> moves a word, <code class="language-plaintext highlighter-rouge">x</code> deletes a character, <code class="language-plaintext highlighter-rouge">.</code> repeats the last change. You type text in short bursts, then return to Normal mode to move and change it. Figure 1 shows the four modes you will use.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 265" width="560" role="img" aria-label="Vim modes: Normal in the middle, Insert, Visual and Command-line around it, with the keys that switch between them"> <rect class="fm" x="10" y="80" width="120" height="50" rx="6"></rect> <rect class="c2" x="10" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="70" y="101">Insert</text> <text class="ts tc" x="70" y="117">type text</text> <rect class="fm" x="220" y="80" width="120" height="50" rx="6"></rect> <rect class="c1" x="220" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="280" y="101">Normal</text> <text class="ts tc" x="280" y="117">move, delete, copy</text> <rect class="fm" x="430" y="80" width="120" height="50" rx="6"></rect> <rect class="c3" x="430" y="80" width="120" height="50" rx="6"></rect> <text class="tb tc" x="490" y="101">Visual</text> <text class="ts tc" x="490" y="117">select, then act</text> <rect class="fm" x="190" y="200" width="180" height="50" rx="6"></rect> <rect class="cm" x="190" y="200" width="180" height="50" rx="6"></rect> <text class="tb tc" x="280" y="221">Command-line</text> <text class="ts tc" x="280" y="237">:w :q :%s /search</text> <line class="c1" x1="220.0" y1="96.0" x2="138.0" y2="96.0"></line> <polygon class="f1" points="130.0,96.0 138.0,92.0 138.0,100.0"></polygon> <text class="ts tc" x="175" y="89">i a A o</text> <line class="c2" x1="130.0" y1="116.0" x2="212.0" y2="116.0"></line> <polygon class="f2" points="220.0,116.0 212.0,120.0 212.0,112.0"></polygon> <text class="ts tc" x="175" y="133">Esc</text> <line class="c1" x1="340.0" y1="96.0" x2="422.0" y2="96.0"></line> <polygon class="f1" points="430.0,96.0 422.0,100.0 422.0,92.0"></polygon> <text class="ts tc" x="385" y="89">v V Ctrl-v</text> <line class="c3" x1="430.0" y1="116.0" x2="348.0" y2="116.0"></line> <polygon class="f3" points="340.0,116.0 348.0,112.0 348.0,120.0"></polygon> <text class="ts tc" x="385" y="133">Esc, or d y c</text> <line class="c1" x1="265.0" y1="130.0" x2="265.0" y2="192.0"></line> <polygon class="f1" points="265.0,200.0 261.0,192.0 269.0,192.0"></polygon> <text class="ts" x="257" y="170" text-anchor="end">: / ?</text> <line class="cm" x1="295.0" y1="200.0" x2="295.0" y2="138.0"></line> <polygon class="t" fill-opacity="0.45" points="295.0,130.0 299.0,138.0 291.0,138.0"></polygon> <text class="ts" x="303" y="170">Enter or Esc</text> <text class="ts tc" x="280" y="40">You start in Normal mode, and every other mode returns to it.</text> </svg> <figcaption>Figure 1. Vim's main modes. Normal mode is home: Insert mode is for typing, Visual mode for selecting a region before acting on it, and the Command-line for ex commands (<code>:w</code>, <code>:%s</code>) and searches. <code>Esc</code> always leads back home.</figcaption> </figure> <p>The usual ways into Insert mode differ only in where the cursor goes first:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>i    insert before the cursor          a    append after the cursor
+I    insert at the first non-blank     A    append at the end of the line
+o    open a new line below             O    open a new line above
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">A</code> and <code class="language-plaintext highlighter-rouge">o</code> are worth learning at once: “add something at the end of this line” and “add a line after this one” are among the most common edits in code.</p> <h2 id="moving-around-motions"><span class="nb-sec-num">5.1.4</span> Moving around: motions</h2> <p>In Normal mode the cursor moves with <em>motions</em>. The ones to learn first:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>h j k l        left, down, up, right (the arrow keys also work)
+w  b  e        next word start, back to a word start, end of the word
+W  B  E        the same, but a "WORD" is anything between spaces (x.shape[0] is one WORD)
+0  ^  $        start of line, first non-blank character, end of line
+gg  G          first line, last line;  42G  goes to line 42
+f(  t(         jump onto / just before the next "(" on this line;  ;  repeats the jump
+%              jump to the matching bracket: ( ) [ ] { }
+/loss          search forward for "loss";  n  next match,  N  previous;  ?  searches backward
+*              search for the word under the cursor
+Ctrl-d Ctrl-u  half a page down / up
+</code></pre></div></div> <p>Why <code class="language-plaintext highlighter-rouge">hjkl</code>? Bill Joy’s terminal, the ADM-3A, printed its arrows on those keys. They stayed because they sit under your right hand: you never leave the home row. You do not have to use them; the arrow keys work. But word and search motions are where the speed is. Moving to <code class="language-plaintext highlighter-rouge">learning_rate</code> three lines down is <code class="language-plaintext highlighter-rouge">/lea</code> and Enter, not twenty arrow presses.</p> <p>What counts as a “word” for <code class="language-plaintext highlighter-rouge">w</code>, <code class="language-plaintext highlighter-rouge">b</code> and <code class="language-plaintext highlighter-rouge">e</code>? A run of letters, digits and underscores, or a run of other non-blank characters. So <code class="language-plaintext highlighter-rouge">model.train()</code> is four words: <code class="language-plaintext highlighter-rouge">model</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">train</code>, <code class="language-plaintext highlighter-rouge">()</code>. An empty line also counts as a word. The capital versions (<code class="language-plaintext highlighter-rouge">W</code>, <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">E</code>) treat everything between spaces as one WORD, which is often what you want in code.</p> <p>Any motion takes a <strong>count</strong>: <code class="language-plaintext highlighter-rouge">5j</code> moves down five lines, <code class="language-plaintext highlighter-rouge">3w</code> three words. With <code class="language-plaintext highlighter-rouge">:set relativenumber</code> (in the vimrc below), the left margin shows how far each line is from the cursor, so you can read the count off the screen.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="vim-motions" data-config="{}"></div> <figcaption>Try it: click the text (or Tab to it) and type Vim keys; the box only reads keys while it has focus. Move with w, b, e, 0 and $, then try 3w, dw, d2w, cw (type a word, then Esc), x, dd, u to undo, Ctrl-r to redo, and . to repeat the last change. The line below names each command as Vim reads it. The buttons send the same keys on a phone.</figcaption> </figure> <h2 id="the-grammar-operator--count--motion"><span class="nb-sec-num">5.1.5</span> The grammar: operator + count + motion</h2> <p>Here is the idea that makes Vim different. Editing commands are built like short sentences:</p> \[\text{operator} \; + \; \text{count} \; + \; \text{motion or text object}\] <p>The operator is the verb. The motion says how far it reaches. The common operators:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>d    delete (the text goes into a register, so it is really "cut")
+c    change: delete, then enter Insert mode
+y    yank (copy)
+&gt;    indent          &lt;    unindent          =    re-indent
+gU   uppercase       gu   lowercase
+</code></pre></div></div> <p>Combine any operator with any motion:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dw     delete to the start of the next word
+d2w    delete two words (2dw is the same)
+d$     delete to the end of the line (D is short for it)
+cw     change to the end of the word, then type the replacement
+dt)    delete up to, but not including, the next ")"
+y3j    copy this line and the three below
+&gt;G     indent from here to the end of the file
+</code></pre></div></div> <p>An operator typed twice acts on whole lines: <code class="language-plaintext highlighter-rouge">dd</code> deletes the line, <code class="language-plaintext highlighter-rouge">yy</code> copies it, <code class="language-plaintext highlighter-rouge">cc</code> changes it, <code class="language-plaintext highlighter-rouge">&gt;&gt;</code> indents it, and <code class="language-plaintext highlighter-rouge">3dd</code> deletes three lines. <code class="language-plaintext highlighter-rouge">x</code> deletes the character under the cursor, and <code class="language-plaintext highlighter-rouge">p</code> puts (pastes) what you last deleted or yanked after the cursor (<code class="language-plaintext highlighter-rouge">P</code> before it). So <code class="language-plaintext highlighter-rouge">ddp</code> swaps two lines, and <code class="language-plaintext highlighter-rouge">xp</code> swaps two characters.</p> <p>The payoff is that learning one new motion gives you a new command for <em>every</em> operator. Learn <code class="language-plaintext highlighter-rouge">}</code> (jump to the next blank line) and you get <code class="language-plaintext highlighter-rouge">d}</code>, <code class="language-plaintext highlighter-rouge">y}</code>, <code class="language-plaintext highlighter-rouge">c}</code> and <code class="language-plaintext highlighter-rouge">&gt;}</code> for free. That is why Vim users say they “speak” Vim instead of memorising shortcuts.</p> <h3 id="text-objects-edit-the-thing-not-the-distance"><span class="nb-sec-num">5.1.5.1</span> Text objects: edit the thing, not the distance</h3> <p>Motions measure from the cursor. <strong>Text objects</strong> select a whole thing around the cursor, wherever the cursor is inside it. They only work after an operator (or in Visual mode). <code class="language-plaintext highlighter-rouge">i</code> means “inner” (the contents), <code class="language-plaintext highlighter-rouge">a</code> means “a” (contents plus the surrounding quotes, brackets or space):</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iw  aw     a word (aw includes the space after it)
+i"  a"     inside / around double quotes;  also i'  i`
+i(  a(     inside / around parentheses;  also i[  i{  i&lt;   (ib = i(, iB = i{)
+ip  ap     a paragraph: lines up to the next blank line
+it  at     inside / around an HTML or XML tag
+</code></pre></div></div> <p>The cursor is anywhere inside <code class="language-plaintext highlighter-rouge">optimizer = AdamW(params, lr=3e-4)</code>. Then <code class="language-plaintext highlighter-rouge">ci(</code> deletes <code class="language-plaintext highlighter-rouge">params, lr=3e-4</code> and puts you in Insert mode between the brackets. <code class="language-plaintext highlighter-rouge">di"</code> empties a string, <code class="language-plaintext highlighter-rouge">yap</code> copies a paragraph (a function separated by blank lines), and <code class="language-plaintext highlighter-rouge">dap</code> deletes it. You never need to move to the start of the thing first.</p> <h3 id="undo-redo-and-the-dot"><span class="nb-sec-num">5.1.5.2</span> Undo, redo and the dot</h3> <ul> <li> <code class="language-plaintext highlighter-rouge">u</code> undoes the last change; press it again to go further back. <code class="language-plaintext highlighter-rouge">Ctrl-r</code> redoes.</li> <li>A whole Insert-mode session (from <code class="language-plaintext highlighter-rouge">i</code> to <code class="language-plaintext highlighter-rouge">Esc</code>) is one change, so one <code class="language-plaintext highlighter-rouge">u</code> removes it all.</li> <li> <code class="language-plaintext highlighter-rouge">.</code> repeats the last change at the cursor position.</li> </ul> <p>The dot is the most powerful key in Vim, and the grammar is what makes it useful: because <code class="language-plaintext highlighter-rouge">cw</code> + <code class="language-plaintext highlighter-rouge">new_name</code> + <code class="language-plaintext highlighter-rouge">Esc</code> is one change, <code class="language-plaintext highlighter-rouge">.</code> can replay it. A classic way to rename a variable in a few places: search for it with <code class="language-plaintext highlighter-rouge">/old_name</code>, type <code class="language-plaintext highlighter-rouge">cw new_name</code> and <code class="language-plaintext highlighter-rouge">Esc</code>, then press <code class="language-plaintext highlighter-rouge">n</code> to jump to the next match and <code class="language-plaintext highlighter-rouge">.</code> to repeat the change. Skip a match you want to keep with another <code class="language-plaintext highlighter-rouge">n</code>.</p> <h3 id="visual-mode"><span class="nb-sec-num">5.1.5.3</span> Visual mode</h3> <p>When you would rather see what you are about to change, select first. <code class="language-plaintext highlighter-rouge">v</code> starts a character selection, <code class="language-plaintext highlighter-rouge">V</code> a line selection, and <code class="language-plaintext highlighter-rouge">Ctrl-v</code> a rectangular <em>block</em>. Extend the selection with any motion, then apply an operator: <code class="language-plaintext highlighter-rouge">d</code>, <code class="language-plaintext highlighter-rouge">y</code>, <code class="language-plaintext highlighter-rouge">c</code>, <code class="language-plaintext highlighter-rouge">&gt;</code>, <code class="language-plaintext highlighter-rouge">gU</code>.</p> <p>Block mode is handy for columns. To comment out five lines of Python:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ctrl-v     start a block selection on the first line
+4j         extend it down four lines (the block is one column wide)
+I          insert before the block
+#          type the comment character and a space
+Esc        Vim copies what you typed onto every selected line
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">gv</code> reselects the last selection, so after indenting a block with <code class="language-plaintext highlighter-rouge">&gt;</code> you can type <code class="language-plaintext highlighter-rouge">gv&gt;</code> to indent it once more.</p> <h2 id="search-and-replace"><span class="nb-sec-num">5.1.6</span> Search and replace</h2> <p>Vim’s <code class="language-plaintext highlighter-rouge">:s</code> command is sed’s substitute (see <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a>) running inside the editor:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:s/old/new/          replace the first "old" on the current line
+:s/old/new/g         every "old" on the current line (g = global within the line)
+:%s/old/new/g        every line in the file (% = the range "all lines")
+:%s/old/new/gc       the same, but ask y/n at each match (c = confirm)
+:10,20s/old/new/g    only lines 10 to 20
+:%s/\&lt;lr\&gt;/learning_rate/g    whole word only: \&lt; and \&gt; match word boundaries
+</code></pre></div></div> <p>The <code class="language-plaintext highlighter-rouge">/gc</code> form is the safe habit in code: it shows each match in context before changing it, so <code class="language-plaintext highlighter-rouge">lr</code> inside <code class="language-plaintext highlighter-rouge">clr_scheduler</code> stays untouched. If you select lines in Visual mode first and press <code class="language-plaintext highlighter-rouge">:</code>, Vim fills in the range <code class="language-plaintext highlighter-rouge">:'&lt;,'&gt;</code> for you, so the substitution applies to the selection only. After a search, <code class="language-plaintext highlighter-rouge">:noh</code> turns the match highlighting off.</p> <p>Search patterns are regular expressions with Vim’s own flavour: <code class="language-plaintext highlighter-rouge">.</code> <code class="language-plaintext highlighter-rouge">*</code> <code class="language-plaintext highlighter-rouge">^</code> <code class="language-plaintext highlighter-rouge">$</code> work as usual, but <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">?</code> and grouping brackets need a backslash. Starting a pattern with <code class="language-plaintext highlighter-rouge">\v</code> (“very magic”) makes it behave like the extended regex you know from <code class="language-plaintext highlighter-rouge">grep -E</code>.</p> <h2 id="registers-and-the-clipboard"><span class="nb-sec-num">5.1.7</span> Registers and the clipboard</h2> <p>Every delete and yank goes into a <strong>register</strong>, Vim’s name for a clipboard slot. There are several:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>""        the unnamed register: what p pastes by default
+"0        the last yank (deletes do not overwrite it)
+"1 .. "9  the last nine line-wise deletes, newest first
+"a .. "z  named registers you fill on purpose:  "ayy  copies a line into a,  "ap  pastes it
+"_        the black hole: "_dd deletes without touching any register
+"+  "*    the system clipboard (only in a Vim built with clipboard support)
+:reg      shows what every register holds
+</code></pre></div></div> <p>The common surprise: you yank a line, delete another line, press <code class="language-plaintext highlighter-rouge">p</code>, and get the deleted line. The delete overwrote the unnamed register. The yank is still in <code class="language-plaintext highlighter-rouge">"0</code>, so <code class="language-plaintext highlighter-rouge">"0p</code> pastes it.</p> <p><strong>The clipboard over SSH</strong> is a frequent frustration, and the reason is simple: the <code class="language-plaintext highlighter-rouge">"+</code> register talks to the clipboard of the machine Vim runs on. Over SSH that is the server, which has no screen and no clipboard. Run <code class="language-plaintext highlighter-rouge">vim --version</code> and look for <code class="language-plaintext highlighter-rouge">+clipboard</code> or <code class="language-plaintext highlighter-rouge">-clipboard</code>; on servers it is usually absent, or present but useless. What works:</p> <ul> <li> <strong>Select with the terminal.</strong> Your terminal emulator (on your laptop) can copy whatever is on screen. If Vim’s mouse support is on, hold <code class="language-plaintext highlighter-rouge">Shift</code> (on macOS often <code class="language-plaintext highlighter-rouge">Option</code>) while selecting so the terminal, not Vim, handles the mouse. Turn line numbers off first (<code class="language-plaintext highlighter-rouge">:set nonu nornu</code>) so they are not copied too.</li> <li> <strong>OSC 52.</strong> Many modern terminals accept a special escape sequence that lets a remote program set your <em>local</em> clipboard. Neovim 0.10 and later use it automatically when no other clipboard is available; for Vim there are small plugins. tmux can pass it through too.</li> <li> <strong>Pasting in.</strong> When you paste a block of code into Insert mode, old Vim versions auto-indent every line again and the code drifts to the right. Recent Vim and Neovim recognise a terminal paste (bracketed paste) and avoid this. If you still see the staircase, run <code class="language-plaintext highlighter-rouge">:set paste</code> before pasting and <code class="language-plaintext highlighter-rouge">:set nopaste</code> after.</li> </ul> <h2 id="files-buffers-windows-and-tabs"><span class="nb-sec-num">5.1.8</span> Files, buffers, windows and tabs</h2> <p>You can work on many files in one Vim session, which saves restarting Vim over SSH. The words are precise:</p> <ul> <li>A <strong>buffer</strong> is a file loaded in memory. <code class="language-plaintext highlighter-rouge">:e utils.py</code> opens a file (Tab completes the name); <code class="language-plaintext highlighter-rouge">:ls</code> lists buffers; <code class="language-plaintext highlighter-rouge">:b 2</code> or <code class="language-plaintext highlighter-rouge">:b util</code> switches to one; <code class="language-plaintext highlighter-rouge">:bn</code> and <code class="language-plaintext highlighter-rouge">:bp</code> cycle.</li> <li>A <strong>window</strong> is a view on a buffer. <code class="language-plaintext highlighter-rouge">:sp file</code> splits horizontally, <code class="language-plaintext highlighter-rouge">:vsp file</code> vertically. <code class="language-plaintext highlighter-rouge">Ctrl-w</code> followed by <code class="language-plaintext highlighter-rouge">h</code>, <code class="language-plaintext highlighter-rouge">j</code>, <code class="language-plaintext highlighter-rouge">k</code> or <code class="language-plaintext highlighter-rouge">l</code> moves between windows; <code class="language-plaintext highlighter-rouge">Ctrl-w w</code> cycles; <code class="language-plaintext highlighter-rouge">:q</code> closes the current window. Two windows can show different parts of one long file.</li> <li>A <strong>tab page</strong> is a layout of windows: <code class="language-plaintext highlighter-rouge">:tabnew file</code>, then <code class="language-plaintext highlighter-rouge">gt</code> and <code class="language-plaintext highlighter-rouge">gT</code> to switch. In Vim a tab is a workspace, not one per file, which surprises people from other editors.</li> </ul> <p>A few commands connect Vim to the shell:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>:!python train.py --dry-run     run a shell command, see its output, return to Vim
+:r !date                         read a command's output into the file below the cursor
+:w                               write first: the shell sees the file on disk, not Vim's buffer
+</code></pre></div></div> <p>To compare two config files side by side, run <code class="language-plaintext highlighter-rouge">vimdiff a.yaml b.yaml</code> (or <code class="language-plaintext highlighter-rouge">vim -d a.yaml b.yaml</code>). <code class="language-plaintext highlighter-rouge">]c</code> and <code class="language-plaintext highlighter-rouge">[c</code> jump between differences.</p> <p>Editing a root-owned file such as <code class="language-plaintext highlighter-rouge">/etc/hosts</code>: instead of running the whole editor as root with <code class="language-plaintext highlighter-rouge">sudo vim</code>, which also runs your plugins and vimrc as root, use <code class="language-plaintext highlighter-rouge">sudoedit /etc/hosts</code>. It copies the file, opens the copy with your own editor as your own user, and writes it back with root rights only when you quit. Set <code class="language-plaintext highlighter-rouge">export EDITOR=vim</code> in <code class="language-plaintext highlighter-rouge">~/.bashrc</code> so that <code class="language-plaintext highlighter-rouge">sudoedit</code>, <code class="language-plaintext highlighter-rouge">git commit</code> and <code class="language-plaintext highlighter-rouge">crontab -e</code> all pick Vim (see <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>).</p> <h2 id="recording-a-macro"><span class="nb-sec-num">5.1.9</span> Recording a macro</h2> <p>When the same edit must be made on many lines and <code class="language-plaintext highlighter-rouge">.</code> is not enough (the edit has several steps), record it. <code class="language-plaintext highlighter-rouge">qa</code> starts recording into register <code class="language-plaintext highlighter-rouge">a</code> (the status line shows <code class="language-plaintext highlighter-rouge">recording @a</code>), you perform the edit once, and <code class="language-plaintext highlighter-rouge">q</code> stops. <code class="language-plaintext highlighter-rouge">@a</code> replays it, <code class="language-plaintext highlighter-rouge">@@</code> replays the last macro again, and <code class="language-plaintext highlighter-rouge">10@a</code> replays it ten times. The trick is to end the recording by moving to the next place to edit (for example <code class="language-plaintext highlighter-rouge">j0</code>), so each replay sets up the following one.</p> <p>If you see <code class="language-plaintext highlighter-rouge">recording</code> in the status line and did not mean to, you hit <code class="language-plaintext highlighter-rouge">q</code> by accident: press <code class="language-plaintext highlighter-rouge">q</code> again to stop. Similarly, <code class="language-plaintext highlighter-rouge">q:</code> opens a “command-line window” listing old commands; <code class="language-plaintext highlighter-rouge">:q</code> closes it.</p> <h2 id="a-minimal-vimrc"><span class="nb-sec-num">5.1.10</span> A minimal vimrc</h2> <p>Vim reads <code class="language-plaintext highlighter-rouge">~/.vimrc</code> at startup (Neovim reads <code class="language-plaintext highlighter-rouge">~/.config/nvim/init.vim</code> or <code class="language-plaintext highlighter-rouge">init.lua</code>). The defaults are conservative, and a dozen lines make Vim much nicer for Python. Put this in <code class="language-plaintext highlighter-rouge">~/.vimrc</code> on every server you use; it is one small file to copy with <code class="language-plaintext highlighter-rouge">scp</code> or keep in a dotfiles Git repository (<a class="wikilink" href="/notebooks/research/tools/git-cli/">Git on the Command Line</a>).</p> <div class="language-vim highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">" ~/.vimrc: a small, safe starting point</span>
+<span class="k">set</span> <span class="nb">nocompatible</span>              " Vim behaviour<span class="p">,</span> not <span class="m">1976</span> <span class="k">vi</span> behaviour
+<span class="nb">syntax</span> <span class="k">on</span>                     " <span class="nb">syntax</span> colours
+<span class="k">filetype</span> plugin <span class="nb">indent</span> <span class="k">on</span>     " per<span class="p">-</span><span class="k">language</span> settings <span class="nb">and</span> indentation
+
+<span class="k">set</span> <span class="k">number</span> <span class="nb">relativenumber</span>     " <span class="nb">line</span> numbers; others shown relative <span class="k">to</span> the <span class="nb">cursor</span> <span class="p">(</span><span class="k">for</span> counts like <span class="m">5</span><span class="k">j</span><span class="p">)</span>
+<span class="k">set</span> <span class="nb">ruler</span> <span class="nb">showcmd</span>             " <span class="nb">cursor</span> position<span class="p">,</span> <span class="nb">and</span> the <span class="nb">keys</span> of <span class="k">a</span> half<span class="p">-</span>typed command
+<span class="k">set</span> <span class="nb">scrolloff</span><span class="p">=</span><span class="m">5</span>               " keep <span class="m">5</span> <span class="nb">lines</span> visible above <span class="nb">and</span> below the <span class="nb">cursor</span>
+
+<span class="k">set</span> <span class="nb">ignorecase</span> <span class="nb">smartcase</span>      " <span class="nb">search</span> ignores case<span class="p">,</span> unless the pattern <span class="nb">has</span> <span class="k">a</span> capital
+<span class="k">set</span> <span class="nb">incsearch</span> <span class="nb">hlsearch</span>        " show matches <span class="k">while</span> typing; <span class="nb">highlight</span> them <span class="p">(</span>clear with <span class="p">:</span><span class="k">noh</span><span class="p">)</span>
+
+<span class="k">set</span> <span class="nb">expandtab</span>                 " Tab inserts spaces<span class="p">:</span> Python's style guide asks <span class="k">for</span> <span class="m">4</span> spaces
+<span class="k">set</span> <span class="nb">tabstop</span><span class="p">=</span><span class="m">4</span> <span class="nb">shiftwidth</span><span class="p">=</span><span class="m">4</span> <span class="nb">softtabstop</span><span class="p">=</span><span class="m">4</span>
+<span class="k">set</span> <span class="nb">autoindent</span>                " <span class="k">a</span> <span class="k">new</span> <span class="nb">line</span> keeps the indentation of the <span class="k">previous</span> one
+
+<span class="k">set</span> <span class="nb">backspace</span><span class="p">=</span><span class="nb">indent</span><span class="p">,</span><span class="nb">eol</span><span class="p">,</span>start  " Backspace can <span class="k">delete</span> anything <span class="k">in</span> Insert <span class="k">mode</span>
+<span class="k">set</span> <span class="nb">wildmenu</span>                  " <span class="k">a</span> menu <span class="k">for</span> Tab completion of <span class="p">:</span><span class="k">e</span> filenames <span class="nb">and</span> commands
+<span class="k">set</span> <span class="nb">hidden</span>                    " allow switching <span class="k">buffers</span> without saving <span class="k">first</span>
+<span class="k">set</span> <span class="nb">mouse</span><span class="p">=</span><span class="k">a</span>                   " optional<span class="p">:</span> click <span class="k">to</span> <span class="k">move</span><span class="p">,</span> <span class="nb">scroll</span> with the wheel <span class="p">(</span>Shift<span class="p">-</span>select <span class="k">to</span> <span class="k">copy</span><span class="p">)</span>
+</code></pre></div></div> <p>Quotes start comments in a vimrc. Each <code class="language-plaintext highlighter-rouge">set</code> line is an ordinary command, so you can try one in a running Vim first (<code class="language-plaintext highlighter-rouge">:set relativenumber</code>) and keep it if you like it. <code class="language-plaintext highlighter-rouge">:set tabstop?</code> shows the current value of an option, and <code class="language-plaintext highlighter-rouge">:help 'tabstop'</code> explains it. Resist adding plugins until you know the built-in commands; a plugin manager and twenty plugins make every new server feel broken.</p> <p>Why <code class="language-plaintext highlighter-rouge">expandtab</code> matters for Python in particular: Python 3 refuses code that mixes tabs and spaces in a way that makes the indentation ambiguous (<code class="language-plaintext highlighter-rouge">TabError: inconsistent use of tabs and spaces</code>), and a tab looks like 4 or 8 spaces depending on who displays it. With <code class="language-plaintext highlighter-rouge">expandtab</code>, every indent is plain spaces. To find stray tabs in a file, search with <code class="language-plaintext highlighter-rouge">/\t</code>; <code class="language-plaintext highlighter-rouge">:retab</code> converts existing tabs using the current settings.</p> <h2 id="how-to-learn-it-and-where-else-it-lives"><span class="nb-sec-num">5.1.11</span> How to learn it, and where else it lives</h2> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">vimtutor</code>.</strong> Run <code class="language-plaintext highlighter-rouge">vimtutor</code> in a terminal. It is a 30-minute interactive lesson inside Vim itself, shipped with every full Vim install (Neovim has <code class="language-plaintext highlighter-rouge">:Tutor</code>). Do it once, then again a week later.</li> <li> <strong>Use it for small things first.</strong> Commit messages, config edits, quick fixes on the server. Keep your usual editor for big work until Vim feels natural.</li> <li> <strong>Learn one new thing a week.</strong> A motion (<code class="language-plaintext highlighter-rouge">f</code>, <code class="language-plaintext highlighter-rouge">%</code>), a text object (<code class="language-plaintext highlighter-rouge">ci(</code>), the dot. Because of the grammar, each one multiplies with what you already know.</li> <li> <strong>Vim mode elsewhere.</strong> Once the motions are in your fingers, you can keep them everywhere: VS Code has the VSCodeVim extension (and a Neovim-backed one), JetBrains IDEs have IdeaVim, and JupyterLab, Obsidian and many browsers have Vim-key extensions. Bash itself has a vi mode (<code class="language-plaintext highlighter-rouge">set -o vi</code> in <code class="language-plaintext highlighter-rouge">~/.bashrc</code>): press <code class="language-plaintext highlighter-rouge">Esc</code> on the command line and edit it with Vim motions. And <code class="language-plaintext highlighter-rouge">less</code>, <code class="language-plaintext highlighter-rouge">man</code> and <code class="language-plaintext highlighter-rouge">htop</code> already use <code class="language-plaintext highlighter-rouge">j</code>, <code class="language-plaintext highlighter-rouge">k</code>, <code class="language-plaintext highlighter-rouge">/</code> and <code class="language-plaintext highlighter-rouge">n</code>, as you saw in <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a>.</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">5.1.12</span> Cheat sheet</h2> <p>The commands below cover nearly all everyday editing; the first five are the survival kit.</p> <table> <thead> <tr> <th>keys</th> <th>meaning</th> </tr> </thead> <tbody> <tr> <td> <code class="language-plaintext highlighter-rouge">i</code> / <code class="language-plaintext highlighter-rouge">Esc</code> </td> <td>enter Insert mode / back to Normal mode</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:w</code> / <code class="language-plaintext highlighter-rouge">:q</code> / <code class="language-plaintext highlighter-rouge">:wq</code> / <code class="language-plaintext highlighter-rouge">:q!</code> </td> <td>save / quit / save and quit / quit without saving</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">u</code> / <code class="language-plaintext highlighter-rouge">Ctrl-r</code> </td> <td>undo / redo</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">.</code></td> <td>repeat the last change</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">h j k l</code></td> <td>left, down, up, right</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">w b e</code></td> <td>next word, back a word, end of word</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">0 ^ $</code></td> <td>start of line, first non-blank, end of line</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">gg</code> / <code class="language-plaintext highlighter-rouge">G</code> / <code class="language-plaintext highlighter-rouge">42G</code> </td> <td>first line / last line / line 42</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">/text</code> then <code class="language-plaintext highlighter-rouge">n N</code> </td> <td>search forward, next and previous match</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">f(</code> / <code class="language-plaintext highlighter-rouge">%</code> </td> <td>jump to the next “(“ on the line / to the matching bracket</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">x</code> / <code class="language-plaintext highlighter-rouge">dd</code> / <code class="language-plaintext highlighter-rouge">D</code> </td> <td>delete a character / a line / to end of line</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">dw</code> / <code class="language-plaintext highlighter-rouge">cw</code> / <code class="language-plaintext highlighter-rouge">d2w</code> </td> <td>delete a word / change a word / delete two words</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">ci(</code> / <code class="language-plaintext highlighter-rouge">di"</code> / <code class="language-plaintext highlighter-rouge">dap</code> </td> <td>change inside brackets / empty a string / delete a paragraph</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">yy</code> / <code class="language-plaintext highlighter-rouge">p</code> / <code class="language-plaintext highlighter-rouge">P</code> </td> <td>copy a line / paste after / paste before</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">o</code> / <code class="language-plaintext highlighter-rouge">A</code> </td> <td>open a line below / append at line end</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">v</code> / <code class="language-plaintext highlighter-rouge">V</code> / <code class="language-plaintext highlighter-rouge">Ctrl-v</code> </td> <td>select characters / lines / a block</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">&gt;&gt;</code> / <code class="language-plaintext highlighter-rouge">&lt;&lt;</code> </td> <td>indent / unindent a line</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">:%s/old/new/gc</code></td> <td>replace everywhere, confirming each match</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:e file</code> / <code class="language-plaintext highlighter-rouge">:ls</code> / <code class="language-plaintext highlighter-rouge">:b N</code> </td> <td>open a file / list buffers / switch to buffer N</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">:sp</code> / <code class="language-plaintext highlighter-rouge">:vsp</code> / <code class="language-plaintext highlighter-rouge">Ctrl-w w</code> </td> <td>split / split vertically / next window</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <code class="language-plaintext highlighter-rouge">vimtutor</code> (built in): the interactive 30-minute lesson. In Vim, <code class="language-plaintext highlighter-rouge">:help user-manual</code> opens the full user manual; its first chapters follow the same path as this note.</li> <li> <a href="https://missing.csail.mit.edu/2020/editors/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education, “Editors (Vim)”</a>: MIT’s lecture on Vim’s modes, the editing language, and customisation, with exercises.</li> <li> <a href="https://www.vim.org/" rel="external nofollow noopener" target="_blank">Vim</a> and <a href="https://neovim.io/" rel="external nofollow noopener" target="_blank">Neovim</a>: the official sites, with documentation and downloads.</li> <li>Drew Neil, <em>Practical Vim</em>: a book of short recipes that teaches the operator + motion grammar and the dot command especially well.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/gpu-server/slurm/"><span>← previous</span>Job Schedulers and Slurm</a> <a class="nb-next" href="/notebooks/research/tools/git-cli/"><span>next →</span>Git on the Command Line</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

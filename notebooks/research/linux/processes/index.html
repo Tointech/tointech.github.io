@@ -1,0 +1,851 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Processes and Resources · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Processes and Resources · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/linux/processes/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Processes and Resources · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/linux/processes/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Processes and Resources",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/linux/processes/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/linux">Linux and the command line</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.3.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Processes and Resources</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/linux/processes/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/linux/processes/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#linux</span><span class="nb-tag">#processes</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1</span><a href="#what-a-process-is">What a process is</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1.1</span><a href="#the-process-tree">The process tree</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.2</span><a href="#seeing-processes-ps-pgrep-top-and-htop">Seeing processes: ps, pgrep, top and htop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.3</span><a href="#foreground-background-and-job-control">Foreground, background and job control</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4</span><a href="#signals-how-processes-are-told-to-stop">Signals: how processes are told to stop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4.1</span><a href="#why-your-job-dies-when-you-log-out">Why your job dies when you log out</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.5</span><a href="#exit-codes">Exit codes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.6</span><a href="#memory-ram-the-page-cache-and-the-oom-killer">Memory: RAM, the page cache and the OOM killer</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.7</span><a href="#cpu-cores-load-and-being-nice">CPU: cores, load and being nice</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.8</span><a href="#disk-space-inodes-and-who-is-using-it">Disk: space, inodes and who is using it</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.9</span><a href="#zombies-orphans-and-gpu-memory-that-will-not-go-away">Zombies, orphans and GPU memory that will not go away</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.10</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Your training job is a process, its data loader workers are processes, and so is everything else competing for the server’s CPUs, RAM, disk and GPUs. Most mysterious failures on a GPU server are process stories: the job that died when your laptop slept (a hang-up signal), the run that vanished without a traceback (the out-of-memory killer, exit code 137), the GPU memory still taken after you pressed Ctrl-C (an orphaned worker). Knowing what a process is and how the kernel talks to it turns these from mysteries into a two-minute diagnosis.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> · <a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></p> <h2 id="what-a-process-is"><span class="nb-sec-num">3.3.1</span> What a process is</h2> <p>A program is a file on disk (<code class="language-plaintext highlighter-rouge">/usr/bin/python3</code>). A <strong>process</strong> is one running instance of it: the kernel’s record of a program in execution. Start <code class="language-plaintext highlighter-rouge">python train.py</code> in three terminals and you have one program and three processes. The kernel keeps, for each process:</p> <ul> <li>a <strong>PID</strong>, a number that identifies it while it runs;</li> <li>a <strong>parent</strong> (its PPID): the process that started it. Your shell is the parent of every command you type;</li> <li>an <strong>owner</strong>: the user it runs as, which decides what files it may touch;</li> <li>its own <strong>memory</strong>: code, data, the heap where tensors on the CPU live;</li> <li>an <strong>environment</strong>: a copy of the environment variables of its parent at the time it started (<a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>);</li> <li>a <strong>current working directory</strong> and a table of <strong>open file descriptors</strong> (stdin, stdout, stderr, open files, sockets; see <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a>);</li> <li>a <strong>state</strong>: running, sleeping (waiting for something), stopped, or finished.</li> </ul> <p>New processes are made in two steps. The parent calls <code class="language-plaintext highlighter-rouge">fork()</code>, which creates a near-identical copy of itself, and the child then calls <code class="language-plaintext highlighter-rouge">exec()</code> to replace its program with the new one. That is why a child inherits its parent’s environment, working directory and open files, and why a child can never change its parent’s environment: it only ever had a copy.</p> <p>All of this is visible in <code class="language-plaintext highlighter-rouge">/proc/&lt;PID&gt;/</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$BASHPID</span><span class="s2">"</span>             <span class="c"># PID of the current shell</span>
+<span class="nb">ls</span> <span class="nt">-l</span> /proc/self/cwd         <span class="c"># working directory of the process that reads it</span>
+<span class="nb">tr</span> <span class="s1">'\0'</span> <span class="s1">'\n'</span> &lt; /proc/12345/environ   <span class="c"># environment of process 12345 (if it is yours)</span>
+<span class="nb">ls</span> <span class="nt">-l</span> /proc/12345/fd         <span class="c"># its open files, e.g. the log it is writing to</span>
+</code></pre></div></div> <h3 id="the-process-tree"><span class="nb-sec-num">3.3.1.1</span> The process tree</h3> <p>Every process except the first has a parent, so they form a tree rooted at PID 1 (<code class="language-plaintext highlighter-rouge">systemd</code> on Ubuntu). Figure 1 shows the part of the tree you create when you log in and start training.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 250" width="600" role="img" aria-label="Process tree: systemd, sshd, your bash, python train.py and its data loader workers; a tmux server hangs directly under systemd"> <rect class="fm" x="230" y="10" width="140" height="32" rx="5"></rect> <text class="t tc" x="300" y="31">systemd (PID 1)</text> <rect class="fm" x="60" y="70" width="150" height="32" rx="5"></rect> <text class="t tc" x="135" y="91">sshd (your login)</text> <rect class="fb" x="390" y="70" width="150" height="32" rx="5"></rect> <rect class="c3" x="390" y="70" width="150" height="32" rx="5"></rect> <text class="t tc" x="465" y="91">tmux server</text> <rect class="fb" x="60" y="125" width="150" height="32" rx="5"></rect> <rect class="c2" x="60" y="125" width="150" height="32" rx="5"></rect> <text class="t tc" x="135" y="146">bash (TTY /dev/pts/3)</text> <rect class="fb" x="390" y="125" width="150" height="32" rx="5"></rect> <rect class="c3" x="390" y="125" width="150" height="32" rx="5"></rect> <text class="t tc" x="465" y="146">bash (tmux pane)</text> <rect class="fb" x="60" y="180" width="150" height="32" rx="5"></rect> <rect class="c1" x="60" y="180" width="150" height="32" rx="5"></rect> <text class="t tc" x="135" y="201">python train.py</text> <rect class="fb" x="390" y="180" width="150" height="32" rx="5"></rect> <rect class="c1" x="390" y="180" width="150" height="32" rx="5"></rect> <text class="t tc" x="465" y="201">python train.py</text> <line class="ax" x1="300" y1="42" x2="135" y2="70"></line> <line class="ax" x1="300" y1="42" x2="465" y2="70"></line> <line class="ax" x1="135" y1="102" x2="135" y2="125"></line> <line class="ax" x1="465" y1="102" x2="465" y2="125"></line> <line class="ax" x1="135" y1="157" x2="135" y2="180"></line> <line class="ax" x1="465" y1="157" x2="465" y2="180"></line> <line class="ax" x1="100" y1="212" x2="80" y2="232"></line> <line class="ax" x1="135" y1="212" x2="135" y2="232"></line> <line class="ax" x1="170" y1="212" x2="190" y2="232"></line> <text class="ts tc" x="135" y="246">data loader workers</text> <text class="ts" x="222" y="118">network drops: SIGHUP</text> <text class="ts" x="222" y="132">to bash, which passes it</text> <text class="ts" x="222" y="146">on to its jobs</text> <line class="c2 dash" x1="215" y1="141" x2="215" y2="196"></line> <text class="ts" x="545" y="225">survives logout</text> </svg> <figcaption>Figure 1. The process tree after logging in. A job started from the login shell (left) belongs to that SSH session and receives its hang-up signal when the connection drops. A job started inside tmux (right) belongs to the tmux server, which is not attached to the SSH session, so it keeps running.</figcaption> </figure> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pstree <span class="nt">-p</span> alice           <span class="c"># your processes as a tree, with PIDs</span>
+ps <span class="nt">-ef</span> <span class="nt">--forest</span>           <span class="c"># every process, indented by parent</span>
+</code></pre></div></div> <h2 id="seeing-processes-ps-pgrep-top-and-htop"><span class="nb-sec-num">3.3.2</span> Seeing processes: ps, pgrep, top and htop</h2> <p><code class="language-plaintext highlighter-rouge">ps</code> takes a snapshot. The two classic forms:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps aux                    <span class="c"># every process on the machine, BSD-style columns</span>
+ps <span class="nt">-u</span> alice <span class="nt">-o</span> pid,ppid,stat,etime,%cpu,%mem,rss,cmd   <span class="c"># your processes, columns you choose</span>
+pgrep <span class="nt">-a</span> <span class="nt">-u</span> alice python  <span class="c"># PIDs and command lines of your python processes</span>
+</code></pre></div></div> <p>The columns of <code class="language-plaintext highlighter-rouge">ps aux</code> mean:</p> <table> <thead> <tr> <th>Column</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td>USER, PID</td> <td>owner and process ID</td> </tr> <tr> <td>%CPU</td> <td>CPU use; can exceed 100 for a multi-threaded process (400 means four cores busy)</td> </tr> <tr> <td>%MEM, RSS</td> <td>share and amount (in KiB) of physical RAM it uses</td> </tr> <tr> <td>VSZ</td> <td>virtual memory size: address space reserved, mostly not real memory</td> </tr> <tr> <td>TTY</td> <td>the terminal it is attached to; <code class="language-plaintext highlighter-rouge">?</code> means none (a daemon, or a job in a detached session)</td> </tr> <tr> <td>STAT</td> <td>state: R running, S sleeping, D uninterruptible wait (usually disk or network I/O), T stopped, Z zombie</td> </tr> <tr> <td>START, TIME</td> <td>when it started; total CPU time used</td> </tr> <tr> <td>COMMAND</td> <td>the command line</td> </tr> </tbody> </table> <p><code class="language-plaintext highlighter-rouge">top</code> is the live version, refreshed every few seconds. Inside it, <code class="language-plaintext highlighter-rouge">P</code> sorts by CPU, <code class="language-plaintext highlighter-rouge">M</code> by memory, <code class="language-plaintext highlighter-rouge">1</code> shows each core separately, <code class="language-plaintext highlighter-rouge">u</code> filters by user, <code class="language-plaintext highlighter-rouge">c</code> shows full command lines, and <code class="language-plaintext highlighter-rouge">q</code> quits. The header shows uptime, load average, task counts by state, CPU time split into user, system, I/O wait (<code class="language-plaintext highlighter-rouge">wa</code>) and idle, and memory. <strong>htop</strong> (optional, usually installed) shows the same with per-core bars, a tree view (F5), mouse support and search (F3); <strong>btop</strong> is a prettier alternative. For GPUs the analogues are <code class="language-plaintext highlighter-rouge">nvidia-smi</code> and <code class="language-plaintext highlighter-rouge">nvtop</code> (<a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a>).</p> <h2 id="foreground-background-and-job-control"><span class="nb-sec-num">3.3.3</span> Foreground, background and job control</h2> <p>When you run a command, the shell waits until it finishes: the command is in the <strong>foreground</strong> and owns the keyboard. Add <code class="language-plaintext highlighter-rouge">&amp;</code> and the shell starts it in the <strong>background</strong> and gives you the prompt back at once. The shell numbers the commands it started as <strong>jobs</strong>.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python preprocess.py <span class="o">&gt;</span> prep.log 2&gt;&amp;1 &amp;   <span class="c"># start in the background; prints e.g. [1] 48213 (job 1, PID 48213)</span>
+<span class="nb">jobs</span> <span class="nt">-l</span>                                   <span class="c"># list this shell's jobs with PIDs</span>
+<span class="nb">fg</span> %1                                     <span class="c"># bring job 1 to the foreground</span>
+<span class="c"># press Ctrl-Z                            # suspend the foreground job (it stops, it does not die)</span>
+<span class="nb">bg</span> %1                                     <span class="c"># let the stopped job continue in the background</span>
+<span class="nb">kill</span> %1                                   <span class="c"># send SIGTERM to job 1</span>
+<span class="nb">wait</span>                                      <span class="c"># wait until all background jobs have finished</span>
+</code></pre></div></div> <p>Redirect the output of background jobs, or their prints will appear in the middle of whatever you are typing. Jobs belong to the shell that started them: another terminal’s <code class="language-plaintext highlighter-rouge">jobs</code> does not see them, and they are tied to that shell’s session, which leads straight to signals.</p> <h2 id="signals-how-processes-are-told-to-stop"><span class="nb-sec-num">3.3.4</span> Signals: how processes are told to stop</h2> <p>A <strong>signal</strong> is a short notification the kernel delivers to a process: a number with a name. The process can catch most signals and run a handler, ignore them, or let the default action happen (usually: terminate). The ones you will meet (numbers as on x86 and ARM Linux):</p> <table> <thead> <tr> <th>Signal</th> <th>No.</th> <th>Sent by</th> <th>Default</th> <th>Can be caught?</th> </tr> </thead> <tbody> <tr> <td>SIGHUP</td> <td>1</td> <td>the terminal going away (logout, dropped SSH)</td> <td>terminate</td> <td>yes</td> </tr> <tr> <td>SIGINT</td> <td>2</td> <td>Ctrl-C in the terminal</td> <td>terminate</td> <td>yes (Python raises <code class="language-plaintext highlighter-rouge">KeyboardInterrupt</code>)</td> </tr> <tr> <td>SIGKILL</td> <td>9</td> <td> <code class="language-plaintext highlighter-rouge">kill -9</code>, the OOM killer</td> <td>terminate at once</td> <td><strong>no</strong></td> </tr> <tr> <td>SIGTERM</td> <td>15</td> <td> <code class="language-plaintext highlighter-rouge">kill</code> without options, <code class="language-plaintext highlighter-rouge">scancel</code>, <code class="language-plaintext highlighter-rouge">docker stop</code>, shutdown</td> <td>terminate</td> <td>yes</td> </tr> <tr> <td>SIGTSTP</td> <td>20</td> <td>Ctrl-Z</td> <td>stop (suspend)</td> <td>yes</td> </tr> <tr> <td>SIGSTOP / SIGCONT</td> <td>19 / 18</td> <td> <code class="language-plaintext highlighter-rouge">kill -STOP</code>, <code class="language-plaintext highlighter-rouge">kill -CONT</code> </td> <td>pause / resume</td> <td>no / yes</td> </tr> <tr> <td>SIGUSR1</td> <td>10</td> <td>whoever chooses; schedulers use it as a warning</td> <td>terminate</td> <td>yes</td> </tr> </tbody> </table> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">kill </span>48213          <span class="c"># SIGTERM: "please exit"; the polite default</span>
+<span class="nb">kill</span> <span class="nt">-INT</span> 48213     <span class="c"># same as pressing Ctrl-C in its terminal</span>
+<span class="nb">kill</span> <span class="nt">-9</span> 48213       <span class="c"># SIGKILL: no handler runs, no cleanup, immediate death</span>
+pkill <span class="nt">-u</span> alice <span class="nt">-f</span> <span class="s1">'train.py --exp a3'</span>   <span class="c"># signal every process of yours whose command line matches</span>
+<span class="nb">kill</span> <span class="nt">-0</span> 48213 <span class="o">&amp;&amp;</span> <span class="nb">echo </span>alive             <span class="c"># signal 0 only checks whether the process exists</span>
+</code></pre></div></div> <p><strong><code class="language-plaintext highlighter-rouge">kill -9</code> is the last resort, not the first.</strong> With SIGTERM or SIGINT, a well-written training script can save a checkpoint, flush its logs, close its <code class="language-plaintext highlighter-rouge">wandb</code> run and shut down its data loader workers. SIGKILL skips all of that: a checkpoint being written is left half-written and corrupt, buffered log lines are lost, and child processes may be left behind (see orphans below). The safe habit is: <code class="language-plaintext highlighter-rouge">kill PID</code>, wait ten seconds, check with <code class="language-plaintext highlighter-rouge">ps</code>, and only then <code class="language-plaintext highlighter-rouge">kill -9 PID</code>. Treat <code class="language-plaintext highlighter-rouge">pkill -f</code> with care too: the pattern is matched against whole command lines, so <code class="language-plaintext highlighter-rouge">pkill -f python</code> kills every Python process you own, including your Jupyter server and an unrelated run in another tmux window (a normal user can only signal their own processes, so other people’s jobs are safe). Preview the match with <code class="language-plaintext highlighter-rouge">pgrep -a -f pattern</code> first.</p> <p>In Python, SIGINT becomes a <code class="language-plaintext highlighter-rouge">KeyboardInterrupt</code> exception, so <code class="language-plaintext highlighter-rouge">finally</code> blocks run. SIGTERM, by default, kills Python immediately without running <code class="language-plaintext highlighter-rouge">finally</code> or <code class="language-plaintext highlighter-rouge">atexit</code>. Schedulers send SIGTERM before they kill a job at its time limit, so it is worth handling:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">signal</span>
+<span class="n">stop</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="k">def</span> <span class="nf">on_term</span><span class="p">(</span><span class="n">signum</span><span class="p">,</span> <span class="n">frame</span><span class="p">):</span>        <span class="c1"># runs when SIGTERM (or SIGUSR1) arrives
+</span>    <span class="k">global</span> <span class="n">stop</span>
+    <span class="n">stop</span> <span class="o">=</span> <span class="bp">True</span>                    <span class="c1"># only set a flag; act on it at a safe point
+</span><span class="n">signal</span><span class="p">.</span><span class="nf">signal</span><span class="p">(</span><span class="n">signal</span><span class="p">.</span><span class="n">SIGTERM</span><span class="p">,</span> <span class="n">on_term</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="n">start_step</span><span class="p">,</span> <span class="n">total_steps</span><span class="p">):</span>
+    <span class="nf">train_step</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">stop</span><span class="p">:</span>
+        <span class="nf">save_checkpoint</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>      <span class="c1"># leave cleanly; resume later from here
+</span>        <span class="k">break</span>
+</code></pre></div></div> <p><a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> builds the checkpoint-and-requeue pattern on this.</p> <h3 id="why-your-job-dies-when-you-log-out"><span class="nb-sec-num">3.3.4.1</span> Why your job dies when you log out</h3> <p>When your SSH connection closes, for any reason (you typed <code class="language-plaintext highlighter-rouge">exit</code>, the Wi-Fi dropped, the laptop slept), <code class="language-plaintext highlighter-rouge">sshd</code> closes the pseudo-terminal. The kernel then sends <strong>SIGHUP</strong> (“hang-up”, a name from modem days) to the session’s controlling process, your login shell. Bash, before exiting, resends SIGHUP to all of its jobs, running or stopped. The default action of SIGHUP is to terminate. Your three-day training run started with <code class="language-plaintext highlighter-rouge">python train.py &amp;</code> dies with the connection.</p> <p>Even a job that survives SIGHUP can die later: its stdout and stderr still point at the closed terminal, and the next <code class="language-plaintext highlighter-rouge">print</code> fails with an I/O error. The fixes, from weakest to best:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nohup </span>python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &amp;   <span class="c"># nohup: ignore SIGHUP; redirect output yourself</span>
+python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &amp;         <span class="c"># start normally ...</span>
+<span class="nb">disown</span> %1                                  <span class="c"># ... then remove job 1 from the shell's job table: no SIGHUP sent</span>
+setsid python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &lt; /dev/null &amp;   <span class="c"># run in a brand-new session, detached from the terminal</span>
+</code></pre></div></div> <p>Each of these keeps the job alive but leaves you with no terminal to look at; you follow it with <code class="language-plaintext highlighter-rouge">tail -f train.log</code>. The better tool is a terminal multiplexer: <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> keeps the terminal itself alive on the server, so you can detach, log out and reattach later to the same screen. On a cluster, a scheduler runs jobs with no terminal at all (<a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>). A few systems are configured (through systemd’s <code class="language-plaintext highlighter-rouge">KillUserProcesses</code> setting) to kill all of a user’s processes at logout, which defeats every method above; Ubuntu’s default does not do this, and if your jobs die anyway, ask the admin.</p> <h2 id="exit-codes"><span class="nb-sec-num">3.3.5</span> Exit codes</h2> <p>Every process ends with an <strong>exit status</strong>, a number from 0 to 255. Zero means success; anything else is a failure whose meaning depends on the program. The shell stores the status of the last command in the variable <code class="language-plaintext highlighter-rouge">$?</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-c</span> <span class="s1">'import torch'</span><span class="p">;</span> <span class="nb">echo</span> <span class="nv">$?</span>     <span class="c"># 0 if the import worked, 1 if it raised an exception</span>
+<span class="nb">ls</span> /nonexistent<span class="p">;</span> <span class="nb">echo</span> <span class="nv">$?</span>              <span class="c"># 2: ls's code for a serious error</span>
+</code></pre></div></div> <p>Some values have a standard meaning:</p> <table> <thead> <tr> <th>Status</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td>0</td> <td>success</td> </tr> <tr> <td>1</td> <td>general error (an uncaught Python exception gives 1)</td> </tr> <tr> <td>2</td> <td>usage error in many tools</td> </tr> <tr> <td>126 / 127</td> <td>found but not executable / command not found</td> </tr> <tr> <td>128 + n</td> <td>killed by signal n: 130 = SIGINT (Ctrl-C), 137 = SIGKILL, 143 = SIGTERM</td> </tr> </tbody> </table> <p><strong>137 with no traceback almost always means the process was killed by SIGKILL</strong>, and if you did not send it, the out-of-memory killer probably did (next section). Exit codes are what the shell’s <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> (and) and its double-bar “or” operator test:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python train.py <span class="o">&amp;&amp;</span> python eval.py       <span class="c"># evaluate only if training exited with 0</span>
+./make_data.sh <span class="o">||</span> <span class="nb">echo</span> <span class="s1">'data step failed'</span>   <span class="c"># run the right side only if the left side failed</span>
+</code></pre></div></div> <p>In a pipeline, <code class="language-plaintext highlighter-rouge">$?</code> is the status of the last command only; <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> shows <code class="language-plaintext highlighter-rouge">set -o pipefail</code>, which fixes that in scripts.</p> <h2 id="memory-ram-the-page-cache-and-the-oom-killer"><span class="nb-sec-num">3.3.6</span> Memory: RAM, the page cache and the OOM killer</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>free <span class="nt">-h</span>
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>               total        used        free      shared  buff/cache   available
+Mem:           503Gi        61Gi       180Gi        12Gi       262Gi       430Gi
+Swap:          8.0Gi       0.5Gi       7.5Gi
+</code></pre></div></div> <p>Read the <strong>available</strong> column, not “free”. Linux uses otherwise idle RAM as a <strong>page cache</strong> for files you read recently (<code class="language-plaintext highlighter-rouge">buff/cache</code>): the second epoch over a dataset that fits in RAM reads from memory, not from disk. That cache is given back the moment programs need memory, so “free” is low on any healthy server and “available” is the real headroom. <strong>Swap</strong> is disk space used as overflow memory; a machine that is actively swapping becomes very slow for everyone.</p> <p>Per process, two numbers are reported:</p> <ul> <li> <strong>RSS</strong> (resident set size) is the physical RAM the process is using now. This is the number that matters.</li> <li> <strong>VSZ</strong> or VIRT is the virtual address space it has reserved. It can be enormous without meaning anything: a PyTorch process with CUDA initialised typically shows tens or hundreds of GB of virtual memory, because the CUDA driver reserves a large address range. Ignore it.</li> </ul> <p>When RAM and swap are exhausted, the kernel’s <strong>OOM killer</strong> picks a process (usually the largest) and sends it SIGKILL. There is no Python traceback, because Python never gets to run again. The only evidence is the exit status 137 and a line in the kernel log:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dmesg <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-i</span> <span class="nt">-E</span> <span class="s1">'out of memory|killed process'</span>   <span class="c"># may need sudo on recent Ubuntu</span>
+journalctl <span class="nt">-k</span> <span class="nt">--since</span> <span class="s1">'1 hour ago'</span> | <span class="nb">grep</span> <span class="nt">-i</span> oom       <span class="c"># the same kernel log through systemd</span>
+</code></pre></div></div> <p>Common causes in training: too many data loader workers, each holding its own copy of a big Python list of file names or annotations (reference counting touches the objects, so the memory that fork shared is gradually copied for each worker); a dataset cached in RAM per worker; an evaluation loop that keeps every prediction tensor on the CPU. Watch RSS grow with <code class="language-plaintext highlighter-rouge">htop</code> or <code class="language-plaintext highlighter-rouge">ps -o rss</code>, and in PyTorch, store large metadata as NumPy arrays rather than lists of Python objects. A related failure is the shared memory area <code class="language-plaintext highlighter-rouge">/dev/shm</code>, through which workers pass batches to the main process: inside Docker it defaults to 64 MB, which gives “bus error” or shared-memory errors from the data loader until you start the container with a larger <code class="language-plaintext highlighter-rouge">--shm-size</code> (<a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a>).</p> <h2 id="cpu-cores-load-and-being-nice"><span class="nb-sec-num">3.3.7</span> CPU: cores, load and being nice</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nproc</span>                     <span class="c"># logical CPU cores available to you, e.g. 64</span>
+<span class="nb">uptime</span>                    <span class="c"># ... load average: 23.10, 18.52, 12.07</span>
+</code></pre></div></div> <p>The <strong>load average</strong> is the average number of processes that are running or waiting to run (on Linux, also those in uninterruptible I/O wait) over the last 1, 5 and 15 minutes. Compare it to <code class="language-plaintext highlighter-rouge">nproc</code>: a load of 23 on 64 cores means spare capacity; a load of 130 on 64 cores means every process is waiting for a turn, and data loading in everyone’s training will slow down.</p> <p>Two causes of CPU overload are specific to ML:</p> <ul> <li> <strong>Thread oversubscription.</strong> PyTorch, NumPy and OpenCV each start a thread pool sized to all cores. Eight data loader workers that each start 64 threads on a 64-core machine fight over the cores and run slower than with one thread each. Set <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code> (and <code class="language-plaintext highlighter-rouge">torch.set_num_threads</code>) to a small number per process; <code class="language-plaintext highlighter-rouge">torchrun</code> sets <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS=1</code> when it starts several processes and you have not set it, for this reason.</li> <li> <strong>Too many workers on a shared box.</strong> <code class="language-plaintext highlighter-rouge">num_workers=32</code> per GPU on an eight-GPU machine shared by four people is 1,024 processes.</li> </ul> <p>To be considerate with background work such as preprocessing, lower its priority:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nice</span> <span class="nt">-n</span> 19 python preprocess.py         <span class="c"># start with the lowest CPU priority (niceness 0 to 19 for normal users)</span>
+renice <span class="nt">-n</span> 10 <span class="nt">-p</span> 48213                   <span class="c"># make a running process nicer</span>
+ionice <span class="nt">-c</span> 3 rsync <span class="nt">-a</span> src/ dst/          <span class="c"># disk I/O only when the disk is otherwise idle (depends on the I/O scheduler)</span>
+</code></pre></div></div> <p>Nice processes still use idle CPUs fully; they just yield when others need them. Normal users can raise niceness but not lower it again.</p> <h2 id="disk-space-inodes-and-who-is-using-it"><span class="nb-sec-num">3.3.8</span> Disk: space, inodes and who is using it</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>                     <span class="c"># free space per file system</span>
+<span class="nb">df</span> <span class="nt">-i</span>                     <span class="c"># free inodes per file system</span>
+<span class="nb">du</span> <span class="nt">-sh</span> ~/runs             <span class="c"># total size of a directory</span>
+<span class="nb">du</span> <span class="nt">-sh</span> <span class="nt">--</span> <span class="k">*</span> | <span class="nb">sort</span> <span class="nt">-h</span>     <span class="c"># size of everything here, smallest to largest</span>
+ncdu ~                    <span class="c"># optional: interactive browser of disk usage</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">du -sh -- *</code> lists each entry of the current directory; <code class="language-plaintext highlighter-rouge">sort -h</code> understands the K, M and G suffixes. A full disk makes training crash at the next checkpoint, often with a confusing error, and on a shared disk it breaks everyone’s jobs. Two less obvious ways to run out:</p> <ul> <li> <strong>Inodes.</strong> Each file uses one inode, and a file system has a fixed number of them. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while <code class="language-plaintext highlighter-rouge">df -h</code> still shows free space; writes then fail with “No space left on device”. Packing them into a few large files (HDF5, Zarr, WebDataset tar shards, LMDB) avoids this and is also much faster to read.</li> <li> <strong>Deleted but open.</strong> Deleting a 200 GB log that a running process is still writing to does not free the space until the process closes it. <code class="language-plaintext highlighter-rouge">lsof +L1</code> lists such files.</li> </ul> <p>Clean up <code class="language-plaintext highlighter-rouge">/tmp</code> and scratch space after your jobs, and keep checkpoints from failed runs only as long as you need them.</p> <h2 id="zombies-orphans-and-gpu-memory-that-will-not-go-away"><span class="nb-sec-num">3.3.9</span> Zombies, orphans and GPU memory that will not go away</h2> <p>A <strong>zombie</strong> (state <code class="language-plaintext highlighter-rouge">Z</code>) is a process that has exited but whose parent has not yet collected its exit status. It uses no memory or CPU, only an entry in the process table, and it cannot be killed because it is already dead; it disappears when its parent collects it or exits. A handful of zombies is harmless.</p> <p>An <strong>orphan</strong> is a live process whose parent died. The kernel re-parents it to PID 1 (or another designated process), and it keeps running. This is the important case on a GPU server: if the main training process is killed with <code class="language-plaintext highlighter-rouge">kill -9</code>, its data loader workers, or the extra processes of a multi-GPU launcher, can survive as orphans and keep holding GPU memory. <code class="language-plaintext highlighter-rouge">nvidia-smi</code> then shows memory in use and maybe no process you recognise.</p> <p>Find what holds the GPU and kill it:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv   <span class="c"># PIDs using each GPU</span>
+ps <span class="nt">-o</span> pid,ppid,user,etime,cmd <span class="nt">-p</span> 48213                         <span class="c"># who owns that PID and what it is</span>
+fuser <span class="nt">-v</span> /dev/nvidia<span class="k">*</span>                                          <span class="c"># every process with a GPU device open</span>
+lsof /dev/nvidia0                                              <span class="c"># the same for GPU 0</span>
+pkill <span class="nt">-u</span> alice <span class="nt">-f</span> train.py                                     <span class="c"># then SIGTERM your leftovers; -9 only if needed</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">fuser</code> and <code class="language-plaintext highlighter-rouge">lsof</code> catch processes that <code class="language-plaintext highlighter-rouge">nvidia-smi</code> does not list, such as orphaned workers that opened the device, and inside containers where <code class="language-plaintext highlighter-rouge">nvidia-smi</code> cannot map PIDs. You can only signal your own processes; if another user’s orphan holds a GPU, write to them or the admin. A process stuck in state <code class="language-plaintext highlighter-rouge">D</code> (uninterruptible wait, for example on a hung network file system) ignores even SIGKILL until the I/O returns. <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> continues with the GPU side.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.3.10</span> Cheat sheet</h2> <p>The commands from this note, for quick lookup.</p> <table> <thead> <tr> <th>Command</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ps -u alice -o pid,stat,etime,rss,cmd</code></td> <td>your processes with state, runtime and memory</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -a -f pattern</code></td> <td>PIDs and command lines that match (preview before pkill)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pstree -p alice</code></td> <td>your processes as a tree</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">top</code>, <code class="language-plaintext highlighter-rouge">htop</code> </td> <td>live view; sort by CPU (P) or memory (M)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cmd &amp;</code>, <code class="language-plaintext highlighter-rouge">jobs</code>, <code class="language-plaintext highlighter-rouge">fg</code>, <code class="language-plaintext highlighter-rouge">bg</code>, Ctrl-Z</td> <td>job control in one shell</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill PID</code></td> <td>SIGTERM: ask to exit cleanly</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill -9 PID</code></td> <td>SIGKILL: no cleanup; last resort</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nohup cmd &gt; log 2&gt;&amp;1 &amp;</code></td> <td>survive logout without a terminal (tmux is better)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo $?</code></td> <td>exit status of the last command (137 = killed by SIGKILL)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">free -h</code></td> <td>RAM; read the available column</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">dmesg -T</code> then grep for killed process</td> <td>find OOM-killer victims</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nproc</code>, <code class="language-plaintext highlighter-rouge">uptime</code> </td> <td>cores and load average</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nice -n 19 cmd</code>, <code class="language-plaintext highlighter-rouge">ionice -c 3 cmd</code> </td> <td>run politely at low priority</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">df -i</code> </td> <td>disk space and inodes</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">du -sh -- *</code> piped to <code class="language-plaintext highlighter-rouge">sort -h</code> </td> <td>what is using the space here</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">lsof +L1</code></td> <td>deleted files still held open</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>every process that has a GPU open</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: the lecture “Command-line Environment” covers job control, signals and terminal multiplexers.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: the chapter “Processes” (ps, top, jobs, signals, kill).</li> <li> <code class="language-plaintext highlighter-rouge">man 7 signal</code> lists every signal with its number and default action on your system; <code class="language-plaintext highlighter-rouge">man ps</code> documents all the STAT codes.</li> <li> <code class="language-plaintext highlighter-rouge">man proc</code> explains every file under <code class="language-plaintext highlighter-rouge">/proc</code>, including <code class="language-plaintext highlighter-rouge">status</code>, <code class="language-plaintext highlighter-rouge">fd</code> and <code class="language-plaintext highlighter-rouge">environ</code>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/linux/pipes-text/"><span>← previous</span>Pipes and Text Processing</a> <a class="nb-next" href="/notebooks/research/linux/users-scripts/"><span>next →</span>Users, Permissions and Scripts</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

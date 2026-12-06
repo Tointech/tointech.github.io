@@ -1,0 +1,848 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>SSH and Remote Servers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="SSH and Remote Servers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/gpu-server/ssh/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="SSH and Remote Servers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/gpu-server/ssh/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "SSH and Remote Servers",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/gpu-server/ssh/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/gpu-server">Working on a GPU server</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.4.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">SSH and Remote Servers</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/gpu-server/ssh/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/gpu-server/ssh/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#ssh</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.1</span><a href="#what-ssh-actually-is">What SSH actually is</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2</span><a href="#keys-instead-of-passwords">Keys instead of passwords</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.1</span><a href="#how-key-authentication-works">How key authentication works</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.2</span><a href="#making-a-key-and-installing-it">Making a key and installing it</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.3</span><a href="#the-agent-type-the-passphrase-once">The agent: type the passphrase once</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.4</span><a href="#permissions-that-sshd-insists-on">Permissions that sshd insists on</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3</span><a href="#the-config-file-short-names-and-jumps">The config file: short names and jumps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.1</span><a href="#why-proxyjump">Why ProxyJump</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.2</span><a href="#reusing-one-connection-optional">Reusing one connection (optional)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4</span><a href="#port-forwarding-for-jupyter-and-tensorboard">Port forwarding for Jupyter and TensorBoard</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4.1</span><a href="#local-forwarding-with--l">Local forwarding with -L</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5</span><a href="#copying-files-scp-rsync-sshfs">Copying files: scp, rsync, sshfs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.1</span><a href="#scp-for-one-off-copies">scp for one-off copies</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.2</span><a href="#rsync-for-anything-bigger">rsync for anything bigger</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.3</span><a href="#sshfs-mount-a-remote-directory">sshfs: mount a remote directory</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.6</span><a href="#vs-code-remote-ssh">VS Code Remote-SSH</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7</span><a href="#keeping-connections-alive-and-recovering-from-errors">Keeping connections alive and recovering from errors</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.1</span><a href="#dropped-connections">Dropped connections</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.2</span><a href="#reading-ssh-errors">Reading SSH errors</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.8</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The GPUs you train on are almost never under your desk. Every interaction with them, from typing a command to opening Jupyter to copying a dataset, goes through one encrypted connection: SSH. Set it up well once (keys instead of passwords, a config file with short host names, a jump through the gateway, a tunnel for Jupyter and TensorBoard, rsync for files) and the remote server feels local. Set it up badly and you type passwords twenty times a day and lose work to dropped connections.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> · <a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></p> <h2 id="what-ssh-actually-is"><span class="nb-sec-num">4.1.1</span> What SSH actually is</h2> <p>When you type <code class="language-plaintext highlighter-rouge">ssh alice@gpu-server</code>, two programs talk. On your laptop the <strong>client</strong> <code class="language-plaintext highlighter-rouge">ssh</code> opens a TCP connection to port 22 on the server. On the server a long-running program, the <strong>daemon</strong> <code class="language-plaintext highlighter-rouge">sshd</code>, is listening on that port. The two agree on a fresh encryption key (a Diffie-Hellman key exchange: both sides compute the same secret without ever sending it), and from then on every byte between them is encrypted and checked for tampering.</p> <p>Two questions must be answered before anything useful happens:</p> <ol> <li> <p><strong>Is this really the server I meant?</strong> The server proves its identity with its <em>host key</em>. The first time you connect, your client has never seen that key and asks you:</p> <div class="language-text highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>The authenticity of host 'gpu-server (10.0.0.5)' can't be established.
+ED25519 key fingerprint is SHA256:3f9k...
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+</code></pre></div> </div> <p>Answering <code class="language-plaintext highlighter-rouge">yes</code> stores the key in <code class="language-plaintext highlighter-rouge">~/.ssh/known_hosts</code>. Every later connection checks the server against that stored key. This is “trust on first use”: if your admin publishes the fingerprint, compare it.</p> </li> <li> <p><strong>Are you allowed in?</strong> You prove who you are with a password or, much better, with a <strong>key pair</strong>.</p> </li> </ol> <p>Once both are settled, <code class="language-plaintext highlighter-rouge">sshd</code> starts a process for your session on the server: your login shell (usually bash), attached to a <em>pseudo-terminal</em>, a fake terminal device that <code class="language-plaintext highlighter-rouge">sshd</code> connects to the encrypted channel. What you type travels to that shell; what programs print travels back. That shell is a child process of <code class="language-plaintext highlighter-rouge">sshd</code>, a detail that will matter a lot in <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>: when the connection dies, the shell and everything started from it are told to hang up.</p> <p>The same encrypted channel can carry more than a terminal: file transfers (scp, rsync, sftp), forwarded network ports (Jupyter in your laptop browser), and VS Code’s remote server. All of it is the same SSH connection underneath.</p> <h2 id="keys-instead-of-passwords"><span class="nb-sec-num">4.1.2</span> Keys instead of passwords</h2> <h3 id="how-key-authentication-works"><span class="nb-sec-num">4.1.2.1</span> How key authentication works</h3> <p>A key pair is two files. The <strong>private key</strong> stays on your laptop and never leaves it. The <strong>public key</strong> can be shown to anyone. You put the public key on the server, in <code class="language-plaintext highlighter-rouge">~/.ssh/authorized_keys</code>. When you connect, the server picks a challenge, your client signs it with the private key, and the server checks the signature with the public key. Only someone holding the private key can produce a valid signature, and the private key itself is never sent. That is why keys are safer than passwords (nothing to steal by watching the network, nothing to guess) and also more convenient (no typing).</p> <h3 id="making-a-key-and-installing-it"><span class="nb-sec-num">4.1.2.2</span> Making a key and installing it</h3> <p>Run these on your <strong>laptop</strong>, not on the server:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> ed25519 <span class="nt">-C</span> <span class="s2">"alice laptop"</span>      <span class="c"># make a key pair; ed25519 is the modern default type</span>
+<span class="nb">ls</span> <span class="nt">-l</span> ~/.ssh/                                <span class="c"># id_ed25519 (private) and id_ed25519.pub (public)</span>
+ssh-copy-id <span class="nt">-i</span> ~/.ssh/id_ed25519.pub alice@gpu-server   <span class="c"># append the public key to the server's authorized_keys</span>
+ssh alice@gpu-server                         <span class="c"># should now log in without the account password</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">ssh-keygen</code> asks for a <strong>passphrase</strong>. Use one. The passphrase encrypts the private key file, so a stolen laptop backup does not give away access to every server you use. The <code class="language-plaintext highlighter-rouge">-C</code> text is only a comment that helps you recognise the key later in <code class="language-plaintext highlighter-rouge">authorized_keys</code>.</p> <p>If <code class="language-plaintext highlighter-rouge">ssh-copy-id</code> is missing (older macOS), do the same by hand: copy the one line in <code class="language-plaintext highlighter-rouge">id_ed25519.pub</code> and append it to <code class="language-plaintext highlighter-rouge">~/.ssh/authorized_keys</code> on the server.</p> <p>One key per laptop is the usual habit. If a laptop is lost, you delete that one line from <code class="language-plaintext highlighter-rouge">authorized_keys</code> on each server and the other machines keep working.</p> <h3 id="the-agent-type-the-passphrase-once"><span class="nb-sec-num">4.1.2.3</span> The agent: type the passphrase once</h3> <p>A passphrase would be annoying if you typed it at every connection. The <strong>ssh-agent</strong> is a small background program that holds your decrypted key in memory for the session and signs challenges on your behalf.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">eval</span> <span class="s2">"</span><span class="si">$(</span>ssh-agent <span class="nt">-s</span><span class="si">)</span><span class="s2">"</span>        <span class="c"># start an agent (most desktops already run one; this is for bare shells)</span>
+ssh-add ~/.ssh/id_ed25519     <span class="c"># unlock the key once; asks for the passphrase</span>
+ssh-add <span class="nt">-l</span>                    <span class="c"># list keys the agent holds</span>
+</code></pre></div></div> <p>On macOS the system agent can remember the passphrase in the keychain (<code class="language-plaintext highlighter-rouge">ssh-add --apple-use-keychain ~/.ssh/id_ed25519</code> on recent macOS, plus <code class="language-plaintext highlighter-rouge">UseKeychain yes</code> in the config below).</p> <p>There is also <strong>agent forwarding</strong> (<code class="language-plaintext highlighter-rouge">ssh -A</code>), which lets the server use your laptop’s agent, for example to <code class="language-plaintext highlighter-rouge">git pull</code> from GitHub on the server with your laptop key. It is convenient but risky on a shared machine: anyone with root on that server can use your forwarded agent while you are connected. Prefer <code class="language-plaintext highlighter-rouge">ProxyJump</code> (below) for hopping between servers, and a separate deploy key on the server for Git if you can.</p> <h3 id="permissions-that-sshd-insists-on"><span class="nb-sec-num">4.1.2.4</span> Permissions that sshd insists on</h3> <p><code class="language-plaintext highlighter-rouge">sshd</code> refuses keys whose files other users could change, because then someone else could add their own key to your account. The safe settings, on the server (and the private key on your laptop):</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 ~/.ssh                    <span class="c"># only you can enter the directory</span>
+<span class="nb">chmod </span>600 ~/.ssh/authorized_keys    <span class="c"># only you can read and write</span>
+<span class="nb">chmod </span>600 ~/.ssh/id_ed25519         <span class="c"># private key: only you (on the laptop)</span>
+<span class="nb">chmod </span>644 ~/.ssh/id_ed25519.pub     <span class="c"># public key may be readable</span>
+</code></pre></div></div> <p>Your home directory itself must not be writable by group or others either (<code class="language-plaintext highlighter-rouge">chmod go-w ~</code>). These numbers are explained in <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>.</p> <h2 id="the-config-file-short-names-and-jumps"><span class="nb-sec-num">4.1.3</span> The config file: short names and jumps</h2> <p>Typing <code class="language-plaintext highlighter-rouge">ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5</code> every time is error-prone. <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> on your laptop gives each server a short name and remembers the options. Every SSH-based tool (scp, rsync, VS Code, git) reads it.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># ~/.ssh/config on the laptop</span>
+Host gateway
+    HostName gateway.example.edu
+    User alice
+
+Host gpu01
+    HostName 10.0.0.5          <span class="c"># the address as seen from the gateway</span>
+    User alice
+    ProxyJump gateway          <span class="c"># first connect to gateway, then hop to gpu01 through it</span>
+
+Host gpu02
+    HostName 10.0.0.6
+    User alice
+    ProxyJump gateway
+
+Host <span class="k">*</span>
+    IdentityFile ~/.ssh/id_ed25519
+    AddKeysToAgent <span class="nb">yes</span>         <span class="c"># add the key to the agent the first time you use it</span>
+    ServerAliveInterval 60     <span class="c"># send a keep-alive every 60 s</span>
+    ServerAliveCountMax 3      <span class="c"># give up after 3 unanswered keep-alives</span>
+</code></pre></div></div> <p>Now <code class="language-plaintext highlighter-rouge">ssh gpu01</code> does everything. Two rules about this file:</p> <ul> <li> <strong>First match wins</strong> for each option, reading top to bottom. Put specific <code class="language-plaintext highlighter-rouge">Host</code> blocks first and the catch-all <code class="language-plaintext highlighter-rouge">Host *</code> last.</li> <li> <code class="language-plaintext highlighter-rouge">HostName</code> is the real address; <code class="language-plaintext highlighter-rouge">Host</code> is only your nickname.</li> </ul> <h3 id="why-proxyjump"><span class="nb-sec-num">4.1.3.1</span> Why ProxyJump</h3> <p>Many labs and clusters expose a single <strong>gateway</strong> (also called bastion or login host) to the internet; the GPU machines live on a private network (addresses like <code class="language-plaintext highlighter-rouge">10.0.0.x</code>) that your laptop cannot reach directly. You could log into the gateway and then run <code class="language-plaintext highlighter-rouge">ssh gpu01</code> from there, but then your private key would have to live on the gateway, and file copies would need two steps.</p> <p><code class="language-plaintext highlighter-rouge">ProxyJump gateway</code> (or <code class="language-plaintext highlighter-rouge">ssh -J alice@gateway alice@10.0.0.5</code> on the command line) asks the gateway only to forward a raw TCP stream to <code class="language-plaintext highlighter-rouge">gpu01</code>. Your laptop then runs a second, end-to-end encrypted SSH session to <code class="language-plaintext highlighter-rouge">gpu01</code> <em>through</em> that stream. The gateway never sees your key or your traffic in the clear, and <code class="language-plaintext highlighter-rouge">scp file gpu01:</code> works in one step.</p> <h3 id="reusing-one-connection-optional"><span class="nb-sec-num">4.1.3.2</span> Reusing one connection (optional)</h3> <p>If the gateway asks for a one-time code (two-factor login), every new terminal, scp and rsync would ask again. Connection sharing lets later sessions ride on the first one:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># add inside "Host gateway" (or Host *)</span>
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p   <span class="c"># a socket file per user@host:port</span>
+    ControlPersist 10m               <span class="c"># keep the master open 10 min after the last session closes</span>
+</code></pre></div></div> <h2 id="port-forwarding-for-jupyter-and-tensorboard"><span class="nb-sec-num">4.1.4</span> Port forwarding for Jupyter and TensorBoard</h2> <p>Jupyter on the server listens on a network <strong>port</strong> (8888 by default), usually only on the server’s own loopback address <code class="language-plaintext highlighter-rouge">localhost</code>, which is invisible from outside. Opening that port to the network would expose a code-execution service to everyone on it. Instead, SSH can carry the port through the encrypted connection.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="SSH from a laptop through a gateway to a GPU server, with a local port forward carrying the browser's traffic to Jupyter"> <defs><marker id="ssh-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"></path></marker></defs> <rect class="fm" x="20" y="40" width="170" height="100" rx="6"></rect> <rect class="c1" x="20" y="40" width="170" height="100" rx="6"></rect> <text class="tb tc" x="105" y="62">laptop</text> <text class="ts tc" x="105" y="84">browser opens</text> <text class="ts tc" x="105" y="100">localhost:8888</text> <text class="ts tc" x="105" y="124">ssh client</text> <rect class="fm" x="245" y="40" width="150" height="100" rx="6"></rect> <rect class="cm" x="245" y="40" width="150" height="100" rx="6"></rect> <text class="tb tc" x="320" y="62">gateway</text> <text class="ts tc" x="320" y="84">public address</text> <text class="ts tc" x="320" y="100">forwards a TCP</text> <text class="ts tc" x="320" y="116">stream only</text> <rect class="fm" x="450" y="40" width="170" height="100" rx="6"></rect> <rect class="c3" x="450" y="40" width="170" height="100" rx="6"></rect> <text class="tb tc" x="535" y="62">gpu01 (10.0.0.5)</text> <text class="ts tc" x="535" y="84">sshd</text> <text class="ts tc" x="535" y="100">jupyter lab on</text> <text class="ts tc" x="535" y="116">localhost:8888</text> <line class="c1 thick" x1="190" y1="90" x2="243" y2="90" marker-end="url(#ssh-arrow)"></line> <line class="c1 thick" x1="395" y1="90" x2="448" y2="90" marker-end="url(#ssh-arrow)"></line> <text class="ts tc" x="217" y="32">port 22</text> <text class="ts tc" x="422" y="32">port 22</text> <path class="c2 thick dash" d="M105,140 L105,180 L535,180 L535,140"></path> <text class="t tc" x="320" y="200">ssh -L 8888:localhost:8888 gpu01</text> <text class="ts tc" x="320" y="220">the browser’s requests travel inside the encrypted session</text> <text class="ts tc" x="320" y="236">and come out on gpu01, where “localhost” means gpu01 itself</text> </svg> <figcaption>Figure 1. ProxyJump hops through the gateway with one end-to-end encrypted session; a local port forward (orange) carries traffic for port 8888 on the laptop to port 8888 on the GPU server.</figcaption> </figure> <h3 id="local-forwarding-with--l"><span class="nb-sec-num">4.1.4.1</span> Local forwarding with -L</h3> <p>The pattern is <code class="language-plaintext highlighter-rouge">-L local_port:target_host:target_port</code>. It means: “listen on <code class="language-plaintext highlighter-rouge">local_port</code> on my laptop; whatever connects there, carry it through SSH, and on the <em>server side</em> connect to <code class="language-plaintext highlighter-rouge">target_host:target_port</code>.” The target is resolved on the server, so <code class="language-plaintext highlighter-rouge">localhost</code> there means the server itself.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># on gpu01 (inside tmux, so it survives disconnects)</span>
+jupyter lab <span class="nt">--no-browser</span> <span class="nt">--port</span> 8888        <span class="c"># prints a URL with ?token=...</span>
+
+<span class="c"># on the laptop, in a second terminal</span>
+ssh <span class="nt">-N</span> <span class="nt">-L</span> 8888:localhost:8888 gpu01         <span class="c"># -N: no remote shell, only the tunnel</span>
+<span class="c"># now open http://localhost:8888 in the laptop browser and paste the token</span>
+</code></pre></div></div> <p>TensorBoard works the same way on its default port 6006:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tensorboard <span class="nt">--logdir</span> runs <span class="nt">--port</span> 6006       <span class="c"># on gpu01</span>
+ssh <span class="nt">-N</span> <span class="nt">-L</span> 6006:localhost:6006 gpu01         <span class="c"># on the laptop; open http://localhost:6006</span>
+</code></pre></div></div> <p>You can put forwards in the config so <code class="language-plaintext highlighter-rouge">ssh gpu01</code> always brings them up:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Host gpu01
+    LocalForward 8888 localhost:8888
+    LocalForward 6006 localhost:6006
+</code></pre></div></div> <p>Common problems:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">bind [127.0.0.1]:8888: Address already in use</code> means something on your laptop already uses 8888 (often a local Jupyter or an old tunnel). Pick another local port: <code class="language-plaintext highlighter-rouge">-L 8899:localhost:8888</code>, then browse to <code class="language-plaintext highlighter-rouge">localhost:8899</code>.</li> <li>On a shared server, another user’s Jupyter may already hold 8888, so yours starts on 8889 (Jupyter prints the port it chose). Forward the port it actually printed. Choosing a personal port number (say 8800 plus a number of your own) avoids the collision.</li> <li>On a cluster where the job runs on compute node <code class="language-plaintext highlighter-rouge">gpu07</code> that only the login node can reach, the target can be another host: <code class="language-plaintext highlighter-rouge">ssh -N -L 8888:gpu07:8888 login</code>. “gpu07” is resolved by the login node.</li> </ul> <p>There is also <strong>remote forwarding</strong> (<code class="language-plaintext highlighter-rouge">-R</code>), the mirror image: a port on the server is carried back to your laptop. You rarely need it for ML work.</p> <h2 id="copying-files-scp-rsync-sshfs"><span class="nb-sec-num">4.1.5</span> Copying files: scp, rsync, sshfs</h2> <h3 id="scp-for-one-off-copies"><span class="nb-sec-num">4.1.5.1</span> scp for one-off copies</h3> <p><code class="language-plaintext highlighter-rouge">scp</code> copies over SSH with <code class="language-plaintext highlighter-rouge">cp</code>-like syntax. A colon marks a remote path; a path after the colon without a leading <code class="language-plaintext highlighter-rouge">/</code> is relative to your remote home.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scp results.csv gpu01:~/project/          <span class="c"># laptop -&gt; server</span>
+scp gpu01:~/project/plots/loss.png <span class="nb">.</span>      <span class="c"># server -&gt; current directory on the laptop</span>
+scp <span class="nt">-r</span> configs/ gpu01:~/project/          <span class="c"># -r copies a directory recursively</span>
+</code></pre></div></div> <h3 id="rsync-for-anything-bigger"><span class="nb-sec-num">4.1.5.2</span> rsync for anything bigger</h3> <p><code class="language-plaintext highlighter-rouge">rsync</code> is the tool to reach for by default. It compares source and destination and only sends what differs: files with the same size and modification time are skipped, and changed files can be sent as differences. If a 50 GB copy dies at 80%, running the same command again continues instead of restarting.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rsync <span class="nt">-avP</span> data/ gpu01:~/project/data/        <span class="c"># copy contents of data/ into project/data/</span>
+rsync <span class="nt">-avP</span> <span class="nt">--dry-run</span> data/ gpu01:~/project/data/   <span class="c"># -n / --dry-run: show what would happen, change nothing</span>
+rsync <span class="nt">-avP</span> <span class="nt">--exclude</span> <span class="s1">'checkpoints/'</span> <span class="nt">--exclude</span> <span class="s1">'*.pt'</span> ./ gpu01:~/project/   <span class="c"># skip big files</span>
+rsync <span class="nt">-avP</span> gpu01:~/project/runs/ ./runs/      <span class="c"># pull results back</span>
+</code></pre></div></div> <p>The flags: <code class="language-plaintext highlighter-rouge">-a</code> (archive) recurses and keeps permissions, timestamps and symbolic links; <code class="language-plaintext highlighter-rouge">-v</code> lists files; <code class="language-plaintext highlighter-rouge">-P</code> shows progress and keeps partially transferred files so a restart can resume. Add <code class="language-plaintext highlighter-rouge">-z</code> to compress on slow links (it wastes CPU on already-compressed images or checkpoints).</p> <p><strong>The trailing slash matters.</strong> <code class="language-plaintext highlighter-rouge">rsync -a data/ dest/</code> copies the <em>contents</em> of <code class="language-plaintext highlighter-rouge">data</code> into <code class="language-plaintext highlighter-rouge">dest</code>. <code class="language-plaintext highlighter-rouge">rsync -a data dest/</code> creates <code class="language-plaintext highlighter-rouge">dest/data</code>. When in doubt, add <code class="language-plaintext highlighter-rouge">--dry-run</code> first.</p> <p><strong><code class="language-plaintext highlighter-rouge">--delete</code> is destructive.</strong> It removes files in the destination that are not in the source, which makes it a mirror. Swap source and destination by mistake and it deletes your results. Always run it with <code class="language-plaintext highlighter-rouge">--dry-run</code> once and read the list.</p> <h3 id="sshfs-mount-a-remote-directory"><span class="nb-sec-num">4.1.5.3</span> sshfs: mount a remote directory</h3> <p><code class="language-plaintext highlighter-rouge">sshfs</code> (install it first; on macOS it needs macFUSE) makes a remote directory appear as a local folder, so a local editor or image viewer can open remote files:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/mnt/gpu01
+sshfs gpu01:/home/alice/project ~/mnt/gpu01   <span class="c"># mount</span>
+fusermount <span class="nt">-u</span> ~/mnt/gpu01                     <span class="c"># unmount on Linux (use umount on macOS)</span>
+</code></pre></div></div> <p>Every file access becomes a network round trip, so it is fine for browsing plots and logs and terrible for training data or <code class="language-plaintext highlighter-rouge">git status</code> on a big repository. Never point a training job at an sshfs mount.</p> <h2 id="vs-code-remote-ssh"><span class="nb-sec-num">4.1.6</span> VS Code Remote-SSH</h2> <p>The VS Code <strong>Remote-SSH</strong> extension reads your <code class="language-plaintext highlighter-rouge">~/.ssh/config</code>, connects to a host, installs a small VS Code server in <code class="language-plaintext highlighter-rouge">~/.vscode-server</code> on the remote machine, and runs the language server, Python extension and terminals <em>there</em>. The editor window on your laptop is only the display. You edit remote files at local speed and the Python interpreter, linting and debugging use the server’s environment.</p> <p>Things to know:</p> <ul> <li>It needs the same working SSH setup as above (keys, ProxyJump). If <code class="language-plaintext highlighter-rouge">ssh gpu01</code> works in a terminal, VS Code will work.</li> <li>The VS Code server and its extensions take a few hundred MB in your home directory and can hit a small home quota. They also keep running processes on the server; on a shared login node, close the window when you are done.</li> <li>VS Code terminals are not a safe place for a 3-day training run: they end when the window or connection closes for long enough. Start long jobs in tmux or through the scheduler, then watch them from VS Code.</li> </ul> <h2 id="keeping-connections-alive-and-recovering-from-errors"><span class="nb-sec-num">4.1.7</span> Keeping connections alive and recovering from errors</h2> <h3 id="dropped-connections"><span class="nb-sec-num">4.1.7.1</span> Dropped connections</h3> <p>Wi-Fi changes, laptop sleep and NAT routers that forget idle connections all kill SSH sessions. <code class="language-plaintext highlighter-rouge">ServerAliveInterval 60</code> in the config makes the client send a small keep-alive every minute, which keeps routers from dropping an idle connection and detects a dead one within about three minutes instead of hanging forever. For a truly mobile connection (trains, roaming), <code class="language-plaintext highlighter-rouge">mosh</code> is an optional alternative that survives IP changes.</p> <p>A frozen session (the network died, the terminal no longer reacts) can be killed from the client side with the escape sequence: press Enter, then <code class="language-plaintext highlighter-rouge">~</code> then <code class="language-plaintext highlighter-rouge">.</code>. This closes the client immediately.</p> <p>Whatever you were running in that shell got a hangup signal. The cure is not a better connection but running work inside tmux: see <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>.</p> <h3 id="reading-ssh-errors"><span class="nb-sec-num">4.1.7.2</span> Reading SSH errors</h3> <p>Most problems become clear with verbose output: <code class="language-plaintext highlighter-rouge">ssh -v gpu01</code> prints each step (which config applied, which keys were offered, what the server answered). The common messages:</p> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">Permission denied (publickey)</code></strong>: the server did not accept any key offered. Check that the public key is in the server’s <code class="language-plaintext highlighter-rouge">authorized_keys</code>, that permissions are as above, and in <code class="language-plaintext highlighter-rouge">ssh -v</code> output which key file was actually offered.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: UNPROTECTED PRIVATE KEY FILE!</code></strong>: your private key is readable by others; ssh refuses to use it. Fix with <code class="language-plaintext highlighter-rouge">chmod 600 ~/.ssh/id_ed25519</code>.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></strong>: the server’s host key differs from the one in <code class="language-plaintext highlighter-rouge">known_hosts</code>. Usually the machine was reinstalled; rarely, someone is intercepting the connection. Ask the admin to confirm, then remove the old entry with <code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code> (or the IP) and connect again. Do not just delete the whole <code class="language-plaintext highlighter-rouge">known_hosts</code> file.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Too many authentication failures</code></strong>: the agent offered many keys and the server stopped after its limit. Add <code class="language-plaintext highlighter-rouge">IdentitiesOnly yes</code> to the host’s config block so only the listed <code class="language-plaintext highlighter-rouge">IdentityFile</code> is tried.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Connection timed out</code></strong> versus <strong><code class="language-plaintext highlighter-rouge">Connection refused</code></strong>: a timeout means nothing answered at all (wrong address, a firewall, or you need the gateway or VPN); refused means the machine answered but nothing listens on that port (sshd down or a different port).</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">4.1.8</span> Cheat sheet</h2> <p>The commands below cover nearly all daily SSH work; host names refer to the config file above.</p> <table> <thead> <tr> <th>command</th> <th>what it does</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -t ed25519</code></td> <td>make a key pair (set a passphrase)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-copy-id gpu01</code></td> <td>install your public key on the server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-add ~/.ssh/id_ed25519</code></td> <td>unlock the key in the agent once per session</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01</code></td> <td>log in using the config entry</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -J alice@gateway alice@10.0.0.5</code></td> <td>hop through a gateway without a config file</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -v gpu01</code></td> <td>verbose: see why a login fails</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -N -L 8888:localhost:8888 gpu01</code></td> <td>tunnel only: remote port 8888 to laptop port 8888</td> </tr> <tr> <td>Enter then <code class="language-plaintext highlighter-rouge">~.</code> </td> <td>kill a frozen session from the client</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scp file gpu01:~/dir/</code></td> <td>copy one file to the server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP src/ gpu01:~/dst/</code></td> <td>resumable, incremental copy of a directory</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP --dry-run ...</code></td> <td>preview what rsync would change</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sshfs gpu01:/path ~/mnt/gpu01</code></td> <td>mount a remote directory locally</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fusermount -u ~/mnt/gpu01</code></td> <td>unmount it (Linux)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code></td> <td>forget a changed host key (after confirming)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chmod 700 ~/.ssh</code></td> <td>fix directory permissions sshd requires</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01 nvidia-smi</code></td> <td>run one command remotely and return</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education</a>: the “Command-line Environment” lecture covers SSH keys, config, port forwarding and file copying, with exercises.</li> <li> <a href="https://www.openssh.com/manual.html" rel="external nofollow noopener" target="_blank">OpenSSH manual pages</a>: the reference for <code class="language-plaintext highlighter-rouge">ssh</code>, <code class="language-plaintext highlighter-rouge">ssh_config</code> (every config option above), <code class="language-plaintext highlighter-rouge">ssh-keygen</code> and <code class="language-plaintext highlighter-rouge">sshd</code>. Locally: <code class="language-plaintext highlighter-rouge">man ssh_config</code>.</li> <li> <a href="https://code.visualstudio.com/docs/remote/ssh" rel="external nofollow noopener" target="_blank">VS Code: Remote Development using SSH</a>: setup and troubleshooting for Remote-SSH.</li> <li> <code class="language-plaintext highlighter-rouge">man rsync</code>: the sections on the trailing slash and on <code class="language-plaintext highlighter-rouge">--delete</code> are worth reading once.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">The Linux Command Line (William Shotts)</a>: free book; the networking chapter introduces ssh, scp and sftp.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> <li><a href="/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/linux/users-scripts/"><span>← previous</span>Users, Permissions and Scripts</a> <a class="nb-next" href="/notebooks/research/gpu-server/tmux/"><span>next →</span>tmux and Long-Running Jobs</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

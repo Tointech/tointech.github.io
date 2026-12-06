@@ -1,0 +1,890 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Users, Permissions and Scripts · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Users, Permissions and Scripts · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/linux/users-scripts/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Users, Permissions and Scripts · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/linux/users-scripts/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Users, Permissions and Scripts",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/linux/users-scripts/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/linux">Linux and the command line</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.3.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Users, Permissions and Scripts</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/linux/users-scripts/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/linux/users-scripts/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#linux</span><span class="nb-tag">#scripting</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.1</span><a href="#users-and-groups">Users and groups</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2</span><a href="#permission-bits">Permission bits</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.1</span><a href="#what-r-w-and-x-mean-for-files-and-directories">What r, w and x mean for files and directories</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.2</span><a href="#chmod-chown-and-chgrp">chmod, chown and chgrp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.3</span><a href="#why-not-just-use-sudo">Why not just use sudo</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.4</span><a href="#umask-default-permissions-of-new-files">umask: default permissions of new files</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.5</span><a href="#a-shared-project-directory-for-the-lab">A shared project directory for the lab</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.3</span><a href="#environment-variables">Environment variables</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.3.1</span><a href="#cuda_visible_devices">CUDA_VISIBLE_DEVICES</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4</span><a href="#writing-a-bash-script">Writing a bash script</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.1</span><a href="#arguments">Arguments</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.2</span><a href="#set--euo-pipefail-fail-loudly">set -euo pipefail: fail loudly</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.3</span><a href="#quote-your-variables">Quote your variables</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4.4</span><a href="#conditions-and-loops">Conditions and loops</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5</span><a href="#a-script-that-launches-a-sweep">A script that launches a sweep</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.6</span><a href="#cron-periodic-jobs">cron: periodic jobs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A GPU server is shared, and Linux decides who may read, change or run every file through a small permission system that is worth understanding once: it explains “Permission denied”, why your labmate cannot open the dataset you prepared, and why <code class="language-plaintext highlighter-rouge">sudo</code> is not the answer. The same note covers environment variables (how <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> actually works) and bash scripts, which turn a sequence of commands you typed by hand into a repeatable experiment: a sweep over seeds that runs the same way every time and records which code produced it.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a> · <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a> · <a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> · <a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></p> <h2 id="users-and-groups"><span class="nb-sec-num">3.4.1</span> Users and groups</h2> <p>Every process runs as a <strong>user</strong>, and every file belongs to one user and one <strong>group</strong>. A group is a named set of users, such as everyone in a lab. Internally users and groups are numbers (UID and GID); names are looked up in <code class="language-plaintext highlighter-rouge">/etc/passwd</code> and <code class="language-plaintext highlighter-rouge">/etc/group</code> or, on many institutional servers, in a central directory (LDAP).</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">whoami</span>                 <span class="c"># your user name: alice</span>
+<span class="nb">id</span>                     <span class="c"># uid=1001(alice) gid=1001(alice) groups=1001(alice),1005(mil-lab)</span>
+<span class="nb">groups </span>bob             <span class="c"># the groups another user belongs to</span>
+getent passwd alice    <span class="c"># alice:x:1001:1001:Alice:/home/alice:/bin/bash</span>
+getent group mil-lab   <span class="c"># mil-lab:x:1005:alice,bob,carol</span>
+</code></pre></div></div> <p>The <code class="language-plaintext highlighter-rouge">getent passwd</code> line has seven fields separated by colons: name, a placeholder for the password (stored elsewhere), UID, primary GID, a comment, the home directory and the login shell. UID 0 is <strong>root</strong>, the administrator, for whom permission checks are skipped. When an admin adds you to a group, the change applies to new login sessions only: log out and back in (or open a new SSH connection) before <code class="language-plaintext highlighter-rouge">id</code> shows it.</p> <h2 id="permission-bits"><span class="nb-sec-num">3.4.2</span> Permission bits</h2> <p><code class="language-plaintext highlighter-rouge">ls -l</code> shows who may do what:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rwxr-x--- 1 alice mil-lab 2154 Dec  6 11:02 sweep.sh
+drwxrwsr-x 4 alice mil-lab 4096 Dec  6 09:40 shared_data
+</code></pre></div></div> <p>After the type character (<code class="language-plaintext highlighter-rouge">-</code> file, <code class="language-plaintext highlighter-rouge">d</code> directory) come nine bits in three groups of three. The first triple applies to the file’s owner, the second to members of the file’s group, the third to everyone else (“others”). Linux checks only one triple: if you are the owner it uses the first, else if you are in the group the second, else the third.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 190" width="560" role="img" aria-label="The permission string rwxr-x--- split into owner, group and others, each converted to an octal digit: 7, 5, 0"> <text class="tb tc" x="120" y="24">owner</text> <text class="tb tc" x="280" y="24">group</text> <text class="tb tc" x="440" y="24">others</text> <rect class="f1" fill-opacity="0.25" x="45" y="36" width="50" height="40"></rect> <rect class="f1" fill-opacity="0.25" x="95" y="36" width="50" height="40"></rect> <rect class="f1" fill-opacity="0.25" x="145" y="36" width="50" height="40"></rect> <rect class="f2" fill-opacity="0.25" x="205" y="36" width="50" height="40"></rect> <rect class="fm" x="255" y="36" width="50" height="40"></rect> <rect class="f2" fill-opacity="0.25" x="305" y="36" width="50" height="40"></rect> <rect class="fm" x="365" y="36" width="50" height="40"></rect> <rect class="fm" x="415" y="36" width="50" height="40"></rect> <rect class="fm" x="465" y="36" width="50" height="40"></rect> <text class="tb tc" x="70" y="62">r</text> <text class="tb tc" x="120" y="62">w</text> <text class="tb tc" x="170" y="62">x</text> <text class="tb tc" x="230" y="62">r</text> <text class="tb tc" x="280" y="62">-</text> <text class="tb tc" x="330" y="62">x</text> <text class="tb tc" x="390" y="62">-</text> <text class="tb tc" x="440" y="62">-</text> <text class="tb tc" x="490" y="62">-</text> <text class="ts tc" x="70" y="94">4</text> <text class="ts tc" x="120" y="94">2</text> <text class="ts tc" x="170" y="94">1</text> <text class="ts tc" x="230" y="94">4</text> <text class="ts tc" x="280" y="94">2</text> <text class="ts tc" x="330" y="94">1</text> <text class="ts tc" x="390" y="94">4</text> <text class="ts tc" x="440" y="94">2</text> <text class="ts tc" x="490" y="94">1</text> <text class="t tc" x="120" y="124">4+2+1 = 7</text> <text class="t tc" x="280" y="124">4+0+1 = 5</text> <text class="t tc" x="440" y="124">0+0+0 = 0</text> <text class="tb tc" x="280" y="160">chmod 750 sweep.sh</text> <text class="ts tc" x="280" y="180">owner: read, write, run · group: read, run · others: nothing</text> </svg> <figcaption>Figure 1. Each triple of permission bits is a binary number: read = 4, write = 2, execute = 1. Adding the bits that are set gives one octal digit per triple, so rwxr-x--- is 750.</figcaption> </figure> <h3 id="what-r-w-and-x-mean-for-files-and-directories"><span class="nb-sec-num">3.4.2.1</span> What r, w and x mean for files and directories</h3> <p>The same letters mean different things on a directory, and the directory meanings explain most surprises:</p> <table> <thead> <tr> <th>Bit</th> <th>On a file</th> <th>On a directory</th> </tr> </thead> <tbody> <tr> <td>r</td> <td>read the contents</td> <td>list the names inside (<code class="language-plaintext highlighter-rouge">ls</code>)</td> </tr> <tr> <td>w</td> <td>change the contents</td> <td>create, delete and rename entries inside</td> </tr> <tr> <td>x</td> <td>run it as a program</td> <td>enter it (<code class="language-plaintext highlighter-rouge">cd</code>) and reach files inside by name</td> </tr> </tbody> </table> <p>Two consequences. First, <strong>deleting a file is a write to its directory</strong>, not to the file: you can delete a read-only file in your own directory, and you cannot delete a file you own if it sits in a directory you cannot write. Second, to read <code class="language-plaintext highlighter-rouge">/data/shared/images/img1.jpg</code> you need <code class="language-plaintext highlighter-rouge">x</code> on every directory along the path and <code class="language-plaintext highlighter-rouge">r</code> on the file; one directory without <code class="language-plaintext highlighter-rouge">x</code> for your group blocks everything below it.</p> <h3 id="chmod-chown-and-chgrp"><span class="nb-sec-num">3.4.2.2</span> chmod, chown and chgrp</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>750 sweep.sh          <span class="c"># set all bits at once in octal</span>
+<span class="nb">chmod </span>u+x sweep.sh          <span class="c"># symbolic: add execute for the user (owner)</span>
+<span class="nb">chmod </span>g+w,o-rwx notes.md    <span class="c"># group may write; others lose everything</span>
+<span class="nb">chmod </span>600 ~/.ssh/id_ed25519 <span class="c"># private key: only you may read or write it</span>
+<span class="nb">chgrp </span>mil-lab results/      <span class="c"># change the group (to a group you belong to)</span>
+<span class="nb">sudo chown </span>bob file         <span class="c"># change the owner: only root may do this</span>
+</code></pre></div></div> <p>The common octal values are 644 (files: you write, everyone reads), 755 (programs and directories: everyone may read and enter), 600 and 700 (private), 664 and 775 (shared with your group).</p> <p><strong><code class="language-plaintext highlighter-rouge">chmod -R</code> is a sharp tool.</strong> <code class="language-plaintext highlighter-rouge">chmod -R 777 project/</code> (often suggested online to “fix” a permission error) makes every file writable by every user on the machine, and marks every data file executable. <code class="language-plaintext highlighter-rouge">chmod -R 755</code> does the second too. To open a tree to your group safely, use capital <code class="language-plaintext highlighter-rouge">X</code>, which adds execute only to directories (and to files that are already executable):</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod</span> <span class="nt">-R</span> g+rwX,o-rwx project/   <span class="c"># group may read and write everything and enter every directory</span>
+</code></pre></div></div> <h3 id="why-not-just-use-sudo"><span class="nb-sec-num">3.4.2.3</span> Why not just use sudo</h3> <p><code class="language-plaintext highlighter-rouge">sudo cmd</code> runs <code class="language-plaintext highlighter-rouge">cmd</code> as root, if the admin has allowed it for you (<code class="language-plaintext highlighter-rouge">sudo -l</code> lists what you may run). It is logged, and on a shared server most users do not have it at all. Even where you do, using it to get past an error usually creates a bigger problem:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">sudo pip install</code> writes into the system Python that the operating system’s own tools use, and can break them. Install into an environment instead (<a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a>).</li> <li>Files created with <code class="language-plaintext highlighter-rouge">sudo</code> belong to root. Run a training script once with <code class="language-plaintext highlighter-rouge">sudo</code> and its output directory, caches and checkpoints are root’s; your next normal run fails with “Permission denied” when it tries to write there.</li> <li>A mistake made as root has no limits: <code class="language-plaintext highlighter-rouge">sudo rm -rf</code> in the wrong directory deletes other users’ work and the system itself.</li> </ul> <p>The right fix for “Permission denied” is almost always to find out which bit is missing (<code class="language-plaintext highlighter-rouge">ls -ld</code> on the file and each parent directory, <code class="language-plaintext highlighter-rouge">id</code> for your groups) and fix that bit, or ask the owner.</p> <h3 id="umask-default-permissions-of-new-files"><span class="nb-sec-num">3.4.2.4</span> umask: default permissions of new files</h3> <p>New files do not get the permissions from nowhere. Programs ask for 666 (read and write for all) on files and 777 on directories, and the kernel removes the bits set in your <strong>umask</strong>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">umask</span>          <span class="c"># typically 0022 or 0002</span>
+<span class="nb">umask </span>002      <span class="c"># set it for this shell (put it in ~/.bashrc to keep it)</span>
+</code></pre></div></div> <p>With umask 022, new files are 644 and directories 755: your group can read but not write. With 002, files are 664 and directories 775: your group can also write.</p> <h3 id="a-shared-project-directory-for-the-lab"><span class="nb-sec-num">3.4.2.5</span> A shared project directory for the lab</h3> <p>Suppose the lab shares a preprocessed dataset and a results folder. The goal: everyone in <code class="language-plaintext highlighter-rouge">mil-lab</code> can read and add files, others cannot see them, and new files stay shared without anyone running <code class="language-plaintext highlighter-rouge">chmod</code> again.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> /data/projects/mil
+<span class="nb">chgrp</span> <span class="nt">-R</span> mil-lab /data/projects/mil         <span class="c"># the lab's group owns the tree</span>
+<span class="nb">chmod</span> <span class="nt">-R</span> g+rwX,o-rwx /data/projects/mil     <span class="c"># group may read, write and enter; others nothing</span>
+find /data/projects/mil <span class="nt">-type</span> d <span class="nt">-exec</span> <span class="nb">chmod </span>g+s <span class="o">{}</span> +   <span class="c"># setgid on every directory</span>
+</code></pre></div></div> <p>and every member puts <code class="language-plaintext highlighter-rouge">umask 002</code> in their <code class="language-plaintext highlighter-rouge">~/.bashrc</code>. The <strong>setgid bit</strong> on a directory (shown as <code class="language-plaintext highlighter-rouge">s</code> in the group triple, as in <code class="language-plaintext highlighter-rouge">drwxrwsr-x</code>, octal 2775) makes new files and subdirectories inherit the directory’s group instead of the creator’s primary group. Without it, a file Bob creates belongs to group <code class="language-plaintext highlighter-rouge">bob</code>, and nobody else can change it. For finer control, access control lists (<code class="language-plaintext highlighter-rouge">setfacl -m u:bob:rx file</code>, <code class="language-plaintext highlighter-rouge">getfacl file</code>) grant rights to individual users, where the file system supports them.</p> <p><code class="language-plaintext highlighter-rouge">/tmp</code> shows one more bit: <code class="language-plaintext highlighter-rouge">ls -ld /tmp</code> prints <code class="language-plaintext highlighter-rouge">drwxrwxrwt</code>. Everyone may create files there, and the <strong>sticky bit</strong> (<code class="language-plaintext highlighter-rouge">t</code>) means only a file’s owner may delete or rename it, so users cannot delete each other’s temporary files.</p> <h2 id="environment-variables"><span class="nb-sec-num">3.4.3</span> Environment variables</h2> <p>Every process carries a list of <code class="language-plaintext highlighter-rouge">NAME=value</code> strings, its <strong>environment</strong>, which it received as a copy from its parent. Programs read it for configuration that is not on the command line: where to find things, how many threads to use, which GPUs to see.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">"</span>                  <span class="c"># read one variable</span>
+<span class="nb">printenv </span>PATH                 <span class="c"># same, for an environment variable</span>
+<span class="nb">env</span>                           <span class="c"># the whole environment of a new process</span>
+<span class="nb">export </span><span class="nv">WANDB_MODE</span><span class="o">=</span>offline     <span class="c"># set a variable and mark it for export to child processes</span>
+<span class="nb">unset </span>WANDB_MODE              <span class="c"># remove it</span>
+<span class="nv">OMP_NUM_THREADS</span><span class="o">=</span>4 python train.py   <span class="c"># set it for this one command only</span>
+</code></pre></div></div> <p>A plain assignment such as <code class="language-plaintext highlighter-rouge">RUN=a3</code> creates a <em>shell variable</em>, visible only inside the current shell. <code class="language-plaintext highlighter-rouge">export</code> marks it to be copied into the environment of every program the shell starts afterwards. Because each child gets a copy, a child can never change its parent’s environment: a script that runs <code class="language-plaintext highlighter-rouge">export CUDA_VISIBLE_DEVICES=1</code> affects only itself and its own children. To change the current shell, <code class="language-plaintext highlighter-rouge">source</code> the file instead of running it.</p> <h3 id="cuda_visible_devices"><span class="nb-sec-num">3.4.3.1</span> CUDA_VISIBLE_DEVICES</h3> <p>The CUDA runtime reads <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> when a process first initialises CUDA, and hides every GPU not listed. The visible GPUs are <strong>renumbered from 0</strong>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>2,3 python train.py   <span class="c"># the process sees two GPUs, as cuda:0 and cuda:1</span>
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span> python train.py      <span class="c"># empty: no GPU visible at all (useful for CPU-only tests)</span>
+<span class="nb">export </span><span class="nv">CUDA_DEVICE_ORDER</span><span class="o">=</span>PCI_BUS_ID        <span class="c"># number GPUs in the same order as nvidia-smi</span>
+</code></pre></div></div> <p>Inside that first process, <code class="language-plaintext highlighter-rouge">torch.cuda.device_count()</code> returns 2 and <code class="language-plaintext highlighter-rouge">cuda:0</code> is physical GPU 2. This is the simplest way to share a machine: pick free GPUs with <code class="language-plaintext highlighter-rouge">nvidia-smi</code>, and pin each run to them. By default CUDA may order GPUs “fastest first”, which on a machine with mixed GPU models can differ from the PCI order that <code class="language-plaintext highlighter-rouge">nvidia-smi</code> uses; <code class="language-plaintext highlighter-rouge">CUDA_DEVICE_ORDER=PCI_BUS_ID</code> makes the two numberings agree. Setting the variable inside Python works only before CUDA is initialised (before the first <code class="language-plaintext highlighter-rouge">torch.cuda</code> call), so set it on the command line. <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> shows how to find free GPUs.</p> <p>Other variables worth setting in <code class="language-plaintext highlighter-rouge">~/.bashrc</code> on a server:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">HF_HOME</span><span class="o">=</span>/scratch/alice/hf          <span class="c"># Hugging Face models and datasets cache (example path)</span>
+<span class="nb">export </span><span class="nv">TORCH_HOME</span><span class="o">=</span>/scratch/alice/torch    <span class="c"># torchvision and torch.hub weights</span>
+<span class="nb">export </span><span class="nv">PIP_CACHE_DIR</span><span class="o">=</span>/scratch/alice/pip   <span class="c"># pip's download cache</span>
+</code></pre></div></div> <p>These caches grow to hundreds of gigabytes and, by default, live under your home directory, which on many servers is a small network disk with a quota. Secrets such as API tokens belong in a file only you can read (<code class="language-plaintext highlighter-rouge">chmod 600 ~/.env</code>), loaded by your code or with <code class="language-plaintext highlighter-rouge">source</code>, never in a script you commit to Git (<a class="wikilink" href="/notebooks/research/tools/git-cli/">Git on the Command Line</a>).</p> <h2 id="writing-a-bash-script"><span class="nb-sec-num">3.4.4</span> Writing a bash script</h2> <p>A script is a text file of shell commands. Here is the smallest useful one, <code class="language-plaintext highlighter-rouge">hello.sh</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="c"># hello.sh: print a greeting and the GPUs on this machine</span>
+<span class="nb">echo</span> <span class="s2">"hello from </span><span class="si">$(</span><span class="nb">hostname</span><span class="si">)</span><span class="s2">"</span>
+nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>index,name,memory.used <span class="nt">--format</span><span class="o">=</span>csv
+</code></pre></div></div> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod</span> +x hello.sh      <span class="c"># mark it executable</span>
+./hello.sh             <span class="c"># run it (./ because the current directory is not on PATH)</span>
+bash hello.sh          <span class="c"># also works without the x bit: bash reads the file</span>
+</code></pre></div></div> <p>The first line, the <strong>shebang</strong> <code class="language-plaintext highlighter-rouge">#!</code>, tells the kernel which interpreter runs the file. <code class="language-plaintext highlighter-rouge">#!/usr/bin/env bash</code> finds <code class="language-plaintext highlighter-rouge">bash</code> on <code class="language-plaintext highlighter-rouge">PATH</code>, which is more portable than a fixed path. Without a shebang, or when run as <code class="language-plaintext highlighter-rouge">sh script.sh</code>, the file may be run by <code class="language-plaintext highlighter-rouge">sh</code>, which on Ubuntu is <code class="language-plaintext highlighter-rouge">dash</code>, a smaller shell where arrays and other bash features fail with confusing errors. A script runs in a new child process: its <code class="language-plaintext highlighter-rouge">cd</code> and its variables vanish when it ends.</p> <h3 id="arguments"><span class="nb-sec-num">3.4.4.1</span> Arguments</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">echo</span> <span class="s2">"script name: </span><span class="nv">$0</span><span class="s2">"</span>
+<span class="nb">echo</span> <span class="s2">"first argument: </span><span class="nv">$1</span><span class="s2">, second: </span><span class="nv">$2</span><span class="s2">"</span>
+<span class="nb">echo</span> <span class="s2">"number of arguments: $#"</span>
+<span class="nb">echo</span> <span class="s2">"all arguments: </span><span class="nv">$@</span><span class="s2">"</span>
+<span class="nv">OUT</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span><span class="k">:-</span><span class="nv">runs</span><span class="p">/default</span><span class="k">}</span>         <span class="c"># $1 if given, otherwise a default</span>
+<span class="nv">EXP</span><span class="o">=</span><span class="k">${</span><span class="nv">2</span>:?need<span class="p"> an experiment name</span><span class="k">}</span>   <span class="c"># stop with this message if $2 is missing or empty</span>
+</code></pre></div></div> <p>To pass all arguments on to another program unchanged, write <code class="language-plaintext highlighter-rouge">"$@"</code> with the quotes: <code class="language-plaintext highlighter-rouge">python train.py "$@"</code> keeps an argument like <code class="language-plaintext highlighter-rouge">--name "my run"</code> as one argument.</p> <h3 id="set--euo-pipefail-fail-loudly"><span class="nb-sec-num">3.4.4.2</span> set -euo pipefail: fail loudly</h3> <p>By default bash keeps going after a command fails. A script that fails to create the output directory then trains for a day and crashes when it saves, or worse, a failed <code class="language-plaintext highlighter-rouge">cd</code> leaves you in the wrong directory and the next <code class="language-plaintext highlighter-rouge">rm</code> deletes the wrong files. Start every script with:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">set</span> <span class="nt">-euo</span> pipefail
+</code></pre></div></div> <ul> <li> <code class="language-plaintext highlighter-rouge">-e</code>: exit as soon as a command fails (non-zero status). Commands tested by <code class="language-plaintext highlighter-rouge">if</code>, <code class="language-plaintext highlighter-rouge">while</code>, <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> or the double-bar “or” are exempt, since their failure is expected.</li> <li> <code class="language-plaintext highlighter-rouge">-u</code>: using an unset variable is an error instead of an empty string. This catches typos like <code class="language-plaintext highlighter-rouge">$OTUDIR</code>.</li> <li> <code class="language-plaintext highlighter-rouge">-o pipefail</code>: a pipeline fails if any stage fails, not only the last one (<a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a> explains exit codes).</li> </ul> <p>Two gotchas. <code class="language-plaintext highlighter-rouge">grep</code> exits with 1 when nothing matches, which under <code class="language-plaintext highlighter-rouge">-e</code> stops the script, and arithmetic like <code class="language-plaintext highlighter-rouge">((i++))</code> returns status 1 when the old value was 0, which stops it too:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">n</span><span class="o">=</span><span class="si">$(</span><span class="nb">grep</span> <span class="nt">-c</span> nan train.log <span class="o">||</span> <span class="nb">true</span><span class="si">)</span>   <span class="c"># no match is fine here: || true turns the failure into success</span>
+<span class="nv">i</span><span class="o">=</span><span class="k">$((</span> i <span class="o">+</span> <span class="m">1</span> <span class="k">))</span>                       <span class="c"># instead of ((i++))</span>
+</code></pre></div></div> <h3 id="quote-your-variables"><span class="nb-sec-num">3.4.4.3</span> Quote your variables</h3> <p>Every variable that holds a path or a name goes in double quotes: <code class="language-plaintext highlighter-rouge">"$OUT"</code>, not <code class="language-plaintext highlighter-rouge">$OUT</code>. Unquoted, bash splits the value at spaces and expands any <code class="language-plaintext highlighter-rouge">*</code> in it (<a class="wikilink" href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a>). Combine quoting with a guard for destructive commands:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-rf</span> <span class="s2">"</span><span class="k">${</span><span class="nv">OUT</span>:?<span class="k">}</span><span class="s2">/checkpoints"</span>    <span class="c"># if OUT is unset or empty, stop instead of deleting /checkpoints</span>
+</code></pre></div></div> <h3 id="conditions-and-loops"><span class="nb-sec-num">3.4.4.4</span> Conditions and loops</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">if</span> <span class="o">[</span> <span class="nt">-f</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">/done.txt"</span> <span class="o">]</span><span class="p">;</span> <span class="k">then</span>          <span class="c"># -f: file exists; -d: directory exists; -z "$x": empty string</span>
+  <span class="nb">echo</span> <span class="s2">"already finished, skipping"</span>
+  <span class="nb">exit </span>0
+<span class="k">fi
+
+for </span>seed <span class="k">in </span>0 1 2 3 4<span class="p">;</span> <span class="k">do</span>                <span class="c"># loop over a list</span>
+  python train.py <span class="nt">--seed</span> <span class="s2">"</span><span class="nv">$seed</span><span class="s2">"</span>
+<span class="k">done
+
+for </span>cfg <span class="k">in </span>configs/<span class="k">*</span>.yaml<span class="p">;</span> <span class="k">do</span>            <span class="c"># loop over files matching a glob</span>
+  <span class="nb">echo</span> <span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span>
+<span class="k">done
+
+while </span><span class="nb">read</span> <span class="nt">-r</span> f<span class="p">;</span> <span class="k">do</span>                      <span class="c"># loop over the lines of a file</span>
+  python preprocess.py <span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>
+<span class="k">done</span> &lt; files.txt
+</code></pre></div></div> <p>Spaces inside <code class="language-plaintext highlighter-rouge">[ ]</code> are required: <code class="language-plaintext highlighter-rouge">[ -f "$f" ]</code>, not <code class="language-plaintext highlighter-rouge">[-f "$f"]</code>, because <code class="language-plaintext highlighter-rouge">[</code> is a command and its parts are arguments. Check a script without running it with <code class="language-plaintext highlighter-rouge">bash -n script.sh</code> (syntax only); <strong>shellcheck</strong> (optional, package <code class="language-plaintext highlighter-rouge">shellcheck</code>) finds unquoted variables and most of the gotchas above.</p> <h2 id="a-script-that-launches-a-sweep"><span class="nb-sec-num">3.4.5</span> A script that launches a sweep</h2> <p>Put the pieces together: train every combination of learning rate and seed, one run per GPU, a few GPUs at a time, each run with its own log, and a record of the exact code.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="c"># sweep.sh: train every (lr, seed) pair, NGPU runs at a time, one GPU per run.</span>
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+
+<span class="nv">NGPU</span><span class="o">=</span><span class="k">${</span><span class="nv">NGPU</span><span class="k">:-</span><span class="nv">4</span><span class="k">}</span>                    <span class="c"># GPUs to use; override with NGPU=2 ./sweep.sh runs/x</span>
+<span class="nv">OUT</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span>:?usage:<span class="p"> sweep.sh OUTDIR</span><span class="k">}</span>   <span class="c"># first argument; stop with this message if missing</span>
+<span class="nv">LRS</span><span class="o">=(</span>1e-4 3e-4 1e-3<span class="o">)</span>
+<span class="nv">SEEDS</span><span class="o">=(</span>0 1 2<span class="o">)</span>
+
+<span class="nb">mkdir</span> <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">"</span>
+git rev-parse HEAD <span class="o">&gt;</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">/git_commit.txt"</span>   <span class="c"># which code produced these runs</span>
+git diff <span class="o">&gt;</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">/uncommitted.diff"</span>           <span class="c"># plus any uncommitted changes</span>
+
+<span class="nv">i</span><span class="o">=</span>0
+<span class="k">for </span>lr <span class="k">in</span> <span class="s2">"</span><span class="k">${</span><span class="nv">LRS</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+  for </span>seed <span class="k">in</span> <span class="s2">"</span><span class="k">${</span><span class="nv">SEEDS</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+    </span><span class="nv">gpu</span><span class="o">=</span><span class="k">$((</span> i <span class="o">%</span> NGPU <span class="k">))</span>
+    <span class="nv">name</span><span class="o">=</span><span class="s2">"lr</span><span class="k">${</span><span class="nv">lr</span><span class="k">}</span><span class="s2">_seed</span><span class="k">${</span><span class="nv">seed</span><span class="k">}</span><span class="s2">"</span>
+    <span class="nb">echo</span> <span class="s2">"starting </span><span class="nv">$name</span><span class="s2"> on GPU </span><span class="nv">$gpu</span><span class="s2">"</span>
+    <span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="nv">$gpu</span> python train.py <span class="nt">--lr</span> <span class="s2">"</span><span class="nv">$lr</span><span class="s2">"</span> <span class="nt">--seed</span> <span class="s2">"</span><span class="nv">$seed</span><span class="s2">"</span> <span class="se">\</span>
+      <span class="nt">--out</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span> <span class="o">&gt;</span> <span class="s2">"</span><span class="nv">$OUT</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">.log"</span> 2&gt;&amp;1 &amp;
+    <span class="nv">i</span><span class="o">=</span><span class="k">$((</span> i <span class="o">+</span> <span class="m">1</span> <span class="k">))</span>
+    <span class="k">if</span> <span class="o">((</span> i % NGPU <span class="o">==</span> 0 <span class="o">))</span><span class="p">;</span> <span class="k">then
+      </span><span class="nb">wait</span>                                   <span class="c"># let this group finish before starting the next</span>
+    <span class="k">fi
+  done
+done
+</span><span class="nb">wait
+echo</span> <span class="s2">"all </span><span class="nv">$i</span><span class="s2"> runs finished"</span>
+</code></pre></div></div> <p>Run it inside tmux, so it survives logout (<a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>): <code class="language-plaintext highlighter-rouge">NGPU=4 ./sweep.sh runs/2026-12-06_lr</code>. How it works:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">LRS=(...)</code> is a bash array, and <code class="language-plaintext highlighter-rouge">"${LRS[@]}"</code> expands to its elements, each as one word.</li> <li> <code class="language-plaintext highlighter-rouge">gpu=$(( i % NGPU ))</code> is shell arithmetic: runs 0, 1, 2, 3 go to GPUs 0, 1, 2, 3, then run 4 to GPU 0 again.</li> <li>The trailing <code class="language-plaintext highlighter-rouge">&amp;</code> starts each run in the background; <code class="language-plaintext highlighter-rouge">wait</code> pauses until all background runs have finished. So the script starts four runs, waits for all four, then starts the next four. If runs differ in length, <code class="language-plaintext highlighter-rouge">wait -n</code> (wait for any one to finish) keeps the GPUs busier, at the cost of slightly more bookkeeping.</li> <li> <code class="language-plaintext highlighter-rouge">\</code> at the end of a line continues the command on the next line; nothing may follow it, not even a space.</li> <li>The Git hash and the uncommitted diff make every result traceable to its code, which is what <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> asks of every number you report.</li> </ul> <p>The script assumes GPUs 0 to <code class="language-plaintext highlighter-rouge">NGPU</code>-1 are free. On a shared server, check first, or use a list of free GPUs instead of <code class="language-plaintext highlighter-rouge">i % NGPU</code>. Beyond a single machine, or when many people share the GPUs, a scheduler does this bookkeeping for you with job arrays (<a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>).</p> <h2 id="cron-periodic-jobs"><span class="nb-sec-num">3.4.6</span> cron: periodic jobs</h2> <p><code class="language-plaintext highlighter-rouge">cron</code> runs commands on a schedule: every 30 minutes, every night at 3:00. Each user has a crontab, edited with:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>crontab <span class="nt">-e</span>      <span class="c"># edit your crontab (opens $EDITOR, often nano or vim)</span>
+crontab <span class="nt">-l</span>      <span class="c"># print it</span>
+</code></pre></div></div> <p>Each line is five time fields (minute, hour, day of month, month, day of week) followed by a command:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># m    h  dom mon dow  command
+*/30   *  *   *   *    df -h /scratch &gt; /home/alice/logs/disk.txt 2&gt;&amp;1
+0      3  *   *   *    /home/alice/bin/backup_ckpts.sh &gt;&gt; /home/alice/logs/backup.log 2&gt;&amp;1
+0      9  *   *   1    /home/alice/bin/cleanup_tmp.sh
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">*</code> means every value, <code class="language-plaintext highlighter-rouge">*/30</code> every 30th, and day of week 1 is Monday. The first line records disk usage every half hour, the second runs a backup script nightly at 3:00, the third cleans up every Monday at 9:00. Three facts save hours of confusion:</p> <ul> <li>cron runs commands with a minimal environment: it does not read <code class="language-plaintext highlighter-rouge">~/.bashrc</code>, <code class="language-plaintext highlighter-rouge">PATH</code> is short, and your conda environment is not active. Use absolute paths for scripts and for the Python interpreter, or set variables at the top of the script.</li> <li>Output that is not redirected is mailed to you or lost. Always redirect to a log file.</li> <li> <code class="language-plaintext highlighter-rouge">%</code> has a special meaning in crontab lines (it ends the command); write <code class="language-plaintext highlighter-rouge">date +\%F</code> instead of <code class="language-plaintext highlighter-rouge">date +%F</code>.</li> </ul> <p>Many clusters disable cron for users and expect periodic work to go through the scheduler; ask before relying on it.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.4.7</span> Cheat sheet</h2> <p>The commands from this note, for quick lookup.</p> <table> <thead> <tr> <th>Command</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td> <code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">groups</code> </td> <td>your user, groups and their numbers</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -ld dir</code></td> <td>permissions of a directory itself</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">chmod 750 f</code>, <code class="language-plaintext highlighter-rouge">chmod u+x f</code> </td> <td>set permissions, octal or symbolic</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chmod -R g+rwX,o-rwx dir</code></td> <td>share a tree with your group safely (capital X)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chgrp -R lab dir</code></td> <td>give a tree to a group</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chmod g+s dir</code></td> <td>new files inherit the directory’s group</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">umask 002</code></td> <td>new files writable by your group</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sudo -l</code></td> <td>what you are allowed to run as root</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">export VAR=value</code></td> <td>set an environment variable for child processes</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">VAR=value cmd</code></td> <td>set it for one command only</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">env</code>, <code class="language-plaintext highlighter-rouge">printenv VAR</code> </td> <td>show the environment</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2,3 cmd</code></td> <td>show the process only GPUs 2 and 3, renumbered 0 and 1</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">source file</code></td> <td>run a file in the current shell (to change its variables)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">#!/usr/bin/env bash</code></td> <td>first line of a bash script</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">set -euo pipefail</code></td> <td>stop a script at the first error, unset variable or failed pipe stage</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">"$var"</code>, <code class="language-plaintext highlighter-rouge">"$@"</code>, <code class="language-plaintext highlighter-rouge">"${OUT:?}"</code> </td> <td>quote variables; guard against empty ones</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">bash -n script.sh</code>, <code class="language-plaintext highlighter-rouge">shellcheck script.sh</code> </td> <td>check a script before running it</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">crontab -e</code></td> <td>schedule periodic commands</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: the lecture “Shell Tools and Scripting” for scripts, and “Command-line Environment” for environment variables and dotfiles.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: the chapters “Permissions” and “The Environment”, and Part 4 (“Writing Shell Scripts”), which builds a script step by step.</li> <li> <code class="language-plaintext highlighter-rouge">man bash</code>, sections “Parameter Expansion” (the <code class="language-plaintext highlighter-rouge">${var:-default}</code> and <code class="language-plaintext highlighter-rouge">${var:?message}</code> forms) and “SHELL BUILTIN COMMANDS” (<code class="language-plaintext highlighter-rouge">set</code>, <code class="language-plaintext highlighter-rouge">export</code>, <code class="language-plaintext highlighter-rouge">wait</code>).</li> <li> <code class="language-plaintext highlighter-rouge">man 5 crontab</code> for the crontab format, including the special strings such as <code class="language-plaintext highlighter-rouge">@reboot</code> and <code class="language-plaintext highlighter-rouge">@daily</code>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/linux/processes/"><span>← previous</span>Processes and Resources</a> <a class="nb-next" href="/notebooks/research/gpu-server/ssh/"><span>next →</span>SSH and Remote Servers</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

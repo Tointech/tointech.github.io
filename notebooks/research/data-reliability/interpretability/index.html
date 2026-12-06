@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Interpretability · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Interpretability · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/data-reliability/interpretability/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Interpretability · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/data-reliability/interpretability/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Interpretability",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/data-reliability/interpretability/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/data-reliability">Data and reliability</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.2.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Interpretability</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/data-reliability/interpretability/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/data-reliability/interpretability/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#data-reliability</span><span class="nb-tag">#interpretability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.1</span><a href="#three-questions">Three questions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2</span><a href="#gradients-as-attributions">Gradients as attributions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.1</span><a href="#the-linear-case">The linear case</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.2.2</span><a href="#saliency-maps-for-deep-networks">Saliency maps for deep networks</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3</span><a href="#integrated-gradients">Integrated gradients</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.1</span><a href="#definition">Definition</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.2</span><a href="#completeness">Completeness</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.3</span><a href="#the-saturating-example-by-hand">The saturating example by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.4</span><a href="#baselines-and-steps">Baselines and steps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.3.5</span><a href="#smoothing-and-class-activation-maps">Smoothing and class activation maps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.4</span><a href="#sanity-checks-for-saliency">Sanity checks for saliency</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.5</span><a href="#attention-maps-are-not-explanations">Attention maps are not explanations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.6</span><a href="#probing-representations">Probing representations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.4.6.1</span><a href="#concepts-as-directions">Concepts as directions</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.7</span><a href="#mechanistic-interpretability">Mechanistic interpretability</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.4.8</span><a href="#using-interpretability-without-fooling-yourself">Using interpretability without fooling yourself</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as an animal classifier that recognizes wolves by the snow behind them, or an X-ray classifier that reads the hospital’s text marker in the corner of the image. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a> · <a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a> · <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a> · <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/research-practice/">Practice</a></p> <h2 id="three-questions"><span class="nb-sec-num">2.4.1</span> Three questions</h2> <p>“Explaining a model” covers three different questions, with different tools:</p> <ol> <li> <strong>Attribution.</strong> For this input, which parts of it mattered for this output? Answered by saliency maps, integrated gradients, class activation maps, and in <a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a> by attention heatmaps over instances.</li> <li> <strong>Representation.</strong> What information does a layer encode, and does it encode a concept we care about? Answered by probes and concept vectors.</li> <li> <strong>Mechanism.</strong> What algorithm does the network implement internally? Answered by mechanistic interpretability: features, circuits and causal interventions.</li> </ol> <p>The questions get harder and the answers more complete as you go down the list. A useful attitude for all three: an interpretation is a hypothesis about the model, and it should be tested like one.</p> <h2 id="gradients-as-attributions"><span class="nb-sec-num">2.4.2</span> Gradients as attributions</h2> <h3 id="the-linear-case"><span class="nb-sec-num">2.4.2.1</span> The linear case</h3> <p>Start where everything is clear. For a linear score \(f(x) = w^\top x + b\), the contribution of feature \(i\) is \(w_i x_i\), and the contributions add up exactly to \(f(x) - b\). Two natural attributions recover this. The <strong>gradient</strong> \(\partial f / \partial x_i = w_i\) says how sensitive the output is to feature \(i\); <strong>gradient times input</strong> \(x_i\, \partial f / \partial x_i = w_i x_i\) says how much feature \(i\) actually contributed, relative to an input of zero.</p> <h3 id="saliency-maps-for-deep-networks"><span class="nb-sec-num">2.4.2.2</span> Saliency maps for deep networks</h3> <p>For a deep network with class score \(f_c(x)\) (usually the logit, before the <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>), the <strong>saliency map</strong> is the gradient \(\nabla_x f_c(x)\), computed with one backward pass (<a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a>), and displayed as its absolute value per pixel. It is the linear approximation of the network around \(x\), a first-order <a class="wikilink" href="/notebooks/math/calculus/taylor-series/">Taylor expansion</a>: which pixels, nudged slightly, would change the score most.</p> <p>That local view is also its weakness. Gradients measure sensitivity at one point, not contribution. Take the score \(f(x_1, x_2) = \min(1, x_1 + x_2)\), a ReLU-like unit that saturates at 1, at input \(x = (1, 1)\). The score is 1, and both features are responsible for it: at \(x = (0, 0)\) it would be 0. But at \(x\) the function is flat, so the gradient is \((0, 0)\) and the saliency map says nothing mattered. Deep networks are full of saturated units (a confident <a class="wikilink" href="/notebooks/ml/supervised/softmax/">softmax</a>, ReLUs switched off), so raw gradients are noisy and often miss important features.</p> <h2 id="integrated-gradients"><span class="nb-sec-num">2.4.3</span> Integrated gradients</h2> <h3 id="definition"><span class="nb-sec-num">2.4.3.1</span> Definition</h3> <p><strong>Integrated gradients</strong> (Sundararajan et al., 2017) fix saturation by accumulating gradients along a path from a <strong>baseline</strong> input \(x'\) (meaning “absence of signal”, e.g. a black image) to the input \(x\). On the straight path \(\gamma(\alpha) = x' + \alpha (x - x')\), \(\alpha \in [0, 1]\),</p> \[\mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, d\alpha .\] <p>It is gradient times input, with the gradient averaged along the path rather than taken at the end.</p> <h3 id="completeness"><span class="nb-sec-num">2.4.3.2</span> Completeness</h3> <p>The attributions add up to the change in output:</p> \[\sum_i \mathrm{IG}_i(x) = f(x) - f(x') .\] <p>The proof is the fundamental theorem of calculus plus the <a class="wikilink" href="/notebooks/math/calculus/chain-rule/">Chain Rule</a>. Define \(g(\alpha) = f(\gamma(\alpha))\). Then</p> \[f(x) - f(x') = g(1) - g(0) = \int_0^1 g'(\alpha)\, d\alpha ,\] <p>and by the chain rule, since \(d\gamma_i / d\alpha = x_i - x'_i\),</p> \[g'(\alpha) = \sum_i \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, (x_i - x'_i) .\] <p>Putting the sum outside the integral gives exactly \(\sum_i \mathrm{IG}_i\). Completeness means the attribution accounts for the whole prediction, nothing more and nothing less. For a linear model it reduces to \(w_i (x_i - x'_i)\), the exact contribution.</p> <h3 id="the-saturating-example-by-hand"><span class="nb-sec-num">2.4.3.3</span> The saturating example by hand</h3> <p>Back to \(f = \min(1, x_1 + x_2)\) with \(x = (1, 1)\) and baseline \(x' = (0, 0)\). Along the path, \(\gamma(\alpha) = (\alpha, \alpha)\) and \(x_1 + x_2 = 2\alpha\). The function is still rising while \(2\alpha &lt; 1\), so \(\partial f / \partial x_1 = 1\) for \(\alpha &lt; 0.5\) and \(0\) after. Therefore</p> \[\mathrm{IG}_1 = (1 - 0) \int_0^{0.5} 1\, d\alpha = 0.5 ,\] <p>and by symmetry \(\mathrm{IG}_2 = 0.5\). They sum to \(1 = f(x) - f(x')\), as completeness requires, while the plain gradient at \(x\) gave \((0, 0)\).</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Integrated gradients for f(x) = min(1, x1 + x2) along the straight path from baseline 0 to input (1, 1)"> <line class="ax" x1="40" y1="200" x2="240" y2="200"></line> <line class="ax" x1="40" y1="200" x2="40" y2="40"></line> <text class="ts tc" x="40.0" y="216">0</text> <text class="ts" x="34" y="204.0" text-anchor="end">0</text> <text class="ts tc" x="140.0" y="216">0.5</text> <text class="ts" x="34" y="137.3" text-anchor="end">0.5</text> <text class="ts tc" x="240.0" y="216">1</text> <text class="ts" x="34" y="70.7" text-anchor="end">1</text> <text class="t tc" x="140.0" y="234">path position α</text> <text class="tb" x="20" y="22">f along the path: min(1, 2α)</text> <path class="c1 thick" d="M40.0,200.0 L140.0,66.7 L240.0,66.7"></path> <circle class="f2" cx="240.0" cy="66.7" r="5"></circle> <text class="ts" x="150.0" y="84.7">input: slope 0</text> <text class="ts" x="76.0" y="180.0">rise = f(x) − f(0) = 1</text> <line class="ax" x1="330" y1="200" x2="530" y2="200"></line> <line class="ax" x1="330" y1="200" x2="330" y2="40"></line> <text class="ts tc" x="330.0" y="216">0</text> <text class="ts" x="324" y="204.0" text-anchor="end">0</text> <text class="ts tc" x="430.0" y="216">0.5</text> <text class="ts" x="324" y="137.3" text-anchor="end">0.5</text> <text class="ts tc" x="530.0" y="216">1</text> <text class="ts" x="324" y="70.7" text-anchor="end">1</text> <text class="t tc" x="430.0" y="234">path position α</text> <text class="tb" x="310" y="22">∂f/∂x₁ along the path</text> <rect class="f3" fill-opacity="0.35" x="330.0" y="66.7" width="100.0" height="133.3"></rect> <path class="c3 thick" d="M330.0,66.7 L430.0,66.7 L430.0,200.0 L530.0,200.0"></path> <text class="ts" x="346.0" y="133.3">area 0.5 = IG₁</text> <circle class="f2" cx="530.0" cy="200.0" r="5"></circle> <text class="ts" x="526.0" y="188.0" text-anchor="end">at input: 0</text> </svg> <figcaption>Figure 1. Left: the score along the straight path from the baseline to the input rises by 1, then saturates, so the gradient at the input itself is zero. Right: integrated gradients sum the partial derivative along the whole path; the shaded area 0.5 is the attribution to x₁, and the two attributions add up to the total rise.</figcaption> </figure> <h3 id="baselines-and-steps"><span class="nb-sec-num">2.4.3.4</span> Baselines and steps</h3> <p>In practice the integral is a Riemann sum over \(m\) points on the path, with \(m\) between about 20 and 300; checking that \(\sum_i \mathrm{IG}_i\) is close to \(f(x) - f(x')\) tells you whether \(m\) is large enough. The baseline is a real modelling choice, not a detail. A black image says “black pixels carry no information”, so dark structures such as black fur or a pupil get small attributions just because they are close to the baseline. Alternatives are a blurred copy of the input, uniform noise averaged over several draws, or a plain background typical of the domain (a blank page for documents, an empty sky for aerial photos). Different baselines answer different questions (“compared to what?”), and the answer should be stated with the map.</p> <h3 id="smoothing-and-class-activation-maps"><span class="nb-sec-num">2.4.3.5</span> Smoothing and class activation maps</h3> <p>Two other widely used methods trade some principle for robustness. <strong>SmoothGrad</strong> averages the gradient over many noisy copies \(x + \epsilon\), \(\epsilon \sim \mathcal{N}(0, \sigma^2 I)\), which removes much of the high-frequency noise in raw gradient maps. <strong>Grad-CAM</strong> (Selvaraju et al.) works at the last convolutional layer of a <a class="wikilink" href="/notebooks/ml/architectures/convolutional-networks/">CNN</a> instead of the pixels. With feature maps \(A^k\) (channel \(k\), spatial positions \((i, j)\)), each channel gets a weight equal to the spatially averaged gradient of the class score,</p> \[\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,\] <p>and the map is \(L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)\), upsampled to the image size. It is coarse (one value per feature-map cell) but class-specific and much less noisy, which is why it is common in medical imaging.</p> <h2 id="sanity-checks-for-saliency"><span class="nb-sec-num">2.4.4</span> Sanity checks for saliency</h2> <p>A heatmap that highlights the dog looks convincing. But a method can produce plausible-looking maps without depending on what the model learned. Adebayo et al. (2018) proposed two tests every attribution method should pass:</p> <ul> <li> <strong>Model randomization.</strong> Re-initialize the network’s weights, layer by layer from the top, and recompute the maps. If the map barely changes, it does not explain the trained model; it reflects the input image (edges, contrast) or the architecture.</li> <li> <strong>Data randomization.</strong> Train the same architecture on randomly permuted labels, which forces it to memorize. The maps should differ from those of the model trained on real labels.</li> </ul> <p>Plain gradients and Grad-CAM passed these tests; some methods popular at the time, such as guided backpropagation, produced nearly the same maps for a randomized network and behaved more like edge detectors.</p> <p>Passing sanity checks is necessary, not sufficient. To measure <strong>faithfulness</strong>, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a <strong>deletion curve</strong>; the reverse is an insertion curve). Because deleted regions create unnatural inputs, <strong>ROAR</strong> (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.</p> <h2 id="attention-maps-are-not-explanations"><span class="nb-sec-num">2.4.5</span> Attention maps are not explanations</h2> <p>Attention weights are tempting to read as explanations: they are positive, sum to one, and are free to compute. For a single attention-pooling layer, as in attention-based MIL, the weight \(a_k\) really is the share of instance \(k\) in the pooled vector, and heatmaps of it are informative (<a class="wikilink" href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a> discusses the cautions). In a deep <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> the reading breaks down, for several reasons:</p> <ul> <li> <strong>Mixed tokens.</strong> After the first layer, position \(j\) no longer holds token \(j\) alone; <a class="wikilink" href="/notebooks/ml/architectures/attention/">attention</a> and residual streams have already mixed information from other positions. A weight on position \(j\) in layer 10 is a weight on a blend.</li> <li> <strong>Values matter.</strong> The output is \(\sum_j \alpha_{ij} v_j\). A large weight on a value vector with a tiny norm contributes little; a small weight on a large one can dominate.</li> <li> <strong>Many heads and layers.</strong> Dozens of heads per layer do different jobs, and the model’s computation runs through all of them plus the MLPs.</li> <li> <strong>Non-uniqueness.</strong> Jain and Wallace (2019) showed that for many text classifiers one can find very different attention distributions that give the same prediction, and that attention often correlates poorly with gradient-based importance. (Wiegreffe and Pinter replied that this depends on the setting, so “not necessarily an explanation” is the safe summary.)</li> </ul> <p><strong>Attention rollout</strong> (Abnar and Zuidema) partly addresses mixing by multiplying the attention matrices of successive layers, with the identity added for the residual path, to trace how much each input token flows to the output. It is still a heuristic: if you need attributions, use a gradient-based method and test it.</p> <h2 id="probing-representations"><span class="nb-sec-num">2.4.6</span> Probing representations</h2> <p>Attribution looks at inputs. <strong>Probing</strong> looks at hidden states. Freeze the network, collect the activations \(h(x)\) of a layer on a labelled dataset for some property (part of speech, object category, the camera that took the photo), and train a small classifier, usually linear, to predict the property from \(h(x)\). High accuracy means the property is <strong>linearly decodable</strong> from that layer. Linear probing is also the standard way to evaluate <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">self-supervised</a> encoders (<a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a>).</p> <p>Two cautions keep probes honest.</p> <ul> <li> <strong>The probe can do the work.</strong> A powerful nonlinear probe can learn the task from almost any rich representation. Hewitt and Liang (2019) proposed <strong>control tasks</strong>: assign each input type a random label and see how well the same probe learns that. <strong>Selectivity</strong>, the probe’s accuracy on the real task minus on the control task, separates what the representation encodes from what the probe memorizes. Prefer linear probes and report selectivity or a random-network baseline.</li> <li> <strong>Decodable is not used.</strong> A property can be present in a layer without the model relying on it. A probe can often predict the data source (which camera, which hospital, which website) from image embeddings; that is a warning sign worth knowing (<a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a>), but it does not prove the classifier uses the source. Only an <strong>intervention</strong> shows use: remove the probed direction from the activations (project it out) and check whether the downstream prediction changes.</li> </ul> <h3 id="concepts-as-directions"><span class="nb-sec-num">2.4.6.1</span> Concepts as directions</h3> <p><strong>TCAV</strong> (Kim et al., 2018) turns probing into a question about the model’s output. Collect example images of a human concept \(C\) (say “striped texture”) and random counterexamples, and train a linear classifier on their layer-\(l\) activations. The normal vector of its decision boundary, \(v_C\), is the <strong>concept activation vector</strong>. The sensitivity of class \(k\) to the concept at input \(x\) is the directional derivative of the class score along it,</p> \[S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,\] <p>and the <strong>TCAV score</strong> is the fraction of class-\(k\) inputs with \(S_{C, k}(x) &gt; 0\). Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user’s vocabulary (concepts a domain expert would name) rather than in pixels.</p> <h2 id="mechanistic-interpretability"><span class="nb-sec-num">2.4.7</span> Mechanistic interpretability</h2> <p>Mechanistic interpretability asks for the algorithm itself, reverse-engineering the network the way one would a compiled program. A few ideas carry most of the field.</p> <p><strong>Features are directions.</strong> The working hypothesis is that networks represent meaningful properties as directions in activation space (the <strong>linear representation hypothesis</strong>), and a layer’s activation is roughly a sparse sum of active feature directions.</p> <p><strong>Superposition.</strong> A layer of width \(d\) seems to represent more features than it has dimensions. This is possible because in high dimensions there are exponentially many nearly orthogonal directions: two random unit vectors in \(d = 512\) dimensions have a cosine similarity with standard deviation \(1/\sqrt{512} \approx 0.044\). If features are sparse (few active at a time), packing them into almost-orthogonal directions causes little interference (Elhage et al., “Toy Models of Superposition”). The cost is that individual neurons become <strong>polysemantic</strong>: one neuron responds to several unrelated features, so looking at neurons one by one is misleading.</p> <p><strong>Sparse autoencoders</strong> recover the features from superposition. Train an autoencoder on a layer’s activations \(h \in \mathbb{R}^d\) with a much wider hidden layer of size \(m \gg d\) and a sparsity penalty:</p> \[f = \mathrm{ReLU}\big(W_e h + b_e\big), \qquad \hat h = W_d f + b_d ,\] \[\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .\] <p>Each column of \(W_d\) is a candidate feature direction, and \(f\) says which features are active. Applied to language models (Anthropic’s “Towards Monosemanticity” and follow-up work), many of the learned features are far more interpretable than neurons, responding to a single recognizable concept, and turning a feature up or down changes the model’s behaviour accordingly.</p> <p><strong>Circuits and patching.</strong> A <strong>circuit</strong> is a subgraph of features and weights that implements a behaviour; the classic example in transformers is the <strong>induction head</strong>, a pair of attention heads that completes a repeated pattern “A B … A” with “B” and underlies much of <a class="wikilink" href="/notebooks/ml/llms/in-context-learning/">in-context learning</a>. Circuits are found and verified with causal interventions: <strong>activation patching</strong> runs the model on a clean and a corrupted input, copies one component’s activation from the clean run into the corrupted run, and measures how much of the correct behaviour returns. A component whose patch restores the answer is causally involved.</p> <p>This line of work is most developed for language models and is still young: features found by sparse autoencoders do not explain all of a model’s computation, and complete circuits are known only for narrow behaviours.</p> <h2 id="using-interpretability-without-fooling-yourself"><span class="nb-sec-num">2.4.8</span> Using interpretability without fooling yourself</h2> <p>In practice, the methods earn their keep as debugging tools more than as explanations for end users. A short procedure for an image classifier:</p> <ol> <li>Compute attributions (IG or Grad-CAM, or attention heatmaps for MIL models) on a sample of correct and incorrect predictions from every data source.</li> <li>Look for attention on things that are not the object: background, watermarks, text overlays, borders, blur, rulers or markers. Any such pattern is a shortcut to investigate with the metadata tests of <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>.</li> <li>For the patterns that matter, compare heatmaps quantitatively with expert annotations (boxes or masks) on a held-out set rather than by eye on chosen examples.</li> <li>Run the randomization sanity check once for the method you use.</li> <li>When a hypothesis emerges (“the model uses the background”), test it by intervention: mask those regions, or remove the concept direction, and measure the change in prediction.</li> </ol> <p>And state results in the language of the method: “these regions received high attention” or “this concept direction increases the score”, not “the model decides by looking at X”.</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Sundararajan, Taly and Yan, <a href="https://arxiv.org/abs/1703.01365" rel="external nofollow noopener" target="_blank">Axiomatic Attribution for Deep Networks</a>: integrated gradients and the completeness axiom.</li> <li>Adebayo et al., <a href="https://arxiv.org/abs/1810.03292" rel="external nofollow noopener" target="_blank">Sanity Checks for Saliency Maps</a>.</li> <li>Selvaraju et al., <a href="https://arxiv.org/abs/1610.02391" rel="external nofollow noopener" target="_blank">Grad-CAM</a>.</li> <li>Jain and Wallace, <a href="https://arxiv.org/abs/1902.10186" rel="external nofollow noopener" target="_blank">Attention is not Explanation</a>.</li> <li>Hewitt and Liang, <a href="https://arxiv.org/abs/1909.03368" rel="external nofollow noopener" target="_blank">Designing and Interpreting Probes with Control Tasks</a>.</li> <li>Kim et al., <a href="https://arxiv.org/abs/1711.11279" rel="external nofollow noopener" target="_blank">Interpretability Beyond Feature Attribution: TCAV</a>.</li> <li>Elhage et al., <a href="https://arxiv.org/abs/2209.10652" rel="external nofollow noopener" target="_blank">Toy Models of Superposition</a>.</li> <li>Distill: <a href="https://distill.pub/2017/feature-visualization/" rel="external nofollow noopener" target="_blank">Feature Visualization</a>, <a href="https://distill.pub/2018/building-blocks/" rel="external nofollow noopener" target="_blank">The Building Blocks of Interpretability</a> and <a href="https://distill.pub/2020/circuits/zoom-in/" rel="external nofollow noopener" target="_blank">Zoom In: An Introduction to Circuits</a>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></li> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a></li> <li><a href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/data-reliability/calibration-uncertainty/"><span>← previous</span>Calibration and Uncertainty</a> <a class="nb-next" href="/notebooks/research/linux/shell-filesystem/"><span>next →</span>The Shell and the Filesystem</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

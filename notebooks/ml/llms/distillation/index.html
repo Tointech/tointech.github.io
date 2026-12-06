@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Knowledge Distillation · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Knowledge Distillation · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/llms/distillation/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Knowledge Distillation · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/ml/llms/distillation/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Knowledge Distillation",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/llms/distillation/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/llms">Large language models</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.9.8</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Knowledge Distillation</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/llms/distillation/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/llms/distillation/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#llms</span><span class="nb-tag">#training</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.8.1</span><a href="#what-a-label-throws-away">What a label throws away</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.8.2</span><a href="#soft-targets-and-temperature">Soft targets and temperature</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.2.1</span><a href="#where-the-t-comes-from">Where the T² comes from</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.2.2</span><a href="#distilling-bert">Distilling BERT</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.8.3</span><a href="#distilling-sequences">Distilling sequences</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.3.1</span><a href="#a-sequence-kl-is-a-sum-of-token-kls">A sequence KL is a sum of token KLs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.3.2</span><a href="#logit-distillation-on-fixed-text">Logit distillation on fixed text</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.3.3</span><a href="#sequence-level-distillation-train-on-what-the-teacher-writes">Sequence-level distillation: train on what the teacher writes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">9.8.3.4</span><a href="#on-policy-distillation-grade-the-students-own-text">On-policy distillation: grade the student’s own text</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">9.8.4</span><a href="#practical-limits">Practical limits</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> The best model is rarely the one you can afford to serve. Distillation trains a small <strong>student</strong> to imitate a large <strong>teacher</strong>, and the student learns far more from the teacher’s full predicted distribution, or from text the teacher writes, than from the original labels alone. Most small open LLMs today are partly distilled, from logit matching in pretraining to fine-tuning on a stronger model’s outputs.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a> · <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a> · <a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a> · <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="what-a-label-throws-away"><span class="nb-sec-num">9.8.1</span> What a label throws away</h2> <p>An image classifier sees a photo of a cat and outputs probabilities over four classes: cat 0.908, dog 0.075, fox 0.017, car 0.001. The training label says only “cat”. The teacher’s output says more: this cat looks somewhat like a dog, a bit like a fox, and nothing like a car. Another cat photo might give fox more mass than dog. Hinton, Vinyals and Dean (2015) called this information <strong>dark knowledge</strong>: the relative probabilities of the wrong classes describe how the teacher generalizes, and a student trained to reproduce them learns that similarity structure without having to discover it from data.</p> <p>Three reasons a student learns more from soft targets than from labels:</p> <ul> <li> <strong>More information per example.</strong> A one-hot label says which class is right. A distribution over \(K\) classes says how plausible every class is, so each example constrains all \(K\) outputs of the student instead of one.</li> <li> <strong>Less noisy targets.</strong> A label is one sample from the true conditional distribution; the teacher’s prediction is an estimate of that distribution itself. Training on it is like training on averaged labels, so gradients vary less from example to example.</li> <li> <strong>The teacher has already done the hard part.</strong> It has found a function that fits the data; the student only has to approximate a smooth function on the inputs it is shown, which can be done with less capacity than learning from scratch.</li> </ul> <h2 id="soft-targets-and-temperature"><span class="nb-sec-num">9.8.2</span> Soft targets and temperature</h2> <p>The teacher’s distribution is often too sharp to be useful. At temperature 1 the cat example has dog at 0.075 and car at 0.001: the information about car versus fox lives in probabilities so small that they barely affect a cross-entropy loss. Hinton et al. therefore soften both teacher and student with the same temperature \(T\), as in <a class="wikilink" href="/notebooks/ml/llms/decoding/">sampling</a>:</p> \[p_i^{(T)} = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}, \qquad q_i^{(T)} = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}} ,\] <p>where \(z\) are the teacher’s logits and \(v\) the student’s. For teacher logits \(z = (6, 3.5, 2, -1)\) over (cat, dog, fox, car):</p> <table> <thead> <tr> <th>\(T\)</th> <th>cat</th> <th>dog</th> <th>fox</th> <th>car</th> <th>entropy (bits)</th> </tr> </thead> <tbody> <tr> <td>1</td> <td>0.908</td> <td>0.075</td> <td>0.017</td> <td>0.001</td> <td>0.51</td> </tr> <tr> <td>2</td> <td>0.689</td> <td>0.197</td> <td>0.093</td> <td>0.021</td> <td>1.27</td> </tr> <tr> <td>4</td> <td>0.481</td> <td>0.258</td> <td>0.177</td> <td>0.084</td> <td>1.75</td> </tr> </tbody> </table> <p>At \(T = 4\) the ordering cat &gt; dog &gt; fox &gt; car is still there, but every class now carries enough mass to shape the loss.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","car"],"logits":[6,3.5,2,-1],"temperature":1}'></div> <figcaption>Try it: the teacher logits from the table. At T = 1 almost all mass is on cat and the wrong classes are nearly invisible. Raise the temperature to 4 and the dark knowledge appears: dog, fox and car keep their order, with probabilities large enough for a student to learn from.</figcaption> </figure> <p>The student is trained on a weighted sum of two losses: the usual cross-entropy with the true label \(y\) at temperature 1, and the divergence from the softened teacher,</p> \[\mathcal{L} = \alpha \, \big(-\log q_y^{(1)}\big) + (1 - \alpha)\, T^2\, \mathrm{KL}\big(p^{(T)} \,\Vert\, q^{(T)}\big) .\] <p>At test time the student runs at \(T = 1\). The factor \(T^2\) looks arbitrary; it comes from the gradient.</p> <h3 id="where-the-t-comes-from"><span class="nb-sec-num">9.8.2.1</span> Where the T² comes from</h3> <p>Write \(\mathcal{L}_{\text{soft}} = \mathrm{KL}(p^{(T)} \,\Vert\, q^{(T)}) = \sum_i p_i \log p_i - \sum_i p_i \log q_i\) (dropping the superscripts). The first sum does not depend on the student, so the gradient is that of the cross-entropy. The softmax–cross-entropy gradient with respect to its inputs is “predicted minus target” (<a class="wikilink" href="/notebooks/ml/supervised/softmax/#why-the-gradient-is-predicted-minus-true">derived in Softmax</a>), and the inputs here are \(v_i / T\), so the chain rule adds a factor \(1/T\):</p> \[\frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} = \frac{1}{T}\,\big(q_i - p_i\big) .\] <p>Now look at high temperature, \(T\) much larger than the logits. Use \(e^{x} \approx 1 + x\) for small \(x\), and assume the logits of each model have mean zero over the \(K\) classes (adding a constant to all logits changes no probability, so this is free):</p> \[q_i = \frac{e^{v_i/T}}{\sum_j e^{v_j/T}} \approx \frac{1 + v_i/T}{K + \sum_j v_j / T} = \frac{1 + v_i/T}{K} .\] <p>The same holds for \(p_i\) with \(z_i\). Substituting:</p> \[\frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} \approx \frac{1}{T} \cdot \frac{v_i - z_i}{K T} = \frac{1}{K T^2}\,\big(v_i - z_i\big) .\] <p>Two conclusions. First, at high temperature distillation becomes <strong>logit matching</strong>: this is the gradient of \(\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2\), a squared error between student and teacher logits. Second, the gradient shrinks like \(1/T^2\). Multiplying the soft loss by \(T^2\) cancels that, so the balance between the two terms set by \(\alpha\) does not change when you change \(T\).</p> <p><strong>Checking it with numbers.</strong> Take student logits \(v = (4, 4, 1, 0)\), which wrongly tie cat and dog. At \(T = 1\) the soft gradient is \((-0.425, 0.409, 0.007, 0.008)\), with norm 0.59. At \(T = 4\) it is \((-0.032, 0.024, -0.003, 0.012)\), norm 0.042: about 14 times smaller, close to \(T^2 = 16\). After multiplying by \(T^2 = 16\) it becomes \((-0.52, 0.38, -0.04, 0.18)\). Compare the two directions: at \(T = 1\) the gradient on fox and car is about 1% of the gradient on cat, so the student learns almost nothing about them; at \(T = 4\) the car entry is a third of the cat entry and pushes the student’s car logit down toward the teacher’s. That is the dark knowledge being transferred.</p> <p>In practice \(T\) between 1 and about 5 is common, and when the teacher is strong the soft term usually gets most of the weight. For language models, \(T = 1\) with no hard-label term at all is common: the teacher’s next-token distribution is already spread over many plausible tokens.</p> <h3 id="distilling-bert"><span class="nb-sec-num">9.8.2.2</span> Distilling BERT</h3> <p>DistilBERT (Sanh et al., 2019) is the standard small example. It halves BERT’s layers, initializes the student from every other teacher layer, and trains with the soft-target loss plus the usual masked-language-modelling loss and a term that aligns hidden states. The paper reports a model 40% smaller and 60% faster that keeps 97% of BERT’s language-understanding performance. The recipe (smaller copy of the teacher, initialized from its weights, soft targets on the pretraining data) carries over to modern LLMs: Gemma 2’s smaller models, for example, were pretrained against a larger teacher’s next-token distributions instead of one-hot next tokens.</p> <h2 id="distilling-sequences"><span class="nb-sec-num">9.8.3</span> Distilling sequences</h2> <p>For a <a class="wikilink" href="/notebooks/ml/llms/language-models/">language model</a> the output is a sequence \(y = (y_1, \dots, y_n)\), and the teacher defines a distribution \(P(y \mid x) = \prod_t p(y_t \mid y_{&lt;t}, x)\) over exponentially many sequences. The student \(Q\) factorizes the same way. Which divergence between \(P\) and \(Q\) should we minimize, and on which sequences?</p> <h3 id="a-sequence-kl-is-a-sum-of-token-kls"><span class="nb-sec-num">9.8.3.1</span> A sequence KL is a sum of token KLs</h3> <p>Take the forward KL over whole sequences and expand the log of each product into a sum:</p> \[\mathrm{KL}(P \,\Vert\, Q) = \mathbb{E}_{y \sim P}\left[ \log \frac{P(y \mid x)}{Q(y \mid x)} \right]\] \[= \mathbb{E}_{y \sim P}\left[ \sum_t \log \frac{p(y_t \mid y_{&lt;t}, x)}{q(y_t \mid y_{&lt;t}, x)} \right]\] \[= \sum_t \mathbb{E}_{y_{&lt;t} \sim P}\, \mathbb{E}_{y_t \sim p(\cdot \mid y_{&lt;t})}\left[ \log \frac{p(y_t \mid y_{&lt;t}, x)}{q(y_t \mid y_{&lt;t}, x)} \right]\] \[= \sum_t \mathbb{E}_{y_{&lt;t} \sim P}\Big[ \mathrm{KL}\big(p(\cdot \mid y_{&lt;t}, x) \,\Vert\, q(\cdot \mid y_{&lt;t}, x)\big) \Big] .\] <p>The third line splits the expectation over the whole sequence into one over the prefix and one over the next token given the prefix (the tower rule). The result: the sequence-level KL is the token-level KL summed over positions, <strong>with prefixes drawn from the teacher</strong>. The same algebra with \(P\) and \(Q\) swapped gives the reverse KL as a sum of token-level reverse KLs with <strong>prefixes drawn from the student</strong>.</p> <p>So every LLM distillation method answers two questions: where do the prefixes come from (fixed data, the teacher, the student), and which divergence is applied per token. Figure 1 shows the three main answers.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 284" width="600" role="img" aria-label="Three ways to distill a language model: logit distillation on fixed text, sequence-level distillation on teacher outputs, and on-policy distillation on student outputs"> <text class="tb" x="10" y="24">1. Logit distillation: prefixes from the data, forward KL per token</text> <rect class="fm" x="10" y="34" width="184" height="40" rx="5"></rect> <text class="t tc" x="102" y="59">text from the dataset</text> <rect class="fm" x="206" y="34" width="184" height="40" rx="5"></rect> <text class="t tc" x="298" y="51">teacher: next-token</text> <text class="ts tc" x="298" y="67">distribution p per position</text> <rect class="fm" x="402" y="34" width="184" height="40" rx="5"></rect> <text class="t tc" x="494" y="51">student: match it</text> <text class="ts tc" x="494" y="67">minimize KL(p ‖ q)</text> <line class="ax" x1="196" y1="54" x2="200" y2="54"></line> <polygon class="f1" points="205,54 198,50 198,58"></polygon> <line class="ax" x1="392" y1="54" x2="396" y2="54"></line> <polygon class="f1" points="401,54 394,50 394,58"></polygon> <text class="tb" x="10" y="108">2. Sequence-level: train on what the teacher writes</text> <rect class="fm" x="10" y="118" width="184" height="40" rx="5"></rect> <text class="t tc" x="102" y="143">prompt x</text> <rect class="fm" x="206" y="118" width="184" height="40" rx="5"></rect> <text class="t tc" x="298" y="135">teacher writes ŷ</text> <text class="ts tc" x="298" y="151">(sampled or beam search)</text> <rect class="fm" x="402" y="118" width="184" height="40" rx="5"></rect> <text class="t tc" x="494" y="135">student: SFT on ŷ</text> <text class="ts tc" x="494" y="151">cross-entropy −log q(ŷ)</text> <line class="ax" x1="196" y1="138" x2="200" y2="138"></line> <polygon class="f1" points="205,138 198,134 198,142"></polygon> <line class="ax" x1="392" y1="138" x2="396" y2="138"></line> <polygon class="f1" points="401,138 394,134 394,142"></polygon> <text class="tb" x="10" y="192">3. On-policy: the student writes, the teacher grades each token</text> <rect class="fm" x="10" y="202" width="184" height="40" rx="5"></rect> <text class="t tc" x="102" y="227">prompt x</text> <rect class="fm" x="206" y="202" width="184" height="40" rx="5"></rect> <text class="t tc" x="298" y="219">student writes y</text> <text class="ts tc" x="298" y="235">(including its mistakes)</text> <rect class="fm" x="402" y="202" width="184" height="40" rx="5"></rect> <text class="t tc" x="494" y="219">teacher scores y</text> <text class="ts tc" x="494" y="235">per-token KL(q ‖ p)</text> <line class="ax" x1="196" y1="222" x2="200" y2="222"></line> <polygon class="f1" points="205,222 198,218 198,226"></polygon> <line class="ax" x1="392" y1="222" x2="396" y2="222"></line> <polygon class="f1" points="401,222 394,218 394,226"></polygon> <path class="c2 dash" d="M494,242 L494,258 L298,258 L298,250"></path> <polygon class="f2" points="298,243 294,251 302,251"></polygon> <text class="ts tc" x="396" y="272">gradient step on the student, then sample again</text> </svg> <figcaption>Figure 1. Three ways to distill a language model. (1) Run the teacher on existing text and match its full next-token distribution at every position. (2) Let the teacher write answers and fine-tune the student on them like ordinary data. (3) Let the student write, have the teacher score every token of what it wrote, update the student, and repeat.</figcaption> </figure> <h3 id="logit-distillation-on-fixed-text"><span class="nb-sec-num">9.8.3.2</span> Logit distillation on fixed text</h3> <p>The direct translation of Hinton’s recipe: take ordinary text (pretraining or fine-tuning data), run both models over it with <a class="wikilink" href="/notebooks/ml/llms/language-models/#teacher-forcing-every-position-in-one-pass">teacher forcing</a>, and at every position minimize \(\mathrm{KL}(p \,\Vert\, q)\) between the two next-token distributions. It is cheap per token (one teacher forward pass) and gives the student a full distribution at every position. Two practical limits. Teacher and student must share a <a class="wikilink" href="/notebooks/ml/llms/tokenization/">tokenizer</a>, or the distributions live on different vocabularies. And storing teacher outputs is expensive: a full distribution over a 256,000-token vocabulary in 16 bits is 512 KB per token, about 512 PB for a trillion tokens, so teachers are either run online during training or only their top-\(k\) probabilities are stored.</p> <p>The prefixes here come from the data, not from either model. That is neither of the two KLs above exactly, and it leaves a gap that the next two methods address.</p> <h3 id="sequence-level-distillation-train-on-what-the-teacher-writes"><span class="nb-sec-num">9.8.3.3</span> Sequence-level distillation: train on what the teacher writes</h3> <p>Kim and Rush (2016) asked for the sequence-level forward KL itself. Up to a constant (the teacher’s entropy), minimizing it means minimizing</p> \[-\sum_{y} P(y \mid x)\, \log Q(y \mid x) ,\] <p>a sum over all sequences: intractable. Two approximations make it easy. Replace \(P\) by samples \(\hat y \sim P\): a Monte Carlo estimate (<a class="wikilink" href="/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a>). Or replace \(P\) by a point mass at its mode, found approximately by beam search, as Kim and Rush did. Either way the loss becomes</p> \[-\log Q(\hat y \mid x) ,\] <p>ordinary <a class="wikilink" href="/notebooks/ml/llms/fine-tuning-lora/">supervised fine-tuning</a> on teacher outputs. In their machine-translation experiments, students trained on the teacher’s beam outputs did better than students of the same size trained on the human references, plausibly because the teacher’s outputs are more consistent and easier to fit than varied human translations.</p> <p>This is what is now usually called <strong>synthetic-data distillation</strong>, and it powers much of the open-model ecosystem:</p> <ul> <li> <strong>Instruction following.</strong> Alpaca fine-tuned LLaMA 7B on 52,000 instruction–response pairs written by an OpenAI model; Vicuna used conversations users had shared from ChatGPT. Both reached surprisingly chat-like behaviour from tiny datasets.</li> <li> <strong>Reasoning.</strong> DeepSeek-R1’s report fine-tuned smaller Qwen and Llama models on roughly 800,000 samples generated by R1, including long reasoning traces, and found that this gave small models stronger reasoning than running RL on them directly (<a class="wikilink" href="/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a>).</li> <li> <strong>Data generation at scale.</strong> Strong models write textbook-style explanations, exercises, rewritten documents and filtered answers that become pretraining or fine-tuning data for smaller models.</li> </ul> <p>Its advantages are practical. It needs only the teacher’s text, so the teacher can be behind an API and tokenizers can differ. The teacher’s outputs can be filtered (keep only answers that pass unit tests or match a known result), which makes the student better than a plain imitation of the teacher. Its weaknesses: one sample per prompt carries far less information than a distribution per token, the student inherits the teacher’s errors and style, and the terms of use of some commercial models forbid training competing models on their outputs.</p> <h3 id="on-policy-distillation-grade-the-students-own-text"><span class="nb-sec-num">9.8.3.4</span> On-policy distillation: grade the student’s own text</h3> <p>Both methods so far train the student on prefixes it did not write. At inference it conditions on its own outputs, and after its first deviation from anything the teacher would write, it is in territory it was never trained on. Errors then compound, the same exposure problem as in <a class="wikilink" href="/notebooks/ml/llms/agents/#why-errors-compound">long agent trajectories</a>.</p> <p>On-policy distillation (for example GKD, Agarwal et al. 2024, and MiniLLM, Gu et al. 2024) fixes the prefix distribution: sample \(y \sim Q\) from the student, run the teacher on it, and minimize a per-token divergence between teacher and student at every position of the student’s own text. By the decomposition above, using the reverse KL \(\mathrm{KL}(q \,\Vert\, p)\) per token on student samples is the sequence-level reverse KL \(\mathrm{KL}(Q \,\Vert\, P)\), which can be rewritten as</p> \[-\mathrm{KL}(Q \,\Vert\, P) = \mathbb{E}_{y \sim Q}\Big[\sum_t \log p(y_t \mid y_{&lt;t}, x)\Big] + H(Q) .\] <p>Maximizing this is reinforcement learning (<a class="wikilink" href="/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a>) in which every token earns the reward “log-probability the teacher assigns to it”, plus an entropy bonus. Compare RLHF (<a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a>): one scalar reward for a whole answer from a reward model. Here the reward is dense, one per token, which makes learning far more sample-efficient, and the teacher can tell the student exactly where it went wrong.</p> <p><strong>Why reverse KL for a small student.</strong> A teacher’s distribution often has several modes (different valid phrasings or solution paths). A student too small to represent all of them, trained with forward KL, must spread mass to cover every mode, including the low-probability space between them, and at sampling time it produces blends that no mode would. Reverse KL lets it commit to the modes it can represent well and penalizes it only for writing what the teacher finds unlikely. This is the mass-covering versus mode-seeking trade-off of <a class="wikilink" href="/notebooks/math/information-theory/cross-entropy/#forward-and-reverse-kl">forward and reverse KL</a>, now at the level of whole answers. The cost of on-policy distillation is that the student must generate during training, which is slower than teacher forcing on fixed text.</p> <h2 id="practical-limits"><span class="nb-sec-num">9.8.4</span> Practical limits</h2> <ul> <li> <strong>The capacity gap.</strong> A much stronger teacher is not always a better teacher. When the gap is very large, the student cannot follow, and distilling through an intermediate-size “teacher assistant” (Mirzadeh et al., 2020) or from a slightly weaker teacher can work better.</li> <li> <strong>A student is bounded by its data.</strong> Distillation transfers behaviour on the inputs it is trained on. A student distilled on chat data will not inherit the teacher’s coding skill. Coverage of the prompt distribution matters as much as the loss.</li> <li> <strong>Evaluate the student honestly.</strong> A student distilled on a stronger model’s answers can look good on benchmarks the teacher was tuned for, and contamination passes through: if the teacher memorized test items, its outputs can leak them (<a class="wikilink" href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a>).</li> <li> <strong>Distillation versus other compression.</strong> <a class="wikilink" href="/notebooks/systems/numbers/quantization/">Quantization</a> keeps the architecture and lowers the precision of every weight; pruning removes weights; distillation trains a different, smaller architecture. They combine: a distilled student can then be quantized. Draft models for <a class="wikilink" href="/notebooks/systems/scaling/inference-serving/">speculative decoding</a> are also often distilled from the target model, because the speed-up depends on how often the draft’s tokens agree with the target’s.</li> </ul> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://arxiv.org/abs/1503.02531" rel="external nofollow noopener" target="_blank">Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network</a>: soft targets, temperature, the T² factor and the high-temperature limit as logit matching.</li> <li> <a href="https://arxiv.org/abs/1606.07947" rel="external nofollow noopener" target="_blank">Kim and Rush, Sequence-Level Knowledge Distillation</a>: word-level versus sequence-level distillation and the beam-search approximation.</li> <li> <a href="https://arxiv.org/abs/1910.01108" rel="external nofollow noopener" target="_blank">Sanh et al., DistilBERT</a>: a complete, small-scale recipe for distilling a Transformer.</li> <li>Agarwal et al., On-Policy Distillation of Language Models (GKD), and Gu et al., MiniLLM: on-policy and reverse-KL distillation for LLMs.</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: the post on large Transformer model inference optimization, which covers distillation alongside quantization and pruning.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a></li> <li><a href="/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/notebooks/ml/llms/rlhf-dpo/">RLHF and DPO</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/llms/rlhf-dpo/"><span>← previous</span>RLHF and DPO</a> <a class="nb-next" href="/notebooks/ml/llms/in-context-learning/"><span>next →</span>In-Context Learning and Prompting</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

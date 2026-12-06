@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Experiments and Statistics · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Experiments and Statistics · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/experiments/experiments-statistics/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Experiments and Statistics · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/experiments/experiments-statistics/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Experiments and Statistics",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/experiments/experiments-statistics/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/experiments">Running experiments</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.1.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Experiments and Statistics</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/experiments/experiments-statistics/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/experiments/experiments-statistics/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#experiments</span><span class="nb-tag">#statistics</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.1</span><a href="#one-run-is-one-sample">One run is one sample</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.2</span><a href="#the-standard-error-of-a-mean-over-seeds">The standard error of a mean over seeds</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.3.2.1</span><a href="#confidence-intervals-with-few-seeds">Confidence intervals with few seeds</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.3</span><a href="#comparing-two-methods-pair-whenever-you-can">Comparing two methods: pair whenever you can</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.3.3.1</span><a href="#why-pairing-helps">Why pairing helps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.3.3.2</span><a href="#pairing-over-test-examples-mcnemars-test">Pairing over test examples: McNemar’s test</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.4</span><a href="#the-bootstrap-error-bars-for-any-metric">The bootstrap: error bars for any metric</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.3.4.1</span><a href="#resample-what-is-independent-groups-not-items">Resample what is independent: groups, not items</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.5</span><a href="#p-values-power-and-how-many-seeds">p-values, power, and how many seeds</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.6</span><a href="#many-comparisons">Many comparisons</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.7</span><a href="#test-set-reuse">Test-set reuse</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.8</span><a href="#designing-ablations">Designing ablations</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.3.9</span><a href="#reporting-results">Reporting results</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Train the same model twice with different random seeds and the test accuracy moves, often by more than the improvement a paper claims. Without a little statistics you cannot tell a real gain from a lucky seed, a lucky test set or a lucky choice among many tries. This note covers the few tools that settle most questions: standard errors over seeds, paired comparisons, the bootstrap, corrections for many comparisons, and how to design and report ablations.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> · <a class="wikilink" href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a> · <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> · <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a> · <a class="wikilink" href="/notebooks/research/tools/git-cli/">Git on the Command Line</a> · <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></p> <h2 id="one-run-is-one-sample"><span class="nb-sec-num">1.3.1</span> One run is one sample</h2> <p>A training run is a random experiment. The random seed controls the weight initialisation, the order of the mini-batches, the augmentations, the dropout masks; and some GPU kernels (atomic additions in reductions) are not deterministic even with a fixed seed. Change any of these and you get a different model with a different test score.</p> <p>Suppose method A scores 85.1% and method B 85.6% on one seed each. If the seed-to-seed standard deviation of each method is 0.4 points, this 0.5-point gap says almost nothing: two runs of A alone often differ by that much. The score of one run is a single draw from a distribution. What you want to compare is the distributions, or at least their means, and for that you need several draws and a measure of their spread.</p> <p>There are two sources of noise, and it helps to keep them apart:</p> <ul> <li> <strong>Training noise</strong> (seed variance): how much the score changes when you retrain on the same data. It answers “is this training <em>procedure</em> better?”</li> <li> <strong>Test-set noise</strong> (sampling variance): the test set is a finite sample from the population of future inputs. Even a fixed model’s accuracy on 1,000 test cases has a standard error of \(\sqrt{p(1 - p)/n}\), about 1.1 points at \(p = 0.85\) (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a> works this out). It answers “is this <em>model</em> better on the population?”</li> </ul> <p>Both are real, and published comparisons often ignore both.</p> <h2 id="the-standard-error-of-a-mean-over-seeds"><span class="nb-sec-num">1.3.2</span> The standard error of a mean over seeds</h2> <p>Run the method with \(n\) seeds and get scores \(x_1, \dots, x_n\). Treat them as independent draws with mean \(\mu\) and variance \(\sigma^2\). The natural estimate of \(\mu\) is the sample mean \(\bar x = \frac{1}{n} \sum_i x_i\). How precise is it? By the rules for <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">variance</a>, for independent draws</p> \[\operatorname{Var}(\bar x) = \operatorname{Var}\Big(\frac{1}{n}\sum_{i=1}^n x_i\Big)\] \[= \frac{1}{n^2} \sum_{i=1}^n \operatorname{Var}(x_i)\] \[= \frac{1}{n^2} \cdot n \sigma^2 = \frac{\sigma^2}{n}.\] <p>So the <strong>standard error</strong> of the mean is \(\sigma / \sqrt{n}\): four times as many seeds halve it. We do not know \(\sigma\), so we estimate it with the sample standard deviation</p> \[s = \sqrt{\frac{1}{n - 1} \sum_{i=1}^n (x_i - \bar x)^2 }.\] <p>The divisor is \(n - 1\), not \(n\), because the deviations are measured from \(\bar x\), which was fitted to the same data and sits closer to them than \(\mu\) does; dividing by \(n - 1\) makes \(s^2\) unbiased.</p> <h3 id="confidence-intervals-with-few-seeds"><span class="nb-sec-num">1.3.2.1</span> Confidence intervals with few seeds</h3> <p>If the scores are roughly Gaussian, \((\bar x - \mu) / (s / \sqrt{n})\) follows a Student \(t\) distribution with \(n - 1\) degrees of freedom. It has heavier tails than the <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">normal</a> because \(s\) itself is noisy when \(n\) is small. A 95% confidence interval is</p> \[\bar x \pm t_{n-1,\,0.975} \cdot \frac{s}{\sqrt{n}},\] <p>with \(t_{2,\,0.975} = 4.303\) (3 seeds), \(t_{4,\,0.975} = 2.776\) (5 seeds) and \(t_{9,\,0.975} = 2.262\) (10 seeds), against 1.96 for the normal. With only 3 seeds the interval is more than twice as wide as the “± 2 standard errors” rule suggests.</p> <p><strong>Five seeds by hand.</strong> Method A gives accuracies 84.9, 85.4, 85.0, 85.8, 85.3.</p> <ol> <li>Mean: \(\bar x = 426.4 / 5 = 85.28\).</li> <li>Deviations: \(-0.38, 0.12, -0.28, 0.52, 0.02\); squares sum to \(0.508\).</li> <li>Standard deviation: \(s = \sqrt{0.508 / 4} = 0.356\).</li> <li>Standard error: \(0.356 / \sqrt 5 = 0.159\).</li> <li>95% interval: \(85.28 \pm 2.776 \times 0.159 = 85.28 \pm 0.44\), that is \([84.84, 85.72]\).</li> </ol> <p>Note the difference between the numbers. The standard deviation, 0.36, describes how much <em>one run</em> varies: it tells a reader what to expect when they rerun your code. The standard error, 0.16, describes how precisely the <em>mean</em> is known. A table that says “85.28 ± 0.36” must say which one the ± is, and over how many seeds.</p> <h2 id="comparing-two-methods-pair-whenever-you-can"><span class="nb-sec-num">1.3.3</span> Comparing two methods: pair whenever you can</h2> <p>Method B, run with the same five seeds, gives 85.4, 85.7, 85.6, 86.2, 85.5: mean 85.68, standard deviation 0.31. Is B better?</p> <p><strong>Unpaired comparison.</strong> Treat the two sets as independent samples. The difference of means is 0.40, and its standard error is</p> \[\sqrt{\frac{s_A^2}{n} + \frac{s_B^2}{n}} = \sqrt{\frac{0.127}{5} + \frac{0.097}{5}} = 0.212 .\] <p>The ratio \(t = 0.40 / 0.212 = 1.89\) (Welch’s \(t\) test, about 7.9 degrees of freedom) gives a two-sided p-value of about 0.10. Not convincing: the two clouds of points overlap (Figure 1, left).</p> <p><strong>Paired comparison.</strong> But the runs are not independent: seed \(i\) of A and seed \(i\) of B share the initialisation and data order, and in Figure 1 the seeds that are good for A are good for B too. Look at the per-seed differences \(d_i = x_i^B - x_i^A\): 0.5, 0.3, 0.6, 0.4, 0.2. Their mean is 0.40, their standard deviation \(s_d = 0.158\), so</p> \[t = \frac{\bar d}{s_d / \sqrt n} = \frac{0.40}{0.158 / \sqrt 5} = \frac{0.40}{0.0707} = 5.66,\] <p>with 4 degrees of freedom: p ≈ 0.005, and a 95% interval for the improvement of \(0.40 \pm 2.776 \times 0.0707 = [0.20, 0.60]\). B wins on every seed.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Five seeds of method A and method B: the clouds overlap, but every seed improves when paired"> <line class="grid" x1="60" y1="182.2" x2="290" y2="182.2"></line> <text class="ts" x="54" y="186.2" text-anchor="end">84.8</text> <line class="grid" x1="60" y1="146.7" x2="290" y2="146.7"></line> <text class="ts" x="54" y="150.7" text-anchor="end">85.2</text> <line class="grid" x1="60" y1="111.1" x2="290" y2="111.1"></line> <text class="ts" x="54" y="115.1" text-anchor="end">85.6</text> <line class="grid" x1="60" y1="75.6" x2="290" y2="75.6"></line> <text class="ts" x="54" y="79.6" text-anchor="end">86.0</text> <line class="grid" x1="60" y1="40.0" x2="290" y2="40.0"></line> <text class="ts" x="54" y="44.0" text-anchor="end">86.4</text> <line class="ax" x1="60" y1="206" x2="60" y2="34"></line> <text class="tb tc" x="175" y="22">accuracy per seed (%)</text> <line class="cm" x1="120" y1="173.3" x2="240" y2="128.9"></line> <circle class="f1" cx="120" cy="173.3" r="5"></circle> <circle class="f2" cx="240" cy="128.9" r="5"></circle> <text class="ts" x="110" y="177.3" text-anchor="end">s1</text> <line class="cm" x1="120" y1="128.9" x2="240" y2="102.2"></line> <circle class="f1" cx="120" cy="128.9" r="5"></circle> <circle class="f2" cx="240" cy="102.2" r="5"></circle> <text class="ts" x="110" y="132.9" text-anchor="end">s2</text> <line class="cm" x1="120" y1="164.4" x2="240" y2="111.1"></line> <circle class="f1" cx="120" cy="164.4" r="5"></circle> <circle class="f2" cx="240" cy="111.1" r="5"></circle> <text class="ts" x="110" y="168.4" text-anchor="end">s3</text> <line class="cm" x1="120" y1="93.3" x2="240" y2="57.8"></line> <circle class="f1" cx="120" cy="93.3" r="5"></circle> <circle class="f2" cx="240" cy="57.8" r="5"></circle> <text class="ts" x="110" y="97.3" text-anchor="end">s4</text> <line class="cm" x1="120" y1="137.8" x2="240" y2="120.0"></line> <circle class="f1" cx="120" cy="137.8" r="5"></circle> <circle class="f2" cx="240" cy="120.0" r="5"></circle> <text class="ts" x="110" y="141.8" text-anchor="end">s5</text> <text class="t tc" x="120" y="222">method A</text><text class="ts tc" x="120" y="238">85.28 ± 0.36</text> <text class="t tc" x="240" y="222">method B</text><text class="ts tc" x="240" y="238">85.68 ± 0.31</text> <line class="grid" x1="370" y1="200.0" x2="530" y2="200.0"></line> <text class="ts" x="364" y="204.0" text-anchor="end">-0.2</text> <line class="ax" x1="370" y1="168.0" x2="530" y2="168.0"></line> <text class="ts" x="364" y="172.0" text-anchor="end">0</text> <line class="grid" x1="370" y1="136.0" x2="530" y2="136.0"></line> <text class="ts" x="364" y="140.0" text-anchor="end">+0.2</text> <line class="grid" x1="370" y1="104.0" x2="530" y2="104.0"></line> <text class="ts" x="364" y="108.0" text-anchor="end">+0.4</text> <line class="grid" x1="370" y1="72.0" x2="530" y2="72.0"></line> <text class="ts" x="364" y="76.0" text-anchor="end">+0.6</text> <line class="grid" x1="370" y1="40.0" x2="530" y2="40.0"></line> <text class="ts" x="364" y="44.0" text-anchor="end">+0.8</text> <text class="tb tc" x="450" y="22">paired difference B − A</text> <circle class="f3" cx="400" cy="88.0" r="5"></circle> <circle class="f3" cx="425" cy="120.0" r="5"></circle> <circle class="f3" cx="450" cy="72.0" r="5"></circle> <circle class="f3" cx="475" cy="104.0" r="5"></circle> <circle class="f3" cx="500" cy="136.0" r="5"></circle> <rect class="f3" x="378" y="72.6" width="144" height="62.7" fill-opacity="0.15"></rect> <line class="c3 dash" x1="378" y1="104.0" x2="522" y2="104.0"></line> <text class="ts tc" x="450" y="222">mean 0.40, 95% CI [0.20, 0.60]</text> <text class="ts tc" x="450" y="238">seeds s1 … s5, left to right</text> </svg> <figcaption>Figure 1. The same ten runs analysed two ways. Left: five seeds of A (blue) and of B (orange), mean ± standard deviation below. The two sets overlap, and an unpaired test gives p ≈ 0.10. Lines join runs that share a seed: every line goes up. Right: the per-seed differences B − A, with their mean (dashed) and 95% confidence interval (shaded). Pairing removes the seed-to-seed variation that both methods share, and the improvement is clear (p ≈ 0.005).</figcaption> </figure> <h3 id="why-pairing-helps"><span class="nb-sec-num">1.3.3.1</span> Why pairing helps</h3> <p>The variance of a difference is</p> \[\operatorname{Var}(x^B - x^A) = \operatorname{Var}(x^A) + \operatorname{Var}(x^B) - 2\operatorname{Cov}(x^A, x^B).\] <p>When the seed affects both methods the same way, the covariance is positive and subtracts. Here the correlation between A and B across seeds is 0.90: \(0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2\). The unpaired test ignores the covariance and so overstates the noise by a factor of \(\sqrt{0.224 / 0.025} \approx 3\). For pairing to be valid, the pairs must really share something: the same seeds (same data order and initialisation where the architectures allow), the same data splits, the same test examples.</p> <h3 id="pairing-over-test-examples-mcnemars-test"><span class="nb-sec-num">1.3.3.2</span> Pairing over test examples: McNemar’s test</h3> <p>The same idea works over the test set, for two fixed models. Both models are scored on the same 1,000 cases. Cases where both are right or both are wrong say nothing about which is better. Only the <strong>discordant</strong> cases count: say A is right and B wrong on \(n_{10} = 22\) cases, B right and A wrong on \(n_{01} = 40\). B’s accuracy is higher by \((40 - 22)/1000 = 1.8\) points.</p> <p>If the two models were equally good, each discordant case would be equally likely to go either way, so \(n_{01}\) would be Binomial(\(62\), 0.5), with mean 31 and standard deviation \(\sqrt{62 \times 0.25} = 3.94\). The observed 40 is</p> \[z = \frac{n_{01} - n_{10}}{\sqrt{n_{01} + n_{10}}} = \frac{18}{\sqrt{62}} = 2.29\] <p>standard deviations away (the same thing as \((40 - 31)/3.94\)), a two-sided p of about 0.02 (the exact binomial test gives 0.03). An unpaired comparison of two accuracies near 0.85 on 1,000 cases each has a standard error of \(\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016\) for the difference, so \(z = 0.018/0.016 = 1.13\) and p = 0.26. Same data, very different conclusions, because the unpaired test pretends the two models were scored on different cases.</p> <h2 id="the-bootstrap-error-bars-for-any-metric"><span class="nb-sec-num">1.3.4</span> The bootstrap: error bars for any metric</h2> <p>Accuracy has a simple standard-error formula. AUC, F1, the <a class="wikilink" href="/notebooks/ml/foundations/evaluation-metrics/">expected calibration error</a> or a median survival time do not. The <strong>bootstrap</strong> gets an error bar for any of them by simulation. The idea: we want to know how the metric would vary across many test sets drawn from the population; we have only one test set; so we use it as a stand-in for the population and draw new test sets from it.</p> <ol> <li>From the \(n\) test cases, draw \(n\) cases <strong>with replacement</strong> (some appear twice, some not at all).</li> <li>Compute the metric on this resample.</li> <li>Repeat \(B\) times (\(B\) = 1,000 to 10,000).</li> <li>The 2.5th and 97.5th percentiles of the \(B\) values form a 95% <strong>percentile interval</strong>.</li> </ol> <p>Each case is left out of a given resample with probability \((1 - 1/n)^n \to e^{-1} \approx 0.368\), so each resample contains about 63% of the distinct cases, some of them several times. The spread of the resampled metric approximates the spread across real test sets. It works well for metrics that are smooth averages; it is less reliable for very small test sets, or for metrics driven by a handful of cases (the extreme tail, a rare class with 5 positives).</p> <p>To compare two models, use the <strong>paired bootstrap</strong>: draw the resample indices once and score <em>both</em> models on the same resample, then take percentiles of the difference. That keeps the pairing that made McNemar’s test powerful.</p> <h3 id="resample-what-is-independent-groups-not-items"><span class="nb-sec-num">1.3.4.1</span> Resample what is independent: groups, not items</h3> <p>The bootstrap assumes the resampled units are independent. Often they are not: 50 photos uploaded by one user share the user’s camera, lighting and favourite subjects; 50 utterances from one speaker share the voice and the microphone; 50 image patches from one patient’s scan share the patient. Call the shared source a <strong>group</strong>. Suppose each group contributes \(m\) items with variance \(\sigma^2\) each, and two items from the same group have correlation \(\rho\). The sum over one group has variance \(m\sigma^2 + m(m-1)\rho\sigma^2\), so for \(k\) independent groups the mean over all \(km\) items has variance</p> \[\operatorname{Var}(\bar x) = \frac{k\big(m\sigma^2 + m(m-1)\rho\sigma^2\big)}{(km)^2} = \frac{\sigma^2}{km}\,\big(1 + (m - 1)\rho\big).\] <p>The factor \(1 + (m-1)\rho\) is the <strong>design effect</strong>. With 100 users, 50 photos each and \(\rho = 0.3\), it is \(1 + 49 \times 0.3 = 15.7\): the 5,000 photos carry about as much information as \(5000 / 15.7 \approx 318\) independent photos. A photo-level bootstrap, or a photo-level standard error, would make the interval about \(\sqrt{15.7} \approx 4\) times too narrow. Resample <strong>groups</strong> (a cluster bootstrap): draw users with replacement and keep all their photos. More generally, resample at the level at which the data are independent, the same level at which you split (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>).</p> <h2 id="p-values-power-and-how-many-seeds"><span class="nb-sec-num">1.3.5</span> p-values, power, and how many seeds</h2> <p>A <strong>p-value</strong> is the probability, if there were no real difference, of a result at least as extreme as the one observed. It is not the probability that the null hypothesis is true, and a large p-value does not show the methods are equal; it may only show that the experiment was too small to tell. Confidence intervals usually say more: the paired interval \([0.20, 0.60]\) above says both that B is better and by roughly how much.</p> <p>Before running, ask how many seeds you need. To detect a true difference \(\delta\) between two methods with seed standard deviation \(\sigma\), using an unpaired two-sided test at level \(\alpha = 0.05\) with power 80% (an 80% chance of detecting the difference when it is real), the usual normal approximation gives, per method,</p> \[n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2} = \frac{2 \times (1.96 + 0.84)^2\, \sigma^2}{\delta^2} \approx \frac{15.7\, \sigma^2}{\delta^2}.\] <p>To detect a gain equal to one seed standard deviation (\(\delta = \sigma\)) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise. Pairing helps a lot: the formula becomes \(n \approx 7.8\, \sigma_d^2 / \delta^2\) with the (often much smaller) standard deviation of the differences, \(\sigma_d\). When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.</p> <h2 id="many-comparisons"><span class="nb-sec-num">1.3.6</span> Many comparisons</h2> <p>Test 20 ideas that do nothing, each at \(\alpha = 0.05\). The chance that at least one looks significant is</p> \[1 - (1 - 0.05)^{20} = 0.64 .\] <p>With 100 comparisons it is 0.994. This is the multiple-comparisons problem, and research workflows produce it constantly: many ablations, many datasets, many metrics, many checkpoints, many subgroups (“it works on the subgroup of short documents”).</p> <p>The <strong>Bonferroni</strong> correction follows from the union bound. If each of \(m\) tests is run at level \(\alpha / m\), then</p> \[P(\text{any false positive}) \le \sum_{j=1}^{m} P(\text{test } j \text{ false positive}) \le m \cdot \frac{\alpha}{m} = \alpha .\] <p>It holds whatever the dependence between tests, and it is conservative. <strong>Holm’s</strong> step-down version is uniformly more powerful with the same guarantee: sort the p-values \(p_{(1)} \le \dots \le p_{(m)}\), compare \(p_{(j)}\) with \(\alpha / (m - j + 1)\), and reject until the first one that fails. When many hypotheses are screened and a few false discoveries are acceptable, control the <strong>false discovery rate</strong> with the Benjamini–Hochberg procedure instead.</p> <p>The quieter version of the same problem is selection: picking the best of many hyperparameter settings, checkpoints or prompts and reporting its score. That number is biased upward (the winner’s curse in <a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>). The remedy is to select on validation data and report the selected model, once, on data that played no part in the selection.</p> <h2 id="test-set-reuse"><span class="nb-sec-num">1.3.7</span> Test-set reuse</h2> <p>Every time you look at the test score and then change something, the test set leaks a little into your choices. How much can a fixed test set tolerate? For a fixed model, the test error \(\widehat{\text{err}}\) on \(n\) independent cases is an average of bounded losses, and Hoeffding’s inequality gives</p> \[P\big(\lvert \widehat{\text{err}} - \text{err} \rvert &gt; \varepsilon\big) \le 2 e^{-2 n \varepsilon^2}.\] <p>If you evaluate \(k\) models chosen <em>in advance</em>, the union bound says all \(k\) estimates are within \(\varepsilon\) of the truth with probability at least \(1 - \delta\) when \(2k\, e^{-2n\varepsilon^2} = \delta\), that is</p> \[\varepsilon = \sqrt{\frac{\ln(2k/\delta)}{2n}} .\] <p>With \(n = 10{,}000\) and \(\delta = 0.05\): \(\varepsilon = 0.014\) for one model, 0.018 for 20 models and 0.023 for 1,000. The cost of many comparisons grows only logarithmically, which is why large shared test sets stay useful for a long time. But the bound assumes the \(k\) models were fixed before seeing any test results. When each new model is designed after looking at the previous scores (<strong>adaptive</strong> reuse, which is how research actually works), the guarantee no longer holds and overfitting to the test set can be much faster.</p> <p>Practical rules:</p> <ul> <li>Develop on validation data; touch the test set only for final numbers.</li> <li>When the model must work on new sources, keep an <strong>external</strong> test set, from a source (another site, device, organization or time period) that contributed nothing to development, locked until the end. It measures both the test-set noise and the <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> that matters at deployment.</li> <li>If you must report many test evaluations, say how many, and treat small differences between them as noise.</li> </ul> <h2 id="designing-ablations"><span class="nb-sec-num">1.3.8</span> Designing ablations</h2> <p>An <strong>ablation</strong> removes or changes one component of a method to measure its contribution. Good ablations answer a specific question, and the same statistics apply to them.</p> <ul> <li> <strong>Change one thing per row, from the full method.</strong> “Full method minus component X” isolates X in the presence of the others. “Baseline plus X” measures X alone. The two can disagree when components interact; when interactions are plausible, a small factorial design (all \(2^k\) on/off combinations of \(k\) components, feasible for \(k \le 3\)) measures them directly.</li> <li> <strong>Retune what depends on the change.</strong> Removing a normalisation layer or a regulariser can change the best learning rate. If you tune only the full method, every ablation is run at someone else’s optimum and looks worse than it is. Give each variant the same tuning budget, as <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a> recommends for baselines.</li> <li> <strong>Hold the compute fixed</strong> when the component changes cost: a variant with 30% more FLOPs should be compared with a baseline trained 30% longer, or both should be plotted against compute.</li> <li> <strong>Use the same seeds and splits across rows</strong>, so rows can be compared pairwise, and run enough seeds for the differences you care about.</li> <li> <strong>Report every ablation you ran</strong>, including those that did not support the story.</li> </ul> <h2 id="reporting-results"><span class="nb-sec-num">1.3.9</span> Reporting results</h2> <p>A results table that others can trust says:</p> <ul> <li> <strong>the statistic and the count</strong>: “mean ± standard deviation over 5 seeds” (or standard error, or 95% CI; say which);</li> <li> <strong>how hyperparameters were chosen</strong>, on which data, and with what budget for each method, including baselines;</li> <li> <strong>the unit of evaluation and of resampling</strong>: users, documents or individual items; the split (by user, by source, by time);</li> <li> <strong>paired tests or paired bootstrap intervals</strong> for the key comparisons, with the correction used if there are many;</li> <li> <strong>every seed</strong>, ideally, in an appendix or as dots on the plot, not only the mean: Figure 1 tells more than any summary.</li> </ul> <p>Round to the precision the error bars support. “85.283 ± 0.356” claims a precision the experiment does not have; “85.3 ± 0.4 (5 seeds, s.d.)” is honest.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 5 “Resampling Methods” (section 5.2, the bootstrap) and ch. 13 “Multiple Testing” (family-wise error rate, Bonferroni and Holm, false discovery rate).</li> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: the chapters on the bootstrap and p-values, and the central limit theorem behind standard errors.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, ch. 5, section 5.4 on estimators, bias, variance and the standard error of the mean.</li> <li>Dror et al., “The Hitchhiker’s Guide to Testing Statistical Significance in Natural Language Processing” (ACL 2018): which test to use for which metric, paired tests and the bootstrap.</li> <li>Bouthillier et al., “Accounting for Variance in Machine Learning Benchmarks” (MLSys 2021): how data order, initialisation and data sampling each contribute to benchmark variance, and how to compare methods under it.</li> <li>Henderson et al., “Deep Reinforcement Learning that Matters” (AAAI 2018): a cautionary study of how seeds and implementation details change reported results.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a></li> <li><a href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/experiments/hyperparameter-tuning/"><span>← previous</span>Hyperparameter Tuning</a> <a class="nb-next" href="/notebooks/research/data-reliability/data-quality/"><span>next →</span>Data Quality</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/unsupervised/pca/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/unsupervised">Unsupervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.3.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Principal Component Analysis</h1> </div> <p class="nb-meta"> <span title="seed: not written yet"><span class="nb-toc-status">🌱</span> <span class="nb-status-name">seed</span></span> · updated Dec 05, 2026 <span class="nb-tag">#unsupervised</span><span class="nb-tag">#dimensionality-reduction</span> </p> </header> <p class="nb-seed-banner">🌱 <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> High-dimensional data often lies near a low-dimensional subspace. PCA finds the directions of largest variance, so you can compress, denoise and visualize data, and it is the linear ancestor of autoencoders and learned embeddings.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/ml/foundations/euclidean-distance/">Euclidean Distance</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a></p> <p><em>Not written yet — outline below.</em></p> <h2 id="to-write">To write</h2> <ul> <li>Center the data; covariance \(S = \frac{1}{n} X^\top X\); principal components are the top eigenvectors of \(S\), and eigenvalues are the variances along them.</li> <li>Two equivalent views: maximize projected variance, or minimize squared reconstruction error.</li> <li>Computing it with the <a class="wikilink" href="/notebooks/math/linear-algebra/svd/">SVD</a> of the centered data matrix.</li> <li>Figure: a 2D elongated Gaussian cloud with the two principal axes drawn, lengths proportional to standard deviations.</li> <li>Choosing the number of components: explained-variance ratio; standardize features first.</li> <li>Worked example: PCA of a 2 x 2 covariance matrix by hand.</li> </ul> <figure class="nb-fig"> <div class="nb-widget" data-widget="pca" data-config='{"rho":0.8,"sx":2,"sy":1,"n":60}'></div> <figcaption>Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption> </figure> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 10 “Dimensionality Reduction with Principal Component Analysis”.</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 12 “Unsupervised Learning”, the section on principal components analysis.</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the chapter on principal components analysis.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/calculus/constrained-optimization/">Constrained Optimization and Lagrange Multipliers</a></li> <li><a href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a></li> <li><a href="/notebooks/ml/foundations/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/notebooks/math/linear-algebra/matrices/">Matrices</a></li> <li><a href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/notebooks/math/linear-algebra/span-basis-rank/">Span, Basis and Rank</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/unsupervised/k-means/"><span>← previous</span>k-Means Clustering</a> <a class="nb-next" href="/notebooks/ml/unsupervised/gaussian-mixtures/"><span>next →</span>Gaussian Mixture Models and EM</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/unsupervised">Unsupervised learning</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.3.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Principal Component Analysis</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/unsupervised/pca/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/unsupervised/pca/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#unsupervised</span><span class="nb-tag">#dimensionality-reduction</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.1</span><a href="#data-that-is-flatter-than-it-looks">Data that is flatter than it looks</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2</span><a href="#setup-centre-then-measure-covariance">Setup: centre, then measure covariance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3</span><a href="#first-view-maximize-the-variance-you-keep">First view: maximize the variance you keep</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.4</span><a href="#second-view-minimize-the-reconstruction-error">Second view: minimize the reconstruction error</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5</span><a href="#pca-of-a-22-covariance-by-hand">PCA of a 2×2 covariance by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.6</span><a href="#computing-it-with-the-svd">Computing it with the SVD</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.7</span><a href="#how-many-components-and-on-what-scale">How many components, and on what scale</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.8</span><a href="#where-pca-is-used">Where PCA is used</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> High-dimensional data often lies near a low-dimensional subspace. PCA finds the directions of largest variance, so you can compress, denoise and visualize data, and it is the linear ancestor of autoencoders and learned embeddings.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a> · <a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> · <a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a></p> <h2 id="data-that-is-flatter-than-it-looks"><span class="nb-sec-num">3.2.1</span> Data that is flatter than it looks</h2> <p>Measure the height and the arm span of 500 people. Each person is a point in 2D, but the cloud is a thin diagonal ellipse: tall people have long arms. One number, “overall size”, along the long axis of the ellipse, describes each person almost completely; the second number, the small deviation across the axis, adds little. <strong>Principal component analysis</strong> (PCA) finds such axes in any number of dimensions: an orthonormal set of directions ordered by how much the data vary along them. Keeping the first few gives a lower-dimensional description that loses as little as possible.</p> <h2 id="setup-centre-then-measure-covariance"><span class="nb-sec-num">3.2.2</span> Setup: centre, then measure covariance</h2> <p>Stack the \(n\) data points as rows of \(X \in \mathbb{R}^{n \times d}\) and <strong>centre</strong> them: subtract the mean of each column, so every feature has mean zero. (Skip this and the first “component” mostly points at the mean, not along the spread.) The <strong>sample covariance matrix</strong> is</p> \[S = \frac{1}{n} X^\top X \in \mathbb{R}^{d \times d}, \qquad S_{jl} = \frac{1}{n} \sum_{i=1}^n x_{ij}\, x_{il} .\] <p>The diagonal holds the variances of the features, the off-diagonal entries their covariances (<a class="wikilink" href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>). Dividing by \(n - 1\) instead of \(n\) gives the unbiased estimate; it rescales every eigenvalue by the same factor and changes no direction.</p> <p>For a unit vector \(u\), the projection of point \(x_i\) onto \(u\) is the number \(u^\top x_i\). Its average is 0 (the data are centred), so its variance is</p> \[\frac{1}{n} \sum_{i=1}^n (u^\top x_i)^2 = \frac{1}{n} \sum_{i=1}^n u^\top x_i\, x_i^\top u = u^\top S\, u .\] <p>So \(u^\top S u\) is “how spread out the data are along direction \(u\)”. PCA asks which \(u\) makes it largest.</p> <h2 id="first-view-maximize-the-variance-you-keep"><span class="nb-sec-num">3.2.3</span> First view: maximize the variance you keep</h2> <p>Maximize \(u^\top S u\) subject to \(\lVert u \rVert^2 = 1\) (without the constraint, scaling \(u\) up would increase it without bound). With a <a class="wikilink" href="/notebooks/math/calculus/constrained-optimization/">Lagrange multiplier</a> \(\lambda\):</p> \[\mathcal{L}(u, \lambda) = u^\top S u - \lambda\, (u^\top u - 1)\] \[\nabla_u \mathcal{L} = 2 S u - 2 \lambda u = 0\] \[S u = \lambda u .\] <p>Every stationary direction is an eigenvector of \(S\) (<a class="wikilink" href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a>), and at such a direction the variance is \(u^\top S u = \lambda\, u^\top u = \lambda\). So the maximum is the largest eigenvalue \(\lambda_1\), reached at its eigenvector \(u_1\): the <strong>first principal component</strong>.</p> <p>The second component maximizes the variance among directions orthogonal to \(u_1\), and the same argument gives the eigenvector of the second-largest eigenvalue, and so on. Since \(S\) is symmetric and positive semidefinite, it has \(d\) orthonormal eigenvectors \(u_1, \dots, u_d\) with eigenvalues \(\lambda_1 \ge \dots \ge \lambda_d \ge 0\). They are the principal components, and</p> <ul> <li>\(\lambda_j\) is the variance of the data along \(u_j\);</li> <li>the projections onto different components are uncorrelated, because \(u_j^\top S u_l = \lambda_l\, u_j^\top u_l = 0\) for \(j \ne l\);</li> <li>the total variance is preserved: \(\sum_j \lambda_j = \operatorname{tr}(S) = \sum_j S_{jj}\), the sum of the feature variances.</li> </ul> <p>PCA is a rotation of the coordinate system to the axes of the data’s ellipse, followed by dropping the thin axes.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="pca" data-config='{"rho":0.8,"sx":2,"sy":1,"n":60}'></div> <figcaption>Figure 1. Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption> </figure> <h2 id="second-view-minimize-the-reconstruction-error"><span class="nb-sec-num">3.2.4</span> Second view: minimize the reconstruction error</h2> <p>A different question gives the same answer. Compress each point to one number \(z_i = u^\top x_i\) and reconstruct it as \(\hat x_i = z_i u\), the point on the line through the origin along \(u\). Which line minimizes the average squared error? The residual \(x_i - \hat x_i\) is perpendicular to \(u\), so by Pythagoras</p> \[\lVert x_i \rVert^2 = \lVert \hat x_i \rVert^2 + \lVert x_i - \hat x_i \rVert^2 = (u^\top x_i)^2 + \lVert x_i - \hat x_i \rVert^2 .\] <p>Average over the data:</p> \[\frac{1}{n} \sum_i \lVert x_i - \hat x_i \rVert^2 = \frac{1}{n} \sum_i \lVert x_i \rVert^2 - u^\top S u .\] <p>The first term is fixed by the data. Minimizing the error is therefore the same as maximizing the kept variance \(u^\top S u\): the same \(u_1\). With \(k\) components, \(\hat x_i = \sum_{j \le k} (u_j^\top x_i)\, u_j\), and the same steps give</p> \[\text{mean squared reconstruction error} = \sum_{j &gt; k} \lambda_j ,\] <p>the sum of the eigenvalues you dropped. No other \(k\)-dimensional subspace does better. This is the view that generalizes: an autoencoder (<a class="wikilink" href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>) also compresses and reconstructs, with a non-linear encoder and decoder; a linear autoencoder trained with squared error learns the same subspace as PCA (though not necessarily the same orthonormal basis).</p> <h2 id="pca-of-a-22-covariance-by-hand"><span class="nb-sec-num">3.2.5</span> PCA of a 2×2 covariance by hand</h2> <p>Take the covariance of Figure 1’s default cloud: standard deviations 2 and 1, correlation 0.8, so the covariance is \(0.8 \times 2 \times 1 = 1.6\):</p> \[S = \begin{pmatrix} 4 &amp; 1.6 \\ 1.6 &amp; 1 \end{pmatrix} .\] <p><strong>Eigenvalues.</strong> Solve \(\det(S - \lambda I) = 0\):</p> \[(4 - \lambda)(1 - \lambda) - 1.6^2 = \lambda^2 - 5\lambda + 1.44 = 0\] \[\lambda = \frac{5 \pm \sqrt{25 - 5.76}}{2} = \frac{5 \pm 4.386}{2} \quad\Rightarrow\quad \lambda_1 = 4.693, \quad \lambda_2 = 0.307 .\] <p>Check: they sum to the trace, \(4 + 1 = 5\), and multiply to the determinant, \(4 - 2.56 = 1.44\).</p> <p><strong>First component.</strong> The first row of \((S - \lambda_1 I) u = 0\) reads \(-0.693\, u_{1} + 1.6\, u_{2} = 0\), so \(u_{2} = 0.433\, u_{1}\). Normalizing, \(u_1 = (0.918, 0.398)\), an angle of \(23.4°\) above the x-axis. The second component is perpendicular to it, \(u_2 = (-0.398, 0.918)\).</p> <p><strong>What it means.</strong> PC1 carries \(4.693 / 5 = 93.9\%\) of the variance. Keeping only PC1 compresses every 2D point to one number, with mean squared error \(\lambda_2 = 0.307\) (what the projection toggle in Figure 1 reports). For the point \(x = (2, 1)\): \(z = 0.918 \times 2 + 0.398 \times 1 = 2.233\), reconstructed as \(2.233\, u_1 = (2.049, 0.888)\), an error of only \(0.015\) because the point lies close to the main axis.</p> <p>Note how the correlation tilted the axis: with \(\rho = 0\) the eigenvectors would be the coordinate axes, with variances 4 and 1.</p> <h2 id="computing-it-with-the-svd"><span class="nb-sec-num">3.2.6</span> Computing it with the SVD</h2> <p>In practice nobody forms \(S\). Take the <a class="wikilink" href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a> of the centred data matrix, \(X = U \Sigma V^\top\), with orthonormal columns in \(U\) and \(V\) and singular values \(\sigma_1 \ge \sigma_2 \ge \dots \ge 0\). Then</p> \[S = \frac{1}{n} X^\top X = \frac{1}{n} V \Sigma U^\top U \Sigma V^\top = V\, \frac{\Sigma^2}{n}\, V^\top .\] <p>This is an eigendecomposition of \(S\). So:</p> <ul> <li>the principal components are the columns of \(V\) (the right singular vectors);</li> <li>the variances are \(\lambda_j = \sigma_j^2 / n\);</li> <li>the coordinates of the data in the new basis, the <strong>scores</strong>, are \(Z = X V = U \Sigma\); keeping \(k\) columns gives the compressed data.</li> </ul> <p>Working with \(X\) directly is more accurate: forming \(X^\top X\) squares the condition number, so small eigenvalues can be lost to <a class="wikilink" href="/notebooks/systems/numbers/floating-point/">rounding</a>. A full SVD of an \(n \times d\) matrix costs \(O(n d \min(n, d))\); when only the top \(k\) components are needed, iterative or randomized methods find them much faster. The truncated SVD is also the best rank-\(k\) approximation of \(X\) (the Eckart–Young theorem), which is the matrix form of “minimum reconstruction error”.</p> <h2 id="how-many-components-and-on-what-scale"><span class="nb-sec-num">3.2.7</span> How many components, and on what scale</h2> <p><strong>Explained variance.</strong> The fraction of the variance kept by the first \(k\) components is</p> \[\frac{\lambda_1 + \dots + \lambda_k}{\lambda_1 + \dots + \lambda_d} .\] <p>A common rule is to keep enough components for 90% or 95%; another is to plot the eigenvalues in decreasing order (a <strong>scree plot</strong>) and cut where they level off into a floor of noise. For visualization, \(k = 2\) or 3 regardless. When PCA is a preprocessing step for a model, treat \(k\) as a hyperparameter and choose it on validation data (<a class="wikilink" href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>).</p> <p><strong>Standardize when units differ.</strong> PCA maximizes variance, and variance depends on units. Measure height in millimetres and weight in kilograms, and PC1 is essentially “height”, only because its numbers are larger. If features have different units, divide each by its standard deviation first. This is PCA of the correlation matrix instead of the covariance matrix. If all features share a meaningful unit (pixel intensities, gene expression on the same scale), leave them unscaled.</p> <p><strong>Variance is not relevance.</strong> PCA never looks at labels. The direction that separates two classes can have small variance and be the first one dropped. PCA is unsupervised compression, not feature selection for a prediction task.</p> <p><strong>Other caveats.</strong> Components are defined only up to sign (and, for equal eigenvalues, up to rotation within their subspace), so do not compare raw component vectors across runs without aligning them. Squared error makes PCA sensitive to outliers: one far point can swing PC1 (try it in Figure 1). And PCA finds only linear structure: data on a curved surface, like a spiral, need more linear components than their true dimension.</p> <h2 id="where-pca-is-used"><span class="nb-sec-num">3.2.8</span> Where PCA is used</h2> <ul> <li> <strong>Compression and denoising.</strong> Keep the top components and reconstruct: if the signal lies near a low-dimensional subspace and the noise is spread over all directions, dropping the small components removes most of the noise and little signal.</li> <li> <strong>Visualization.</strong> Plot the first two scores to look at a high-dimensional dataset, such as <a class="wikilink" href="/notebooks/ml/architectures/embeddings/">Embeddings</a> or gene expression profiles. Non-linear methods (t-SNE, UMAP) are often used for the same purpose, commonly after a PCA to 50 or so dimensions.</li> <li> <strong>Preprocessing.</strong> Decorrelating features and reducing their number speeds up and stabilizes later models; dividing each score by \(\sqrt{\lambda_j}\) gives <strong>whitened</strong> data with identity covariance.</li> <li> <strong>Analysing models.</strong> The spectrum of a weight matrix or of a set of activations shows how many directions really matter. The observation that weight updates during fine-tuning are close to low rank motivates <a class="wikilink" href="/notebooks/ml/llms/fine-tuning-lora/">LoRA</a>.</li> <li> <strong>Ridge regression.</strong> <a class="wikilink" href="/notebooks/ml/foundations/regularization/">Regularization</a> shows that ridge shrinks the weights most along the low-variance principal directions: a soft version of regressing on the top components.</li> </ul> <p>Probabilistic PCA writes the same model as a <a class="wikilink" href="/notebooks/math/probability/gaussian-distribution/">Gaussian</a> latent variable, \(x = W z + \mu + \varepsilon\) with \(z \sim \mathcal{N}(0, I)\), fitted by maximum likelihood. Mixtures of such models and the EM algorithm that fits them lead to <a class="wikilink" href="/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a>, and replacing \(W z\) by a neural network leads to the VAE.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, ch. 10 “Dimensionality Reduction with Principal Component Analysis”.</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, ch. 12 “Unsupervised Learning”, the section on principal components analysis.</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: the chapter on principal components analysis.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/notebooks/math/calculus/constrained-optimization/">Constrained Optimization and Lagrange Multipliers</a></li> <li><a href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/notebooks/math/linear-algebra/eigenvalues/">Eigenvalues and Eigenvectors</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/notebooks/math/linear-algebra/matrices/">Matrices</a></li> <li><a href="/notebooks/ml/foundations/regularization/">Regularization</a></li> <li><a href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/notebooks/math/linear-algebra/span-basis-rank/">Span, Basis and Rank</a></li> <li><a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a></li> <li><a href="/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/unsupervised/k-means/"><span>← previous</span>k-Means Clustering</a> <a class="nb-next" href="/notebooks/ml/unsupervised/gaussian-mixtures/"><span>next →</span>Gaussian Mixture Models and EM</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -95,6 +95,16 @@ ninja.data = [{
           description: "",
           section: "Journal",handler: () => {
               window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
             },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
           title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
           description: "",
@@ -155,6 +165,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -165,6 +185,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
             },},{id: "notebooks-matrices",
           title: 'Matrices',
           description: "",
@@ -235,6 +260,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
             },},{id: "notebooks-positional-encoding",
           title: 'Positional Encoding',
           description: "",
@@ -245,6 +275,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
             },},{id: "notebooks-transformer",
           title: 'Transformer',
           description: "",
@@ -275,21 +310,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks-cosine-similarity",
-          title: 'Cosine Similarity',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
-            },},{id: "notebooks-distance-measures",
-          title: 'Distance Measures',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/distance-measures/";
-            },},{id: "notebooks-euclidean-distance",
-          title: 'Euclidean Distance',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
             },},{id: "notebooks-evaluation-metrics",
           title: 'Evaluation Metrics',
           description: "",
@@ -330,6 +350,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
             },},{id: "notebooks-generative-adversarial-networks",
           title: 'Generative Adversarial Networks',
           description: "",
@@ -345,6 +370,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
             },},{id: "notebooks-fine-tuning-and-lora",
           title: 'Fine-Tuning and LoRA',
           description: "",
@@ -360,6 +395,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
             },},{id: "notebooks-pretraining-and-scaling-laws",
           title: 'Pretraining and Scaling Laws',
           description: "",
@@ -495,16 +535,126 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks-ai-systems",
-          title: 'AI Systems',
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
             },},{id: "notebooks-how-a-gpu-works",
           title: 'How a GPU Works',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
             },},{id: "notebooks-memory-hierarchy-and-bandwidth",
           title: 'Memory Hierarchy and Bandwidth',
           description: "",
@@ -535,6 +685,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
             },},{id: "notebooks-collective-communication",
           title: 'Collective Communication',
           description: "",
@@ -570,6 +725,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',

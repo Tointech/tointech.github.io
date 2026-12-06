@@ -1,0 +1,888 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Monitoring GPUs · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Monitoring GPUs · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/gpu-server/monitoring-gpus/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Monitoring GPUs · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/gpu-server/monitoring-gpus/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Monitoring GPUs",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/gpu-server/monitoring-gpus/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/gpu-server">Working on a GPU server</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.4.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Monitoring GPUs</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/gpu-server/monitoring-gpus/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/gpu-server/monitoring-gpus/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#monitoring</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.1</span><a href="#where-the-numbers-come-from">Where the numbers come from</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2</span><a href="#reading-nvidia-smi-field-by-field">Reading nvidia-smi, field by field</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.1</span><a href="#the-header-line">The header line</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.2</span><a href="#the-per-gpu-block">The per-GPU block</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.3</span><a href="#the-process-table">The process table</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.3</span><a href="#gpu-util-is-not-percent-of-flops">GPU-Util is not “percent of FLOPs”</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4</span><a href="#watching-over-time">Watching over time</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4.1</span><a href="#logging-gpu-metrics-to-a-csv">Logging GPU metrics to a CSV</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.5</span><a href="#who-is-using-this-gpu">Who is using this GPU?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.6</span><a href="#cuda_visible_devices-choosing-gpus">CUDA_VISIBLE_DEVICES: choosing GPUs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7</span><a href="#memory-that-does-not-come-back">Memory that does not come back</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.1</span><a href="#pytorchs-caching-allocator">PyTorch’s caching allocator</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.2</span><a href="#leftover-processes">Leftover processes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.8</span><a href="#sharing-a-server-politely">Sharing a server politely</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.9</span><a href="#low-utilization-where-the-time-goes">Low utilization: where the time goes</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.10</span><a href="#a-first-look-at-the-pytorch-profiler">A first look at the PyTorch profiler</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.11</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> A GPU hour is the most expensive thing in your research budget, and a GPU can be busy without doing useful work. Reading nvidia-smi properly tells you whether a card is free, who holds it, whether your job is using it well, and why memory did not come back after a crash. A few minutes of monitoring often finds a 2–3× speed-up hiding in the data loader.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a> · <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> · <a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a> · <a class="wikilink" href="/notebooks/research/experiments/debugging-training/">Debugging Training</a></p> <h2 id="where-the-numbers-come-from"><span class="nb-sec-num">4.3.1</span> Where the numbers come from</h2> <p>Every number in this note comes from the <strong>NVIDIA driver</strong>. The driver keeps counters for each GPU: how much memory is allocated, how often a kernel was running, how much power the board draws. A library called <strong>NVML</strong> (NVIDIA Management Library) reads those counters, and <code class="language-plaintext highlighter-rouge">nvidia-smi</code> (“system management interface”) is a small command-line program on top of NVML. nvtop, gpustat, DCGM and the GPU panels of Weights &amp; Biases all read the same NVML counters. So once you understand nvidia-smi’s fields, you understand all of these tools.</p> <p>Two consequences follow. First, nvidia-smi knows about <strong>devices and processes</strong>, not about your model: it cannot tell you which layer is slow. For that you need a profiler (last section). Second, nvidia-smi talks to the driver directly, so it ignores the <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> variable that your Python program obeys. That mismatch causes a lot of confusion, and has its own section below.</p> <h2 id="reading-nvidia-smi-field-by-field"><span class="nb-sec-num">4.3.2</span> Reading nvidia-smi, field by field</h2> <p>Open a terminal on the server and run it with no arguments:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi
+</code></pre></div></div> <p>The output below is an example from a server with two A100 80GB SXM cards, one busy and one idle (your numbers will differ):</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>+-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.54.15              Driver Version: 550.54.15      CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-80GB          On  |   00000000:07:00.0 Off |                    0 |
+| N/A   61C    P0            352W /  400W |   71234MiB /  81920MiB |     98%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA A100-SXM4-80GB          On  |   00000000:0F:00.0 Off |                    0 |
+| N/A   33C    P0             62W /  400W |       4MiB /  81920MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A    123456      C   python                                      71224MiB |
++-----------------------------------------------------------------------------------------+
+</code></pre></div></div> <h3 id="the-header-line"><span class="nb-sec-num">4.3.2.1</span> The header line</h3> <ul> <li> <strong>Driver Version</strong> is the version of the NVIDIA kernel driver installed on the machine. Only an administrator can change it.</li> <li> <strong>CUDA Version</strong> is <em>not</em> the CUDA you are using. It is the newest CUDA version this driver can run. Your PyTorch may bundle an older CUDA, and that is fine; <a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> explains the rule.</li> </ul> <h3 id="the-per-gpu-block"><span class="nb-sec-num">4.3.2.2</span> The per-GPU block</h3> <p>Each GPU gets three lines. Going left to right, top to bottom:</p> <ul> <li> <strong>GPU</strong> is the index (0, 1, …) in PCI bus order. <strong>Name</strong> is the model. <strong>Bus-Id</strong> is its PCI address; it is the one identifier that never changes, which helps when indices get renumbered.</li> <li> <strong>Persistence-M</strong> (persistence mode). Normally the driver unloads its state when no program uses the GPU, and the next program waits a second or more while it is set up again. With persistence mode <strong>On</strong> the driver keeps the GPU initialised. Servers usually turn it on at boot (via the <code class="language-plaintext highlighter-rouge">nvidia-persistenced</code> daemon); you do not need to touch it.</li> <li> <strong>Disp.A</strong> says whether a display is attached. On a server it is Off.</li> <li> <strong>Volatile Uncorr. ECC</strong> counts <em>uncorrectable</em> memory errors since the driver was loaded. ECC (error-correcting code) memory detects and fixes single-bit flips; uncorrectable ones mean data was corrupted. Datacenter cards (A100, H100) have ECC on; workstation cards often show Off or N/A. Anything other than 0 here means hardware trouble: tell the admin and do not trust results computed on that card.</li> <li> <strong>Fan</strong> is N/A on passively cooled datacenter cards (the server’s fans cool them). <strong>Temp</strong> is the GPU die temperature. When a card gets too hot it lowers its clocks to protect itself, and your job slows down without any error message. <code class="language-plaintext highlighter-rouge">nvidia-smi -q -d TEMPERATURE</code> prints your card’s own slowdown and shutdown thresholds.</li> <li> <strong>Perf</strong> is the performance state, from P0 (maximum performance) to P8 or P12 (idle, low clocks). A working GPU sits in P0. An idle GPU in P8 is normal.</li> <li> <strong>Pwr:Usage/Cap</strong> is the current power draw and the limit. This is a better “is it really working” signal than GPU-Util: dense matrix multiplications on Tensor Cores make a card draw close to its cap (the A100 SXM is a 400 W card), while a GPU that is “100% utilised” by small or memory-bound kernels draws much less.</li> <li> <strong>Memory-Usage</strong> is device memory in use out of the total, in MiB (1 MiB = 2²⁰ bytes, so 81920 MiB = 80 GiB). It counts everything every process has reserved, including PyTorch’s cache (see below), so it is an upper bound on what your tensors need.</li> <li> <strong>GPU-Util</strong> is explained in its own section, because it is the most misread number on the screen.</li> <li> <strong>Compute M.</strong> (compute mode). <em>Default</em> lets several processes share the GPU. <em>Exclusive_Process</em> allows only one process at a time; some clusters set it so jobs cannot collide.</li> <li> <strong>MIG M.</strong> is Multi-Instance GPU mode. A100 and H100 can be split in hardware into up to seven smaller, isolated GPUs, each with its own memory and SMs. If MIG is <em>Enabled</em>, <code class="language-plaintext highlighter-rouge">nvidia-smi -L</code> lists the instances, each with an ID that starts with <code class="language-plaintext highlighter-rouge">MIG-</code>, and you select one with <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=MIG-...</code>. Workstation cards (A5000, A6000) do not support MIG.</li> </ul> <h3 id="the-process-table"><span class="nb-sec-num">4.3.2.3</span> The process table</h3> <p>The bottom table lists every process that holds memory on a GPU: the GPU index, the <strong>PID</strong> (process ID, see <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a>), the type (<strong>C</strong> = compute, i.e. CUDA; <strong>G</strong> = graphics), the program name and how much memory it holds. GI and CI are MIG instance IDs (N/A without MIG). It does <em>not</em> show the user. Inside a container, this table is often empty or shows PIDs from the host, because the container has its own process namespace.</p> <h2 id="gpu-util-is-not-percent-of-flops"><span class="nb-sec-num">4.3.3</span> GPU-Util is not “percent of FLOPs”</h2> <p>NVIDIA defines GPU-Util as the percentage of time, over the last sample period (between 1/6 s and 1 s depending on the card), during which <strong>at least one kernel was running</strong> on the GPU. That is all. It does not ask how many of the GPU’s SMs (streaming multiprocessors, the GPU’s cores; see <a class="wikilink" href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a>) that kernel used, or whether it was doing arithmetic or waiting for memory.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="Three GPU timelines: healthy, starved by the data loader, and tiny kernels; GPU-Util reads 100 percent for both the healthy and the tiny-kernel case"> <text class="ts" x="170" y="16">fraction of SMs busy over one second →</text> <text class="tb" x="470" y="16">nvidia-smi</text> <text class="tb" x="565" y="16">SMs busy</text> <text class="tb" x="10" y="50">Healthy training</text> <text class="ts" x="10" y="66">big kernels back to back</text> <rect class="fm" x="170" y="30" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="34.4" width="86.8" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="259.6" y="34.4" width="92.4" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="354.8" y="34.4" width="92.4" height="39.6"></rect> <line class="ax" x1="170" y1="74" x2="450" y2="74"></line> <text class="t" x="470" y="56">≈ 100%</text> <text class="t" x="565" y="56">≈ 90%</text> <text class="tb" x="10" y="122">Starved by data</text> <text class="ts" x="10" y="138">GPU waits for each batch</text> <rect class="fm" x="170" y="102" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="268.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="366.0" y="106.4" width="28.0" height="39.6"></rect> <line class="ax" x1="170" y1="146" x2="450" y2="146"></line> <text class="t" x="470" y="128">≈ 30%</text> <text class="t" x="565" y="128">≈ 27%</text> <text class="tb" x="10" y="194">Tiny kernels</text> <text class="ts" x="10" y="210">one small kernel at a time</text> <rect class="fm" x="170" y="174" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="184.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="198.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="212.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="226.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="240.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="254.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="268.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="282.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="296.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="310.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="324.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="338.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="352.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="366.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="380.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="394.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="408.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="422.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="436.6" y="212.7" width="12.9" height="5.3"></rect> <line class="ax" x1="170" y1="218" x2="450" y2="218"></line> <text class="t" x="470" y="200">≈ 100%</text> <text class="t" x="565" y="200">≈ 12%</text> <text class="ts" x="170" y="234">0 s</text> <text class="ts" x="436" y="234">1 s</text> </svg> <figcaption>Figure 1. GPU-Util only asks "was any kernel running?" during each sample. A starved GPU shows gaps and a low reading, which is easy to spot. A GPU that runs one small kernel after another reads 100% while most of its SMs sit idle (blue height = share of SMs in use).</figcaption> </figure> <p>So read GPU-Util in one direction only:</p> <ul> <li> <strong>Low GPU-Util is a reliable alarm.</strong> If it sits at 30%, the GPU is idle 70% of the time, almost always waiting for data or for the CPU. This is the most common problem and the easiest to fix (see “Low utilization” below).</li> <li> <strong>High GPU-Util is not proof of efficiency.</strong> A batch-size-1 inference loop, a model with many tiny layers, or a memory-bound kernel can all show 100%. The middle and bottom rows of Figure 1 look identical to someone who reads only the percentage.</li> </ul> <p>The honest measure of how well training uses the hardware is <strong>MFU</strong> (model FLOPs utilization): the FLOPs your model needs per second divided by the GPU’s peak. For a Transformer, training costs about 6 FLOPs per parameter per token (<a class="wikilink" href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>). Say your 1.3B-parameter model trains at 12,000 tokens/s on one A100 (peak about 312 TFLOP/s in dense bf16):</p> \[6 \times 1.3 \times 10^{9} \times 12{,}000 = 9.36 \times 10^{13} \text{ FLOP/s} = 93.6 \text{ TFLOP/s}\] \[\text{MFU} = 93.6 / 312 = 30\%\] <p>nvidia-smi would show close to 100% for this run. Good large-model training reaches roughly 40–60% MFU; <a class="wikilink" href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a> has the peak numbers for other cards. Between GPU-Util and MFU sit two cheap signals: <strong>power draw</strong> near the cap, and <strong>SM clocks</strong> at their normal boost value (not lowered by heat or a power limit).</p> <p>If your cluster runs NVIDIA <strong>DCGM</strong> (Data Center GPU Manager), it exposes finer counters, such as the fraction of SMs active and the fraction of cycles the Tensor Cores are busy. Ask the admins whether a dashboard exists; it answers “is my job using the Tensor Cores?” directly.</p> <h2 id="watching-over-time"><span class="nb-sec-num">4.3.4</span> Watching over time</h2> <p>A single snapshot says little. Three ways to watch:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>watch <span class="nt">-n</span> 1 nvidia-smi          <span class="c"># rerun nvidia-smi every second, full screen; Ctrl-C to quit</span>
+nvidia-smi <span class="nt">-l</span> 1                <span class="c"># nvidia-smi's own loop: prints a new table every second</span>
+nvidia-smi dmon                <span class="c"># one compact line per GPU per second: power, temp, SM %, memory %, clocks</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">watch</code> is a general tool: it reruns any command every <em>n</em> seconds and redraws the screen, so <code class="language-plaintext highlighter-rouge">watch -n 2 'df -h /data'</code> works too. <code class="language-plaintext highlighter-rouge">dmon</code> (“device monitor”) is the best of the three for spotting patterns, because each second is a new line and you see the history scroll by. <code class="language-plaintext highlighter-rouge">nvidia-smi pmon</code> is the same per process.</p> <p>Optional, more pleasant tools: <strong>nvtop</strong> draws htop-like live graphs of utilization and memory per GPU and lists processes <em>with their user</em>; on recent Ubuntu it is in the standard repositories (<code class="language-plaintext highlighter-rouge">sudo apt install nvtop</code>, or ask the admin). <strong>gpustat</strong> (<code class="language-plaintext highlighter-rouge">pip install gpustat</code>, then <code class="language-plaintext highlighter-rouge">gpustat -i 1</code>) prints one colourful line per GPU with the user and memory of each process. Both read NVML, so they show the same numbers.</p> <h3 id="logging-gpu-metrics-to-a-csv"><span class="nb-sec-num">4.3.4.1</span> Logging GPU metrics to a CSV</h3> <p>For a long run you want a log you can plot later next to your loss curve. <code class="language-plaintext highlighter-rouge">--query-gpu</code> picks fields and <code class="language-plaintext highlighter-rouge">--format=csv</code> makes the output machine-readable:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>timestamp,index,utilization.gpu,utilization.memory,memory.used,power.draw,temperature.gpu,clocks.sm <span class="se">\</span>
+           <span class="nt">--format</span><span class="o">=</span>csv <span class="nt">-l</span> 5 <span class="o">&gt;</span> gpu_log.csv &amp;
+<span class="c"># -l 5         sample every 5 seconds</span>
+<span class="c"># &gt; file &amp;     write to a file and run in the background (see Processes and Resources)</span>
+<span class="nb">kill</span> %1        <span class="c"># later: stop the background logger (job number 1 in this shell)</span>
+</code></pre></div></div> <p>The file looks like this:</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>timestamp, index, utilization.gpu [%], utilization.memory [%], memory.used [MiB], power.draw [W], temperature.gpu, clocks.sm [MHz]
+2026/12/06 10:15:02.511, 0, 97 %, 41 %, 71234 MiB, 351.84 W, 61, 1410 MHz
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">utilization.memory</code> is the share of time device memory was being read or written, not how full it is (that is <code class="language-plaintext highlighter-rouge">memory.used</code>). Add <code class="language-plaintext highlighter-rouge">noheader,nounits</code> to the format (<code class="language-plaintext highlighter-rouge">--format=csv,noheader,nounits</code>) when a script will parse the numbers. <code class="language-plaintext highlighter-rouge">nvidia-smi --help-query-gpu</code> lists every field with a one-line meaning; it is worth reading once.</p> <p>When a run is mysteriously slow, check whether the GPU lowered its clocks and why:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">-q</span> <span class="nt">-d</span> PERFORMANCE   <span class="c"># "clocks event reasons" (older drivers: "throttle reasons"): power cap, thermal, idle...</span>
+nvidia-smi <span class="nt">-q</span> <span class="nt">-d</span> CLOCK         <span class="c"># current vs maximum clocks</span>
+</code></pre></div></div> <p>An <em>Active</em> thermal or power slowdown on one card of a server, while its neighbours are fine, usually means a cooling problem; report it.</p> <h2 id="who-is-using-this-gpu"><span class="nb-sec-num">4.3.5</span> Who is using this GPU?</h2> <p>Before you start anything on a shared server, look. nvidia-smi gives PIDs, not users, so join the two with <code class="language-plaintext highlighter-rouge">ps</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv,noheader
+<span class="c"># 123456, 71224 MiB</span>
+
+ps <span class="nt">-o</span> <span class="nv">user</span><span class="o">=</span>,pid<span class="o">=</span>,etime<span class="o">=</span>,args<span class="o">=</span> <span class="nt">-p</span> 123456
+<span class="c"># bob   123456   2-03:14:07 python train.py --config big.yaml</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">ps -o</code> chooses columns: <code class="language-plaintext highlighter-rouge">user</code>, <code class="language-plaintext highlighter-rouge">pid</code>, <code class="language-plaintext highlighter-rouge">etime</code> (elapsed time since the process started, here 2 days 3 hours) and <code class="language-plaintext highlighter-rouge">args</code> (the full command line). The <code class="language-plaintext highlighter-rouge">=</code> after each name drops the header. A loop does it for every GPU process at once:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv,noheader,nounits <span class="se">\</span>
+  | <span class="k">while </span><span class="nv">IFS</span><span class="o">=</span><span class="s1">', '</span> <span class="nb">read</span> <span class="nt">-r</span> pid mem<span class="p">;</span> <span class="k">do
+      </span><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$mem</span><span class="s2"> MiB  </span><span class="si">$(</span>ps <span class="nt">-o</span> <span class="nv">user</span><span class="o">=</span>,etime<span class="o">=</span>,args<span class="o">=</span> <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$pid</span><span class="s2">"</span><span class="si">)</span><span class="s2">"</span>
+    <span class="k">done</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">IFS=', '</code> tells <code class="language-plaintext highlighter-rouge">read</code> to split each line at commas and spaces, so <code class="language-plaintext highlighter-rouge">pid</code> and <code class="language-plaintext highlighter-rouge">mem</code> get the two columns (<a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a> explains pipes and <code class="language-plaintext highlighter-rouge">while read</code>). Two more ways to find GPU users:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvtop                          <span class="c"># shows the USER column directly</span>
+fuser <span class="nt">-v</span> /dev/nvidia<span class="k">*</span>          <span class="c"># every process that has a GPU device file open</span>
+</code></pre></div></div> <p>Every CUDA program opens the device files <code class="language-plaintext highlighter-rouge">/dev/nvidia0</code>, <code class="language-plaintext highlighter-rouge">/dev/nvidia1</code>, … and <code class="language-plaintext highlighter-rouge">/dev/nvidiactl</code>. <code class="language-plaintext highlighter-rouge">fuser -v</code> lists who holds them, which also catches processes that nvidia-smi does not show (for example, from a container). Without root you see only your own processes this way, because other users’ open files are private.</p> <h2 id="cuda_visible_devices-choosing-gpus"><span class="nb-sec-num">4.3.6</span> CUDA_VISIBLE_DEVICES: choosing GPUs</h2> <p>A CUDA program sees every GPU on the machine by default, and PyTorch puts your tensors on GPU 0 unless told otherwise. On a shared server GPU 0 is often someone else’s. The environment variable <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> restricts which GPUs the CUDA runtime lets your process see:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>2 python train.py          <span class="c"># only physical GPU 2 is visible</span>
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>2,3 torchrun <span class="nt">--nproc_per_node</span><span class="o">=</span>2 train.py
+<span class="nb">export </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>1                   <span class="c"># for every later command in this shell</span>
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span> python eval.py            <span class="c"># empty: no GPU at all (forces CPU)</span>
+</code></pre></div></div> <p>(An environment variable is a name=value setting that a process passes on to the programs it starts; <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> covers them.) Four facts about it save hours:</p> <ol> <li> <strong>Visible GPUs are renumbered from 0.</strong> With <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2,3</code>, your program’s <code class="language-plaintext highlighter-rouge">cuda:0</code> is physical GPU 2 and <code class="language-plaintext highlighter-rouge">cuda:1</code> is physical GPU 3. Code that hard-codes <code class="language-plaintext highlighter-rouge">cuda:2</code> will now fail with “invalid device ordinal”. Write <code class="language-plaintext highlighter-rouge">cuda</code> or <code class="language-plaintext highlighter-rouge">cuda:0</code> and choose GPUs from outside.</li> <li> <strong>nvidia-smi ignores it.</strong> nvidia-smi always shows physical indices. Your process on “cuda:0” appears under GPU 2.</li> <li> <strong>The default order may not match nvidia-smi.</strong> CUDA numbers GPUs fastest first by default, while nvidia-smi numbers them in PCI bus order. On a server with mixed cards they can disagree. Set <code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code> (for example in your <code class="language-plaintext highlighter-rouge">~/.bashrc</code>) so both use the same numbers.</li> <li> <strong>It must be set before CUDA starts.</strong> Setting <code class="language-plaintext highlighter-rouge">os.environ["CUDA_VISIBLE_DEVICES"]</code> inside Python works only if it happens before the first CUDA call (before anything touches <code class="language-plaintext highlighter-rouge">torch.cuda</code>). Setting it on the command line is safer.</li> </ol> <p>A small habit picks the emptiest GPU automatically:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">gpu</span><span class="o">=</span><span class="si">$(</span>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>index,memory.used <span class="nt">--format</span><span class="o">=</span>csv,noheader,nounits <span class="se">\</span>
+      | <span class="nb">sort</span> <span class="nt">-t</span>, <span class="nt">-k2</span> <span class="nt">-n</span> | <span class="nb">head</span> <span class="nt">-n</span> 1 | <span class="nb">cut</span> <span class="nt">-d</span>, <span class="nt">-f1</span><span class="si">)</span>
+<span class="nb">echo</span> <span class="s2">"using GPU </span><span class="nv">$gpu</span><span class="s2">"</span>
+<span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="nv">$gpu</span> python train.py
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">sort -t, -k2 -n</code> sorts the lines numerically by the second comma-separated field (memory used), <code class="language-plaintext highlighter-rouge">head -n 1</code> keeps the least-used GPU, and <code class="language-plaintext highlighter-rouge">cut -d, -f1</code> keeps its index. On a cluster with a scheduler you never do this: Slurm sets <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> for you to the GPUs it gave your job (<a class="wikilink" href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>).</p> <h2 id="memory-that-does-not-come-back"><span class="nb-sec-num">4.3.7</span> Memory that does not come back</h2> <h3 id="pytorchs-caching-allocator"><span class="nb-sec-num">4.3.7.1</span> PyTorch’s caching allocator</h3> <p>Asking the driver for GPU memory (<code class="language-plaintext highlighter-rouge">cudaMalloc</code>) is slow and can force the GPU to synchronise. So PyTorch keeps memory it has used in a <strong>cache</strong>: when a tensor is freed, its block stays reserved by your process and is reused for the next tensor of a similar size. That is why nvidia-smi shows your process holding, say, 60 GB even when your live tensors need 35 GB. On top of that, each process pays a fixed cost for its <strong>CUDA context</strong> (the driver’s state for that process, plus loaded kernels), typically a few hundred MB per GPU it touches.</p> <p>PyTorch tells you the real split:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_allocated</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB in live tensors</span><span class="sh">"</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_reserved</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB reserved by the cache (what nvidia-smi sees, minus the context)</span><span class="sh">"</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">max_memory_allocated</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB peak of live tensors so far</span><span class="sh">"</span><span class="p">)</span>
+<span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_summary</span><span class="p">())</span>   <span class="c1"># a long table: allocations, cache, fragmentation
+</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">empty_cache</span><span class="p">()</span>             <span class="c1"># give unused cached blocks back to the driver
+</span></code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">empty_cache()</code> frees only blocks that no tensor uses. It does not free tensors you still reference, and it makes the next allocations slower, so do not call it in a training loop. Its real use is in a Jupyter notebook: after <code class="language-plaintext highlighter-rouge">del model</code> and <code class="language-plaintext highlighter-rouge">import gc; gc.collect()</code>, it returns the memory so another process can use it. A Jupyter kernel that has touched CUDA holds its context and cache until you restart the kernel, which is the most common way to “lose” a GPU on a shared server.</p> <p>When you hit <code class="language-plaintext highlighter-rouge">CUDA out of memory</code>, read the whole message. It reports how much is allocated by PyTorch and how much is <em>reserved but unallocated</em>. If the reserved-but-unallocated part is large, the memory is fragmented into blocks of the wrong size; setting <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> before starting often helps. Otherwise you really need less: a smaller batch with gradient accumulation, <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, <a class="wikilink" href="/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a>, or sharding with <a class="wikilink" href="/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a>.</p> <h3 id="leftover-processes"><span class="nb-sec-num">4.3.7.2</span> Leftover processes</h3> <p>You pressed Ctrl-C on a multi-GPU job, the terminal returned, and nvidia-smi still shows memory in use. Usually some <strong>child processes are still running</strong>: one rank of a <code class="language-plaintext highlighter-rouge">torchrun</code> job that did not get the signal, or a process stuck waiting on a collective. Find and stop them:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv,noheader   <span class="c"># which PIDs still hold memory</span>
+ps <span class="nt">-o</span> pid,ppid,stat,etime,args <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span> | <span class="nb">grep</span> <span class="nt">-i</span> python             <span class="c"># your python processes, with parent PID and state</span>
+<span class="nb">kill </span>123456                    <span class="c"># SIGTERM: ask politely, lets the process clean up</span>
+<span class="nb">kill</span> <span class="nt">-9</span> 123456                 <span class="c"># SIGKILL: only if it ignores SIGTERM; cannot clean up</span>
+pkill <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span> <span class="nt">-f</span> train.py   <span class="c"># every process of yours whose command line contains train.py</span>
+</code></pre></div></div> <p>Check the <code class="language-plaintext highlighter-rouge">pkill</code> pattern with <code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code> first: <code class="language-plaintext highlighter-rouge">-f</code> matches anywhere in the command line, so a short pattern can match more than you meant. Never <code class="language-plaintext highlighter-rouge">kill</code> other users’ processes, even if you could; write to them or to the admin. <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a> explains signals and the <code class="language-plaintext highlighter-rouge">stat</code> column.</p> <p>A true <strong>zombie</strong> (state <code class="language-plaintext highlighter-rouge">Z</code> in <code class="language-plaintext highlighter-rouge">ps</code>) has already exited and released its GPU memory; only its entry in the process table remains, waiting for the parent to read its exit code. If memory stays allocated with no process listed anywhere, the culprit is usually a process in another container or a process stuck in the kernel (state <code class="language-plaintext highlighter-rouge">D</code>). The last resort is <code class="language-plaintext highlighter-rouge">nvidia-smi --gpu-reset -i 2</code> (root only, and only when nothing uses that GPU) or a reboot: that is a job for the admin.</p> <h2 id="sharing-a-server-politely"><span class="nb-sec-num">4.3.8</span> Sharing a server politely</h2> <p>A shared GPU server works on trust. A few habits keep it working:</p> <ul> <li> <strong>Look before you launch</strong>: nvidia-smi or nvtop, then pick GPUs that are free and pin them with <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code>. Never launch on “all GPUs” by default.</li> <li> <strong>Take only what you use.</strong> JAX preallocates 75% of each visible GPU’s memory by default (set <code class="language-plaintext highlighter-rouge">XLA_PYTHON_CLIENT_PREALLOCATE=false</code>), and TensorFlow by default grabs nearly all of it, so a small test can block a whole card. In PyTorch, <code class="language-plaintext highlighter-rouge">torch.cuda.set_per_process_memory_fraction(0.5)</code> caps your share if you must co-locate.</li> <li> <strong>Release what you finish with.</strong> Shut down idle Jupyter kernels; do not keep an interactive session holding a GPU overnight.</li> <li> <strong>Mind the CPU and disk too.</strong> Data loaders with 32 workers each on four jobs starve everyone’s CPUs; use <code class="language-plaintext highlighter-rouge">nice</code> for CPU-heavy preprocessing; keep datasets out of <code class="language-plaintext highlighter-rouge">/tmp</code> and the shared home disk unless that is the agreed place.</li> <li> <strong>Follow the local rules</strong>: a booking sheet, a chat channel, or a scheduler. If a cluster uses Slurm, never run jobs on the nodes outside it.</li> </ul> <h2 id="low-utilization-where-the-time-goes"><span class="nb-sec-num">4.3.9</span> Low utilization: where the time goes</h2> <p>GPU-Util low or jumping between 0% and 100%? The GPU is waiting. There are three usual suspects, and one experiment separates them: time the <strong>data</strong> and the <strong>compute</strong> of each step separately.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">time</span><span class="p">,</span> <span class="n">torch</span>
+
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="nf">perf_counter</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">in</span> <span class="nf">enumerate</span><span class="p">(</span><span class="n">loader</span><span class="p">):</span>
+    <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="nf">perf_counter</span><span class="p">()</span>                       <span class="c1"># the batch has arrived
+</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="nf">cuda</span><span class="p">(</span><span class="n">non_blocking</span><span class="o">=</span><span class="bp">True</span><span class="p">);</span> <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="p">.</span><span class="nf">cuda</span><span class="p">(</span><span class="n">non_blocking</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="nf">train_step</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>                 <span class="c1"># forward, backward, optimizer step
+</span>    <span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">synchronize</span><span class="p">()</span>                       <span class="c1"># wait for the GPU, or the time below is meaningless
+</span>    <span class="n">t2</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="nf">perf_counter</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">step</span> <span class="o">%</span> <span class="mi">20</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nf">print</span><span class="p">(</span><span class="sa">f</span><span class="sh">"</span><span class="s">step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s">: waiting for data </span><span class="si">{</span><span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s">s, compute </span><span class="si">{</span><span class="n">t2</span> <span class="o">-</span> <span class="n">t1</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s">s</span><span class="sh">"</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">t2</span>
+</code></pre></div></div> <p>The <code class="language-plaintext highlighter-rouge">synchronize</code> matters because CUDA calls are <em>asynchronous</em>: Python queues the kernels and moves on immediately, so without it you would time only the queuing. (Use this only for diagnosis; the synchronisation itself costs a little.) If “waiting for data” is comparable to “compute”, the input pipeline is the bottleneck. Two more checks narrow it down:</p> <ul> <li> <strong>Feed the model a fixed batch</strong> (load one batch, then train on it repeatedly). If the step time and GPU-Util jump up, the model is fine and the data path is slow.</li> <li> <strong>Watch <code class="language-plaintext highlighter-rouge">htop</code> while training.</strong> If the data loader worker processes sit at 100% CPU each, you are <strong>CPU bound</strong>: decoding JPEGs, resizing, augmenting. If the CPUs are mostly idle but the step still waits, you are <strong>I/O bound</strong>: reading files is slow. Processes in state <code class="language-plaintext highlighter-rouge">D</code> and a high <code class="language-plaintext highlighter-rouge">wa</code> (I/O wait) value in <code class="language-plaintext highlighter-rouge">top</code> confirm it. <code class="language-plaintext highlighter-rouge">iostat -x 1</code> (package <code class="language-plaintext highlighter-rouge">sysstat</code>) shows how busy each disk is.</li> </ul> <p>The fixes, in the order to try them:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">loader</span> <span class="o">=</span> <span class="n">torch</span><span class="p">.</span><span class="n">utils</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="nc">DataLoader</span><span class="p">(</span>
+    <span class="n">dataset</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">num_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>            <span class="c1"># parallel worker processes; start near the CPU cores per GPU, then tune
+</span>    <span class="n">pin_memory</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>          <span class="c1"># page-locked host memory: faster, asynchronous copies to the GPU
+</span>    <span class="n">persistent_workers</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>  <span class="c1"># keep workers alive between epochs instead of restarting them
+</span>    <span class="n">prefetch_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>        <span class="c1"># batches each worker prepares ahead (needs num_workers &gt; 0)
+</span><span class="p">)</span>
+</code></pre></div></div> <ul> <li> <strong>CPU bound</strong>: more <code class="language-plaintext highlighter-rouge">num_workers</code> (up to the cores you are allowed; <code class="language-plaintext highlighter-rouge">nproc</code> prints the count), cheaper augmentation, decode at lower resolution, move augmentation to the GPU, or preprocess once and store the result (e.g. resized images, pre-extracted features, or tiles of a whole-slide image instead of reading the slide each time).</li> <li> <strong>I/O bound</strong>: many small files on a network filesystem are slow; pack them into a few large files (WebDataset tar shards, HDF5, LMDB), or copy the dataset to the node’s local SSD at the start of the job.</li> <li> <strong>Copy overhead</strong>: <code class="language-plaintext highlighter-rouge">pin_memory=True</code> with <code class="language-plaintext highlighter-rouge">.cuda(non_blocking=True)</code> overlaps the host-to-device copy with compute (<a class="wikilink" href="/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a> explains why pinned memory is faster).</li> <li> <strong>Small kernels</strong> (GPU-Util high, but slow): a bigger batch, <a class="wikilink" href="/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, <code class="language-plaintext highlighter-rouge">torch.compile</code> and CUDA graphs (<a class="wikilink" href="/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a>).</li> </ul> <h2 id="a-first-look-at-the-pytorch-profiler"><span class="nb-sec-num">4.3.10</span> A first look at the PyTorch profiler</h2> <p>When the simple timing is not enough, the <strong>PyTorch profiler</strong> records every operator on the CPU and every kernel on the GPU for a few steps:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">torch.profiler</span> <span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
+
+<span class="k">with</span> <span class="nf">profile</span><span class="p">(</span>
+    <span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="p">.</span><span class="n">CPU</span><span class="p">,</span> <span class="n">ProfilerActivity</span><span class="p">.</span><span class="n">CUDA</span><span class="p">],</span>
+    <span class="n">schedule</span><span class="o">=</span><span class="nf">schedule</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">warmup</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>         <span class="c1"># skip 1 step, warm up 1, record 3
+</span>    <span class="n">on_trace_ready</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="p">.</span><span class="nf">export_chrome_trace</span><span class="p">(</span><span class="sh">"</span><span class="s">trace.json</span><span class="sh">"</span><span class="p">),</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">in</span> <span class="nf">enumerate</span><span class="p">(</span><span class="n">loader</span><span class="p">):</span>
+        <span class="nf">train_step</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x</span><span class="p">.</span><span class="nf">cuda</span><span class="p">(),</span> <span class="n">y</span><span class="p">.</span><span class="nf">cuda</span><span class="p">())</span>
+        <span class="n">prof</span><span class="p">.</span><span class="nf">step</span><span class="p">()</span>                                        <span class="c1"># tell the profiler a step ended
+</span>        <span class="k">if</span> <span class="n">step</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">:</span>
+            <span class="k">break</span>
+
+<span class="nf">print</span><span class="p">(</span><span class="n">prof</span><span class="p">.</span><span class="nf">key_averages</span><span class="p">().</span><span class="nf">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="sh">"</span><span class="s">cuda_time_total</span><span class="sh">"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
+</code></pre></div></div> <p>The table lists the operators that took the most GPU time: in a healthy Transformer the top rows are matrix multiplications (<code class="language-plaintext highlighter-rouge">aten::mm</code>, <code class="language-plaintext highlighter-rouge">aten::addmm</code>, <code class="language-plaintext highlighter-rouge">aten::bmm</code>) and attention. The file <code class="language-plaintext highlighter-rouge">trace.json</code> is a timeline: copy it to your laptop (<code class="language-plaintext highlighter-rouge">scp</code> or <code class="language-plaintext highlighter-rouge">rsync</code>, <a class="wikilink" href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a>) and open it at ui.perfetto.dev or <code class="language-plaintext highlighter-rouge">chrome://tracing</code>. Look for three things:</p> <ul> <li> <strong>Gaps on the GPU row</strong>: the GPU is idle. If the CPU row shows <code class="language-plaintext highlighter-rouge">enumerate(DataLoader)...__next__</code> during the gap, the data loader is the cause.</li> <li> <strong>A long row of tiny kernels</strong>: overhead-bound; fusion and compilation help.</li> <li> <strong>Unexpected <code class="language-plaintext highlighter-rouge">cudaStreamSynchronize</code> or memcpy calls</strong>: something forces the CPU to wait for the GPU, often a <code class="language-plaintext highlighter-rouge">.item()</code>, <code class="language-plaintext highlighter-rouge">.cpu()</code> or <code class="language-plaintext highlighter-rouge">print(loss)</code> inside the loop. Log the loss every <em>n</em> steps instead of every step.</li> </ul> <p>For deeper work, NVIDIA’s <strong>Nsight Systems</strong> (<code class="language-plaintext highlighter-rouge">nsys profile python train.py</code>) records a similar timeline for the whole process, including NCCL communication.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">4.3.11</span> Cheat sheet</h2> <p>These are the commands from this note you will use most often.</p> <table> <thead> <tr> <th>Command</th> <th>What it does</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi</code></td> <td>snapshot of every GPU and every process holding GPU memory</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">watch -n 1 nvidia-smi</code></td> <td>refresh that snapshot every second</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi dmon</code></td> <td>one line per GPU per second: power, temperature, SM and memory activity</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -L</code></td> <td>list GPUs (and MIG instances) with their UUIDs</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv -l 5</code></td> <td>log chosen fields as CSV every 5 s</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-compute-apps=pid,used_memory --format=csv</code></td> <td>PIDs and memory of GPU processes</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --help-query-gpu</code></td> <td>every queryable field and what it means</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -q -d PERFORMANCE</code></td> <td>why the clocks are lowered (power, heat)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code></td> <td>how the GPUs are connected (NVLink, PCIe)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ps -o user=,etime=,args= -p PID</code></td> <td>who owns a process, how long it has run, its command</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>your processes that have a GPU open</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvtop</code></td> <td>live per-GPU graphs with users (optional install)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2 python train.py</code></td> <td>run on physical GPU 2 only (seen as cuda:0)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code></td> <td>make CUDA’s numbering match nvidia-smi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.memory_summary()</code></td> <td>PyTorch’s own view: live tensors vs cache</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.max_memory_allocated()</code></td> <td>peak memory of live tensors (for choosing a batch size)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code></td> <td>reduce fragmentation-induced out-of-memory errors</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code></td> <td>list your matching processes before you kill them</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html" rel="external nofollow noopener" target="_blank">nvidia-smi documentation (NVIDIA)</a>: the official description of every field, including the exact definition of GPU-Util and the query options.</li> <li> <a href="https://pytorch.org/docs/stable/notes/cuda.html" rel="external nofollow noopener" target="_blank">PyTorch CUDA semantics</a>: the sections on asynchronous execution, memory management and the caching allocator, and <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF</code>.</li> <li> <a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" rel="external nofollow noopener" target="_blank">PyTorch profiler recipe</a>: a short tutorial on <code class="language-plaintext highlighter-rouge">torch.profiler</code>, the key averages table and exporting traces.</li> <li> <a href="https://pytorch.org/docs/stable/data.html" rel="external nofollow noopener" target="_blank">PyTorch data loading (torch.utils.data)</a>: what <code class="language-plaintext highlighter-rouge">num_workers</code>, <code class="language-plaintext highlighter-rouge">pin_memory</code>, <code class="language-plaintext highlighter-rouge">persistent_workers</code> and <code class="language-plaintext highlighter-rouge">prefetch_factor</code> do.</li> <li> <a href="https://github.com/Syllo/nvtop" rel="external nofollow noopener" target="_blank">nvtop on GitHub</a>: installation and the meaning of its graphs.</li> <li> <a href="https://horace.io/brrr_intro.html" rel="external nofollow noopener" target="_blank">Horace He, Making Deep Learning Go Brrrr From First Principles</a>: why a GPU can be busy but slow (memory-bound and overhead-bound work), which is what GPU-Util cannot show.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a></li> <li><a href="/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/gpu-server/tmux/"><span>← previous</span>tmux and Long-Running Jobs</a> <a class="nb-next" href="/notebooks/research/gpu-server/cuda-environments/"><span>next →</span>CUDA, Drivers and Python Environments</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

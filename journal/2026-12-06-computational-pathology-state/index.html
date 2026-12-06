@@ -1,0 +1,789 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Where computational pathology stands (end of 2026) | Anh-Thu Le </title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Anh-Thu Le"> <meta property="og:type" content="website"> <meta property="og:title" content="Anh-Thu Le | Where computational pathology stands (end of 2026)"> <meta property="og:url" content="https://tointech.github.io/journal/2026-12-06-computational-pathology-state/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Where computational pathology stands (end of 2026)"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/journal/2026-12-06-computational-pathology-state/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Where computational pathology stands (end of 2026)",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/journal/2026-12-06-computational-pathology-state/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Anh-Thu</span> Le </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">cv </a> </li> <li class="nav-item active"> <a class="nav-link" href="/journal/">journal <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/">notebook </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Where computational pathology stands (end of 2026)</h1> <p class="post-meta"> Created on December 06, 2026 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2026   ·   <i class="fa-solid fa-hashtag fa-sm"></i> pathology   <i class="fa-solid fa-hashtag fa-sm"></i> medical-imaging   <i class="fa-solid fa-hashtag fa-sm"></i> state-of-the-field </p> </header> <article class="post-content"> <div id="markdown-content"> <p>Computational pathology is the use of machine learning on digitised tissue slides: the glass slides a pathologist looks at under a microscope, scanned into images. In five years it went from task-specific convolutional networks trained on a few hundred slides to <strong>foundation models</strong> trained on millions of slides and reused for almost everything. This note explains how today’s systems are built, layer by layer, what each layer is good at, where the field is still weak, and ends with the common pipeline that nearly every current system follows.</p> <h2 id="tldr">TL;DR</h2> <ul> <li>A slide is a gigapixel image, so every system cuts it into thousands of small <strong>tiles</strong> and treats the slide as a bag of tiles.</li> <li> <strong>Tile encoders</strong> (foundation models such as UNI, Virchow, CONCH, H-optimus) turn each tile into a vector. They are now strong, widely available and close to each other in quality.</li> <li>A small <strong>aggregator</strong> (usually attention-based multiple instance learning) turns the bag of tile vectors into one slide prediction. <strong>Slide foundation models</strong> (TITAN, PRISM, Prov-GigaPath’s slide encoder) try to pretrain this step too.</li> <li> <strong>Vision-language models</strong> connect slides to text: zero-shot classification, retrieval, question answering and draft reports. They are promising but not yet reliable at the slide level.</li> <li>The hard problems have moved from “a better encoder” to compute cost, evaluation that reflects real clinical use, and trustworthy language outputs.</li> </ul> <h2 id="why-whole-slide-images-are-a-strange-input">Why whole-slide images are a strange input</h2> <p>A whole-slide image (WSI) is a scan of a tissue section stained with hematoxylin and eosin (H&amp;E): nuclei in purple, cytoplasm and stroma in pink. Three things make it unlike a normal photo.</p> <p><strong>It is enormous.</strong> At 40× magnification a pixel is about 0.25 µm, so a 2 × 1.5 cm piece of tissue becomes roughly 80,000 × 60,000 pixels: several gigapixels. The file is stored as a pyramid of resolutions (like map tiles), so software can read any region at any zoom without loading the whole image. No neural network can take this as one input.</p> <p><strong>The label is for the whole slide, but the evidence is small.</strong> A slide is labelled “lung adenocarcinoma” or “metastasis present” from the pathology report. The tissue that justifies the label may be a few hundred cells in one corner. Nobody draws boxes around it; annotating at pixel level is slow and expensive.</p> <p><strong>Appearance varies by hospital.</strong> Staining protocols, section thickness and scanner models change colours and textures. A model that learns “this shade of pink” instead of “this tissue architecture” breaks at the next hospital.</p> <figure> <img src="/assets/img/journal/cpath-slide-to-tiles.jpg" alt="A real lymph-node whole-slide image, its tissue mask, a 20x tile grid over a region, and four example tiles: tumour cells, lymphocytes, fat and connective tissue" style="width:100%;height:auto"> <figcaption>From glass slide to model input, on a real slide. The orange box in panel 1 is the region tiled in panel 3. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption> </figure> <p>The standard answer is to <strong>tile</strong> the slide. A simple tissue detector (often a threshold on colour saturation) removes the background, then the tissue is cut into small squares, typically 224 or 256 pixels at 20× (about 0.5 µm per pixel). One slide gives anywhere from a few thousand to tens of thousands of tiles. Each tile is small enough for a standard vision model. The question then becomes: how do we go from many tile-level views back to one slide-level answer? That is the job of the layers below.</p> <h2 id="the-stack-three-layers">The stack: three layers</h2> <figure class="nb-fig"> <svg viewbox="0 0 710 250" width="710" role="img" aria-label="Three layers: a tile encoder turns tiles into vectors, an aggregator turns vectors into one slide vector, heads or a language model produce outputs"> <defs><marker id="cp2-a" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="cp2-m" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"></path></marker></defs> <rect class="f3" fill-opacity="0.3" x="18" y="92" width="40" height="40" rx="5"></rect> <rect class="ax thin" x="18" y="92" width="40" height="40" rx="5"></rect> <rect class="f3" fill-opacity="0.44999999999999996" x="23" y="97" width="40" height="40" rx="5"></rect> <rect class="ax thin" x="23" y="97" width="40" height="40" rx="5"></rect> <rect class="f3" fill-opacity="0.6" x="28" y="102" width="40" height="40" rx="5"></rect> <rect class="ax thin" x="28" y="102" width="40" height="40" rx="5"></rect> <text class="ts tc" x="42" y="160">N tiles</text> <line class="c1" x1="68" y1="117" x2="98" y2="117" marker-end="url(#cp2-a)"></line> <rect class="f1" fill-opacity="0.28" x="100" y="82" width="125" height="70" rx="5"></rect> <rect class="ax thin" x="100" y="82" width="125" height="70" rx="5"></rect> <text class="tb tc" x="162.5" y="108">Tile encoder</text> <text class="ts tc" x="162.5" y="123">foundation model,</text> <text class="ts tc" x="162.5" y="136">usually frozen</text> <line class="c1" x1="227" y1="117" x2="257" y2="117" marker-end="url(#cp2-a)"></line> <rect class="f1" fill-opacity="0.25" x="262" y="84" width="52" height="8" rx="1"></rect> <rect class="f1" fill-opacity="0.35" x="262" y="95" width="52" height="8" rx="1"></rect> <rect class="f1" fill-opacity="0.45" x="262" y="106" width="52" height="8" rx="1"></rect> <rect class="f1" fill-opacity="0.55" x="262" y="117" width="52" height="8" rx="1"></rect> <rect class="f1" fill-opacity="0.65" x="262" y="128" width="52" height="8" rx="1"></rect> <rect class="f1" fill-opacity="0.75" x="262" y="139" width="52" height="8" rx="1"></rect> <text class="ts tc" x="288" y="160">N × d</text> <line class="c1" x1="320" y1="117" x2="350" y2="117" marker-end="url(#cp2-a)"></line> <rect class="f2" fill-opacity="0.28" x="352" y="82" width="125" height="70" rx="5"></rect> <rect class="ax thin" x="352" y="82" width="125" height="70" rx="5"></rect> <text class="tb tc" x="414.5" y="108">Slide aggregator</text> <text class="ts tc" x="414.5" y="123">attention MIL or</text> <text class="ts tc" x="414.5" y="136">slide encoder</text> <line class="c1" x1="479" y1="117" x2="507" y2="117" marker-end="url(#cp2-a)"></line> <rect class="f2" fill-opacity="0.6" x="510" y="108" width="52" height="8" rx="1"></rect> <text class="ts tc" x="536" y="134">1 × d</text> <rect class="fm" x="582" y="24" width="122" height="48" rx="5"></rect> <rect class="ax thin" x="582" y="24" width="122" height="48" rx="5"></rect> <text class="tb tc" x="643" y="45.5">Task head</text> <text class="ts tc" x="643" y="60.5">subtype, grade</text> <line class="cm" x1="564" y1="112" x2="580" y2="48" marker-end="url(#cp2-m)"></line> <rect class="fm" x="582" y="86" width="122" height="48" rx="5"></rect> <rect class="ax thin" x="582" y="86" width="122" height="48" rx="5"></rect> <text class="tb tc" x="643" y="107.5">Risk / biomarker</text> <text class="ts tc" x="643" y="122.5">survival, mutation</text> <line class="cm" x1="564" y1="112" x2="580" y2="110" marker-end="url(#cp2-m)"></line> <rect class="fm" x="582" y="148" width="122" height="48" rx="5"></rect> <rect class="ax thin" x="582" y="148" width="122" height="48" rx="5"></rect> <text class="tb tc" x="643" y="169.5">Language model</text> <text class="ts tc" x="643" y="184.5">report, Q&amp;A</text> <line class="cm" x1="564" y1="112" x2="580" y2="172" marker-end="url(#cp2-m)"></line> <text class="ts tc" x="162" y="236">Layer 1: tiles → vectors</text> <text class="ts tc" x="414" y="236">Layer 2: vectors → slide</text> <text class="ts tc" x="643" y="236">Layer 3: outputs</text> </svg> <figcaption>The stack most current systems share. Layer 1 is the expensive, reusable part; layers 2 and 3 are small and trained per task.</figcaption> </figure> <p>Almost every current system has the same three layers:</p> <ol> <li> <strong>Tile encoder.</strong> A large vision model turns each tile into a vector of a few hundred to about 1,500 numbers. It is pretrained once on a huge unlabelled collection and then <strong>frozen</strong>: nobody retrains it for a new task.</li> <li> <strong>Slide aggregator.</strong> A much smaller model takes the bag of N tile vectors and produces one slide vector. It is trained for each task, using only slide-level labels.</li> <li> <strong>Outputs.</strong> A classification head, a survival or biomarker head, a retrieval index, or a language model that writes text.</li> </ol> <p>This split exists because of cost. Encoding every tile of a slide with a large model takes minutes on a GPU; training a small aggregator on the stored vectors takes seconds per slide. So teams encode their slides once, save the vectors to disk, and run many experiments on top.</p> <p>Background: <a href="/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a>, <a href="/notebooks/ml/vision-multimodal/multiple-instance-learning/">Multiple Instance Learning</a>.</p> <h2 id="layer-1-tile-foundation-models">Layer 1: tile foundation models</h2> <h3 id="how-they-are-trained">How they are trained</h3> <p>A tile foundation model is a vision transformer trained with <strong>self-supervised learning</strong>: it learns from millions of unlabelled tiles by solving a task that needs no human labels. The recipe that won is <strong>DINOv2</strong> (and its predecessor iBOT): two augmented views of the same tile (different crops, colours, blur) should give similar representations, and masked parts of a tile should be predictable from the rest. No diagnosis labels are used. The model learns what tissue looks like at a general level: cells, glands, stroma, necrosis, inflammation.</p> <p>A second family is trained with <strong>image-text pairs</strong> instead (contrastive learning, as in CLIP): images from papers, textbooks and educational videos paired with their captions. These models learn features that line up with how pathologists describe tissue, and they can classify without any training examples (“zero-shot”). More on this in layer 3.</p> <p>Background: <a href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a>, <a href="/notebooks/ml/vision-multimodal/clip/">CLIP</a>.</p> <h3 id="the-main-families">The main families</h3> <p>The vision-only families, as summarised in a 2026 benchmark:</p> <figure> <img src="/assets/img/journal/cpath-models-table.png" alt="Table 1 of Sunny et al. 2026: summary of 11 histopathology foundation models with encoder type, dataset size, image type, self-supervised strategy, magnification, parameters and feature dimension" style="width:100%;height:auto"> <figcaption>Table 1 from <a href="https://arxiv.org/abs/2603.15967" rel="external nofollow noopener" target="_blank">A Comprehensive Benchmark of Histopathology Foundation Models for Kidney Digital Pathology Images</a> (2026, CC BY 4.0). † = number of slides, †† = number of tiles.</figcaption> </figure> <p>Three widely used models are not in that table: <strong>CTransPath</strong> (2022, a Swin transformer trained with contrastive learning on public slides, the first widely used pathology encoder), <strong>Phikon / Phikon-v2</strong> (Owkin, trained with iBOT mostly on public data) and <strong>CONCH</strong> (a vision-language model trained on about 1.2 million image-caption pairs; see layer 3).</p> <h3 id="what-a-tile-encoder-sees">What a tile encoder sees</h3> <p>To see what these features capture, the 8,052 tissue tiles of the slide above were passed through Phikon (Owkin’s ViT-B, one of the models in the benchmark tables below) without any training. Each tile becomes 768 numbers. Two simple unsupervised views of those numbers:</p> <figure> <img src="/assets/img/journal/cpath-features.jpg" alt="The slide, the first principal component of the tile features as a heatmap, tiles grouped into clusters by k-means, and the pathologists tumour outline" style="width:100%;height:auto"> <figcaption>No labels were used for panels 2 and 3. Panel 2: the first principal component of the tile features; bright where it is high. Panel 3: k-means on the features (6 groups), named by looking at tiles from each group. Panel 4: the tumour outline drawn by pathologists. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption> </figure> <p>The first feature component alone separates tumour tiles from the rest almost perfectly (AUROC 0.99 against the pathologists’ outline), and the clusters fall along tissue types: tumour, lymphocytes, fat, connective tissue. The encoder has never seen a label for this slide. This is why a small aggregator trained on top of frozen features works so well: most of the hard work has already been done.</p> <h3 id="what-the-benchmarks-say">What the benchmarks say</h3> <p>The largest openly licensed comparison is <a href="https://arxiv.org/abs/2408.15823" rel="external nofollow noopener" target="_blank">Neidlinger et al.</a>: 19 foundation models, each used as a frozen feature extractor with the same attention-MIL aggregator, on 31 slide-level tasks from 13 patient cohorts (lung, colorectal, stomach and breast cancer). Each number is a mean AUROC over five folds; models are sorted by their average.</p> <figure> <img src="/assets/img/journal/cpath-perf-morphology.png" alt="AUROC of 15 foundation models on 5 morphology tasks" style="width:100%;height:auto"> <figcaption>Morphology tasks: subtyping, Lauren classification, tumour side. CONCH, DinoSSLPath and Virchow 2 lead the average.</figcaption> </figure> <figure> <img src="/assets/img/journal/cpath-perf-biomarker.png" alt="AUROC of 15 foundation models on 19 biomarker tasks" style="width:100%;height:auto"> <figcaption>Biomarker tasks: predicting molecular status (MSI, EBV, ESR1, KRAS, ...) from H&amp;E. Virchow 2 and CONCH share the top average (0.73).</figcaption> </figure> <figure> <img src="/assets/img/journal/cpath-perf-prognosis.png" alt="AUROC of 15 foundation models on 7 prognosis tasks" style="width:100%;height:auto"> <figcaption>Prognosis tasks: lymph-node and distant metastasis status. All models are close to chance on several tasks. Panels C–E of Fig. 2 in <a href="https://arxiv.org/abs/2408.15823" rel="external nofollow noopener" target="_blank">Neidlinger et al.</a> (CC BY 4.0).</figcaption> </figure> <p>How to read these tables:</p> <ul> <li> <strong>The top group is tight.</strong> Averages differ by 0.01 to 0.03 AUROC between the best few models, less than the spread across tasks. Within one task, rankings often change.</li> <li> <strong>Morphology is easy, prognosis is hard.</strong> Subtyping lung cancer reaches 0.95–0.99 with any model. Predicting molecular status from H&amp;E works for some markers (MSI, EBV, ESR1 around 0.85–0.92) and barely beats chance for others (KRAS around 0.55). Prognosis stays around 0.55–0.65.</li> <li> <strong>Vision-language training is competitive.</strong> CONCH, trained on about 1.2 million image-caption pairs, matches Virchow 2, trained on 3.1 million slides.</li> <li> <strong>Newer models.</strong> This benchmark predates UNI 2 and H-optimus-1. Later comparisons, such as <a href="https://arxiv.org/abs/2505.20202" rel="external nofollow noopener" target="_blank">PathBench</a>, the <a href="https://arxiv.org/abs/2603.15967" rel="external nofollow noopener" target="_blank">2026 kidney benchmark</a> and a <a href="https://arxiv.org/abs/2604.24679" rel="external nofollow noopener" target="_blank">2026 breast cancer survival benchmark</a>, put H-optimus-1, Virchow 2 and UNI 2 at or near the top, again with small and often overlapping differences.</li> <li> <strong>More data helps, with diminishing returns</strong>, and diversity (organs, stains, scanners, hospitals) matters as much as volume. Combining two encoders gives a small extra gain.</li> </ul> <p>The practical conclusion: for most tasks, any of the top encoders is fine. The encoder is no longer the main bottleneck; the task, the labels and the evaluation are.</p> <h2 id="layer-2-from-tiles-to-a-slide">Layer 2: from tiles to a slide</h2> <h3 id="multiple-instance-learning">Multiple instance learning</h3> <p>The slide is treated as a <strong>bag</strong> of tile vectors with one label for the bag. This is called multiple instance learning (MIL). The simplest aggregator averages all tile vectors, but that drowns a small tumour region in healthy tissue. The standard fix is <strong>attention-based MIL</strong> (<a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">ABMIL</a>):</p> <figure class="nb-fig"> <svg viewbox="0 0 720 250" width="720" role="img" aria-label="Attention-based multiple instance learning: score each tile, take a weighted average, classify"> <defs><marker id="cp3-a" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="cp3-m" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"></path></marker></defs> <rect class="f1" fill-opacity="0.3" x="20" y="34" width="70" height="22" rx="2"></rect> <rect class="ax thin" x="20" y="34" width="70" height="22" rx="2"></rect> <text class="t tc" x="55" y="49">h1</text> <line class="cm" x1="92" y1="45" x2="128" y2="45" marker-end="url(#cp3-m)"></line> <rect class="f2" fill-opacity="0.6" x="312" y="37" width="11.1111" height="16" rx="2"></rect> <text class="ts" x="329.111" y="49">a = 0.04</text> <line class="cm" x1="292" y1="45" x2="308" y2="45" marker-end="url(#cp3-m)"></line> <rect class="f1" fill-opacity="0.3" x="20" y="72" width="70" height="22" rx="2"></rect> <rect class="ax thin" x="20" y="72" width="70" height="22" rx="2"></rect> <text class="t tc" x="55" y="87">h2</text> <line class="cm" x1="92" y1="83" x2="128" y2="83" marker-end="url(#cp3-m)"></line> <rect class="f2" fill-opacity="0.6" x="312" y="75" width="86.1111" height="16" rx="2"></rect> <text class="ts" x="404.111" y="87">a = 0.31</text> <line class="cm" x1="292" y1="83" x2="308" y2="83" marker-end="url(#cp3-m)"></line> <rect class="f1" fill-opacity="0.3" x="20" y="110" width="70" height="22" rx="2"></rect> <rect class="ax thin" x="20" y="110" width="70" height="22" rx="2"></rect> <text class="t tc" x="55" y="125">h3</text> <line class="cm" x1="92" y1="121" x2="128" y2="121" marker-end="url(#cp3-m)"></line> <rect class="f2" fill-opacity="0.6" x="312" y="113" width="16.6667" height="16" rx="2"></rect> <text class="ts" x="334.667" y="125">a = 0.06</text> <line class="cm" x1="292" y1="121" x2="308" y2="121" marker-end="url(#cp3-m)"></line> <rect class="f1" fill-opacity="0.3" x="20" y="148" width="70" height="22" rx="2"></rect> <rect class="ax thin" x="20" y="148" width="70" height="22" rx="2"></rect> <text class="t tc" x="55" y="163">h4</text> <line class="cm" x1="92" y1="159" x2="128" y2="159" marker-end="url(#cp3-m)"></line> <rect class="f2" fill-opacity="0.6" x="312" y="151" width="125" height="16" rx="2"></rect> <text class="ts" x="443" y="163">a = 0.45</text> <line class="cm" x1="292" y1="159" x2="308" y2="159" marker-end="url(#cp3-m)"></line> <rect class="f1" fill-opacity="0.3" x="20" y="186" width="70" height="22" rx="2"></rect> <rect class="ax thin" x="20" y="186" width="70" height="22" rx="2"></rect> <text class="t tc" x="55" y="201">hN</text> <line class="cm" x1="92" y1="197" x2="128" y2="197" marker-end="url(#cp3-m)"></line> <rect class="f2" fill-opacity="0.6" x="312" y="189" width="8.33333" height="16" rx="2"></rect> <text class="ts" x="326.333" y="201">a = 0.03</text> <line class="cm" x1="292" y1="197" x2="308" y2="197" marker-end="url(#cp3-m)"></line> <text class="ts tc" x="55" y="24">tile vectors</text> <rect class="f2" fill-opacity="0.15" x="130" y="30" width="160" height="180" rx="5"></rect> <rect class="ax thin" x="130" y="30" width="160" height="180" rx="5"></rect> <text class="tb tc" x="210" y="91.5">Attention net</text> <text class="ts tc" x="210" y="106.5">small MLP gives each</text> <text class="ts tc" x="210" y="119.5">tile a score;</text> <text class="ts tc" x="210" y="132.5">softmax over all tiles</text> <text class="ts tc" x="210" y="145.5">turns scores into</text> <text class="ts tc" x="210" y="158.5">weights that sum to 1</text> <text class="ts tc" x="385" y="24">attention weights</text> <circle class="fb" cx="560" cy="121" r="24"></circle><circle class="ax" cx="560" cy="121" r="24"></circle> <text class="tb tc" x="560" y="126">Σ a·h</text> <line class="c1" x1="505" y1="121" x2="534" y2="121" marker-end="url(#cp3-a)"></line> <line class="c1" x1="585" y1="121" x2="616" y2="121" marker-end="url(#cp3-a)"></line> <rect class="fm" x="618" y="96" width="92" height="50" rx="5"></rect> <rect class="ax thin" x="618" y="96" width="92" height="50" rx="5"></rect> <text class="tb tc" x="664" y="118.5">Classifier</text> <text class="ts tc" x="664" y="133.5">→ class</text> <text class="ts tc" x="560" y="162">slide vector</text> <text class="ts tc" x="360" y="238">The weights double as a heatmap: high-weight tiles are where the model found its evidence.</text> </svg> <figcaption>Attention-based MIL. The slide label supervises the whole bag; the model learns which tiles matter on its own.</figcaption> </figure> <ol> <li>A small network gives each tile a score: how relevant is this tile to the label?</li> <li>A softmax over all tiles turns the scores into weights that sum to 1.</li> <li>The slide vector is the weighted average of the tile vectors.</li> <li>A classifier maps the slide vector to the label.</li> </ol> <p>The whole thing is trained end to end with only the slide label. A useful side effect: the attention weights, painted back onto the slide, form a <strong>heatmap</strong> of where the model found its evidence. Pathologists can check whether it looked at the tumour or at a pen mark.</p> <p>Popular variants add details on top: <a href="https://arxiv.org/abs/2004.09666" rel="external nofollow noopener" target="_blank">CLAM</a> adds a loss that pushes the most and least attended tiles apart, <a href="https://arxiv.org/abs/2106.00908" rel="external nofollow noopener" target="_blank">TransMIL</a> lets tiles attend to each other with a transformer, DSMIL combines the single most suspicious tile with the attention average. With today’s strong tile encoders, a well-tuned ABMIL is still a very strong baseline; fancier aggregators help less than they used to.</p> <h3 id="slide-foundation-models">Slide foundation models</h3> <p>The next step is to pretrain the aggregator too, so that a slide gets a good general-purpose vector without task-specific training. Examples:</p> <ul> <li> <strong>Prov-GigaPath</strong> pairs its tile encoder with a LongNet slide encoder trained with masked autoencoding over the tile grid.</li> <li> <strong>PRISM</strong> (Paige) learns slide vectors by aligning them with the text of the pathology report.</li> <li> <strong><a href="https://arxiv.org/abs/2411.19666" rel="external nofollow noopener" target="_blank">TITAN</a></strong> (Mahmood Lab) is trained on hundreds of thousands of slides in two stages: self-supervised over the grid of CONCH v1.5 tile features, then aligned with synthetic region captions and real reports. It supports zero-shot classification, slide retrieval and report generation.</li> </ul> <p>On benchmarks these models are strongest when labelled data is scarce: few-shot learning, linear probes, retrieval. With enough labels, a task-trained MIL head on good tile features is often as good. The field has not yet had its “pretrained slide encoder beats everything” moment.</p> <h2 id="layer-3-connecting-slides-to-language">Layer 3: connecting slides to language</h2> <figure class="nb-fig"> <svg viewbox="0 0 710 330" width="710" role="img" aria-label="Contrastive vision-language models align images and captions; generative ones feed slide features into a language model"> <defs><marker id="cp4-a" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"></path></marker><marker id="cp4-m" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"></path></marker></defs> <text class="tb" x="15" y="22">Contrastive (CLIP-style): match images to text</text> <image href="/assets/img/journal/cpath-tile-tumour.jpg" x="20" y="40" width="46" height="46"></image> <rect class="ax thin" x="20" y="40" width="46" height="46" rx="5"></rect> <text class="ts tc" x="43" y="102">tile</text> <line class="c1" x1="70" y1="63" x2="98" y2="63" marker-end="url(#cp4-a)"></line> <rect class="f1" fill-opacity="0.28" x="100" y="38" width="120" height="50" rx="5"></rect> <rect class="ax thin" x="100" y="38" width="120" height="50" rx="5"></rect> <text class="tb tc" x="160" y="67">Image encoder</text> <line class="c1" x1="222" y1="63" x2="268" y2="88" marker-end="url(#cp4-a)"></line> <rect class="fm" x="15" y="118" width="205" height="50" rx="5"></rect> <rect class="ax thin" x="15" y="118" width="205" height="50" rx="5"></rect> <text class="tb tc" x="117.5" y="140.5">“nests of atypical glands</text> <text class="ts tc" x="117.5" y="155.5">with cribriform pattern”</text> <line class="c1" x1="222" y1="143" x2="268" y2="118" marker-end="url(#cp4-a)"></line> <rect class="f3" fill-opacity="0.28" x="262" y="78" width="178" height="50" rx="5"></rect> <rect class="ax thin" x="262" y="78" width="178" height="50" rx="5"></rect> <text class="tb tc" x="351" y="100.5">Shared space</text> <text class="ts tc" x="351" y="115.5">matching pairs end up close</text> <text class="ts tc" x="345" y="140">zero-shot: compare a slide to</text> <text class="ts tc" x="345" y="153">“an H&amp;E image of &lt;class&gt;”</text> <line class="cm dash" x1="445" y1="20" x2="445" y2="180"></line> <text class="tb" x="460" y="40">Used for</text> <text class="ts" x="460" y="60">zero-shot classification</text> <text class="ts" x="460" y="76">image ↔ text retrieval</text> <text class="ts" x="460" y="92">a strong tile encoder</text> <text class="ts" x="460" y="108">for layer 1</text> <text class="tb" x="15" y="208">Generative: let a language model read the slide</text> <rect class="f1" fill-opacity="0.3" x="20" y="222" width="50" height="7" rx="1"></rect> <rect class="f1" fill-opacity="0.4" x="20" y="232" width="50" height="7" rx="1"></rect> <rect class="f1" fill-opacity="0.5" x="20" y="242" width="50" height="7" rx="1"></rect> <rect class="f1" fill-opacity="0.6000000000000001" x="20" y="252" width="50" height="7" rx="1"></rect> <rect class="f1" fill-opacity="0.7" x="20" y="262" width="50" height="7" rx="1"></rect> <text class="ts tc" x="45" y="288">slide tokens</text> <line class="c1" x1="75" y1="245" x2="103" y2="245" marker-end="url(#cp4-a)"></line> <rect class="f2" fill-opacity="0.28" x="105" y="222" width="110" height="46" rx="5"></rect> <rect class="ax thin" x="105" y="222" width="110" height="46" rx="5"></rect> <text class="tb tc" x="160" y="242.5">Projector</text> <text class="ts tc" x="160" y="257.5">into LLM space</text> <line class="c1" x1="217" y1="245" x2="263" y2="245" marker-end="url(#cp4-a)"></line> <rect class="fm" x="265" y="218" width="150" height="54" rx="5"></rect> <rect class="ax thin" x="265" y="218" width="150" height="54" rx="5"></rect> <text class="tb tc" x="340" y="242.5">Language model</text> <text class="ts tc" x="340" y="257.5">(often frozen or LoRA)</text> <rect class="fm" x="245" y="296" width="190" height="26" rx="5"></rect> <rect class="ax thin" x="245" y="296" width="190" height="26" rx="5"></rect> <text class="tb tc" x="340" y="313">question: “What grade?”</text> <line class="cm" x1="340" y1="294" x2="340" y2="274" marker-end="url(#cp4-m)"></line> <line class="c1" x1="417" y1="245" x2="445" y2="245" marker-end="url(#cp4-a)"></line> <rect class="fm" x="447" y="222" width="255" height="46" rx="5"></rect> <rect class="ax thin" x="447" y="222" width="255" height="46" rx="5"></rect> <text class="tb tc" x="574.5" y="242.5">“Invasive carcinoma, grade 2 …”</text> <text class="ts tc" x="574.5" y="257.5">report, answer, explanation</text> </svg> <figcaption>Two ways to connect slides and language. Contrastive models give strong encoders and zero-shot labels; generative models answer questions and write reports.</figcaption> </figure> <h3 id="contrastive-models">Contrastive models</h3> <p>Contrastive vision-language models (PLIP, QuiltNet, CONCH) train an image encoder and a text encoder so that matching image-caption pairs end up close together in a shared space. Two uses follow directly:</p> <ul> <li> <strong>Zero-shot classification.</strong> Write one text prompt per class (“an H&amp;E image of lung adenocarcinoma”, “… squamous cell carcinoma”), embed them, and assign each tile or slide to the closest prompt. No labelled training data needed. Accuracy is below supervised models but often surprisingly good.</li> <li> <strong>Retrieval.</strong> Search a slide archive with text, or find similar cases for a query image.</li> </ul> <p>They also make good tile encoders for layer 1, which is why CONCH competes with vision-only models trained on much more data.</p> <h3 id="generative-models">Generative models</h3> <p>Generative models connect visual features to a large language model: a small <strong>projector</strong> maps tile or slide vectors into the language model’s input space, and the language model writes text. <a href="https://arxiv.org/abs/2312.07814" rel="external nofollow noopener" target="_blank">PathChat</a> does this for image regions and answers questions like a pathology assistant. Slide-level systems (SlideChat, PRISM’s report generator, TITAN’s report generation) try to describe or answer questions about a whole slide.</p> <p>Known weak points:</p> <ul> <li> <strong>Hallucination.</strong> Fluent text about features that are not in the image.</li> <li> <strong>Counting and measuring.</strong> Mitotic counts, tumour percentages and margins need precise spatial reasoning that these models lack.</li> <li> <strong>Grounding.</strong> It is hard to check <em>which region</em> a statement is based on.</li> <li> <strong>Context length.</strong> Tens of thousands of tile tokens do not fit comfortably into a language model, so systems compress, sample or pool tiles first, and every choice loses some information.</li> </ul> <p>Background: <a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a>, <a href="/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>.</p> <h2 id="what-these-systems-are-used-for">What these systems are used for</h2> <ul> <li> <strong>Diagnosis and subtyping:</strong> cancer vs. benign, and which subtype (e.g. the five main ovarian carcinoma subtypes).</li> <li> <strong>Grading:</strong> Gleason grading in prostate cancer, the task behind the PANDA challenge.</li> <li> <strong>Detection:</strong> lymph-node metastases (the CAMELYON challenges), small foci a tired human might miss.</li> <li> <strong>Biomarker prediction from H&amp;E:</strong> predicting molecular properties, such as microsatellite instability in colorectal cancer, from the morphology alone, as a cheaper pre-screen before molecular tests.</li> <li> <strong>Prognosis:</strong> survival risk from the slide, sometimes combined with genomics.</li> <li> <strong>Search and quality control:</strong> finding similar archived cases; flagging blurry scans, folds and pen marks.</li> </ul> <p>In the clinic, deployed tools are still mostly narrow: detectors and triage aids for specific organs, such as prostate cancer detection, which received the first FDA authorisation for AI in pathology in 2021. General-purpose foundation models are mostly used in research and as the base on which such narrow tools are built.</p> <h2 id="how-to-read-the-numbers">How to read the numbers</h2> <ul> <li> <strong>Data leakage.</strong> Many encoders were pretrained on TCGA, and many benchmarks evaluate on TCGA. A test on data the encoder has seen during pretraining flatters it.</li> <li> <strong>Site effects.</strong> Slides from one hospital share colour and preparation quirks, and models can learn the hospital instead of the disease. Results should be reported on <strong>external</strong> cohorts from hospitals not seen in training.</li> <li> <strong>Split by patient.</strong> Several slides from the same patient in both training and test sets inflate results.</li> <li> <strong>Small test sets.</strong> Many tasks have a few hundred slides; differences of 1 to 2 points are often within noise. Look for confidence intervals.</li> <li> <strong>The metric must match the use.</strong> A screening tool needs high sensitivity at a fixed specificity; balanced accuracy or AUROC alone can hide that.</li> </ul> <p>Background: <a href="/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a>, <a href="/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>.</p> <h2 id="open-problems">Open problems</h2> <ol> <li> <strong>Compute.</strong> Encoding every tile of every slide with a billion-parameter model is slow and expensive. Smarter ways to decide <em>which</em> tiles to look at, and at what magnification, are an active area.</li> <li> <strong>Evaluation that reflects clinical use.</strong> Benchmarks are mostly retrospective, curated and balanced; real workloads are messy, imbalanced and prospective.</li> <li> <strong>Rare classes.</strong> Rare tumours are where help is most valuable and where training data is thinnest.</li> <li> <strong>Trustworthy language outputs.</strong> Slide-level answers and reports need grounding (pointing at the evidence) and calibrated uncertainty before they can be used safely.</li> <li> <strong>Multimodal patients.</strong> Combining slides with radiology, genomics and clinical notes in one model is still early.</li> </ol> <h2 id="the-common-pipeline-of-current-systems">The common pipeline of current systems</h2> <p>Putting the layers together, this is the shape almost every current system takes, from research prototypes to commercial products:</p> <figure> <img src="/assets/img/journal/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto"> <figcaption>The common pipeline on one real slide. Steps 1–4 and 7–8 show real data: the slide, its tiles, real Phikon features and the pathologists' outline. Step 5 is schematic: the attention weights are illustrative, since training an aggregator needs many labelled slides. Step 7 uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption> </figure> <ol> <li> <strong>Scan.</strong> The glass slide is digitised by a slide scanner into a multi-resolution pyramid file (formats such as SVS, NDPI or MRXS; read with libraries such as OpenSlide).</li> <li> <strong>Preprocess.</strong> Detect tissue (a colour or saturation threshold, or a small segmentation network), remove background, pen marks and folds, and cut the tissue into tiles at a fixed physical resolution, typically 256 × 256 pixels at 20× (about 0.5 µm per pixel). Colour normalisation was once standard; with today’s encoders it is often skipped.</li> <li> <strong>Encode tiles.</strong> Run every tile through a frozen tile foundation model on a GPU. This is the most expensive step.</li> <li> <strong>Cache features.</strong> Store the result: one N × d matrix per slide, plus each tile’s coordinates. Open-source toolkits (CLAM and its successor TRIDENT, among others) handle steps 2 to 4.</li> <li> <strong>Aggregate.</strong> Train an attention-based MIL model on the cached features with slide-level labels, usually with cross-validation over patients; or use a pretrained slide encoder and fit a small head.</li> <li> <strong>Predict.</strong> Classification, grading, biomarker status, survival risk, similar-case retrieval, or text from a language model.</li> <li> <strong>Explain.</strong> Show the attention heatmap and the top-scoring tiles, so a pathologist can see what the prediction is based on.</li> <li> <strong>Validate.</strong> Test on slides from other hospitals and scanners, compare with pathologists, and for clinical use, run prospective studies and obtain regulatory clearance.</li> </ol> <p>Steps 1 to 4 are done once per slide and shared by every task. Steps 5 and 6 are cheap and repeated for each new question. Steps 7 and 8 are what separate a benchmark result from a tool a hospital can trust.</p> <h2 id="further-reading">Further reading</h2> <ul> <li>Ilse et al., <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Attention-based Deep Multiple Instance Learning</a> (2018): the ABMIL aggregator.</li> <li>Lu et al., <a href="https://arxiv.org/abs/2004.09666" rel="external nofollow noopener" target="_blank">Data-efficient and weakly supervised computational pathology on whole-slide images</a> (CLAM, 2021).</li> <li>Chen et al., <a href="https://arxiv.org/abs/2308.15474" rel="external nofollow noopener" target="_blank">Towards a General-Purpose Foundation Model for Computational Pathology</a> (UNI, 2024).</li> <li>Lu et al., <a href="https://arxiv.org/abs/2307.12914" rel="external nofollow noopener" target="_blank">A Visual-Language Foundation Model for Computational Pathology</a> (CONCH, 2024).</li> <li>Vorontsov et al., <a href="https://arxiv.org/abs/2309.07778" rel="external nofollow noopener" target="_blank">Virchow: A Million-Slide Digital Pathology Foundation Model</a> (2024).</li> <li>Ding et al., <a href="https://arxiv.org/abs/2411.19666" rel="external nofollow noopener" target="_blank">Multimodal Whole Slide Foundation Model for Pathology</a> (TITAN).</li> <li>Lu et al., <a href="https://arxiv.org/abs/2312.07814" rel="external nofollow noopener" target="_blank">A Multimodal Generative AI Copilot for Human Pathology</a> (PathChat).</li> <li>Benchmarks: <a href="https://arxiv.org/abs/2408.15823" rel="external nofollow noopener" target="_blank">foundation models as feature extractors</a>, <a href="https://arxiv.org/abs/2505.20202" rel="external nofollow noopener" target="_blank">PathBench</a>.</li> </ul> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Anh-Thu Le. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/architectures/embeddings/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">ai systems</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/architectures">Architectures</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.6.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Embeddings</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/architectures/embeddings/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/architectures/embeddings/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.1</span><a href="#from-one-hot-vectors-to-learned-vectors">From one-hot vectors to learned vectors</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.2</span><a href="#an-embedding-is-a-lookup-table">An embedding is a lookup table</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.3</span><a href="#cosine-similarity-on-a-toy-table-by-hand">Cosine similarity on a toy table, by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.4</span><a href="#where-the-geometry-comes-from">Where the geometry comes from</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.5</span><a href="#static-versus-contextual-embeddings">Static versus contextual embeddings</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.6</span><a href="#embeddings-in-language-models">Embeddings in language models</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.7</span><a href="#nearest-neighbours-search-retrieval-and-shared-spaces">Nearest neighbours: search, retrieval and shared spaces</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Networks compute with vectors, but words, users, products and image patches are discrete things. An embedding maps each discrete item to a learned vector so that similar items get similar vectors. It is the first layer of every language model, and “find the nearest embedding” is the core of search, recommendation and retrieval.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/matrices/">Matrices</a> · <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/clip/">CLIP</a></p> <h2 id="from-one-hot-vectors-to-learned-vectors"><span class="nb-sec-num">6.3.1</span> From one-hot vectors to learned vectors</h2> <p>The simplest way to feed the word “cat” to a network is a <strong>one-hot</strong> vector: a vector as long as the vocabulary, all zeros except a 1 in the slot for “cat”. This works, but it says nothing about meaning: “cat” and “dog” are exactly as different as “cat” and “banana” (every pair of one-hot vectors is orthogonal).</p> <p>An embedding instead gives every word a short, dense vector, say 300 or 4096 numbers, whose values are <em>learned</em>. Training pushes words that appear in similar contexts (“I fed my ___”) toward similar vectors, so meaning becomes geometry: similar words are close, and some relations become directions (the step from “man” to “woman” is roughly the step from “king” to “queen”).</p> <h2 id="an-embedding-is-a-lookup-table"><span class="nb-sec-num">6.3.2</span> An embedding is a lookup table</h2> <p>With a vocabulary of \(V\) items and embedding dimension \(d\), an embedding layer is just a matrix</p> \[E \in \mathbb{R}^{V \times d}, \qquad \text{embed}(i) = E_{i,:} = e_i^\top E ,\] <p>where row \(i\) is the vector of item \(i\) and \(e_i\) is the one-hot vector for \(i\). Multiplying a one-hot vector by \(E\) simply selects a row, so in code it is implemented as a table lookup (<code class="language-plaintext highlighter-rouge">nn.Embedding</code>), never as a real matrix product.</p> <ul> <li>The rows of \(E\) are ordinary parameters, trained by <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> together with the rest of the network; only the rows of items in the mini-batch receive a gradient.</li> <li>Similarity between items is measured with the dot product or <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a> \(\cos(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)\).</li> </ul> <h2 id="cosine-similarity-on-a-toy-table-by-hand"><span class="nb-sec-num">6.3.3</span> Cosine similarity on a toy table, by hand</h2> <p>Vocabulary of 4 words with \(d = 3\); row \(i\) of \(E\) is word \(i\)’s vector:</p> \[E = \begin{pmatrix} 0.2 &amp; 0.1 &amp; 0.0 \\ 0.9 &amp; 0.8 &amp; 0.1 \\ 0.8 &amp; 0.9 &amp; 0.2 \\ 0.1 &amp; 0.2 &amp; 0.9 \end{pmatrix} \quad \begin{matrix} \text{the} \\ \text{cat} \\ \text{dog} \\ \text{apple} \end{matrix}\] <p><strong>Lookup.</strong> “cat” is index 1 (counting from 0), with one-hot vector \(e_1 = (0, 1, 0, 0)\). Then \(e_1^\top E = (0.9, 0.8, 0.1)\), the second row.</p> <p><strong>Similarity.</strong> Norms: \(\lVert \text{cat} \rVert = \sqrt{0.81 + 0.64 + 0.01} = \sqrt{1.46} \approx 1.208\), \(\lVert \text{dog} \rVert = \sqrt{1.49} \approx 1.221\), \(\lVert \text{apple} \rVert = \sqrt{0.86} \approx 0.927\).</p> <ul> <li>\(\text{cat} \cdot \text{dog} = 0.72 + 0.72 + 0.02 = 1.46\), so \(\cos = 1.46 / (1.208 \cdot 1.221) \approx 0.99\).</li> <li>\(\text{cat} \cdot \text{apple} = 0.09 + 0.16 + 0.09 = 0.34\), so \(\cos = 0.34 / (1.208 \cdot 0.927) \approx 0.30\).</li> </ul> <p>“cat” is far more similar to “dog” than to “apple”, which the one-hot encoding (cosine 0 for every pair) could never express.</p> <p>That is why similarity is usually measured with <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a> rather than the raw dot product: frequent words often get larger norms, and normalizing removes that effect when you want “similar meaning”.</p> <figure class="nb-fig"> <svg viewbox="0 0 520 300" width="520" role="img" aria-label="Two-dimensional projection of toy word embeddings in which people, animals and fruit form three clusters"> <line class="grid" x1="20" y1="288" x2="500" y2="288"></line><line class="grid" x1="20" y1="10" x2="20" y2="288"></line> <line class="cm dash" x1="104.9" y1="156.3" x2="193.0" y2="163.6"></line> <line class="cm dash" x1="40.0" y1="127.1" x2="139.8" y2="133.1"></line> <circle class="f1" cx="40.0" cy="127.1" r="5"></circle><text class="t tc" x="40.0" y="117.1">king</text> <circle class="f1" cx="139.8" cy="133.1" r="5"></circle><text class="t" x="147.8" y="137.1">queen</text> <circle class="f1" cx="104.9" cy="156.3" r="5"></circle><text class="t tc" x="104.9" y="146.3">man</text> <circle class="f1" cx="193.0" cy="163.6" r="5"></circle><text class="t" x="201.0" y="167.6">woman</text> <circle class="f2" cx="365.7" cy="267.5" r="5"></circle><text class="t" x="373.7" y="271.5">cat</text> <circle class="f2" cx="408.0" cy="270.0" r="5"></circle><text class="t" x="416.0" y="274.0">dog</text> <circle class="f2" cx="357.7" cy="218.2" r="5"></circle><text class="t" x="365.7" y="222.2">horse</text> <circle class="f2" cx="337.7" cy="256.9" r="5"></circle><text class="t" x="345.7" y="260.9">cow</text> <circle class="f3" cx="408.7" cy="63.4" r="5"></circle><text class="t" x="416.7" y="67.4">apple</text> <circle class="f3" cx="383.4" cy="49.3" r="5"></circle><text class="t" x="391.4" y="53.3">banana</text> <circle class="f3" cx="420.0" cy="30.0" r="5"></circle><text class="t" x="428.0" y="34.0">grape</text> <circle class="f3" cx="343.3" cy="89.7" r="5"></circle><text class="t" x="351.3" y="93.7">lemon</text> <text class="ts" x="400" y="299">PCA direction 1 →</text><text class="ts" x="26" y="22">PCA direction 2 ↑</text> </svg> <figcaption>Figure 1. Toy word embeddings: each word gets a 7-feature vector (royal, person, male, animal, pet, fruit, sweet) plus small noise, projected to 2-D with PCA. People, animals and fruit form separate clusters, and the step man → woman is nearly parallel to king → queen. Real learned embeddings show the same effects in hundreds of dimensions.</figcaption> </figure> <p>The parallel steps in Figure 1 are the famous <em>king − man + woman ≈ queen</em> effect. Do not read too much into it: it works for some relations and some embeddings; it is a striking illustration, not a reliable law.</p> <h2 id="where-the-geometry-comes-from"><span class="nb-sec-num">6.3.4</span> Where the geometry comes from</h2> <p>Why should training put “cat” next to “dog”? The answer is the <em>distributional hypothesis</em>: words that occur in similar contexts tend to have similar meanings (“you shall know a word by the company it keeps”). Gradient descent turns that into geometry, and word2vec shows the mechanism most clearly.</p> <p><strong>Skip-gram with negative sampling.</strong> Every word \(w\) gets two vectors: \(v_w\) (used when it is the centre word) and \(u_w\) (used when it is a context word). For each pair \((w, c)\) that occurs within a few words of each other, and \(k\) random “negative” words \(n_1, \dots, n_k\), the loss is</p> \[\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) ,\] <p>where \(\sigma\) is the <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Sigmoid</a>: the model should score the real pair high and the random pairs low. Using \(\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)\) and \(\frac{d}{dx} \log \sigma(-x) = -\sigma(x)\), the gradient with respect to the centre vector is</p> \[\frac{\partial \ell}{\partial v_w} = -\big(1 - \sigma(u_c^\top v_w)\big)\, u_c + \sum_{i=1}^{k} \sigma(u_{n_i}^\top v_w)\, u_{n_i} .\] <p>A gradient step \(v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w\) therefore moves \(v_w\) <em>toward</em> the context vector \(u_c\) (strongly when the model still underrates the pair, i.e. when \(\sigma(u_c^\top v_w)\) is small) and <em>away from</em> the random words’ vectors. Over many updates, each word’s vector is pulled toward the context vectors of the words it appears with. “cat” and “dog” share contexts (“fed”, “pet”, “vet”), so they are pulled toward the same targets and end up close; “apple” is pulled elsewhere.</p> <p><strong>The same mechanism in a language model.</strong> The output layer scores token \(j\) with \(e_j^\top h_t\), where \(h_t\) summarizes the context. With softmax and cross-entropy, the gradient for row \(e_j\) is \((p_j - y_j)\, h_t\) (predicted minus true probability, see <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>): the correct token’s row moves toward the context vector \(h_t\), and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image.</p> <h2 id="static-versus-contextual-embeddings"><span class="nb-sec-num">6.3.5</span> Static versus contextual embeddings</h2> <p>The table gives each token <em>one</em> vector, whatever its context. “bank” in “river bank” and in “bank account” gets the same row, a blend of both senses. That is a <strong>static</strong> embedding.</p> <p>Inside a <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>, the layers above the table fix this: <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> mixes information from the surrounding tokens into each position, so the hidden state of “bank” after a few layers differs between the two sentences. These hidden states are <strong>contextual</strong> embeddings, and they are what modern systems use as representations. To get one vector for a whole text (for search, say), one pools the hidden states (for example, averages them) or reads off a special token’s state, and usually fine-tunes the model with <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> so that similar texts land close together.</p> <h2 id="embeddings-in-language-models"><span class="nb-sec-num">6.3.6</span> Embeddings in language models</h2> <p>Language models usually embed <strong>tokens</strong> (sub-word pieces) rather than whole words, and many tie the output layer to \(E\): the score of next token \(j\) is the dot product of the final hidden state with row \(j\) of \(E\).</p> <p>Weight tying saves parameters, which matters because the table is large. A vocabulary of 50,000 tokens with \(d = 768\) has \(50{,}000 \times 768 = 38.4\) million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.</p> <h2 id="nearest-neighbours-search-retrieval-and-shared-spaces"><span class="nb-sec-num">6.3.7</span> Nearest neighbours: search, retrieval and shared spaces</h2> <p>Once items live in one vector space, “find similar items” becomes “find the nearest vectors”. Retrieval and recommendation embed queries and items in one space and return <a class="wikilink" href="/notebooks/ml/supervised/k-nearest-neighbors/">nearest neighbours</a> by <a class="wikilink" href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a>. <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> trains embeddings without labels by pulling matching pairs together; <a class="wikilink" href="/notebooks/ml/vision-multimodal/clip/">CLIP</a> puts images and captions in one shared embedding space.</p> <p>One caution applies everywhere: embeddings learned from text absorb the associations in that text, including social stereotypes, and nearest-neighbour search faithfully reproduces them.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: the first lectures and notes on word vectors and word2vec.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: the Natural Language Processing: Pretraining chapter (word2vec, GloVe, subword embeddings) with code.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: the makemore MLP lecture trains a character embedding table and plots it in 2-D.</li> <li> <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">Jay Alammar, The Illustrated Transformer</a>: how token embeddings enter the encoder.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a></li> <li><a href="/notebooks/ml/foundations/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/notebooks/ml/foundations/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/notebooks/ml/foundations/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/supervised/k-nearest-neighbors/">k-Nearest Neighbors</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/math/linear-algebra/vectors/">Vectors</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/architectures/recurrent-networks/"><span>← previous</span>Recurrent Neural Networks</a> <a class="nb-next" href="/notebooks/ml/architectures/attention/"><span>next →</span>Attention</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/architectures">Architectures</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.6.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Embeddings</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/architectures/embeddings/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/architectures/embeddings/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 05, 2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.1</span><a href="#from-one-hot-vectors-to-learned-vectors">From one-hot vectors to learned vectors</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.2</span><a href="#an-embedding-is-a-lookup-table">An embedding is a lookup table</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.3</span><a href="#cosine-similarity-on-a-toy-table-by-hand">Cosine similarity on a toy table, by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.4</span><a href="#where-the-geometry-comes-from">Where the geometry comes from</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.5</span><a href="#static-versus-contextual-embeddings">Static versus contextual embeddings</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.6</span><a href="#embeddings-in-language-models">Embeddings in language models</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.3.7</span><a href="#nearest-neighbours-search-retrieval-and-shared-spaces">Nearest neighbours: search, retrieval and shared spaces</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Networks compute with vectors, but words, users, products and image patches are discrete things. An embedding maps each discrete item to a learned vector so that similar items get similar vectors. It is the first layer of every language model, and “find the nearest embedding” is the core of search, recommendation and retrieval.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/linear-algebra/vectors/">Vectors</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/matrices/">Matrices</a> · <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a> · <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> · <a class="wikilink" href="/notebooks/ml/vision-multimodal/clip/">CLIP</a></p> <h2 id="from-one-hot-vectors-to-learned-vectors"><span class="nb-sec-num">6.3.1</span> From one-hot vectors to learned vectors</h2> <p>The simplest way to feed the word “cat” to a network is a <strong>one-hot</strong> vector: a vector as long as the vocabulary, all zeros except a 1 in the slot for “cat”. This works, but it says nothing about meaning: “cat” and “dog” are exactly as different as “cat” and “banana” (every pair of one-hot vectors is orthogonal).</p> <p>An embedding instead gives every word a short, dense vector, say 300 or 4096 numbers, whose values are <em>learned</em>. Training pushes words that appear in similar contexts (“I fed my ___”) toward similar vectors, so meaning becomes geometry: similar words are close, and some relations become directions (the step from “man” to “woman” is roughly the step from “king” to “queen”).</p> <h2 id="an-embedding-is-a-lookup-table"><span class="nb-sec-num">6.3.2</span> An embedding is a lookup table</h2> <p>With a vocabulary of \(V\) items and embedding dimension \(d\), an embedding layer is just a matrix</p> \[E \in \mathbb{R}^{V \times d}, \qquad \text{embed}(i) = E_{i,:} = e_i^\top E ,\] <p>where row \(i\) is the vector of item \(i\) and \(e_i\) is the one-hot vector for \(i\). Multiplying a one-hot vector by \(E\) simply selects a row, so in code it is implemented as a table lookup (<code class="language-plaintext highlighter-rouge">nn.Embedding</code>), never as a real matrix product.</p> <ul> <li>The rows of \(E\) are ordinary parameters, trained by <a class="wikilink" href="/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> together with the rest of the network; only the rows of items in the mini-batch receive a gradient.</li> <li>Similarity between items is measured with the dot product or <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> \(\cos(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)\).</li> </ul> <h2 id="cosine-similarity-on-a-toy-table-by-hand"><span class="nb-sec-num">6.3.3</span> Cosine similarity on a toy table, by hand</h2> <p>Vocabulary of 4 words with \(d = 3\); row \(i\) of \(E\) is word \(i\)’s vector:</p> \[E = \begin{pmatrix} 0.2 &amp; 0.1 &amp; 0.0 \\ 0.9 &amp; 0.8 &amp; 0.1 \\ 0.8 &amp; 0.9 &amp; 0.2 \\ 0.1 &amp; 0.2 &amp; 0.9 \end{pmatrix} \quad \begin{matrix} \text{the} \\ \text{cat} \\ \text{dog} \\ \text{apple} \end{matrix}\] <p><strong>Lookup.</strong> “cat” is index 1 (counting from 0), with one-hot vector \(e_1 = (0, 1, 0, 0)\). Then \(e_1^\top E = (0.9, 0.8, 0.1)\), the second row.</p> <p><strong>Similarity.</strong> Norms: \(\lVert \text{cat} \rVert = \sqrt{0.81 + 0.64 + 0.01} = \sqrt{1.46} \approx 1.208\), \(\lVert \text{dog} \rVert = \sqrt{1.49} \approx 1.221\), \(\lVert \text{apple} \rVert = \sqrt{0.86} \approx 0.927\).</p> <ul> <li>\(\text{cat} \cdot \text{dog} = 0.72 + 0.72 + 0.02 = 1.46\), so \(\cos = 1.46 / (1.208 \cdot 1.221) \approx 0.99\).</li> <li>\(\text{cat} \cdot \text{apple} = 0.09 + 0.16 + 0.09 = 0.34\), so \(\cos = 0.34 / (1.208 \cdot 0.927) \approx 0.30\).</li> </ul> <p>“cat” is far more similar to “dog” than to “apple”, which the one-hot encoding (cosine 0 for every pair) could never express.</p> <p>That is why similarity is usually measured with <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> rather than the raw dot product: frequent words often get larger norms, and normalizing removes that effect when you want “similar meaning”.</p> <figure class="nb-fig"> <svg viewbox="0 0 520 300" width="520" role="img" aria-label="Two-dimensional projection of toy word embeddings in which people, animals and fruit form three clusters"> <line class="grid" x1="20" y1="288" x2="500" y2="288"></line><line class="grid" x1="20" y1="10" x2="20" y2="288"></line> <line class="cm dash" x1="104.9" y1="156.3" x2="193.0" y2="163.6"></line> <line class="cm dash" x1="40.0" y1="127.1" x2="139.8" y2="133.1"></line> <circle class="f1" cx="40.0" cy="127.1" r="5"></circle><text class="t tc" x="40.0" y="117.1">king</text> <circle class="f1" cx="139.8" cy="133.1" r="5"></circle><text class="t" x="147.8" y="137.1">queen</text> <circle class="f1" cx="104.9" cy="156.3" r="5"></circle><text class="t tc" x="104.9" y="146.3">man</text> <circle class="f1" cx="193.0" cy="163.6" r="5"></circle><text class="t" x="201.0" y="167.6">woman</text> <circle class="f2" cx="365.7" cy="267.5" r="5"></circle><text class="t" x="373.7" y="271.5">cat</text> <circle class="f2" cx="408.0" cy="270.0" r="5"></circle><text class="t" x="416.0" y="274.0">dog</text> <circle class="f2" cx="357.7" cy="218.2" r="5"></circle><text class="t" x="365.7" y="222.2">horse</text> <circle class="f2" cx="337.7" cy="256.9" r="5"></circle><text class="t" x="345.7" y="260.9">cow</text> <circle class="f3" cx="408.7" cy="63.4" r="5"></circle><text class="t" x="416.7" y="67.4">apple</text> <circle class="f3" cx="383.4" cy="49.3" r="5"></circle><text class="t" x="391.4" y="53.3">banana</text> <circle class="f3" cx="420.0" cy="30.0" r="5"></circle><text class="t" x="428.0" y="34.0">grape</text> <circle class="f3" cx="343.3" cy="89.7" r="5"></circle><text class="t" x="351.3" y="93.7">lemon</text> <text class="ts" x="400" y="299">PCA direction 1 →</text><text class="ts" x="26" y="22">PCA direction 2 ↑</text> </svg> <figcaption>Figure 1. Toy word embeddings: each word gets a 7-feature vector (royal, person, male, animal, pet, fruit, sweet) plus small noise, projected to 2-D with PCA. People, animals and fruit form separate clusters, and the step man → woman is nearly parallel to king → queen. Real learned embeddings show the same effects in hundreds of dimensions.</figcaption> </figure> <p>The parallel steps in Figure 1 are the famous <em>king − man + woman ≈ queen</em> effect. Do not read too much into it: it works for some relations and some embeddings; it is a striking illustration, not a reliable law.</p> <h2 id="where-the-geometry-comes-from"><span class="nb-sec-num">6.3.4</span> Where the geometry comes from</h2> <p>Why should training put “cat” next to “dog”? The answer is the <em>distributional hypothesis</em>: words that occur in similar contexts tend to have similar meanings (“you shall know a word by the company it keeps”). Gradient descent turns that into geometry, and word2vec shows the mechanism most clearly.</p> <p><strong>Skip-gram with negative sampling.</strong> Every word \(w\) gets two vectors: \(v_w\) (used when it is the centre word) and \(u_w\) (used when it is a context word). For each pair \((w, c)\) that occurs within a few words of each other, and \(k\) random “negative” words \(n_1, \dots, n_k\), the loss is</p> \[\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) ,\] <p>where \(\sigma\) is the <a class="wikilink" href="/notebooks/ml/supervised/logistic-regression/">Sigmoid</a>: the model should score the real pair high and the random pairs low. Using \(\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)\) and \(\frac{d}{dx} \log \sigma(-x) = -\sigma(x)\), the gradient with respect to the centre vector is</p> \[\frac{\partial \ell}{\partial v_w} = -\big(1 - \sigma(u_c^\top v_w)\big)\, u_c + \sum_{i=1}^{k} \sigma(u_{n_i}^\top v_w)\, u_{n_i} .\] <p>A gradient step \(v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w\) therefore moves \(v_w\) <em>toward</em> the context vector \(u_c\) (strongly when the model still underrates the pair, i.e. when \(\sigma(u_c^\top v_w)\) is small) and <em>away from</em> the random words’ vectors. Over many updates, each word’s vector is pulled toward the context vectors of the words it appears with. “cat” and “dog” share contexts (“fed”, “pet”, “vet”), so they are pulled toward the same targets and end up close; “apple” is pulled elsewhere.</p> <p><strong>The same mechanism in a language model.</strong> The output layer scores token \(j\) with \(e_j^\top h_t\), where \(h_t\) summarizes the context. With softmax and cross-entropy, the gradient for row \(e_j\) is \((p_j - y_j)\, h_t\) (predicted minus true probability, see <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a>): the correct token’s row moves toward the context vector \(h_t\), and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image.</p> <h2 id="static-versus-contextual-embeddings"><span class="nb-sec-num">6.3.5</span> Static versus contextual embeddings</h2> <p>The table gives each token <em>one</em> vector, whatever its context. “bank” in “river bank” and in “bank account” gets the same row, a blend of both senses. That is a <strong>static</strong> embedding.</p> <p>Inside a <a class="wikilink" href="/notebooks/ml/architectures/transformer/">Transformer</a>, the layers above the table fix this: <a class="wikilink" href="/notebooks/ml/architectures/attention/">Attention</a> mixes information from the surrounding tokens into each position, so the hidden state of “bank” after a few layers differs between the two sentences. These hidden states are <strong>contextual</strong> embeddings, and they are what modern systems use as representations. To get one vector for a whole text (for search, say), one pools the hidden states (for example, averages them) or reads off a special token’s state, and usually fine-tunes the model with <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> so that similar texts land close together.</p> <h2 id="embeddings-in-language-models"><span class="nb-sec-num">6.3.6</span> Embeddings in language models</h2> <p>Language models usually embed <strong>tokens</strong> (sub-word pieces) rather than whole words, and many tie the output layer to \(E\): the score of next token \(j\) is the dot product of the final hidden state with row \(j\) of \(E\).</p> <p>Weight tying saves parameters, which matters because the table is large. A vocabulary of 50,000 tokens with \(d = 768\) has \(50{,}000 \times 768 = 38.4\) million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.</p> <h2 id="nearest-neighbours-search-retrieval-and-shared-spaces"><span class="nb-sec-num">6.3.7</span> Nearest neighbours: search, retrieval and shared spaces</h2> <p>Once items live in one vector space, “find similar items” becomes “find the nearest vectors”. Retrieval and recommendation embed queries and items in one space and return <a class="wikilink" href="/notebooks/ml/supervised/k-nearest-neighbors/">nearest neighbours</a> by <a class="wikilink" href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a>. <a class="wikilink" href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> trains embeddings without labels by pulling matching pairs together; <a class="wikilink" href="/notebooks/ml/vision-multimodal/clip/">CLIP</a> puts images and captions in one shared embedding space.</p> <p>One caution applies everywhere: embeddings learned from text absorb the associations in that text, including social stereotypes, and nearest-neighbour search faithfully reproduces them.</p> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: the first lectures and notes on word vectors and word2vec.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: the Natural Language Processing: Pretraining chapter (word2vec, GloVe, subword embeddings) with code.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: the makemore MLP lecture trains a character embedding table and plots it in 2-D.</li> <li> <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">Jay Alammar, The Illustrated Transformer</a>: how token embeddings enter the encoder.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a></li> <li><a href="/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/notebooks/ml/supervised/k-nearest-neighbors/">k-Nearest Neighbors</a></li> <li><a href="/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a></li> <li><a href="/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/notebooks/math/linear-algebra/span-basis-rank/">Span, Basis and Rank</a></li> <li><a href="/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/notebooks/math/linear-algebra/vectors/">Vectors</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/architectures/recurrent-networks/"><span>← previous</span>Recurrent Neural Networks</a> <a class="nb-next" href="/notebooks/ml/architectures/attention/"><span>next →</span>Attention</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -95,6 +95,16 @@ ninja.data = [{
           description: "",
           section: "Journal",handler: () => {
               window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
             },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
           title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
           description: "",
@@ -155,6 +165,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
             },},{id: "notebooks-dot-product-and-norms",
           title: 'Dot Product and Norms',
           description: "",
@@ -165,6 +185,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
             },},{id: "notebooks-matrices",
           title: 'Matrices',
           description: "",
@@ -235,6 +260,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
             },},{id: "notebooks-positional-encoding",
           title: 'Positional Encoding',
           description: "",
@@ -245,6 +275,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
             },},{id: "notebooks-transformer",
           title: 'Transformer',
           description: "",
@@ -275,21 +310,6 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks-cosine-similarity",
-          title: 'Cosine Similarity',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/cosine-similarity/";
-            },},{id: "notebooks-distance-measures",
-          title: 'Distance Measures',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/distance-measures/";
-            },},{id: "notebooks-euclidean-distance",
-          title: 'Euclidean Distance',
-          description: "",
-          section: "Notebooks",handler: () => {
-              window.location.href = "/notebooks/ml/foundations/euclidean-distance/";
             },},{id: "notebooks-evaluation-metrics",
           title: 'Evaluation Metrics',
           description: "",
@@ -330,6 +350,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
             },},{id: "notebooks-generative-adversarial-networks",
           title: 'Generative Adversarial Networks',
           description: "",
@@ -345,6 +370,16 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
             },},{id: "notebooks-fine-tuning-and-lora",
           title: 'Fine-Tuning and LoRA',
           description: "",
@@ -360,6 +395,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
             },},{id: "notebooks-pretraining-and-scaling-laws",
           title: 'Pretraining and Scaling Laws',
           description: "",
@@ -495,16 +535,126 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks-ai-systems",
-          title: 'AI Systems',
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
             },},{id: "notebooks-how-a-gpu-works",
           title: 'How a GPU Works',
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
             },},{id: "notebooks-memory-hierarchy-and-bandwidth",
           title: 'Memory Hierarchy and Bandwidth',
           description: "",
@@ -535,6 +685,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
             },},{id: "notebooks-collective-communication",
           title: 'Collective Communication',
           description: "",
@@ -570,6 +725,11 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
             },},{
         id: 'social-email',
         title: 'email',

@@ -1,0 +1,862 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>The Shell and the Filesystem · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="The Shell and the Filesystem · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/linux/shell-filesystem/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="The Shell and the Filesystem · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/linux/shell-filesystem/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "The Shell and the Filesystem",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/linux/shell-filesystem/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/linux">Linux and the command line</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.3.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">The Shell and the Filesystem</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/linux/shell-filesystem/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/linux/shell-filesystem/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#linux</span><span class="nb-tag">#shell</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.1</span><a href="#terminal-shell-and-tty">Terminal, shell and TTY</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.2</span><a href="#the-prompt-and-the-anatomy-of-a-command">The prompt and the anatomy of a command</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.3</span><a href="#getting-help-without-leaving-the-terminal">Getting help without leaving the terminal</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4</span><a href="#one-tree-the-linux-directory-layout">One tree: the Linux directory layout</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4.1</span><a href="#mounts-one-tree-many-disks">Mounts: one tree, many disks</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.5</span><a href="#paths-where-you-are-and-how-to-name-a-file">Paths: where you are and how to name a file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6</span><a href="#looking-around-ls-and-what-it-prints">Looking around: ls and what it prints</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6.1</span><a href="#symbolic-links">Symbolic links</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.7</span><a href="#creating-copying-moving-and-deleting">Creating, copying, moving and deleting</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.8</span><a href="#finding-files">Finding files</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9</span><a href="#what-the-shell-does-to-your-line-before-running-it">What the shell does to your line before running it</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.1</span><a href="#globbing">Globbing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.2</span><a href="#quoting-and-why-spaces-in-names-hurt">Quoting, and why spaces in names hurt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.10</span><a href="#path-how-the-shell-finds-a-program">PATH: how the shell finds a program</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.11</span><a href="#startup-files-bashrc-and-bash_profile">Startup files: .bashrc and .bash_profile</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.12</span><a href="#history-completion-and-keyboard-shortcuts">History, completion and keyboard shortcuts</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.13</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Every GPU server you will train on is reached through a text prompt. If you learned the commands one Stack Overflow answer at a time, the shell feels like a list of spells: some work, some fail for reasons you cannot see. It is not. A small number of ideas (a shell is a program that starts other programs, a path is an address in one big tree, the shell rewrites your line before running it, PATH decides which program runs) explain almost every surprise, from “command not found” to a file you cannot delete because its name has a space.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> nothing, this is the start of <a class="wikilink" href="/notebooks/research/research-practice/">Practice</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a> · <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a> · <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a> · <a class="wikilink" href="/notebooks/research/tools/vim/">Vim</a></p> <p>Open a terminal now and type along. Everything here works in bash on a typical Ubuntu server; the few places where macOS (which uses zsh by default) differs are pointed out.</p> <h2 id="terminal-shell-and-tty"><span class="nb-sec-num">3.1.1</span> Terminal, shell and TTY</h2> <p>Three different programs are involved when you type <code class="language-plaintext highlighter-rouge">ls</code> and see a list of files, and the words for them are often mixed up.</p> <ul> <li>The <strong>terminal emulator</strong> is the window: GNOME Terminal, iTerm2, Windows Terminal, the terminal panel in VS Code. It draws characters and turns your key presses into bytes. It knows nothing about files or commands.</li> <li>The <strong>TTY</strong> (from “teletypewriter”) is a device inside the kernel that connects the terminal to the programs. Today it is almost always a <em>pseudo-terminal</em>, a pair of virtual devices; the program side appears as a file such as <code class="language-plaintext highlighter-rouge">/dev/pts/3</code>. The TTY does a little work of its own: it echoes what you type, lets you erase with Backspace before you press Enter, and turns Ctrl-C into a signal that stops the running program (signals are the subject of <a class="wikilink" href="/notebooks/research/linux/processes/">Processes and Resources</a>).</li> <li>The <strong>shell</strong> is an ordinary program, usually <code class="language-plaintext highlighter-rouge">bash</code> (<code class="language-plaintext highlighter-rouge">zsh</code> on macOS), that reads a line from the TTY, works out what you meant, starts the programs you asked for, waits for them, and prints a new prompt.</li> </ul> <p>When you log in to a server with SSH, the chain gets longer but has the same shape: your local terminal talks to the <code class="language-plaintext highlighter-rouge">ssh</code> client, the encrypted connection reaches the <code class="language-plaintext highlighter-rouge">sshd</code> server, which creates a pseudo-terminal on the server and starts your shell attached to it (Figure 1).</p> <figure class="nb-fig"> <svg viewbox="0 0 620 200" width="620" role="img" aria-label="Keyboard to terminal emulator to ssh, over the network to sshd, a pseudo-terminal and bash, which starts programs such as python and ls"> <rect class="fm" x="10" y="20" width="250" height="170" rx="8"></rect> <text class="ts" x="20" y="38">your laptop</text> <rect class="fm" x="300" y="20" width="310" height="170" rx="8"></rect> <text class="ts" x="310" y="38">gpu-server</text> <rect class="fb" x="25" y="55" width="105" height="44" rx="5"></rect> <rect class="c1" x="25" y="55" width="105" height="44" rx="5"></rect> <text class="t tc" x="77.5" y="75">terminal</text> <text class="ts tc" x="77.5" y="90">window, keys</text> <rect class="fb" x="150" y="55" width="95" height="44" rx="5"></rect> <rect class="c1" x="150" y="55" width="95" height="44" rx="5"></rect> <text class="t tc" x="197.5" y="75">ssh</text> <text class="ts tc" x="197.5" y="90">client</text> <line class="ax" x1="130" y1="77" x2="150" y2="77"></line> <line class="c2 thick dash" x1="245" y1="77" x2="315" y2="77"></line> <text class="ts tc" x="280" y="70">network</text> <rect class="fb" x="315" y="55" width="80" height="44" rx="5"></rect> <rect class="c1" x="315" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="355" y="75">sshd</text> <text class="ts tc" x="355" y="90">server</text> <rect class="fb" x="415" y="55" width="85" height="44" rx="5"></rect> <rect class="c3" x="415" y="55" width="85" height="44" rx="5"></rect> <text class="t tc" x="457.5" y="75">TTY</text> <text class="ts tc" x="457.5" y="90">/dev/pts/3</text> <rect class="fb" x="520" y="55" width="80" height="44" rx="5"></rect> <rect class="c2" x="520" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="560" y="75">bash</text> <text class="ts tc" x="560" y="90">the shell</text> <line class="ax" x1="395" y1="77" x2="415" y2="77"></line> <line class="ax" x1="500" y1="77" x2="520" y2="77"></line> <line class="ax" x1="545" y1="99" x2="470" y2="135"></line> <line class="ax" x1="575" y1="99" x2="575" y2="135"></line> <rect class="fb" x="420" y="135" width="100" height="36" rx="5"></rect> <rect class="cm" x="420" y="135" width="100" height="36" rx="5"></rect> <text class="t tc" x="470" y="158">python train.py</text> <rect class="fb" x="540" y="135" width="60" height="36" rx="5"></rect> <rect class="cm" x="540" y="135" width="60" height="36" rx="5"></rect> <text class="t tc" x="570" y="158">ls</text> <text class="ts" x="25" y="130">Locally the chain is just</text> <text class="ts" x="25" y="146">terminal → TTY → shell.</text> <text class="ts" x="25" y="170">Over SSH the TTY lives on the server.</text> </svg> <figcaption>Figure 1. What sits between your keyboard and a running program. The shell starts each command as a child process connected to the same TTY. If the network drops, sshd closes the TTY and the shell and its children get a hang-up signal, which is why <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> exists.</figcaption> </figure> <p>You can see these pieces from the prompt:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tty</span>              <span class="c"># which TTY this shell is attached to, e.g. /dev/pts/3</span>
+<span class="nb">echo</span> <span class="s2">"</span><span class="nv">$SHELL</span><span class="s2">"</span>    <span class="c"># your login shell, e.g. /bin/bash</span>
+<span class="nb">echo</span> <span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span>        <span class="c"># the shell you are actually running now (bash, -bash or zsh)</span>
+</code></pre></div></div> <p>A leading dash, as in <code class="language-plaintext highlighter-rouge">-bash</code>, means a <em>login shell</em>, the first shell of a session. That distinction decides which startup file is read (see the section on startup files below).</p> <h2 id="the-prompt-and-the-anatomy-of-a-command"><span class="nb-sec-num">3.1.2</span> The prompt and the anatomy of a command</h2> <p>A typical Ubuntu prompt looks like <code class="language-plaintext highlighter-rouge">alice@gpu01:~/projects/mil$</code>. It shows the user (<code class="language-plaintext highlighter-rouge">alice</code>), the host (<code class="language-plaintext highlighter-rouge">gpu01</code>), the current directory (<code class="language-plaintext highlighter-rouge">~/projects/mil</code>, where <code class="language-plaintext highlighter-rouge">~</code> means your home directory) and a <code class="language-plaintext highlighter-rouge">$</code> that becomes <code class="language-plaintext highlighter-rouge">#</code> when you are root, the administrator. Reading it before you press Enter avoids the classic mistake of running a command on your laptop that you meant for the server, or the reverse.</p> <p>A command line has a fixed grammar:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> <span class="nt">-h</span> <span class="nt">--sort</span><span class="o">=</span><span class="nb">time</span> /data/runs
+<span class="c">#  ^program  ^short options  ^long option  ^argument</span>
+</code></pre></div></div> <ul> <li>The first word is the <strong>program</strong> (or a shell builtin, see below).</li> <li> <strong>Options</strong> (also called flags) change what it does. Short options are one dash and one letter and can be bundled: <code class="language-plaintext highlighter-rouge">ls -l -h -a</code> is the same as <code class="language-plaintext highlighter-rouge">ls -lha</code>. Long options have two dashes and a word: <code class="language-plaintext highlighter-rouge">--human-readable</code>. Some take a value: <code class="language-plaintext highlighter-rouge">--sort=time</code>, or <code class="language-plaintext highlighter-rouge">-n 20</code> for <code class="language-plaintext highlighter-rouge">head</code>.</li> <li> <strong>Arguments</strong> are what the program works on, usually files.</li> <li>A lone <code class="language-plaintext highlighter-rouge">--</code> means “end of options”. <code class="language-plaintext highlighter-rouge">rm -- -weird-name</code> removes a file whose name starts with a dash instead of reading it as an option.</li> </ul> <p>Options are a convention, not a law: each program parses its own. That is why <code class="language-plaintext highlighter-rouge">tar xzf archive.tgz</code> works without a dash and <code class="language-plaintext highlighter-rouge">find . -name x</code> uses single-dash long words. When in doubt, ask the program.</p> <h2 id="getting-help-without-leaving-the-terminal"><span class="nb-sec-num">3.1.3</span> Getting help without leaving the terminal</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>man <span class="nb">ls</span>            <span class="c"># the manual page; scroll with space and b, search with /word, quit with q</span>
+<span class="nb">ls</span> <span class="nt">--help</span>         <span class="c"># a shorter summary printed by most GNU programs</span>
+man <span class="nt">-k</span> partition  <span class="c"># search all manual page titles for a keyword (same as apropos)</span>
+<span class="nb">type cd</span>           <span class="c"># is it a program, an alias, a function or a shell builtin?</span>
+<span class="nb">help cd</span>           <span class="c"># documentation for bash builtins such as cd, export, history</span>
+tldr <span class="nb">tar</span>          <span class="c"># optional extra: community examples for common tasks</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">type</code> matters more than it looks. <code class="language-plaintext highlighter-rouge">cd</code> cannot be a separate program, because a child process cannot change the working directory of its parent, so it is built into the shell, and <code class="language-plaintext highlighter-rouge">man cd</code> finds nothing useful on many systems; <code class="language-plaintext highlighter-rouge">help cd</code> does. Manual pages have numbered sections: section 1 is commands, 5 is file formats, and <code class="language-plaintext highlighter-rouge">man 5 crontab</code> gives the file format rather than the command. <code class="language-plaintext highlighter-rouge">tldr</code> is not installed by default; it is a quick way to get the three examples you actually need.</p> <h2 id="one-tree-the-linux-directory-layout"><span class="nb-sec-num">3.1.4</span> One tree: the Linux directory layout</h2> <p>Linux has no drive letters. Every file on every disk, and many things that are not files on disk at all, live in one tree that starts at <code class="language-plaintext highlighter-rouge">/</code> (the <em>root</em> directory). The top level has a standard layout, worth knowing because error messages and install instructions assume you do. The most useful directories are listed here.</p> <table> <thead> <tr> <th>Directory</th> <th>What lives there</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">/home/alice</code></td> <td>your home directory, also written <code class="language-plaintext highlighter-rouge">~</code>; your code, configs and dotfiles</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/etc</code></td> <td>system configuration as text files (for example <code class="language-plaintext highlighter-rouge">/etc/hosts</code>, <code class="language-plaintext highlighter-rouge">/etc/ssh/sshd_config</code>)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">/usr/bin</code>, <code class="language-plaintext highlighter-rouge">/usr/lib</code> </td> <td>installed programs and libraries; <code class="language-plaintext highlighter-rouge">/usr/local</code> for software built by the admin</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/opt</code></td> <td>large third-party packages; often where conda or vendor tools are installed</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/var/log</code></td> <td>system logs</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/tmp</code></td> <td>scratch space for everyone, often cleared at reboot</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/dev</code></td> <td>devices as files: disks (<code class="language-plaintext highlighter-rouge">/dev/nvme0n1</code>), GPUs (<code class="language-plaintext highlighter-rouge">/dev/nvidia0</code>), <code class="language-plaintext highlighter-rouge">/dev/null</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">/dev/shm</code></td> <td>shared memory in RAM; PyTorch data loader workers pass tensors through it</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">/proc</code>, <code class="language-plaintext highlighter-rouge">/sys</code> </td> <td>windows into the running kernel, generated on the fly, not stored on disk</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">/mnt</code>, <code class="language-plaintext highlighter-rouge">/media</code> </td> <td>where extra disks and network shares are often attached</td> </tr> </tbody> </table> <p><code class="language-plaintext highlighter-rouge">/proc</code> deserves a look. Nothing in it is stored anywhere: when you read a file there, the kernel writes the answer at that moment.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">head</span> <span class="nt">-5</span> /proc/meminfo     <span class="c"># memory totals, the source for free and top</span>
+<span class="nb">grep</span> <span class="nt">-c</span> processor /proc/cpuinfo   <span class="c"># number of logical CPU cores</span>
+<span class="nb">ls</span> /proc/self/            <span class="c"># information about the process reading it (here: ls itself)</span>
+</code></pre></div></div> <h3 id="mounts-one-tree-many-disks"><span class="nb-sec-num">3.1.4.1</span> Mounts: one tree, many disks</h3> <p>A disk joins the tree by being <em>mounted</em> on a directory. On a GPU server the tree usually combines a small system disk, a fast local NVMe drive for scratch data, and a network file system (NFS or similar) for home directories that every server in the lab shares.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>            <span class="c"># each mounted file system, its size, used and free space, and mount point</span>
+findmnt          <span class="c"># the same as a tree, with the type (ext4, xfs, nfs, tmpfs ...)</span>
+lsblk            <span class="c"># the physical disks and their partitions</span>
+<span class="nb">df</span> <span class="nt">-h</span> <span class="nb">.</span>          <span class="c"># which disk the current directory is on</span>
+</code></pre></div></div> <p>This is practical knowledge. Reading a million small image files from an NFS home directory can starve the GPU, because every file open is a round trip over the network; copying the dataset once to the local NVMe disk (often mounted somewhere like <code class="language-plaintext highlighter-rouge">/scratch</code> or <code class="language-plaintext highlighter-rouge">/mnt/nvme</code>, ask your admin) can make an epoch several times faster. <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> shows how to recognise a job that is waiting for its data.</p> <h2 id="paths-where-you-are-and-how-to-name-a-file"><span class="nb-sec-num">3.1.5</span> Paths: where you are and how to name a file</h2> <p>Every process has a <em>current working directory</em>. A path that starts with <code class="language-plaintext highlighter-rouge">/</code> is <strong>absolute</strong> and means the same file wherever you are. Any other path is <strong>relative</strong> to the current directory.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                      <span class="c"># print the working directory, e.g. /home/alice/projects/mil</span>
+<span class="nb">cd</span> /data/datasets        <span class="c"># absolute path</span>
+<span class="nb">cd</span> ../runs               <span class="c"># relative: .. is the parent directory, . is this one</span>
+<span class="nb">cd</span> ~                     <span class="c"># home; plain cd does the same</span>
+<span class="nb">cd</span> -                     <span class="c"># back to the previous directory (great for toggling between two)</span>
+<span class="nb">ls</span> ~/projects/mil/configs   <span class="c"># ~ expands to /home/alice before ls runs</span>
+</code></pre></div></div> <p>Scripts that use relative paths depend on where they are started from. <code class="language-plaintext highlighter-rouge">python train.py --data data/train</code> works in the project root and fails from anywhere else; use absolute paths in configs and job scripts, or build paths from the script’s own location.</p> <h2 id="looking-around-ls-and-what-it-prints"><span class="nb-sec-num">3.1.6</span> Looking around: ls and what it prints</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-la</span> ~/projects/mil
+</code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>total 28
+drwxr-xr-x  5 alice alice 4096 Dec  6 10:12 .
+drwxr-xr-x 12 alice alice 4096 Dec  1 09:03 ..
+-rw-r--r--  1 alice alice  418 Dec  6 10:12 .gitignore
+drwxr-xr-x  8 alice alice 4096 Dec  6 10:15 .git
+lrwxrwxrwx  1 alice alice   26 Dec  6 10:15 data -&gt; /mnt/shared/datasets/imagenet
+-rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
+drwxr-xr-x  2 alice alice 4096 Dec  5 18:40 configs
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">-l</code> gives the long format, <code class="language-plaintext highlighter-rouge">-a</code> includes hidden files (names starting with a dot). Each line reads, from left to right:</p> <ol> <li>The type (<code class="language-plaintext highlighter-rouge">d</code> directory, <code class="language-plaintext highlighter-rouge">-</code> regular file, <code class="language-plaintext highlighter-rouge">l</code> symbolic link) and nine permission bits <code class="language-plaintext highlighter-rouge">rwxr-xr-x</code> for owner, group and others (<a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> decodes them).</li> <li>The number of hard links, rarely important.</li> <li>Owner and group.</li> <li>Size in bytes (<code class="language-plaintext highlighter-rouge">ls -lh</code> prints <code class="language-plaintext highlighter-rouge">7.2K</code>; for a directory this is the size of its listing, not of its contents; use <code class="language-plaintext highlighter-rouge">du -sh dir</code> for that).</li> <li>Last modification time, then the name.</li> </ol> <p>Useful variants: <code class="language-plaintext highlighter-rouge">ls -lt</code> sorts newest first (which checkpoint was written last?), <code class="language-plaintext highlighter-rouge">ls -ltr</code> puts the newest at the bottom where you see it, <code class="language-plaintext highlighter-rouge">ls -lS</code> sorts by size.</p> <h3 id="symbolic-links"><span class="nb-sec-num">3.1.6.1</span> Symbolic links</h3> <p>The line <code class="language-plaintext highlighter-rouge">data -&gt; /mnt/shared/datasets/imagenet</code> is a <strong>symbolic link</strong>: a tiny file that holds a path. Programs that open <code class="language-plaintext highlighter-rouge">data/train/img_0001.jpg</code> are sent to the real location. This is the standard way to keep a large shared dataset in one place and still have <code class="language-plaintext highlighter-rouge">data/</code> inside each project:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ln</span> <span class="nt">-s</span> /mnt/shared/datasets/imagenet data   <span class="c"># create link "data" pointing to the dataset (target first, link name second)</span>
+<span class="nb">readlink</span> <span class="nt">-f</span> data                       <span class="c"># where it really points</span>
+</code></pre></div></div> <p>Deleting the link (<code class="language-plaintext highlighter-rouge">rm data</code>, no trailing slash) removes only the link, not the dataset.</p> <h2 id="creating-copying-moving-and-deleting"><span class="nb-sec-num">3.1.7</span> Creating, copying, moving and deleting</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> runs/2026-12-06/seed0   <span class="c"># create a directory and any missing parents; no error if it exists</span>
+<span class="nb">cp </span>config.yaml runs/2026-12-06/  <span class="c"># copy a file into a directory</span>
+<span class="nb">cp</span> <span class="nt">-r</span> configs/ backup_configs/   <span class="c"># copy a directory recursively</span>
+<span class="nb">mv </span>old_name.py new_name.py       <span class="c"># rename (or move) a file; overwrites the target without asking</span>
+<span class="nb">rm </span>notes.txt                     <span class="c"># delete a file</span>
+<span class="nb">rm</span> <span class="nt">-r</span> old_run/                   <span class="c"># delete a directory and everything inside it</span>
+</code></pre></div></div> <p><strong>There is no trash can.</strong> <code class="language-plaintext highlighter-rouge">rm</code> unlinks the file at once, and on a shared server nobody can bring it back unless there are backups (home directories on NFS sometimes have snapshots; scratch disks almost never do). <code class="language-plaintext highlighter-rouge">rm -rf</code> adds “force”: no questions, no errors for missing files. The dangerous pattern is a variable or glob that expands to something you did not expect, such as <code class="language-plaintext highlighter-rouge">rm -rf "$OUTDIR"/</code> when <code class="language-plaintext highlighter-rouge">OUTDIR</code> happens to be empty, which becomes <code class="language-plaintext highlighter-rouge">rm -rf /</code>. Safe habits:</p> <ul> <li>Run <code class="language-plaintext highlighter-rouge">ls</code> with the exact same arguments first, then press the up arrow and replace <code class="language-plaintext highlighter-rouge">ls</code> with <code class="language-plaintext highlighter-rouge">rm</code>.</li> <li>Use <code class="language-plaintext highlighter-rouge">rm -i</code> (ask for each file) or <code class="language-plaintext highlighter-rouge">rm -I</code> (ask once if more than three files) when deleting by pattern.</li> <li>Never put <code class="language-plaintext highlighter-rouge">rm -rf</code> with an unchecked variable in a script; <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> shows <code class="language-plaintext highlighter-rouge">set -u</code> and the <code class="language-plaintext highlighter-rouge">"${OUTDIR:?}"</code> guard.</li> <li> <code class="language-plaintext highlighter-rouge">mv</code> and <code class="language-plaintext highlighter-rouge">cp</code> overwrite silently too; <code class="language-plaintext highlighter-rouge">-i</code> makes them ask, <code class="language-plaintext highlighter-rouge">-n</code> makes them never overwrite.</li> </ul> <h2 id="finding-files"><span class="nb-sec-num">3.1.8</span> Finding files</h2> <p><code class="language-plaintext highlighter-rouge">find</code> walks a directory tree and tests every entry against conditions:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="nb">.</span> <span class="nt">-name</span> <span class="s1">'*.py'</span>                       <span class="c"># all Python files below here (quote the pattern!)</span>
+find ~/runs <span class="nt">-name</span> <span class="s1">'*.ckpt'</span> <span class="nt">-size</span> +1G      <span class="c"># checkpoints larger than 1 GiB</span>
+find ~/runs <span class="nt">-name</span> <span class="s1">'*.ckpt'</span> <span class="nt">-mtime</span> +30     <span class="c"># checkpoints last modified more than 30 days ago</span>
+find <span class="nb">.</span> <span class="nt">-maxdepth</span> 2 <span class="nt">-type</span> d <span class="nt">-name</span> <span class="s1">'wandb'</span>  <span class="c"># directories only, at most two levels deep</span>
+find <span class="nb">.</span> <span class="nt">-name</span> <span class="s1">'*.pyc'</span> <span class="nt">-delete</span>              <span class="c"># delete matches (destructive: run without -delete first)</span>
+find /data/crops <span class="nt">-type</span> f <span class="nt">-name</span> <span class="s1">'*.png'</span> <span class="nt">-exec</span> <span class="nb">du</span> <span class="nt">-ch</span> <span class="o">{}</span> + <span class="c"># run a command on all matches at once</span>
+</code></pre></div></div> <p>The quotes around <code class="language-plaintext highlighter-rouge">'*.py'</code> matter: without them the shell would expand <code class="language-plaintext highlighter-rouge">*.py</code> to the Python files in the current directory before <code class="language-plaintext highlighter-rouge">find</code> ever sees the pattern (the next section explains why). Order matters too: <code class="language-plaintext highlighter-rouge">find</code> evaluates left to right, so put <code class="language-plaintext highlighter-rouge">-delete</code> last. If you want something faster and friendlier, <code class="language-plaintext highlighter-rouge">fd</code> (optional, packaged as <code class="language-plaintext highlighter-rouge">fd-find</code> on Ubuntu, where the command is <code class="language-plaintext highlighter-rouge">fdfind</code>) respects <code class="language-plaintext highlighter-rouge">.gitignore</code> and uses regular expressions by default. <code class="language-plaintext highlighter-rouge">locate name</code> searches a prebuilt index and is instant but may be out of date.</p> <h2 id="what-the-shell-does-to-your-line-before-running-it"><span class="nb-sec-num">3.1.9</span> What the shell does to your line before running it</h2> <p>When you press Enter, bash does not hand your text to the program as it is. It first rewrites it in several steps: it expands <code class="language-plaintext highlighter-rouge">~</code>, variables like <code class="language-plaintext highlighter-rouge">$HOME</code>, command substitutions like <code class="language-plaintext highlighter-rouge">$(date)</code>, brace patterns and globs, then splits the result into words, and removes quotes. Only then does it start the program with the final list of words as its arguments. Most shell surprises are this rewriting, and <code class="language-plaintext highlighter-rouge">echo</code> lets you preview it.</p> <h3 id="globbing"><span class="nb-sec-num">3.1.9.1</span> Globbing</h3> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="k">*</span>.py             <span class="c"># every name in this directory ending in .py</span>
+<span class="nb">echo </span>seed?.log        <span class="c"># ? matches exactly one character: seed0.log ... seed9.log</span>
+<span class="nb">echo </span>run_[0-3].txt    <span class="c"># [ ] matches one character from a set or range</span>
+<span class="nb">echo </span>ckpt_<span class="o">{</span>best,last<span class="o">}</span>.pt   <span class="c"># brace expansion: ckpt_best.pt ckpt_last.pt (whether or not they exist)</span>
+<span class="nb">echo </span>seed<span class="o">{</span>0..4<span class="o">}</span>       <span class="c"># seed0 seed1 seed2 seed3 seed4</span>
+</code></pre></div></div> <p>The program never sees the <code class="language-plaintext highlighter-rouge">*</code>: <code class="language-plaintext highlighter-rouge">rm *.log</code> receives a list of file names. Three consequences:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">*</code> does not match names that start with a dot, so <code class="language-plaintext highlighter-rouge">rm *</code> leaves <code class="language-plaintext highlighter-rouge">.env</code> and <code class="language-plaintext highlighter-rouge">.git</code> alone (a good default).</li> <li>If nothing matches, bash passes the pattern unchanged, so <code class="language-plaintext highlighter-rouge">ls *.xyz</code> complains that a file literally named <code class="language-plaintext highlighter-rouge">*.xyz</code> does not exist. (zsh reports “no matches found” instead.)</li> <li>In bash, <code class="language-plaintext highlighter-rouge">**</code> matches across directories only after <code class="language-plaintext highlighter-rouge">shopt -s globstar</code>; zsh has this on by default.</li> </ul> <p>Brace expansion is different from globbing: it generates words even if no such files exist, which makes it handy for creating things, as in <code class="language-plaintext highlighter-rouge">mkdir -p runs/seed{0..4}</code>.</p> <h3 id="quoting-and-why-spaces-in-names-hurt"><span class="nb-sec-num">3.1.9.2</span> Quoting, and why spaces in names hurt</h3> <p>After expansion, bash splits the line into words at spaces. A file named <code class="language-plaintext highlighter-rouge">my run.log</code> is therefore two arguments, <code class="language-plaintext highlighter-rouge">my</code> and <code class="language-plaintext highlighter-rouge">run.log</code>, unless you quote it.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">f</span><span class="o">=</span><span class="s2">"my run.log"</span>
+<span class="nb">rm</span> <span class="nv">$f</span>          <span class="c"># WRONG: tries to delete "my" and "run.log"</span>
+<span class="nb">rm</span> <span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>        <span class="c"># right: one argument, the whole name</span>
+<span class="nb">echo</span> <span class="s1">'$HOME'</span>   <span class="c"># single quotes: everything literal, prints $HOME</span>
+<span class="nb">echo</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">"</span>   <span class="c"># double quotes: variables and $(...) expand, spaces are kept</span>
+<span class="nb">echo</span> <span class="s2">"it</span><span class="se">\"</span><span class="s2">s"</span>   <span class="c"># backslash escapes one character</span>
+</code></pre></div></div> <p>The rule of thumb: <strong>put double quotes around every variable</strong> (<code class="language-plaintext highlighter-rouge">"$f"</code>, <code class="language-plaintext highlighter-rouge">"$@"</code>), and use single quotes for patterns and programs that contain <code class="language-plaintext highlighter-rouge">$</code> or <code class="language-plaintext highlighter-rouge">*</code> meant for another tool (<code class="language-plaintext highlighter-rouge">awk '{print $3}'</code>, <code class="language-plaintext highlighter-rouge">find -name '*.py'</code>). The best fix is upstream: never create names with spaces, parentheses or other shell characters. Use <code class="language-plaintext highlighter-rouge">seed0_lr3e-4.log</code>, not <code class="language-plaintext highlighter-rouge">seed 0 (lr=3e-4).log</code>.</p> <h2 id="path-how-the-shell-finds-a-program"><span class="nb-sec-num">3.1.10</span> PATH: how the shell finds a program</h2> <p>When you type <code class="language-plaintext highlighter-rouge">python</code>, the shell looks for a builtin, an alias or a function with that name, and if there is none, searches the directories listed in the environment variable <code class="language-plaintext highlighter-rouge">PATH</code>, in order, and runs the first executable file called <code class="language-plaintext highlighter-rouge">python</code> it finds.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$PATH</span><span class="s2">"</span>        <span class="c"># e.g. /home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin</span>
+which python        <span class="c"># the first python on PATH</span>
+<span class="nb">type</span> <span class="nt">-a</span> python      <span class="c"># every python on PATH, in search order, plus aliases</span>
+<span class="nb">command</span> <span class="nt">-v</span> nvcc     <span class="c"># prints the path if nvcc exists, nothing if not (good in scripts)</span>
+</code></pre></div></div> <p>Order is the whole story. Activating a conda environment or a virtual environment works by putting that environment’s <code class="language-plaintext highlighter-rouge">bin</code> directory at the <em>front</em> of <code class="language-plaintext highlighter-rouge">PATH</code>, so its <code class="language-plaintext highlighter-rouge">python</code> and <code class="language-plaintext highlighter-rouge">pip</code> win (<a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a>). When <code class="language-plaintext highlighter-rouge">pip install</code> puts a package somewhere and <code class="language-plaintext highlighter-rouge">python</code> cannot import it, <code class="language-plaintext highlighter-rouge">which python</code> and <code class="language-plaintext highlighter-rouge">which pip</code> usually point to two different places. To add your own tools:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.local/bin
+<span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>   <span class="c"># prepend; put this line in ~/.bashrc to keep it</span>
+</code></pre></div></div> <p>The current directory is not on <code class="language-plaintext highlighter-rouge">PATH</code> (on purpose: a malicious file named <code class="language-plaintext highlighter-rouge">ls</code> in a shared directory would otherwise run as you). That is why you start a script in the current directory with <code class="language-plaintext highlighter-rouge">./run.sh</code>. After installing a new program into a directory already searched, bash may still remember the old location; <code class="language-plaintext highlighter-rouge">hash -r</code> clears that memory.</p> <h2 id="startup-files-bashrc-and-bash_profile"><span class="nb-sec-num">3.1.11</span> Startup files: .bashrc and .bash_profile</h2> <p>Files whose names start with a dot (dotfiles) in your home directory configure your tools. Bash reads two kinds of startup files, and which one runs depends on the kind of shell:</p> <ul> <li>A <strong>login shell</strong> (the first shell after SSH login, shown as <code class="language-plaintext highlighter-rouge">-bash</code>) reads <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>, or if that does not exist <code class="language-plaintext highlighter-rouge">~/.bash_login</code>, or else <code class="language-plaintext highlighter-rouge">~/.profile</code>. Ubuntu creates <code class="language-plaintext highlighter-rouge">~/.profile</code>.</li> <li>An <strong>interactive non-login shell</strong> (a new tmux window, a new terminal tab on a desktop, typing <code class="language-plaintext highlighter-rouge">bash</code>) reads <code class="language-plaintext highlighter-rouge">~/.bashrc</code>.</li> </ul> <p>On Ubuntu, <code class="language-plaintext highlighter-rouge">~/.profile</code> sources <code class="language-plaintext highlighter-rouge">~/.bashrc</code>, so in practice you put everything in <code class="language-plaintext highlighter-rouge">~/.bashrc</code>. If you create a <code class="language-plaintext highlighter-rouge">~/.bash_profile</code> yourself, bash stops reading <code class="language-plaintext highlighter-rouge">~/.profile</code>, and your <code class="language-plaintext highlighter-rouge">~/.bashrc</code> silently stops loading at login; the fix is to add one line to <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">[</span> <span class="nt">-f</span> ~/.bashrc <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="nb">.</span> ~/.bashrc   <span class="c"># load .bashrc from login shells too</span>
+</code></pre></div></div> <p>On macOS the default shell is zsh, which reads <code class="language-plaintext highlighter-rouge">~/.zshrc</code> for interactive shells.</p> <p>A few lines that are worth having in <code class="language-plaintext highlighter-rouge">~/.bashrc</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">alias </span><span class="nv">ll</span><span class="o">=</span><span class="s1">'ls -lh'</span>                     <span class="c"># an alias is a text shortcut for a command</span>
+<span class="nb">alias </span><span class="nv">gpus</span><span class="o">=</span><span class="s1">'nvidia-smi'</span>
+<span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+<span class="nb">export </span><span class="nv">HF_HOME</span><span class="o">=</span>/scratch/alice/hf_cache   <span class="c"># keep large caches off a small home quota (example path)</span>
+</code></pre></div></div> <p>Changes take effect in new shells; to apply them to the current one, run <code class="language-plaintext highlighter-rouge">source ~/.bashrc</code> (or <code class="language-plaintext highlighter-rouge">. ~/.bashrc</code>). <code class="language-plaintext highlighter-rouge">source</code> runs the file inside the current shell instead of in a child, which is the only way a file can change your current shell’s variables.</p> <h2 id="history-completion-and-keyboard-shortcuts"><span class="nb-sec-num">3.1.12</span> History, completion and keyboard shortcuts</h2> <p>You will type the same long commands many times. The shell remembers them.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">history</span> | <span class="nb">tail</span> <span class="nt">-20</span>     <span class="c"># the last 20 commands, numbered</span>
+<span class="o">!!</span>                     <span class="c"># repeat the last command (sudo !! reruns it as root)</span>
+<span class="o">!</span><span class="nv">$ </span>                    <span class="c"># the last argument of the previous command, e.g. cd !$ after mkdir</span>
+<span class="o">!</span>512                   <span class="c"># rerun command number 512 from history</span>
+</code></pre></div></div> <p><strong>Ctrl-R</strong> is the single most useful shortcut: press it, type any fragment (<code class="language-plaintext highlighter-rouge">torchrun</code>), and bash shows the latest matching command; press Ctrl-R again for older matches, Enter to run, or an arrow key to edit first. History is saved to <code class="language-plaintext highlighter-rouge">~/.bash_history</code> when the shell exits. Ubuntu’s default <code class="language-plaintext highlighter-rouge">~/.bashrc</code> sets <code class="language-plaintext highlighter-rouge">HISTCONTROL=ignoreboth</code>, which also means a command that starts with a space is not saved, a simple way to keep a token you pasted out of the history file.</p> <p><strong>Tab</strong> completes command names, file names and, for many programs, options and subcommands (<code class="language-plaintext highlighter-rouge">git che</code> then Tab gives <code class="language-plaintext highlighter-rouge">git checkout</code>). Press Tab twice to list all completions. Typing a few letters and Tab is faster than typing and avoids typos in long checkpoint names.</p> <p>The line-editing shortcuts come from Emacs and work in bash, zsh, the Python prompt and many other programs. The most useful ones are listed here.</p> <table> <thead> <tr> <th>Keys</th> <th>Effect</th> </tr> </thead> <tbody> <tr> <td>Ctrl-A / Ctrl-E</td> <td>jump to the start / end of the line</td> </tr> <tr> <td>Alt-B / Alt-F</td> <td>move one word back / forward</td> </tr> <tr> <td>Ctrl-W</td> <td>delete the word before the cursor</td> </tr> <tr> <td>Ctrl-U / Ctrl-K</td> <td>cut from the cursor to the start / end of the line</td> </tr> <tr> <td>Ctrl-Y</td> <td>paste what you last cut</td> </tr> <tr> <td>Alt-.</td> <td>insert the last argument of the previous command (press again for older ones)</td> </tr> <tr> <td>Ctrl-L</td> <td>clear the screen (keeps the current line)</td> </tr> <tr> <td>Ctrl-C</td> <td>interrupt the running program, or abandon the current line</td> </tr> <tr> <td>Ctrl-D</td> <td>end of input; on an empty prompt, exit the shell</td> </tr> <tr> <td>Ctrl-S / Ctrl-Q</td> <td>freeze / unfreeze terminal output (if the screen seems hung, try Ctrl-Q)</td> </tr> </tbody> </table> <p>On macOS terminals the Alt shortcuts need “Use Option as Meta key” switched on in the terminal’s settings.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.1.13</span> Cheat sheet</h2> <p>The commands from this note that you will use every day.</p> <table> <thead> <tr> <th>Command</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">pwd</code></td> <td>print the current directory</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cd dir</code>, <code class="language-plaintext highlighter-rouge">cd ..</code>, <code class="language-plaintext highlighter-rouge">cd -</code>, <code class="language-plaintext highlighter-rouge">cd</code> </td> <td>change directory; parent; previous; home</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -lah</code></td> <td>list everything, long format, human-readable sizes</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -ltr</code></td> <td>list by modification time, newest last</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mkdir -p a/b/c</code></td> <td>create nested directories</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cp -r src dst</code></td> <td>copy a directory recursively</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mv a b</code></td> <td>rename or move (overwrites silently)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rm -r dir</code></td> <td>delete a directory tree for good (check with <code class="language-plaintext highlighter-rouge">ls</code> first)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ln -s target name</code></td> <td>create a symbolic link</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">find . -name '*.pt' -size +1G</code></td> <td>find files by name and size</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">findmnt</code> </td> <td>mounted disks and free space</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">man cmd</code>, <code class="language-plaintext highlighter-rouge">cmd --help</code>, <code class="language-plaintext highlighter-rouge">help builtin</code> </td> <td>documentation</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">type -a cmd</code>, <code class="language-plaintext highlighter-rouge">which cmd</code> </td> <td>what runs when you type <code class="language-plaintext highlighter-rouge">cmd</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo "$PATH"</code></td> <td>the program search path</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">source ~/.bashrc</code></td> <td>reload your shell configuration</td> </tr> <tr> <td>Ctrl-R</td> <td>search command history</td> </tr> <tr> <td>Tab, Tab Tab</td> <td>complete, list completions</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo *.log</code></td> <td>preview what a glob expands to</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: lectures “Course overview + the shell” and “Shell Tools and Scripting”, short and practical, with exercises.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: a free book; Part 1 (“Learning the Shell”) covers navigation, the file tree, expansion and quoting in depth.</li> <li> <code class="language-plaintext highlighter-rouge">man bash</code>: long, but the sections EXPANSION and QUOTING are the definitive reference for everything in “What the shell does to your line”.</li> <li> <code class="language-plaintext highlighter-rouge">man hier</code>: the standard meaning of each top-level directory on your own system.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> <li><a href="/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/data-reliability/interpretability/"><span>← previous</span>Interpretability</a> <a class="nb-next" href="/notebooks/research/linux/pipes-text/"><span>next →</span>Pipes and Text Processing</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

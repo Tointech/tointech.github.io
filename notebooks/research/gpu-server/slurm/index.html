@@ -1,0 +1,901 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Job Schedulers and Slurm · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Job Schedulers and Slurm · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/research/gpu-server/slurm/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Job Schedulers and Slurm · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/research/gpu-server/slurm/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Job Schedulers and Slurm",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/research/gpu-server/slurm/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">contents</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#research">Practice</a> / <a href="/notebooks/#research/gpu-server">Working on a GPU server</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ IV.4.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Job Schedulers and Slurm</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/research/gpu-server/slurm/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/research/gpu-server/slurm/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#slurm</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.1</span><a href="#why-clusters-use-a-scheduler">Why clusters use a scheduler</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.2</span><a href="#the-pieces-of-a-slurm-cluster">The pieces of a Slurm cluster</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.3</span><a href="#looking-around-sinfo-squeue-sacct">Looking around: sinfo, squeue, sacct</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.4</span><a href="#writing-an-sbatch-script">Writing an sbatch script</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.5.4.1</span><a href="#choosing-the-numbers">Choosing the numbers</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.5</span><a href="#job-arrays-for-seeds-and-sweeps">Job arrays for seeds and sweeps</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.6</span><a href="#interactive-sessions-with-srun">Interactive sessions with srun</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.7</span><a href="#multi-node-training-with-torchrun">Multi-node training with torchrun</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.8</span><a href="#time-limits-checkpoint-and-requeue">Time limits: checkpoint and requeue</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.9</span><a href="#being-a-good-citizen-on-a-shared-cluster">Being a good citizen on a shared cluster</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.5.10</span><a href="#cheat-sheet">Cheat sheet</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> On a university or company cluster, hundreds of people share a few hundred GPUs. You do not log into a GPU machine and start Python; you describe the job (how many GPUs, CPUs, how much memory, for how long) and a scheduler decides when and where it runs. Slurm is the scheduler on most academic clusters. Knowing it well means your jobs start sooner, sweeps of 50 runs take one command, multi-node training launches correctly, and a 24-hour time limit no longer kills a 3-day run.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a> · <a class="wikilink" href="/notebooks/systems/scaling/collective-communication/">Collective Communication</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></p> <h2 id="why-clusters-use-a-scheduler"><span class="nb-sec-num">4.5.1</span> Why clusters use a scheduler</h2> <p>Imagine a lab server with 8 GPUs and five students, with no rules. Two students start jobs on GPU 0 at the same time and both run out of memory. One student starts 8 runs on Friday and holds every GPU over the weekend. Somebody’s job uses GPU 3 while <code class="language-plaintext highlighter-rouge">nvidia-smi</code> shows it as free because the job is between epochs. On a cluster with hundreds of users this does not work at all.</p> <p>A <strong>scheduler</strong> replaces the free-for-all with a queue:</p> <ul> <li> <strong>Reservation.</strong> A job states what it needs. While it runs, those GPUs, CPU cores and memory are its alone. Slurm enforces this: your job sees only its own GPUs (it sets <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code>, and on most clusters Linux cgroups hide the others), and a job that exceeds its memory is killed instead of slowing down its neighbours.</li> <li> <strong>Queueing.</strong> If the resources are busy, the job waits instead of failing. You can submit work at midnight and sleep.</li> <li> <strong>Fair share.</strong> Priority falls for users and groups who have used a lot recently and rises for those who have not, so nobody monopolises the cluster for long.</li> <li> <strong>Limits.</strong> Partitions have maximum run times (often 24 to 72 hours) so that the queue keeps moving, plus per-user caps on GPUs or running jobs.</li> </ul> <p>The price is that you must say in advance what you need, and you wait in a queue. The rest of this note is about paying that price efficiently.</p> <h2 id="the-pieces-of-a-slurm-cluster"><span class="nb-sec-num">4.5.2</span> The pieces of a Slurm cluster</h2> <figure class="nb-fig"> <svg viewbox="0 0 640 270" width="640" role="img" aria-label="A Slurm cluster: users log into a login node, submit jobs to the controller's queue, and the controller starts them on compute nodes in partitions"> <defs><marker id="slurm-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"></path></marker></defs> <rect class="fm" x="20" y="40" width="130" height="90" rx="6"></rect><rect class="c1" x="20" y="40" width="130" height="90" rx="6"></rect> <text class="tb tc" x="85" y="62">login node</text> <text class="ts tc" x="85" y="82">edit, git, sbatch,</text> <text class="ts tc" x="85" y="98">squeue; no training</text> <text class="ts tc" x="85" y="114">ssh from your laptop</text> <rect class="fm" x="200" y="40" width="160" height="150" rx="6"></rect><rect class="cm" x="200" y="40" width="160" height="150" rx="6"></rect> <text class="tb tc" x="280" y="62">controller (slurmctld)</text> <text class="ts tc" x="280" y="80">queue, by priority</text> <rect class="f2" x="215" y="90" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="103">101 alice gpu:2 PD</text> <rect class="f2" x="215" y="112" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="125">102 bob gpu:8 PD</text> <rect class="f3" x="215" y="134" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="147">97 carol gpu:4 R</text> <rect class="f3" x="215" y="156" width="130" height="18" rx="3" fill-opacity="0.35"></rect><text class="ts" x="221" y="169">99 alice gpu:1 R</text> <line class="c1 thick" x1="150" y1="85" x2="198" y2="85" marker-end="url(#slurm-arrow)"></line> <text class="ts tc" x="174" y="76">sbatch</text> <rect class="fm" x="410" y="20" width="210" height="110" rx="6"></rect><rect class="c3" x="410" y="20" width="210" height="110" rx="6"></rect> <text class="tb" x="420" y="38">partition gpu (24 h limit)</text> <rect class="fb" x="420" y="48" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="48" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="62">gpu01 8 GPUs</text><text class="ts tc" x="465" y="76">job 97 + free</text> <rect class="fb" x="520" y="48" width="90" height="34" rx="4"></rect><rect class="cm" x="520" y="48" width="90" height="34" rx="4"></rect><text class="ts tc" x="565" y="62">gpu02 8 GPUs</text><text class="ts tc" x="565" y="76">job 99 + free</text> <rect class="fb" x="420" y="88" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="88" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="102">gpu03 8 GPUs</text><text class="ts tc" x="465" y="116">down</text> <rect class="fb" x="520" y="88" width="90" height="34" rx="4"></rect><rect class="cm" x="520" y="88" width="90" height="34" rx="4"></rect><text class="ts tc" x="565" y="102">gpu04 8 GPUs</text><text class="ts tc" x="565" y="116">idle</text> <rect class="fm" x="410" y="150" width="210" height="70" rx="6"></rect><rect class="c3" x="410" y="150" width="210" height="70" rx="6"></rect> <text class="tb" x="420" y="168">partition debug (1 h limit)</text> <rect class="fb" x="420" y="178" width="90" height="34" rx="4"></rect><rect class="cm" x="420" y="178" width="90" height="34" rx="4"></rect><text class="ts tc" x="465" y="199">dbg01 2 GPUs</text> <line class="c1 thick" x1="360" y1="100" x2="408" y2="80" marker-end="url(#slurm-arrow)"></line> <line class="c1 thick" x1="360" y1="150" x2="408" y2="180" marker-end="url(#slurm-arrow)"></line> <text class="ts tc" x="384" y="140">starts</text> <text class="ts" x="20" y="240">PD = pending (waiting in the queue), R = running.</text> <text class="ts" x="20" y="256">The controller starts a job when its resources are free and nothing with higher priority is waiting for them.</text> </svg> <figcaption>Figure 1. You work on the login node and submit jobs; the controller keeps a priority queue and starts each job on compute nodes of the partition it asked for, reserving exactly the GPUs, cores and memory it requested.</figcaption> </figure> <p>The vocabulary:</p> <ul> <li> <strong>Login node</strong>: the machine you SSH into (<a class="wikilink" href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a>). Shared by everyone. Edit code, run git, submit jobs, look at logs. Never train or preprocess big data here: it slows down every other user, and admins kill such processes.</li> <li> <strong>Compute nodes</strong>: the machines with GPUs (<code class="language-plaintext highlighter-rouge">gpu01</code>, <code class="language-plaintext highlighter-rouge">gpu02</code>, …). You normally reach them only through Slurm.</li> <li> <strong>Partition</strong>: a named group of nodes with its own limits, a queue in all but name. Typical names: <code class="language-plaintext highlighter-rouge">gpu</code>, <code class="language-plaintext highlighter-rouge">debug</code> (short limit, starts fast), <code class="language-plaintext highlighter-rouge">long</code>, or one per GPU type (<code class="language-plaintext highlighter-rouge">a100</code>, <code class="language-plaintext highlighter-rouge">h100</code>).</li> <li> <strong>Job</strong>: one submission, with an ID such as <code class="language-plaintext highlighter-rouge">4815162</code>. It holds an <strong>allocation</strong>: a set of nodes, GPUs, cores and memory for a time.</li> <li> <strong>Job step</strong>: each <code class="language-plaintext highlighter-rouge">srun</code> inside a job is a step. A job can run several steps one after another in the same allocation.</li> <li> <strong>Task</strong>: one process launched by <code class="language-plaintext highlighter-rouge">srun</code>. A multi-GPU job often runs one task per GPU or one task per node.</li> <li> <strong>GRES</strong> (generic resource): how Slurm counts GPUs. <code class="language-plaintext highlighter-rouge">--gres=gpu:2</code> asks for two GPUs per node; <code class="language-plaintext highlighter-rouge">--gres=gpu:a100:2</code> asks for two of a specific type (type names are set by your cluster).</li> <li> <strong>Account and QOS</strong>: who is billed for the usage (often your lab), and a quality-of-service class with its own limits. Your cluster’s documentation says which you must pass.</li> </ul> <h2 id="looking-around-sinfo-squeue-sacct"><span class="nb-sec-num">4.5.3</span> Looking around: sinfo, squeue, sacct</h2> <p>Before submitting anything, look at the cluster:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sinfo                                  <span class="c"># partitions, time limits, node states (idle, mix, alloc, down, drain)</span>
+sinfo <span class="nt">-p</span> gpu <span class="nt">-N</span> <span class="nt">-o</span> <span class="s2">"%N %G %t %C"</span>       <span class="c"># per node in partition gpu: name, GPUs (GRES), state, CPUs alloc/idle/other/total</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span>                        <span class="c"># your jobs</span>
+squeue <span class="nt">-p</span> gpu                          <span class="c"># everyone's jobs in partition gpu</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span> <span class="nt">--start</span>                <span class="c"># Slurm's estimate of when your pending jobs will start</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">squeue</code> shows columns <code class="language-plaintext highlighter-rouge">JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)</code>. <code class="language-plaintext highlighter-rouge">ST</code> is the state: <code class="language-plaintext highlighter-rouge">PD</code> pending, <code class="language-plaintext highlighter-rouge">R</code> running, <code class="language-plaintext highlighter-rouge">CG</code> completing. For a pending job, the last column gives the reason it waits:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">(Priority)</code>: other jobs are ahead of you in the queue.</li> <li> <code class="language-plaintext highlighter-rouge">(Resources)</code>: you are next, but the resources are not free yet.</li> <li> <code class="language-plaintext highlighter-rouge">(QOSMaxGRESPerUser)</code> or similar <code class="language-plaintext highlighter-rouge">...Limit</code> reasons: you have hit a per-user cap; the job starts when one of your others ends.</li> <li> <code class="language-plaintext highlighter-rouge">(ReqNodeNotAvail)</code>: a requested node is down or reserved, often for maintenance.</li> </ul> <p>After a job ends, <code class="language-plaintext highlighter-rouge">squeue</code> forgets it; the accounting database remembers:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sacct <span class="nt">-j</span> 4815162 <span class="nt">--format</span><span class="o">=</span>JobID,JobName,State,Elapsed,MaxRSS,ExitCode   <span class="c"># what happened and how much memory it used</span>
+sacct <span class="nt">-u</span> <span class="nv">$USER</span> <span class="nt">-S</span> 2026-12-01 <span class="nt">--format</span><span class="o">=</span>JobID,JobName,State,Elapsed     <span class="c"># all your jobs since a date</span>
+seff 4815162                                                           <span class="c"># CPU and memory efficiency (if installed)</span>
+scontrol show job 4815162                                              <span class="c"># every detail of a pending or running job</span>
+scancel 4815162                                                        <span class="c"># cancel one job</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">State</code> tells you how a job ended: <code class="language-plaintext highlighter-rouge">COMPLETED</code> (exit code 0), <code class="language-plaintext highlighter-rouge">FAILED</code> (non-zero exit, read the log), <code class="language-plaintext highlighter-rouge">TIMEOUT</code> (hit the time limit), <code class="language-plaintext highlighter-rouge">OUT_OF_MEMORY</code> (exceeded <code class="language-plaintext highlighter-rouge">--mem</code>), <code class="language-plaintext highlighter-rouge">CANCELLED</code>, <code class="language-plaintext highlighter-rouge">NODE_FAIL</code>. <code class="language-plaintext highlighter-rouge">MaxRSS</code> is the peak resident memory, the number to use when sizing <code class="language-plaintext highlighter-rouge">--mem</code> next time.</p> <p><code class="language-plaintext highlighter-rouge">scancel -u $USER</code> cancels <em>all</em> your jobs, running and pending, with no confirmation. Use it only when you mean it; to cancel just the pending ones, add <code class="language-plaintext highlighter-rouge">--state=PENDING</code>.</p> <h2 id="writing-an-sbatch-script"><span class="nb-sec-num">4.5.4</span> Writing an sbatch script</h2> <p>A batch script is an ordinary bash script (<a class="wikilink" href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>) with <code class="language-plaintext highlighter-rouge">#SBATCH</code> lines at the top. To bash they are comments; <code class="language-plaintext highlighter-rouge">sbatch</code> reads them as options. They must come before the first real command; <code class="language-plaintext highlighter-rouge">#SBATCH</code> lines after it are ignored.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-base            # shown in squeue; %x in file names below</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --nodes=1</span>
+<span class="c">#SBATCH --ntasks=1                     # one process (it uses both GPUs itself, or launches torchrun)</span>
+<span class="c">#SBATCH --gres=gpu:2                   # two GPUs on this node</span>
+<span class="c">#SBATCH --cpus-per-task=16             # CPU cores for data loading</span>
+<span class="c">#SBATCH --mem=64G                      # host RAM for the whole job on this node (not GPU memory)</span>
+<span class="c">#SBATCH --time=12:00:00                # wall-clock limit HH:MM:SS (D-HH:MM:SS for days)</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out        # %x = job name, %j = job ID; stdout goes here</span>
+<span class="c">#SBATCH --error=logs/%x-%j.err         # stderr here (omit to merge it into --output)</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail                      <span class="c"># stop at the first error (explained in the scripts note)</span>
+
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate   <span class="c"># the same environment you tested interactively</span>
+<span class="nb">cd</span> ~/projects/vit
+
+<span class="nb">echo</span> <span class="s2">"job </span><span class="nv">$SLURM_JOB_ID</span><span class="s2"> on </span><span class="si">$(</span><span class="nb">hostname</span><span class="si">)</span><span class="s2">, GPUs: </span><span class="nv">$CUDA_VISIBLE_DEVICES</span><span class="s2">"</span>
+<span class="nb">echo</span> <span class="s2">"git commit: </span><span class="si">$(</span>git rev-parse HEAD<span class="si">)</span><span class="s2">"</span>   <span class="c"># record exactly which code ran</span>
+nvidia-smi                                  <span class="c"># record the hardware in the log</span>
+
+python <span class="nt">-u</span> train.py <span class="nt">--config</span> configs/vit_base.yaml <span class="nt">--num-workers</span> <span class="s2">"</span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span>
+</code></pre></div></div> <p>Submit it from the login node and watch it:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> logs                   <span class="c"># Slurm does NOT create the log directory; if it is missing the job fails with no log</span>
+sbatch train.sbatch             <span class="c"># prints "Submitted batch job 4815162"</span>
+squeue <span class="nt">-u</span> <span class="nv">$USER</span>                 <span class="c"># PD, then R</span>
+<span class="nb">tail</span> <span class="nt">-f</span> logs/vit-base-4815162.out
+</code></pre></div></div> <p>The job starts in the directory you submitted from, with a copy of your environment variables from submission time (by default). Command-line options override the <code class="language-plaintext highlighter-rouge">#SBATCH</code> lines: <code class="language-plaintext highlighter-rouge">sbatch --time=1:00:00 --partition=debug train.sbatch</code> is a quick test of the same script.</p> <h3 id="choosing-the-numbers"><span class="nb-sec-num">4.5.4.1</span> Choosing the numbers</h3> <p>Each request is a trade-off between your job’s needs and how soon it starts:</p> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">--gres=gpu:N</code></strong>: only what the code will really use. A job asking for 8 GPUs waits until one node has 8 free; a job asking for 1 often starts at once. Measure scaling first (<a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a>): two GPUs at 60% utilisation each is worse for everyone than one GPU at 100%.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--cpus-per-task</code></strong>: data loading runs on CPU. A common starting point is 4 to 8 cores per GPU, and the same number for <code class="language-plaintext highlighter-rouge">num_workers</code> in the DataLoader. Reading <code class="language-plaintext highlighter-rouge">SLURM_CPUS_PER_TASK</code> in the script, as above, keeps the two in sync. If <a class="wikilink" href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> shows low GPU utilisation, more cores is one of the first things to try.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--mem</code></strong>: host RAM per node (use <code class="language-plaintext highlighter-rouge">--mem-per-cpu</code> for a per-core amount). Look at <code class="language-plaintext highlighter-rouge">MaxRSS</code> of a previous run and add a margin of about 20%. Too low and the job dies with <code class="language-plaintext highlighter-rouge">OUT_OF_MEMORY</code>; too high and it waits for a node with that much free RAM. Note this is not GPU memory; the GPU’s memory comes with the GPU.</li> <li> <strong><code class="language-plaintext highlighter-rouge">--time</code></strong>: a realistic estimate plus a margin, never “the maximum just in case”. The reason is <strong>backfill</strong>: when the scheduler is holding nodes free for a big job that will start in 3 hours, it lets smaller jobs run on those nodes now <em>if they promise to finish within 3 hours</em>. A job with an honest 2-hour limit gets backfilled and starts immediately; the same job with a 72-hour limit waits its turn.</li> </ul> <h2 id="job-arrays-for-seeds-and-sweeps"><span class="nb-sec-num">4.5.5</span> Job arrays for seeds and sweeps</h2> <p>To run the same script with five seeds, or over a grid of learning rates, submit one <strong>job array</strong> instead of fifty separate jobs. Each element is a normal job with its own index in <code class="language-plaintext highlighter-rouge">SLURM_ARRAY_TASK_ID</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=lr-sweep</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --gres=gpu:1</span>
+<span class="c">#SBATCH --cpus-per-task=8</span>
+<span class="c">#SBATCH --mem=32G</span>
+<span class="c">#SBATCH --time=04:00:00</span>
+<span class="c">#SBATCH --array=0-8%4                  # 9 tasks, indices 0..8, at most 4 running at once</span>
+<span class="c">#SBATCH --output=logs/%x-%A_%a.out     # %A = array job ID, %a = task index</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+<span class="nv">LRS</span><span class="o">=(</span>1e-4 3e-4 1e-3<span class="o">)</span>                   <span class="c"># bash arrays</span>
+<span class="nv">SEEDS</span><span class="o">=(</span>0 1 2<span class="o">)</span>
+<span class="nv">i</span><span class="o">=</span><span class="nv">$SLURM_ARRAY_TASK_ID</span>
+<span class="nv">LR</span><span class="o">=</span><span class="k">${</span><span class="nv">LRS</span><span class="p">[</span><span class="k">$((</span> i <span class="o">/</span> <span class="m">3</span> <span class="k">))</span><span class="p">]</span><span class="k">}</span>                <span class="c"># index 0..8 -&gt; lr index 0,0,0,1,1,1,2,2,2</span>
+<span class="nv">SEED</span><span class="o">=</span><span class="k">${</span><span class="nv">SEEDS</span><span class="p">[</span><span class="k">$((</span> i <span class="o">%</span> <span class="m">3</span> <span class="k">))</span><span class="p">]</span><span class="k">}</span>            <span class="c">#            -&gt; seed      0,1,2,0,1,2,0,1,2</span>
+
+python <span class="nt">-u</span> train.py <span class="nt">--lr</span> <span class="s2">"</span><span class="nv">$LR</span><span class="s2">"</span> <span class="nt">--seed</span> <span class="s2">"</span><span class="nv">$SEED</span><span class="s2">"</span> <span class="nt">--run-name</span> <span class="s2">"lr</span><span class="k">${</span><span class="nv">LR</span><span class="k">}</span><span class="s2">-s</span><span class="k">${</span><span class="nv">SEED</span><span class="k">}</span><span class="s2">"</span>
+</code></pre></div></div> <p>Work through the index arithmetic once by hand: task 5 has <code class="language-plaintext highlighter-rouge">5 / 3 = 1</code> (integer division) and <code class="language-plaintext highlighter-rouge">5 % 3 = 2</code>, so it runs <code class="language-plaintext highlighter-rouge">lr=3e-4, seed=2</code>. Every (lr, seed) pair appears exactly once.</p> <p>For an irregular set of configurations, put one argument line per run in a text file and pick line number <code class="language-plaintext highlighter-rouge">i + 1</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">ARGS</span><span class="o">=</span><span class="si">$(</span><span class="nb">sed</span> <span class="nt">-n</span> <span class="s2">"</span><span class="k">$((</span> SLURM_ARRAY_TASK_ID <span class="o">+</span> <span class="m">1</span> <span class="k">))</span><span class="s2">p"</span> sweep.txt<span class="si">)</span>   <span class="c"># line i+1 of sweep.txt</span>
+python <span class="nt">-u</span> train.py <span class="nv">$ARGS</span>                                       <span class="c"># unquoted on purpose: split into separate arguments</span>
+</code></pre></div></div> <p>The <code class="language-plaintext highlighter-rouge">%4</code> throttle is the polite part: the sweep never takes more than 4 GPUs, and the rest of the array waits in the queue. <code class="language-plaintext highlighter-rouge">scancel 4815170</code> cancels the whole array; <code class="language-plaintext highlighter-rouge">scancel 4815170_3</code> only task 3. Seeds, the number of runs you need and how to compare them are in <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a>; how to choose a search grid in <a class="wikilink" href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a>.</p> <p>Jobs can also depend on each other: <code class="language-plaintext highlighter-rouge">sbatch --dependency=afterok:4815162 eval.sbatch</code> starts the evaluation only after job 4815162 completed successfully (<code class="language-plaintext highlighter-rouge">afterany</code> waits for any ending, success or not).</p> <h2 id="interactive-sessions-with-srun"><span class="nb-sec-num">4.5.6</span> Interactive sessions with srun</h2> <p>For debugging you want a shell on a GPU node, not a batch job:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>srun <span class="nt">--partition</span><span class="o">=</span>debug <span class="nt">--gres</span><span class="o">=</span>gpu:1 <span class="nt">--cpus-per-task</span><span class="o">=</span>8 <span class="nt">--mem</span><span class="o">=</span>32G <span class="nt">--time</span><span class="o">=</span>1:00:00 <span class="nt">--pty</span> bash
+<span class="c"># the prompt changes to the compute node; nvidia-smi shows your one GPU</span>
+python train.py <span class="nt">--max-steps</span> 50        <span class="c"># try things</span>
+<span class="nb">exit</span>                                  <span class="c"># release the allocation at once</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">--pty</code> attaches a terminal so the shell is interactive. The allocation lasts until you exit or the time runs out, and it counts against your fair share the whole time, whether you type or not. An idle interactive GPU for a whole afternoon is the most common way to waste a cluster. Run the <code class="language-plaintext highlighter-rouge">srun</code> inside tmux on the login node, so a dropped connection does not end the session, and exit as soon as you are done. (<code class="language-plaintext highlighter-rouge">salloc</code> is the related command that allocates resources and gives you a shell on the login node, from which <code class="language-plaintext highlighter-rouge">srun</code> launches steps on the allocation.)</p> <p>Many clusters also let you SSH to a compute node <em>while you have a job on it</em>, which is handy for running <code class="language-plaintext highlighter-rouge">nvidia-smi</code> or <code class="language-plaintext highlighter-rouge">py-spy</code> next to a batch job. Access ends with the job.</p> <h2 id="multi-node-training-with-torchrun"><span class="nb-sec-num">4.5.7</span> Multi-node training with torchrun</h2> <p>Distributed training (<a class="wikilink" href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a>, <a class="wikilink" href="/notebooks/systems/scaling/collective-communication/">Collective Communication</a>) needs one process per GPU, and every process must know the total number of processes (world size), its own global rank, its local rank on the node, and the address of a rendezvous point to meet the others. Slurm knows all of this; you only have to hand it over to PyTorch. The common pattern runs <strong>one <code class="language-plaintext highlighter-rouge">torchrun</code> per node</strong>, and each <code class="language-plaintext highlighter-rouge">torchrun</code> starts one process per GPU:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-large-2n</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --nodes=2</span>
+<span class="c">#SBATCH --ntasks-per-node=1            # one torchrun launcher per node</span>
+<span class="c">#SBATCH --gres=gpu:8                   # 8 GPUs on each node</span>
+<span class="c">#SBATCH --cpus-per-task=64             # all cores for the launcher and its 8 workers</span>
+<span class="c">#SBATCH --mem=0                        # on many clusters: all memory of the node</span>
+<span class="c">#SBATCH --time=24:00:00</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out</span>
+
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+<span class="nv">HEAD</span><span class="o">=</span><span class="si">$(</span>scontrol show hostnames <span class="s2">"</span><span class="nv">$SLURM_JOB_NODELIST</span><span class="s2">"</span> | <span class="nb">head</span> <span class="nt">-n</span> 1<span class="si">)</span>   <span class="c"># first node hosts the rendezvous</span>
+<span class="nb">export </span><span class="nv">NCCL_DEBUG</span><span class="o">=</span>WARN                                              <span class="c"># INFO when debugging the network</span>
+
+srun <span class="nt">--cpus-per-task</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_CPUS_PER_TASK</span><span class="s2">"</span> torchrun <span class="se">\</span>
+    <span class="nt">--nnodes</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_NNODES</span><span class="s2">"</span> <span class="se">\</span>
+    <span class="nt">--nproc_per_node</span><span class="o">=</span>8 <span class="se">\</span>
+    <span class="nt">--rdzv_id</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span> <span class="se">\</span>
+    <span class="nt">--rdzv_backend</span><span class="o">=</span>c10d <span class="se">\</span>
+    <span class="nt">--rdzv_endpoint</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HEAD</span><span class="s2">:29500"</span> <span class="se">\</span>
+    train.py <span class="nt">--config</span> configs/vit_large.yaml
+</code></pre></div></div> <p>What each piece does:</p> <ul> <li> <code class="language-plaintext highlighter-rouge">SLURM_JOB_NODELIST</code> is a compressed list like <code class="language-plaintext highlighter-rouge">gpu[01-02]</code>; <code class="language-plaintext highlighter-rouge">scontrol show hostnames</code> expands it one name per line, and <code class="language-plaintext highlighter-rouge">head -n 1</code> picks the first.</li> <li> <code class="language-plaintext highlighter-rouge">srun</code> starts the command once per task, so with <code class="language-plaintext highlighter-rouge">--ntasks-per-node=1</code> once on each node. Depending on the Slurm version, <code class="language-plaintext highlighter-rouge">srun</code> may not inherit <code class="language-plaintext highlighter-rouge">--cpus-per-task</code> from the batch script; passing it explicitly is always safe.</li> <li>Each <code class="language-plaintext highlighter-rouge">torchrun</code> meets the others at <code class="language-plaintext highlighter-rouge">HEAD:29500</code> (any free port), they agree on ranks, and each starts 8 workers with <code class="language-plaintext highlighter-rouge">RANK</code>, <code class="language-plaintext highlighter-rouge">LOCAL_RANK</code> and <code class="language-plaintext highlighter-rouge">WORLD_SIZE</code> set in their environment, which <code class="language-plaintext highlighter-rouge">torch.distributed.init_process_group()</code> reads. Here the world size is 2 × 8 = 16.</li> </ul> <p>The alternative is to let Slurm start every process: <code class="language-plaintext highlighter-rouge">--ntasks-per-node=8</code>, <code class="language-plaintext highlighter-rouge">--gpus-per-task=1</code> or similar, <code class="language-plaintext highlighter-rouge">srun python train.py</code>, and in Python set the rank from <code class="language-plaintext highlighter-rouge">SLURM_PROCID</code>, the local rank from <code class="language-plaintext highlighter-rouge">SLURM_LOCALID</code>, the world size from <code class="language-plaintext highlighter-rouge">SLURM_NTASKS</code>, plus <code class="language-plaintext highlighter-rouge">MASTER_ADDR</code> and <code class="language-plaintext highlighter-rouge">MASTER_PORT</code>. Libraries such as PyTorch Lightning detect these variables automatically. Both patterns are fine; do not mix them (<code class="language-plaintext highlighter-rouge">srun</code> with 8 tasks per node each running <code class="language-plaintext highlighter-rouge">torchrun --nproc_per_node=8</code> starts 64 processes per node).</p> <p>When a multi-node job hangs at startup, the cause is almost always the network between nodes, not your model: set <code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code> and read which interface NCCL picked (see <a class="wikilink" href="/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a>), and check that the first node’s name resolves from the others.</p> <h2 id="time-limits-checkpoint-and-requeue"><span class="nb-sec-num">4.5.8</span> Time limits: checkpoint and requeue</h2> <p>The partition allows 24 hours; your run needs 70. The answer is never to ask for an exception but to make training <strong>resumable</strong> and let it run as a chain of jobs:</p> <ol> <li>Save a checkpoint (model, optimizer, LR scheduler, step counter, RNG states, data loader position) every N minutes. Write it to a temporary file and rename it over the old one, so a job killed mid-write never leaves a corrupt “latest” checkpoint: renaming is atomic on the same filesystem.</li> <li>At startup, if a checkpoint exists, load it and continue from its step. Then running the same command again is always correct, whether it is the first start or the fifth.</li> </ol> <p>How much do you lose? If the job dies at a random moment, on average half a checkpoint interval; at most one interval. With a checkpoint every 30 minutes, at most 30 minutes of a 24-hour job, about 2%.</p> <p>You can avoid even that loss: Slurm can warn the job before the limit. <code class="language-plaintext highlighter-rouge">--signal=B:USR1@300</code> sends signal SIGUSR1 to the batch script 300 seconds before the time runs out. The script catches it, tells Python to save, and puts the job back in the queue with <code class="language-plaintext highlighter-rouge">scontrol requeue</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/bash</span>
+<span class="c">#SBATCH --job-name=vit-long</span>
+<span class="c">#SBATCH --partition=gpu</span>
+<span class="c">#SBATCH --gres=gpu:4</span>
+<span class="c">#SBATCH --cpus-per-task=32</span>
+<span class="c">#SBATCH --mem=128G</span>
+<span class="c">#SBATCH --time=24:00:00</span>
+<span class="c">#SBATCH --signal=B:USR1@300            # SIGUSR1 to the batch shell 5 min before the limit</span>
+<span class="c">#SBATCH --requeue                      # allow this job to be requeued</span>
+<span class="c">#SBATCH --output=logs/%x-%j.out</span>
+<span class="c">#SBATCH --open-mode=append             # keep appending to the same log after a requeue</span>
+
+<span class="nb">source</span> ~/projects/vit/.venv/bin/activate
+
+python <span class="nt">-u</span> train.py <span class="nt">--resume</span> auto &amp;     <span class="c"># run in the background so the shell can react to signals</span>
+<span class="nv">PID</span><span class="o">=</span><span class="nv">$!</span>
+
+on_usr1<span class="o">()</span> <span class="o">{</span>
+    <span class="nb">echo</span> <span class="s2">"time limit close: checkpoint and requeue"</span>
+    <span class="nb">kill</span> <span class="nt">-USR1</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>                  <span class="c"># train.py catches SIGUSR1, saves a checkpoint, exits</span>
+    <span class="nb">wait</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>
+    scontrol requeue <span class="s2">"</span><span class="nv">$SLURM_JOB_ID</span><span class="s2">"</span>   <span class="c"># same job ID goes back into the queue</span>
+<span class="o">}</span>
+<span class="nb">trap </span>on_usr1 USR1
+
+<span class="nb">wait</span> <span class="s2">"</span><span class="nv">$PID</span><span class="s2">"</span>                            <span class="c"># returns early when the signal arrives, then the trap runs</span>
+</code></pre></div></div> <p>Two details make this work. First, bash runs a trap only between commands; if Python ran in the foreground, the trap would wait until Python finished, which is too late. Running Python in the background and blocking in <code class="language-plaintext highlighter-rouge">wait</code> lets the signal interrupt the wait immediately. Second, <code class="language-plaintext highlighter-rouge">train.py</code> must handle SIGUSR1 itself, for example by setting a flag in a <code class="language-plaintext highlighter-rouge">signal.signal(signal.SIGUSR1, handler)</code> callback that the training loop checks after each step, then saving and exiting cleanly. Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.</p> <p>If your cluster disallows requeueing, chain jobs instead: <code class="language-plaintext highlighter-rouge">sbatch --dependency=afterany:&lt;previous job ID&gt; train.sbatch</code> submits the next part to start when the previous one ends, and <code class="language-plaintext highlighter-rouge">--resume auto</code> picks up the latest checkpoint.</p> <h2 id="being-a-good-citizen-on-a-shared-cluster"><span class="nb-sec-num">4.5.9</span> Being a good citizen on a shared cluster</h2> <p>Most cluster etiquette follows from the fact that every resource you hold is one someone else is waiting for:</p> <ul> <li> <strong>Nothing heavy on the login node.</strong> No training, no large <code class="language-plaintext highlighter-rouge">pip install</code> builds, no preprocessing of a whole dataset. Use an interactive job.</li> <li> <strong>Request what you use.</strong> Check with <code class="language-plaintext highlighter-rouge">seff</code> or <code class="language-plaintext highlighter-rouge">sacct</code> after the first run and shrink memory, cores and time to the real numbers plus a margin. Over-asking does not make your job faster; it makes everyone’s wait longer, including your own.</li> <li> <strong>Test small before submitting big.</strong> Run one short job on the <code class="language-plaintext highlighter-rouge">debug</code> partition with <code class="language-plaintext highlighter-rouge">--time=0:15:00</code> before a 50-task array, so a typo fails in two minutes instead of fifty times after hours in the queue.</li> <li> <strong>Throttle arrays</strong> with <code class="language-plaintext highlighter-rouge">%N</code>, and do not submit thousands of tiny jobs; group many short runs into one job.</li> <li> <strong>Mind the filesystems.</strong> Home directories are usually small and backed up; a scratch or project filesystem is large and not backed up; nodes often have a fast local disk (sometimes given to the job as <code class="language-plaintext highlighter-rouge">$TMPDIR</code> or under <code class="language-plaintext highlighter-rouge">/scratch</code>). Copy a dataset of many small files to local disk at job start instead of reading millions of files over the network filesystem, which slows it down for everybody. Delete what you do not need; the names and policies are site-specific, so read your cluster’s documentation.</li> <li> <strong>Release interactive sessions</strong> the moment you stop working, and cancel jobs you know are broken.</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">4.5.10</span> Cheat sheet</h2> <p>The commands below cover daily work with Slurm; replace 4815162 with your job ID.</p> <table> <thead> <tr> <th>command</th> <th>what it does</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">sinfo</code></td> <td>partitions, limits and node states</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">squeue -u $USER</code></td> <td>your pending and running jobs, with reasons</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">squeue -u $USER --start</code></td> <td>estimated start times of pending jobs</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch train.sbatch</code></td> <td>submit a batch script</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch --partition=debug --time=0:15:00 train.sbatch</code></td> <td>quick test run of the same script</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scancel 4815162</code></td> <td>cancel one job (or a whole array)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scancel -u $USER --state=PENDING</code></td> <td>cancel all your pending jobs</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol show job 4815162</code></td> <td>full details of a job</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sacct -j 4815162 --format=JobID,State,Elapsed,MaxRSS</code></td> <td>how a finished job ended and its peak memory</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">seff 4815162</code></td> <td>CPU and memory efficiency of a finished job</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">srun --gres=gpu:1 --time=1:00:00 --pty bash</code></td> <td>interactive shell on a GPU node</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">#SBATCH --array=0-9%4</code></td> <td>10 array tasks, 4 at a time; index in SLURM_ARRAY_TASK_ID</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sbatch --dependency=afterok:4815162 eval.sbatch</code></td> <td>start after another job succeeds</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol show hostnames "$SLURM_JOB_NODELIST"</code></td> <td>expand the node list of a job</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">#SBATCH --signal=B:USR1@300</code></td> <td>warn the script 5 minutes before the time limit</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scontrol requeue 4815162</code></td> <td>put a job back in the queue</td> </tr> </tbody> </table> <h2 id="learn-more">Learn more</h2> <ul> <li> <a href="https://slurm.schedmd.com/" rel="external nofollow noopener" target="_blank">Slurm documentation</a>: the “Quick Start User Guide” for concepts, and the man pages for <code class="language-plaintext highlighter-rouge">sbatch</code>, <code class="language-plaintext highlighter-rouge">srun</code>, <code class="language-plaintext highlighter-rouge">squeue</code> and <code class="language-plaintext highlighter-rouge">sacct</code>, which list every option and output format used here (also <code class="language-plaintext highlighter-rouge">man sbatch</code> on the cluster).</li> <li> <a href="https://slurm.schedmd.com/job_array.html" rel="external nofollow noopener" target="_blank">Slurm job arrays</a>: array syntax, throttling, file name patterns and cancelling single tasks.</li> <li> <a href="https://pytorch.org/docs/stable/elastic/run.html" rel="external nofollow noopener" target="_blank">PyTorch: torchrun (Elastic Launch)</a>: the rendezvous options and the environment variables each worker receives.</li> <li>Your own cluster’s user guide: partition names, accounts, GPU types, scratch paths and policies differ everywhere, and it is the only authoritative source for them.</li> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education</a>: the shell scripting lecture covers the bash you need for batch scripts.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a></li> <li><a href="/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a></li> <li><a href="/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a></li> <li><a href="/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/research/gpu-server/cuda-environments/"><span>← previous</span>CUDA, Drivers and Python Environments</a> <a class="nb-next" href="/notebooks/research/tools/vim/"><span>next →</span>Vim</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-example-note",
+          title: 'Example note',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/multiple-instance-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
