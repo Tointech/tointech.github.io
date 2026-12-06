@@ -1,0 +1,874 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> A comprehensive guide to WSI data processing | Anh-Thu Le </title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Anh-Thu Le"> <meta property="og:type" content="website"> <meta property="og:title" content="Anh-Thu Le | A comprehensive guide to WSI data processing"> <meta property="og:url" content="https://tointech.github.io/journal/2026-12-05-wsi-data-processing/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="A comprehensive guide to WSI data processing"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/journal/2026-12-05-wsi-data-processing/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "A comprehensive guide to WSI data processing",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/journal/2026-12-05-wsi-data-processing/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Anh-Thu</span> Le </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">cv </a> </li> <li class="nav-item active"> <a class="nav-link" href="/journal/">journal <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/">notebook </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">A comprehensive guide to WSI data processing</h1> <p class="post-meta"> Created on December 05, 2026 </p> <p class="post-tags"> <i class="fa-solid fa-calendar fa-sm"></i> 2026   ·   <i class="fa-solid fa-hashtag fa-sm"></i> pathology   <i class="fa-solid fa-hashtag fa-sm"></i> medical-imaging   <i class="fa-solid fa-hashtag fa-sm"></i> preprocessing   <i class="fa-solid fa-hashtag fa-sm"></i> how-to </p> </header> <article class="post-content"> <div id="markdown-content"> <p>A practical, reusable recipe for turning a pathology dataset into tile embeddings that any downstream model can train on: download the slides, find the tissue, cut tiles at a fixed resolution, encode them with a foundation model, and store the result so the work never has to be repeated. The steps are the same for every dataset; what changes is where the data comes from and what form it arrives in. This note covers the general pipeline first, then the three kinds of source you will meet most: a <strong>data portal</strong> (TCGA through the GDC), a <strong>competition</strong> (Kaggle: PANDA, UBC-OCEAN) and an <strong>open bucket</strong> (CAMELYON on AWS).</p> <p>For why the field works this way (tiles, frozen encoders, attention MIL), see <a href="/journal/2026-12-06-computational-pathology-state/">Where computational pathology stands</a>.</p> <h2 id="tldr">TL;DR</h2> <ul> <li> <strong>Think in microns per pixel, not “magnification”.</strong> Fix a target (usually 0.5 µm/px, “20×”) and compute tile sizes from each slide’s own resolution. Never assume level 0 is 40×.</li> <li> <strong>Coordinates are level-0 pixels.</strong> Store them that way, with the tile size at level 0, in the same file as the features.</li> <li> <strong>Store features, not tiles.</strong> One <code class="language-plaintext highlighter-rouge">.h5</code> per slide with <code class="language-plaintext highlighter-rouge">features (N, D)</code> and <code class="language-plaintext highlighter-rouge">coords (N, 2)</code>. A dataset’s tiles cost hundreds of gigabytes or more; one slide’s features cost a few megabytes.</li> <li> <strong>The source decides the first steps.</strong> Portals give pyramidal files and labels you must assemble; competitions give a <code class="language-plaintext highlighter-rouge">train.csv</code> but sometimes non-pyramidal images, masks with their own encoding, or mixed resolutions.</li> <li> <strong>Write every file atomically, make every step resumable, and check the output on the slide.</strong> Most preprocessing bugs are silent.</li> </ul> <h2 id="the-pipeline-at-a-glance">The pipeline at a glance</h2> <figure> <img src="/assets/img/journal/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" style="width:100%;height:auto"> <figcaption>The six steps on one real slide; read the top row left to right, then the bottom row right to left. (a) A slide file stores the image at several resolutions. (b) Tissue is found on a low-resolution level. (c) A grid of tiles is laid over the tissue, in level-0 pixels. (d) Tiles are read at the target resolution. (e) A frozen encoder turns each tile into a vector; features and coordinates go into one file. (f) A check: the features, painted back on the slide, should follow the tissue structure. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0); features from Phikon.</figcaption> </figure> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>download ──▶ slide table ──▶ tissue mask ──▶ tile coords ──▶ tiles ──▶ tile features ──▶ (slide features)
+              one CSV        low-res level    level-0 px     streamed    .h5 per slide      optional
+</code></pre></div></div> <p>Steps 2 to 6 are identical for every dataset once the slides are readable. Step 1, and the small decisions inside steps 2 and 3, depend on the source.</p> <h2 id="background-you-need">Background you need</h2> <h3 id="slide-files-are-pyramids">Slide files are pyramids</h3> <p>A whole-slide image is too large to open as one picture: a 40× scan is often 100,000 × 200,000 pixels. Scanners therefore save a <strong>pyramid</strong>: the full-resolution image (level 0) plus smaller copies, typically each 2× or 4× smaller. A reader such as <a href="https://openslide.org/" rel="external nofollow noopener" target="_blank">OpenSlide</a> returns any rectangle at any level without decoding the rest of the file. Common formats: <code class="language-plaintext highlighter-rouge">.svs</code> (Aperio), <code class="language-plaintext highlighter-rouge">.tiff</code>/<code class="language-plaintext highlighter-rouge">.tif</code> (generic or Philips), <code class="language-plaintext highlighter-rouge">.ndpi</code> (Hamamatsu), <code class="language-plaintext highlighter-rouge">.mrxs</code> (3DHistech). All of them are tiled and compressed internally, usually with JPEG.</p> <p>Two rules hold everywhere:</p> <ul> <li> <strong>Coordinates are in level-0 pixels</strong>, whatever level you read. OpenSlide’s <code class="language-plaintext highlighter-rouge">read_region((x, y), level, size)</code> takes <code class="language-plaintext highlighter-rouge">x, y</code> at level 0 and <code class="language-plaintext highlighter-rouge">size</code> at the chosen level.</li> <li> <strong>Downsamples are not always powers of two.</strong> A level may be 4.00016 times smaller, not 4. Use the file’s own <code class="language-plaintext highlighter-rouge">level_downsamples</code>.</li> </ul> <p>Some datasets ship <strong>flat images</strong> instead (PNG or JPEG, one level). They have no pyramid, OpenSlide cannot read them, and they must be decoded whole or converted first (see the UBC-OCEAN example).</p> <h3 id="resolution-microns-per-pixel">Resolution: microns per pixel</h3> <p>“20×” and “40×” refer to the microscope objective and are only a convention. What a model actually sees is the physical size of a pixel:</p> <figure> <img src="/assets/img/journal/cpath-prep-mpp.jpg" alt="The same tissue region as a 512 by 512 tile at 0.24, 0.49, 0.97 and 1.94 microns per pixel; coloured boxes show the area each finer tile covers" style="width:100%;height:auto"> <figcaption>The same 512 × 512 tile read at four pyramid levels of one slide. At 0.24 µm/px (≈ 40×) individual nuclei fill the tile; at 1.94 µm/px (≈ 5×) the tile shows tissue architecture. Encoders are trained at one resolution, almost always ≈ 0.5 µm/px (b), and work worse at others. Slide: CAMELYON16 <code>tumor_009</code> (CC0).</figcaption> </figure> <table> <thead> <tr> <th>conventional name</th> <th>µm per pixel</th> <th>512 px covers</th> <th>used for</th> </tr> </thead> <tbody> <tr> <td>40×</td> <td>≈ 0.25</td> <td>≈ 128 µm</td> <td>nuclear detail, mitoses</td> </tr> <tr> <td>20×</td> <td>≈ 0.5</td> <td>≈ 256 µm</td> <td><strong>the default of nearly every foundation model</strong></td> </tr> <tr> <td>10×</td> <td>≈ 1.0</td> <td>≈ 512 µm</td> <td>glands, architecture, faster</td> </tr> <tr> <td>5×</td> <td>≈ 2.0</td> <td>≈ 1 mm</td> <td>tissue layout, thumbnails</td> </tr> </tbody> </table> <p>The resolution of a slide is in its metadata (<code class="language-plaintext highlighter-rouge">openslide.mpp-x</code>; Aperio files also have <code class="language-plaintext highlighter-rouge">aperio.AppMag</code>). When it is missing, take it from the dataset’s description, and write it into your slide table so nobody has to look it up again. The tile size to read at level 0 is then</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>tile_size_level0 = tile_size × target_mpp / slide_mpp      e.g. 256 × 0.5 / 0.25 = 512
+</code></pre></div></div> <h2 id="where-the-data-comes-from">Where the data comes from</h2> <p>The download step is where datasets differ most. Most fall into one of three types:</p> <table> <thead> <tr> <th> </th> <th> <strong>Data portal</strong> (e.g. TCGA, CPTAC)</th> <th> <strong>Competition</strong> (e.g. Kaggle PANDA, UBC-OCEAN)</th> <th> <strong>Open bucket</strong> (e.g. CAMELYON16/17 on AWS)</th> </tr> </thead> <tbody> <tr> <td>access</td> <td>browse, filter, export a manifest, download with the portal’s tool</td> <td>accept the rules on the website, download with the Kaggle API</td> <td>plain HTTP or <code class="language-plaintext highlighter-rouge">aws s3 cp --no-sign-request</code> </td> </tr> <tr> <td>file layout</td> <td>one folder per file ID; names carry patient and sample codes</td> <td> <code class="language-plaintext highlighter-rouge">train_images/</code>, <code class="language-plaintext highlighter-rouge">train.csv</code>, sometimes masks and thumbnails</td> <td> <code class="language-plaintext highlighter-rouge">images/</code>, <code class="language-plaintext highlighter-rouge">annotations/</code>, a reference CSV</td> </tr> <tr> <td>image format</td> <td>pyramidal (<code class="language-plaintext highlighter-rouge">.svs</code>)</td> <td>pyramidal <code class="language-plaintext highlighter-rouge">.tiff</code> <strong>or flat <code class="language-plaintext highlighter-rouge">.png</code></strong> </td> <td>pyramidal <code class="language-plaintext highlighter-rouge">.tif</code> </td> </tr> <tr> <td>resolution metadata</td> <td>usually in the file</td> <td>often missing: read the competition description</td> <td>usually in the file</td> </tr> <tr> <td>labels</td> <td> <strong>you assemble them</strong>: clinical and biospecimen tables, or published subtype tables, joined on patient IDs</td> <td>one label per image in <code class="language-plaintext highlighter-rouge">train.csv</code> </td> <td>a reference CSV; region annotations as XML</td> </tr> <tr> <td>typical traps</td> <td>several slides per patient, frozen and FFPE sections mixed, labels at patient level</td> <td>mask encodings that differ by centre, mixed resolutions, non-pyramidal images, test labels hidden</td> <td>annotation coordinates at level 0</td> </tr> </tbody> </table> <h3 id="portal-example-tcga-through-the-gdc">Portal example: TCGA through the GDC</h3> <p>The TCGA slides are open access on the <a href="https://portal.gdc.cancer.gov/" rel="external nofollow noopener" target="_blank">GDC Data Portal</a>.</p> <ol> <li> <strong>Select files.</strong> In the repository view, filter by project (for example <code class="language-plaintext highlighter-rouge">TCGA-LGG</code>), <em>Data Type: Slide Image</em>, and <em>Experimental Strategy: Diagnostic Slide</em>. Add them to the cart and download the <strong>manifest</strong> (a TSV with file ID, file name, md5 and size).</li> <li> <strong>Download</strong> with the <a href="https://gdc.cancer.gov/access-data/gdc-data-transfer-tool" rel="external nofollow noopener" target="_blank">GDC Data Transfer Tool</a>: <div class="language-bash highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>gdc-client download <span class="nt">-m</span> gdc_manifest.txt <span class="nt">-d</span> raw/TCGA-LGG/  <span class="c"># resumable; re-run to fill gaps</span>
+</code></pre></div> </div> <p>Each slide lands in its own folder named by the file UUID: <code class="language-plaintext highlighter-rouge">raw/TCGA-LGG/&lt;uuid&gt;/&lt;slide&gt;.svs</code>. Keep the manifest: it is the map from file name to UUID, and its md5 column lets you verify the files.</p> </li> <li> <strong>Read the slide name.</strong> <code class="language-plaintext highlighter-rouge">TCGA-CS-4938-01Z-00-DX1.&lt;uuid&gt;.svs</code> encodes the patient (<code class="language-plaintext highlighter-rouge">TCGA-CS-4938</code>, the first 12 characters), the sample type (<code class="language-plaintext highlighter-rouge">01</code> = primary tumour, <code class="language-plaintext highlighter-rouge">11</code> = solid tissue normal) and the slide type (<strong><code class="language-plaintext highlighter-rouge">DX</code></strong> = formalin-fixed diagnostic slide; <strong><code class="language-plaintext highlighter-rouge">TS</code>/<code class="language-plaintext highlighter-rouge">BS</code></strong> = top/bottom frozen section). Frozen and FFPE sections look very different. Decide which you want before downloading; for most tasks it is <code class="language-plaintext highlighter-rouge">DX</code> only.</li> <li> <strong>Build the labels yourself.</strong> TCGA has no <code class="language-plaintext highlighter-rouge">train.csv</code>. Labels come from the clinical and biospecimen tables on the portal, or from published molecular subtype tables. Join them on the <strong>patient ID</strong>, not the slide ID: a patient can have several slides, and all of them must go into the same split.</li> </ol> <h3 id="competition-example-kaggle">Competition example: Kaggle</h3> <p>Kaggle datasets need an account, an API token (<code class="language-plaintext highlighter-rouge">~/.kaggle/kaggle.json</code>) and acceptance of the competition rules on the website before the API allows the download:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kaggle competitions download <span class="nt">-c</span> prostate-cancer-grade-assessment   <span class="c"># PANDA</span>
+kaggle competitions download <span class="nt">-c</span> UBC-OCEAN                          <span class="c"># UBC-OCEAN</span>
+kaggle competitions download <span class="nt">-c</span> UBC-OCEAN <span class="nt">-f</span> train.csv             <span class="c"># one file only</span>
+</code></pre></div></div> <p>Both are hundreds of gigabytes; check the disk first, and read the competition’s data and rules pages, which are also where the resolution and the label definitions are documented.</p> <p><strong>PANDA</strong> (prostate biopsies, ISUP grade 0–5, from two centres).</p> <ul> <li> <code class="language-plaintext highlighter-rouge">train_images/&lt;image_id&gt;.tiff</code>: pyramidal, three levels with downsamples 1, 4 and 16. <strong>Level 0 is about 0.5 µm/px (20×)</strong>, not 40×; the files carry no objective tag, so it is easy to get wrong. A 512-px tile at level 0 is already the usual 20× tile; reading 1,024 px and halving it gives about 1 µm/px (10×).</li> <li> <code class="language-plaintext highlighter-rouge">train_label_masks/&lt;image_id&gt;_mask.tiff</code>: per-pixel labels, useful as a ready-made tissue mask. The labels are stored in the <strong>red channel</strong>, and their meaning <strong>depends on the centre</strong> (<code class="language-plaintext highlighter-rouge">data_provider</code> in <code class="language-plaintext highlighter-rouge">train.csv</code>): Radboud uses 0 background, 1 stroma, 2 benign epithelium, 3–5 Gleason patterns 3–5; Karolinska uses 0 background, 1 benign tissue, 2 cancer. A few slides have no mask, so keep a threshold-based fallback.</li> <li>Trap: converting a mask to greyscale (<code class="language-plaintext highlighter-rouge">Image.convert("L")</code>) scales the red channel by 0.299, which turns label 1 into 0 and silently drops all stroma or benign tissue. Read the red channel directly.</li> </ul> <p><strong>UBC-OCEAN</strong> (ovarian carcinoma subtypes CC, EC, HGSC, LGSC, MC).</p> <ul> <li> <code class="language-plaintext highlighter-rouge">train_images/&lt;image_id&gt;.png</code>: <strong>flat PNGs</strong>, not pyramids. OpenSlide cannot open them, and PIL refuses images this large unless you set <code class="language-plaintext highlighter-rouge">Image.MAX_IMAGE_PIXELS = None</code>. Decoding a whole image needs several GB of memory.</li> <li> <strong>Two resolutions in one folder.</strong> Whole-slide images are at 20×; tissue microarray cores (<code class="language-plaintext highlighter-rouge">is_tma</code> in <code class="language-plaintext highlighter-rouge">train.csv</code>, about 4,000 × 4,000 px) are at 40×. Downscale the TMAs by 2 before tiling, or the encoder sees them at a different scale from everything else.</li> <li>Everything outside the tissue is already black. A tissue rule based on brightness and saturation handles this; a rule based only on “not white” does not.</li> <li>The easiest way to bring flat images into the standard pipeline is to convert them once to pyramidal TIFF with <a href="https://www.libvips.org/" rel="external nofollow noopener" target="_blank">libvips</a>, and write the resolution into the file (the <code class="language-plaintext highlighter-rouge">xres</code>/<code class="language-plaintext highlighter-rouge">yres</code> values are pixels per millimetre, so 1000 / µm-per-pixel): <div class="language-bash highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>vips tiffsave <span class="k">in</span>.png out.tif <span class="nt">--tile</span> <span class="nt">--pyramid</span> <span class="nt">--bigtiff</span> <span class="se">\</span>
+     <span class="nt">--compression</span> jpeg <span class="nt">--Q</span> 90 <span class="nt">--tile-width</span> 256 <span class="nt">--tile-height</span> 256 <span class="se">\</span>
+     <span class="nt">--xres</span> 2000 <span class="nt">--yres</span> 2000     <span class="c"># 0.5 µm/px</span>
+</code></pre></div> </div> </li> </ul> <h3 id="open-bucket-example-camelyon">Open-bucket example: CAMELYON</h3> <p>CAMELYON16 and 17 (lymph-node metastases) are public on AWS. No account is needed:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>aws s3 <span class="nb">ls</span> <span class="nt">--no-sign-request</span> s3://camelyon-dataset/CAMELYON16/
+aws s3 <span class="nb">cp</span> <span class="nt">--no-sign-request</span> s3://camelyon-dataset/CAMELYON16/images/tumor_009.tif raw/CAMELYON16/
+</code></pre></div></div> <p>Region annotations come as XML polygons in level-0 coordinates, and the test labels are in <code class="language-plaintext highlighter-rouge">evaluation/reference.csv</code>. The figures in this note use one of these slides.</p> <h2 id="step-1-one-slide-table">Step 1: one slide table</h2> <p>Before any processing, build a single CSV with one row per slide. Every later step reads it, and it is the one place to record what you learned about the data:</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>slide_id, case_id, label, path, mpp, width, height, n_levels, source, notes
+</code></pre></div></div> <p>Fill <code class="language-plaintext highlighter-rouge">mpp</code>, <code class="language-plaintext highlighter-rouge">width</code> and <code class="language-plaintext highlighter-rouge">height</code> by opening each file once:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">openslide</span>
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">openslide</span><span class="p">.</span><span class="nc">OpenSlide</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="n">mpp</span> <span class="o">=</span> <span class="nf">float</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">properties</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="n">openslide</span><span class="p">.</span><span class="n">PROPERTY_NAME_MPP_X</span><span class="p">,</span> <span class="sh">"</span><span class="s">nan</span><span class="sh">"</span><span class="p">))</span>   <span class="c1"># NaN: take it from the dataset description
+</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">s</span><span class="p">.</span><span class="n">dimensions</span>
+<span class="n">levels</span> <span class="o">=</span> <span class="nf">list</span><span class="p">(</span><span class="nf">zip</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">level_dimensions</span><span class="p">,</span> <span class="n">s</span><span class="p">.</span><span class="n">level_downsamples</span><span class="p">))</span>
+</code></pre></div></div> <p>A file that fails to open here is a corrupt or truncated download; re-download it now rather than discover it halfway through feature extraction. <strong>Make the train / validation / test split here, by <code class="language-plaintext highlighter-rouge">case_id</code></strong>, and save it next to the table.</p> <h2 id="step-2-tissue-mask">Step 2: tissue mask</h2> <p>Most of a slide is empty glass. Find the tissue on a low-resolution level (a thumbnail of a few thousand pixels is enough):</p> <ul> <li> <strong>Saturation threshold.</strong> Stained tissue is coloured; glass is white or grey. Threshold the saturation channel (Otsu or a fixed value), then clean the mask with a median blur and a morphological closing, and drop tiny components. This is what <a href="https://github.com/mahmoodlab/CLAM" rel="external nofollow noopener" target="_blank">CLAM</a> does and it works for most H&amp;E slides.</li> <li> <strong>Brightness and saturation together</strong> (<code class="language-plaintext highlighter-rouge">brightness &lt; 220 and saturation &gt; 0.08</code>, on 0–255 brightness) also rejects black backgrounds and dark scanner borders.</li> <li> <strong>Masks shipped with the data</strong> (PANDA): use them, with a threshold fallback for slides that have none.</li> <li> <strong>Learned tissue segmenters and QC tools</strong> (<a href="https://github.com/choosehappy/HistoQC" rel="external nofollow noopener" target="_blank">HistoQC</a>, <a href="https://github.com/cpath-ukk/grandqc" rel="external nofollow noopener" target="_blank">GrandQC</a>, the segmenter in <a href="https://github.com/mahmoodlab/TRIDENT" rel="external nofollow noopener" target="_blank">TRIDENT</a>) also remove pen marks, folds, bubbles and blur. Simple thresholds keep pen ink and dark debris, because ink is saturated too.</li> </ul> <h2 id="step-3-tile-coordinates">Step 3: tile coordinates</h2> <p>Lay a grid over the slide in level-0 pixels, with the cell size computed from the slide’s resolution, and keep the cells that are mostly tissue:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">numpy</span> <span class="k">as</span> <span class="n">np</span><span class="p">,</span> <span class="n">openslide</span>
+<span class="kn">from</span> <span class="n">skimage.filters</span> <span class="kn">import</span> <span class="n">threshold_otsu</span>
+
+<span class="k">def</span> <span class="nf">tissue_coords</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">target_mpp</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">tile</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">min_tissue</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">thumb_ds</span><span class="o">=</span><span class="mi">32</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">openslide</span><span class="p">.</span><span class="nc">OpenSlide</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">mpp0</span> <span class="o">=</span> <span class="nf">float</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">properties</span><span class="p">[</span><span class="n">openslide</span><span class="p">.</span><span class="n">PROPERTY_NAME_MPP_X</span><span class="p">])</span>
+    <span class="n">step0</span> <span class="o">=</span> <span class="nf">int</span><span class="p">(</span><span class="nf">round</span><span class="p">(</span><span class="n">tile</span> <span class="o">*</span> <span class="n">target_mpp</span> <span class="o">/</span> <span class="n">mpp0</span><span class="p">))</span>                  <span class="c1"># tile size at level 0
+</span>    <span class="n">W</span><span class="p">,</span> <span class="n">H</span> <span class="o">=</span> <span class="n">s</span><span class="p">.</span><span class="n">dimensions</span>
+    <span class="n">th</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">asarray</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="nf">get_thumbnail</span><span class="p">((</span><span class="n">W</span> <span class="o">//</span> <span class="n">thumb_ds</span><span class="p">,</span> <span class="n">H</span> <span class="o">//</span> <span class="n">thumb_ds</span><span class="p">)).</span><span class="nf">convert</span><span class="p">(</span><span class="sh">"</span><span class="s">RGB</span><span class="sh">"</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">/</span> <span class="mi">255</span>
+    <span class="n">sat</span> <span class="o">=</span> <span class="p">(</span><span class="n">th</span><span class="p">.</span><span class="nf">max</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">th</span><span class="p">.</span><span class="nf">min</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">th</span><span class="p">.</span><span class="nf">max</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">sat</span> <span class="o">&gt;</span> <span class="nf">threshold_otsu</span><span class="p">(</span><span class="n">sat</span><span class="p">)</span>
+    <span class="n">fy</span><span class="p">,</span> <span class="n">fx</span> <span class="o">=</span> <span class="n">mask</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">H</span><span class="p">,</span> <span class="n">mask</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">W</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="p">[(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">H</span> <span class="o">-</span> <span class="n">step0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">step0</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nf">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">W</span> <span class="o">-</span> <span class="n">step0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">step0</span><span class="p">)</span>
+              <span class="k">if</span> <span class="n">mask</span><span class="p">[</span><span class="nf">int</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">fy</span><span class="p">):</span><span class="nf">int</span><span class="p">((</span><span class="n">y</span> <span class="o">+</span> <span class="n">step0</span><span class="p">)</span> <span class="o">*</span> <span class="n">fy</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nf">int</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">fx</span><span class="p">):</span><span class="nf">int</span><span class="p">((</span><span class="n">x</span> <span class="o">+</span> <span class="n">step0</span><span class="p">)</span> <span class="o">*</span> <span class="n">fx</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">].</span><span class="nf">mean</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">min_tissue</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="p">.</span><span class="nf">array</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">),</span> <span class="n">step0</span>
+</code></pre></div></div> <p>Choices to make once and write down: the target resolution, the tile size the encoder expects, overlap (usually none), and the keep rule (tile centre inside the mask, or at least <em>p</em> % tissue). Avoid padding tiles past the slide edge: the missing part is read as black or white and becomes a strange tile.</p> <h2 id="step-4-read-tiles">Step 4: read tiles</h2> <p>Read each tile from the <strong>finest level that is still at least as sharp as the target</strong>, then resize to the encoder’s size. Reading from level 0 and shrinking a lot is slow; reading from a coarser level and enlarging loses detail.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">PIL</span> <span class="kn">import</span> <span class="n">Image</span>
+
+<span class="k">def</span> <span class="nf">read_tile</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">step0</span><span class="p">,</span> <span class="n">tile</span><span class="p">):</span>
+    <span class="n">level</span> <span class="o">=</span> <span class="n">s</span><span class="p">.</span><span class="nf">get_best_level_for_downsample</span><span class="p">(</span><span class="n">step0</span> <span class="o">/</span> <span class="n">tile</span><span class="p">)</span>        <span class="c1"># level with downsample &lt;= what we need
+</span>    <span class="n">size</span> <span class="o">=</span> <span class="nf">int</span><span class="p">(</span><span class="nf">round</span><span class="p">(</span><span class="n">step0</span> <span class="o">/</span> <span class="n">s</span><span class="p">.</span><span class="n">level_downsamples</span><span class="p">[</span><span class="n">level</span><span class="p">]))</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">s</span><span class="p">.</span><span class="nf">read_region</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">)).</span><span class="nf">convert</span><span class="p">(</span><span class="sh">"</span><span class="s">RGB</span><span class="sh">"</span><span class="p">)</span>   <span class="c1"># x, y in level-0 px
+</span>    <span class="k">return</span> <span class="n">im</span> <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="n">tile</span> <span class="k">else</span> <span class="n">im</span><span class="p">.</span><span class="nf">resize</span><span class="p">((</span><span class="n">tile</span><span class="p">,</span> <span class="n">tile</span><span class="p">),</span> <span class="n">Image</span><span class="p">.</span><span class="n">BICUBIC</span><span class="p">)</span>
+</code></pre></div></div> <p><strong>Do not save the tiles</strong> unless you need them for something other than encoding. A few hundred slides at 20× are hundreds of gigabytes to terabytes of tiles (more with 512-px tiles or PNG storage), while their features are a few gigabytes. Read and encode in one pass, with a thread pool doing the reading (OpenSlide and PIL release the GIL) while the GPU encodes the previous batch.</p> <h2 id="step-5-tile-features">Step 5: tile features</h2> <p>Use the encoder exactly as its model card says: input size, resolution, normalisation, and <strong>which output</strong> is the feature.</p> <table> <thead> <tr> <th>encoder</th> <th>input</th> <th>feature</th> <th>dim</th> <th>notes</th> </tr> </thead> <tbody> <tr> <td> <a href="https://huggingface.co/MahmoodLab/UNI" rel="external nofollow noopener" target="_blank">UNI</a> / UNI2-h</td> <td>224 px, 20×</td> <td>CLS token</td> <td>1024 / 1536</td> <td>gated on Hugging Face</td> </tr> <tr> <td><a href="https://huggingface.co/MahmoodLab/CONCH" rel="external nofollow noopener" target="_blank">CONCH</a></td> <td>448 px (its transform resizes)</td> <td>image embedding</td> <td>512</td> <td>the projected, normalised embedding is the one aligned with text; the trunk output is a different space</td> </tr> <tr> <td> <a href="https://huggingface.co/paige-ai/Virchow" rel="external nofollow noopener" target="_blank">Virchow</a> / Virchow2</td> <td>224 px, 20×</td> <td>CLS <strong>concatenated with the mean of patch tokens</strong> </td> <td>2560</td> <td>the model card’s recommended feature; PRISM expects it</td> </tr> <tr> <td><a href="https://huggingface.co/prov-gigapath/prov-gigapath" rel="external nofollow noopener" target="_blank">Prov-GigaPath</a></td> <td>224 px, 20×</td> <td>CLS token</td> <td>1536</td> <td>its slide encoder needs these features plus coordinates</td> </tr> <tr> <td><a href="https://huggingface.co/bioptimus/H-optimus-0" rel="external nofollow noopener" target="_blank">H-optimus-0</a></td> <td>224 px, 20×</td> <td>CLS token</td> <td>1536</td> <td>uses its own normalisation constants</td> </tr> <tr> <td> <a href="https://huggingface.co/owkin/phikon" rel="external nofollow noopener" target="_blank">Phikon</a> / Phikon-v2</td> <td>224 px, 20×</td> <td>CLS token</td> <td>768 / 1024</td> <td>open weights</td> </tr> </tbody> </table> <p>Write one file per slide, through a temporary file so a crash never leaves a half-written file that looks complete:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">h5py</span><span class="p">,</span> <span class="n">os</span>
+
+<span class="k">def</span> <span class="nf">write_features</span><span class="p">(</span><span class="n">out_path</span><span class="p">,</span> <span class="n">features</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="o">**</span><span class="n">attrs</span><span class="p">):</span>
+    <span class="n">tmp</span> <span class="o">=</span> <span class="n">out_path</span> <span class="o">+</span> <span class="sh">"</span><span class="s">.tmp</span><span class="sh">"</span>
+    <span class="k">with</span> <span class="n">h5py</span><span class="p">.</span><span class="nc">File</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="sh">"</span><span class="s">w</span><span class="sh">"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="p">.</span><span class="nf">create_dataset</span><span class="p">(</span><span class="sh">"</span><span class="s">features</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">features</span><span class="p">)</span>          <span class="c1"># (N, D) float16 or float32
+</span>        <span class="n">f</span><span class="p">.</span><span class="nf">create_dataset</span><span class="p">(</span><span class="sh">"</span><span class="s">coords</span><span class="sh">"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">coords</span><span class="p">)</span>              <span class="c1"># (N, 2) int32, level-0 px, top-left
+</span>        <span class="n">f</span><span class="p">.</span><span class="n">attrs</span><span class="p">.</span><span class="nf">update</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>    <span class="c1"># encoder, encoder_version, target_mpp, tile, tile_size_level0, slide_mpp
+</span>    <span class="n">os</span><span class="p">.</span><span class="nf">replace</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">out_path</span><span class="p">)</span>                                <span class="c1"># atomic: the file is complete or absent
+</span></code></pre></div></div> <p>Store the metadata in the file itself. Six months later, “which model, which output, which resolution” is the first question, and the answer should not depend on someone’s memory.</p> <h2 id="step-6-optional-slide-features">Step 6 (optional): slide features</h2> <p>Slide encoders turn the bag of tile features into one vector, and each expects a specific input:</p> <ul> <li> <strong><a href="https://huggingface.co/MahmoodLab/TITAN" rel="external nofollow noopener" target="_blank">TITAN</a></strong>: CONCH v1.5 features of 512 × 512 tiles at 20×, the coordinates, and <code class="language-plaintext highlighter-rouge">patch_size_lv0</code>, the tile size <strong>in level-0 pixels</strong> (512 for a 20× slide, 1,024 for a 40× slide). It places tiles on a grid by dividing coordinates by this number, so a wrong value scrambles the layout without any error.</li> <li> <strong>PRISM</strong>: Virchow features (CLS + mean, 2560-d).</li> <li> <strong>Prov-GigaPath slide encoder</strong>: Prov-GigaPath tile features plus coordinates.</li> </ul> <p>This is the main reason to store coordinates with every feature file, even when the first model you train ignores them.</p> <h2 id="organise-it-so-it-can-be-re-run">Organise it so it can be re-run</h2> <p>A layout that has worked across many datasets:</p> <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>data/
+  raw/&lt;dataset&gt;/...                         as downloaded; never modified
+  processed/&lt;dataset&gt;/
+    &lt;dataset&gt;.csv                           slide table (step 1)
+    splits/                                 train / val / test by case
+    coords/&lt;target&gt;/&lt;slide_id&gt;.h5           tile coordinates (step 3)
+    features/&lt;encoder&gt;/&lt;slide_id&gt;.h5        features + coords + attrs (step 5)
+    slide_features/&lt;encoder&gt;.npz            optional (step 6)
+</code></pre></div></div> <ul> <li> <strong>Resumable.</strong> Skip slides whose output already exists, so a job that dies can simply be started again.</li> <li> <strong>Sharded.</strong> Give every script <code class="language-plaintext highlighter-rouge">--start</code> / <code class="language-plaintext highlighter-rouge">--end</code> indices into the slide table, so many GPUs or cluster jobs can split the work without coordination.</li> <li> <strong>Configured, not edited.</strong> Target resolution, tile size, keep rule and encoder are arguments or a config file, saved next to the outputs.</li> <li> <strong>Separate environments if needed.</strong> Tissue detection needs OpenSlide (and often OpenCV); encoders need PyTorch and model-specific packages. A small container for the first and a conda environment for the second is common.</li> </ul> <h2 id="check-the-output">Check the output</h2> <p>Silent errors are the norm in this pipeline, so check before training anything:</p> <ol> <li> <strong>Tiles per slide.</strong> Plot the distribution. Zero or a handful of tiles means a failed mask; far too many means the background was kept.</li> <li> <strong>Look at tiles.</strong> A random grid of 50 tiles from a few slides catches pen marks, black padding, blur and the wrong resolution in a minute.</li> <li> <strong>Features on the slide.</strong> Project each slide’s features to three principal components and paint them as RGB at their coordinates (panel f above). Tissue types should form coherent regions. Noise or stripes mean the coordinates and features are out of order.</li> <li> <strong>Feature statistics.</strong> Norms and means should be similar across slides and centres. A projected, normalised embedding has norm 1 everywhere; a sudden change in norm usually means a different model output or preprocessing.</li> <li> <strong>Reproduce one slide.</strong> Re-run the pipeline on one slide from scratch and compare coordinates and features with the stored ones. Matching exactly (cosine 1.0) is achievable and is the best guarantee that the code and the files agree.</li> </ol> <h2 id="common-traps">Common traps</h2> <table> <thead> <tr> <th>trap</th> <th>what happens</th> <th>fix</th> </tr> </thead> <tbody> <tr> <td>assuming level 0 is 40×</td> <td>tiles at the wrong scale, worse features</td> <td>read the µm/px of every slide; fall back to the dataset description</td> </tr> <tr> <td>mixed resolutions in one dataset</td> <td>some slides encoded at a different scale</td> <td>resize per slide from its own µm/px (UBC-OCEAN TMAs, TCGA 20× and 40× scans)</td> </tr> <tr> <td>greyscale conversion of a label mask</td> <td>label 1 rounds to 0 and disappears</td> <td>read the channel that holds the labels</td> </tr> <tr> <td>mask meaning differs by centre</td> <td>wrong tissue classes</td> <td>map labels per <code class="language-plaintext highlighter-rouge">data_provider</code> </td> </tr> <tr> <td>splitting by slide</td> <td>the same patient in train and test</td> <td>split by patient or case ID</td> </tr> <tr> <td>frozen and FFPE sections mixed</td> <td>two kinds of image under one label</td> <td>filter by slide type (<code class="language-plaintext highlighter-rouge">DX</code> in TCGA)</td> </tr> <tr> <td>padded border tiles</td> <td>black or white strips become tiles</td> <td>do not pad; drop incomplete tiles</td> </tr> <tr> <td>pen marks and debris</td> <td>saturated ink kept as tissue</td> <td>QC tool or an ink filter</td> </tr> <tr> <td>wrong encoder output</td> <td>features in an unexpected space</td> <td>follow the model card; record the output in the file</td> </tr> <tr> <td>wrong <code class="language-plaintext highlighter-rouge">patch_size_lv0</code> </td> <td>slide encoder sees a scrambled grid</td> <td>compute it from the slide’s resolution</td> </tr> <tr> <td>huge flat images</td> <td>PIL refuses them, or memory runs out</td> <td>convert to pyramidal TIFF once</td> </tr> <tr> <td>partial output files</td> <td>a crashed job leaves files that look complete</td> <td>write to a temporary file, then rename</td> </tr> </tbody> </table> <h2 id="tools-worth-knowing">Tools worth knowing</h2> <ul> <li> <strong>Reading slides:</strong> <a href="https://openslide.org/" rel="external nofollow noopener" target="_blank">OpenSlide</a> (most formats), <a href="https://github.com/Bayer-Group/tiffslide" rel="external nofollow noopener" target="_blank">tiffslide</a> (pure Python, can read over HTTP), <a href="https://www.libvips.org/" rel="external nofollow noopener" target="_blank">libvips / pyvips</a> (fast conversion and resizing), cuCIM (GPU reading).</li> <li> <strong>End-to-end pipelines:</strong> <a href="https://github.com/mahmoodlab/CLAM" rel="external nofollow noopener" target="_blank">CLAM</a> (segmentation, tiling, features; the format most MIL code expects) and its successor <a href="https://github.com/mahmoodlab/TRIDENT" rel="external nofollow noopener" target="_blank">TRIDENT</a>, which supports many encoders and slide encoders out of the box. Reading one of them is the fastest way to see a complete, tested implementation of every step above.</li> <li> <strong>Quality control:</strong> <a href="https://github.com/choosehappy/HistoQC" rel="external nofollow noopener" target="_blank">HistoQC</a>, <a href="https://github.com/cpath-ukk/grandqc" rel="external nofollow noopener" target="_blank">GrandQC</a>.</li> <li> <strong>Download clients:</strong> <a href="https://gdc.cancer.gov/access-data/gdc-data-transfer-tool" rel="external nofollow noopener" target="_blank">GDC Data Transfer Tool</a>, the <a href="https://github.com/Kaggle/kaggle-api" rel="external nofollow noopener" target="_blank">Kaggle API</a>, the AWS CLI.</li> </ul> <h2 id="checklist">Checklist</h2> <ol> <li>Download; verify checksums or at least that every file opens.</li> <li>Build the slide table with µm/px, sizes and labels; split by case.</li> <li>Choose target resolution, tile size and keep rule; write them in a config.</li> <li>Tissue mask and coordinates (level-0 px), one file per slide.</li> <li>Read and encode in one pass; write features, coordinates and metadata atomically.</li> <li>Optional slide features, with the right <code class="language-plaintext highlighter-rouge">patch_size_lv0</code>.</li> <li>Check: tile counts, a tile grid, features on the slide, feature statistics, one slide reproduced from scratch.</li> </ol> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Anh-Thu Le. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-a-comprehensive-guide-to-wsi-data-processing",
+          title: 'A comprehensive guide to WSI data processing',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-05-wsi-data-processing/";
+            },},{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
