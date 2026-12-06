@@ -205,6 +205,11 @@ Common problems:
 
 There is also **remote forwarding** (`-R`), the mirror image: a port on the server is carried back to your laptop. You rarely need it for ML work.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="terminal" data-config='{"host":"laptop","tasks":[{"prompt":"You are on your laptop. Make an ed25519 key pair.","hint":"ssh-keygen -t ed25519 (then ls -l ~/.ssh to see both files)","check":{"type":"exists","path":"~/.ssh/id_ed25519.pub","kind":"file","host":"laptop"}},{"prompt":"Install the public key on gpu01 for the user alice.","hint":"ssh-copy-id alice@gpu01, and answer yes when ssh asks about the host key","check":{"type":"file_contains","path":"~/.ssh/authorized_keys","text":"ssh-ed25519","host":"gpu01"}},{"prompt":"Log in to gpu01 and check which machine you are on.","hint":"ssh alice@gpu01, then hostname","check":[{"type":"host","value":"gpu01"},{"type":"command_matches","regex":"^\\s*hostname\\s*$"}]},{"prompt":"Log out and return to the laptop.","hint":"exit (or Ctrl-D on an empty line)","check":[{"type":"host","value":"laptop"},{"type":"command_matches","regex":"^\\s*(exit|logout)\\s*$"}]},{"prompt":"Add a Host block named gpu to ~/.ssh/config (HostName gpu01, User alice), then log in with just ssh gpu.","hint":"printf \"Host gpu\\n    HostName gpu01\\n    User alice\\n\" >> ~/.ssh/config, then ssh gpu (or write the file with vim ~/.ssh/config)","check":[{"type":"host","value":"gpu01"},{"type":"command_matches","regex":"^\\s*ssh\\s+gpu\\s*$"}]},{"prompt":"Back on the laptop, open a tunnel for Jupyter: local port 8888 to port 8888 on gpu01.","hint":"exit, then ssh -N -L 8888:localhost:8888 gpu (Ctrl-C closes the tunnel)","check":{"type":"forward","port":8888}}]}'></div>
+<figcaption>Try it: a simulated laptop and GPU server, with no network behind them. Make a key, install it, log in, give the server a short name in ~/.ssh/config and forward a port. Type help for the commands; scp and rsync work too.</figcaption>
+</figure>
+
 ## Copying files: scp, rsync, sshfs
 
 ### scp for one-off copies

@@ -186,6 +186,47 @@
     root.kids.dev.kids["null"].isNull = true;
     return fs;
   }
+  // The laptop: a home directory with an empty ~/.ssh and a copy of the project, no GPUs.
+  function buildLaptopFS(extra) {
+    var root = mkNode("d", { owner: "root" });
+    function dir(p, opts) {
+      var n = root;
+      p.split("/")
+        .filter(Boolean)
+        .forEach(function (s) {
+          if (!n.kids[s]) n.kids[s] = mkNode("d", opts);
+          n = n.kids[s];
+        });
+      return n;
+    }
+    function put(p, node) {
+      var i = p.lastIndexOf("/");
+      dir(p.slice(0, i) || "/", {}).kids[p.slice(i + 1)] = node;
+    }
+    ["/bin", "/dev", "/etc", "/usr", "/usr/bin", "/home"].forEach(function (d) {
+      dir(d, { owner: "root" });
+    });
+    dir("/tmp", { owner: "root", mode: "rwxrwxrwt" });
+    dir(HOME + "/.ssh", { mode: "rwx------" });
+    dir(HOME + "/Downloads");
+    var files = {
+      "/etc/hostname": "laptop\n",
+      "/home/alice/.bashrc": "# ~/.bashrc: read by every interactive bash\nalias ll='ls -alh'\n",
+      "/home/alice/projects/vit/train.py": DEFAULT_FILES["/home/alice/projects/vit/train.py"],
+      "/home/alice/projects/vit/config.yaml": DEFAULT_FILES["/home/alice/projects/vit/config.yaml"],
+      "/home/alice/projects/vit/README.md": DEFAULT_FILES["/home/alice/projects/vit/README.md"],
+    };
+    var k;
+    for (k in extra || {}) files[k.replace(/^~(?=\/|$)/, HOME)] = String(extra[k]);
+    for (k in files) {
+      if (k.charAt(0) !== "/") continue;
+      if (/\/$/.test(k)) dir(k);
+      else put(k, mkNode("f", { content: files[k], owner: /^\/(etc|usr|bin)\//.test(k) ? "root" : "alice", mode: /\/\.ssh\//.test(k) ? "rw-------" : undefined }));
+    }
+    put("/dev/null", mkNode("f", { owner: "root", mode: "rw-rw-rw-" }));
+    root.kids.dev.kids["null"].isNull = true;
+    return { root: root };
+  }
 
   // Path helpers. Paths here are absolute and lexically normalised ("." and ".." removed).
   function normPath(p, cwd) {
@@ -483,8 +524,8 @@
   def("whoami", "print your user name", {}, function (a, io) {
     io.out("alice\n");
   });
-  def("hostname", "print the machine's name", {}, function (a, io) {
-    io.out("gpu01\n");
+  def("hostname", "print the name of the machine this shell runs on", {}, function (a, io) {
+    io.out(io.sh.host + "\n");
   });
   def("help", "list the commands this practice shell knows (help CMD: one command)", {}, function (a, io) {
     if (a.length) return COMMANDS.man.run(a, io);
@@ -500,6 +541,7 @@
     });
     if (row) io.out(row.replace(/\s+$/, "") + "\n");
     io.out("Pipes |, redirection > >> 2>/dev/null 2>&1, && and ; work; Up/Down recall, Tab completes.\n");
+    io.out("Machines: the laptop and gpu01 (ssh, scp, rsync; exit or Ctrl-D comes back). tmux: Ctrl-b then d detaches.\nCtrl-C stops a running program (python train.py, watch, ssh -N).\n");
   });
   def("man", "show a one-line description of a command", {}, function (a, io) {
     if (!a.length) return io.err("What manual page do you want?\nFor example, try 'man ls'.\n"), 1;
@@ -1417,7 +1459,7 @@
       }) + "\n"
     );
   });
-  var BUILTINS = ["cd", "export", "unset", "history", "help", "alias", "exit", "type", "source"];
+  var BUILTINS = ["cd", "export", "unset", "history", "help", "alias", "exit", "logout", "type", "source"];
   def("which", "show which program a command name runs", {}, function (a, io) {
     var code = 0;
     a.forEach(function (n) {
@@ -1493,23 +1535,12 @@
       else io.err("bash: alias: " + x + ": not found\n");
     });
   });
-  def("exit", "leave the shell (here it stays open; Reset starts over)", {}, function (a, io) {
-    io.out("logout\n(This practice terminal stays open. Press Reset to start over.)\n");
-  });
   def("true", "do nothing, successfully (exit code 0)", {}, function () {
     return 0;
   });
   def("false", "do nothing, unsuccessfully (exit code 1)", {}, function () {
     return 1;
   });
-  ["python", "python3"].forEach(function (n) {
-    def(n, "run a Python program (not possible in this practice shell)", {}, function (a, io) {
-      if (a[0] === "--version" || a[0] === "-V") return io.out("Python 3.10.12\n"), 0;
-      io.err(n + ": this practice shell cannot run programs. Read the code with cat" + (a[0] ? " " + a[0] : "") + " instead.\n");
-      return 1;
-    });
-  });
-
   // ----- simulated machine: GPUs, processes, memory -----
   var GPUS = [
     { index: 0, name: "NVIDIA A100-SXM4-80GB", bus: "00000000:07:00.0", temp: 31, perf: "P0", pwr: 61, cap: 400, used: 4, total: 81920, util: 0 },
@@ -1527,66 +1558,113 @@
     ["alice", 51022, 0.0, 0.0, 10164, 5512, "pts/0", "Ss", "10:14", "0:00", "-bash"],
   ];
   var PSELF = ["alice", 51388, 0.0, 0.0, 10856, 3312, "pts/0", "R+", "10:20", "0:00", "ps aux"];
-  def("nvidia-smi", "show the GPUs: memory, utilisation and the processes on each", { "--query-gpu": "pick fields, e.g. index,memory.used,utilization.gpu", "--format": "csv, csv,noheader or csv,nounits", L: "list the GPUs" }, function (a, io) {
-    var g = getopts(a, { bool: "L" }, "nvidia-smi");
+  def("nvidia-smi", "show the GPUs: memory, utilisation and the processes on each", { "--query-gpu": "pick fields, e.g. index,memory.used,utilization.gpu", "--query-compute-apps": "list the processes using a GPU, e.g. pid,used_memory", "--format": "csv, csv,noheader or csv,nounits", L: "list the GPUs", i: "only this GPU (index)", l: "repeat every N seconds (with --query-gpu: a simple logger)" }, function (a, io) {
+    var sh = io.sh;
+    if (sh.host !== "gpu01") {
+      io.out("NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.\n\n");
+      sh.note = "This is the laptop: it has no NVIDIA GPU. Log in to gpu01 first.";
+      return 9;
+    }
+    var g = getopts(a, { bool: "L", arg: "il" }, "nvidia-smi");
+    if (g.bad) return io.err(g.bad.replace(/^nvidia-smi: /, "") + "\nPlease run 'nvidia-smi -h' for help.\n"), 2;
+    var V = gpuView(sh);
+    var sel = V.gpus;
+    var ids = g.o.i !== undefined ? g.o.i : g.o["--id"];
+    if (ids !== undefined) {
+      var want = String(ids).split(",");
+      sel = V.gpus.filter(function (x) {
+        return want.indexOf(String(x.index)) >= 0;
+      });
+      if (!sel.length || sel.length !== want.length) return io.out("No devices were found\n"), 6;
+    }
+    var selIdx = sel.map(function (x) {
+      return x.index;
+    });
+    var procs = V.procs.filter(function (p) {
+      return selIdx.indexOf(p.gpu) >= 0;
+    });
+    var loop = g.o.l !== undefined ? g.o.l : g.o["--loop"];
+    if (loop !== undefined && !/^\d+$/.test(String(loop))) return io.err("Invalid loop interval\n"), 2;
+    var reps = loop !== undefined ? 3 : 1;
     if (g.o.L) {
-      GPUS.forEach(function (x) {
+      sel.forEach(function (x) {
         io.out("GPU " + x.index + ": " + x.name + " (UUID: GPU-5f3c" + x.index + "a1e-8b2d-4c7a-9e41-0d6b2c" + x.index + "f8e17)\n");
       });
       return;
     }
+    function csvFmt() {
+      var fm = String(g.o["--format"] || "");
+      if (fm.indexOf("csv") < 0) {
+        io.err("Please specify --format=csv (optionally with noheader and nounits).\n");
+        return null;
+      }
+      return { head: fm.indexOf("noheader") < 0, units: fm.indexOf("nounits") < 0 };
+    }
     var qa = g.o["--query-compute-apps"];
     if (qa) {
-      var AF = { pid: ["pid", "", 48213], used_memory: ["used_gpu_memory [MiB]", " MiB", 71212], used_gpu_memory: ["used_gpu_memory [MiB]", " MiB", 71212], process_name: ["process_name", "", "python"], gpu_bus_id: ["gpu_bus_id", "", GPUS[1].bus], gpu_uuid: ["gpu_uuid", "", "GPU-5f3c1a1e-8b2d-4c7a-9e41-0d6b2c1f8e17"] };
+      var AF = { pid: ["pid", ""], used_memory: ["used_gpu_memory [MiB]", " MiB"], used_gpu_memory: ["used_gpu_memory [MiB]", " MiB"], process_name: ["process_name", ""], name: ["process_name", ""], gpu_bus_id: ["gpu_bus_id", ""], gpu_uuid: ["gpu_uuid", ""] };
       var af = qa.split(",");
       for (var j = 0; j < af.length; j++) if (!AF[af[j]]) return io.err('Field "' + af[j] + '" is not a valid field to query.\n'), 2;
-      var fm = String(g.o["--format"] || "");
-      if (fm.indexOf("csv") < 0) return io.err("Please specify --format=csv (optionally with noheader and nounits).\n"), 1;
-      var nu = fm.indexOf("nounits") >= 0;
-      if (fm.indexOf("noheader") < 0) io.out(af.map(function (f) { return nu ? AF[f][0].replace(/ \[.*\]$/, "") : AF[f][0]; }).join(", ") + "\n");
-      io.out(af.map(function (f) { return AF[f][2] + (nu ? "" : AF[f][1]); }).join(", ") + "\n");
+      var cf = csvFmt();
+      if (!cf) return 1;
+      if (cf.head) io.out(af.map(function (f) { return cf.units ? AF[f][0] : AF[f][0].replace(/ \[.*\]$/, ""); }).join(", ") + "\n");
+      procs.forEach(function (p) {
+        var val = { pid: p.pid, used_memory: p.mem, used_gpu_memory: p.mem, process_name: "python", name: "python", gpu_bus_id: GPUS[p.gpu].bus, gpu_uuid: "GPU-5f3c" + p.gpu + "a1e-8b2d-4c7a-9e41-0d6b2c" + p.gpu + "f8e17" };
+        io.out(af.map(function (f) { return val[f] + (cf.units ? AF[f][1] : ""); }).join(", ") + "\n");
+      });
       return;
     }
     var q = g.o["--query-gpu"];
     if (q) {
-      var fmt = String(g.o["--format"] || "");
-      if (fmt.indexOf("csv") < 0) return io.err("Please specify --format=csv (optionally with noheader and nounits).\n"), 1;
       var F = {
+        timestamp: ["timestamp", "", "ts"],
         index: ["index", "", "index"],
         name: ["name", "", "name"],
         "memory.used": ["memory.used [MiB]", " MiB", "used"],
         "memory.total": ["memory.total [MiB]", " MiB", "total"],
         "memory.free": ["memory.free [MiB]", " MiB", "free"],
         "utilization.gpu": ["utilization.gpu [%]", " %", "util"],
+        "utilization.memory": ["utilization.memory [%]", " %", "mutil"],
         "temperature.gpu": ["temperature.gpu", "", "temp"],
         "power.draw": ["power.draw [W]", " W", "pwr"],
+        "power.limit": ["power.limit [W]", " W", "cap"],
         "pci.bus_id": ["pci.bus_id", "", "bus"],
+        "fan.speed": ["fan.speed [%]", "", "fan"],
       };
       var fields = q.split(",");
       for (var i = 0; i < fields.length; i++) if (!F[fields[i]]) return io.err('Field "' + fields[i] + '" is not a valid field to query.\n'), 2;
-      var nou = fmt.indexOf("nounits") >= 0;
-      if (fmt.indexOf("noheader") < 0)
-        io.out(
-          fields
-            .map(function (f) {
-              return nou ? F[f][0].replace(/ \[.*\]$/, "") : F[f][0];
-            })
-            .join(", ") + "\n"
-        );
-      GPUS.forEach(function (x) {
-        io.out(
-          fields
-            .map(function (f) {
-              var k = F[f][2];
-              var v = k === "free" ? x.total - x.used : k === "pwr" ? x.pwr.toFixed(2) : x[k];
-              return v + (nou ? "" : F[f][1]);
-            })
-            .join(", ") + "\n"
-        );
-      });
+      var fmt = csvFmt();
+      if (!fmt) return 1;
+      if (fmt.head) io.out(fields.map(function (f) { return fmt.units ? F[f][0] : F[f][0].replace(/ \[.*\]$/, ""); }).join(", ") + "\n");
+      for (var rep = 0; rep < reps; rep++) {
+        var d0 = new Date(sh.now() + rep * 1000 * (+loop || 0));
+        sel.forEach(function (x, xi) {
+          io.out(
+            fields
+              .map(function (f) {
+                var k = F[f][2];
+                var v = k === "ts" ? d0.getUTCFullYear() + "/" + two(d0.getUTCMonth() + 1) + "/" + two(d0.getUTCDate()) + " " + two(d0.getUTCHours()) + ":" + two(d0.getUTCMinutes()) + ":" + two(d0.getUTCSeconds()) + "." + String(100 + xi * 7 + rep * 3).slice(0, 3)
+                  : k === "free" ? x.total - x.used
+                  : k === "pwr" ? (x.pwr + (rep ? ((rep * 37 + x.index * 11) % 9) - 4 : 0)).toFixed(2)
+                  : k === "cap" ? x.cap.toFixed(2)
+                  : k === "mutil" ? Math.round(x.util * 0.6)
+                  : k === "fan" ? "[N/A]"
+                  : x[k];
+                return v + (fmt.units && k !== "fan" ? F[f][1] : "");
+              })
+              .join(", ") + "\n"
+          );
+        });
+      }
+      if (loop !== undefined) {
+        sh.note = "nvidia-smi -l " + loop + " repeats the query every " + loop + " s until Ctrl-C (this practice shell stops after 3 samples). Redirect it to a file (> gpu.csv) and you have a GPU log.";
+      }
       return;
     }
-    var d = new Date(io.sh.now());
+    if (loop !== undefined) {
+      io.err("(practice shell: nvidia-smi -l repeats the full table; here it prints it once. Try watch -n " + loop + " nvidia-smi.)\n");
+    }
+    var d = new Date(sh.now());
     var L = "+-----------------------------------------------------------------------------------------+\n";
     var s = DAYS[d.getUTCDay()] + " " + MONTHS[d.getUTCMonth()] + " " + pad(d.getUTCDate(), 2) + " " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + ":" + two(d.getUTCSeconds()) + " 2026\n";
     s += L;
@@ -1596,23 +1674,29 @@
     s += "| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n";
     s += "|                                         |                        |               MIG M. |\n";
     s += "|=========================================+========================+======================|\n";
-    GPUS.forEach(function (x, i) {
+    sel.forEach(function (x, i) {
       s += "|   " + x.index + "  " + pad(x.name, 25, true) + "      On  |   " + x.bus + " Off |                    0 |\n";
       s += "| N/A   " + x.temp + "C    " + x.perf + "            " + pad(x.pwr + "W", 4) + " /  " + x.cap + "W |  " + pad(x.used + "MiB", 9) + " /  " + x.total + "MiB |    " + pad(x.util + "%", 4) + "      Default |\n";
       s += "|                                         |                        |             Disabled |\n";
-      s += (i === GPUS.length - 1 ? L : "+-----------------------------------------+------------------------+----------------------+\n");
+      s += i === sel.length - 1 ? L : "+-----------------------------------------+------------------------+----------------------+\n";
     });
     s += "\n" + L;
     s += "| Processes:                                                                              |\n";
     s += "|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |\n";
     s += "|        ID   ID                                                               Usage      |\n";
     s += "|=========================================================================================|\n";
-    s += "|    1   N/A  N/A     48213      C   python                                      71212MiB |\n";
+    if (!procs.length) s += "|  No running processes found                                                             |\n";
+    procs.forEach(function (p) {
+      var left = "|    " + p.gpu + "   N/A  N/A " + pad(p.pid, 9) + "      C   python";
+      var right = p.mem + "MiB |";
+      s += left + pad("", L.length - 1 - left.length - right.length) + right + "\n";
+    });
     s += L;
     io.out(s);
   });
   def("ps", "list running processes (ps aux: everyone's, with CPU and memory use)", { aux: "all users' processes with owner, %CPU, %MEM, start time and command", "-ef": "all processes, with parent PID", "-u": "processes of one user" }, function (a, io) {
-    var all = PROCS.concat([PSELF.slice(0, 10).concat(["ps " + a.join(" ")])]);
+    var sh = io.sh;
+    var all = procTable(sh).concat([PSELF.slice(0, 10).concat(["ps " + a.join(" ")])]).concat(jobRows(sh));
     var arg = a.join(" ");
     var po = arg.match(/-o\s*(\S+)/),
       pp = arg.match(/-p\s*(\d+)/);
@@ -1624,8 +1708,8 @@
       var rows = pp ? all.filter(function (p) { return String(p[1]) === pp[1]; }) : all.filter(function (p) { return p[6] === "pts/0"; });
       function cell(p, c) {
         var k = C[c][2];
-        if (k === -1) return p[1] === 1 ? 0 : p[0] === "root" ? 1 : p[1] === 48251 || p[1] === 48252 ? 48213 : p[1] === 48213 ? 48190 : p[1] === 51388 ? 51022 : 812;
-        if (k === -2) return p[0] === "root" ? "5-13:05:12" : p[0] === "bob" ? "02:18:07" : "06:02";
+        if (k === -1) return p[12] ? p[12] : p[1] === 1 ? 0 : p[0] === "root" ? 1 : p[1] === 48251 || p[1] === 48252 ? 48213 : p[1] === 48213 ? 48190 : p[1] === 51388 ? 51022 : 812;
+        if (k === -2) return p[11] || (p[0] === "root" ? "5-13:05:12" : p[0] === "bob" ? "02:18:07" : "06:02");
         if (k === -3) return p[10].replace(/^-/, "").split(" ")[0].replace(/^.*\//, "");
         return p[k];
       }
@@ -1658,6 +1742,26 @@
     }
     io.out("    PID TTY          TIME CMD\n  51022 pts/0    00:00:00 bash\n  51388 pts/0    00:00:00 ps\n");
   });
+  // the process table: everyone's processes on gpu01; on the laptop only init and your shell
+  function procTable(sh) {
+    return sh.host === "gpu01"
+      ? PROCS
+      : PROCS.filter(function (p) {
+          return p[1] === 1 || p[0] === "alice";
+        });
+  }
+  // alice's running training jobs, as ps rows (extra fields: elapsed time, parent PID)
+  function jobRows(sh) {
+    if (sh.host !== "gpu01") return [];
+    return sh.jobs
+      .filter(function (j) {
+        return j.alive && j.kind === "train";
+      })
+      .map(function (j) {
+        var sec = (sh.ticks - j.start) * 7 + 3;
+        return ["alice", j.pid, 99.6, 2.1, 25165824, 11534336, j.screen === "main" ? "pts/2" : "pts/3", "Rl+", "10:21", "0:" + two(Math.min(59, sec)), j.cmd, two(Math.floor(sec / 60)) + ":" + two(sec % 60), j.pid - 7];
+      });
+  }
   def("free", "show memory: total, used, free, and available RAM and swap", { h: "human-readable (Gi, Mi)", m: "in MiB", g: "in GiB" }, function (a, io) {
     var KB = [[528264720, 31734712, 404812400, 106660, 91717608, 492418804], [8388604, 0, 8388604]];
     var g = getopts(a, { bool: "hmgkw" }, "free");
@@ -1686,15 +1790,49 @@
     io.err("top: interactive programs are not simulated here. Try: ps aux --sort=-%cpu | head\n");
     return 1;
   });
-  def("kill", "send a signal to a process (default TERM)", {}, function (a, io) {
-    var pid = a[a.length - 1];
-    var p = PROCS.filter(function (x) {
-      return String(x[1]) === pid;
-    })[0];
-    if (!p) return io.err("bash: kill: (" + pid + ") - No such process\n"), 1;
-    if (p[0] !== "alice") return io.err("bash: kill: (" + pid + ") - Operation not permitted\n"), 1;
-    io.err("(practice shell: your own shell keeps running)\n");
-    return 1;
+  def("kill", "send a signal to a process (default TERM, -9 KILL); only your own processes", { l: "list the signal names", s: "the signal to send", "9": "SIGKILL: cannot be caught, the process dies at once" }, function (a, io) {
+    var sh = io.sh,
+      sig = "TERM",
+      pids = [],
+      code = 0;
+    if (a[0] === "-l") return io.out(" 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 9) SIGKILL\t15) SIGTERM\t18) SIGCONT\t19) SIGSTOP\n"), 0;
+    for (var i = 0; i < a.length; i++) {
+      var m = a[i].match(/^-(?:SIG)?([A-Z]+|\d+)$/);
+      if (a[i] === "-s" || a[i] === "-n") sig = String(a[++i] || "").replace(/^SIG/, "");
+      else if (m) sig = m[1];
+      else pids.push(a[i]);
+    }
+    if (!pids.length) return io.err("kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n"), 2;
+    pids.forEach(function (pid) {
+      if (!/^\d+$/.test(pid)) {
+        io.err("bash: kill: " + pid + ": arguments must be process or job IDs\n");
+        code = 1;
+        return;
+      }
+      var j = sh.host === "gpu01" && sh.jobs.filter(function (x) {
+        return x.alive && x.kind === "train" && String(x.pid) === pid;
+      })[0];
+      if (j) {
+        sh.killJob(j, sig);
+        sh.note = "Your own process " + pid + " (" + j.cmd + ") got SIG" + (sig === "9" ? "KILL" : sig === "15" ? "TERM" : sig) + " and ended; its GPU memory is free again.";
+        return;
+      }
+      var p = procTable(sh).filter(function (x) {
+        return String(x[1]) === pid;
+      })[0];
+      if (!p) {
+        io.err("bash: kill: (" + pid + ") - No such process\n");
+        code = 1;
+      } else if (p[0] !== "alice") {
+        io.err("bash: kill: (" + pid + ") - Operation not permitted\n");
+        sh.note = "Process " + pid + " belongs to " + p[0] + ". You may only signal your own processes; on a shared server, ask its owner (or the admins) instead.";
+        code = 1;
+      } else {
+        io.err("(practice shell: " + pid + " is your own login shell; it keeps running here)\n");
+        code = 1;
+      }
+    });
+    return code;
   });
 
   // ----- awk: a small interpreter for the common one-liners -----
@@ -4224,15 +4362,36 @@
     this.conf = conf || {};
     this.reset();
   }
+  // Two simulated machines: the laptop and the GPU server gpu01, each with its own filesystem and tmux sessions.
+  // A "context" is one running shell: {host, login (an ssh login), tmux (the tmux session it runs in), fg (its
+  // foreground job), cwd, env, exported, aliases}. this.ctx is the current one; this.stack holds the shells below
+  // it (the laptop shell under an ssh login, the login under a tmux client).
+  function mkCtx(host, cwd, extra) {
+    var env = { HOME: HOME, USER: "alice", LOGNAME: "alice", SHELL: "/bin/bash", PATH: "/home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8", TERM: "xterm-256color", HOSTNAME: host, PWD: cwd };
+    var c = { host: host, cwd: cwd, env: env, exported: { HOME: 1, USER: 1, LOGNAME: 1, SHELL: 1, PATH: 1, LANG: 1, TERM: 1, HOSTNAME: 1, PWD: 1, OLDPWD: 1 }, aliases: { ll: "ls -alh", la: "ls -A", gpu: "nvidia-smi" }, fg: null, tmux: null, login: false };
+    for (var k in extra || {}) c[k] = extra[k];
+    return c;
+  }
   Shell.prototype.reset = function () {
-    this.fs = buildFS(this.conf.files);
-    this.env = { HOME: HOME, USER: "alice", LOGNAME: "alice", SHELL: "/bin/bash", PATH: "/home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8", TERM: "xterm-256color", HOSTNAME: "gpu01" };
-    this.exported = { HOME: 1, USER: 1, LOGNAME: 1, SHELL: 1, PATH: 1, LANG: 1, TERM: 1, HOSTNAME: 1, PWD: 1, OLDPWD: 1 };
+    this.host0 = this.conf.host === "laptop" ? "laptop" : "gpu01";
+    var lap = this.host0 === "laptop";
+    this.machines = {
+      gpu01: { fs: buildFS(lap ? this.conf.remote_files : this.conf.files), tmux: {} },
+      laptop: { fs: buildLaptopFS(lap ? this.conf.files : this.conf.remote_files), tmux: {} },
+    };
+    this.fs = this.machines[this.host0].fs;
     var start = this.conf.cwd ? normPath(this.conf.cwd, HOME) : HOME;
     var r = walk(this.fs, start, true);
-    this.cwd = r && r.node.type === "d" ? start : HOME;
-    this.env.PWD = this.cwd;
-    this.aliases = { ll: "ls -alh", la: "ls -A", gpu: "nvidia-smi" };
+    this.stack = [];
+    this.jobs = [];
+    this.forwards = [];
+    this.nextPid = 52107;
+    this.tmuxSeq = 0;
+    this.pending = null;
+    this.note = "";
+    this.queue = [];
+    this.deadScreens = [];
+    this.enter(mkCtx(this.host0, r && r.node.type === "d" ? start : HOME));
     this.history = [];
     this.status = 0;
     this.ticks = 0;
@@ -4253,10 +4412,69 @@
     return walk(this.fs, this.abs(p), follow);
   };
   Shell.prototype.prompt = function () {
+    if (this.pending) return this.pending.q;
+    if (this.ctx.fg) return "";
     var c = this.cwd;
     if (c === HOME) c = "~";
     else if (c.indexOf(HOME + "/") === 0) c = "~" + c.slice(HOME.length);
-    return "alice@gpu01:" + c + "$ ";
+    return "alice@" + this.host + ":" + c + "$ ";
+  };
+  // Save the current shell's state into its context object / make another context the current shell.
+  Shell.prototype.stash = function () {
+    var c = this.ctx;
+    c.cwd = this.cwd;
+    c.env = this.env;
+    c.exported = this.exported;
+    c.aliases = this.aliases;
+  };
+  Shell.prototype.enter = function (c) {
+    this.ctx = c;
+    this.host = c.host;
+    this.fs = this.machines[c.host].fs;
+    this.cwd = c.cwd;
+    this.env = c.env;
+    this.exported = c.exported;
+    this.aliases = c.aliases;
+  };
+  // Every shell from the outermost to the current one.
+  Shell.prototype.chain = function () {
+    this.stash();
+    return this.stack.concat([this.ctx]);
+  };
+  // Which screen the terminal shows: "main", or a tmux session's own screen.
+  Shell.prototype.screenKey = function () {
+    var L = this.stack.concat([this.ctx]);
+    for (var i = 0; i < L.length; i++) if (L[i].tmux) return L[i].tmux.key;
+    return "main";
+  };
+  Shell.prototype.tmuxNow = function () {
+    var L = this.stack.concat([this.ctx]);
+    for (var i = 0; i < L.length; i++) if (L[i].tmux) return L[i].tmux;
+    return null;
+  };
+  // Throw away shells (an ssh logout, a killed tmux session): their foreground jobs and port forwards end.
+  Shell.prototype.discard = function (ctxs) {
+    var self = this;
+    ctxs.forEach(function (c) {
+      if (c.fg) {
+        c.fg.alive = false;
+        c.fg = null;
+      }
+    });
+    this.jobs = this.jobs.filter(function (j) {
+      return j.alive;
+    });
+    this.forwards = this.forwards.filter(function (f) {
+      return ctxs.indexOf(f.ctx) < 0;
+    });
+    return self;
+  };
+  // Leave the current shell for the one below it.
+  Shell.prototype.popTo = function (i) {
+    var L = this.chain();
+    this.discard(L.slice(i + 1));
+    this.stack = L.slice(0, i);
+    this.enter(L[i]);
   };
   // Write text to a file (create or replace, or append). Returns an error message or null.
   Shell.prototype.writeFile = function (p, text, append) {
@@ -4348,6 +4566,29 @@
     this.clearScreen = false;
     function show(text, err) {
       if (text) shown.push({ text: text, err: !!err });
+    }
+    this.note = "";
+    this.noteOnly = false;
+    if (this.pending) {
+      this.noteOnly = true;
+      // the line answers a question a command asked (ssh's "continue connecting (yes/no)?")
+      var pq = this.pending;
+      this.pending = null;
+      this.lastLine = line;
+      var pio = { sh: this, stdin: null, tty: true, out: function (t) { show(t); }, err: function (t) { show(t, true); } };
+      this.status = pq.fn(line.replace(/^\s+|\s+$/g, ""), pio) || 0;
+      this.lastOutput = shown.map(function (s) { return s.text; }).join("");
+      return { out: shown, code: this.status };
+    }
+    if (this.ctx.fg && /\S/.test(line) && !/^\s*(exit|logout|tmux\s+detach(-client)?)\s*$/.test(line)) {
+      // a program runs in the foreground: what you type goes to it, not to the shell
+      this.lastLine = line;
+      this.noteOnly = true;
+      this.lastOutput = "";
+      this.note = this.ctx.fg.kind === "tunnel"
+        ? "ssh -N is holding this terminal open for the tunnel. Press Ctrl-C to close the tunnel and get the prompt back."
+        : "train.py is running in the foreground, so what you type goes to it, not to the shell. Ctrl-C stops it" + (this.tmuxNow() ? "; Ctrl-b then d detaches from tmux and leaves it running." : "; exit here simulates closing the laptop (the connection drops).");
+      return { out: [], code: this.status };
     }
     if (/\S/.test(line)) {
       this.history.push(line);
@@ -4476,7 +4717,24 @@
         this.env[m[1]] = m[2];
         return 0;
       }
-      return this.runCommand(argv.slice(1), io); // VAR=x cmd: run cmd (the variable is ignored here)
+      // VAR=x cmd: cmd sees VAR in its environment; the shell's own variables are unchanged afterwards
+      var oldEnv = this.env,
+        oldExp = this.exported;
+      this.env = {};
+      this.exported = {};
+      for (var k in oldEnv) this.env[k] = oldEnv[k];
+      for (k in oldExp) this.exported[k] = oldExp[k];
+      this.env[m[1]] = m[2];
+      this.exported[m[1]] = 1;
+      var ctx0 = this.ctx;
+      try {
+        return this.runCommand(argv.slice(1), io);
+      } finally {
+        if (this.ctx === ctx0) {
+          this.env = oldEnv;
+          this.exported = oldExp;
+        }
+      }
     }
     var al = this.aliases[name];
     if (al && !io.inAlias) {
@@ -4561,19 +4819,1048 @@
     if (lists.length > 1 && line.indexOf("&&") >= 0) parts.push("&&: run the next command only if the previous one succeeded");
     var s = parts.join("; ");
     if (line.indexOf("|") >= 0 && line.indexOf("||") < 0) s = "Pipeline, each output feeds the next command. " + s;
+    if (this.note) s = this.noteOnly || !s ? this.note : s + ". " + this.note;
     return s;
   };
 
+  // ----- ssh: keys, logging in from the laptop to gpu01, port forwards, copying files (all simulated) -----
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  function fakeB64(seed, n) {
+    var h = 7;
+    for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 2147483647;
+    h = h || 1;
+    var s = "";
+    for (i = 0; i < n; i++) {
+      h = (h * 48271) % 2147483647;
+      s += B64.charAt(h % 64);
+    }
+    return s;
+  }
+  // the "randomart" picture ssh-keygen draws: a random walk over a 17x9 board
+  function randomArt(seed, title) {
+    var W = 17,
+      Hh = 9,
+      cnt = [],
+      i;
+    for (i = 0; i < W * Hh; i++) cnt.push(0);
+    var x = 8,
+      y = 4,
+      bits = fakeB64(seed + "art", 32);
+    for (i = 0; i < bits.length * 2; i++) {
+      var v = B64.indexOf(bits.charAt(i >> 1));
+      var d = i & 1 ? v & 3 : (v >> 2) & 3;
+      x = Math.max(0, Math.min(W - 1, x + (d & 1 ? 1 : -1)));
+      y = Math.max(0, Math.min(Hh - 1, y + (d & 2 ? 1 : -1)));
+      cnt[y * W + x]++;
+    }
+    var sym = " .o+=*BOX@%&#/^";
+    var out = "+" + title + "+\n";
+    for (var r = 0; r < Hh; r++) {
+      var row = "";
+      for (var c = 0; c < W; c++) {
+        var k = r * W + c;
+        row += r === 4 && c === 8 ? "S" : r === y && c === x ? "E" : sym.charAt(Math.min(cnt[k], sym.length - 1));
+      }
+      out += "|" + row + "|\n";
+    }
+    return out + "+----[SHA256]-----+\n";
+  }
+  var GPU01_NAMES = { gpu01: 1, "gpu01.example.edu": 1, "10.0.0.5": 1 };
+  var HOSTKEY = "AAAAC3NzaC1lZDI1NTE5AAAAIHq8w1Zr2b5nQ0k9pVtY3cUe7LxJm4sFhD6oRaGiN2Bw";
+  var HOSTFP = "SHA256:p1F8sK3vQ9yXzR2mT6wLc0bN7dHjE4uA5gVoYiKqZxs";
+  // Run fn with the current shell looking at another machine's filesystem (paths relative to its home).
+  function onHost(sh, host, fn) {
+    var fs0 = sh.fs,
+      cwd0 = sh.cwd;
+    sh.fs = sh.machines[host].fs;
+    sh.cwd = HOME;
+    try {
+      return fn();
+    } finally {
+      sh.fs = fs0;
+      sh.cwd = cwd0;
+    }
+  }
+  function ensureSshDir(sh) {
+    var r = walk(sh.fs, HOME + "/.ssh", true);
+    if (!r) walk(sh.fs, HOME, true).node.kids[".ssh"] = mkNode("d", { mode: "rwx------", mtime: sh.now() });
+  }
+  function fileText(sh, p) {
+    var r = walk(sh.fs, normPath(p, sh.cwd), true);
+    return r && r.node.type === "f" ? r.node.content : null;
+  }
+  // ~/.ssh/config: the options for one host name (the first value of each option wins, as in ssh).
+  function sshConfig(sh, name) {
+    var t = fileText(sh, HOME + "/.ssh/config") || "";
+    var on = true,
+      o = {};
+    t.split("\n").forEach(function (l) {
+      var m = l.replace(/#.*/, "").match(/^\s*(\S+?)\s*(?:=|\s)\s*(.+?)\s*$/);
+      if (!m) return;
+      var key = m[1].toLowerCase();
+      if (key === "host") {
+        on = m[2].split(/\s+/).some(function (p) {
+          return globRe(p).test(name);
+        });
+        return;
+      }
+      if (on && o[key] === undefined) o[key] = m[2];
+    });
+    return o;
+  }
+  // Work out where "ssh ARG" goes: user, real host name, which simulated machine, options from ~/.ssh/config.
+  function sshTarget(sh, arg, opt) {
+    var user = null,
+      name = arg;
+    var at = arg.lastIndexOf("@");
+    if (at >= 0) {
+      user = arg.slice(0, at);
+      name = arg.slice(at + 1);
+    }
+    var cfg = sshConfig(sh, name);
+    var real = cfg.hostname || name;
+    return {
+      name: name,
+      host: real,
+      user: (opt && opt.l) || user || cfg.user || "alice",
+      jump: (opt && opt.J) || cfg.proxyjump || null,
+      identity: (opt && opt.i) || cfg.identityfile || null,
+      forward: cfg.localforward || null,
+      machine: GPU01_NAMES[real.toLowerCase()] ? "gpu01" : real.toLowerCase() === "gateway.example.edu" ? "gateway" : null,
+    };
+  }
+  function pubKeyOf(sh, priv) {
+    var t = fileText(sh, priv + ".pub");
+    return t ? t.split(/\s+/).slice(0, 2).join(" ") : null;
+  }
+  // Connect to t (from sshTarget): host-key question, then key login unless how === "password".
+  // Calls then(io) once connected; returns an exit code (or 0 while waiting for the yes/no answer).
+  function sshConnect(sh, io, t, prog, how, then) {
+    if (sh.host !== "laptop") {
+      if (t.machine === "gpu01") {
+        io.err("(practice shell: you are already on gpu01. The ssh exercises start on the laptop; exit goes back to it.)\n");
+        return 255;
+      }
+      io.err("ssh: Could not resolve hostname " + t.host + ": Name or service not known\n");
+      return 255;
+    }
+    if (t.jump && !GPU01_NAMES[t.jump.replace(/^.*@/, "")] && t.jump.replace(/^.*@/, "") !== "gateway.example.edu" && !sshConfig(sh, t.jump.replace(/^.*@/, "")).hostname) {
+      io.err("ssh: Could not resolve hostname " + t.jump.replace(/^.*@/, "") + ": Name or service not known\nConnection closed by UNKNOWN port 65535\n");
+      return 255;
+    }
+    if (!t.machine) {
+      io.err("ssh: Could not resolve hostname " + t.host + ": Name or service not known\n");
+      return 255;
+    }
+    if (t.machine === "gateway") {
+      io.err("(practice shell: gateway.example.edu is only simulated as a jump host, as in ProxyJump gateway.example.edu. Connect to gpu01.)\n");
+      return 255;
+    }
+    function auth(io2) {
+      if (t.user !== "alice") {
+        io2.err(t.user + "@" + t.host + ": Permission denied (publickey,password).\n");
+        sh.note = "There is no account " + t.user + " on gpu01 in this practice; your user name there is alice.";
+        return 255;
+      }
+      if (how !== "password") {
+        var ids = t.identity ? [t.identity.replace(/^~(?=\/)/, HOME)] : [HOME + "/.ssh/id_ed25519", HOME + "/.ssh/id_rsa"];
+        var ak = onHost(sh, "gpu01", function () {
+          return fileText(sh, HOME + "/.ssh/authorized_keys") || "";
+        });
+        var ok = false;
+        ids.forEach(function (p) {
+          var r = walk(sh.fs, normPath(p, sh.cwd), true);
+          if (ok || !r || r.node.type !== "f") return;
+          if (/^r[w-]-------$/.test(r.node.mode) === false) {
+            var oct = r.node.mode.replace(/(...)/g, function (m3) {
+              return String((m3.charAt(0) !== "-" ? 4 : 0) + (m3.charAt(1) !== "-" ? 2 : 0) + (m3.charAt(2) !== "-" ? 1 : 0));
+            });
+            io2.err("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0" + oct + " for '" + p + "' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"" + p + "\": bad permissions\n");
+            return;
+          }
+          var pub = pubKeyOf(sh, p);
+          if (pub && ak.indexOf(pub) >= 0) ok = true;
+        });
+        if (!ok) {
+          io2.err(t.user + "@" + t.host + "'s password: \n" + t.user + "@" + t.host + ": Permission denied (publickey,password).\n" + (prog === "scp" ? "scp: Connection closed\n" : prog === "rsync" ? "rsync: connection unexpectedly closed (0 bytes received so far) [sender]\nrsync error: unexplained error (code 255) at io.c(231) [sender=3.2.7]\n" : ""));
+          sh.note = "gpu01 does not have your public key yet, so ssh fell back to a password. Password login is not simulated in this practice shell: make a key with ssh-keygen and install it with ssh-copy-id alice@gpu01.";
+          return 255;
+        }
+      }
+      return then(io2);
+    }
+    var kh = fileText(sh, HOME + "/.ssh/known_hosts") || "";
+    var known = kh.split("\n").some(function (l) {
+      return l.split(/\s+/)[0].split(",").indexOf(t.host) >= 0;
+    });
+    if (known) return auth(io);
+    io.out("The authenticity of host '" + t.host + " (10.0.0.5)' can't be established.\nED25519 key fingerprint is " + HOSTFP + ".\nThis key is not known by any other names.\n");
+    function ask(q) {
+      sh.pending = {
+        q: q,
+        fn: function (ans, io2) {
+          if (ans === "yes" || ans === HOSTFP) {
+            ensureSshDir(sh);
+            sh.writeFile(HOME + "/.ssh/known_hosts", t.host + " ssh-ed25519 " + HOSTKEY + "\n", true);
+            io2.err("Warning: Permanently added '" + t.host + "' (ED25519) to the list of known hosts.\n");
+            sh.note = "You accepted gpu01's host key; it is now in ~/.ssh/known_hosts, so ssh will not ask again (and would warn loudly if the key ever changed).";
+            return auth(io2);
+          }
+          if (ans === "no") {
+            io2.err("Host key verification failed.\n");
+            return 255;
+          }
+          ask("Please type 'yes', 'no' or the fingerprint: ");
+          return 0;
+        },
+      };
+    }
+    ask("Are you sure you want to continue connecting (yes/no/[fingerprint])? ");
+    sh.note = "ssh has never seen gpu01 before and asks you to confirm its host key. Type yes and press Enter.";
+    return 0;
+  }
+
+  def("ssh-keygen", "make a key pair for ssh: a private key that stays on this machine and a .pub public key", { t: "key type (ed25519 is the modern default)", C: "a comment, usually you@machine", f: "where to save the key", N: "the passphrase (empty: none)" }, function (a, io) {
+    var sh = io.sh;
+    var g = getopts(a, { arg: "tCfNb", bool: "qy" }, "ssh-keygen");
+    if (g.bad) return io.err(g.bad + "\nusage: ssh-keygen [-q] [-t ed25519 | rsa] [-C comment] [-f output_keyfile] [-N new_passphrase]\n"), 1;
+    var type = (g.o.t || "ed25519").toLowerCase();
+    if (type !== "ed25519" && type !== "rsa") return io.err("unknown key type " + type + "\n"), 1;
+    var file = g.o.f ? normPath(g.o.f, sh.cwd) : HOME + "/.ssh/id_" + type;
+    var comment = g.o.C !== undefined ? g.o.C : "alice@" + sh.host;
+    if (!g.o.q) io.out("Generating public/private " + type + " key pair.\n");
+    if (!g.o.f && !g.o.q) io.out("Enter file in which to save the key (" + file + "): \n");
+    if (walk(sh.fs, file, true)) {
+      io.out(file + " already exists.\nOverwrite (y/n)? n\n");
+      sh.note = "A key is already there; ssh-keygen will not replace it unless you say y. Overwriting a key locks you out of every machine that only knows the old one.";
+      return 1;
+    }
+    if (!g.o.f) ensureSshDir(sh);
+    sh.keySeq = (sh.keySeq || 0) + 1;
+    var seed = sh.host + type + sh.keySeq + comment;
+    var pub = type === "ed25519" ? "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI" + fakeB64(seed, 43) : "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQ" + fakeB64(seed, 520);
+    var priv = "-----BEGIN OPENSSH PRIVATE KEY-----\n" + fakeB64(seed + "p1", 70) + "\n" + fakeB64(seed + "p2", 70) + "\n" + fakeB64(seed + "p3", 70) + "\n" + fakeB64(seed + "p4", 36) + "\n-----END OPENSSH PRIVATE KEY-----\n";
+    var e = sh.writeFile(file, priv, false) || sh.writeFile(file + ".pub", pub + " " + comment + "\n", false);
+    if (e) return io.err("Saving key \"" + file + "\" failed: " + e.replace(/^.*: /, "") + "\n"), 1;
+    walk(sh.fs, file, true).node.mode = "rw-------";
+    if (!g.o.q) {
+      if (g.o.N === undefined) io.out("Enter passphrase (empty for no passphrase): \nEnter same passphrase again: \n");
+      io.out("Your identification has been saved in " + file + "\nYour public key has been saved in " + file + ".pub\nThe key fingerprint is:\nSHA256:" + fakeB64(seed + "fp", 43) + " " + comment + "\nThe key's randomart image is:\n" + randomArt(seed, type === "ed25519" ? "--[ED25519 256]--" : "---[RSA 3072]----"));
+    }
+    sh.note = "Two files: " + file + " (private, mode 600, never leaves this machine) and " + file + ".pub (public, safe to copy anywhere). In this practice the passphrase questions are answered with Enter (no passphrase).";
+  });
+  def("ssh-copy-id", "install your public key on a server, so ssh logs in with the key instead of a password", { i: "which public key file" }, function (a, io) {
+    var sh = io.sh;
+    var g = getopts(a, { arg: "ipo", bool: "fn" }, "ssh-copy-id");
+    if (g.bad || g.rest.length !== 1) return io.err((g.bad ? g.bad + "\n" : "") + "Usage: /usr/bin/ssh-copy-id [-f] [-n] [-i [identity_file]] [-p port] [user@]hostname\n"), 1;
+    var cand = g.o.i ? [g.o.i.replace(/\.pub$/, "")] : [HOME + "/.ssh/id_ed25519", HOME + "/.ssh/id_rsa"];
+    var key = null,
+      src = null;
+    cand.forEach(function (p) {
+      var k = !key && pubKeyOf(sh, p);
+      if (k) {
+        key = k;
+        src = normPath(p, sh.cwd) + ".pub";
+      }
+    });
+    if (!key) {
+      io.err("/usr/bin/ssh-copy-id: ERROR: No identities found\n");
+      sh.note = "There is no public key to copy yet. Make one first with ssh-keygen -t ed25519.";
+      return 1;
+    }
+    var t = sshTarget(sh, g.rest[0]);
+    io.err("/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"" + src + "\"\n");
+    return sshConnect(sh, io, t, "ssh-copy-id", "password", function (io2) {
+      io2.err("/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n");
+      var line = fileText(sh, src) || key + "\n";
+      var done = onHost(sh, "gpu01", function () {
+        ensureSshDir(sh);
+        var ak = fileText(sh, HOME + "/.ssh/authorized_keys");
+        if (ak !== null && ak.indexOf(key) >= 0) return false;
+        sh.writeFile(HOME + "/.ssh/authorized_keys", line, true);
+        walk(sh.fs, HOME + "/.ssh/authorized_keys", true).node.mode = "rw-------";
+        return true;
+      });
+      if (!done) {
+        io2.err("\n/usr/bin/ssh-copy-id: WARNING: All keys were skipped because they already exist on the remote system.\n\t\t(if you think this is a mistake, you may want to use -f option)\n\n");
+        return 0;
+      }
+      io2.err("/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\n");
+      io2.out(t.user + "@" + t.host + "'s password: \n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh '" + t.user + "@" + t.host + "'\"\nand check to make sure that only the key(s) you wanted were added.\n\n");
+      sh.note = "ssh-copy-id logged in once with your password (simulated here: no password is typed or stored) and appended your public key to ~/.ssh/authorized_keys on gpu01. From now on ssh uses the key.";
+      return 0;
+    });
+  });
+  // -L specs: "8888:localhost:8888" (or the "8888 localhost:8888" of a LocalForward line)
+  function parseFwd(spec) {
+    var m = String(spec).match(/^(?:(localhost|127\.0\.0\.1|\*):)?(\d+)[:\s]+([\w.-]+):(\d+)$/);
+    return m ? { spec: spec, lport: m[2], rhost: m[3], rport: m[4] } : null;
+  }
+  function fwdLine(f, host) {
+    var to = f.rhost === "localhost" || f.rhost === "127.0.0.1" ? host + ":" + f.rport : f.rhost + ":" + f.rport + " (via " + host + ")";
+    return "Forwarding localhost:" + f.lport + " -> " + to + "\n";
+  }
+  def("ssh", "log in to another machine over the network (here: from the laptop to gpu01); exit comes back", { L: "forward a port: -L 8888:localhost:8888 makes port 8888 on the server reachable as localhost:8888 here", N: "no remote shell: only keep the port forward open (Ctrl-C closes it)", J: "jump through another host first (ProxyJump)", i: "use this private key", p: "port (default 22)", l: "user name on the server" }, function (a, io) {
+    var sh = io.sh;
+    var o = { L: [] },
+      rest = [];
+    for (var i = 0; i < a.length; i++) {
+      var x = a[i];
+      if (rest.length || x.charAt(0) !== "-" || x === "-") {
+        rest.push(x);
+        continue;
+      }
+      for (var j = 1; j < x.length; j++) {
+        var ch = x.charAt(j);
+        if ("LJiplopFRDWw".indexOf(ch) >= 0) {
+          var v = x.slice(j + 1) || a[++i];
+          if (v === undefined) return io.err("ssh: option requires an argument -- " + ch + "\n"), 255;
+          if (ch === "L") o.L.push(v);
+          else o[ch] = v;
+          break;
+        } else if ("NtTvACXYqf46gknsx".indexOf(ch) >= 0) o[ch] = true;
+        else return io.err("ssh: illegal option -- " + ch + "\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-i identity_file] [-J destination] [-L address] [-l login_name] [-p port] destination [command [argument ...]]\n"), 255;
+      }
+    }
+    if (!rest.length) return io.err("usage: ssh [-46AaCfGgKkMNnqsTtVvXxYy] [-i identity_file] [-J destination] [-L address] [-l login_name] [-p port] destination [command [argument ...]]\n"), 255;
+    var t = sshTarget(sh, rest[0], o);
+    var specs = o.L.slice();
+    if (t.forward) specs.push(t.forward);
+    var fw = [];
+    for (i = 0; i < specs.length; i++) {
+      var f = parseFwd(specs[i]);
+      if (!f) return io.err("Bad local forwarding specification '" + specs[i] + "'\n"), 255;
+      fw.push(f);
+    }
+    var cmd = rest.slice(1).join(" ");
+    return sshConnect(sh, io, t, "ssh", "key", function (io2) {
+      var via = t.jump ? " (through " + t.jump + ", the ProxyJump hop)" : "";
+      if (cmd) {
+        if (/^\s*(tmux|vim?|top|nvtop|watch)\b/.test(cmd) && !o.t) {
+          io2.err(/^\s*tmux/.test(cmd) ? "open terminal failed: not a terminal\n" : "Pseudo-terminal will not be allocated because stdin is not a terminal.\n");
+          sh.note = "A command given to ssh runs without a terminal. Full-screen programs need one: add -t (ssh -t gpu01 tmux attach) or log in first.";
+          return 1;
+        }
+        // run one command on gpu01 and come straight back
+        var below = sh.chain();
+        var c = mkCtx("gpu01", HOME, { login: true });
+        sh.stack = below;
+        sh.enter(c);
+        var code = 0;
+        try {
+          parse(tokenize(cmd)).forEach(function (l) {
+            code = sh.runPipeline(l.cmds, function (txt, err) {
+              if (txt) (err ? io2.err : io2.out)(txt);
+            });
+          });
+        } finally {
+          sh.popTo(below.length - 1);
+        }
+        sh.note = "ssh ran " + cmd + " on gpu01" + via + " and printed its output here; you stayed on the laptop.";
+        return code;
+      }
+      if (o.N) {
+        var job = { kind: "tunnel", alive: true, ctx: sh.ctx, screen: sh.screenKey() };
+        sh.ctx.fg = job;
+        fw.forEach(function (f2) {
+          sh.forwards.push({ lport: f2.lport, rport: f2.rport, rhost: f2.rhost, host: t.host, ctx: sh.ctx, job: job });
+          io2.out(fwdLine(f2, t.host));
+        });
+        sh.note = "ssh -N opens no shell on gpu01: it only holds the tunnel" + via + ". While it runs, http://localhost:" + (fw[0] ? fw[0].lport : "PORT") + " in the laptop's browser reaches gpu01. Ctrl-C closes it.";
+        return 0;
+      }
+      var last = sh.lastLogin || "Sun Dec  6 09:12:44 2026";
+      var d = new Date(sh.now());
+      sh.lastLogin = DAYS[d.getUTCDay()] + " " + MONTHS[d.getUTCMonth()] + " " + pad(d.getUTCDate(), 2) + " " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + ":" + two(d.getUTCSeconds()) + " 2026";
+      io2.out("Welcome to Ubuntu 22.04.4 LTS (GNU/Linux 5.15.0-91-generic x86_64)\n\nLast login: " + last + " from 10.0.0.15\n");
+      var nc = mkCtx("gpu01", HOME, { login: true, from: t.host });
+      sh.stack = sh.chain();
+      sh.enter(nc);
+      fw.forEach(function (f2) {
+        sh.forwards.push({ lport: f2.lport, rport: f2.rport, rhost: f2.rhost, host: t.host, ctx: nc });
+        io2.out(fwdLine(f2, t.host));
+      });
+      sh.note = "You are now logged in to gpu01" + via + ": the prompt says alice@gpu01 and commands run there, on its files. exit (or Ctrl-D) goes back to the laptop." + (fw.length ? " The port forward lasts as long as this login: open http://localhost:" + fw[0].lport + " in the laptop's browser." : "");
+      return 0;
+    });
+  });
+  function exitCmd(a, io) {
+    var sh = io.sh,
+      c = sh.ctx;
+    if (c.fg && c.fg.kind === "train") {
+      sh.note = c.tmux ? "train.py is running in the foreground, so exit goes to it, not to the shell. Ctrl-C stops it; Ctrl-b then d detaches and leaves it running." : "";
+      if (c.tmux) return 0;
+    }
+    if (c.tmux) {
+      sh.tmuxClose(c.tmux, io);
+      sh.note = "exit closed the only shell in the tmux session, so the session ended. To leave it running instead, detach with Ctrl-b then d.";
+      return 0;
+    }
+    if (c.login) {
+      var killed = c.fg && c.fg.kind === "train";
+      sh.popTo(sh.stack.length - 1);
+      io.out("logout\nConnection to " + (c.from || "gpu01") + " closed.\n");
+      sh.note = killed
+        ? "The ssh connection closed while train.py ran in that login shell, so it got the hangup signal and died with it. Log in again: it is gone. Long jobs belong inside tmux."
+        : "Back on the laptop: the prompt says alice@laptop again.";
+      return 0;
+    }
+    io.out("logout\n(This practice terminal stays open. Press Reset to start over.)\n");
+  }
+  def("exit", "leave the current shell: ends an ssh login (back to the laptop) or a tmux session", {}, exitCmd);
+  def("logout", "leave a login shell, like exit", {}, exitCmd);
+
+  // Copy between the two machines' filesystems (or within one). mode "scp" or "rsync".
+  // Returns {err} or {items: [[path, size, isDir]], total}.
+  function xfer(sh, sHost, sPath, dHost, dPath, rec, mode) {
+    function absOn(host, p) {
+      return host === sh.host ? normPath(p, sh.cwd) : normPath(p === "" ? "." : p, HOME);
+    }
+    var sfs = sh.machines[sHost].fs,
+      dfs = sh.machines[dHost].fs;
+    var sa = absOn(sHost, sPath),
+      r = walk(sfs, sa, true);
+    if (!r) return { err: (mode === "rsync" ? "link_stat \"" + sa + "\" failed" : sPath) + ": No such file or directory" };
+    var node = r.node;
+    if (node.type === "d" && !rec) return { skip: true, err: mode === "rsync" ? "skipping directory " + basename(sa) : sPath + ": not a regular file" };
+    var contents = mode === "rsync" && node.type === "d" && /\/$/.test(sPath);
+    var da = absOn(dHost, dPath),
+      d = walk(dfs, da, true);
+    var now = sh.now();
+    if (!d && node.type === "d" && mode === "rsync") {
+      var pp = walk(dfs, dirname(da), true);
+      if (pp && pp.node.type === "d" && canWrite(pp.node)) {
+        pp.node.kids[basename(da)] = mkNode("d", { mtime: now });
+        d = walk(dfs, da, true);
+      }
+    }
+    var parent, name;
+    if (d && d.node.type === "d") {
+      parent = d.node;
+      name = basename(sa);
+    } else {
+      var p = walk(dfs, dirname(da), true);
+      if (!p || p.node.type !== "d") return { err: (mode === "rsync" ? "mkdir \"" + da + "\" failed" : dPath) + ": No such file or directory", dst: true };
+      parent = p.node;
+      name = basename(da);
+    }
+    if (!canWrite(parent)) return { err: dPath + ": Permission denied", dst: true };
+    var items = [],
+      total = 0;
+    function list(n, path) {
+      if (n.type === "d") {
+        items.push([path + "/", 0, true]);
+        Object.keys(n.kids)
+          .sort()
+          .forEach(function (k) {
+            list(n.kids[k], path + "/" + k);
+          });
+      } else {
+        items.push([path, nodeSize(n), false]);
+        total += nodeSize(n);
+      }
+    }
+    if (contents) {
+      items.push(["./", 0, true]);
+      Object.keys(node.kids)
+        .sort()
+        .forEach(function (k) {
+          parent.kids[k] = copyNode(node.kids[k], now);
+          list(node.kids[k], k);
+        });
+    } else {
+      parent.kids[name] = copyNode(node, now);
+      list(node, name);
+    }
+    return { items: items, total: total };
+  }
+  function remoteArg(s) {
+    var m = s.match(/^(?:([^@\/:]+)@)?([^\/:]+):(.*)$/);
+    return m ? { who: (m[1] ? m[1] + "@" : "") + m[2], path: m[3] } : null;
+  }
+  function commas(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  // shared by scp and rsync: work out the remote side, connect, then copy each source
+  function copyCmd(io, prog, srcs, dst, rec, opt, report) {
+    var sh = io.sh;
+    var rd = remoteArg(dst),
+      rs = srcs.map(remoteArg);
+    var remote = rd || rs.filter(Boolean)[0];
+    if (rd && rs.some(Boolean)) return io.err(prog === "rsync" ? "The source and destination cannot both be remote.\nrsync error: syntax or usage error (code 1) at main.c(1428) [Receiver=3.2.7]\n" : "(practice shell: copying between two remote hosts is not simulated)\n"), 1;
+    function run(io2) {
+      var code = 0,
+        all = [];
+      srcs.forEach(function (s, i) {
+        var other = remote ? "gpu01" : sh.host;
+        var res = rd ? xfer(sh, sh.host, s, other, rd.path, rec, prog) : rs[i] ? xfer(sh, other, rs[i].path, sh.host, dst, rec, prog) : xfer(sh, sh.host, s, sh.host, dst, rec, prog);
+        if (res.err) {
+          if (res.skip && prog === "rsync") io2.out(res.err + "\n");
+          else {
+            io2.err(prog + ": " + res.err + "\n");
+            code = prog === "rsync" ? 23 : 1;
+          }
+          return;
+        }
+        all.push(res);
+      });
+      report(io2, all, !rd && rs.some(Boolean));
+      if (code === 23) io2.err("rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1338) [sender=3.2.7]\n");
+      return code;
+    }
+    if (!remote) return run(io);
+    var t = sshTarget(sh, remote.who, opt);
+    return sshConnect(sh, io, t, prog, "key", function (io2) {
+      var c = run(io2);
+      sh.note = (rd ? "Copied from this machine to gpu01" : "Copied from gpu01 to this machine") + " over ssh (same keys, same ~/.ssh/config names). A path after the colon is relative to your home directory on gpu01.";
+      return c;
+    });
+  }
+  def("scp", "copy files to or from another machine over ssh: scp FILE gpu01:DIR/ or scp gpu01:FILE .", { r: "copy directories, recursively", P: "port" }, function (a, io) {
+    var g = getopts(a, { bool: "rpqCv346", arg: "PiFoJ" }, "scp");
+    if (g.bad || g.rest.length < 2) return io.err((g.bad ? g.bad + "\n" : "") + "usage: scp [-346ABCOpqRrsTv] [-F ssh_config] [-i identity_file] [-J destination] [-P port] source ... target\n"), 1;
+    return copyCmd(io, "scp", g.rest.slice(0, -1), g.rest[g.rest.length - 1], !!g.o.r, { i: g.o.i, J: g.o.J }, function (io2, all) {
+      if (g.o.q) return;
+      all.forEach(function (res) {
+        res.items.forEach(function (it) {
+          if (it[2]) return;
+          var n = it[1];
+          var sz = n < 10000 ? String(n) : n < 10485760 ? Math.round(n / 1024) + "KB" : Math.round(n / 1048576) + "MB";
+          var sec = Math.round(n / 117000000);
+          io2.out(pad(basename(it[0]), 46, true) + " 100% " + pad(sz, 5) + " " + pad(n < 1000000 ? (n / 307).toFixed(1) + "KB/s" : "111.6MB/s", 10) + "   " + two(Math.floor(sec / 60)) + ":" + two(sec % 60) + "    \n");
+        });
+      });
+    });
+  });
+  def("rsync", "copy or update files, locally or over ssh; only sends what changed (rsync -avP SRC gpu01:DST)", { a: "archive: recursive, keep times and permissions", v: "verbose: list each file", P: "show progress and keep partial files", z: "compress on the way", r: "recursive", n: "dry run: only show what would be copied", "--delete": "delete files at the destination that the source no longer has" }, function (a, io) {
+    var g = getopts(a, { bool: "avPzrhnuc", arg: "e" }, "rsync");
+    if (g.bad || g.rest.length < 2) return io.err((g.bad ? g.bad + "\n" : "") + "rsync error: syntax or usage error (code 1) at main.c(1554) [client=3.2.7]\nusage: rsync [OPTION]... SRC [SRC]... [USER@]HOST:DEST\n"), 1;
+    var v = g.o.v,
+      prog = g.o.P || g.o["--progress"];
+    if (g.o.n) {
+      io.out("(practice shell: --dry-run lists nothing here; run without -n to copy)\n");
+      return 0;
+    }
+    return copyCmd(io, "rsync", g.rest.slice(0, -1), g.rest[g.rest.length - 1], !!(g.o.a || g.o.r), {}, function (io2, all, pulling) {
+      var n = 0,
+        tot = 0,
+        files = 0;
+      all.forEach(function (res) {
+        n += res.items.length;
+        tot += res.total;
+      });
+      if (v) io2.out((pulling ? "receiving" : "sending") + " incremental file list\n");
+      var left = n;
+      all.forEach(function (res) {
+        res.items.forEach(function (it) {
+          left--;
+          if (v || prog) io2.out(it[0] + "\n");
+          if (prog && !it[2]) {
+            files++;
+            io2.out(pad(commas(it[1]), 14) + " 100%" + pad(it[1] < 1000000 ? (it[1] / 1024 / 0.01).toFixed(2) + "kB/s" : "111.62MB/s", 14) + "    0:00:" + two(Math.round(it[1] / 117000000)) + " (xfr#" + files + ", to-chk=" + left + "/" + n + ")\n");
+          }
+        });
+      });
+      if (v) {
+        var sent = tot + 60 * n + 120;
+        io2.out("\nsent " + commas(pulling ? 46 * n + 30 : sent) + " bytes  received " + commas(pulling ? sent : 46 * n + 30) + " bytes  " + commas(((sent + 46 * n) / 0.5).toFixed(2)) + " bytes/sec\ntotal size is " + commas(tot) + "  speedup is " + (tot / (sent + 46 * n + 30)).toFixed(2) + "\n");
+      }
+    });
+  });
+  def("chmod", "change a file's permissions, e.g. chmod 600 FILE (owner read/write only) or chmod u+x FILE", { R: "also everything inside a directory" }, function (a, io) {
+    var sh = io.sh;
+    var g = getopts(a, { bool: "Rv" }, "chmod");
+    if (g.bad) return io.err(g.bad + "\n"), 1;
+    if (g.rest.length < 2) return io.err("chmod: missing operand\nTry 'chmod --help' for more information.\n"), 1;
+    var spec = g.rest[0],
+      code = 0;
+    function apply(n) {
+      var m = n.mode.split("");
+      if (/^[0-7]{3,4}$/.test(spec)) {
+        var d = spec.slice(-3);
+        m = [];
+        for (var i = 0; i < 3; i++) {
+          var v = parseInt(d.charAt(i), 10);
+          m.push(v & 4 ? "r" : "-", v & 2 ? "w" : "-", v & 1 ? "x" : "-");
+        }
+      } else {
+        var ok = spec.split(",").every(function (part) {
+          var mm = part.match(/^([ugoa]*)([-+=])([rwx]*)$/);
+          if (!mm) return false;
+          var who = mm[1] === "" || mm[1].indexOf("a") >= 0 ? "ugo" : mm[1];
+          who.split("").forEach(function (w) {
+            var base = { u: 0, g: 3, o: 6 }[w];
+            "rwx".split("").forEach(function (p, j) {
+              var has = mm[3].indexOf(p) >= 0;
+              if (mm[2] === "=") m[base + j] = has ? p : "-";
+              else if (has) m[base + j] = mm[2] === "+" ? p : "-";
+            });
+          });
+          return true;
+        });
+        if (!ok) return false;
+      }
+      n.mode = m.join("");
+      if (g.o.R && n.type === "d") for (var k in n.kids) apply(n.kids[k]);
+      return true;
+    }
+    g.rest.slice(1).forEach(function (p) {
+      var r = sh.lookup(p, true);
+      if (!r) {
+        io.err("chmod: cannot access '" + p + "': No such file or directory\n");
+        code = 1;
+      } else if (r.node.owner !== "alice") {
+        io.err("chmod: changing permissions of '" + p + "': Operation not permitted\n");
+        code = 1;
+      } else if (!apply(r.node)) {
+        io.err("chmod: invalid mode: '" + spec + "'\nTry 'chmod --help' for more information.\n");
+        code = 1;
+      }
+    });
+    return code;
+  });
+
+  // ----- tmux and long-running jobs -----
+  // A tmux session keeps its shells (contexts) and its own screen. Detaching stores the shells in the session;
+  // attaching puts them back on top of the current shell. Jobs (python train.py) belong to the shell that
+  // started them: when an ssh login ends, its jobs die; jobs inside tmux survive because tmux keeps the shell.
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    return DAYS[d.getUTCDay()] + " " + MONTHS[d.getUTCMonth()] + " " + pad(d.getUTCDate(), 2) + " " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + ":" + two(d.getUTCSeconds()) + " " + d.getUTCFullYear();
+  }
+  // queue text for a screen ("main" or a tmux session's); the widget shows it on that screen
+  Shell.prototype.emit = function (screen, text) {
+    this.queue.push({ screen: screen, text: text });
+  };
+  Shell.prototype.tmuxIndex = function (L, sess) {
+    for (var i = 0; i < L.length; i++) if (L[i].tmux === sess) return i;
+    return -1;
+  };
+  Shell.prototype.tmuxDetach = function () {
+    var sess = this.tmuxNow();
+    if (!sess) return null;
+    var L = this.chain();
+    var i = this.tmuxIndex(L, sess);
+    sess.ctxs = L.slice(i);
+    sess.attached = false;
+    sess.used = this.ticks;
+    this.stack = L.slice(0, i - 1);
+    this.enter(L[i - 1]);
+    return sess;
+  };
+  Shell.prototype.tmuxAttach = function (sess) {
+    var L = this.chain();
+    var cs = sess.ctxs;
+    this.stack = L.concat(cs.slice(0, -1));
+    this.enter(cs[cs.length - 1]);
+    sess.ctxs = null;
+    sess.attached = true;
+    sess.used = this.ticks;
+    // time passed while you were away: running jobs have moved on
+    this.tick(sess.key);
+  };
+  Shell.prototype.tmuxClose = function (sess, io) {
+    if (sess.attached) {
+      var L = this.chain();
+      this.popTo(this.tmuxIndex(L, sess) - 1);
+      if (io) io.out("[exited]\n");
+    } else this.discard(sess.ctxs || []);
+    delete this.machines[sess.host].tmux[sess.name];
+    this.deadScreens.push(sess.key);
+  };
+  var EPOCHS = 20;
+  function epochLine(job) {
+    var e = job.epoch;
+    var tl = 2.3 * Math.exp(-0.32 * e) + 0.31,
+      vl = 2.1 * Math.exp(-0.3 * e) + 0.45,
+      acc = 0.86 - 0.5 * Math.exp(-0.35 * e);
+    return "epoch " + pad(e, 2) + "/" + EPOCHS + "  train_loss " + tl.toFixed(4) + "  val_loss " + vl.toFixed(4) + "  val_acc " + acc.toFixed(4) + "  (" + (41 + ((e * 7) % 5) / 10).toFixed(1) + "s)\n";
+  }
+  // Move every running job one epoch on (or only the jobs on one screen). Output goes to the job's screen.
+  Shell.prototype.tick = function (onlyScreen) {
+    var self = this;
+    this.jobs.forEach(function (j) {
+      if (!j.alive || j.kind !== "train" || (onlyScreen && j.screen !== onlyScreen)) return;
+      j.epoch++;
+      var t = epochLine(j);
+      if (j.epoch >= EPOCHS) {
+        t += "Training finished: best val_acc " + (0.86 - 0.5 * Math.exp(-0.35 * EPOCHS)).toFixed(4) + ", saved checkpoints/best.pt\n";
+        j.alive = false;
+        if (j.ctx.fg === j) j.ctx.fg = null;
+      }
+      self.emit(j.screen, t);
+    });
+    this.jobs = this.jobs.filter(function (j) {
+      return j.alive;
+    });
+  };
+  Shell.prototype.running = function () {
+    return this.jobs.some(function (j) {
+      return j.alive && j.kind === "train";
+    });
+  };
+  // Ctrl-C: stop the foreground program. Returns the text it prints, or null when nothing was running.
+  Shell.prototype.interrupt = function () {
+    var j = this.ctx.fg;
+    if (!j) return null;
+    j.alive = false;
+    this.ctx.fg = null;
+    this.discard([]);
+    if (j.kind === "tunnel") {
+      var ports = [];
+      this.forwards = this.forwards.filter(function (f) {
+        if (f.job === j) ports.push("localhost:" + f.lport);
+        return f.job !== j;
+      });
+      this.note = "Tunnel closed: " + (ports.join(", ") || "the forwarded port") + " no longer reaches gpu01.";
+      return "";
+    }
+    this.note = "Ctrl-C sent SIGINT: Python stopped the training with a KeyboardInterrupt and the prompt is back.";
+    return "Traceback (most recent call last):\n  File \"" + j.file + "\", line 11, in <module>\n    loss.backward()\nKeyboardInterrupt\n";
+  };
+  Shell.prototype.killJob = function (j, sig) {
+    j.alive = false;
+    if (j.ctx.fg === j) j.ctx.fg = null;
+    this.discard([]);
+    this.emit(j.screen, sig === "9" || sig === "KILL" ? "Killed\n" : "Terminated\n");
+  };
+  function tmuxCtx(sh, sess) {
+    var c = mkCtx(sh.host, sh.cwd, { tmux: sess });
+    var k;
+    for (k in sh.env) c.env[k] = sh.env[k];
+    for (k in sh.exported) c.exported[k] = sh.exported[k];
+    for (k in sh.aliases) c.aliases[k] = sh.aliases[k];
+    c.env.TMUX = "/tmp/tmux-1000/default,4123,0";
+    c.exported.TMUX = 1;
+    return c;
+  }
+  def("tmux", "keep shells running on the server after you disconnect: tmux new -s NAME, tmux ls, tmux attach -t NAME; Ctrl-b then d detaches", { s: "session name", t: "target session", d: "detached: create it without attaching" }, function (a, io) {
+    var sh = io.sh;
+    var M = sh.machines[sh.host].tmux;
+    var SUB = { new: "new", "new-session": "new", ls: "ls", "list-sessions": "ls", a: "attach", at: "attach", attach: "attach", "attach-session": "attach", detach: "detach", "detach-client": "detach", "kill-session": "kill", "kill-server": "killall" };
+    var sub = SUB[a[0] || "new"];
+    if (!sub) return io.err("unknown command: " + a[0] + "\n"), 1;
+    var g = getopts(a.slice(1), { arg: "stnc", bool: "dA" }, "tmux");
+    if (g.bad) return io.err(g.bad.replace(/^tmux: /, "") + "\nusage: tmux " + a[0] + " [-t target-session]\n"), 1;
+    var names = Object.keys(M).sort(function (x, y) {
+      return M[x].created - M[y].created;
+    });
+    var nested = "sessions should be nested with care, unset $TMUX to force\n";
+    var none = "no server running on /tmp/tmux-1000/default\n";
+    function find(n) {
+      if (!names.length) return io.err(none), null;
+      if (n === undefined) return null;
+      if (!M[n]) return io.err("can't find session: " + n + "\n"), null;
+      return M[n];
+    }
+    if (sub === "new") {
+      var name = g.o.s;
+      if (name === undefined) for (var k = 0; M[(name = String(k))]; k++);
+      if (M[name]) return io.err("duplicate session: " + name + "\n"), 1;
+      if (sh.tmuxNow() && !g.o.d) return io.err(nested), 1;
+      var sess = { name: name, host: sh.host, key: "tmux" + ++sh.tmuxSeq, created: sh.now(), used: sh.ticks, ctxs: null, attached: false };
+      M[name] = sess;
+      var c = tmuxCtx(sh, sess);
+      if (g.o.d) {
+        sess.ctxs = [c];
+        sh.note = "Session " + name + " was created in the background. tmux attach -t " + name + " opens it.";
+        return 0;
+      }
+      sh.stack = sh.chain();
+      sh.enter(c);
+      sess.attached = true;
+      sh.note = "You are inside tmux session " + name + " (see the green status bar). Programs started here keep running after you detach (Ctrl-b then d) or lose the connection.";
+      return 0;
+    }
+    if (sub === "ls") {
+      if (!names.length) return io.err(none), 1;
+      names.forEach(function (n) {
+        io.out(n + ": 1 windows (created " + fmtDate(M[n].created) + ")" + (M[n].attached ? " (attached)" : "") + "\n");
+      });
+      sh.note = "tmux ls lists the sessions on " + sh.host + ". Each keeps running whether or not you are attached.";
+      return 0;
+    }
+    if (sub === "attach") {
+      var s2;
+      if (g.o.t !== undefined) s2 = find(g.o.t);
+      else if (!names.length) return io.err("no sessions\n"), 1;
+      else
+        s2 = names
+          .map(function (n) {
+            return M[n];
+          })
+          .filter(function (x) {
+            return !x.attached;
+          })
+          .sort(function (x, y) {
+            return y.used - x.used;
+          })[0];
+      if (!s2) return 1;
+      if (sh.tmuxNow()) return io.err(nested), 1;
+      sh.tmuxAttach(s2);
+      sh.note = "Back in session " + s2.name + ": everything that ran while you were away is on its screen.";
+      return 0;
+    }
+    if (sub === "detach") {
+      var d = sh.tmuxDetach();
+      if (!d) return io.err("no current client\n"), 1;
+      io.out("[detached (from session " + d.name + ")]\n");
+      sh.note = "Detached: session " + d.name + " keeps running on " + d.host + " without you. (In a real terminal, press Ctrl-b then d.) tmux attach -t " + d.name + " gets back to it.";
+      return 0;
+    }
+    if (sub === "kill") {
+      var s3 = g.o.t !== undefined ? find(g.o.t) : sh.tmuxNow() || find(names[names.length - 1]);
+      if (!s3) return 1;
+      sh.tmuxClose(s3, io);
+      sh.note = "Session " + s3.name + " is gone, and so is everything that was running in it.";
+      return 0;
+    }
+    if (!names.length) return io.err(none), 1;
+    names.forEach(function (n) {
+      sh.tmuxClose(M[n], io);
+    });
+    return 0;
+  });
+
+  // ----- GPUs as programs see them -----
+  // CUDA_VISIBLE_DEVICES (only when exported) picks and renumbers the GPUs a program can use.
+  function visibleGpus(sh) {
+    if (sh.host !== "gpu01") return [];
+    if (!sh.exported.CUDA_VISIBLE_DEVICES || sh.env.CUDA_VISIBLE_DEVICES === undefined) return [0, 1];
+    var out = [];
+    var parts = sh.env.CUDA_VISIBLE_DEVICES.split(",");
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].replace(/^\s+|\s+$/g, "");
+      if (!/^\d+$/.test(p) || +p >= GPUS.length || out.indexOf(+p) >= 0) break;
+      out.push(+p);
+    }
+    return out;
+  }
+  // The GPUs right now: the fixed picture plus alice's running training jobs.
+  function gpuView(sh) {
+    var gs = GPUS.map(function (x) {
+      var y = {};
+      for (var k in x) y[k] = x[k];
+      return y;
+    });
+    var procs = [{ gpu: 1, pid: 48213, mem: 71212, user: "bob" }];
+    sh.jobs.forEach(function (j) {
+      if (!j.alive || j.kind !== "train") return;
+      var y = gs[j.gpu];
+      y.used += 18342;
+      y.util = Math.min(100, y.util + 91);
+      y.pwr = Math.min(y.cap, y.pwr + 228);
+      y.temp = Math.min(83, y.temp + 24);
+      procs.push({ gpu: j.gpu, pid: j.pid, mem: 18338, user: "alice" });
+    });
+    procs.sort(function (p, q) {
+      return p.gpu - q.gpu;
+    });
+    return { gpus: gs, procs: procs };
+  }
+  // split "a, f(b, c), 'x,y'" at top-level commas
+  function topCommas(s) {
+    var out = [],
+      cur = "",
+      depth = 0,
+      q = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (q) {
+        if (ch === q) q = "";
+      } else if (ch === '"' || ch === "'") q = ch;
+      else if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+      else if (ch === "," && depth === 0) {
+        out.push(cur);
+        cur = "";
+        continue;
+      }
+      cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  // python -c "import torch; print(...)": the few torch.cuda questions people ask a new machine
+  function torchOneLiner(sh, code, io) {
+    var m = code.match(/^\s*import torch\s*[;\n]\s*print\s*\((.*)\)\s*;?\s*$/);
+    if (!m) return null;
+    var vis = visibleGpus(sh);
+    var vals = [],
+      err = null;
+    var ok = topCommas(m[1]).every(function (x) {
+      x = x.replace(/^\s+|\s+$/g, "");
+      var n;
+      if (/^torch\.cuda\.device_count\(\)$/.test(x)) vals.push(String(vis.length));
+      else if (/^torch\.cuda\.is_available\(\)$/.test(x)) vals.push(vis.length ? "True" : "False");
+      else if (/^torch\.cuda\.current_device\(\)$/.test(x)) {
+        if (!vis.length) err = err || "RuntimeError: No CUDA GPUs are available";
+        vals.push("0");
+      } else if ((n = x.match(/^torch\.cuda\.get_device_name\((\d*)\)$/))) {
+        var idx = n[1] === "" ? 0 : +n[1];
+        if (!vis.length) err = err || "RuntimeError: No CUDA GPUs are available";
+        else if (idx >= vis.length) err = err || "AssertionError: Invalid device id";
+        else vals.push(GPUS[vis[idx]].name);
+      } else if (x === "torch.__version__") vals.push("2.3.1+cu121");
+      else if (x === "torch.version.cuda") vals.push("12.1");
+      else if ((n = x.match(/^(["'])(.*)\1$/))) vals.push(n[2]);
+      else return false;
+      return true;
+    });
+    if (!ok) return null;
+    if (err) {
+      io.err("Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n" + err + "\n");
+      return 1;
+    }
+    io.out(vals.join(" ") + "\n");
+    var cv = sh.exported.CUDA_VISIBLE_DEVICES ? sh.env.CUDA_VISIBLE_DEVICES : undefined;
+    sh.note =
+      sh.host !== "gpu01"
+        ? "The laptop has no NVIDIA GPU, so PyTorch sees none."
+        : cv === undefined
+        ? "CUDA_VISIBLE_DEVICES is not set" + (sh.env.CUDA_VISIBLE_DEVICES !== undefined ? " in the environment (you set it without export, so python cannot see it)" : "") + ", so PyTorch sees every GPU, numbered 0 to " + (vis.length - 1) + "."
+        : "CUDA_VISIBLE_DEVICES=" + cv + ": PyTorch sees " + vis.length + " GPU(s)" + (vis.length ? " and renumbers them from 0, so its cuda:0 is physical GPU " + vis[0] : "") + ".";
+    return 0;
+  }
+  ["python", "python3"].forEach(function (n) {
+    def(n, "run Python: here only python train.py (a simulated training run) and python -c \"import torch; print(...)\" checks", { c: "run the code given as an argument" }, function (a, io) {
+      var sh = io.sh;
+      if (a[0] === "--version" || a[0] === "-V") return io.out("Python 3.10.12\n"), 0;
+      if (a[0] === "-c" && a[1] !== undefined) {
+        var r = torchOneLiner(sh, a[1], io);
+        if (r !== null) return r;
+        io.err(n + ": this practice shell only understands python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\" and close variants.\n");
+        return 1;
+      }
+      if (a[0] && /\.py$/.test(a[0])) {
+        var p = normPath(a[0], sh.cwd);
+        var f = walk(sh.fs, p, true);
+        if (!f) return io.err(n + ": can't open file '" + p + "': [Errno 2] No such file or directory\n"), 2;
+        if (basename(p) === "train.py") {
+          var vis = visibleGpus(sh);
+          if (!vis.length) {
+            io.err("Traceback (most recent call last):\n  File \"" + p + "\", line 6, in <module>\n    model = VisionTransformer(image_size=cfg['image_size']).cuda()\n" + (sh.host !== "gpu01" ? "RuntimeError: Found no NVIDIA driver on your system. Please check that you have an NVIDIA GPU and installed a driver from http://www.nvidia.com/Download/index.aspx\n" : "RuntimeError: No CUDA GPUs are available\n"));
+            sh.note = sh.host !== "gpu01" ? "The laptop has no GPU: training runs on gpu01. Log in with ssh first." : "CUDA_VISIBLE_DEVICES hides every GPU from this program.";
+            return 1;
+          }
+          var job = { kind: "train", pid: sh.nextPid++, ctx: sh.ctx, screen: sh.screenKey(), epoch: 0, alive: true, gpu: vis[0], file: p, cmd: n + " " + a.join(" "), start: sh.ticks };
+          sh.ctx.fg = job;
+          sh.jobs.push(job);
+          io.out("Using cuda:0 (" + GPUS[vis[0]].name + ", physical GPU " + vis[0] + ")\nLoaded CIFAR-10: 50000 train / 10000 test images\nTraining for " + EPOCHS + " epochs, one line per epoch\n");
+          sh.note = "train.py runs in the foreground (PID " + job.pid + "): a line appears every few seconds and the prompt comes back only when it ends. Ctrl-C stops it." + (sh.tmuxNow() ? " Ctrl-b then d detaches and leaves it running inside tmux." : sh.ctx.login ? " If this ssh connection closes now, the job dies with it." : "");
+          return 0;
+        }
+      }
+      io.err(n + ": this practice shell cannot run programs. Read the code with cat" + (a[0] ? " " + a[0] : "") + " instead.\n");
+      return 1;
+    });
+  });
+  def("gpustat", "one line per GPU: temperature, utilisation, memory and whose processes use it", { c: "show the command of each process", p: "show the PID of each process" }, function (a, io) {
+    var sh = io.sh;
+    if (sh.host !== "gpu01") return io.err("Error on querying NVIDIA devices. Use --debug flag to see more details.\n"), 1;
+    var g = getopts(a, { bool: "cpuP", arg: "i" }, "gpustat");
+    var v = gpuView(sh);
+    io.out(pad(sh.host, 26, true) + fmtDate(sh.now()) + "  550.90.07\n");
+    v.gpus.forEach(function (x) {
+      var who = v.procs
+        .filter(function (p) {
+          return p.gpu === x.index;
+        })
+        .map(function (p) {
+          return p.user + (g.o.c ? ":python" : "") + (g.o.p ? "/" + p.pid : "") + "(" + p.mem + "M)";
+        })
+        .join(" ");
+      io.out("[" + x.index + "] " + x.name + " | " + x.temp + "°C, " + pad(x.util, 3) + " % | " + pad(x.used, 5) + " / " + x.total + " MB |" + (who ? " " + who : "") + "\n");
+    });
+  });
+  def("nvtop", "live, full-screen GPU monitor (not simulated here: use watch -n 1 nvidia-smi or gpustat)", {}, function (a, io) {
+    io.err("nvtop: full-screen monitors are not simulated in this practice shell. Try watch -n 1 nvidia-smi, or gpustat.\n");
+    return 1;
+  });
+  // watch: a full-screen view showing the command's output (one refresh), until Ctrl-C
+  function watchApp(sh, cmdline, secs, text) {
+    var app = {},
+      inp,
+      finish;
+    function stop() {
+      if (finish) finish();
+    }
+    app.mount = function (box, done, api) {
+      finish = done;
+      box.style.position = "relative";
+      var head = "Every " + secs.toFixed(1) + "s: " + cmdline;
+      var right = sh.host + ": " + fmtDate(sh.now());
+      htmlEl("div", { style: "white-space: pre; overflow-x: auto;" }, box, head + "   " + right + "\n\n" + text);
+      inp = htmlEl("input", {
+        type: "text",
+        autocomplete: "off",
+        "aria-label": "watch is running: press Ctrl-C to stop",
+        style: "position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px;",
+      }, box);
+      inp.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey && (e.key === "c" || e.key === "C")) || e.key === "q") {
+          e.preventDefault();
+          stop();
+        }
+      });
+      var b = htmlEl("button", { type: "button", class: "nbw-btn" }, box, "Ctrl-C (stop watch)");
+      b.addEventListener("click", stop);
+      box.addEventListener("click", function () {
+        app.focus();
+      });
+      api.say("watch reruns " + cmdline + " every " + secs.toFixed(1) + " s (this practice view shows one refresh). Press Ctrl-C to stop and get the prompt back.");
+    };
+    app.focus = function () {
+      try {
+        inp.focus();
+      } catch (e) {}
+    };
+    app.stop = stop;
+    return app;
+  }
+  def("watch", "rerun a command every few seconds, full screen (watch -n 1 nvidia-smi); Ctrl-C stops it", { n: "seconds between runs" }, function (a, io) {
+    var sh = io.sh;
+    var secs = 2,
+      i = 0;
+    for (; i < a.length && a[i].charAt(0) === "-"; i++) {
+      var m = a[i].match(/^(?:-n|--interval=?)(.*)$/);
+      if (m) {
+        var v = m[1] !== "" ? m[1] : a[++i];
+        if (!/^\d+(\.\d+)?$/.test(v || "")) return io.err("watch: failed to parse argument: '" + v + "'\n"), 1;
+        secs = Math.max(0.1, parseFloat(v));
+      } else if (!/^-[dtc]$/.test(a[i])) return io.err("watch: invalid option -- '" + a[i].slice(1) + "'\n"), 1;
+    }
+    var cmd = a.slice(i).join(" ");
+    if (!cmd) return io.err("Usage:\n watch [options] command\n"), 1;
+    var buf = "";
+    parse(tokenize(cmd)).forEach(function (l) {
+      sh.runPipeline(l.cmds, function (t) {
+        if (t) buf += t;
+      });
+    });
+    if (!io.tty || !sh.takeOver) {
+      io.out(buf);
+      return 0;
+    }
+    sh.takeOver(watchApp(sh, cmd, secs, buf));
+    return 0;
+  });
+
   // ---------- the widget ----------
-  // config: files ({path: content}, adds or replaces files; a path ending in / makes a directory),
-  // cwd (start directory), tasks ([{prompt, hint, check}]).
+  // config: files ({path: content}, adds or replaces files on the starting machine; a path ending in / makes a directory),
+  // cwd (start directory), host ("gpu01", the default, or "laptop": where the terminal starts),
+  // remote_files (like files, for the other machine), tasks ([{prompt, hint, check}]).
   // check: {type: "cwd", path} | {type: "exists", path, kind: "file"|"dir"} | {type: "output_contains", text} | {type: "output_not_contains", text} |
   //        {type: "command_matches", regex} | {type: "file_contains", path, text} | {type: "file_not_contains", path, text}
   //        | {type: "editor_open", path} | {type: "editor_closed"} | {type: "mode", value: "normal"|"insert"|"visual"|...}
   //        | {type: "vim_ex", regex} (the last : command typed in the editor, e.g. "^q!$")
+  //        | {type: "host", value: "laptop"|"gpu01"} | {type: "env", name, value} (an exported variable)
+  //        | {type: "forward", port} (an ssh -L port forward is open) | {type: "tmux", name, attached: true|false}
+  //        | {type: "job_running", in_tmux: true|false, value: false (no job running)}
+  //        exists, file_contains and file_not_contains take an optional host (default: the current machine).
   //        or an array of checks that must all pass.
   window.NBWidgets.register("terminal", function (root, c) {
-    var sh = new Shell({ files: c.files, cwd: c.cwd });
+    var sh = new Shell({ files: c.files, cwd: c.cwd, host: c.host, remote_files: c.remote_files });
     var tasks = Array.isArray(c.tasks) ? c.tasks : [];
     var taskIdx = 0;
     var MAXLINES = 400;
@@ -4598,6 +5885,8 @@
       style: "flex: 1 1 auto; min-width: 4em; border: 0; outline: none; padding: 0; margin: 0; background: transparent; color: inherit; font-family: inherit; font-size: 16px; line-height: inherit;",
     }, inLine);
     var appBox = htmlEl("div", { style: "display: none;" }, term);
+    // tmux's status bar, shown while you are inside a session
+    var statusBar = htmlEl("div", { class: "nbw-c5", "aria-label": "tmux status bar", style: "display: none; white-space: pre; overflow: hidden; margin-top: 0.3rem;" }, term);
     var tools = H.controls(root);
     tools.className += " nbw-buttons";
     var hintBtn = null;
@@ -4660,6 +5949,9 @@
         .join(" ");
       return b;
     }
+    function fsOf(ch) {
+      return ch.host && sh.machines[ch.host] ? sh.machines[ch.host].fs : sh.fs;
+    }
     function checkOne(ch) {
       if (!ch) return false;
       if (Array.isArray(ch))
@@ -4673,7 +5965,7 @@
           var here = walk(sh.fs, sh.cwd, true);
           return sh.cwd === normPath(ch.path, HOME) || !!(r && here && r.real === here.real);
         case "exists":
-          r = walk(sh.fs, normPath(ch.path, HOME), true);
+          r = walk(fsOf(ch), normPath(ch.path, HOME), true);
           if (!r) return false;
           return !ch.kind || (ch.kind === "dir" ? r.node.type === "d" : r.node.type === "f");
         case "output_contains":
@@ -4688,7 +5980,7 @@
           }
         case "file_contains":
         case "file_not_contains":
-          r = walk(sh.fs, normPath(ch.path, HOME), true);
+          r = walk(fsOf(ch), normPath(ch.path, HOME), true);
           var has = !!(r && r.node.type === "f" && r.node.content.indexOf(ch.text) >= 0);
           if (ch.type === "file_contains") return has;
           return !!(r && r.node.type === "f") && !has;
@@ -4699,6 +5991,28 @@
         case "mode":
           // "normal", "insert", "visual", "visual line", "command" (typing after : or /), or "closed"
           return (sh.vim ? sh.vim.mode : "closed") === ch.value;
+        case "host":
+          return sh.host === ch.value;
+        case "env":
+          return !!sh.exported[ch.name] && (ch.value === undefined || sh.env[ch.name] === ch.value);
+        case "forward":
+          return sh.forwards.some(function (f) {
+            return ch.port === undefined || String(f.lport) === String(ch.port);
+          });
+        case "tmux":
+          // a tmux session exists (name optional); attached: true/false if given
+          var found = [];
+          for (var h in sh.machines)
+            for (var nm in sh.machines[h].tmux) if (ch.name === undefined || nm === ch.name) found.push(sh.machines[h].tmux[nm]);
+          return found.some(function (s) {
+            return ch.attached === undefined || s.attached === ch.attached;
+          });
+        case "job_running":
+          // value false: no training job is running; in_tmux: true/false narrows where
+          var jr = sh.jobs.some(function (j) {
+            return j.alive && j.kind === "train" && (ch.in_tmux === undefined || (j.screen !== "main") === ch.in_tmux);
+          });
+          return ch.value === false ? !jr : jr;
         case "vim_ex":
           try {
             return new RegExp(ch.regex).test(sh.lastEx);
@@ -4721,9 +6035,71 @@
         drawTasks();
       }
     }
+    // Each tmux session has its own screen (scrollback); the others are kept as detached fragments.
+    var screens = {},
+      curScreen = "main";
+    function syncScreen() {
+      var k = sh.screenKey();
+      if (k !== curScreen) {
+        var frag = document.createDocumentFragment();
+        while (scroll.firstChild) frag.appendChild(scroll.firstChild);
+        screens[curScreen] = frag;
+        if (screens[k]) scroll.appendChild(screens[k]);
+        delete screens[k];
+        curScreen = k;
+      }
+      sh.deadScreens.forEach(function (d) {
+        delete screens[d];
+      });
+      sh.deadScreens = [];
+      sh.queue.forEach(function (q) {
+        if (q.screen === curScreen) return addText(q.text);
+        var f = screens[q.screen] || (screens[q.screen] = document.createDocumentFragment());
+        lines(q.text).forEach(function (l) {
+          htmlEl("div", {}, f, l === "" ? "\u00a0" : l);
+        });
+      });
+      sh.queue = [];
+      var sess = sh.tmuxNow();
+      statusBar.style.display = sess ? "" : "none";
+      if (sess) {
+        var d = new Date(sh.now());
+        var left = "[" + sess.name + "] 0:" + (sh.ctx.fg ? "python" : "bash") + "*";
+        var right = '"' + sh.host + '" ' + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " " + two(d.getUTCDate()) + "-" + MONTHS[d.getUTCMonth()] + "-" + String(d.getUTCFullYear()).slice(2);
+        statusBar.textContent = left + pad("", Math.max(2, 64 - left.length - right.length)) + right;
+      }
+    }
+    // a running job prints a line every few seconds
+    var timer = null;
+    function stopTimer() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+    function tickNow() {
+      sh.tick();
+      syncScreen();
+      showPrompt();
+      scrollDown();
+      checkTask();
+      if (!sh.running()) stopTimer();
+    }
+    function ensureTimer() {
+      if (!sh.running()) stopTimer();
+      else if (!timer && window.setInterval) timer = window.setInterval(tickNow, 5000);
+    }
+    function afterKey() {
+      syncScreen();
+      say(sh.note);
+      showPrompt();
+      scrollDown();
+      checkTask();
+      ensureTimer();
+    }
     function runLine(line) {
       addLine(sh.prompt() + line);
       var res = sh.run(line);
+      syncScreen();
+      ensureTimer();
       if (sh.clearScreen) clear(scroll);
       res.out.forEach(function (o) {
         addText(o.text);
@@ -4777,7 +6153,8 @@
     };
 
     var hpos = 0,
-      draft = "";
+      draft = "",
+      prefix = false;
     function complete() {
       var v = input.value;
       var caret = input.selectionStart === null || input.selectionStart === undefined ? v.length : input.selectionStart;
@@ -4836,6 +6213,44 @@
     }
     input.addEventListener("keydown", function (e) {
       var k = e.key;
+      if (prefix && k !== "Control" && k !== "Shift") {
+        // the key after tmux's prefix Ctrl-b
+        prefix = false;
+        e.preventDefault();
+        if (k === "d" || k === "D") {
+          var s0 = sh.tmuxDetach();
+          if (s0) {
+            syncScreen();
+            addLine("[detached (from session " + s0.name + ")]");
+            sh.lastOutput = "[detached (from session " + s0.name + ")]\n";
+            sh.note = "Detached: session " + s0.name + " keeps running on " + s0.host + ", and so does anything inside it. tmux attach -t " + s0.name + " gets back to it.";
+            afterKey();
+          }
+        } else say("Ctrl-b " + k + ": in this practice tmux only Ctrl-b d (detach) is simulated.");
+        return;
+      }
+      if (e.ctrlKey && !e.altKey && !e.metaKey && (k === "b" || k === "B") && sh.tmuxNow()) {
+        e.preventDefault();
+        prefix = true;
+        say("tmux prefix Ctrl-b: now press d to detach.");
+        return;
+      }
+      if (e.ctrlKey && !e.altKey && !e.metaKey && (k === "d" || k === "D") && input.value === "") {
+        e.preventDefault();
+        if (!sh.ctx.fg && !sh.pending) runLine("exit");
+        return;
+      }
+      if (e.ctrlKey && !e.altKey && !e.metaKey && (k === "c" || k === "C") && (sh.ctx.fg || sh.pending) && input.selectionStart === input.selectionEnd) {
+        e.preventDefault();
+        addLine(sh.prompt() + input.value + "^C");
+        input.value = "";
+        sh.note = "";
+        if (sh.pending) sh.pending = null;
+        else addText(sh.interrupt() || "");
+        sh.lastOutput = "";
+        afterKey();
+        return;
+      }
       if (e.ctrlKey && !e.altKey && !e.metaKey) {
         if (k === "l" || k === "L") {
           e.preventDefault();
@@ -4886,7 +6301,11 @@
 
     function reset() {
       if (app) closeApp();
+      stopTimer();
       sh.reset();
+      screens = {};
+      curScreen = "main";
+      statusBar.style.display = "none";
       taskIdx = 0;
       hpos = 0;
       clear(scroll);
@@ -4902,5 +6321,11 @@
       return { out: sh.lastOutput, code: res.code, cwd: sh.cwd, task: taskIdx, explain: out.textContent };
     };
     root.nbTermShell = sh;
+    root.nbTermTick = function (n) {
+      for (var i = 0; i < (n || 1); i++) tickNow();
+    };
+    root.nbTermStatus = function () {
+      return statusBar.style.display === "none" ? "" : statusBar.textContent;
+    };
   });
 })();

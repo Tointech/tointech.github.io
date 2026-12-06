@@ -259,6 +259,11 @@ CUDA_VISIBLE_DEVICES=$gpu python train.py
 
 `sort -t, -k2 -n` sorts the lines numerically by the second comma-separated field (memory used), `head -n 1` keeps the least-used GPU, and `cut -d, -f1` keeps its index. On a cluster with a scheduler you never do this: Slurm sets `CUDA_VISIBLE_DEVICES` for you to the GPUs it gave your job ([[Job Schedulers and Slurm]]).
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Show the GPUs and the processes running on them.","hint":"nvidia-smi","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi\\s*$"},{"type":"output_contains","text":"48213"}]},{"prompt":"GPU 1 is busy. Find out who owns its process and how long it has been running.","hint":"ps -o user,pid,etime,cmd -p 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b"},{"type":"output_contains","text":"bob"}]},{"prompt":"Print index, memory used and utilisation of every GPU as CSV.","hint":"nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv","check":[{"type":"command_matches","regex":"--query-gpu=\\S*memory\\.used"},{"type":"command_matches","regex":"--query-gpu=\\S*utilization\\.gpu"},{"type":"command_matches","regex":"--format=csv"}]},{"prompt":"Make only the free GPU visible to programs you start from this shell.","hint":"export CUDA_VISIBLE_DEVICES=0","check":{"type":"env","name":"CUDA_VISIBLE_DEVICES","value":"0"}},{"prompt":"Check with PyTorch how many GPUs it now sees, and which.","hint":"python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\"","check":[{"type":"command_matches","regex":"^\\s*python3?\\s+-c"},{"type":"output_contains","text":"1 NVIDIA"}]},{"prompt":"Try to stop the process on GPU 1.","hint":"kill 48213","check":[{"type":"command_matches","regex":"^\\s*kill\\b.*48213"},{"type":"output_contains","text":"Operation not permitted"}]}]}'></div>
+<figcaption>Try it: a simulated shared server with two GPUs, one of them taken by another user. Watch it with nvidia-smi, gpustat or watch -n 1 nvidia-smi (Ctrl-C stops it), then pick the free GPU for your own work.</figcaption>
+</figure>
+
 ## Memory that does not come back
 
 ### PyTorch's caching allocator
