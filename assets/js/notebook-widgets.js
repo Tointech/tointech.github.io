@@ -1295,6 +1295,9 @@
       var name = el.getAttribute("data-widget");
       if (!W[name]) return;
       el.setAttribute("data-ready", "1");
+      // The site's MathJax treats $...$ as inline math anywhere on the page. Widgets print their own text
+      // (shell prompts like "~$", $HOME, awk '{print $3}'), so keep MathJax out of them.
+      el.classList.add("mathjax_ignore", "tex2jax_ignore");
       var cfg = {};
       try {
         cfg = JSON.parse(el.getAttribute("data-config") || "{}");
