@@ -11,9 +11,9 @@ book_icon_svg: '<svg class="nb-icon" viewBox="0 0 24 24" fill="none" stroke="cur
 # folders not listed here still work and use their folder name and a grey colour.
 #
 # Colours: a colour-blind-safe set, checked against the light (#ffffff) and dark (#1c1c1d)
-# page backgrounds; `color` is for light mode, `color_dark` for dark mode. Only these three are safe
-# side by side in a graph. If you add more categories, prefer subfolders inside these three,
-# or reuse grey for a fourth.
+# page backgrounds; `color` is for light mode, `color_dark` for dark mode.
+# The fourth (magenta, Practice) was checked against the other three with the
+# dataviz palette validator (all pairs, light and dark); prefer subfolders over a fifth category.
 # `chapters:` sets the order of subfolders (chapters of the book; others follow A–Z), and
 # `chapter_titles:` optionally names a chapter (default: the folder name, e.g. deep-learning -> Deep learning).
 # Parts follow the order of the categories below.
@@ -46,8 +46,8 @@ categories:
       scaling: Training and serving at scale
   research:
     label: Practice
-    color: "#7a7a7a"
-    color_dark: "#9a9a9a"
+    color: "#c2449f"
+    color_dark: "#c2449f"
     chapters: [experiments, data-reliability, linux, gpu-server, tools]
     chapter_titles:
       experiments: Running experiments
