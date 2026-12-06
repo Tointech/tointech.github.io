@@ -18,6 +18,12 @@ Is that necessary? A token in a Python file and a token in a French poem probabl
 
 The idea is old. Jacobs, Jordan, Nowlan and Hinton (1991) trained several "local experts" and a gating network that weighted their outputs, a learned version of the mixture models in [[Gaussian Mixture Models and EM]]. Their gate was soft: every expert ran on every input, so nothing was saved. The modern version makes the gate **sparse**. Shazeer and colleagues (2017) put a layer with thousands of experts, of which only a few run per token, between LSTM layers; GShard (2020) and the Switch Transformer (2021) brought it into Transformers, where it replaces the MLP sublayer.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mixture-of-experts-shazeer-scaling.png" alt="Two log-scale line plots of test perplexity. Left, against model parameters from 10 million to 10 billion at fixed compute: a baseline marker near 45, flat MoE models falling from 45 to about 36, hierarchical MoE models continuing down to about 34. Right, against computational budget from about 2 million to 100 million operations per timestep: LSTM models fall from about 54 to 35, MoE models lie well below them, from about 34 to 28." width="680" loading="lazy">
+<figcaption>Figure 1. The first large sparse MoE, on a 1-billion-word language-modelling benchmark (lower perplexity is better). Left: at a fixed cost of about 8 million operations per token, going from 4 to 4,096 experts multiplies the parameter count by several hundred and lowers test perplexity from about 45 to 34. Right: at every compute budget, 4-billion-parameter MoE models (green) beat dense LSTMs (blue) of the same cost.
+<span class="nb-credit">Reproduced from Shazeer et al. (2017), <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>, Fig. 2.</span></figcaption>
+</figure>
+
 ## The MoE layer
 An MoE layer holds $$E$$ expert networks $$\mathrm{FFN}_1, \dots, \mathrm{FFN}_E$$, each an ordinary Transformer MLP with its own weights, and a **router** (or gate), a single matrix $$W_r \in \mathbb{R}^{E \times d}$$. For a token with hidden vector $$x \in \mathbb{R}^d$$:
 
@@ -90,7 +96,7 @@ Only the $$k$$ chosen experts are evaluated; the other $$E - k$$ cost nothing fo
 <line class="ax" x1="506" y1="160" x2="535" y2="160"/><text class="t" x="540" y="165">yₜ</text>
 <text class="ts" x="262" y="30">top-2, renormalized: 0.422/(0.422+0.256) = 0.62</text>
 </svg>
-<figcaption>Figure 1. One token through a top-2 MoE layer with 8 experts. The router turns the token into 8 probabilities; only the two largest experts (2 and 5) run, and their outputs are mixed with the renormalized weights 0.62 and 0.38. The layer holds 8 MLPs of parameters but spends the compute of 2.</figcaption>
+<figcaption>Figure 2. One token through a top-2 MoE layer with 8 experts. The router turns the token into 8 probabilities; only the two largest experts (2 and 5) run, and their outputs are mixed with the renormalized weights 0.62 and 0.38. The layer holds 8 MLPs of parameters but spends the compute of 2.</figcaption>
 </figure>
 
 ### Routing one token by hand
@@ -167,6 +173,12 @@ C = \mathrm{CF} \cdot \frac{k T}{E},
 $$
 
 where the **capacity factor** CF is a little above 1. A token routed to an expert whose buffer is full is **dropped** by that expert: it skips the MLP and continues through the residual connection unchanged, which is harmless now and then but loses information if it happens often.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mixture-of-experts-capacity-factor.svg" alt="Left, a terminology panel defining experts, expert capacity as tokens per batch divided by number of experts times capacity factor, and capacity factor. Middle, capacity factor 1.0: six coloured tokens on device 0 are routed by arrows to three experts on devices 0 to 2, each with two slots; three tokens choose expert 1, so one arrow is drawn red and dashed. Right, capacity factor 1.5: each expert has three slots, all tokens fit, and several slots are empty." width="680" loading="lazy">
+<figcaption>Figure 3. Capacity factor with top-1 routing: six tokens, three experts on three devices. With CF = 1.0 (middle) each expert has 6/3 = 2 slots; three tokens pick expert 1, so one overflows (red dashed line) and is dropped. With CF = 1.5 (right) each expert has 3 slots and nothing is dropped, but the empty slots (white) are padding that still costs memory and compute.
+<span class="nb-credit">Reproduced from Fedus, Zoph and Shazeer (2021), <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>, Fig. 3.</span></figcaption>
+</figure>
 
 **How big must CF be?** Take $$T = 4096$$ tokens, $$E = 64$$, $$k = 2$$. The mean load is $$8192 / 64 = 128$$ slots, and CF = 1.25 gives $$C = 160$$. Even with *perfectly* uniform random routing, loads fluctuate: each expert's load is roughly binomial with standard deviation $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$, and the busiest of 64 experts sits near the mean plus about $$\sqrt{2 \ln 64} \approx 2.9$$ standard deviations. A simulation of this case gives a busiest expert of about 155 slots on average (5th–95th percentile 148–164), so even ideal routing needs CF ≈ 1.2 to avoid most drops; real routers are less even. A larger CF wastes compute and memory on padding; a smaller one drops tokens. Training commonly uses CF between 1 and 2, and evaluation a larger value.
 

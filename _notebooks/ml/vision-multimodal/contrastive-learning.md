@@ -64,6 +64,12 @@ Why the name, and what does the loss estimate? At chance (all similarities equal
 ## Batch size: why more negatives help
 Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Grouped bar chart of top-1 accuracy (50 to 70 percent) against training epochs from 100 to 1000, with six bars per group for batch sizes 256 to 8192. At 100 epochs accuracy rises from about 57.5 for batch 256 to about 64.8 for batch 8192; at 1000 epochs all batch sizes lie between about 67 and 69." width="560" loading="lazy">
+<figcaption>Figure 1. Batch size in SimCLR: linear-evaluation top-1 accuracy on ImageNet (ResNet-50) for batch sizes 256 to 8192 and 100 to 1000 training epochs. Larger batches, with more negatives per anchor, help most when training is short (about 57.5% against 64.8% at 100 epochs); with longer training the gap narrows, since more epochs also show each image more negatives.
+<span class="nb-credit">Reproduced from Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption>
+</figure>
+
 A consequence: do not compare losses across batch sizes or temperatures. The chance level $$\log(K+1)$$ moves with $$K$$; compare linear-probe accuracy instead.
 
 Large-batch training across GPUs must gather embeddings from every device so that each anchor sees all negatives ([[Collective Communication]]).
@@ -101,7 +107,7 @@ $$
 <text class="ts" x="478" y="104">pull together</text><text class="ts" x="478" y="119">(positive pair)</text>
 <text class="ts" x="20" y="210">Every other view in the batch is a negative: push zᵢ away from those 2N − 2 points.</text>
 </svg>
-<figcaption>Figure 1. The SimCLR recipe. Two random augmentations of the same image go through the same encoder f and projection head g; the loss pulls the two outputs together and pushes them away from all other views in the batch. After training, g is discarded and h = f(x) is the representation.</figcaption>
+<figcaption>Figure 2. The SimCLR recipe. Two random augmentations of the same image go through the same encoder f and projection head g; the loss pulls the two outputs together and pushes them away from all other views in the batch. After training, g is discarded and h = f(x) is the representation.</figcaption>
 </figure>
 
 **What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
@@ -114,6 +120,12 @@ So do not use the projection output downstream: $$z$$ is tuned to be invariant t
 
 ## Beyond SimCLR: queues and teachers
 Other families keep the idea but change the negatives: MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch; BYOL and DINO drop negatives altogether and avoid collapse with a teacher network.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Diagram: x-query goes through an encoder to q; keys x0, x1, x2 and more go through a momentum encoder to k0, k1, k2 held in a queue; q and the keys meet in a similarity that feeds a contrastive loss, with gradient arrows only on the query side." width="320" loading="lazy">
+<figcaption>Figure 3. MoCo. The query (one view of an image) passes through the encoder being trained. The keys, its positive partner and many negatives, come from a momentum encoder, a slowly updated moving average of the query encoder that receives no gradient, and are kept in a queue spanning many past batches. The queue gives many negatives without a huge batch, and the slow encoder keeps the queued keys comparable.
+<span class="nb-credit">Reproduced from He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
+</figure>
 
 ## Contrastive encoders in later chapters
 - [[CLIP]] is InfoNCE where the two "views" are an image and its caption, applied in both directions.

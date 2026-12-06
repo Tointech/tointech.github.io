@@ -76,6 +76,12 @@ Over NVLink within one A100 server (about 300 GB/s in each direction per GPU) th
 ### Overlapping communication with the backward pass
 The backward pass produces gradients layer by layer, from the last layer to the first. The gradient of the last layer is final long before the first layer's gradient exists. DDP exploits this: it groups parameters into **buckets** (25 MB by default in PyTorch) in reverse order and launches the all-reduce of a bucket as soon as all of its gradients are ready, while the backward pass keeps computing earlier layers. Bucketing balances two costs: one all-reduce per tensor would pay the fixed latency of a collective thousands of times, while one all-reduce for everything could only start after the backward pass ends.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Two timelines of one training step for a three-layer model. Top: GPU computation runs forward 0, 1, 2 and backward 2, 1, 0, while a communication row below shows many small all-reduce blocks, one per gradient tensor, starting during the backward pass and continuing after it. Bottom: the same computation, with only three larger all-reduce blocks, one per layer bucket, each starting as soon as that layer's backward finishes and the last ending shortly after the backward pass." width="640" loading="lazy">
+<figcaption>Figure 1. Overlapping the all-reduce (purple) with the backward pass (orange) for a model of three layers. Top: an all-reduce per gradient tensor starts as soon as that tensor is ready, so most communication already hides behind the backward pass, but as many small collectives that each pay the fixed latency. Bottom: buckets group the gradients into one all-reduce per layer, fewer and larger messages, so communication finishes sooner and the optimizer step can start earlier.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Data Parallelism". Apache-2.0.</span></figcaption>
+</figure>
+
 With enough compute per step, all communication except the last bucket hides behind the backward pass. **Gradient accumulation** helps in the same direction: run several micro-batches, accumulate their gradients locally (in PyTorch, inside `no_sync()`), and all-reduce once. Compute per step grows, communication does not.
 
 ## Where the memory goes
@@ -188,7 +194,7 @@ The ZeRO idea (Zero Redundancy Optimizer) is to keep the data-parallel computati
 <rect class="f3" fill-opacity="0.5" x="596.0" y="239" width="25.0" height="14"/>
 <text class="ts" x="487" y="261">16N/4 bytes</text>
 </svg>
-<figcaption>Figure 1. Four-way data parallelism. Top: in DDP every GPU holds the full weights W, gradients G and Adam state (16N bytes) and works on its own shard of the batch; a ring all-reduce averages G. Bottom: with ZeRO-3 (FSDP) GPU k owns only the k-th quarter of each, 16N/4 bytes, and the full weights of a layer exist only briefly while that layer runs.</figcaption>
+<figcaption>Figure 2. Four-way data parallelism. Top: in DDP every GPU holds the full weights W, gradients G and Adam state (16N bytes) and works on its own shard of the batch; a ring all-reduce averages G. Bottom: with ZeRO-3 (FSDP) GPU k owns only the k-th quarter of each, 16N/4 bytes, and the full weights of a layer exist only briefly while that layer runs.</figcaption>
 </figure>
 
 - **Stage 1** shards the optimizer state: the gradient all-reduce becomes a reduce-scatter (each GPU gets the summed gradient of its own slice and updates it) plus an all-gather of the new weights, the same bytes as an all-reduce. Memory per GPU: $$4N + 12N/p$$.
@@ -209,6 +215,14 @@ $$
 With 1,024 GPUs and even one 4096-token sequence each, $$B$$ is already 4M tokens. Larger batches give less noisy gradients, but beyond some size (the *critical batch size*, which depends on the task and grows during training) they stop reducing the number of steps needed, so extra GPUs buy no extra speed. The learning rate and warmup usually have to be retuned when $$B$$ changes ([[Stochastic Gradient Descent]]).
 
 **Communication across nodes.** Within a server, NVLink makes the all-reduce cheap. Between servers it crosses the network, roughly an order of magnitude slower per GPU. Big runs therefore often use *hybrid* sharding: ZeRO-3 inside a node, where all-gathers are fast, and plain replication across nodes, where only gradients are exchanged.
+
+Figure 3 shows two of these limits in a measurement: memory per GPU does not shrink as replicas are added, and beyond a few nodes the all-reduce eats into throughput.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/data-parallelism-scaling-limits.svg" alt="Two panels against data-parallel degree 8, 16, 32, 64, 128 and 256. Left: bars of throughput in tokens per second per GPU fall from about 40,000 to about 15,700, with drops of 6.3, 6.0, 12.0, 15.0 and 40.6 percent marked. Right: memory usage per GPU stays flat at about 36.7 GB." width="680" loading="lazy">
+<figcaption>Figure 3. Measured data-parallel scaling of one training setup from 8 to 256 GPUs. Left: throughput per GPU drops slowly up to 32 GPUs and then faster, losing 40% between 128 and 256, as the gradient all-reduce over the network stops hiding behind compute. Right: memory per GPU does not change at all, because every replica holds the full model and its own activations.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Data Parallelism". Apache-2.0.</span></figcaption>
+</figure>
 
 **One layer must still fit.** ZeRO-3 gathers a whole layer's weights on every GPU, and every GPU computes every layer for its own examples. When single matmuls get too big or too slow for one GPU, the model itself must be split, which is [[Tensor and Pipeline Parallelism]]. In practice the three are combined, with data parallelism as the outermost dimension because it communicates least often.
 

@@ -145,10 +145,24 @@ $$
 
 which for $$s = d = 4096$$ is $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) call this **selective activation recomputation**: recompute only the attention core and store everything else, which removes the $$5as^2b$$ term for a few percent of extra compute instead of 33%. Combined with tensor and sequence parallelism of degree $$t$$, which split the remaining $$34\,sbd$$ across GPUs, they bring per-layer activations to $$34\,sbd / t$$. [[FlashAttention]] does the same recomputation inside its backward kernel, so with it the attention scores are never stored to begin with.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Block diagram of a self-attention layer: input X, a linear layer XW producing Q, K and V, a matrix product of Q and K, softmax, dropout, and a product with V giving output Y. A red dashed outline encloses Q, K, V, the two products, softmax and dropout." width="600" loading="lazy">
+<figcaption>Figure 2. The region of a self-attention block that selective recomputation drops (red dashed line): the score matmul, softmax, dropout and the product with V. These produce the s × s tensors of the 5as²b term but cost little to recompute from the stored Q, K and V; the linear projection outside the region is kept.
+<span class="nb-credit">Reproduced from Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption>
+</figure>
+
 ### Pointwise ops
 Within the remaining $$34\,sbd$$, some tensors are outputs of matmuls (Q, K, V, the attention output, the MLP's up-projection), and recomputing them means redoing a matmul. Others come from pointwise ops on tensors that are stored anyway: GELU's output (8 of the 34) from GELU's input, the two LayerNorm outputs that feed the matmuls (4) from the LayerNorm inputs, and the dropout masks (2) from the saved random-number-generator state. Recomputing these 14 costs a negligible number of FLOPs and cuts per-layer storage from $$34\,sbd$$ to about $$20\,sbd$$.
 
 This "save the matmul outputs, recompute the pointwise ops" policy is what JAX offers as `jax.checkpoint` with `policy=jax.checkpoint_policies.checkpoint_dots`, what recent PyTorch versions allow through per-op selective checkpointing policies, and roughly what the partitioner of `torch.compile` chooses on its own when it fuses pointwise ops ([[Kernels and Compilers]]).
+
+Figure 3 compares the three policies for an 8B model as the sequence grows.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Three panels of stacked bars for an 8B model at sequence lengths 1024, 2048, 4096 and 8192, titled Recomputation None, selective and full. Each bar stacks model parameters, gradients and optimizer states, about 100 GB together, plus activations in orange; a red line marks 80 GB. With no recomputation activations grow to about 350 GB at 8192 tokens; with selective recomputation they stay below about 35 GB; with full recomputation they are barely visible." width="680" loading="lazy">
+<figcaption>Figure 3. Estimated memory of an 8B model (no sharding) against sequence length under three recomputation policies. Without recomputation the activations (orange) grow quadratically with the sequence because of the attention scores and dominate at 8192 tokens. Selective recomputation removes that term and leaves a small, linearly growing remainder; full recomputation removes almost all activation memory, at the cost of a whole extra forward pass. The parameters, gradients and optimizer states alone already exceed the 80 GB line, which is what [[ZeRO and FSDP]] addresses.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption>
+</figure>
 
 ## In PyTorch
 The basic API wraps a module call:

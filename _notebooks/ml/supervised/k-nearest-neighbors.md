@@ -81,6 +81,14 @@ kNN has no weights to learn; everything it knows about similarity is in the dist
 
 **Irrelevant features hurt.** Every feature contributes to the distance whether or not it predicts the label. Add 20 pure-noise features and the true signal is a small part of each distance, so the neighbours become nearly random. Feature selection, or learning a representation in which distance means something, is what makes kNN work in practice.
 
+Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that images close on the page are close in L2 distance between their pixel values. The neighbourhoods follow overall colour and background (blue skies, green grass, dark scenes), not the object class, so a pixel-space kNN classifier mostly votes on background.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/k-nearest-neighbors-cifar10-pixel-tsne.jpg" alt="Several hundred small CIFAR-10 thumbnails (cars, trucks, ships, planes, horses, dogs, cats, birds, frogs) arranged in a two-dimensional cloud on a black background. Images with similar colours sit together: bright and sky-blue images in one area, green outdoor scenes in another, dark images in another, with different object classes mixed within each area." width="640" loading="lazy">
+<figcaption>Figure 2. CIFAR-10 images embedded in two dimensions with t-SNE so that nearby images are close in L2 pixel distance. Look within any small patch: it mixes cars, animals and planes that share a colour scheme or background, which is exactly what a kNN classifier on raw pixels would treat as "similar".
+<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, "k-Nearest Neighbor Classifier". MIT.</span></figcaption>
+</figure>
+
 ### The curse of dimensionality
 
 In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube $$[0, 1]^d$$. To capture a fraction $$r$$ of the data, a smaller cube needs volume $$r$$, so edge length $$r^{1/d}$$. For 1% of the data ($$r = 0.01$$): edge 0.1 in $$d = 2$$, but $$0.01^{1/10} = 0.63$$ in $$d = 10$$ and $$0.01^{1/100} = 0.95$$ in $$d = 100$$. The "neighbourhood" of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.

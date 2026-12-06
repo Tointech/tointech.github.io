@@ -181,6 +181,12 @@ $$
 
 For a fixed $$\epsilon$$, the path from $$\phi$$ through $$\mu$$ and $$\sigma$$ to $$z$$ to the loss is an ordinary differentiable graph, and [[Backpropagation]] handles it: $$\partial z / \partial \mu = 1$$ and $$\partial z / \partial \sigma = \epsilon$$. The alternative, the score-function estimator used in [[Policy Gradients]], also works for non-differentiable samples but has much higher variance.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Two computation graphs. Left, 'Original form': deterministic diamonds phi and x point to a random blue circle z distributed as q of z given phi and x, which points to f. Right, 'Reparameterised form': phi, x and a random blue circle epsilon distributed as p of epsilon point to a deterministic diamond z equal to g of phi, x and epsilon, which points to f; red arrows labelled Backprop show the gradient of f with respect to z passing on to phi." width="560" loading="lazy">
+<figcaption>Figure 2. Why the trick lets gradients through. Left: z is a random node (blue circle) drawn from q(z | φ, x), and a sample has no derivative with respect to φ. Right: the randomness is moved into a separate input ε ~ p(ε), so z = g(φ, x, ε) is a deterministic node (gray diamond) and backpropagation carries ∂f/∂z on to the encoder parameters φ (red). For the Gaussian encoder, g is μ + σ ⊙ ε.
+<span class="nb-credit">Reproduced from Diederik P. Kingma, NIPS 2015 workshop slides, via Lilian Weng (2018), <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>.</span></figcaption>
+</figure>
+
 **One training step**, then: encode $$x$$ to $$(\mu, \log \sigma^2)$$; draw $$\epsilon$$; set $$z = \mu + \sigma \odot \epsilon$$; decode to $$\hat{x}$$; loss $$=$$ reconstruction error $$+$$ the closed-form KL; backpropagate into both networks.
 
 ## What VAEs are good and bad at

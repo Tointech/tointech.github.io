@@ -255,6 +255,12 @@ Every file access becomes a network round trip, so it is fine for browsing plots
 
 The VS Code **Remote-SSH** extension reads your `~/.ssh/config`, connects to a host, installs a small VS Code server in `~/.vscode-server` on the remote machine, and runs the language server, Python extension and terminals *there*. The editor window on your laptop is only the display. You edit remote files at local speed and the Python interpreter, linting and debugging use the server's environment.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/ssh-vscode-remote-architecture.png" alt="Two boxes. Left, Local OS: VS Code containing two Theme/UI Extension blocks. Right, Remote Machine / VM: VS Code Server containing two Workspace Extension blocks, with arrows to Source Code, Terminal Processes, Running Application and Debugger. An arrow labelled SSH Tunnel connects the local VS Code to the VS Code Server." width="600" loading="lazy">
+<figcaption>Figure 2. Where the pieces of Remote-SSH run. Only the window and UI-only extensions (themes, keymaps) stay on the laptop; the VS Code server, the workspace extensions (Python, linters, debuggers), the files, the terminals and the running program all live on the remote machine, reached through one SSH tunnel.
+<span class="nb-credit">From Microsoft, <a href="https://code.visualstudio.com/docs/remote/ssh">Remote Development using SSH</a>, Visual Studio Code documentation. CC BY 3.0 US.</span></figcaption>
+</figure>
+
 Things to know:
 
 - It needs the same working SSH setup as above (keys, ProxyJump). If `ssh gpu01` works in a terminal, VS Code will work.

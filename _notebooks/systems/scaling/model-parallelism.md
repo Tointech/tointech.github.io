@@ -102,6 +102,12 @@ so the GPUs would have to all-reduce *before* the nonlinearity, then again after
 ### Attention: split by heads
 [[Attention#Multi-head attention|Multi-head attention]] is already split for us: each head has its own query, key and value projections and computes its softmax independently. So give each GPU $$h/t$$ of the heads. The $$W_Q, W_K, W_V$$ projections are split by columns (the columns of one head stay together), every GPU runs attention for its own heads with no communication, and the output projection $$W_O$$ is split by rows, followed by one all-reduce. It is exactly the MLP pattern, with "attention over my heads" playing the role of the elementwise nonlinearity.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/model-parallelism-attention-heads.png" alt="Diagram of self-attention split across two GPUs. Each GPU takes the full input X, computes its own Q, K and V (Q1, K1, V1 on GPU 1 and Q2, K2, V2 on GPU 2), then softmax, dropout and the product with V to get Y1 or Y2, multiplies by its slice of the output matrix B to get Z1 or Z2, and the two partial outputs meet in an AllReduce before a final dropout produces Z on both GPUs." width="680" loading="lazy">
+<figcaption>Figure 2. Self-attention split by heads on two GPUs. Each GPU computes Q, K and V for its own heads (column-split projections), runs softmax and dropout on its own score matrices, and multiplies its partial output Y<sub>k</sub> by its rows B<sub>k</sub> of the output projection. The only communication is the all-reduce that sums Z<sub>1</sub> + Z<sub>2</sub>, the same pattern as the MLP of Figure 1.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
+</figure>
+
 This puts a constraint on $$t$$: the number of heads must be divisible by it. With [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] the binding number is the KV heads. Llama 2 70B has 64 query heads but only 8 KV heads, so tensor parallelism up to 8 splits them cleanly; beyond 8, KV heads must be replicated on several GPUs.
 
 ### Communication per layer
@@ -144,6 +150,14 @@ Now compare it with the hardware's ratio, peak FLOP/s divided by link bandwidth,
 - **One InfiniBand link between servers** (200 Gb/s, about 25 GB/s): $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs per byte. Now communication takes about 3.6× longer than compute.
 
 Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication.
+
+Figure 3 shows the rule in a measurement on servers of 8 GPUs.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/model-parallelism-tp-scaling.svg" alt="Two bar charts against tensor-parallel degree 2, 4, 8, 16 and 32 for a 3B model. Left: throughput in tokens per second per GPU falls from about 13,900 to 12,400, 10,900, 6,200 and 2,100, with drops of 10.8, 12.2, 42.7 and 65.6 percent marked. Right: the maximum batch size grows from 3 to 8, 12, 16 and 20." width="680" loading="lazy">
+<figcaption>Figure 3. Measured tensor-parallel scaling of a 3B model. Left: throughput per GPU drops by about 11–12% per doubling up to t = 8, while the all-reduces stay on NVLink, then by 43% at t = 16 and 66% at t = 32, once they cross the network between servers. Right: the reward is memory, since each GPU holds a smaller share of the weights and activations, so the largest batch that fits grows with t.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
+</figure>
 
 ## Pipeline parallelism
 The other cut is between layers. With $$p$$ **stages**, GPU $$k$$ holds layers $$kL/p$$ to $$(k+1)L/p - 1$$. It receives activations from stage $$k-1$$, runs its layers and sends the result to stage $$k+1$$; the backward pass flows the other way. Communication is point-to-point and small, one $$b \cdot s \cdot d$$ activation per boundary, so stages can sit on different servers.
@@ -199,7 +213,7 @@ Done naively, only one stage works at a time: stage 2 waits for stage 1's forwar
 <text class="ts" x="616" y="172" text-anchor="end">grey = idle (bubble): 3 of 7 slots per GPU</text>
 <text class="ts" x="70" y="18">blue: forward of micro-batch j · green: backward</text>
 </svg>
-<figcaption>Figure 2. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
+<figcaption>Figure 4. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
 </figure>
 
 **Deriving the bubble.** Let one micro-batch take $$t_f$$ for the forward pass and $$t_b$$ for the backward pass on one stage. The first micro-batch reaches the last stage after $$(p-1)t_f$$; the last stage then needs $$m\,t_f$$ for its forwards. The backward pass mirrors this. Total time for one batch:
@@ -218,6 +232,12 @@ With $$p = 4$$: $$m = 4$$ gives $$3/7 \approx 43\%$$ idle, $$m = 8$$ gives $$3/1
 
 ### 1F1B: the same bubble, less memory
 GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$. **Interleaved** schedules go further: each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/model-parallelism-1f1b-interleaved.png" alt="Two pipeline timelines on 4 GPUs, with numbered forward (teal) and backward (pink) blocks and grey idle blocks. Top: 1F1B, where each GPU does a few forwards and then alternates one forward and one backward. Bottom: interleaved 1F1B, where forwards and backwards for the first and last layers of each GPU are shown in four shades and the blocks are half as long." width="680" loading="lazy">
+<figcaption>Figure 5. Pipeline schedules on 4 GPUs; numbers are micro-batch IDs, grey is idle time. Top: 1F1B. After a warm-up of a few forwards, each GPU alternates one forward and one backward, so only a few micro-batches have activations in flight at once. Bottom: interleaved 1F1B with v = 2. Each GPU holds two chunks of layers (dark: its first chunk, light: its second), so every block is half as long and the warm-up and drain take less time.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Pipeline Parallelism". Apache-2.0.</span></figcaption>
+</figure>
 
 Pipelines also need balanced stages. The embedding and output layers (a $$V \times d$$ matrix each, plus the softmax over the vocabulary) make the first and last stage heavier, and the slowest stage sets the pace for all.
 

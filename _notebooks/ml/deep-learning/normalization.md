@@ -61,6 +61,14 @@ With the small scale, every layer halves the variance: by layer 10 all values si
 
 The gradients behave the same way, because the backward pass multiplies by the same weight matrices (transposed). A network whose activations vanish also has vanishing gradients in its early layers, and one whose activations explode produces infs and NaNs. Neither trains. The rest of this note is about the two tools that prevent this: choosing the weight scale at the start (**initialization**) and re-standardizing activations during training (**normalization**).
 
+Figure 2 shows both passes for a deeper, narrower network (50 layers of 100 ReLU units, weight variance $$\sigma^2$$ fixed in advance). The forward variance changes by the same factor at every layer, so it moves in a straight line on a log scale. The backward pass then carries the trend on in the same direction: gradients reaching the first layers are tens of orders of magnitude off unless $$\sigma^2 = 2/100 = 0.02$$, the He value.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/normalization-variance-forward-backward.png" alt="Two plots on a log vertical axis from 10 to the minus 100 to 10 to the 100, horizontal axis layer 0 to 50. Left, forward pass: variance of the hidden units as straight arrows from layer 0 to 50 for weight variances 1.0, 0.1, 0.02, 0.01 and 0.001; larger variances rise, smaller ones fall, 0.02 stays flat. Right, backward pass: gradient variance as arrows running from layer 50 back to layer 0, each continuing the trend of its forward line, with 0.02 again flat." width="620" loading="lazy">
+<figcaption>Figure 2. A 50-layer ReLU network with 100 units per layer and weights of variance σ² from 0.001 to 1.0 (log vertical axes). (a) Variance of the activations along the forward pass. (b) Variance of the gradients along the backward pass (solid arrows, from layer 50 back to layer 0; the dashed lines repeat the forward pass). Only σ² = 0.02 = 2/n, He initialization, keeps both flat.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 7.7. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 ## Variance bookkeeping for one layer
 Why does the variance change by a fixed factor per layer? Take one linear layer $$z = W h$$ with input $$h \in \mathbb{R}^{n}$$. Assume the weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma_w^2$$, and independent of $$h$$. One output is a sum of $$n$$ terms:
 
@@ -173,6 +181,14 @@ The variants differ only in which axes the mean and variance are taken over. For
 | LayerNorm | all features of one example (one token) | no | Transformers, RNNs |
 | GroupNorm | groups of channels (and spatial), per example | no | CNNs with small batches, diffusion U-Nets |
 | RMSNorm | features of one token, no mean | no | modern LLMs |
+
+Figure 3 draws the same choices on an activation tensor with a batch axis, a channel axis and a position axis: the shaded cells are the ones averaged together to produce one mean and one variance.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/normalization-batch-layer-group-norm.png" alt="Five cubes of grey cells with axes labelled position, channel and batch index, each with a different block shaded orange. BatchNorm: one channel across all batch members and positions. GhostNorm: one channel across part of the batch. LayerNorm: all channels and positions of one batch member. GroupNorm: a group of channels for one batch member. InstanceNorm: one channel of one batch member." width="640" loading="lazy">
+<figcaption>Figure 3. Which entries share statistics. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, over a sub-batch. (c) LayerNorm: one example, across all channels and positions. (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.14 (adapted there from Wu and He, 2018). CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 ## The gradient through a normalization layer
 Normalization also changes the backward pass, in a way worth seeing once. Let $$\hat{x} = (x - \mu)/\sigma$$ over $$d$$ coordinates and let $$g = \partial L / \partial \hat{x}$$ be the incoming gradient. Differentiating through $$\mu$$ and $$\sigma$$ (both depend on every $$x_i$$) gives

@@ -178,6 +178,14 @@ $$
 
 The first term is linear in sequence length; the second, from the attention matrices, is quadratic and dominates at long context. Modern practice changes the details but not the picture. [[FlashAttention]] recomputes the scores in the backward pass instead of storing them, which removes the $$5as^2b$$ term; runs without dropout drop the masks; SwiGLU changes the MLP count a little. **Activation checkpointing** goes further: it stores only each layer's input ($$2sbd$$) and recomputes the rest during the backward pass, at the price of one extra forward pass.
 
+The terms do not all exist at the same time. Figure 3 is a memory profile of real training steps: weights stay for the whole run, activations rise during the forward pass and are freed as the backward pass consumes them, gradients build up during the backward pass, and the optimizer state appears at the first optimizer step and then stays.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transformer-flops-memory-memory-profile.png" alt="Stacked area plot of GPU memory in GB against time in seconds over the first four training steps of Llama 1B. A constant teal band of parameters sits at the bottom; a pink optimizer-state band appears after the first step and stays; in each step a lilac activation area jumps to a peak at the start of the step and steps down during the backward pass while orange gradient blocks grow; markers label the forward, backward and optimizer phases; horizontal lines mark the maximum memory reserved and requested, near 64 and 60 GB." width="680" loading="lazy">
+<figcaption>Figure 3. Measured GPU memory during the first four training steps of a 1B-parameter Llama model. The first step differs from the others (warm-up allocations, and no optimizer state yet). From the second step on, the pattern repeats: parameters (teal) and optimizer state (pink) are constant, activations (lilac) peak at the end of the forward pass and shrink through the backward pass while gradients (orange) build up, then the optimizer step runs. The peak is set by activations, not by the 16 bytes per parameter.
+<span class="nb-credit">From Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Memory usage in transformers". Apache-2.0.</span></figcaption>
+</figure>
+
 ## A 7B model by hand
 Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\text{head}} = 128$$, and a vocabulary of $$V = 32{,}000$$.
 

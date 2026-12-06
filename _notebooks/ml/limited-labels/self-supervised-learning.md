@@ -30,6 +30,14 @@ The first deep SSL methods for images (2015 to 2018) invented a puzzle and train
 - **Rotation** (Gidaris et al.): rotate the photo by 0°, 90°, 180° or 270° and predict the angle, a 4-way classification. To know which way is up, the network must recognise objects: sky above, feet below, text left to right.
 - **Colorization**: predict the colour channels from the grayscale image.
 
+Figure 1 shows the rotation task: the labels 0 to 3 come from the transformation applied, not from any annotator.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/self-supervised-learning-rotation-pretext.png" alt="Diagram: one photo of a blue bird on a branch is rotated by 0, 90, 180 and 270 degrees, giving four images X0 to X3. Each rotated image goes through the same ConvNet model F, and the objective for each is to maximise the probability of the correct rotation class, y = 0, 1, 2 or 3." width="600" loading="lazy">
+<figcaption>Figure 1. The rotation pretext task. Each training image is rotated by one of four angles and the network is trained, with ordinary cross-entropy, to say which one was applied. Telling an upside-down bird from an upright one requires knowing what birds, branches and sky look like, so the features learned for this 4-way puzzle are useful for recognition.
+<span class="nb-credit">Reproduced from Gidaris, Singh &amp; Komodakis (2018), <a href="https://arxiv.org/abs/1803.07728">Unsupervised Representation Learning by Predicting Image Rotations</a>, Fig. 2.</span></figcaption>
+</figure>
+
 These worked better than random initialisation but clearly worse than supervised pretraining on ImageNet. Their weakness is **shortcuts**: any low-level cue that solves the puzzle will be learned instead of semantics. The relative-position network learned to exploit chromatic aberration of camera lenses (colour fringes that shift towards the image corners) to tell where a patch came from, and jigsaw solvers can match tiles by their edges. Each puzzle needed hand-made defences (gaps between tiles, colour dropping). The puzzles were also arbitrary: there is no principled reason why predicting rotations should produce the features a downstream task needs. The next generation replaced puzzles with a general principle, **invariance to augmentations**.
 
 ## Joint embeddings and the collapse problem
@@ -65,7 +73,7 @@ Every joint-embedding method is therefore an invariance term plus some mechanism
 ## Self-distillation without negatives: BYOL, SimSiam and DINO
 
 ### BYOL: a predictor and a moving-average teacher
-BYOL (Bootstrap Your Own Latent, Grill et al. 2020) uses two networks with the same architecture, as in Figure 1. The **online** or student network has weights $$\theta$$: an encoder, a projector, and an extra small MLP called the **predictor** $$q_\theta$$. The **target** or teacher network has weights $$\xi$$ and no predictor. For views $$x_1, x_2$$ the student produces $$p = q_\theta(z_\theta(x_1))$$, the teacher produces $$z' = z_\xi(x_2)$$, and after L2-normalising both ($$\hat p = p / \lVert p \rVert$$, $$\hat z' = z' / \lVert z' \rVert$$) the loss is
+BYOL (Bootstrap Your Own Latent, Grill et al. 2020) uses two networks with the same architecture, as in Figure 2. The **online** or student network has weights $$\theta$$: an encoder, a projector, and an extra small MLP called the **predictor** $$q_\theta$$. The **target** or teacher network has weights $$\xi$$ and no predictor. For views $$x_1, x_2$$ the student produces $$p = q_\theta(z_\theta(x_1))$$, the teacher produces $$z' = z_\xi(x_2)$$, and after L2-normalising both ($$\hat p = p / \lVert p \rVert$$, $$\hat z' = z' / \lVert z' \rVert$$) the loss is
 
 $$
 \mathcal{L}_{\text{BYOL}} = \big\lVert \hat p - \mathrm{sg}(\hat z') \big\rVert^2
@@ -99,7 +107,7 @@ where the second line uses $$\lVert \hat p \rVert = \lVert \hat z' \rVert = 1$$,
 <text class="ts" x="256" y="112">EMA copy of the weights:</text><text class="ts" x="256" y="128">ξ ← m ξ + (1 − m) θ</text>
 <text class="ts" x="10" y="240">Only the student gets gradients. The loss is symmetrised by swapping the two views.</text>
 </svg>
-<figcaption>Figure 1. Self-distillation in BYOL. Two views of one image go through the student (blue) and the teacher (orange). The student has an extra predictor and receives all gradients; the teacher's output is a fixed target (stop-gradient) and its weights are an exponential moving average of the student's. DINO has the same layout without the predictor, with a softmax over K prototypes on both sides and a cross-entropy loss.</figcaption>
+<figcaption>Figure 2. Self-distillation in BYOL. Two views of one image go through the student (blue) and the teacher (orange). The student has an extra predictor and receives all gradients; the teacher's output is a fixed target (stop-gradient) and its weights are an exponential moving average of the student's. DINO has the same layout without the predictor, with a softmax over K prototypes on both sides and a cross-entropy loss.</figcaption>
 </figure>
 
 ### The EMA update and what it averages
@@ -168,6 +176,12 @@ $$
 
 The first term asks each dimension to be perfectly correlated across the two views (invariance). The second asks different dimensions to be uncorrelated (redundancy reduction), with a small weight $$\lambda = 5 \times 10^{-3}$$ in the paper because there are $$d(d-1)$$ off-diagonal terms. Driving $$\mathcal{C}$$ to the identity rules out both collapses: a constant dimension has zero variance, so after standardisation it cannot correlate with anything and its diagonal term stays at 1; two dimensions that copy each other create an off-diagonal entry near 1. The name comes from the neuroscientist Horace Barlow's redundancy-reduction hypothesis for sensory coding.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/self-supervised-learning-barlow-twins.png" alt="Diagram: an image X is distorted twice into YA and YB; each passes through a shared encoder and projector, f theta, giving embeddings ZA and ZB, with the encoder output marked as the representation used for transfer tasks. The embeddings give an empirical cross-correlation matrix C across the feature dimension, shown as a grey matrix with a dark diagonal, which the loss L_BT pulls toward a target identity matrix I." width="600" loading="lazy">
+<figcaption>Figure 3. Barlow Twins. Two distorted views of each image in a batch pass through the same encoder and projector; the loss compares the d × d cross-correlation matrix of the two batches of embeddings with the identity. The diagonal term makes each feature agree across views; the off-diagonal term decorrelates different features. After training, the projector is dropped and the encoder output is used downstream.
+<span class="nb-credit">Reproduced from Zbontar et al. (2021), <a href="https://arxiv.org/abs/2103.03230">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ### VICReg: variance, invariance, covariance
 VICReg (Bardes, Ponce and LeCun, 2022) splits the same idea into three explicit terms. For a batch of embeddings $$Z = [z_1, \dots, z_n]$$ from the first views and $$Z'$$ from the second, each $$z_i \in \mathbb{R}^d$$, with $$z^j$$ the vector of the $$j$$-th coordinate over the batch:
 
@@ -235,6 +249,12 @@ The design follows from the high ratio:
 3. A small **decoder** receives the encoded visible patches plus a learned mask token at every hidden position (with positional embeddings) and reconstructs the pixels.
 4. The loss is the mean squared error on the **masked patches only**, with pixels normalised per patch, which helps.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/self-supervised-learning-mae.png" alt="Diagram: an input image of a flamingo cut into a 5 by 5 grid of patches, most of them greyed out as masked. The few visible patches go into a large encoder, producing a short column of encoded tokens. These are placed back among grey mask tokens in a full-length sequence, which a small decoder turns into a full set of patches forming the reconstructed target image." width="520" loading="lazy">
+<figcaption>Figure 4. The MAE architecture. Most patches are masked (grey); the encoder sees only the visible ones, so its cost scales with a quarter of the sequence. Mask tokens are inserted only before the small decoder, which reconstructs the pixels of the full image; the loss is computed on the masked patches.
+<span class="nb-credit">From He et al. (2021), <a href="https://arxiv.org/abs/2111.06377">Masked Autoencoders Are Scalable Vision Learners</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
+
 After pretraining the decoder is thrown away. MAE features are weaker than DINO's under a linear probe (the pixel-level target keeps a lot of low-level detail) but excellent after fine-tuning, and the method scales to very large ViTs. The same idea transfers across data types with a ratio that matches each one's redundancy: video is even more redundant than images, and VideoMAE masks around 90% of space-time patches; for speech, HuBERT masks spans of audio frames and predicts discrete cluster targets.
 
 ### Predicting features instead of pixels: iBOT and DINOv2
@@ -290,10 +310,10 @@ Both are visible in the **spectrum of the embedding covariance**. Collect embedd
 <text class="t" x="118.3" y="182.0">dimensional collapse (8 directions left)</text>
 <text class="t" x="241.0" y="223.3">complete collapse (all tiny)</text>
 </svg>
-<figcaption>Figure 2. Covariance spectra of three synthetic 64-dimensional embeddings (4,000 samples each, built with numpy to show the three shapes). Healthy: variance spread over many directions with a gradual decay. Dimensional collapse: 8 directions carry all the variance and the rest sit at the noise floor. Complete collapse: every direction is at the noise floor, so the total variance is about 10⁵ times smaller than the healthy case.</figcaption>
+<figcaption>Figure 5. Covariance spectra of three synthetic 64-dimensional embeddings (4,000 samples each, built with numpy to show the three shapes). Healthy: variance spread over many directions with a gradual decay. Dimensional collapse: 8 directions carry all the variance and the rest sit at the noise floor. Complete collapse: every direction is at the noise floor, so the total variance is about 10⁵ times smaller than the healthy case.</figcaption>
 </figure>
 
-Two summaries are common. The **effective rank** turns the normalised singular values $$p_k = \sigma_k / \sum_j \sigma_j$$ into a number of used dimensions, $$\exp(-\sum_k p_k \log p_k)$$ (the exponential of their [[Entropy|entropy]]; RankMe, Garrido et al. 2023, showed it tracks downstream accuracy across hyperparameters without labels). For the spectra in Figure 2 it is about 32 for the healthy case and 8.6 for dimensional collapse. Effective rank ignores the scale, though: the completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too. The cheaper monitor used in SimSiam is the standard deviation of each coordinate of the L2-normalised output. If unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$; a collapsed encoder gives standard deviation near 0. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
+Two summaries are common. The **effective rank** turns the normalised singular values $$p_k = \sigma_k / \sum_j \sigma_j$$ into a number of used dimensions, $$\exp(-\sum_k p_k \log p_k)$$ (the exponential of their [[Entropy|entropy]]; RankMe, Garrido et al. 2023, showed it tracks downstream accuracy across hyperparameters without labels). For the spectra in Figure 5 it is about 32 for the healthy case and 8.6 for dimensional collapse. Effective rank ignores the scale, though: the completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too. The cheaper monitor used in SimSiam is the standard deviation of each coordinate of the L2-normalised output. If unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$; a collapsed encoder gives standard deviation near 0. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
 
 ## Learn more
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): the posts "Self-Supervised Representation Learning" (pretext tasks) and "Contrastive Representation Learning" (SimCLR, MoCo, BYOL, Barlow Twins and more) are a guided tour of this note's methods.

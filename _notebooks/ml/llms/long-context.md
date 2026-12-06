@@ -102,6 +102,14 @@ $$
 
 so the largest position $$L' - 1$$ produces at most the angle that $$L - 1$$ produced in training. No angle is new. The price is that every pair is slowed down by the same factor, including the fast ones: two neighbouring tokens now differ by $$1/8$$ of a radian in pair 0 instead of 1 radian, so the model must learn to resolve local order more finely. Without training, quality is poor; after a short fine-tune at the new length (on the order of a thousand steps in the paper), LLaMA models worked at 32K.
 
+Why squeezing is safer than extending is shown in Figure 1. An attention score, as a function of the relative distance, is a sum of sinusoids at the RoPE frequencies. Fitted only on distances seen in training, it can take almost any value just beyond them; between two trained integer distances it has no room to do so.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/long-context-interpolation-vs-extrapolation.png" alt="Three panels against positional difference s. Left: random target points between -3 and 3 for s from 0 to 2048, with a red fitted attention-score curve staying roughly between -1 and 1. Middle, Effect of Extrapolation: the same fitted curve is flat near 0 up to s = 2048 and then swings to about 9000 between 3000 and 4000. Right, Effect of Interpolation: the curve between s = 25 and 75 with vertical lines at every integer, staying between -0.2 and 0.3 and smooth between the lines." width="680" loading="lazy">
+<figcaption>Figure 1. An attention score written as a sum of RoPE sinusoids (head size 128) and fitted to random values at distances 0 to 2048 (left). Beyond the trained range the fitted function explodes to thousands (middle), which is what happens to a model asked to attend over unseen distances. At fractional positions between trained integers, which is all that position interpolation asks for, it stays small and smooth (right).
+<span class="nb-credit">From Chen et al. (2023), <a href="https://arxiv.org/abs/2306.15595">Extending Context Window of Large Language Models via Positional Interpolation</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+</figure>
+
 ### Raising the base (NTK-aware scaling)
 The fast pairs never needed help: they already see every angle at short range. A better plan slows down only the slow pairs. Changing the base from $$b$$ to $$b'$$ does exactly this, because $$\omega_i = b^{-2i/d}$$ depends on $$b$$ more strongly for larger $$i$$. Choose $$b'$$ so that the slowest pair, $$i = d/2 - 1$$, is slowed by the full factor $$s$$:
 
@@ -165,7 +173,7 @@ With the paper's values for Llama, $$\alpha = 1$$ and $$\beta = 32$$, at $$L = 4
 <line class="c3 thick" x1="80" y1="198" x2="102" y2="198"/>
 <text class="ts" x="108" y="202">YaRN (by parts)</text>
 </svg>
-<figcaption>Figure 1. How much each RoPE pair is slowed down when a model trained at 4K (head size 128, base 10,000) is extended 8× to 32K. Position interpolation (orange) slows every pair by 8. NTK-aware scaling (blue) leaves the fastest pair alone and slows the slowest by 8, geometrically in between. YaRN (green) leaves every pair with more than 32 turns in 4K alone, fully interpolates the 18 pairs with less than one turn (shaded) and blends the rest.</figcaption>
+<figcaption>Figure 2. How much each RoPE pair is slowed down when a model trained at 4K (head size 128, base 10,000) is extended 8× to 32K. Position interpolation (orange) slows every pair by 8. NTK-aware scaling (blue) leaves the fastest pair alone and slows the slowest by 8, geometrically in between. YaRN (green) leaves every pair with more than 32 turns in 4K alone, fully interpolates the 18 pairs with less than one turn (shaded) and blends the rest.</figcaption>
 </figure>
 
 **What fine-tuning still does.** All three methods change the angles the model sees, and attention heads were tuned to the old ones, so a short continued-training phase on long documents remains standard. The methods differ in how much they disturb the model before that phase and how little data they need after it. ALiBi, which replaces position vectors with a distance penalty on the scores ([[Positional Encoding#Long contexts|see Positional Encoding]]), was designed to extrapolate without any of this, but most large open models use RoPE with one of the scalings above.
@@ -181,7 +189,7 @@ Information still travels further than $$W$$, through depth. Layer 1 lets positi
 Two refinements are common. **Interleaving**: some recent models (Gemma 2 and 3, for example) alternate sliding-window layers with full-attention layers, so most layers are cheap but a few can still look anywhere. **Attention sinks**: models put a lot of attention mass on the very first tokens, whatever they are, as a place to "park" attention when nothing is relevant (the softmax must sum to 1). Xiao et al. (2023, StreamingLLM) found that a sliding window which drops these first tokens breaks the model, and keeping a few of them, plus the window, lets it run on streams far longer than its training length.
 
 ### Sparse patterns and global tokens
-Longformer (Beltagy et al., 2020) combined a local window with a few **global** tokens that attend to, and are attended by, every position; BigBird added random connections on top. Any query can then reach any key in two hops through a global token. Figure 2 compares the masks.
+Longformer (Beltagy et al., 2020) combined a local window with a few **global** tokens that attend to, and are attended by, every position; BigBird added random connections on top. Any query can then reach any key in two hops through a global token. Figure 3 compares the masks.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 624 258" width="624" role="img" aria-label="Attention masks: full causal, sliding window of 4, and window of 3 plus one global first token">
@@ -273,7 +281,7 @@ Longformer (Beltagy et al., 2020) combined a local window with a few **global** 
 <text class="ts tc" x="520" y="222">key position →</text>
 <text class="ts" x="20" y="242">rows: query positions 1 to 12, top to bottom; blue = attended</text>
 </svg>
-<figcaption>Figure 2. Which keys (columns) each query (row) may attend to, for 12 tokens. Full causal attention computes 78 scores and grows as n²/2. A window of 4 computes at most 4 per row (42 here) and grows as nW. A window of 3 plus the first token, the attention-sink pattern, also computes 42, but every query keeps a direct line to the start of the sequence.</figcaption>
+<figcaption>Figure 3. Which keys (columns) each query (row) may attend to, for 12 tokens. Full causal attention computes 78 scores and grows as n²/2. A window of 4 computes at most 4 per row (42 here) and grows as nW. A window of 3 plus the first token, the attention-sink pattern, also computes 42, but every query keeps a direct line to the start of the sequence.</figcaption>
 </figure>
 
 Taking this further gives up softmax attention altogether: linear attention and [[State-Space Models]] keep a fixed-size state instead of a growing cache, so each new token costs the same no matter how long the context. Their weakness is the mirror image: a fixed state must compress the past, so exact recall of an arbitrary earlier token is hard. Hybrids that mix a few full-attention layers into a mostly recurrent or windowed stack are a common compromise.
@@ -288,6 +296,12 @@ Harder tests (RULER, Hsieh et al., 2024, is a widely used suite) add several nee
 
 ### Lost in the middle
 Liu et al. (2023) gave models a question plus 20 retrieved documents, exactly one of which contained the answer, and moved that document from first to last. Accuracy was **U-shaped**: best when the relevant document came first or last, clearly worse in the middle, sometimes worse than giving the model no documents at all. Two plausible causes: training data puts important content at the start (titles, instructions) and the end (the text being continued), and RoPE's slow decay of attention with distance favours recent tokens.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/long-context-lost-in-the-middle.svg" alt="Accuracy against the position of the document containing the answer, 1st to 20th, for gpt-3.5-turbo-0613 with 20 retrieved documents (about 4K tokens). Accuracy is about 76% at position 1, falls to about 54% around position 10, and rises to about 63% at position 20. A horizontal red line marks closed-book accuracy, about 56%." width="420" loading="lazy">
+<figcaption>Figure 4. Lost in the middle: question-answering accuracy of one chat model given 20 retrieved documents, as the document that contains the answer moves from first to last place. The U shape is the primacy and recency effect. In the middle positions accuracy falls below the red line, the score with no documents at all.
+<span class="nb-credit">Reproduced from Liu et al. (2023), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>, Fig. 1.</span></figcaption>
+</figure>
 
 Practical consequences follow directly:
 

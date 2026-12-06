@@ -131,6 +131,14 @@ $$
 
 For $$\varepsilon < 0.5$$ this is an increasing function of $$p$$, and $$\tilde p = 0.5$$ exactly when $$p = 0.5$$. So a model that learns the noisy posterior perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary. What it does is squeeze the probabilities into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]], and it adds variance: with a finite training set, a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
 
+Figure 2 shows the memorization experiment.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/data-quality-random-labels.png" alt="Three line plots for CIFAR-10. Left: average training loss against thousand steps for true labels, shuffled pixels, random pixels, Gaussian inputs and random labels; every curve reaches zero, true labels by about 5 thousand steps and random labels last, by about 15 thousand. Middle: time to overfit against label corruption from 0 to 1 for Inception, AlexNet and an MLP; it rises with corruption, for Inception from 1 to about 3.6. Right: test error against label corruption; it starts between 0.13 and 0.5 at zero corruption, depending on the model, and rises to 0.9, the chance level marked by a red dashed line." width="680" loading="lazy">
+<figcaption>Figure 2. Networks fit noise. (a) Training loss on CIFAR-10 reaches zero even with random labels or random pixels; it only takes longer. (b) The time to fit the training set grows with the fraction of corrupted labels, by up to about 3.5 times. (c) Test error grows steadily with the corruption, up to chance level (red dashed line) when every label is random. Wrong labels are memorized, not averaged out.
+<span class="nb-credit">Reproduced from Zhang, Bengio, Hardt, Recht and Vinyals (2017), <a href="https://arxiv.org/abs/1611.03530">Understanding Deep Learning Requires Rethinking Generalization</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ### Noisy test labels cap what you can measure
 
 Noise in the test set is worse, because it corrupts the measurement itself. With binary labels flipped at rate $$\varepsilon$$, a model with true accuracy $$a$$ is scored correct when it is right and the label was kept, or wrong and the label was flipped:
@@ -204,6 +212,12 @@ $$
 $$
 
 With $$\gamma = 2$$, an easy example at $$p_t = 0.9$$ has its loss multiplied by $$0.01$$, a hard one at $$p_t = 0.1$$ by $$0.81$$. The flood of easy negatives (background in object detection, legitimate transactions in fraud detection) stops dominating the gradient, without discarding any data. It also changes the learned probabilities, so recalibrate afterwards.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/data-quality-focal-loss.png" alt="Line plot of loss against the probability of the ground-truth class, from 0 to 1, for gamma equal to 0, 0.5, 1, 2 and 5. All curves start high near probability 0 and fall to 0 at probability 1; larger gamma curves lie lower and reach nearly zero sooner. A brace marks probabilities from 0.6 to 1 as well-classified examples." width="480" loading="lazy">
+<figcaption>Figure 3. Focal loss against the predicted probability of the true class. γ = 0 is the ordinary cross-entropy. As γ grows, the loss on well-classified examples (p<sub>t</sub> above about 0.6) is pushed toward zero, while hard examples near p<sub>t</sub> = 0 keep most of their loss.
+<span class="nb-credit">Reproduced from Lin, Goyal, Girshick, He and Dollár (2017), <a href="https://arxiv.org/abs/1708.02002">Focal Loss for Dense Object Detection</a>, Fig. 1.</span></figcaption>
+</figure>
 
 ### Evaluate with metrics that see the rare class
 

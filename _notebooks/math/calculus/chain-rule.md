@@ -48,6 +48,14 @@ The same nudge argument explains the sum. Nudging $$x$$ by $$h$$ moves every $$u
 
 Example: if $$L = (wx)^2 + wx$$, then $$w$$ reaches $$L$$ through one node $$u = wx$$ used twice. $$\partial L/\partial u = 2u + 1$$, so $$\partial L / \partial w = (2u + 1)\,x$$. At $$w = 3$$, $$x = 2$$: $$(12 + 1) \cdot 2 = 26$$. Forgetting one path is a real bug: whenever a weight is used in two places (shared weights, residual connections), its gradient is the sum of both contributions.
 
+With many intermediate nodes the number of paths multiplies, but the sum never has to be listed path by path. Figure 1 shows three routes from $$X$$ to $$Y$$ and three from $$Y$$ to $$Z$$: nine paths in all, yet their sum factors as $$(\alpha + \beta + \gamma)(\delta + \epsilon + \zeta)$$ once the contributions are merged at $$Y$$.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/chain-rule-forward-reverse-paths.png" alt="Two copies of a graph with nodes X, Y and Z, three edges from X to Y labelled alpha, beta, gamma and three from Y to Z labelled delta, epsilon, zeta. Top, forward mode (arrow pointing right): the nodes hold dX/dX = 1, dY/dX = alpha + beta + gamma, and dZ/dX = (alpha + beta + gamma)(delta + epsilon + zeta). Bottom, reverse mode (arrow pointing left): the nodes hold dZ/dZ = 1, dZ/dY = delta + epsilon + zeta, and dZ/dX equal to the same product." width="600" loading="lazy">
+<figcaption>Figure 1. Summing over paths by merging at each node. Top: forward mode carries ∂(·)/∂X from left to right, adding the incoming edges at every node. Bottom: reverse mode carries ∂Z/∂(·) from right to left. Both reach (α + β + γ)(δ + ε + ζ) without enumerating the nine paths; the difference between the two directions is the subject of the section on forward and reverse mode below.
+<span class="nb-credit">Reproduced from Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, section "Factoring Paths".</span></figcaption>
+</figure>
+
 ## Vectors: a product of Jacobians
 Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
 
@@ -115,11 +123,11 @@ Write the calculation as a graph: inputs on the left, each node a simple operati
 <text class="ts" x="20" y="228">Forward (blue arrows): compute values left → right.</text>
 <text class="ts" x="20" y="244">Backward (orange): multiply local derivatives right → left, e.g. ∂L/∂w = ∂L/∂z · ∂z/∂u · ∂u/∂w = 4 · 1 · 2 = 8.</text>
 </svg>
-<figcaption>Figure 1. The computation graph of L = (w·x + b − y)² with w = 3, x = 2, b = 1, y = 5. Values flow forward; gradients (orange) flow backward, each one the gradient to its right times a local derivative.</figcaption>
+<figcaption>Figure 2. The computation graph of L = (w·x + b − y)² with w = 3, x = 2, b = 1, y = 5. Values flow forward; gradients (orange) flow backward, each one the gradient to its right times a local derivative.</figcaption>
 </figure>
 
 ### A tiny model by hand
-Figure 1 in numbers. Prediction $$z = w x + b$$, squared loss $$L = (z - y)^2$$, with $$w = 3$$, $$x = 2$$, $$b = 1$$, target $$y = 5$$.
+Figure 2 in numbers. Prediction $$z = w x + b$$, squared loss $$L = (z - y)^2$$, with $$w = 3$$, $$x = 2$$, $$b = 1$$, target $$y = 5$$.
 
 Forward: $$u = w x = 6$$, $$z = u + b = 7$$, $$L = (7 - 5)^2 = 4$$.
 
@@ -178,13 +186,13 @@ For $$d = 1000$$ that is $$3 \times 10^6$$ versus about $$2 \times 10^9$$ operat
 <text class="t" x="330" y="208">the result is a full d×d</text>
 <text class="t" x="330" y="226">matrix for the next step.</text>
 </svg>
-<figcaption>Figure 2. The same chain ∂L/∂h₃ · J₃ · J₂ · J₁, multiplied in two orders. Starting from the scalar loss (top) keeps a thin row vector at every step; starting from the input (bottom) builds full square matrices, d times more work per step.</figcaption>
+<figcaption>Figure 3. The same chain ∂L/∂h₃ · J₃ · J₂ · J₁, multiplied in two orders. Starting from the scalar loss (top) keeps a thin row vector at every step; starting from the input (bottom) builds full square matrices, d times more work per step.</figcaption>
 </figure>
 
 Two practical consequences:
 
 - **The backward pass costs about twice the forward pass.** A linear layer's backward step does two matrix products of the forward one's size: one for the gradient of its input and one for the gradient of its weights ([[Jacobian, Hessian and Matrix Calculus]]). That is the origin of the usual estimate of about 6 FLOPs per parameter per training token: 2 forward, 4 backward ([[FLOPs and Memory of a Transformer]]).
-- **Reverse mode pays in memory.** The local derivatives depend on the forward values (the $$\times$$ node in Figure 1 needs $$x$$ and $$w$$), so the forward pass must store its activations until the backward pass reaches them. Activation memory, not parameter memory, often limits batch size; recomputing some activations instead of storing them (activation checkpointing) trades compute back for memory.
+- **Reverse mode pays in memory.** The local derivatives depend on the forward values (the $$\times$$ node in Figure 2 needs $$x$$ and $$w$$), so the forward pass must store its activations until the backward pass reaches them. Activation memory, not parameter memory, often limits batch size; recomputing some activations instead of storing them (activation checkpointing) trades compute back for memory.
 
 Forward mode is still useful when there are few inputs and many outputs, and for Jacobian–vector products such as Hessian–vector products; frameworks provide both (e.g. `jax.jvp` and `jax.vjp`).
 

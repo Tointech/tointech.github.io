@@ -40,14 +40,26 @@ $$
 
 i.e. put most of a bigger budget into a bigger model. GPT-3 (175B parameters, 300B tokens, under 2 tokens per parameter) followed this recipe.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/pretraining-scaling-kaplan-power-laws.png" alt="Three log-log panels of test loss. Left: test loss against compute in PF-days from 1e-9 to 10, with many faint blue learning curves whose lower envelope follows an orange line L = (C_min / 2.3e8)^-0.050. Middle: loss against dataset size in tokens from about 2e7 to 2e9, points on a straight line L = (D / 5.4e13)^-0.095. Right: loss against non-embedding parameters from about 1e4 to 1e9, points on a straight line L = (N / 8.8e13)^-0.076." width="680" loading="lazy">
+<figcaption>Figure 1. Kaplan's three power laws: language-model test loss against compute, dataset size and parameters, each on log-log axes, where a power law is a straight line. On the left every faint curve is one training run; the black lower envelope is the best loss reachable at each compute budget. In the middle and right panels the other two resources are made large enough not to limit the loss.
+<span class="nb-credit">Reproduced from Kaplan et al. (2020), <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ## Chinchilla's loss surface
-**Chinchilla (Hoffmann et al., 2022).** DeepMind redid the analysis with three methods. The most direct is the **iso-FLOP** method: fix a budget $$C$$, train several model sizes, each on $$D = C / 6N$$ tokens, and plot final loss against $$N$$. The curve is U-shaped (too small a model underfits, too big a model sees too few tokens); its minimum is the best $$N$$ for that budget. Repeat for several budgets and fit a line through the minima on a log-log plot. The third method fits one formula to all runs:
+**Chinchilla (Hoffmann et al., 2022).** DeepMind redid the analysis with three methods. The most direct is the **iso-FLOP** method: fix a budget $$C$$, train several model sizes, each on $$D = C / 6N$$ tokens, and plot final loss against $$N$$. The curve is U-shaped (too small a model underfits, too big a model sees too few tokens); its minimum is the best $$N$$ for that budget. Repeat for several budgets and fit a line through the minima on a log-log plot (Figure 2). The third method fits one formula to all runs:
 
 $$
 L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}} .
 $$
 
 Each term has a meaning: $$E$$ is the irreducible loss (the entropy of text itself), $$A / N^\alpha$$ is the penalty for a finite model, $$B / D^\beta$$ the penalty for finite data. With infinite parameters and data both penalties vanish and the loss tends to $$E$$.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/pretraining-scaling-chinchilla-isoflop.svg" alt="Three panels. Left: training loss against parameters from about 50M to 30B on a log axis, one U-shaped curve of points for each of nine compute budgets from 6e18 to 3e21 FLOPs; higher budgets give lower curves whose minimum moves to larger models. Centre: the optimal parameter count at each budget, black dots on a straight orange line on log-log axes, extrapolated to 63B parameters at about 5.8e23 FLOPs. Right: the optimal number of tokens, also on a straight line, extrapolated to 1.4T tokens at the same budget." width="680" loading="lazy">
+<figcaption>Figure 2. The iso-FLOP method on Chinchilla's own runs. Left: at each fixed budget (one colour per budget, from 6 × 10¹⁸ to 3 × 10²¹ FLOPs) final loss against model size has a clear valley. Centre and right: the valley positions lie on straight lines in log-log space, for the optimal parameter count and for the optimal token count. Extrapolated to Gopher's budget, the lines give 63B parameters and 1.4T tokens, which led to the 70B Chinchilla model.
+<span class="nb-credit">Reproduced from Hoffmann et al. (2022), <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>, Fig. 3.</span></figcaption>
+</figure>
 
 The numbers in this note and in the widget below use Chinchilla's fitted loss as refitted by Besiroglu et al. (2024): $$E = 1.82$$, $$A = 482.0$$, $$B = 2085.4$$, $$\alpha = 0.348$$, $$\beta = 0.366$$. Then $$\beta/(\alpha+\beta) = 0.51$$, consistent with "grow N and D equally".
 
@@ -113,7 +125,7 @@ A 2.9B model on 58B tokens. Numerically minimizing the fitted $$L$$ along $$6ND 
 </figure>
 
 ## Why Kaplan got a different answer
-The two prescriptions differ sharply. Figure 1 shows how each would spend a 100× larger budget.
+The two prescriptions differ sharply. Figure 3 shows how each would spend a 100× larger budget.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 250" width="520" role="img" aria-label="With 100 times more compute, Kaplan scaling grows parameters about 29 times and tokens 3.5 times; Chinchilla grows both 10 times">
@@ -136,7 +148,7 @@ The two prescriptions differ sharply. Figure 1 shows how each would spend a 100�
 <line class="grid" x1="270" y1="52" x2="270" y2="102"/><line class="grid" x1="270" y1="140" x2="270" y2="216"/><text class="ts tc" x="270" y="232">×10</text>
 <line class="grid" x1="410" y1="52" x2="410" y2="102"/><line class="grid" x1="410" y1="140" x2="410" y2="216"/><text class="ts tc" x="410" y="232">×100</text>
 <text class="ts" x="434" y="232">(log scale)</text>
-</svg><figcaption>Figure 1. How each prescription splits a 100× larger compute budget. Kaplan's puts it mostly into parameters (×29 model, ×3.5 data); Chinchilla's splits it evenly (×10 each), which keeps tokens per parameter constant at about 20.</figcaption>
+</svg><figcaption>Figure 3. How each prescription splits a 100× larger compute budget. Kaplan's puts it mostly into parameters (×29 model, ×3.5 data); Chinchilla's splits it evenly (×10 each), which keeps tokens per parameter constant at about 20.</figcaption>
 </figure>
 
 Why the difference? Mainly the learning-rate schedule. A cosine schedule decays the learning rate to near zero at a planned final step, and the loss drops sharply in that last phase. Kaplan used one schedule length for all runs, so models trained on fewer tokens were evaluated mid-schedule, before their learning rate had decayed, and looked worse than they should. That biased the fit toward "more parameters, fewer tokens". Chinchilla matched each run's schedule to its token count. Later re-analyses also point to counting only non-embedding parameters and fitting mostly on small models.

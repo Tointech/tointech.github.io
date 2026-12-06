@@ -19,7 +19,15 @@ Git feels confusing when you think of it as a list of changes. It is simpler tha
 - Each commit is named by a **hash**: a 40-character hexadecimal ID such as `3f9a1c2…`, computed from the commit's content and its parent's hash. If anything in the history changed, every later hash would change too. That is why a hash is a reliable fingerprint of "exactly this code": the property we will use to make experiments reproducible. Usually the first 7 characters are enough to name a commit.
 - A **branch** is just a name that points to one commit. `main` is not a container of commits; it is a sticky note on the newest commit of that line of work. When you commit on a branch, the new commit's parent is the old tip, and the note moves forward to the new commit.
 
-Because every commit points to its parent, the commits form a graph that only grows: a *directed acyclic graph* (DAG). A branch that splits off makes a fork in the graph, and a merge joins two lines back together with a commit that has two parents. **HEAD** is one more pointer: it says which branch (and so which commit) you currently have checked out. Figure 1 shows a small history.
+Figure 1 contrasts the two ways a version-control system can store history.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/git-cli-deltas-vs-snapshots.png" alt="Two diagrams of five versions of a project containing files A, B and C, laid out along a time arrow. Top (a): each file has its own chain of changes, delta 1, delta 2, attached only at the versions where it changed. Bottom (b): every version is a column listing all three files; files that did not change since the previous version are drawn with dashed outlines, meaning a link to the stored copy rather than a new one." width="600" loading="lazy">
+<figcaption>Figure 1. Two ways to record history. (a) Storing each file as a chain of changes (deltas), the model of older systems such as Subversion: to rebuild version 5, the deltas must be replayed. (b) Git's model: each version is a full snapshot of the project, and a file that did not change (dashed) is not stored again but points to the identical copy already in the database.
+<span class="nb-credit">From Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Pro Git</a> (2nd ed.), Sec. 1.3, Figs. 4 and 5 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
+</figure>
+
+Because every commit points to its parent, the commits form a graph that only grows: a *directed acyclic graph* (DAG). A branch that splits off makes a fork in the graph, and a merge joins two lines back together with a commit that has two parents. **HEAD** is one more pointer: it says which branch (and so which commit) you currently have checked out. Figure 2 shows a small history.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 200" width="560" role="img" aria-label="A commit graph: main has commits A to D, branch exp-lr splits off after B with commits E and F, HEAD points to exp-lr, and a tag marks C">
@@ -51,14 +59,14 @@ Because every commit points to its parent, the commits form a graph that only gr
 <line class="cm dash" x1="230" y1="86" x2="230" y2="93"/><text class="ts tc" x="230" y="106">tag: paper-v1</text>
 <text class="ts" x="20" y="25">Each commit points to its parent; a branch or a tag is only a name for a commit.</text>
 </svg>
-<figcaption>Figure 1. A commit graph. Arrows point from each commit to its parent. <code>main</code> points to D; the branch <code>exp-lr</code> split off after B and points to F; HEAD says we are on <code>exp-lr</code>, so the next commit will become F's child and <code>exp-lr</code> will move to it. The tag <code>paper-v1</code> is a pointer that never moves, here marking the commit behind a paper's numbers.</figcaption>
+<figcaption>Figure 2. A commit graph. Arrows point from each commit to its parent. <code>main</code> points to D; the branch <code>exp-lr</code> split off after B and points to F; HEAD says we are on <code>exp-lr</code>, so the next commit will become F's child and <code>exp-lr</code> will move to it. The tag <code>paper-v1</code> is a pointer that never moves, here marking the commit behind a paper's numbers.</figcaption>
 </figure>
 
 Almost every Git command is one of three things: it makes a new commit, it moves a pointer (a branch or HEAD), or it copies files between a commit and your folder. Keep that in mind and the commands below are easy to predict.
 
 ## Three places your changes live
 
-Between your files and the history there is a middle step, the **staging area** (also called the **index**). It holds what the *next* commit will contain. So a change moves through three places, as Figure 2 shows:
+Between your files and the history there is a middle step, the **staging area** (also called the **index**). It holds what the *next* commit will contain. So a change moves through three places, as Figure 3 shows:
 
 1. The **working tree**: the ordinary files in your folder, which you edit.
 2. The **staging area**: you copy changes here with `git add`.
@@ -95,7 +103,7 @@ Between your files and the history there is a middle step, the **staging area** 
 <text class="ts tc" x="420" y="132">git restore --staged f</text><text class="ts tc" x="420" y="146">(unstages, keeps edits)</text>
 <text class="ts tc" x="310" y="20">git diff compares left with middle;  git diff --staged compares middle with right</text>
 </svg>
-<figcaption>Figure 2. The working tree, the staging area and the repository. <code>git add</code> copies a change into the staging area and <code>git commit</code> saves the staging area as a new snapshot. Going backwards, <code>git restore --staged</code> unstages a file (your edits stay), while plain <code>git restore</code> overwrites the file on disk with the staged version and throws your edits away.</figcaption>
+<figcaption>Figure 3. The working tree, the staging area and the repository. <code>git add</code> copies a change into the staging area and <code>git commit</code> saves the staging area as a new snapshot. Going backwards, <code>git restore --staged</code> unstages a file (your edits stay), while plain <code>git restore</code> overwrites the file on disk with the staged version and throws your edits away.</figcaption>
 </figure>
 
 Why have a staging area at all? It lets one commit hold one idea. After a day of work your folder may contain a bug fix, a new augmentation and some debugging prints. You stage and commit the bug fix alone, then the augmentation, and leave the prints out. Later, when you search the history for "when did the fix go in", there is one clean commit to find and, if needed, to undo.
@@ -138,13 +146,13 @@ A good commit message has a short first line (about 50 characters) saying what t
 
 ```bash
 git log --oneline                     # one line per commit: short hash and message
-git log --oneline --graph --all       # the commit graph of all branches, drawn in text (like Figure 1)
+git log --oneline --graph --all       # the commit graph of all branches, drawn in text (like Figure 2)
 git log -p -- src/model.py            # every change ever made to one file, with the diffs
 git show 3f9a1c2                      # one commit: its message and its changes
 git blame src/model.py                # who last changed each line, and in which commit
 ```
 
-`git diff` answers "what changed?", and which question it answers depends on the arguments, following the three places of Figure 2:
+`git diff` answers "what changed?", and which question it answers depends on the arguments, following the three places of Figure 3:
 
 ```bash
 git diff                  # working tree vs staging area: edits you have NOT staged yet
@@ -187,7 +195,7 @@ When an experiment branch works, its commits need to get into `main`. There are 
 
 ```bash
 git switch main
-git merge exp-lr            # creates a merge commit whose parents are D and F (Figure 1)
+git merge exp-lr            # creates a merge commit whose parents are D and F (Figure 2)
 ```
 
 If `main` has not moved since the branch split off, there is nothing to join: Git simply moves the `main` pointer forward to the branch tip. This is a **fast-forward**, and no merge commit is made.
@@ -200,6 +208,14 @@ git rebase main             # E and F are re-created as E' and F' on top of D: a
 ```
 
 Rebasing makes new commits (with new hashes, since their parents changed) and abandons the old ones. That gives a tidy, linear history, but it has one golden rule: **never rebase commits that someone else already has**, i.e. commits you have pushed to a shared branch. Their copies still point at the old commits, and the histories diverge. Rebase your own unpushed work freely; merge anything shared.
+
+Figure 4 shows the two results side by side for a branch `experiment` that split off at C2 while `master` gained C3.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/git-cli-merge-vs-rebase.png" alt="Two commit graphs with commits C0, C1, C2 in a line, then C3 on the master line and C4 on a branch called experiment, both children of C2. Top (a): a new commit C5 has two parents, C3 and C4, and master points to C5. Bottom (b): C4 is greyed out; a new commit C4-prime sits after C3 in a straight line, experiment points to C4-prime and master still points to C3." width="600" loading="lazy">
+<figcaption>Figure 4. The same diverged history integrated two ways. (a) Merge: a new commit C5 with two parents, C3 and C4; the fork stays visible in the graph. (b) Rebase: the change of C4 is replayed on top of C3 as a new commit C4′ with a new hash, giving a straight line; the old C4 (grey) is abandoned, and a fast-forward of <code>master</code> to C4′ finishes the job.
+<span class="nb-credit">From Scott Chacon and Ben Straub, <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Pro Git</a> (2nd ed.), Sec. 3.6, Figs. 28 and 29 (stacked). CC BY-NC-SA 3.0.</span></figcaption>
+</figure>
 
 **Conflicts.** If both sides changed the same lines, Git stops and marks the file:
 

@@ -80,7 +80,13 @@ Repetition is not a bug in one model; it follows from what the model learned and
 
 1. **Copying is a good bet in training data.** Real text repeats names, phrases and code identifiers, so the model learns that a token which already appeared in the context is more likely to appear again. Attention makes copying easy.
 2. **The loop feeds itself.** Suppose greedy decoding emits a sentence once. Now that sentence is in the context, so repeating it gets a higher probability than the first time. Once it is repeated, the evidence is stronger still. Holtzman et al. measured this: the probability of a repeated phrase rises with every repetition, a positive feedback loop. Greedy and beam search always take the top choice, so once a loop is the most likely continuation they never leave it.
-3. **Human text is not maximum-likelihood text.** People regularly choose words that are *not* the most probable next token; that is where information comes from. Holtzman et al. showed that the per-token probability of human text fluctuates and is often low, while beam-search text sits uniformly at high probability. Maximizing likelihood therefore produces text that is atypical in its own way: too safe, too generic, prone to loops.
+3. **Human text is not maximum-likelihood text.** People regularly choose words that are *not* the most probable next token; that is where information comes from. Holtzman et al. showed that the per-token probability of human text fluctuates and is often low, while beam-search text sits uniformly at high probability. Maximizing likelihood therefore produces text that is atypical in its own way: too safe, too generic, prone to loops (Figure 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/decoding-beam-vs-human-probability.png" alt="Line plot titled Beam Search Text is Less Surprising: per-token probability over 100 timesteps. The beam-search line stays near 1 with a few small dips; the human-text line jumps between near 0 and near 1. Below, the beam-search continuation repeats the phrase 'to provide an overview of the current state-of-the-art in the field of computer vision and machine learning' four times, while the human continuation is a varied product review." width="440" loading="lazy">
+<figcaption>Figure 2. Probability that a language model assigns to each token of two continuations of the same context. Beam search (blue) stays near probability 1 and falls into a loop, repeating one phrase; the human-written text (orange) regularly uses tokens the model rated unlikely.
+<span class="nb-credit">Reproduced from Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a>, Fig. 2.</span></figcaption>
+</figure>
 
 Sampling breaks the loop because even a 90% repetition is escaped 10% of the time per step. That is why chat models sample, and why search is kept for tasks where there is one right answer.
 
@@ -118,7 +124,13 @@ $$
 \sum_{v \in S_p} p_v \ge p, \qquad \tilde p_v = \frac{p_v}{\sum_{u \in S_p} p_u} \ \text{ for } v \in S_p, \qquad \tilde p_v = 0 \ \text{ otherwise}.
 $$
 
-The set adapts: one or two tokens when the model is sure, dozens when it is not. Common settings are $$T$$ between 0.7 and 1 with $$p$$ between 0.9 and 0.95. Libraries usually apply temperature first, then top-k, then top-p.
+The set adapts: one or two tokens when the model is sure, dozens when it is not (Figure 3). Common settings are $$T$$ between 0.7 and 1 with $$p$$ between 0.9 and 0.95. Libraries usually apply temperature first, then top-k, then top-p.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/decoding-flat-vs-peaked-distribution.png" alt="Two next-token distributions. Left, flat: after 'She said, I never' the candidates thought, knew, had, saw, did, said, wanted, told, liked and more all have probabilities below 0.08. Right, peaked: after 'I ate the pizza while it was still' the token hot has about 0.8 and cooling, warm, on, heating and others have tiny probabilities." width="680" loading="lazy">
+<figcaption>Figure 3. Next-token distributions from a real model in two contexts. After "She said, 'I never" many verbs are plausible and each has under 8% probability, so a small k would cut good options; after "I ate the pizza while it was still" one token holds about 80%, so the same k would let in poor ones. A nucleus with p = 0.9 keeps many tokens on the left and a handful on the right.
+<span class="nb-credit">Reproduced from Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a>, Fig. 5.</span></figcaption>
+</figure>
 
 For the cat with $$p = 0.8$$: cumulative sums are 0.417, 0.647, 0.786, 0.899, ... Three tokens reach only 0.786, short of 0.8, so the nucleus is the first four (mass 0.899). Renormalize: $$(0.417, 0.229, 0.139, 0.114) / 0.899 = (0.464, 0.255, 0.155, 0.127)$$. "roof" through "piano" can never be sampled.
 

@@ -21,6 +21,14 @@ A user sends a prompt and watches the answer stream in. Four numbers describe th
 
 Latency and throughput pull against each other, and the art of serving is choosing where to sit between them. The cost line makes the stakes concrete. At an assumed price of 2 dollars per GPU-hour, a GPU producing 140 tokens/s makes about 0.5 M tokens per hour, about 4 dollars per million tokens; at 3,000 tokens/s it makes 10.8 M tokens per hour, under 20 cents per million. The 20× gap is almost entirely batching.
 
+Figure 1 shows the trade-off measured for real models.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/inference-serving-latency-cost.svg" alt="Log-log plot of cost in chip-milliseconds per token against latency per generated token in milliseconds for PaLM 8B, 62B and 540B, each in bf16 and int8. Each model traces a curve from low latency and high cost at the upper left to high latency and low cost at the lower right; points are labelled with chip count C and batch size B, such as C:16, B:32 and C:8, B:1024 for PaLM 8B." width="520" loading="lazy">
+<figcaption>Figure 1. Cost against latency when decoding with PaLM models of 8B, 62B and 540B parameters on TPU v4 chips. Each point is a configuration of chip count C and batch size B, and each curve is the frontier of the best ones. Moving right along a curve, larger batches cut the cost per token several-fold at the price of a slower stream; more chips move left at higher cost. The int8 versions (lighter colours) reach lower latency because they read half the weight bytes.
+<span class="nb-credit">From Pope et al. (2022), <a href="https://arxiv.org/abs/2211.05102">Efficiently Scaling Transformer Inference</a>, Fig. 1 (left). CC BY 4.0.</span></figcaption>
+</figure>
+
 ## Why batching is nearly free in decode
 At batch size 1 a decode step reads all weights from HBM to produce one token: for a 7B model in bf16, 14 GB at about 2.0 TB/s on an A100 80GB, about 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|How fast can a 7B model talk?]]). The Tensor Cores are idle more than 99% of the time.
 
@@ -96,7 +104,7 @@ Requests do not arrive in tidy groups, and their outputs have very different len
 <text class="ts" x="336" y="218">10 steps</text>
 <text class="ts" x="70" y="282">grey = an idle slot (wasted decode work); each step = one forward pass of the whole batch</text>
 </svg>
-<figcaption>Figure 1. Eight requests (lengths 6, 3, 8, 4, 5, 3, 4, 2 decode steps) on four batch slots. Static batching needs 13 steps, because the first batch waits for C (8 steps) and the second for E; only 35 of its 52 slot-steps do work. Continuous batching starts E as soon as B finishes, and so on: 10 steps, 35 of 40 slot-steps busy, and every waiting request starts earlier.</figcaption>
+<figcaption>Figure 2. Eight requests (lengths 6, 3, 8, 4, 5, 3, 4, 2 decode steps) on four batch slots. Static batching needs 13 steps, because the first batch waits for C (8 steps) and the second for E; only 35 of its 52 slot-steps do work. Continuous batching starts E as soon as B finishes, and so on: 10 steps, 35 of 40 slot-steps busy, and every waiting request starts earlier.</figcaption>
 </figure>
 
 Three things make continuous batching work in practice:
@@ -153,6 +161,14 @@ $$
 $$
 
 With $$\alpha = 0.8$$ and $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ tokens per pass. If the draft costs 10% of a target step per token, a round costs $$1 + 4 \cdot 0.1 = 1.4$$ target steps, for a speedup of about $$3.36 / 1.4 \approx 2.4\times$$. With a poorly matched draft, $$\alpha = 0.6$$, the yield drops to about 2.3 tokens and the speedup to about 1.6×. Speculative decoding helps most at small batch sizes, where the target's step is deep in the memory-bound regime; in a large batch the extra verified positions start to cost real compute.
+
+Figure 3 shows these effects measured on a 70B target model with a 4B draft model.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Three panels against the number of draft tokens K from 0 to 7. Left: mean time to sample 128 tokens falls from 1800 ms at K = 0 to about 700 ms for HumanEval and about 940 ms for XSum at K = 3, after which XSum rises slightly. Middle: acceptance rate falls from 1.0 to about 0.68 for HumanEval and 0.46 for XSum at K = 7. Right: time per loop grows linearly from 14 to 28 ms." width="680" loading="lazy">
+<figcaption>Figure 3. Speculative sampling with a 70B target (Chinchilla) and a 4B draft model, against the number of draft tokens k. Left: time to generate 128 tokens, with its spread shaded. Middle: the fraction of drafted tokens accepted, which falls as k grows and is lower for summarization (XSum) than for code (HumanEval). Right: each round costs more as k grows. The best k is where these balance: about 3 for XSum, while code, whose drafts are accepted more often, keeps gaining up to k = 7.
+<span class="nb-credit">From Chen et al. (2023), <a href="https://arxiv.org/abs/2302.01318">Accelerating Large Language Model Decoding with Speculative Sampling</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
 
 ## Other levers
 - **[[Quantization]].** Weight-only int4 cuts the 14 GB of a 7B model to about 3.5 GB, so a batch-1 step reads a quarter of the bytes and runs up to about 4× faster; int8 or fp8 caches double the batch that fits. Since decode is memory-bound, fewer bytes is nearly proportional speed.

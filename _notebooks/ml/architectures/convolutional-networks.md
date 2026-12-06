@@ -19,6 +19,12 @@ A 224×224 RGB image has $$224 \cdot 224 \cdot 3 = 150{,}528$$ input values. A f
 
 A convolutional layer builds both facts in: each output looks only at a small window (locality), and the same weights are used at every position (**weight sharing**). The result has far fewer parameters and learns from far fewer examples.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/convolutional-networks-conv-vs-dense.png" alt="Two line plots of percent error against training step, 0 to 100,000. Left, a convolutional network with 2,050 parameters: training error falls slowly to near zero, test error levels off at about 17 percent. Right, a fully connected network with 150,185 parameters: training error reaches zero within about 20,000 steps, but test error stays flat at about 40 percent." width="640" loading="lazy">
+<figcaption>Figure 1. Training and test error on MNIST-1D (1-D signals, 10 classes) for (a) a convolutional network with 2,050 parameters and (b) a fully connected network with the same number of hidden layers and 150,185 parameters. Both fit the training set perfectly, but the convolutional network ends near 17% test error and the dense one near 40%: with locality and weight sharing built in, the same data goes much further.
+<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.8. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 ## The convolution operation
 Take a single-channel image $$x$$ and a small $$k \times k$$ array of weights $$K$$, the **kernel** or **filter**. The output at position $$(i, j)$$ is
 
@@ -109,6 +115,12 @@ r_\ell = r_{\ell-1} + (k_\ell - 1) \, j_{\ell-1}, \qquad r_0 = 1, \quad j_0 = 1 
 $$
 
 Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing. Take conv3, conv3, pool2, conv3, conv3, pool2, conv3: the receptive field grows $$3, 5, 6, 10, 14, 16, 24$$. Downsampling is what makes it grow fast: after the pools, every 3×3 layer adds 8 pixels instead of 2. Deep layers thus see large regions and can respond to whole objects, while early layers see edges. This edges → textures → parts → objects hierarchy is visible when one visualizes what units in trained CNNs respond to.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Four diagrams of a 1-D network drawn as columns of circles: an input column of 11 units and hidden layers with several channels each. Gray wedges trace which inputs influence the highlighted units. (a) First hidden layer: 3 inputs. (b) Second hidden layer: 5 inputs. (c) Third hidden layer, with stride 2: 7 inputs. (d) Fourth hidden layer: the entire input." width="520" loading="lazy">
+<figcaption>Figure 2. The receptive field growing in a 1-D network with kernel size 3 (each column of circles is one channel; gray shows what influences the highlighted units). (a) Units of the first hidden layer see 3 inputs, and (b) those of the second see 5. (c) A third layer with stride 2 widens it to 7. (d) The fourth layer's inputs are now spaced 2 apart, so each of its steps adds 4 and one unit covers the entire 11-element input, as the formula above predicts.
+<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 10.6. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 **Why stacks of 3×3.** Two 3×3 layers have a 5×5 receptive field, like one 5×5 layer, but with $$2 \cdot 9 = 18$$ instead of 25 weights per channel pair, and an extra nonlinearity in between. Three 3×3 layers match a 7×7 layer with 27 instead of 49. This observation (from VGG) is why almost all modern CNNs use 3×3 kernels.
 

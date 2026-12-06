@@ -18,6 +18,14 @@ Zoom in far enough on a smooth curve and it looks like a straight line. The **de
 - Negative slope: going down — move right.
 - Zero slope: a flat spot — maybe a minimum, maximum or plateau. Not necessarily a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
 
+Figure 1 shows the zoom on a function that is anything but simple at first sight.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/derivatives-zoom-to-a-line.png" alt="Three line plots of f(x) = sin(x to the power x). Left, x from 0 to 3: the curve oscillates faster and faster between −1 and 1. Middle, x from 1.75 to 2.25: a single smooth dip down to −1 near x = 2.1. Right, x from 2.000 to 2.010: a straight line falling from about −0.757 to −0.80." width="680" loading="lazy">
+<figcaption>Figure 1. Zooming in on f(x) = sin(xˣ). (a) On [0, 3] the function oscillates wildly. (b) On [1.75, 2.25] it is a smooth curve. (c) On [2.0, 2.01] it is indistinguishable from a straight line, falling about 0.043 over a width of 0.01: a slope of about −4.3, close to f′(2) ≈ −4.4.
+<span class="nb-credit">From Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/single-variable-calculus.html">Dive into Deep Learning</a>, Sec. A.3.1 (three plots placed side by side). CC BY-SA 4.0.</span></figcaption>
+</figure>
+
 ## The derivative as a limit of secant slopes
 The derivative of $$f$$ at $$x$$ is the limit of the slope of a **secant** line through two nearby points:
 

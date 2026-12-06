@@ -81,6 +81,14 @@ which is one linear layer with weights $$W$$ and bias $$b$$. By induction, any n
 
 With ReLU, each hidden unit splits the input space with a hyperplane ($$w_j^\top x + b_j = 0$$) and is linear on each side. The whole network is therefore **piecewise linear**: the hyperplanes cut the input space into regions, and inside each region the network is an ordinary linear function. Learning means placing the cuts and choosing the slopes.
 
+Figure 2 builds such a function step by step for a scalar input and three hidden units: each unit computes a line, the ReLU clips it at zero (creating one kink), the output layer scales the clipped lines, and their sum is a piecewise-linear curve with one kink per hidden unit.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/neural-networks-relu-build-up.png" alt="Ten small plots of output against input x on the interval 0 to 2. Row one: three straight lines theta_10 + theta_11 x, theta_20 + theta_21 x and theta_30 + theta_31 x. Row two: the same lines after the ReLU, each flat at zero on one side of a kink. Row three: the clipped lines multiplied by weights phi_1, phi_2, phi_3. Bottom: their sum plus phi_0, a piecewise-linear curve with three kinks; one linear region between two kinks is shaded grey." width="560" loading="lazy">
+<figcaption>Figure 2. A network with one input, three ReLU hidden units and one output, taken apart. (a–c) The three pre-activations are lines in x. (d–f) The ReLU sets each to zero where it is negative, so each hidden unit has one kink. (g–i) The output weights φ_k scale them. (j) The sum, plus a bias φ_0, is piecewise linear with three kinks and four linear regions; inside each region (one is shaded) the network is an ordinary linear function.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 3.3. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 ## Width versus depth
 The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
 
@@ -102,10 +110,18 @@ Depth matters because composition *multiplies* pieces while width only *adds* th
 <text class="t tc" x="475.0" y="164">g(g(g(x))): 6 ReLUs, 8 pieces</text>
 <text class="ts" x="30" y="18">each extra layer of 2 ReLUs doubles the number of linear pieces</text>
 </svg>
-<figcaption>Figure 2. Depth multiplies, width adds. The tent map g(x) = 2·ReLU(x) − 4·ReLU(x − ½) folds [0, 1] onto itself. Composing it k times costs only 2k ReLU units but gives 2ᵏ linear pieces; a single hidden layer needs at least 2ᵏ − 1 units for the same function, because each unit adds at most one kink.</figcaption>
+<figcaption>Figure 3. Depth multiplies, width adds. The tent map g(x) = 2·ReLU(x) − 4·ReLU(x − ½) folds [0, 1] onto itself. Composing it k times costs only 2k ReLU units but gives 2ᵏ linear pieces; a single hidden layer needs at least 2ᵏ − 1 units for the same function, because each unit adds at most one kink.</figcaption>
 </figure>
 
 So $$k$$ layers of 2 units each make $$2^k$$ pieces, while one hidden layer needs at least $$2^k - 1$$ units for the same function. With $$k = 20$$ that is 40 units against about a million. Real data are not sawtooth functions, but the lesson carries over: deeper networks build complex functions by reusing intermediate features (edges → textures → parts → objects in an image model), and in practice they reach the same accuracy with far fewer parameters than wide shallow ones.
+
+The counting argument extends to general networks. Figure 4 plots the largest possible number of linear regions against the number of parameters for networks of depth K = 1 to 5: at any fixed parameter budget, each extra layer raises the ceiling by orders of magnitude, and with 10 inputs the gap is astronomically large.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Two log-scale plots of the maximum number of linear regions against number of parameters, with one curve per depth K = 1 to 5. Left, input dimension 1, parameters up to 1000, regions up to 10 to the 6. Right, input dimension 10, parameters up to 20000, regions up to 10 to the 200. In both, deeper networks lie far above shallower ones." width="640" loading="lazy">
+<figcaption>Figure 4. Maximum number of linear regions of a ReLU network against its number of parameters, for depths K = 1 (one hidden layer) to K = 5, with (a) a 1-D input and (b) a 10-D input. Note the logarithmic vertical axes: at equal parameter counts the deeper networks can represent far more pieces. This is a ceiling, not what training reaches, but it is the general form of the tent-map argument.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 ## Initialisation: why the scale of the weights matters
 Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. Take one layer $$z = W h$$ whose weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma^2$$, and independent of the input $$h \in \mathbb{R}^{n}$$. One output coordinate is a sum of $$n$$ terms:

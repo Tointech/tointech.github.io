@@ -14,6 +14,14 @@ tags: [information-theory]
 
 Let $$X$$ be $$-1$$, $$0$$ or $$1$$ with equal probability, and $$Y = X^2$$. Knowing $$X$$ tells you $$Y$$ exactly. Yet their correlation is zero: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, so $$\mathrm{Cov}(X, Y) = 0$$. Correlation measures only *linear* dependence, and this dependence is a parabola.
 
+Figure 1 shows the same failure on samples. In the bottom row the two variables are strongly dependent (a sine, a parabola, a circle, four clusters), yet Pearson's r is about zero; MIC, a dependence score built from mutual information, stays clearly above zero for most of them.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Twenty-one small scatter plots in three rows, each titled with its Pearson r and MIC. Top row: Gaussian clouds with r from 1 to −1, where MIC falls from 1.0 to 0.1 and back. Middle row: perfect straight lines of different slopes, MIC 1.0 for all except the horizontal line. Bottom row: nonlinear shapes such as a sine wave, rotated squares, a parabola, an X, a circle and four clusters, all with r between −0.0 and 0.1 but MIC up to 0.8." width="680" loading="lazy">
+<figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both measures track the strength of the linear trend. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the sine and 0.6 for the circle, because knowing x does narrow down y.
+<span class="nb-credit">From Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. Figure file MIT licence (probml/pml-book).</span></figcaption>
+</figure>
+
 We want a measure that is zero exactly when the variables are independent and that grows with how much one reveals about the other, whatever the shape of the relationship. [[Entropy]] gives it directly.
 
 ## Information as reduced uncertainty
@@ -46,7 +54,7 @@ $$
 I(X; Y) = H(X) + H(Y) - H(X, Y),
 $$
 
-the uncertainties counted separately minus the uncertainty of the pair: the overlap that was counted twice. The Venn diagram in Figure 1 shows all of these at once.
+the uncertainties counted separately minus the uncertainty of the pair: the overlap that was counted twice. The Venn diagram in Figure 2 shows all of these at once.
 
 ## Weather and umbrellas, in bits
 
@@ -91,7 +99,7 @@ and $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bits. ✓ Here $$H_2(q) = -q\
 <line class="ax" x1="420" y1="256" x2="420" y2="268"/>
 <text class="t tc" x="260" y="256">H(W, U) = 1.426 bits</text>
 </svg>
-<figcaption>Figure 1. The information diagram for weather W and umbrella U, in bits. Each circle is an entropy; the overlap is the mutual information I(W; U) = 0.348; the parts outside the overlap are the conditional entropies; the union is the joint entropy 1.426. Every identity in this note is a statement about areas in this picture. (The picture is exact for two variables; with three or more, the "areas" can be negative, so do not trust it there.)</figcaption>
+<figcaption>Figure 2. The information diagram for weather W and umbrella U, in bits. Each circle is an entropy; the overlap is the mutual information I(W; U) = 0.348; the parts outside the overlap are the conditional entropies; the union is the joint entropy 1.426. Every identity in this note is a statement about areas in this picture. (The picture is exact for two variables; with three or more, the "areas" can be negative, so do not trust it there.)</figcaption>
 </figure>
 
 ## Mutual information is a KL divergence

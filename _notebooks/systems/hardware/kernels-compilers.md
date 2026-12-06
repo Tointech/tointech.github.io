@@ -305,6 +305,14 @@ A **CUDA graph** records a sequence of kernel launches once, with their argument
 <figcaption>Figure 2. Six small kernels of 4 µs each, with 10 µs of CPU time per launch (illustrative numbers). In eager mode each kernel starts only when the CPU has launched it, so the GPU is busy 24 µs out of 64. A CUDA graph launches all six with one replay and the GPU runs them back to back.</figcaption>
 </figure>
 
+Figure 3 shows the same pattern in a real PyTorch profiler trace, together with the opposite case, where the kernels are large enough that the CPU stays ahead.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/kernels-compilers-overhead-trace.png" alt="Two PyTorch profiler timelines. Top: a CPU row of aten::cos calls, each linked by an arrow to a tiny GPU kernel on the row below, with long idle gaps between kernels. Bottom: the same aten::cos calls on the CPU, but the GPU row is filled by long back-to-back elementwise kernels, with arrows pointing far ahead in time." width="680" loading="lazy">
+<figcaption>Figure 3. Two profiler traces of repeated <code>torch.cos</code> calls; in each, the upper rows are CPU work (blue: the PyTorch op, pink: the launch) and the bottom row is the GPU. Top, small tensors: each GPU kernel (orange slivers) lasts a few µs and then waits for the next launch, so the GPU is mostly idle, the overhead-bound case of Figure 2. Bottom, large tensors: the kernels are long, the CPU queues launches far ahead of the GPU, and the GPU never waits.
+<span class="nb-credit">Reproduced from Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
+</figure>
+
 The price is rigidity. A graph replays exactly what was recorded:
 
 - **Fixed shapes**, since kernel arguments, grid sizes and the choice of kernel are frozen. Servers capture one graph per batch size in a set (for example 1, 2, 4, 8, ...) and pad each batch up to the nearest captured size. vLLM does this for the decoding step.

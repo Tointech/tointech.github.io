@@ -208,6 +208,12 @@ The Euler error comes entirely from curvature. If every marginal trajectory were
 
 **Reflow** (rectified flow, Liu et al.). Train a flow, then sample many pairs $$(x_0, \Phi(x_0))$$ where $$\Phi$$ is the trained ODE map from noise to data. These pairs come from non-crossing trajectories, so the straight lines between them cross much less than random pairs. Retrain on these pairs with the same linear-path loss. The new flow has straighter trajectories, and repeating the procedure straightens it further; Liu et al. show that reflow never increases the transport cost for any convex cost. A straightened flow can then be distilled into a one-step generator ([[Knowledge Distillation]]).
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy">
+<figcaption>Figure 2. Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross. (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle). (c) Straight lines between the pairs (Z₀, Z₁) that this flow produces no longer cross, and (d) the flow retrained on them is straight, so a single Euler step lands on the data.
+<span class="nb-credit">Reproduced from Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
+</figure>
+
 **Better couplings.** Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.
 
 In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun's method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.
@@ -220,6 +226,12 @@ x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
 with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data), and its conditional velocity target is $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. The linear path is $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. The variance-preserving path of a DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': six coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': six straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">
+<figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed.
+<span class="nb-credit">Reproduced from Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
+</figure>
 
 ### Converting between predictions
 On the linear path, the velocity, the noise and the clean data determine each other given $$x_t$$. From $$x_t = t x_1 + (1 - t) x_0$$ and $$v = x_1 - x_0$$:

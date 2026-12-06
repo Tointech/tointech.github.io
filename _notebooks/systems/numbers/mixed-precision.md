@@ -81,6 +81,14 @@ A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 
 - With $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ is a normal fp16 number; unscaled it is $$0.99972 \times 10^{-8}$$ (0.03% error).
 - But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow — the step is skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
 
+Figure 2 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram of activation gradient magnitudes on a log2 axis from minus 60 to plus 16, with the percentage of values on a log axis. A tall bar at zero holds about 64 percent. The remaining values form a hump centred near 2 to the minus 28. A red line at 2 to the minus 24 marks where values become zero in FP16, a blue line at 2 to the minus 14 ends the denormal range, and the representable range extends to 2 to the 15, with no gradients above about 2 to the minus 10." width="560" loading="lazy">
+<figcaption>Figure 2. Activation gradients collected while training an SSD object detector in fp32, by magnitude (log₂). Apart from the exact zeros (left bar), most values lie left of the red line at 2⁻²⁴ and would flush to zero in fp16, and the rest sit in the subnormal range; nothing comes near the top of fp16's range at 2¹⁵. Multiplying the loss by S = 2ᵏ shifts the whole histogram k bars to the right, into the representable range.
+<span class="nb-credit">Reproduced from Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
+</figure>
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="loss-scaling" data-config='{"scale":1}'></div>
 <figcaption>Try it: an illustrative histogram of gradient magnitudes (one bar per power of two) against what fp16 can store. Unscaled, more than half of the gradients flush to zero. Raise the loss scale S: every bar moves right by log₂ S; around 2¹²–2¹⁶ almost nothing underflows, and by 2²⁴ the largest gradients overflow to inf, which is the signal for dynamic loss scaling to halve S. Switch to bf16 and nothing is lost at any scale.</figcaption>

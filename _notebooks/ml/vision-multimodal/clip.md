@@ -14,6 +14,12 @@ aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
 ## Captions as free labels: the matching game
 Captions on the web are noisy but free labels: a photo posted with "my golden retriever catching a frisbee" says a lot about what is in it. Instead of predicting the caption word by word (slow to learn), CLIP plays a matching game. Take a batch of $$N$$ images and their $$N$$ captions, shuffle the captions, and ask the model to put them back: which caption belongs to which image? This is [[Contrastive Learning]] where the two "views" of a thing are a picture and a sentence.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/clip-contrastive-efficiency.svg" alt="Line plot of zero-shot ImageNet accuracy (0 to 40 percent) against number of images processed (2M to 400M). The bag-of-words contrastive (CLIP) curve rises fastest to about 41 percent, bag-of-words prediction reaches about 27, and a Transformer language model about 16. Arrows mark a 3x efficiency gap between the lower two curves and a 4x gap between prediction and contrastive." width="480" loading="lazy">
+<figcaption>Figure 1. Why matching beats generating. Zero-shot ImageNet accuracy against images seen, for three objectives on the same data: a Transformer that predicts the caption word by word (blue), a model that predicts the caption's bag of words (orange), and contrastive matching (green). Dropping word order makes learning 3× more data-efficient, and matching instead of predicting gains another 4×.
+<span class="nb-credit">Reproduced from Radford et al. (2021), <a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision</a>, Fig. 2.</span></figcaption>
+</figure>
+
 ## Two encoders, one space
 An image encoder $$f_I$$ (a ResNet or a [[ViT]]) and a text encoder $$f_T$$ (a [[Transformer]]; its output at the end-of-text token summarises the caption). Linear maps $$W_I, W_T$$ project both into a shared $$d$$-dimensional space, followed by L2 normalisation:
 
@@ -48,7 +54,7 @@ $$u_i^\top v_j$$ is the [[Cosine Similarity]] of image $$i$$ and caption $$j$$; 
 <text class="ts" x="495" y="190">loss = mean of both</text>
 <text class="ts" x="495" y="205">cross-entropies</text>
 </svg>
-<figcaption>Figure 1. CLIP training. Both encoders map into one space; the N × N matrix of cosine similarities (divided by τ) is classified along rows and along columns, with the diagonal as the correct answer. Every off-diagonal cell is a negative.</figcaption>
+<figcaption>Figure 2. CLIP training. Both encoders map into one space; the N × N matrix of cosine similarities (divided by τ) is classified along rows and along columns, with the diagonal as the correct answer. Every off-diagonal cell is a negative.</figcaption>
 </figure>
 
 ## Symmetric InfoNCE
@@ -94,6 +100,12 @@ p(y = c \mid x) = \frac{\exp(u^\top v_c / \tau)}{\sum_{c'=1}^{C} \exp(u^\top v_{
 $$
 
 This is exactly a linear [[Softmax]] classifier whose weight vectors are written by the text encoder. Averaging the embeddings of several templates ("a photo of a {class}.", "a blurry photo of a {class}.", ...) is called prompt ensembling and adds a few points of accuracy. Zero-shot CLIP ViT-L/14@336 reached 76.2% top-1 on ImageNet, matching a ResNet-50 trained on the 1.28M labelled ImageNet images, without using any of them.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/clip-zero-shot-overview.png" alt="Three-part diagram. (1) Contrastive pre-training: a text encoder and an image encoder produce vectors T1 to TN and I1 to IN, forming an N by N grid of dot products with the diagonal highlighted. (2) Create dataset classifier from label text: class names such as plane, car, dog and bird are inserted into 'A photo of a {object}.' and embedded by the text encoder into T1 to TN. (3) Use for zero-shot prediction: an image of a dog is embedded into I1, compared with every T, and the highest score selects 'A photo of a dog.'" width="680" loading="lazy">
+<figcaption>Figure 3. The method from training to prediction. (1) Contrastive pre-training, as in Figure 2. (2) At test time, each class name is put into a prompt and embedded by the text encoder; these embeddings are the classifier's weight vectors. (3) A new image is embedded once and assigned the class whose prompt embedding has the largest dot product with it.
+<span class="nb-credit">Reproduced from Radford et al. (2021), <a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision</a>, Fig. 1.</span></figcaption>
+</figure>
 
 Prompts matter: "dog" versus "a photo of a dog." changes accuracy, and ambiguous class names (a "crane" bird or machine, a "boxer" dog or athlete) need context in the prompt.
 

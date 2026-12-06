@@ -104,6 +104,14 @@ ECE is an estimate, and a biased one. With few samples per bin, $$\lvert \mathrm
 
 Guo et al. (2017) showed that deep networks of the ResNet era were much worse calibrated than older, smaller networks of lower accuracy, almost always in the overconfident direction. The mechanism follows from the cross-entropy loss. Once a training example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by making $$\hat p_y$$ closer to 1, which by the [[Softmax]] means growing the gap between the logits. Nothing stops this except regularization, so with enough capacity and long training the network drives training NLL toward zero by inflating its logits. Validation accuracy may keep improving while validation NLL gets worse: the model ranks better but states its rankings with too much certainty. Guo et al. observed that more depth and width, batch normalization and less weight decay all made calibration worse.
 
+Figure 2 shows the effect in their data.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/calibration-uncertainty-reliability-diagrams.png" alt="Four panels for LeNet (1998, left column) and ResNet (2016, right column) on CIFAR-100. Top row: histograms of confidence; LeNet's are spread out, with average confidence and accuracy both near 0.5, while ResNet's pile up near 1.0, with average confidence near 0.9 and accuracy near 0.7. Bottom row: reliability diagrams; LeNet's blue bars sit close to the diagonal, while ResNet's bars sit well below it, with large pink gap regions. LeNet's test error is 44.9, ResNet's 30.6." width="520" loading="lazy">
+<figcaption>Figure 2. An older and a modern network on CIFAR-100. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
+<span class="nb-credit">Reproduced from Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
+</figure>
+
 Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1, so the loss stops rewarding larger logits beyond a point, which usually reduces overconfidence (and can overshoot into underconfidence). **Focal loss** ([[Data Quality]]) down-weights confident examples and has a similar effect. Neither replaces measuring calibration on held-out data.
 
 ## Temperature scaling
@@ -198,6 +206,12 @@ Both produce the member predictions needed for the decomposition above. Cheaper 
 ## Conformal prediction: sets with a guarantee
 
 Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs of fox squirrels with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, a blurry, partly hidden animal on gravel: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
+<figcaption>Figure 3. Conformal prediction sets from an ImageNet classifier for three increasingly hard pictures of a fox squirrel; each label is shown with its softmax score. On the easy image the set is a single label; on the hardest it grows to six, and the true class is still inside. The size of the set is the model's uncertainty, stated in labels.
+<span class="nb-credit">Reproduced from Angelopoulos and Bates (2021), <a href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a>, Fig. 1.</span></figcaption>
+</figure>
 
 ### Split conformal, step by step
 

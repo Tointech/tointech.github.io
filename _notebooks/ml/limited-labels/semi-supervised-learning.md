@@ -280,6 +280,14 @@ The paper uses $$\tau = 0.95$$, $$\mu = 7$$ (seven unlabelled images per labelle
 
 Why the asymmetry works: the weak view is close to the training distribution, so its prediction is the most trustworthy pseudo-label the model can produce. The strong view is hard, so matching the label there forces the model to become invariant to large distortions, which is the consistency regularisation. Predicting the label of a hard view from the label of an easy view is also exactly what prevents the model from simply confirming itself on the same input.
 
+Figure 2 shows the whole method for one unlabelled image.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/semi-supervised-learning-fixmatch.png" alt="Diagram: an unlabelled image of a horse branches into a weakly augmented copy (almost unchanged) and a strongly augmented copy (heavily distorted colours and a blanked region). The weak copy goes through the model to a prediction bar chart with a dashed threshold line, which one bar exceeds; this becomes a one-hot pseudo-label. The strong copy goes through the same model to a flatter prediction, and the cross-entropy H(p, q) between the pseudo-label and that prediction is the loss." width="600" loading="lazy">
+<figcaption>Figure 2. FixMatch on one unlabelled image. The prediction on the weakly augmented view (top) clears the confidence threshold (dashed line), so its arg max becomes a one-hot pseudo-label. The same model's prediction on the strongly augmented view (bottom) is trained toward that label with cross-entropy. Had no class cleared the threshold, the image would contribute nothing to the loss.
+<span class="nb-credit">Reproduced from Sohn et al. (2020), <a href="https://arxiv.org/abs/2001.07685">FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ### Which unlabelled images pass the threshold
 A batch of six unlabelled photos, three classes (cat, dog, car), $$\tau = 0.95$$. The model's predictions on the weak views:
 

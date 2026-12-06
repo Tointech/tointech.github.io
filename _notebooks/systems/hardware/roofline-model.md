@@ -32,6 +32,14 @@ $$
 
 On a log-log plot, $$\min(\pi, \beta I)$$ is a slanted line (slope = bandwidth) meeting a flat ceiling (peak compute): the **roofline**. They meet at the **ridge point** $$I^\star = \pi / \beta$$. Kernels with $$I < I^\star$$ are memory-bound; with $$I > I^\star$$ compute-bound.
 
+Figure 1 shows the knee in a measurement: a fused kernel that reads a tensor once, multiplies it by 2 `repeat` times, and writes it once, so each extra repeat adds FLOPs without adding bytes.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/roofline-model-measured-roofline.png" alt="Three log-log panels against repeat count from 1 to 256: runtime in microseconds stays flat near 100 until repeat 32 and then rises steeply; achieved teraflops climbs linearly toward a green peak line near 10; achieved memory bandwidth stays flat and then drops after repeat 32." width="680" loading="lazy">
+<figcaption>Figure 1. The roofline measured on a GPU. Up to about 32 repeats the runtime (left) does not change: the kernel is memory-bound, the extra multiplies are free, and achieved FLOP/s climbs along the bandwidth slope (middle) while bandwidth stays at its peak (right). Past the ridge the kernel becomes compute-bound: FLOP/s flattens just under the peak line, runtime grows with the work, and achieved bandwidth falls.
+<span class="nb-credit">Reproduced from Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
+</figure>
+
 ### The ridge point of an A100
 For an A100 80GB with [[Floating-Point Numbers|bf16]] [[How a GPU Works#Tensor Cores|Tensor Cores]]: $$\pi \approx 312$$ TFLOP/s and $$\beta \approx 2.0$$ TB/s, so
 

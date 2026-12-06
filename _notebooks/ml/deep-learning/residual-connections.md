@@ -12,7 +12,13 @@ aliases: [ResNet, Skip Connections]
 {: .nb-path}
 
 ## Deeper networks that train worse
-By 2015 the recipe for deep networks seemed complete: [[ReLU]] activations, He initialization and batch normalization ([[Initialization and Normalization]]). With them, a 20-layer convolutional network trained fine. Yet He, Zhang, Ren and Sun observed something strange when they went deeper. On CIFAR-10, a plain 56-layer network ended with **higher training error** than a 20-layer one.
+By 2015 the recipe for deep networks seemed complete: [[ReLU]] activations, He initialization and batch normalization ([[Initialization and Normalization]]). With them, a 20-layer convolutional network trained fine. Yet He, Zhang, Ren and Sun observed something strange when they went deeper. On CIFAR-10, a plain 56-layer network ended with **higher training error** than a 20-layer one (Figure 1).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/residual-connections-degradation.png" alt="Two plots of percent error against training step from 0 to 60000 for plain convolutional networks of 20 and 56 layers. Left, test error; right, training error. In both, the 56-layer curve stays above the 20-layer curve throughout training, and both drop sharply at the same step when the learning rate is reduced." width="640" loading="lazy">
+<figcaption>Figure 1. Plain (non-residual) convolutional networks of 20 and 56 layers on CIFAR-10. (a) Test error. (b) Training error. The deeper network is worse on both, and the gap is already there on the training set, so the extra layers are not overfitting: the optimizer fails to use them.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.2 (adapted there from He et al., 2016). CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 That rules out the obvious explanations. It is not [[Overfitting]]: overfitting means low training error and high test error, and here the training error itself is worse. It is not vanishing gradients in the crude sense either: normalization kept the signals well-scaled. They called it the **degradation problem**, and it is an *optimization* failure, for a simple reason.
 
@@ -64,7 +70,7 @@ Here $$x$$ is the block's input, $$F$$ is a small stack of layers (in the origin
 <rect class="fm" x="340" y="30" width="80" height="26" rx="5"/><rect class="ax" x="340" y="30" width="80" height="26" rx="5"/><text class="t tc" x="380" y="48">ReLU</text>
 <text class="ts" x="428" y="47">y = ReLU(x + F(x))</text>
 </svg>
-<figcaption>Figure 1. A plain block must learn the whole mapping H(x). A residual block learns only the correction F(x); the green skip carries x unchanged around the two layers and adds it back at ⊕. If F’s weights are near zero, the block is (nearly) the identity, and the gradient from y reaches x along the skip without passing through any weight layer.</figcaption>
+<figcaption>Figure 2. A plain block must learn the whole mapping H(x). A residual block learns only the correction F(x); the green skip carries x unchanged around the two layers and adds it back at ⊕. If F’s weights are near zero, the block is (nearly) the identity, and the gradient from y reaches x along the skip without passing through any weight layer.</figcaption>
 </figure>
 
 Now "do nothing" means $$F(x) = 0$$, which is what a block with small weights already computes. The extra 36 layers of the thought experiment are free: if they are not useful they stay near zero, and the network behaves like the shallower one. If they are useful, each block learns a *correction* to what came before. Empirically, the learned residuals in trained ResNets are indeed small, so the reformulation matches what the network wants to do.
@@ -85,6 +91,14 @@ $$
 $$
 
 The first term delivers the upstream gradient **unchanged**, whatever $$F$$ does. However small or badly conditioned the Jacobian of $$F$$ is, the gradient still gets through.
+
+The same difference is visible in the loss itself. Figure 3 plots the training loss of a 56-layer network along a random 2-D slice of weight space through the trained solution, with and without skip connections. With them the minimum sits in a smooth bowl that gradient descent can follow; without them the surface is a jagged landscape of ridges and pits.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Two 3-D loss surfaces coloured from blue (low) to red (high). Left, residual connections: a smooth, gently sloping surface with a single round funnel at the centre. Right, no residual connections: a chaotic surface of jagged peaks and ridges around a narrow central minimum." width="640" loading="lazy">
+<figcaption>Figure 3. The loss around the trained weights of a 56-layer network, along two random directions in weight space: (a) with residual connections, (b) the same architecture without them. The skips turn a rugged surface into a smooth basin, which is easier for gradient-based training to descend.
+<span class="nb-credit">From Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.13 (adapted there from Li et al., 2018). CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 ### Twenty layers by hand
 Take a scalar chain of 20 layers, each with local derivative $$0.5$$ (a saturating activation times a smallish weight, say). [[Backpropagation]] multiplies the local derivatives, so the gradient reaching the first layer is
@@ -118,7 +132,7 @@ Each term is one path through the network: the skip at some blocks, the branch a
 
 ## ResNet in practice
 ### Basic and bottleneck blocks
-The **basic block** is two 3×3 convolutions with BatchNorm, a ReLU in between, and a final ReLU after the addition (the right side of Figure 1). Deeper ResNets (50, 101 and 152 layers) use a cheaper **bottleneck block**: a 1×1 convolution reduces the channels, a 3×3 convolution works in the reduced space, and another 1×1 convolution expands back. For 256 channels reduced to 64, ignoring biases:
+The **basic block** is two 3×3 convolutions with BatchNorm, a ReLU in between, and a final ReLU after the addition (the right side of Figure 2). Deeper ResNets (50, 101 and 152 layers) use a cheaper **bottleneck block**: a 1×1 convolution reduces the channels, a 3×3 convolution works in the reduced space, and another 1×1 convolution expands back. For 256 channels reduced to 64, ignoring biases:
 
 $$
 \text{basic, two 3×3 at 256 channels:} \quad 2 \cdot 9 \cdot 256^2 = 1{,}179{,}648 \text{ weights},

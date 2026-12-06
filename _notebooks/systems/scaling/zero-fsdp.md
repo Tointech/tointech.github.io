@@ -61,6 +61,12 @@ The ZeRO paper illustrates the stages with a 7.5B-parameter model on 64 GPUs. Pl
 
 Stage 1 alone removes three quarters of the memory, because optimizer state is 12 of the 16 bytes. Stage 3 makes the per-GPU state shrink without limit as GPUs are added, so the largest trainable model grows linearly with the cluster.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/zero-fsdp-stage-memory.png" alt="Diagram with four rows, Baseline, P_os, P_os+g and P_os+g+p, each showing GPU 0, GPU i and GPU N-1 as stacked bars of parameters (blue), gradients (orange) and optimizer states (green). Baseline bars are full on every GPU; in later rows more of each bar is reduced to a thin slice per GPU. Columns on the right give the memory formula and the value for K = 12, 7.5B parameters and 64 GPUs: 120 GB, 31.4 GB, 16.6 GB and 1.9 GB." width="640" loading="lazy">
+<figcaption>Figure 1. The three stages for the example above, in the paper's notation (Ψ parameters, K = 12 bytes of optimizer state per parameter, N<sub>d</sub> = 64 GPUs). In the baseline every GPU holds all three kinds of state; P<sub>os</sub> (stage 1), P<sub>os+g</sub> (stage 2) and P<sub>os+g+p</sub> (stage 3) each leave one more of them as a 1/N<sub>d</sub> slice per GPU. The green optimizer state is the biggest block, which is why stage 1 already saves most of the memory.
+<span class="nb-credit">Reproduced from Rajbhandari et al. (2020), <a href="https://arxiv.org/abs/1910.02054">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ### A 7B model on one 8-GPU server
 For the 7B model, 112 GB of training state, on 8 A100 80GB GPUs:
 
@@ -170,7 +176,7 @@ Done naively, each all-gather stalls the GPU. FSDP instead **prefetches**: while
 <rect class="f1" fill-opacity="0.5" x="272.79999999999995" y="156" width="12" height="12"/><text class="ts" x="288.79999999999995" y="166">AG all-gather weights</text>
 <rect class="f2" fill-opacity="0.5" x="430.4" y="156" width="12" height="12"/><text class="ts" x="446.4" y="166">RS reduce-scatter grads</text>
 </svg>
-<figcaption>Figure 1. The FSDP schedule for a model with four units (schematic, times not to scale). The all-gather (AG) of the next unit runs on the communication stream while the current unit computes, so only the first gather is exposed. In the backward pass each unit's weights are gathered again, and its gradients are reduce-scattered (RS) as soon as its backward ends. The optimizer step touches only local shards.</figcaption>
+<figcaption>Figure 2. The FSDP schedule for a model with four units (schematic, times not to scale). The all-gather (AG) of the next unit runs on the communication stream while the current unit computes, so only the first gather is exposed. In the backward pass each unit's weights are gathered again, and its gradients are reduce-scattered (RS) as soon as its backward ends. The optimizer step touches only local shards.</figcaption>
 </figure>
 
 ### When does prefetching hide the gathers?
@@ -233,6 +239,12 @@ FSDP usually keeps each shard of the parameters in fp32, casts it to bf16 *befor
 When even $$16N/p$$ is too much, or there are few GPUs, ZeRO-Offload moves the optimizer state and the optimizer step to the CPU. Each step the GPUs send their gradient shards to host memory over PCIe, the CPU runs Adam on the fp32 state, and the updated bf16 weights come back. The GPU then holds only bf16 weights (sharded or not) and activations.
 
 Whether this is affordable is again a bandwidth question. For the 7B model under ZeRO-3 on 8 GPUs, each GPU's gradient shard is $$2N / 8 = 1.75$$ GB. At about 32 GB/s over PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]) it takes about 55 ms down and as long back up, against a step of several seconds when each GPU processes a few 4096-token sequences: affordable, especially since the transfers overlap with the backward pass. The CPU Adam step itself is limited by host memory bandwidth, since it reads and writes the 12 bytes per parameter of state. With one GPU and no sharding, the transfer is the full 14 GB each way, about 0.45 s per direction, and the CPU update of 84 GB of state dominates. That is why offload is the tool for fine-tuning a large model on a small machine, not for large clusters. ZeRO-Infinity extends the same idea to NVMe SSDs for models whose state does not fit in host memory either.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/zero-fsdp-offload-dataflow.png" alt="Left: a dataflow graph of one training step with nodes FWD, BWD, param update and float2half, and data nodes for 16-bit activations, parameters and gradients and 32-bit parameters, momentum and variance, with edges labelled 2M, 4M and 12M. Right: the same graph split into a GPU part holding a FWD-BWD super node and a CPU part holding an update super node with the 32-bit state, connected by a 2M gradient edge down and a 2M parameter edge up." width="640" loading="lazy">
+<figcaption>Figure 3. Where ZeRO-Offload cuts the training step, for a model with M parameters. Left: the dataflow of one step, with each edge labelled by its size in bytes. Right: forward and backward stay on the GPU; the fp32 parameters, momentum and variance and the update stay on the CPU. Only the 16-bit gradients (2M bytes) go down over PCIe and the 16-bit parameters (2M bytes) come back up; the 12M-byte traffic of the optimizer state never crosses the bus.
+<span class="nb-credit">From Ren et al. (2021), <a href="https://arxiv.org/abs/2101.06840">ZeRO-Offload: Democratizing Billion-Scale Model Training</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+</figure>
 
 ## When to add tensor parallelism
 FSDP alone takes most runs a long way. Three things eventually force a second dimension of parallelism ([[Tensor and Pipeline Parallelism]]):

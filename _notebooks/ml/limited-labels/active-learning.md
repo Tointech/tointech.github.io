@@ -145,6 +145,14 @@ $$
 
 Entropy sampling scores $$A$$ and $$B$$ equally; BALD picks $$B$$ and ignores $$A$$, the ambiguous example that no number of labels would make certain.
 
+Figure 2 shows how these scores compare on a real problem: MNIST digits with a small convolutional network and MC-dropout, starting from 20 labelled images and acquiring 10 more per round.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/active-learning-bald-mnist.svg" alt="Test accuracy in percent, 80 to 100, against the number of acquired images, 0 to 1000, for five acquisition functions. BALD, Var Ratios and Max Entropy rise fastest, reaching about 94% by 300 images and about 97.5% by 1000. Mean STD and Random overlap below them, reaching about 92% at 500 images and about 95% at 1000." width="520" loading="lazy">
+<figcaption>Figure 2. MNIST test accuracy (vertical axis, %) against the number of images acquired from the pool (horizontal axis) for five acquisition functions, each computed from MC-dropout samples. BALD, variation ratios and max entropy reach a given accuracy with roughly half the labels that random sampling needs; mean standard deviation does no better than random. The gap is widest early, when labels are scarcest.
+<span class="nb-credit">Reproduced from Gal, Islam &amp; Ghahramani (2017), <a href="https://arxiv.org/abs/1703.02910">Deep Bayesian Active Learning with Image Data</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ### Expected model change
 Another family asks how much the model would *change* if it learned the label. **Expected gradient length** scores an example by the norm of the training gradient it would produce, averaged over the labels the model thinks likely:
 

@@ -134,6 +134,12 @@ Think of an inductive bias as knowledge the architecture gets for free. A CNN fi
 
 In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularisation, or with self-supervised pre-training ([[Contrastive Learning]]).
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vision-transformer-data-scaling.svg" alt="Scatter plot of ImageNet top-1 accuracy (70 to 90 percent) against pre-training dataset: ImageNet, ImageNet-21k and JFT-300M. A gray band shows the range of BiT ResNets, from about 77 to 81 on ImageNet up to about 79 to 88 on JFT-300M. ViT models of five sizes are circles: on ImageNet most lie below the band, on ImageNet-21k the largest reach its top, and on JFT-300M ViT-H/14 lies above it at about 88." width="480" loading="lazy">
+<figcaption>Figure 2. ImageNet accuracy after pre-training on datasets of increasing size (ImageNet, 1.3M images; ImageNet-21k, 14M; JFT-300M, 300M) and fine-tuning on ImageNet; the gray band spans the BiT ResNets. Pre-trained on ImageNet alone, the large ViTs fall below the ResNets; with ImageNet-21k they catch up; with JFT-300M the largest ViT comes out on top.
+<span class="nb-credit">Reproduced from Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 3.</span></figcaption>
+</figure>
+
 The practical rule: on a small dataset, do not train a ViT from scratch. Without CNN priors it overfits; start from a pre-trained checkpoint, or use a CNN.
 
 ## The ViT as a backbone for later chapters

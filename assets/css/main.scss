@@ -552,6 +552,23 @@ html[data-theme="dark"] .nb-dot {
   font-size: 0.85rem;
   color: var(--global-text-color-light);
 }
+// Figures reproduced from papers, books and courses (raster or SVG files)
+.nb-fig img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  background: #fff; // source figures assume a white page
+}
+html[data-theme="dark"] .nb-fig img {
+  padding: 6px;
+  border-radius: 2px;
+}
+.nb-fig figcaption .nb-credit {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+}
 .nb-fig,
 .nb-widget {
   --f1: #257de0;

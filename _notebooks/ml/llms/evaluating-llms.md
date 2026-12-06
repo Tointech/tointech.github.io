@@ -145,7 +145,13 @@ while the naive estimate is $$1 - 0.8^5 = 0.672$$. Note also that if $$n - c < k
 <figcaption>Figure 1. Average pass@k estimate when each problem gets n = 20 samples and a single sample passes with probability p = 0.1, computed exactly over the binomial distribution of c. The unbiased estimator (dots) lies on the true curve for every k. The naive plug-in estimate (dashed) falls further below it as k grows: at k = 20 it averages 0.74 against a true 0.88.</figcaption>
 </figure>
 
-pass@1 with greedy decoding measures what a user gets from one try; pass@k for larger $$k$$ measures what a perfect verifier could pick out from $$k$$ tries, which is why it matters for [[Reasoning and Chain-of-Thought|reasoning]] and agents that can run tests. The two can rank models differently: sampling at a higher temperature usually lowers pass@1 and raises pass@100.
+pass@1 with greedy decoding measures what a user gets from one try; pass@k for larger $$k$$ measures what a perfect verifier could pick out from $$k$$ tries, which is why it matters for [[Reasoning and Chain-of-Thought|reasoning]] and agents that can run tests. The two can rank models differently: sampling at a higher temperature usually lowers pass@1 and raises pass@100 (Figure 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/evaluating-llms-pass-at-k-temperature.png" alt="Two stacked plots against the number of samples k on a log axis from 1 to 100. Top: pass@k curves for temperatures 0.0 to 1.2. T = 0 is flat at about 0.16; at k = 1 low temperatures score highest, while at k = 100 temperatures 0.6 and 0.8 reach about 0.40 and T = 0.2 only about 0.27. Bottom: the best temperature as a step function of k, rising from 0.2 at k = 1 to 0.4, 0.6 and 0.8 by k = 100." width="400" loading="lazy">
+<figcaption>Figure 2. pass@k of a 679M-parameter code model on HumanEval for several sampling temperatures (top) and the temperature that maximizes pass@k for each k (bottom). Greedy decoding (T = 0) cannot gain from more samples, because every sample is the same. The more samples a verifier can choose from, the more it pays to sample diversely: the best temperature rises from 0.2 for pass@1 to 0.8 for pass@100.
+<span class="nb-credit">Reproduced from Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
+</figure>
 
 ## How uncertain is a score?
 ### The standard error of an accuracy

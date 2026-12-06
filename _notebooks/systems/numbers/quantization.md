@@ -111,6 +111,14 @@ The main fixes:
 - **Rotate.** Multiplying by an orthogonal matrix $$R$$ and its transpose, $$XW = (XR)(R^\top W)$$, spreads one large channel over many, so no single value dominates.
 - **Compensate the rounding.** For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.
 
+Figure 1 shows the first fix, LLM.int8()'s split of one matrix multiplication into an int8 part and a small fp16 part.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Schematic of LLM.int8(). An fp16 input X with two outlier columns highlighted in yellow and a weight matrix W with the matching two rows highlighted are split in two paths. The top path, 8-bit vector-wise quantization, takes the regular columns, finds absmax constants per row of X and per column of W, quantizes to int8, does an int8 matmul to int32, and dequantizes. The bottom path, 16-bit decomposition, takes the outlier columns of X and rows of W and multiplies them in fp16. The two fp16 outputs are added." width="680" loading="lazy">
+<figcaption>Figure 1. LLM.int8() on a toy matrix product XW. The columns of X that contain outliers (yellow, values such as 45 and −83) and the matching rows of W are taken out and multiplied in fp16 (bottom). The remaining regular values (blue) are quantized with one absmax scale per row of X (C<sub>x</sub>) and per column of W (C<sub>w</sub>), multiplied in int8 with int32 accumulation, and rescaled by C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (top). The sum of the two parts is the output; since outliers live in only a few channels, almost all the work stays in int8.
+<span class="nb-credit">From Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption>
+</figure>
+
 ## A 7B model in 16, 8 and 4 bits
 Weight memory of a 7B-parameter model:
 

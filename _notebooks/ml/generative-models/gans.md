@@ -134,7 +134,19 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 
 **Disjoint supports.** Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator's outputs (they are a $$k$$-dimensional noise vector pushed through a network). Two such sets typically barely overlap. Then a discriminator can separate them almost perfectly, the JSD sits at its maximum $$\log 2$$ no matter how close the two sets are, and its gradient tells the generator nothing about which way to move. In practice the discriminator must be kept from winning too easily.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Line plot, log scale from 10 to the minus 8 up to 10, of the generator loss gradient against discriminator training iterations from 0 to 4000, for generators trained for 1, 10 and 25 epochs. All three curves start near the top and fall by orders of magnitude; the 25-epoch curve falls fastest and ends lowest." width="420" loading="lazy">
+<figcaption>Figure 2. Vanishing gradients, measured. A DCGAN is trained for 1, 10 or 25 epochs; then the generator is frozen and a discriminator is trained against it, while the size of the generator's gradient under the original minimax loss is recorded (note the log scale). As the discriminator improves, the gradient falls by several orders of magnitude: a discriminator that wins too easily leaves the generator with almost no signal.
+<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.7, adapted from Arjovsky and Bottou (2017), <a href="https://arxiv.org/abs/1701.04862">Towards Principled Methods for Training Generative Adversarial Networks</a>; CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
 **Mode collapse.** The generator is rewarded for samples that fool the *current* discriminator, not for covering the data. It can find a few outputs that work and produce only those: one face, one digit, one texture. The discriminator then learns to reject them, the generator jumps to another mode, and the two may chase each other around instead of converging. Collapse is partial in most real failures: reduced diversity rather than literally one output.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gans-mode-collapse.jpg" alt="Two rows of eight small, blurry generated images of indoor rooms. Several of them are near-copies of one pale scene with a yellow block at the right and coloured strips at the bottom." width="640" loading="lazy">
+<figcaption>Figure 3. Mode collapse in practice: samples from a GAN with a fully connected generator, trained on LSUN bedroom images. The quality is low, and several samples are near-copies of the same scene (pale, with a yellow block), so the generator covers only a few modes of the data.
+<span class="nb-credit">From Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.5, adapted from Arjovsky, Chintala and Bottou (2017), <a href="https://arxiv.org/abs/1701.07875">Wasserstein GAN</a>; CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
 
 **No convergence guarantee and no likelihood.** Gradient descent on a minimax game is not guaranteed to converge; it can oscillate. Simple example: for $$\min_x \max_y \, xy$$, simultaneous gradient steps spiral away from the equilibrium at $$(0, 0)$$. And since the model has no likelihood, the loss values say little about sample quality; GANs are evaluated with sample-based metrics such as the Fréchet Inception Distance (FID), which compares statistics of features of real and generated images.
 

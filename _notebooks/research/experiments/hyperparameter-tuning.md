@@ -223,6 +223,12 @@ $$
 
 If the gradient changes little over those $$k$$ steps, $$\hat g_j(\theta_{j-1}) \approx \hat g_j(\theta_0)$$, and the sum is $$k$$ times the average gradient over $$kb$$ examples. That is one step of batch $$kb$$ at rate $$k\eta$$. Hence the **linear scaling rule**: multiply the batch by $$k$$, multiply $$\eta$$ by $$k$$. Goyal et al. used it, with a 5-epoch warmup, to train a ResNet-50 on ImageNet with batch 8,192 at the accuracy of batch 256. The approximation fails early in training (the gradient changes fast, hence the warmup) and when $$k\eta$$ crosses the stability limit.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/hyperparameter-tuning-batch-size-error.png" alt="Line plot of ImageNet top-1 validation error against mini-batch size on a log axis from 64 to 64k. The error stays flat near 23.5% from batch 64 to 8k, then rises to about 24.8% at 16k, 27.6% at 32k and 34% at 64k, with a shaded band that widens at the largest batches." width="560" loading="lazy">
+<figcaption>Figure 3. ResNet-50 on ImageNet with the learning rate scaled linearly with the batch size (plus warmup). Validation error is flat from batch 64 to 8k: the rule holds. Beyond 8k it climbs steeply, which is where the approximation behind the rule, and eventually the stability limit, breaks down. The band is ±2 standard deviations.
+<span class="nb-credit">Reproduced from Goyal et al. (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
+</figure>
+
 **Square-root scaling for Adam.** Adam's step does not grow with the gradient size, so the argument above does not carry over. A common heuristic keeps the variance of the update constant instead: the mini-batch noise variance falls as $$1/b$$, an update proportional to $$\eta$$ times that noise has variance proportional to $$\eta^2 / b$$, and keeping it fixed gives $$\eta \propto \sqrt{b}$$. Treat it as a starting point for a search, not a law.
 
 **The critical batch size.** Neither rule holds forever. McCandlish et al. ("An Empirical Model of Large-Batch Training") model the trade-off with the **gradient noise scale** $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, where $$G$$ is the true gradient and $$\Sigma$$ the covariance of single-example gradients. It is the batch size at which the noise in the gradient estimate is about as large as the signal. The steps $$S$$ and examples $$E$$ needed to reach a given loss behave like
@@ -275,6 +281,14 @@ Under μP the optimal learning rate, initialisation scale and similar settings s
 7. **Give baselines the same tuning budget** as your method. Otherwise the comparison measures the effort spent, not the idea.
 
 Log every trial, including the failures. Plotting the score against each hyperparameter for all trials shows which ones matter, whether the optimum is inside the searched range, and how flat the good region is.
+
+Figure 4 shows the check for the learning rate on real trials: when the best trials crowd against one end of the range, the range was too narrow.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/hyperparameter-tuning-search-space-boundaries.png" alt="Two scatter plots of validation error rate against peak learning rate on a log axis, with infeasible trials as red crosses at the top, feasible trials as blue dots and the top three trials as green stars. Left, learning rates from 1e-5 to about 2e-4: error falls steadily from left to right and the three best trials sit at the right edge. Right, learning rates from 1e-5 to 1e-1: error traces a U shape with the best trials near 1.5e-3 to 3e-3, and runs above about 1e-2 are mostly infeasible." width="680" loading="lazy">
+<figcaption>Figure 4. Validation error against peak learning rate for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so the optimum has not been bracketed. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
+<span class="nb-credit">From Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (two panels side by side). CC BY 4.0.</span></figcaption>
+</figure>
 
 ## Learn more
 

@@ -157,6 +157,14 @@ In $$d$$ dimensions the L1 ball has $$2d$$ corners, all on the coordinate axes, 
 
 $$\lambda$$ is a hyperparameter, so it is chosen on held-out data ([[Train, Validation and Test Sets]]), never on the training loss (which always prefers $$\lambda = 0$$). Search on a logarithmic grid, for example $$10^{-6}, 10^{-5}, \dots, 10^{2}$$, because the useful range spans orders of magnitude; then refine near the best value. Figure 1 shows the pattern: validation error falls as $$\lambda$$ tames the wiggles, bottoms out, then rises as the model underfits.
 
+The same knob works for classifiers. Figure 3 keeps a network's size fixed and changes only $$\lambda$$: a weak penalty lets the decision boundary carve out small islands around single points, and a strong one leaves a smooth boundary that ignores them. This is why it is usually better to pick a large enough model and regularize it than to shrink the model.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Three panels of the same two-class data set of red and green points, each showing the decision regions of a neural network with 20 hidden neurons. With lambda = 0.001 the regions have thin fingers and islands around individual points; with lambda = 0.01 the boundary is a single curved line; with lambda = 0.1 it is almost straight." width="640" loading="lazy">
+<figcaption>Figure 3. Decision regions of the same network (one hidden layer of 20 neurons) trained on the same 2-D data with an L2 penalty of strength λ = 0.001, 0.01 and 0.1. Capacity is unchanged; only the penalty grows, and the boundary goes from fitting individual points to a smooth curve.
+<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
+</figure>
+
 Two practical points. Standardize the features first: the penalty treats all weights alike, so a feature measured in millimetres (large values, small weight) would be penalized less than the same feature in metres. And the right $$\lambda$$ depends on $$n$$: with more data the training loss carries more information, so the best penalty shrinks.
 
 ## Regularization without a penalty term
@@ -276,7 +284,7 @@ During training, each unit's activation $$a_i$$ is multiplied by an independent 
 <text class="tb tc" x="432" y="22">training step 2: mask 2</text>
 <text class="ts tc" x="280" y="220">each hidden unit is dropped with probability p = 0.5; a fresh mask every step</text>
 </svg>
-<figcaption>Figure 3. Two training steps of the same network with two random dropout masks. Dropped units (crossed out) and all their connections vanish for that step, so each step trains a different thinned subnetwork that shares weights with all the others.</figcaption>
+<figcaption>Figure 4. Two training steps of the same network with two random dropout masks. Dropped units (crossed out) and all their connections vanish for that step, so each step trains a different thinned subnetwork that shares weights with all the others.</figcaption>
 </figure>
 
 ### Inverted dropout keeps the expectation

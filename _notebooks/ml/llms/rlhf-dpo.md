@@ -55,6 +55,14 @@ DPO's insight is that the leash and the reward are tied together mathematically,
 <figcaption>Figure 1. Both methods start from the SFT model and use the same human comparisons. RLHF first fits a reward model, then runs PPO with sampling and a KL penalty to the reference; DPO uses the pairs directly in one supervised loss whose implicit KL anchor is the SFT model.</figcaption>
 </figure>
 
+The payoff can be large. In InstructGPT (Ouyang et al., 2022), human raters preferred the answers of a 1.3B-parameter model trained this way to those of the 175B-parameter GPT-3 (Figure 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rlhf-dpo-instructgpt-win-rate.svg" alt="Win rate against the 175B SFT model on the vertical axis, model size 1.3B, 6B and 175B on the horizontal axis, with error bars. PPO-ptx and PPO lines sit highest, from about 0.52 at 1.3B to 0.63 to 0.66 at 175B; SFT rises from 0.35 to 0.5; GPT prompted from 0.23 to 0.41; plain GPT from 0.14 to 0.24. A grey horizontal line marks 0.5." width="560" loading="lazy">
+<figcaption>Figure 2. How often human raters preferred each model's answer to that of the 175B SFT model, on prompts sent to the OpenAI API. Supervised fine-tuning (green) already beats the base GPT-3 models (blue), and RL from human feedback (PPO, orange; PPO-ptx, red, which also mixes in pretraining data) adds more: even at 1.3B parameters the RLHF models win slightly over half the time against the 175B SFT model.
+<span class="nb-credit">Reproduced from Ouyang et al. (2022), <a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ## Step 1: supervised fine-tuning
 Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$.
 
@@ -83,6 +91,14 @@ $$
 $$
 
 Why the KL term: the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Without the leash the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers. $$\beta$$ sets the exchange rate: how many nats of divergence one unit of reward is worth.
+
+Gao et al. (2022) measured this drift directly (Figure 3). They used a large "gold" reward model in place of human labellers, trained smaller proxy reward models on its labels, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rlhf-dpo-reward-overoptimization.png" alt="Reward model score against KL distance between the RL-tuned policy and the initial policy, from 0 to 100 on a square-root-scaled axis, for proxy reward models from 3M to 3B parameters. Faint dashed proxy-score curves rise steadily past 1.4. Solid gold-score curves rise, peak and fall: the 3M curve peaks near 0.6 at a KL of about 15 and falls to 0 near 95; the 3B curve rises to about 1.1 and is still flat at a KL of 85. Thin lines show fitted functional forms." width="600" loading="lazy">
+<figcaption>Figure 3. Reward over-optimization in RL. Each colour is a proxy reward model of a different size (3M to 3B parameters); dashed lines are the proxy's own score of the policy, solid lines the score from the gold reward model that stands in for true preferences. The horizontal axis, the KL divergence from the initial policy, is drawn on a square-root scale. Optimizing the proxy beyond the peak of its solid curve makes the policy truly worse, which is what the KL penalty is there to prevent.
+<span class="nb-credit">Reproduced from Gao et al. (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Fig. 1(b).</span></figcaption>
+</figure>
 
 Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. In practice the KL is applied per token, as a penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ on each sampled token, with the reward model's score added at the last token. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning.
 

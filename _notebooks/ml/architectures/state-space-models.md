@@ -118,6 +118,12 @@ which costs $$O(N L)$$ to build. Nearly all later SSMs use diagonal state matric
 
 S4 was the first model to do better than chance on Path-X, the hardest task of the Long Range Arena benchmark: classifying images of 16,384 pixels fed one pixel at a time, where Transformers of the time failed.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/state-space-models-s4-overview.svg" alt="Three panels. Left, 'Continuous State Space': a block diagram from u through x with feedback A to y, a smooth curve, and the equations x-dot = Ax + Bu, y = Cx + Du. Middle, 'Long-Range Dependencies': a curve with a dashed arrow reaching far back, and a lower-triangular 3 by 3 matrix A. Right, 'Fast Discrete Representations': a chain of boxes and a sampled curve with the discrete recurrence, and shifted kernel curves with y = K-bar convolved with u." width="680" loading="lazy">
+<figcaption>Figure 2. The three ingredients of S4, in the paper's notation (input u, state x, output y; this note writes h for the state). Left: a continuous-time state space. Middle: a structured state matrix A (HiPPO, sketched as a lower-triangular matrix) that lets the state retain information from far back. Right: after discretization the same model runs as a recurrence over samples or as one convolution with the kernel K̄.
+<span class="nb-credit">Reproduced from Gu, Goel and Ré (2021), <a href="https://arxiv.org/abs/2111.00396">Efficiently Modeling Long Sequences with Structured State Spaces</a>, Fig. 1.</span></figcaption>
+</figure>
+
 ## Selectivity: Mamba
 LTI models have a blind spot. The kernel $$K$$ is fixed, so the model treats every input the same way regardless of its content. It cannot decide "this token is filler, skip it" or "a new document starts here, forget everything". Synthetic tasks make the gap clear: **selective copying** (copy the few marked tokens from a long noisy sequence) and **induction heads** (after seeing "A B ... A", predict "B") need content-dependent memory, which attention has by construction and LTI SSMs lack.
 
@@ -179,6 +185,12 @@ A Mamba layer replaces both the attention and the MLP of a Transformer block, an
 4. a linear projection back from $$E d$$ to $$d$$.
 
 The two projections hold $$2 E d^2 + E d^2 = 6 d^2$$ parameters for $$E = 2$$, so two Mamba layers match the $$12 d^2$$ of one Transformer block. The SSM's own parameters ($$A$$, $$W_\Delta$$, $$W_B$$, $$W_C$$) are comparatively few because $$N$$ is small (16 in the original model).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/state-space-models-mamba-block.svg" alt="Three block diagrams with a legend. H3: three linear projections, a convolution, a multiplication, an SSM, another multiplication and an output projection. Gated MLP: two expanding projections, one through a sigma nonlinearity, multiplied together, then a contracting projection. Mamba: two expanding projections; the main branch goes through a convolution, a sigma nonlinearity and an SSM, is multiplied by the other branch after its own sigma, and is projected back." width="680" loading="lazy">
+<figcaption>Figure 3. The Mamba block (right) as a merge of the H3 block (left), which puts an SSM between a convolution and multiplicative gates, and the gated MLP of Transformers (middle). Mamba keeps the gated MLP's two expanding projections, puts the convolution, a SiLU (σ) and the selective SSM on the main branch, and gates it with the second branch before projecting back: steps 1 to 4 above.
+<span class="nb-credit">From Gu and Dao (2023), <a href="https://arxiv.org/abs/2312.00752">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 3. CC BY 4.0.</span></figcaption>
+</figure>
 
 ## Cost compared with attention
 Per layer, with sequence length $$L$$, width $$D$$ and state size $$N$$ per channel, the costs compare as follows.

@@ -188,6 +188,14 @@ The learning rate causes more failed runs than any other setting. On a quadratic
 - **Slightly too high**: the loss falls fast at first, then plateaus at a high value and is noisy. The iterate bounces across a valley instead of going down it.
 - **Far too high**: the loss rises or becomes NaN within a few steps.
 
+Figure 2 sketches these shapes as loss curves, the form in which you will meet them in a real run.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/debugging-training-learning-rates.jpg" alt="Sketch of loss against epoch for four learning rates. Very high (yellow): the loss rises sharply after the first few steps. Low (blue): the loss falls almost linearly and is still decreasing at the end. High (green): the loss drops very fast and then flattens at a high plateau. Good (red): the loss falls quickly and keeps decreasing to the lowest value." width="400" loading="lazy">
+<figcaption>Figure 2. Typical loss curves for different learning rates (a schematic, not a measured run). A low rate gives slow, nearly linear progress; a high rate drops fast and then stalls at a worse loss; a very high rate blows up; a good rate drops fast and keeps improving.
+<span class="nb-credit">From Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Neural Networks Part 3</a>, Stanford. MIT licence.</span></figcaption>
+</figure>
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.21,"momentum":0,"steps":30,"start":[-4,2.5]}'></div>
 <figcaption>Try it: the loss ½(x² + 10y²) has curvatures 1 and 10, so the stability limit is η &lt; 2/10 = 0.2. At η = 0.21 the steep direction (y) overshoots more each step and diverges, while the shallow direction (x) is still converging slowly. Lower η to 0.19: the y-coordinate now zig-zags but converges. The largest curvature sets the limit, and the smallest curvature then sets how slowly you make progress.</figcaption>

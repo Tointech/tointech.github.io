@@ -100,7 +100,13 @@ Nothing in pretraining asks for ICL explicitly, yet the next-token objective rew
 - **Induction heads.** Mechanistic studies of small [[Transformer|Transformers]] found pairs of [[Attention|attention]] heads that implement "find the earlier occurrence of the current token, and copy what followed it": a pattern $$[A][B] \dots [A] \to [B]$$. They appear during training at the same point where in-context learning ability jumps, and soft versions of this copying extend to matching by meaning rather than exact tokens.
 - **Learning algorithms in the forward pass.** On synthetic tasks such as linear regression, Transformers trained on many prompts of $$(x_i, y_i)$$ pairs learn to predict the next $$y$$ about as well as least squares fitted to the in-context pairs, and constructions show how attention layers can emulate steps of gradient descent on such pairs. This is a proof of capability on toy problems, not a full account of what large models do.
 
-**Scale matters.** In GPT-3's experiments the gap between zero-shot and few-shot performance grew with model size: small models barely used the demonstrations, the largest used them well. This is one reason ICL became important only with large [[Pretraining and Scaling Laws|pretrained]] models.
+**Scale matters.** In GPT-3's experiments the gap between zero-shot and few-shot performance grew with model size: small models barely used the demonstrations, the largest used them well. This is one reason ICL became important only with large [[Pretraining and Scaling Laws|pretrained]] models. Figure 2 shows the effect on one task.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/in-context-learning-gpt3-examples-in-context.png" alt="Accuracy in percent against the number of examples in context K, on a log axis from 0 to about 100, for GPT-3 models of 1.3B, 13B and 175B parameters, each with a natural-language prompt (solid) and without one (dashed). The 175B model rises from under 10% at zero-shot to about 45% one-shot and about 67% with many examples; 13B rises slowly to about 25%; 1.3B stays below 5%." width="640" loading="lazy">
+<figcaption>Figure 2. In-context learning curves for GPT-3 on a task that asks the model to remove random symbols inserted into a word. The weights never change; only the number of demonstrations K in the prompt does. The 175B model improves steeply with each extra example, the 1.3B model hardly at all. A task description (solid lines) helps most when there are few or no examples and matters little once many are given.
+<span class="nb-credit">Reproduced from Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>, Fig. 1.2.</span></figcaption>
+</figure>
 
 ## What matters in a prompt
 ICL is sensitive to details that would not matter to a person. The effects below are well documented across studies, and worth knowing before trusting any single prompt's accuracy.

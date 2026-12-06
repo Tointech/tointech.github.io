@@ -44,6 +44,14 @@ with $$f$$ applied to every instance, a symmetric pooling (sum, or similarly mea
 
 There are two places to pool. **Instance-level** MIL classifies every instance and pools the instance scores. **Embedding-level** MIL pools the embeddings $$h_k = f(x_k)$$ into a bag vector $$z$$ and classifies $$z$$. With a linear classifier the two coincide for weighted averages, since $$c^\top \sum_k a_k h_k = \sum_k a_k\, (c^\top h_k)$$; with a nonlinear classifier the embedding route is more flexible.
 
+Figure 1 puts the two routes next to the attention pooling of the next section.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/multiple-instance-learning-pooling-architectures.png" alt="Three rows of network diagrams, each starting from a stack of instance images passed through CNN and fully connected layers to one feature vector per instance. (a) A further FCN gives one score per instance (red squares), and an MIL pooling arrow turns them into a single bag output. (b) An MIL pooling arrow turns the instance vectors into one bag vector (blue bar), which an FCN maps to the bag output. (c) A small network computes weights a1, a2 to aK from the instance vectors; the weighted vectors are summed into the bag vector, which an FCN maps to the output." width="640" loading="lazy">
+<figcaption>Figure 1. Three ways to build a deep MIL network. (a) Instance-level: classify each instance, then pool the instance scores. (b) Embedding-level: pool the instance embeddings into a bag vector, then classify it. (c) Attention-based: embedding-level pooling with weights a<sub>k</sub> computed by a small network from each embedding, so the pool is a learned weighted average.
+<span class="nb-credit">Reproduced from Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption>
+</figure>
+
 ## Max and mean pooling, and one positive in five instances
 Take a bag of five image patches whose (instance-level) scores for "bird" are $$s = (0.1, 0.1, 0.1, 0.1, 0.9)$$: four background patches, one bird patch.
 
@@ -86,7 +94,13 @@ $$
 The gate lets each hidden unit switch itself on or off depending on the instance, and the product of the two branches is a richer nonlinearity at almost no cost. Gated attention is the default in many later MIL models.
 
 ### Attention weights as a heatmap
-When instances have positions (patches of an image, segments of a video, sentences of a document), painting each weight $$a_k$$ back at its instance's position gives a heatmap of where the model looked, as in Figure 1 below. On positive bags in detection tasks the hot spots often coincide with the object, which makes ABMIL a weakly supervised localizer: it learned something about instance labels from bag labels only. Two cautions. High attention means "this instance influenced the pooled vector", not "this instance is positive": a model can attend to background that helps it decide a bag is *negative*, or to artefacts that correlate with the label. And attention is not a calibrated explanation; check heatmaps against annotations on a held-out set before reading meaning into them ([[Interpretability]]).
+When instances have positions (patches of an image, segments of a video, sentences of a document), painting each weight $$a_k$$ back at its instance's position gives a heatmap of where the model looked, as in Figure 3 below. Figure 2 shows the weights on a toy bag with no positions at all. On positive bags in detection tasks the hot spots often coincide with the object, which makes ABMIL a weakly supervised localizer: it learned something about instance labels from bag labels only. Two cautions. High attention means "this instance influenced the pooled vector", not "this instance is positive": a model can attend to background that helps it decide a bag is *negative*, or to artefacts that correlate with the label. And attention is not a calibrated explanation; check heatmaps against annotations on a held-out set before reading meaning into them ([[Interpretability]]).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/multiple-instance-learning-mnist-bag-attention.png" alt="A bag of 13 MNIST digit images in two rows: 1, 9, 6, 5, 4, 9, 5 and 7, 9, 2, 0, 5, 9, each with its attention weight printed below. The four images of the digit 9 are outlined in red and have weights between 0.23 and 0.28; every other digit has a weight below 0.0001." width="520" loading="lazy">
+<figcaption>Figure 2. Attention weights a<sub>k</sub> for a bag of MNIST digits whose label is positive if it contains a 9. The model was trained with bag labels only, yet it puts almost all of the weight on the four 9s (red boxes), roughly a quarter each, and next to none on the other digits.
+<span class="nb-credit">Reproduced from Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption>
+</figure>
 
 ## Beyond independent instances
 ABMIL scores each instance on its own: it cannot represent relations such as "a ball next to a player's foot" or the spatial or temporal arrangement of the parts. Later aggregators, several of them first developed for whole-slide images, add interactions:
@@ -158,7 +172,7 @@ Why freeze the encoder? Cost. A ViT-L has about 300 million parameters, so one f
 <polygon class="f1" points="482,150 473.1,150.3 476.4,143"/>
 <text class="ts" x="486" y="250">weights aₖ drawn on the slide</text>
 </svg>
-<figcaption>Figure 1. Attention-based MIL on a whole-slide image. Tissue tiles form the bag; a frozen encoder turns each tile into a feature vector once; an attention module scores every tile, pools the features into one slide vector z with softmax weights, and a classifier predicts the slide label. The same weights, painted back onto the tile grid, show where the model looked (here a made-up hot spot).</figcaption>
+<figcaption>Figure 3. Attention-based MIL on a whole-slide image. Tissue tiles form the bag; a frozen encoder turns each tile into a feature vector once; an attention module scores every tile, pools the features into one slide vector z with softmax weights, and a classifier predicts the slide label. The same weights, painted back onto the tile grid, show where the model looked (here a made-up hot spot).</figcaption>
 </figure>
 
 ### Uses and evaluation

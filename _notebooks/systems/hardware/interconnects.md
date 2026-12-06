@@ -156,6 +156,14 @@ Two refinements make the network usable for GPUs:
 - **GPUDirect RDMA.** The NIC reads and writes GPU memory directly over PCIe, instead of the data being copied to host memory first and then sent. It needs the NIC and GPU close in the PCIe tree, ideally under the same PCIe switch.
 - **One NIC per GPU.** HGX servers pair each GPU with its own NIC (eight per server), so the eight GPUs can each send at full network speed in parallel. A server with 8 × 400 Gb/s ports has 400 GB/s of total network bandwidth, still several times less than NVLink inside the box.
 
+Figure 2 shows how these pieces form a cluster: NVLink domains of 8 GPUs, joined by a switched InfiniBand fabric.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interconnects-h100-cluster.png" alt="Diagram of an H100 cluster: two nodes, each with eight H100 GPUs fully connected to four NVLink switches, linked upward to InfiniBand leaf switches, which connect to InfiniBand spine switches, with annotations explaining nodes, NVLink switches, leaf and spine switches and the fat-tree topology." width="680" loading="lazy">
+<figcaption>Figure 2. A typical H100 cluster. Inside each node (an NVLink domain), eight GPUs reach each other through NVLink switches (NVLS, green). Between nodes, each node connects to InfiniBand leaf switches, which connect to spine switches above them (IBS); this two-level fat tree gives full bisection bandwidth however many nodes are added. Every hop that leaves the node runs at network speed, several times slower than NVLink.
+<span class="nb-credit">From Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/gpus/">How to Scale Your Model</a>, "How to Think About GPUs". MIT.</span></figcaption>
+</figure>
+
 A lab server with one 10 or 25 Gb Ethernet port is in a different world: multi-node training over it works, but only for jobs that communicate rarely.
 
 ## Reading the topology: nvidia-smi topo -m

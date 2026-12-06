@@ -23,7 +23,13 @@ Wei et al. (2022) changed only the demonstrations in a [[Few-Shot|few-shot promp
 >
 > A: The shop started with 23 apples. It used 20, so it had 23 − 20 = 3. It bought 6 more, so 3 + 6 = 9. The answer is 9.
 
-Given a new question, the model imitates the format: it writes its own reasoning, then "The answer is …", and the final answer is parsed from the end. On arithmetic word problems and symbolic tasks this gave large improvements, with one striking pattern: the gain appeared only for the largest models they tested (on the order of a hundred billion parameters). Smaller models produced fluent but illogical chains and were sometimes hurt.
+Given a new question, the model imitates the format: it writes its own reasoning, then "The answer is …", and the final answer is parsed from the end. On arithmetic word problems and symbolic tasks this gave large improvements, with one striking pattern: the gain appeared only for the largest models they tested (on the order of a hundred billion parameters). Smaller models produced fluent but illogical chains and were sometimes hurt (Figure 1).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/reasoning-cot-model-scale.png" alt="A grid of nine small plots: rows GSM8K, SVAMP and MAWPS solve rate in percent; columns LaMDA (0.4B to 137B), GPT (0.4B to 175B) and PaLM (8B to 540B) model scale. Each plot has a black line for standard prompting, a blue line with circles for chain-of-thought prompting and a dashed orange line for the prior supervised best. On GSM8K the blue and black lines overlap near zero for small models; at the largest sizes chain-of-thought reaches about 47% for GPT and 57% for PaLM against 16% and 18% for standard prompting." width="380" loading="lazy">
+<figcaption>Figure 1. Solve rate on three math word-problem benchmarks against model size, for three model families. Chain-of-thought prompting (blue) gives no gain, or a loss, for small models and pulls ahead only at the largest sizes; the effect is strongest on GSM8K, the hardest of the three, where PaLM 540B with chain-of-thought matches the best fine-tuned system (dashed orange).
+<span class="nb-credit">From Wei et al. (2022), <a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>, Fig. 4. CC BY 4.0.</span></figcaption>
+</figure>
 
 Soon after, Kojima et al. (2022) found that a **zero-shot** trigger, appending "Let's think step by step" before the answer, elicits much of the same behaviour with no exemplars. Today's instruction-tuned models typically reason step by step when the task calls for it, without being asked.
 
@@ -91,7 +97,7 @@ For $$p = 0.6$$ this gives 0.648 with 3 chains, 0.683 with 5 and 0.826 with 21: 
 <line class="c2 thick" x1="250" y1="148" x2="272" y2="148"/>
 <text class="ts" x="278" y="152">p = 0.4, one competing wrong answer</text>
 </svg>
-<figcaption>Figure 1. Self-consistency in a toy model where each sampled path is independently correct with probability p. If correct answers are more common than any single wrong answer (blue, green), the majority vote climbs toward 1 as paths are added, even when p is below one half (green). If one wrong answer is more likely than the right one (orange), voting makes things worse. Curves computed exactly (blue, orange) or by simulation (green).</figcaption>
+<figcaption>Figure 2. Self-consistency in a toy model where each sampled path is independently correct with probability p. If correct answers are more common than any single wrong answer (blue, green), the majority vote climbs toward 1 as paths are added, even when p is below one half (green). If one wrong answer is more likely than the right one (orange), voting makes things worse. Curves computed exactly (blue, orange) or by simulation (green).</figcaption>
 </figure>
 
 Self-consistency is the simplest example of spending more compute at inference to get better answers. Two relatives: **best-of-N with a verifier**, where a learned scorer or a checker (unit tests, a proof checker) picks among $$N$$ samples instead of a vote; and **pass@k**, the probability that at least one of $$k$$ samples is right, $$1 - (1-p)^k$$ for independent samples, which is the ceiling any selector can reach. With $$p = 0.3$$, pass@10 is 0.97, a measure of how much a perfect verifier could gain.
@@ -110,6 +116,14 @@ Rewarding only the final answer is **outcome supervision**. **Process supervisio
 
 ## Test-time compute as a scaling axis
 [[Pretraining and Scaling Laws|Scaling laws]] describe how loss falls with training compute. Reasoning models add a second axis: for a fixed model, accuracy on hard problems keeps rising as it is allowed to think longer, or as more samples are drawn and verified. Many reasoning products expose this directly as an effort or thinking-budget setting.
+
+Snell et al. (2024) measured the trade-off on competition math (Figure 3). Spending the generation budget well, by choosing per question between sequential revisions and parallel samples, matched plain best-of-N sampling with about a quarter of the compute. Against a model about 14 times larger with the same total FLOPs, the extra test-time compute won when the model would serve few inference tokens relative to its pretraining tokens; as inference volume grows, the larger model wins first on hard and then on medium questions, and only easy questions still favour thinking longer.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/reasoning-test-time-compute.png" alt="Two panels titled Iteratively Revising Answers at Test-time. Left: MATH accuracy against generation budget from 1 to 256 samples on a log axis; compute-optimal revisions (blue) rise from about 19% to 44% with best-of-N weighting, above parallel sampling (red) at about 40%; dashed majority-vote lines are a few points lower. Right: bar chart of relative accuracy improvement from test-time compute versus a 14 times larger model, grouped by the ratio of inference tokens to pretraining tokens (much less than 1, about 1, much greater than 1) and by easy, medium and hard questions; bars are positive (+21.6, +27.8, +11.8%) at low ratio and turn negative for medium and hard questions at high ratio (-24.3, -37.2%)." width="680" loading="lazy">
+<figcaption>Figure 3. Test-time compute on the MATH benchmark with a model trained to revise its own answers. Left: accuracy keeps rising with the number of generations, and allocating them per question (blue) beats independent parallel samples (red). Right: a FLOPs-matched comparison with a model about 14 times larger. When few inference tokens are served relative to pretraining (left group), thinking longer wins at every difficulty; with more inference, the bigger model wins on the harder questions.
+<span class="nb-credit">From Snell et al. (2024), <a href="https://arxiv.org/abs/2408.03314">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a>, Fig. 1 (top row). CC BY 4.0.</span></figcaption>
+</figure>
 
 The cost is real. A reasoning trace of 10,000 tokens costs as much decoding as a long essay, and decoding is the slow, memory-bound phase of inference ([[Inference Serving]], [[KV Cache]]): latency grows linearly with trace length, and the KV cache grows with it. Models also "overthink" easy questions, spending thousands of tokens where a direct answer was fine. Matching reasoning effort to problem difficulty is an active engineering concern, and reasoning plus tools is the core of [[LLM Agents and Tool Use|agents]].
 

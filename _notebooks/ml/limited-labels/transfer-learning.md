@@ -30,11 +30,17 @@ Yosinski, Clune, Bengio and Lipson (2014) measured where the transition happens.
 
 The picture to keep: early layers are broadly reusable, later ones increasingly tied to the source task, and fine-tuning recovers most of what freezing loses. The exact layer where specificity sets in depends on the architecture, the pretraining objective and how far apart the tasks are.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transfer-learning-yosinski-layers.svg" alt="Top-1 accuracy, 0.54 to 0.65, against the layer n at which the network is chopped and retrained, 0 to 7. A black horizontal line at about 0.625 marks the base network trained on B. The frozen self-transfer line (dark blue) dips to about 0.59 at n = 5 and recovers by n = 7, shaded as 'performance drops due to fragile co-adaptation'. The frozen transfer-from-A line (red) falls steadily to about 0.54 at n = 7, the extra drop shaded as 'performance drops due to representation specificity'. The fine-tuned self-transfer line (light blue) stays near the baseline ('fine-tuning recovers co-adapted interactions'), and the fine-tuned transfer line (light red) stays above it at about 0.64 ('transfer + fine-tuning improves generalization')." width="600" loading="lazy">
+<figcaption>Figure 1. Yosinski et al.'s experiment: accuracy on task B when the first n layers are copied (from a network trained on B itself, blue, or on the disjoint task A, red) and the rest retrained. Dark lines keep the copied layers frozen, light lines fine-tune them. The blue dip in the middle layers is co-adaptation, the further red drop at deep layers is specificity, and fine-tuned transfer from A stays above the baseline at every n.
+<span class="nb-credit">Reproduced from Yosinski et al. (2014), <a href="https://arxiv.org/abs/1411.1792">How transferable are features in deep neural networks?</a>, Fig. 2 (bottom).</span></figcaption>
+</figure>
+
 ### What makes a backbone good to transfer
 Features transfer well when the source data covers the variation the target task needs. Models pretrained on more and more diverse data transfer better, and larger models usually do too; Kornblith, Shlens and Le (2019) found that ImageNet accuracy strongly predicts transfer accuracy across many target datasets, especially with fine-tuning. Self-supervised and image–text pretraining ([[CLIP]]) avoid committing the features to a fixed label set, which often makes them better starting points when the target classes are far from the source classes.
 
 ## The options: what to freeze, what to train
-Figure 1 shows the common choices for a network with an embedding layer, a stack of blocks and a head.
+Figure 2 shows the common choices for a network with an embedding layer, a stack of blocks and a head.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 320" width="600" role="img" aria-label="Which parts of a pretrained network are trained or frozen under each transfer option">
@@ -100,7 +106,7 @@ Figure 1 shows the common choices for a network with an embedding layer, a stack
 <rect class="f3" x="406.0" y="296" width="14" height="14" fill-opacity="0.85"/>
 <text class="ts" x="425.0" y="307">small trainable adapter</text>
 </svg>
-<figcaption>Figure 1. Transfer options, from cheapest (top) to most flexible. The head is always new for a new label set. LLRD is layer-wise learning-rate decay: earlier layers get smaller learning rates. LP-FT trains the head first with the backbone frozen, then fine-tunes everything starting from that head.</figcaption>
+<figcaption>Figure 2. Transfer options, from cheapest (top) to most flexible. The head is always new for a new label set. LLRD is layer-wise learning-rate decay: earlier layers get smaller learning rates. LP-FT trains the head first with the backbone frozen, then fine-tunes everything starting from that head.</figcaption>
 </figure>
 
 ### Feature extraction and linear probing
@@ -209,6 +215,12 @@ Plot target accuracy against the number of labelled examples for three strategie
 - With thousands, **full or partial fine-tuning** usually overtakes the probe, by more when the target domain is far from the source.
 - With very large target datasets, the gap between fine-tuning and **training from scratch** shrinks. He, Girshick and Dollár (2019) trained object detectors on COCO (about 118k images) from scratch and, given enough training iterations and normalization that works with small batches, matched ImageNet-pretrained models; pretraining mainly sped up convergence. When they cut the training set to a small fraction, the from-scratch models overfit and fell behind.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="COCO bounding-box AP, 0 to 45, against training iterations, 0 to 5.4 times 10 to the 5, for Mask R-CNN with a ResNet-50 FPN and GroupNorm backbone, randomly initialized (purple) and ImageNet-pretrained (grey), under several learning-rate schedules. Each schedule shows a jump in AP where the learning rate drops. A vertical line near 1.8 times 10 to the 5 marks the typical fine-tuning schedule, where pretraining reaches about 40 AP and random init about 37. With longer schedules random init reaches about 41 AP, matching the pretrained model." width="480" loading="lazy">
+<figcaption>Figure 3. Object-detection accuracy on the full COCO training set for a randomly initialized (purple) and an ImageNet-pretrained (grey) detector, under learning-rate schedules of increasing length; AP jumps where the learning rate is reduced. At the usual fine-tuning schedule (vertical line) pretraining is clearly ahead; with about three times as many iterations, training from scratch catches up.
+<span class="nb-credit">Reproduced from He, Girshick &amp; Dollár (2019), <a href="https://arxiv.org/abs/1811.08883">Rethinking ImageNet Pre-training</a>, Fig. 1.</span></figcaption>
+</figure>
+
 So pretraining is most valuable exactly when labels are scarce, and least valuable when the target dataset is large and long training is affordable.
 
 ### When training from scratch wins
@@ -229,7 +241,7 @@ Transfer can hurt: a pretrained model can end up worse than one trained from scr
 ## Relation to domain adaptation and foundation models
 Transfer learning assumes labelled target data. **Domain adaptation** is the related setting where the task stays the same but the input distribution changes, and the target domain has few or no labels: a model trained on photos from one camera must work on another, a sentiment model trained on product reviews must work on film reviews. Its methods (importance weighting, aligning feature distributions, test-time adaptation) are covered in [[Distribution Shift]]. In practice the two combine: pretrain broadly, fine-tune on the labelled source domain, then adapt to the target domain with its unlabelled data, often using [[Semi-Supervised Learning]].
 
-Very large pretrained models, often called **foundation models**, push transfer to its limit. [[CLIP]] classifies into new classes with no target training at all (zero-shot), by turning class names into classifier weights; a linear probe or fine-tune on top usually improves further. [[Language Models]] are adapted by prompting ([[In-Context Learning and Prompting]]), parameter-efficient fine-tuning, or full fine-tuning, in increasing order of cost and of how far the behaviour can move. The ladder is the same as in Figure 1: start with the cheapest option that might work (zero-shot, then a linear probe), and move down only when validation accuracy says so.
+Very large pretrained models, often called **foundation models**, push transfer to its limit. [[CLIP]] classifies into new classes with no target training at all (zero-shot), by turning class names into classifier weights; a linear probe or fine-tune on top usually improves further. [[Language Models]] are adapted by prompting ([[In-Context Learning and Prompting]]), parameter-efficient fine-tuning, or full fine-tuning, in increasing order of cost and of how far the behaviour can move. The ladder is the same as in Figure 2: start with the cheapest option that might work (zero-shot, then a linear probe), and move down only when validation accuracy says so.
 
 ## Learn more
 - [CS231n, Transfer Learning](https://cs231n.github.io/transfer-learning/): the short course note on feature extraction versus fine-tuning, and when to use which given dataset size and similarity.

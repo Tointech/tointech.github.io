@@ -91,6 +91,14 @@ Unicode has about 150,000 characters, too many for a base vocabulary. Byte-level
 ## Pre-tokenization rules
 GPT-style tokenizers first split text with a regular expression (letters, digits, punctuation, spaces) so merges never cross those boundaries, and they keep the leading space as part of the word: " cat" and "cat" are different tokens. Some tokenizers split numbers into single digits (Llama 2) or into chunks of at most three digits (GPT-4's tokenizer).
 
+Pre-tokenization is one stage of a longer pipeline (Figure 2): normalization (for example lower-casing or Unicode clean-up), pre-tokenization into words, the subword model itself, and a post-processor that adds special tokens.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/tokenization-pipeline.svg" alt="Flow diagram. Left column: 'Hello how are U tday?' becomes 'hello how are u tday?' after normalization, then the list [hello, how, are, u, tday, ?] after pre-tokenization, then [hello, how, are, u, td, ##ay, ?] after the model, then [CLS, hello, how, are, u, td, ##ay, ?, SEP] after the postprocessor. Right column labels the four stages: Normalization, Pre-tokenization, Model, Postprocessor." width="440" loading="lazy">
+<figcaption>Figure 2. The stages a tokenizer applies to raw text, shown for a BERT-style WordPiece tokenizer. Normalization lower-cases the text; pre-tokenization splits it into words and punctuation, so no merge can cross those boundaries; the subword model breaks the unknown word "tday" into "td" and "##ay" (## marks a word continuation in WordPiece; byte-level BPE marks word starts with the leading space instead); the post-processor adds the special tokens the model expects.
+<span class="nb-credit">From Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
+</figure>
+
 Because ids are defined by all of these choices, the tokenizer used at inference must match the training one exactly, including special tokens and normalization; otherwise every id means something else.
 
 ## Choosing the vocabulary size
