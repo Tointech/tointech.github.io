@@ -1,0 +1,81 @@
+# Online editor (Sveltia CMS) served at /admin/.
+# Each save is a commit to this repository, which triggers the normal deploy workflow.
+# Sign-in: a GitHub personal access token with write access to this repository (see README.md).
+
+app_title: Site editor
+site_url: https://tointech.github.io
+display_url: https://tointech.github.io
+
+backend:
+  name: github
+  repo: Tointech/tointech.github.io
+  branch: main
+  commit_messages:
+    create: 'Add {{collection}} "{{slug}}"'
+    update: 'Update {{collection}} "{{slug}}"'
+    delete: 'Delete {{collection}} "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+media_folder: assets/img
+public_folder: /assets/img
+
+# File names from titles: ASCII only (Vietnamese accents removed), dates in the browser's time zone.
+slug:
+  encoding: ascii
+  clean_accents: true
+  timezone: local
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: journal
+    label: Journal
+    label_singular: Journal entry
+    folder: _journal
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    preview_path: "journal/{{filename}}/"
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    media_folder: /assets/img/journal
+    public_folder: /assets/img/journal
+    fields:
+      - { name: layout, widget: hidden, default: post }
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Comma-separated, e.g. paper-reading, llm" }
+      - { name: related_posts, widget: hidden, default: false }
+      - { name: published, label: Published, widget: boolean, default: true, hint: "Turn off to keep this entry as a hidden draft." }
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
+
+  - name: notebooks
+    label: Notebook
+    label_singular: Note
+    folder: _notebooks
+    nested: { depth: 4, subfolders: false }
+    meta: { path: {} }
+    summary: "{{title}}"
+    sortable_fields: [order, title, updated]
+    media_folder: /assets/img/notebooks
+    public_folder: /assets/img/notebooks
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: status
+        label: Status
+        widget: select
+        default: leaf
+        options:
+          - { label: "🍃 leaf: written", value: leaf }
+          - { label: "🌱 seed: outline, not written yet", value: seed }
+      - { name: updated, label: Last updated, widget: datetime, type: date, format: YYYY-MM-DD, auto_now: true }
+      - { name: order, label: Order in chapter, widget: number, value_type: int, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: aliases, label: Other names, widget: list, required: false, hint: "Other titles that [[links]] can use for this note." }
+      - { name: parents, label: Parent notes, widget: list, required: false, hint: "Titles of the notes this one sits under." }
+      - { name: hub, label: Part index page, widget: boolean, required: false, default: false }
+      - name: body
+        label: Text
+        widget: markdown
+        modes: [raw, rich_text]
+        hint: "Link to another note with [[Note title]]. Math: $...$ inline, $$...$$ display."
