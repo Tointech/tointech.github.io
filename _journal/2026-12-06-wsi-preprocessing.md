@@ -22,7 +22,7 @@ For why the field works this way (tiles, frozen encoders, attention MIL), see [W
 
 <figure>
 <img src="/assets/img/journal/cpath-prep-pipeline.jpg" alt="Six panels on a real slide: the slide pyramid with its levels, a tissue mask from a threshold, the tile grid on the tissue, example tiles, the features file with a feature matrix and a coordinates table, and the first three principal components of the features painted back on the slide" style="width:100%;height:auto">
-<figcaption>The six steps on one real slide. (a) A slide file stores the image at several resolutions. (b) Tissue is found on a low-resolution level. (c) A grid of tiles is laid over the tissue, in level-0 pixels. (d) Tiles are read at the target resolution. (e) A frozen encoder turns each tile into a vector; features and coordinates go into one file. (f) A check: the features, painted back on the slide, should follow the tissue structure. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0); features from Phikon.</figcaption>
+<figcaption>The six steps on one real slide; read the top row left to right, then the bottom row right to left. (a) A slide file stores the image at several resolutions. (b) Tissue is found on a low-resolution level. (c) A grid of tiles is laid over the tissue, in level-0 pixels. (d) Tiles are read at the target resolution. (e) A frozen encoder turns each tile into a vector; features and coordinates go into one file. (f) A check: the features, painted back on the slide, should follow the tissue structure. Slide: CAMELYON16 <code>tumor_009</code> (Radboud UMC, CC0); features from Phikon.</figcaption>
 </figure>
 
 ```
