@@ -4,7 +4,7 @@ title: Where computational pathology stands (end of 2026)
 date: 2026-12-06
 tags: [pathology, medical-imaging, state-of-the-field]
 related_posts: false
-published: false # DRAFT: remove this line to publish
+# published: false # DRAFT: remove this line to publish
 ---
 
 Computational pathology is the use of machine learning on digitised tissue slides: the glass slides a pathologist looks at under a microscope, scanned into images. In five years it went from task-specific convolutional networks trained on a few hundred slides to **foundation models** trained on millions of slides and reused for almost everything. This note explains how today's systems are built, layer by layer, what each layer is good at, where the field is still weak, and ends with the common pipeline that nearly every current system follows.
@@ -27,90 +27,9 @@ A whole-slide image (WSI) is a scan of a tissue section stained with hematoxylin
 
 **Appearance varies by hospital.** Staining protocols, section thickness and scanner models change colours and textures. A model that learns "this shade of pink" instead of "this tissue architecture" breaks at the next hospital.
 
-<figure class="nb-fig">
-<svg viewBox="0 0 680 225" width="680" role="img" aria-label="A whole-slide image is reduced to a tissue mask and then cut into small tiles">
-<defs><marker id="cp1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<text class="tb tc" x="105" y="26">Whole-slide image</text>
-<rect class="fb" x="20" y="38" width="170" height="120" rx="5"/>
-<rect class="ax thin" x="20" y="38" width="170" height="120" rx="5"/>
-<ellipse class="f2" fill-opacity="0.35" cx="90" cy="100" rx="48" ry="36"/>
-<ellipse class="f2" fill-opacity="0.35" cx="138" cy="90" rx="30" ry="26"/>
-<path class="c2" d="M40,143 q8,-10 16,0 t16,0" />
-<text class="ts tc" x="105" y="178">~80,000 × 60,000 px at 40×</text>
-<text class="ts tc" x="105" y="192">(about 0.25 µm per pixel)</text>
-<line class="c1" x1="198" y1="98" x2="248" y2="98" marker-end="url(#cp1-a)"/>
-<text class="tb tc" x="340" y="26">Tissue mask</text>
-<rect class="fb" x="255" y="38" width="170" height="120" rx="5"/>
-<rect class="ax thin" x="255" y="38" width="170" height="120" rx="5"/>
-<ellipse class="f3" fill-opacity="0.55" cx="325" cy="100" rx="48" ry="36"/>
-<ellipse class="f3" fill-opacity="0.55" cx="373" cy="90" rx="30" ry="26"/>
-<text class="ts tc" x="340" y="178">background and pen marks</text>
-<text class="ts tc" x="340" y="192">are thrown away</text>
-<line class="c1" x1="433" y1="98" x2="483" y2="98" marker-end="url(#cp1-a)"/>
-<text class="tb tc" x="575" y="26">Tiles at 20×</text>
-<rect class="fb" x="490" y="38" width="170" height="120" rx="5"/>
-<rect class="ax thin" x="490" y="38" width="170" height="120" rx="5"/>
-<rect class="f3" fill-opacity="0.35" x="509" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="509" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="520" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="520" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="520" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="520" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="531" y="123" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="542" y="123" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="553" y="123" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="564" y="123" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="575" y="123" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="586" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="586" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="586" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="586" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="586" y="112" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="597" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="597" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="597" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="597" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="608" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="608" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="608" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="608" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="619" y="68" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="619" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="619" y="90" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="619" y="101" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="630" y="79" width="9.5" height="9.5"/>
-<rect class="f3" fill-opacity="0.35" x="630" y="90" width="9.5" height="9.5"/>
-<text class="ts tc" x="575" y="178">256 × 256 px each; thousands</text>
-<text class="ts tc" x="575" y="192">to tens of thousands per slide</text>
-<text class="ts tc" x="225" y="88">detect</text>
-<text class="ts tc" x="460" y="88">cut</text>
-</svg>
-<figcaption>From glass slide to model input. The scanned image is far too large for any network, so systems keep only tissue and cut it into small tiles. Each tile is processed on its own.</figcaption>
+<figure>
+<img src="/assets/img/journal/cpath-slide-to-tiles.jpg" alt="A real lymph-node whole-slide image, its tissue mask, a 20x tile grid over a region, and four example tiles: tumour cells, lymphocytes, fat and connective tissue" style="width:100%;height:auto">
+<figcaption>From glass slide to model input, on a real slide. The orange box in panel 1 is the region tiled in panel 3. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
 The standard answer is to **tile** the slide. A simple tissue detector (often a threshold on colour saturation) removes the background, then the tissue is cut into small squares, typically 224 or 256 pixels at 20× (about 0.5 µm per pixel). One slide gives anywhere from a few thousand to tens of thousands of tiles. Each tile is small enough for a standard vision model. The question then becomes: how do we go from many tile-level views back to one slide-level answer? That is the job of the layers below.
@@ -194,25 +113,54 @@ Background: [Contrastive Learning](/notebooks/ml/vision-multimodal/contrastive-l
 
 ### The main families
 
-| Model | From | Training | Data (approx.) |
-| --- | --- | --- | --- |
-| CTransPath (2022) | Sichuan Univ. et al. | Swin transformer, contrastive | ~15M tiles, public slides |
-| UNI / UNI 2 (2024–25) | Mahmood Lab, Mass General Brigham | ViT-L / ViT-H, DINOv2 | ~100K slides / ~350K slides |
-| Virchow / Virchow 2 (2024) | Paige, MSKCC | ViT-H, DINOv2 | ~1.5M slides / ~3.1M slides |
-| Prov-GigaPath (2024) | Microsoft, Providence | ViT-g tiles + LongNet slide encoder | ~1.3B tiles from ~171K slides |
-| H-optimus-0 / -1 (2024–25) | Bioptimus | ViT-g, DINOv2-style | hundreds of thousands to ~1M slides |
-| Phikon / Phikon-v2 (2023–24) | Owkin | ViT, iBOT | public data (TCGA and others) |
-| CONCH / CONCH v1.5 (2024) | Mahmood Lab | vision-language (CoCa) | ~1.2M image-caption pairs |
+The vision-only families, as summarised in a 2026 benchmark:
+
+<figure>
+<img src="/assets/img/journal/cpath-models-table.png" alt="Table 1 of Sunny et al. 2026: summary of 11 histopathology foundation models with encoder type, dataset size, image type, self-supervised strategy, magnification, parameters and feature dimension" style="width:100%;height:auto">
+<figcaption>Table 1 from <a href="https://arxiv.org/abs/2603.15967">A Comprehensive Benchmark of Histopathology Foundation Models for Kidney Digital Pathology Images</a> (2026, CC BY 4.0). † = number of slides, †† = number of tiles.</figcaption>
+</figure>
+
+Three widely used models are not in that table: **CTransPath** (2022, a Swin transformer trained with contrastive learning on public slides, the first widely used pathology encoder), **Phikon / Phikon-v2** (Owkin, trained with iBOT mostly on public data) and **CONCH** (a vision-language model trained on about 1.2 million image-caption pairs; see layer 3).
+
+### What a tile encoder sees
+
+To see what these features capture, the 8,052 tissue tiles of the slide above were passed through Phikon (Owkin's ViT-B, one of the models in the benchmark tables below) without any training. Each tile becomes 768 numbers. Two simple unsupervised views of those numbers:
+
+<figure>
+<img src="/assets/img/journal/cpath-features.jpg" alt="The slide, the first principal component of the tile features as a heatmap, tiles grouped into clusters by k-means, and the pathologists tumour outline" style="width:100%;height:auto">
+<figcaption>No labels were used for panels 2 and 3. Panel 2: the first principal component of the tile features; bright where it is high. Panel 3: k-means on the features (6 groups), named by looking at tiles from each group. Panel 4: the tumour outline drawn by pathologists. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
+</figure>
+
+The first feature component alone separates tumour tiles from the rest almost perfectly (AUROC 0.99 against the pathologists' outline), and the clusters fall along tissue types: tumour, lymphocytes, fat, connective tissue. The encoder has never seen a label for this slide. This is why a small aggregator trained on top of frozen features works so well: most of the hard work has already been done.
 
 ### What the benchmarks say
 
-Independent benchmarks that run many encoders through the same tasks reach a consistent picture:
+The largest openly licensed comparison is [Neidlinger et al.](https://arxiv.org/abs/2408.15823): 19 foundation models, each used as a frozen feature extractor with the same attention-MIL aggregator, on 31 slide-level tasks from 13 patient cohorts (lung, colorectal, stomach and breast cancer). Each number is a mean AUROC over five folds; models are sorted by their average.
 
-- The **top group is tight**. Virchow 2, H-optimus-1, UNI 2 and CONCH usually lead, and the gaps between them are small compared with the differences between tasks and datasets. A [benchmark of tile encoders as feature extractors](https://arxiv.org/abs/2408.15823) found the vision-language CONCH on par with Virchow 2, which was trained on far more slides. [PathBench](https://arxiv.org/abs/2505.20202), which compares 19 models, ranks Virchow 2 and H-optimus-1 highest overall.
-- **More data helps, with diminishing returns.** Going from ~100K to millions of slides helps, but the curve is flattening. Diversity (organs, stains, scanners, hospitals) seems to matter as much as volume.
-- **Combining encoders** (concatenating or distilling several) gives a small further gain, which suggests they learn partly different things.
+<figure>
+<img src="/assets/img/journal/cpath-perf-morphology.png" alt="AUROC of 15 foundation models on 5 morphology tasks" style="width:100%;height:auto">
+<figcaption>Morphology tasks: subtyping, Lauren classification, tumour side. CONCH, DinoSSLPath and Virchow 2 lead the average.</figcaption>
+</figure>
 
-The practical conclusion: for most tasks, picking any top encoder is fine. The encoder is no longer the main bottleneck.
+<figure>
+<img src="/assets/img/journal/cpath-perf-biomarker.png" alt="AUROC of 15 foundation models on 19 biomarker tasks" style="width:100%;height:auto">
+<figcaption>Biomarker tasks: predicting molecular status (MSI, EBV, ESR1, KRAS, ...) from H&amp;E. Virchow 2 and CONCH share the top average (0.73).</figcaption>
+</figure>
+
+<figure>
+<img src="/assets/img/journal/cpath-perf-prognosis.png" alt="AUROC of 15 foundation models on 7 prognosis tasks" style="width:100%;height:auto">
+<figcaption>Prognosis tasks: lymph-node and distant metastasis status. All models are close to chance on several tasks. Panels C–E of Fig. 2 in <a href="https://arxiv.org/abs/2408.15823">Neidlinger et al.</a> (CC BY 4.0).</figcaption>
+</figure>
+
+How to read these tables:
+
+- **The top group is tight.** Averages differ by 0.01 to 0.03 AUROC between the best few models, less than the spread across tasks. Within one task, rankings often change.
+- **Morphology is easy, prognosis is hard.** Subtyping lung cancer reaches 0.95–0.99 with any model. Predicting molecular status from H&amp;E works for some markers (MSI, EBV, ESR1 around 0.85–0.92) and barely beats chance for others (KRAS around 0.55). Prognosis stays around 0.55–0.65.
+- **Vision-language training is competitive.** CONCH, trained on about 1.2 million image-caption pairs, matches Virchow 2, trained on 3.1 million slides.
+- **Newer models.** This benchmark predates UNI 2 and H-optimus-1. Later comparisons, such as [PathBench](https://arxiv.org/abs/2505.20202), the [2026 kidney benchmark](https://arxiv.org/abs/2603.15967) and a [2026 breast cancer survival benchmark](https://arxiv.org/abs/2604.24679), put H-optimus-1, Virchow 2 and UNI 2 at or near the top, again with small and often overlapping differences.
+- **More data helps, with diminishing returns**, and diversity (organs, stains, scanners, hospitals) matters as much as volume. Combining two encoders gives a small extra gain.
+
+The practical conclusion: for most tasks, any of the top encoders is fine. The encoder is no longer the main bottleneck; the task, the labels and the evaluation are.
 
 ## Layer 2: from tiles to a slide
 
@@ -307,7 +255,7 @@ On benchmarks these models are strongest when labelled data is scarce: few-shot 
 <svg viewBox="0 0 710 330" width="710" role="img" aria-label="Contrastive vision-language models align images and captions; generative ones feed slide features into a language model">
 <defs><marker id="cp4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <text class="tb" x="15" y="22">Contrastive (CLIP-style): match images to text</text>
-<rect class="f3" fill-opacity="0.4" x="20" y="40" width="46" height="46" rx="5"/>
+<image href="/assets/img/journal/cpath-tile-tumour.jpg" x="20" y="40" width="46" height="46"/>
 <rect class="ax thin" x="20" y="40" width="46" height="46" rx="5"/>
 <text class="ts tc" x="43" y="102">tile</text>
 <line class="c1" x1="70" y1="63" x2="98" y2="63" marker-end="url(#cp4-a)"/>
@@ -417,77 +365,9 @@ Background: [Evaluation Metrics](/notebooks/ml/foundations/evaluation-metrics/),
 
 Putting the layers together, this is the shape almost every current system takes, from research prototypes to commercial products:
 
-<figure class="nb-fig">
-<svg viewBox="0 0 710 340" width="710" role="img" aria-label="The common end-to-end pipeline of current computational pathology systems in eight steps">
-<defs><marker id="cp5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cp5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path style="fill:currentColor;fill-opacity:0.55" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fm" x="18" y="50" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="18" y="50" width="150" height="66" rx="5"/>
-<text class="tb tc" x="93" y="74">Scan</text>
-<text class="ts tc" x="93" y="89">glass slide →</text>
-<text class="ts tc" x="93" y="102">WSI pyramid</text>
-<circle class="f1" cx="20" cy="52" r="9"/>
-<text class="ts tc" x="20" y="56" style="fill:#fff;fill-opacity:1;font-weight:700">1</text>
-<line class="c1" x1="170" y1="83" x2="191" y2="83" marker-end="url(#cp5-a)"/>
-<rect class="fm" x="193" y="50" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="193" y="50" width="150" height="66" rx="5"/>
-<text class="tb tc" x="268" y="74">Preprocess</text>
-<text class="ts tc" x="268" y="89">tissue mask, tiling,</text>
-<text class="ts tc" x="268" y="102">quality control</text>
-<circle class="f1" cx="195" cy="52" r="9"/>
-<text class="ts tc" x="195" y="56" style="fill:#fff;fill-opacity:1;font-weight:700">2</text>
-<line class="c1" x1="345" y1="83" x2="366" y2="83" marker-end="url(#cp5-a)"/>
-<rect class="f1" fill-opacity="0.28" x="368" y="50" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="368" y="50" width="150" height="66" rx="5"/>
-<text class="tb tc" x="443" y="74">Encode tiles</text>
-<text class="ts tc" x="443" y="89">frozen foundation</text>
-<text class="ts tc" x="443" y="102">model, on GPU</text>
-<circle class="f1" cx="370" cy="52" r="9"/>
-<text class="ts tc" x="370" y="56" style="fill:#fff;fill-opacity:1;font-weight:700">3</text>
-<line class="c1" x1="520" y1="83" x2="541" y2="83" marker-end="url(#cp5-a)"/>
-<rect class="fm" x="543" y="50" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="543" y="50" width="150" height="66" rx="5"/>
-<text class="tb tc" x="618" y="74">Cache features</text>
-<text class="ts tc" x="618" y="89">N × d per slide,</text>
-<text class="ts tc" x="618" y="102">stored and reused</text>
-<circle class="f1" cx="545" cy="52" r="9"/>
-<text class="ts tc" x="545" y="56" style="fill:#fff;fill-opacity:1;font-weight:700">4</text>
-<rect class="f2" fill-opacity="0.28" x="18" y="200" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="18" y="200" width="150" height="66" rx="5"/>
-<text class="tb tc" x="93" y="224">Aggregate</text>
-<text class="ts tc" x="93" y="239">attention MIL or</text>
-<text class="ts tc" x="93" y="252">slide encoder</text>
-<circle class="f1" cx="20" cy="202" r="9"/>
-<text class="ts tc" x="20" y="206" style="fill:#fff;fill-opacity:1;font-weight:700">5</text>
-<line class="c1" x1="170" y1="233" x2="191" y2="233" marker-end="url(#cp5-a)"/>
-<rect class="f2" fill-opacity="0.28" x="193" y="200" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="193" y="200" width="150" height="66" rx="5"/>
-<text class="tb tc" x="268" y="224">Predict</text>
-<text class="ts tc" x="268" y="239">class, biomarker,</text>
-<text class="ts tc" x="268" y="252">risk, retrieval, text</text>
-<circle class="f1" cx="195" cy="202" r="9"/>
-<text class="ts tc" x="195" y="206" style="fill:#fff;fill-opacity:1;font-weight:700">6</text>
-<line class="c1" x1="345" y1="233" x2="366" y2="233" marker-end="url(#cp5-a)"/>
-<rect class="fm" x="368" y="200" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="368" y="200" width="150" height="66" rx="5"/>
-<text class="tb tc" x="443" y="224">Explain</text>
-<text class="ts tc" x="443" y="239">heatmaps, top tiles,</text>
-<text class="ts tc" x="443" y="252">region evidence</text>
-<circle class="f1" cx="370" cy="202" r="9"/>
-<text class="ts tc" x="370" y="206" style="fill:#fff;fill-opacity:1;font-weight:700">7</text>
-<line class="c1" x1="520" y1="233" x2="541" y2="233" marker-end="url(#cp5-a)"/>
-<rect class="f3" fill-opacity="0.28" x="543" y="200" width="150" height="66" rx="5"/>
-<rect class="ax thin" x="543" y="200" width="150" height="66" rx="5"/>
-<text class="tb tc" x="618" y="224">Validate</text>
-<text class="ts tc" x="618" y="239">external sites,</text>
-<text class="ts tc" x="618" y="252">pathologist review</text>
-<circle class="f1" cx="545" cy="202" r="9"/>
-<text class="ts tc" x="545" y="206" style="fill:#fff;fill-opacity:1;font-weight:700">8</text>
-<path class="c1" d="M618.0,118 L618.0,158 L93.0,158 L93.0,197" marker-end="url(#cp5-a)"/>
-<text class="tb" x="18" y="32">Once per slide: slow, the same for every task</text>
-<text class="tb" x="18" y="296">Per task: fast, trained on the cached features with slide-level labels</text>
-<text class="ts" x="18" y="316">Steps 7 and 8 decide whether the system is trusted in a clinic, not just on a benchmark.</text>
-</svg>
-<figcaption>The common pipeline. Almost every published system and most products follow this shape; they differ in which encoder, which aggregator and which outputs.</figcaption>
+<figure>
+<img src="/assets/img/journal/cpath-pipeline.jpg" alt="The eight-step pipeline run on a real lymph-node slide: scan, tissue mask and tiles, encoding with a foundation model, the cached feature matrix, aggregation, the slide-level answer, a tile-level evidence map and the pathologists outline for validation" style="width:100%;height:auto">
+<figcaption>The common pipeline on one real slide. Steps 1–4 and 7–8 show real data: the slide, its tiles, real Phikon features and the pathologists' outline. Step 5 is schematic: the attention weights are illustrative, since training an aggregator needs many labelled slides. Step 7 uses the unsupervised first feature component as a stand-in for an attention heatmap. Slide: CAMELYON16 <code>tumor_009</code>, a sentinel lymph node with breast cancer metastases (Radboud UMC, CC0).</figcaption>
 </figure>
 
 1. **Scan.** The glass slide is digitised by a slide scanner into a multi-resolution pyramid file (formats such as SVS, NDPI or MRXS; read with libraries such as OpenSlide).
