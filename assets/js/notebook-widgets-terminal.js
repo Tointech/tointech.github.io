@@ -2760,6 +2760,1465 @@
     } while (n && k < args.length);
   });
 
+  // ---------- the editor: a small vim ----------
+  // Vim(sh, path, text, isNew): the buffer and its key handling, without DOM. key(k) takes one key:
+  // a character, or "Esc", "Enter", "Backspace", "Delete", "Left", "Right", "Up", "Down", "C-r".
+  function wcls(ch) {
+    if (ch === undefined || ch === "\n" || /\s/.test(ch)) return 0;
+    return /\w/.test(ch) ? 1 : 2;
+  }
+  function Vim(sh, path, text, isNew) {
+    this.sh = sh;
+    this.path = path;
+    this.name = basename(path);
+    this.isNew = !!isNew;
+    this.lines = lines(text || "");
+    if (!this.lines.length) this.lines = [""];
+    this.saved = this.text();
+    this.r = 0;
+    this.c = 0;
+    this.want = 0; // the column j/k try to keep
+    this.top = 0;
+    this.mode = "normal"; // normal, insert, visual, visual line, command
+    this.pending = "";
+    this.cmdline = "";
+    this.cmdKind = ":";
+    this.msg = isNew ? '"' + this.name + '" [New]' : '"' + this.name + '" ' + this.lines.length + "L, " + text.length + "B";
+    this.number = false;
+    this.undos = [];
+    this.redos = [];
+    this.reg = { text: "", line: false };
+    this.dot = null; // keys of the last change, for .
+    this.rec = null; // keys being recorded for .
+    this.replaying = false;
+    this.search = null; // {pat, back}
+    this.vr = 0;
+    this.vc = 0;
+    this.closed = false;
+    this.last = ""; // what the last command did, for the readout
+    this.lastEx = "";
+  }
+  Vim.ROWS = 14;
+  Vim.prototype.text = function () {
+    return this.lines.join("\n") + "\n";
+  };
+  Vim.prototype.modified = function () {
+    return this.text() !== this.saved || (this.isNew && this.lines.length > 1);
+  };
+  Vim.prototype.len = function (r) {
+    return this.lines[r === undefined ? this.r : r].length;
+  };
+  Vim.prototype.clamp = function (insert) {
+    var n = this.lines.length;
+    if (this.r >= n) this.r = n - 1;
+    if (this.r < 0) this.r = 0;
+    var max = this.len() - (insert || this.mode === "insert" ? 0 : 1);
+    if (this.c > max) this.c = max;
+    if (this.c < 0) this.c = 0;
+  };
+  Vim.prototype.firstNb = function (r) {
+    var m = this.lines[r].match(/^\s*/)[0].length;
+    return Math.min(m, Math.max(0, this.lines[r].length - 1));
+  };
+  Vim.prototype.at = function (r, c) {
+    var l = this.lines[r];
+    return c < l.length ? l.charAt(c) : "\n";
+  };
+  // step through the buffer one character at a time, with the end of each line as a "\n" position
+  Vim.prototype.fwd = function (p) {
+    if (p.c < this.len(p.r)) return { r: p.r, c: p.c + 1 };
+    if (p.r < this.lines.length - 1) return { r: p.r + 1, c: 0 };
+    return null;
+  };
+  Vim.prototype.back = function (p) {
+    if (p.c > 0) return { r: p.r, c: Math.min(p.c - 1, this.len(p.r)) };
+    if (p.r > 0) return { r: p.r - 1, c: this.len(p.r - 1) };
+    return null;
+  };
+  Vim.prototype.cls = function (p) {
+    var k = wcls(this.at(p.r, p.c));
+    return this.big && k ? 1 : k;
+  };
+  Vim.prototype.emptyLine = function (p) {
+    return p.c === 0 && this.len(p.r) === 0;
+  };
+  Vim.prototype.wordFwd = function (p) {
+    var k = this.cls(p),
+      q = p,
+      n;
+    if (k) while ((n = this.fwd(q)) && this.cls(n) === k && n.r === q.r) q = n;
+    n = this.fwd(q);
+    if (!n) return { r: q.r, c: this.len(q.r), end: true };
+    q = n;
+    while (this.cls(q) === 0 && !this.emptyLine(q)) {
+      n = this.fwd(q);
+      if (!n) return { r: q.r, c: this.len(q.r), end: true };
+      q = n;
+    }
+    return q;
+  };
+  Vim.prototype.wordEnd = function (p) {
+    var q = this.fwd(p),
+      n;
+    while (q && this.cls(q) === 0) q = this.fwd(q);
+    if (!q) return p;
+    var k = this.cls(q);
+    while ((n = this.fwd(q)) && n.r === q.r && this.cls(n) === k) q = n;
+    return q;
+  };
+  Vim.prototype.wordBack = function (p) {
+    var q = this.back(p),
+      n;
+    while (q && this.cls(q) === 0 && !this.emptyLine(q)) q = this.back(q);
+    if (!q) return { r: 0, c: 0 };
+    var k = this.cls(q);
+    if (k) while ((n = this.back(q)) && n.r === q.r && this.cls(n) === k) q = n;
+    return q;
+  };
+  // A motion from the cursor: returns {r, c, line (linewise), incl (inclusive)} or null when it cannot move.
+  Vim.prototype.motion = function (m, n, arg, forOp) {
+    var r = this.r,
+      c = this.c,
+      i,
+      p = { r: r, c: c },
+      L = this.lines.length;
+    this.big = m === "W" || m === "B" || m === "E";
+    switch (m) {
+      case "h":
+      case "Left":
+      case "Backspace":
+        return c > 0 ? { r: r, c: Math.max(0, c - n) } : null;
+      case "l":
+      case "Right":
+      case " ":
+        if (forOp) return { r: r, c: Math.min(this.len(), c + n) };
+        return c < this.len() - 1 ? { r: r, c: Math.min(this.len() - 1, c + n) } : null;
+      case "j":
+      case "Down":
+      case "Enter":
+      case "+":
+        if (r >= L - 1) return null;
+        r = Math.min(L - 1, r + n);
+        return { r: r, c: m === "Enter" || m === "+" ? this.firstNb(r) : this.want, line: true, keep: m !== "Enter" && m !== "+" };
+      case "k":
+      case "Up":
+      case "-":
+        if (r === 0) return null;
+        r = Math.max(0, r - n);
+        return { r: r, c: m === "-" ? this.firstNb(r) : this.want, line: true, keep: m !== "-" };
+      case "0":
+      case "Home":
+        return { r: r, c: 0 };
+      case "^":
+        return { r: r, c: this.firstNb(r) };
+      case "$":
+      case "End":
+        r = Math.min(L - 1, r + n - 1);
+        return { r: r, c: Math.max(0, this.len(r) - 1), incl: true, eol: true };
+      case "gg":
+      case "G":
+        r = arg ? Math.min(L, n) - 1 : m === "gg" ? 0 : L - 1;
+        return { r: r, c: this.firstNb(r), line: true };
+      case "w":
+      case "W":
+        for (i = 0; i < n; i++) {
+          var q = this.wordFwd(p);
+          if (forOp && (q.r > p.r || q.end) && i === n - 1) {
+            // an operator never runs past the end of the line the last word is on
+            p = q.end ? q : { r: p.r, c: this.len(p.r) };
+            if (q.r > p.r) p = { r: q.r - 1, c: this.len(q.r - 1) };
+            break;
+          }
+          p = q;
+        }
+        if (!forOp && p.end) p = { r: p.r, c: Math.max(0, p.c - 1) };
+        return p.r === r && p.c === c ? null : { r: p.r, c: p.c };
+      case "e":
+      case "E":
+        for (i = 0; i < n; i++) p = this.wordEnd(p);
+        return { r: p.r, c: p.c, incl: true };
+      case "b":
+      case "B":
+        for (i = 0; i < n; i++) p = this.wordBack(p);
+        return p.r === r && p.c === c ? null : p;
+      case "f":
+      case "t":
+      case "F":
+      case "T":
+        var l = this.lines[r],
+          j = c;
+        for (i = 0; i < n; i++) {
+          j = m === "f" || m === "t" ? l.indexOf(arg, j + 1 + (m === "t" && i === 0 ? 1 : 0)) : l.lastIndexOf(arg, j - 1 - (m === "T" && i === 0 ? 1 : 0));
+          if (j < 0) return null;
+        }
+        if (m === "t") j--;
+        if (m === "T") j++;
+        return { r: r, c: j, incl: m === "f" || m === "t" };
+      case "n":
+      case "N":
+        p = null;
+        for (i = 0; i < n; i++) {
+          var s = this.find(this.search, m === "N", p);
+          if (!s) return null;
+          p = s;
+        }
+        return p;
+    }
+    return null;
+  };
+  // Find the next match of search {pat, back} from p (default: the cursor). Sets this.msg on wrap or failure.
+  Vim.prototype.find = function (s, flip, p) {
+    if (!s) {
+      this.msg = "E35: No previous regular expression";
+      return null;
+    }
+    var re = vimRe(s.pat, "g");
+    var back = flip ? !s.back : s.back;
+    p = p || { r: this.r, c: this.c };
+    var L = this.lines.length,
+      i,
+      m,
+      self = this;
+    function hits(r) {
+      var out = [];
+      re.lastIndex = 0;
+      var l = self.lines[r];
+      while ((m = re.exec(l))) {
+        out.push(m.index);
+        if (m[0] === "") re.lastIndex++;
+      }
+      return out;
+    }
+    for (i = 0; i <= L; i++) {
+      var r = back ? (p.r - i + L * 2) % L : (p.r + i) % L;
+      var h = hits(r);
+      if (back) h.reverse();
+      for (var k = 0; k < h.length; k++) {
+        var ok = i === 0 ? (back ? h[k] < p.c : h[k] > p.c) : true;
+        if (i === L && (back ? h[k] < p.c : h[k] > p.c)) ok = false;
+        if (i === L) ok = back ? h[k] >= p.c : h[k] <= p.c;
+        if (ok) {
+          var wrapped = back ? r > p.r || (r === p.r && i > 0) : r < p.r || (r === p.r && i > 0);
+          this.msg = wrapped ? (back ? "search hit TOP, continuing at BOTTOM" : "search hit BOTTOM, continuing at TOP") : (back ? "?" : "/") + s.pat;
+          return { r: r, c: h[k] };
+        }
+      }
+    }
+    this.msg = "E486: Pattern not found: " + s.pat;
+    return null;
+  };
+  // vim pattern -> JS RegExp: \( \) \| \< \> \+ \? \= are special; bare ( ) | + ? { } are literal
+  function vimRe(p, flags) {
+    var out = "",
+      i = 0;
+    if (p.indexOf("\\v") === 0) {
+      // "very magic": already close to a JS regex
+      try {
+        return new RegExp(p.slice(2).replace(/[<>]/g, "\\b"), flags);
+      } catch (e) {}
+    }
+    for (; i < p.length; i++) {
+      var ch = p.charAt(i);
+      if (ch === "\\" && i + 1 < p.length) {
+        var nx = p.charAt(++i);
+        if ("()|+?{}".indexOf(nx) >= 0) out += nx;
+        else if (nx === "=") out += "?";
+        else if (nx === "<" || nx === ">") out += "\\b";
+        else out += "\\" + nx;
+      } else if ("()|+?{}".indexOf(ch) >= 0) out += "\\" + ch;
+      else out += ch;
+    }
+    try {
+      return new RegExp(out, flags);
+    } catch (e) {
+      return new RegExp(p.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"), flags);
+    }
+  }
+  // ---- undo, registers ----
+  Vim.prototype.snap = function () {
+    this.undos.push({ lines: this.lines.slice(), r: this.r, c: this.c });
+    if (this.undos.length > 200) this.undos.shift();
+    this.redos = [];
+  };
+  Vim.prototype.undo = function (n, redo) {
+    var from = redo ? this.redos : this.undos,
+      to = redo ? this.undos : this.redos,
+      done = 0;
+    for (var i = 0; i < n && from.length; i++) {
+      var s = from.pop();
+      to.push({ lines: this.lines.slice(), r: redo ? s.r : this.r, c: redo ? s.c : this.c });
+      this.lines = s.lines;
+      this.r = s.r;
+      this.c = s.c;
+      done++;
+    }
+    this.clamp();
+    if (!done) this.msg = redo ? "Already at newest change" : "Already at oldest change";
+    else this.msg = done + (done === 1 ? " change" : " changes") + (redo ? "; after #" : "; before #") + (this.undos.length + (redo ? 0 : 1));
+    return done;
+  };
+  // ---- the vim command ----
+  // ---- normal-mode command parsing ----
+  var VOPS = { d: "delete", c: "change", y: "yank (copy)", ">": "indent", "<": "unindent" };
+  var VMOT = { h: 1, j: 1, k: 1, l: 1, w: 1, b: 1, e: 1, W: 1, B: 1, E: 1, 0: 1, "^": 1, $: 1, G: 1, n: 1, N: 1, Left: 1, Right: 1, Up: 1, Down: 1, Home: 1, End: 1, " ": 1, Enter: 1, "+": 1, "-": 1 };
+  var VALIAS = { x: "dl", X: "dh", D: "d$", C: "c$", s: "cl", S: "cc", Y: "yy" };
+  // keys (array) -> null (wait for more), false (not a command), or {count, op, m, arg, obj, cmd}
+  function vparse(keys, visual) {
+    var i = 0,
+      n1 = "",
+      n2 = "",
+      p = {};
+    function num() {
+      var s = "";
+      while (i < keys.length && /^[0-9]$/.test(keys[i]) && (s !== "" || keys[i] !== "0")) s += keys[i++];
+      return s;
+    }
+    function motionOrObj(allowObj) {
+      if (i >= keys.length) return null;
+      var k = keys[i++];
+      if (k === "g") {
+        if (i >= keys.length) return null;
+        if (keys[i++] !== "g") return false;
+        p.m = "gg";
+        return p;
+      }
+      if (k === "f" || k === "t" || k === "F" || k === "T") {
+        if (i >= keys.length) return null;
+        if (keys[i].length !== 1) return false;
+        p.m = k;
+        p.arg = keys[i++];
+        return p;
+      }
+      if (allowObj && (k === "i" || k === "a")) {
+        if (i >= keys.length) return null;
+        var o = keys[i++];
+        if (!/^[wW"'`()bB{}\[\]<>]$/.test(o)) return false;
+        p.obj = k + o;
+        return p;
+      }
+      if (VMOT[k] && !(k === "Backspace")) {
+        p.m = k;
+        return p;
+      }
+      if (k === "Backspace" && !p.op) {
+        p.m = k;
+        return p;
+      }
+      return false;
+    }
+    n1 = num();
+    p.count = n1 ? parseInt(n1, 10) : 0;
+    if (i >= keys.length) return null;
+    var k = keys[i];
+    if (VALIAS[k] && !visual) {
+      var rest = vparse(VALIAS[k].split(""), false);
+      rest.count = p.count;
+      rest.alias = k;
+      return i + 1 === keys.length ? rest : false;
+    }
+    if (VOPS[k] && !visual) {
+      p.op = k;
+      i++;
+      n2 = num();
+      if (n2) p.count = (p.count || 1) * parseInt(n2, 10);
+      if (i >= keys.length) return null;
+      if (keys[i] === k) {
+        p.m = "line";
+        i++;
+      } else {
+        var r = motionOrObj(true);
+        if (!r) return r;
+      }
+      return i === keys.length ? p : false;
+    }
+    if (k === "r" || k === "Z" || (visual && (k === "i" || k === "a"))) {
+      if (i + 1 >= keys.length) return null;
+      if (visual) {
+        var r2 = motionOrObj(true);
+        return r2;
+      }
+      p.cmd = k;
+      p.arg = keys[i + 1];
+      return i + 2 === keys.length ? p : false;
+    }
+    if (k === "g" || k === "f" || k === "t" || k === "F" || k === "T" || VMOT[k]) {
+      var r3 = motionOrObj(false);
+      if (!r3) return r3;
+      return i === keys.length ? p : false;
+    }
+    p.cmd = k;
+    return i + 1 === keys.length ? p : false;
+  }
+  // ---- text objects: a charwise range {r1, c1, r2, c2} (end exclusive) on the cursor line ----
+  Vim.prototype.object = function (o) {
+    var l = this.lines[this.r],
+      c = this.c,
+      s,
+      e,
+      kind = o.charAt(1),
+      around = o.charAt(0) === "a";
+    if (kind === "w" || kind === "W") {
+      if (!l.length) return null;
+      var big = kind === "W";
+      var K = function (ch) {
+        var k = wcls(ch);
+        return big && k ? 1 : k;
+      };
+      var k = K(l.charAt(c));
+      s = c;
+      e = c + 1;
+      while (s > 0 && K(l.charAt(s - 1)) === k) s--;
+      while (e < l.length && K(l.charAt(e)) === k) e++;
+      if (around) {
+        if (k === 0) {
+          if (e < l.length) {
+            var k2 = K(l.charAt(e));
+            while (e < l.length && K(l.charAt(e)) === k2) e++;
+          }
+        } else if (e < l.length && K(l.charAt(e)) === 0) while (e < l.length && K(l.charAt(e)) === 0) e++;
+        else while (s > 0 && K(l.charAt(s - 1)) === 0) s--;
+      }
+      return { r1: this.r, c1: s, r2: this.r, c2: e };
+    }
+    if (kind === '"' || kind === "'" || kind === "`") {
+      var qs = [];
+      for (var i = 0; i < l.length; i++) if (l.charAt(i) === kind && (i === 0 || l.charAt(i - 1) !== "\\")) qs.push(i);
+      var a = -1,
+        b = -1;
+      for (i = 0; i + 1 < qs.length; i += 2)
+        if (qs[i] <= c && c <= qs[i + 1]) {
+          a = qs[i];
+          b = qs[i + 1];
+          break;
+        }
+      if (a < 0)
+        for (i = 0; i + 1 < qs.length; i++)
+          if (qs[i] > c) {
+            a = qs[i];
+            b = qs[i + 1];
+            break;
+          }
+      if (a < 0) return null;
+      if (!around) return { r1: this.r, c1: a + 1, r2: this.r, c2: b };
+      s = a;
+      e = b + 1;
+      if (e < l.length && /\s/.test(l.charAt(e))) while (e < l.length && /\s/.test(l.charAt(e))) e++;
+      else while (s > 0 && /\s/.test(l.charAt(s - 1))) s--;
+      return { r1: this.r, c1: s, r2: this.r, c2: e };
+    }
+    var pairs = { "(": "()", ")": "()", b: "()", "[": "[]", "]": "[]", "{": "{}", "}": "{}", B: "{}", "<": "<>", ">": "<>" };
+    var pr = pairs[kind];
+    if (!pr) return null;
+    var depth = 0,
+      op = -1,
+      cl = -1;
+    for (i = c; i >= 0; i--) {
+      var ch = l.charAt(i);
+      if (ch === pr.charAt(1) && i !== c) depth++;
+      else if (ch === pr.charAt(0)) {
+        if (!depth) {
+          op = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (op < 0) return null;
+    depth = 0;
+    for (i = op + 1; i < l.length; i++) {
+      ch = l.charAt(i);
+      if (ch === pr.charAt(0)) depth++;
+      else if (ch === pr.charAt(1)) {
+        if (!depth) {
+          cl = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (cl < 0) return null;
+    return around ? { r1: this.r, c1: op, r2: this.r, c2: cl + 1 } : { r1: this.r, c1: op + 1, r2: this.r, c2: cl };
+  };
+  // ---- editing primitives ----
+  Vim.prototype.getRange = function (g) {
+    if (g.line) return this.lines.slice(g.r1, g.r2 + 1).join("\n");
+    if (g.r1 === g.r2) return this.lines[g.r1].slice(g.c1, g.c2);
+    var t = [this.lines[g.r1].slice(g.c1)];
+    for (var r = g.r1 + 1; r < g.r2; r++) t.push(this.lines[r]);
+    t.push(this.lines[g.r2].slice(0, g.c2));
+    return t.join("\n");
+  };
+  Vim.prototype.cut = function (g) {
+    if (g.line) {
+      this.lines.splice(g.r1, g.r2 - g.r1 + 1);
+      if (!this.lines.length) this.lines = [""];
+      return;
+    }
+    var head = this.lines[g.r1].slice(0, g.c1),
+      tail = this.lines[g.r2].slice(g.c2);
+    this.lines.splice(g.r1, g.r2 - g.r1 + 1, head + tail);
+  };
+  Vim.prototype.insertText = function (t) {
+    // insert t (may hold newlines) at the cursor; the cursor ends after it
+    var l = this.lines[this.r],
+      parts = t.split("\n"),
+      tail = l.slice(this.c);
+    parts[0] = l.slice(0, this.c) + parts[0];
+    var lastLen = parts[parts.length - 1].length;
+    parts[parts.length - 1] += tail;
+    Array.prototype.splice.apply(this.lines, [this.r, 1].concat(parts));
+    this.r += parts.length - 1;
+    this.c = lastLen;
+  };
+  // the range an operator covers, from a parsed command; null when the motion fails
+  Vim.prototype.opRange = function (p) {
+    var n = p.count || 1;
+    if (p.m === "line") {
+      if (this.r + n - 1 >= this.lines.length) n = this.lines.length - this.r;
+      return { line: true, r1: this.r, r2: this.r + n - 1 };
+    }
+    if (p.obj) return this.object(p.obj);
+    var m = p.m;
+    if (p.op === "c" && (m === "w" || m === "W") && wcls(this.at(this.r, this.c)) !== 0) m = m === "w" ? "e" : "E"; // cw works like ce
+    var t = this.motion(m, n, p.arg, true);
+    if (!t) return null;
+    if (m === "gg" || m === "G" || t.line) return { line: true, r1: Math.min(this.r, t.r), r2: Math.max(this.r, t.r) };
+    var a = { r: this.r, c: this.c },
+      b = { r: t.r, c: t.c };
+    if (b.r < a.r || (b.r === a.r && b.c < a.c)) {
+      var x = a;
+      a = b;
+      b = x;
+    }
+    var c2 = b.c + (t.incl ? 1 : 0);
+    if (c2 > this.len(b.r)) c2 = this.len(b.r);
+    return { r1: a.r, c1: a.c, r2: b.r, c2: c2 };
+  };
+  Vim.prototype.applyOp = function (op, g) {
+    var t = this.getRange(g),
+      nl = g.line ? g.r2 - g.r1 + 1 : 0,
+      i;
+    if (op === "y") {
+      this.reg = { text: t, line: !!g.line };
+      this.r = g.r1;
+      if (!g.line) this.c = g.c1;
+      if (nl > 2) this.msg = nl + " lines yanked";
+      this.clamp();
+      return;
+    }
+    this.snap();
+    if (op === ">" || op === "<") {
+      for (i = g.r1; i <= g.r2; i++) {
+        if (op === ">") {
+          if (this.lines[i].length) this.lines[i] = "  " + this.lines[i];
+        } else this.lines[i] = this.lines[i].replace(/^ {1,2}|^\t/, "");
+      }
+      this.r = g.r1;
+      this.c = this.firstNb(g.r1);
+      var nn = g.r2 - g.r1 + 1;
+      if (nn > 2) this.msg = nn + " lines " + op + "ed 1 time";
+      return;
+    }
+    this.reg = { text: t, line: !!g.line };
+    if (op === "c" && g.line) {
+      var ind = this.lines[g.r1].match(/^\s*/)[0];
+      this.lines.splice(g.r1, nl, ind);
+      this.r = g.r1;
+      this.c = ind.length;
+      this.mode = "insert";
+      return;
+    }
+    this.cut(g);
+    if (g.line) {
+      this.r = Math.min(g.r1, this.lines.length - 1);
+      this.c = this.firstNb(this.r);
+      if (nl > 2) this.msg = nl + " fewer lines";
+    } else {
+      this.r = g.r1;
+      this.c = g.c1;
+    }
+    if (op === "c") this.mode = "insert";
+    this.clamp();
+  };
+  Vim.prototype.put = function (before, n) {
+    var reg = this.reg,
+      i;
+    if (!reg.text && !reg.line) {
+      this.msg = "E353: Nothing in register \"";
+      return false;
+    }
+    this.snap();
+    if (reg.line) {
+      var add = [];
+      for (i = 0; i < n; i++) add = add.concat(reg.text.split("\n"));
+      var at = before ? this.r : this.r + 1;
+      Array.prototype.splice.apply(this.lines, [at, 0].concat(add));
+      this.r = at;
+      this.c = this.firstNb(at);
+      return true;
+    }
+    var t = "";
+    for (i = 0; i < n; i++) t += reg.text;
+    if (!before && this.len()) this.c++;
+    var multi = t.indexOf("\n") >= 0,
+      r0 = this.r,
+      c0 = this.c;
+    this.insertText(t);
+    if (multi) {
+      this.r = r0;
+      this.c = c0;
+    } else this.c = Math.max(0, this.c - 1);
+    this.clamp();
+    return true;
+  };
+  // ---- one key ----
+  Vim.prototype.key = function (k) {
+    if (this.closed) return;
+    if (this.mode === "insert") this.insertKey(k);
+    else if (this.mode === "command") this.cmdKey(k);
+    else this.normalKey(k);
+    this.clamp();
+    this.sync();
+  };
+  Vim.prototype.sync = function () {
+    if (this.closed) {
+      if (this.sh.vim && this.sh.vim.ed === this) this.sh.vim = null;
+      return;
+    }
+    this.sh.vim = { path: this.path, mode: this.mode, modified: this.modified(), ed: this };
+  };
+  Vim.prototype.insertKey = function (k) {
+    if (this.rec && !this.replaying) this.rec.push(k);
+    var l = this.lines[this.r];
+    if (k === "Esc") {
+      this.mode = "normal";
+      if (this.c > 0) this.c--;
+      var u = this.undos[this.undos.length - 1];
+      if (u && u.lines.join("\n") === this.lines.join("\n")) this.undos.pop();
+      if (this.rec && !this.replaying) {
+        this.dot = this.rec;
+        this.rec = null;
+      }
+      this.done(this.last);
+      return;
+    }
+    if (k === "Enter") this.insertText("\n");
+    else if (k === "Backspace") {
+      if (this.c > 0) {
+        this.lines[this.r] = l.slice(0, this.c - 1) + l.slice(this.c);
+        this.c--;
+      } else if (this.r > 0) {
+        this.c = this.len(this.r - 1);
+        this.lines[this.r - 1] += l;
+        this.lines.splice(this.r, 1);
+        this.r--;
+      }
+    } else if (k === "Delete") {
+      if (this.c < l.length) this.lines[this.r] = l.slice(0, this.c) + l.slice(this.c + 1);
+      else if (this.r < this.lines.length - 1) {
+        this.lines[this.r] += this.lines[this.r + 1];
+        this.lines.splice(this.r + 1, 1);
+      }
+    } else if (k === "Left") this.c = Math.max(0, this.c - 1);
+    else if (k === "Right") this.c = Math.min(l.length, this.c + 1);
+    else if (k === "Up" || k === "Down") {
+      this.r = Math.max(0, Math.min(this.lines.length - 1, this.r + (k === "Up" ? -1 : 1)));
+      this.c = Math.min(this.c, this.len());
+    } else if (k === "Tab") this.insertText("  ");
+    else if (k.length === 1) this.insertText(k);
+  };
+  Vim.prototype.cmdKey = function (k) {
+    if (k === "Esc") {
+      this.mode = "normal";
+      this.cmdline = "";
+      return;
+    }
+    if (k === "Backspace") {
+      if (!this.cmdline) this.mode = "normal";
+      else this.cmdline = this.cmdline.slice(0, -1);
+      return;
+    }
+    if (k === "Enter") {
+      var t = this.cmdline,
+        kind = this.cmdKind;
+      this.cmdline = "";
+      this.mode = "normal";
+      if (kind === ":") this.ex(t);
+      else {
+        var pat = t || (this.search && this.search.pat);
+        if (!pat) {
+          this.msg = "E35: No previous regular expression";
+          return;
+        }
+        this.search = { pat: pat, back: kind === "?" };
+        var p = this.find(this.search);
+        if (p) {
+          this.r = p.r;
+          this.c = p.c;
+          this.want = p.c;
+        }
+        this.done(kind + t + " = search " + (kind === "?" ? "backward" : "forward") + " for " + pat + " (n: next, N: previous)");
+      }
+      return;
+    }
+    if (k.length === 1) this.cmdline += k;
+  };
+  Vim.prototype.done = function (desc) {
+    this.last = desc || "";
+    this.lastSeq = (this.lastSeq || 0) + 1;
+  };
+  Vim.prototype.normalKey = function (k) {
+    var visual = this.mode === "visual" || this.mode === "visual line";
+    if (k === "Esc") {
+      if (this.pending.length) this.pending = [];
+      else if (visual) this.mode = "normal";
+      else this.msg = "";
+      this.pending = [];
+      return;
+    }
+    if (!this.pending.length) this.pending = [];
+    this.pending.push(k);
+    if (k === "C-r" && this.pending.length > 1 && !/^[0-9]+$/.test(this.pending.slice(0, -1).join(""))) {
+      this.pending = [];
+      return;
+    }
+    var keys = this.pending.slice();
+    var p = k === "C-r" ? { cmd: "C-r", count: parseInt(keys.slice(0, -1).join(""), 10) || 0 } : vparse(keys, visual);
+    if (p === null) return;
+    this.pending = [];
+    if (p === false) return;
+    if (!this.replaying) this.msg = "";
+    if (visual) this.visualCmd(p, keys);
+    else this.normalCmd(p, keys);
+  };
+  Vim.prototype.moveTo = function (t, m) {
+    this.r = t.r;
+    if (t.keep) this.c = Math.min(this.want, Math.max(0, this.len(t.r) - 1));
+    else {
+      this.c = t.c;
+      this.want = t.eol ? Infinity : t.c;
+    }
+    this.clamp();
+    if (!t.keep && !t.eol) this.want = this.c;
+  };
+  var VCHANGE = { x: 1, X: 1, D: 1, C: 1, s: 1, S: 1, p: 1, P: 1, r: 1, J: 1, "~": 1, o: 1, O: 1, i: 1, a: 1, A: 1, I: 1 };
+  Vim.prototype.normalCmd = function (p, keys) {
+    var n = p.count || 1;
+    var desc = vdescribe(p, keys);
+    var changes = (p.op && p.op !== "y") || VCHANGE[p.cmd] || VCHANGE[p.alias];
+    if (changes && !this.replaying) this.rec = keys.slice();
+    var ok = true;
+    if (p.op) {
+      var g = this.opRange(p);
+      if (!g) ok = false;
+      else this.applyOp(p.op, g);
+    } else if (p.m) {
+      var t = this.motion(p.m, n, p.m === "G" || p.m === "gg" ? !!p.count : p.arg);
+      if (t) this.moveTo(t, p.m);
+      else ok = false;
+    } else
+      switch (p.cmd) {
+        case "i":
+        case "a":
+        case "A":
+        case "I":
+          this.snap();
+          if (p.cmd === "a" && this.len()) this.c++;
+          if (p.cmd === "A") this.c = this.len();
+          if (p.cmd === "I") this.c = this.lines[this.r].match(/^\s*/)[0].length;
+          this.mode = "insert";
+          break;
+        case "o":
+        case "O":
+          this.snap();
+          var ind = this.lines[this.r].match(/^\s*/)[0];
+          var at = p.cmd === "o" ? this.r + 1 : this.r;
+          this.lines.splice(at, 0, ind);
+          this.r = at;
+          this.c = ind.length;
+          this.mode = "insert";
+          break;
+        case "p":
+        case "P":
+          ok = this.put(p.cmd === "P", n);
+          break;
+        case "u":
+          ok = this.undo(n) > 0;
+          break;
+        case "C-r":
+          ok = this.undo(n, true) > 0;
+          desc = (p.count ? p.count : "") + "Ctrl-r = redo" + (n > 1 ? " " + n + " changes" : "");
+          break;
+        case ".":
+          if (!this.dot) {
+            ok = false;
+            break;
+          }
+          var dk = this.dot.slice();
+          if (p.count) {
+            while (dk.length && /^[0-9]$/.test(dk[0])) dk.shift();
+            dk = String(p.count).split("").concat(dk);
+          }
+          desc = ". = repeat the last change (" + this.dot.join("").replace(/Esc$/, "") + ")";
+          this.replaying = true;
+          this.pending = [];
+          for (var i = 0; i < dk.length; i++) this.key(dk[i]);
+          this.replaying = false;
+          break;
+        case "r":
+          if (this.c + n > this.len() || p.arg.length !== 1) {
+            ok = false;
+            break;
+          }
+          this.snap();
+          var L = this.lines[this.r];
+          this.lines[this.r] = L.slice(0, this.c) + new Array(n + 1).join(p.arg) + L.slice(this.c + n);
+          this.c += n - 1;
+          break;
+        case "J":
+          if (this.r >= this.lines.length - 1) {
+            ok = false;
+            break;
+          }
+          this.snap();
+          for (var j = 0; j < Math.max(1, n - 1) && this.r < this.lines.length - 1; j++) {
+            var a = this.lines[this.r].replace(/\s+$/, ""),
+              b = this.lines[this.r + 1].replace(/^\s+/, "");
+            this.c = a.length;
+            this.lines.splice(this.r, 2, a + (a && b ? " " : "") + b);
+          }
+          break;
+        case "~":
+          if (!this.len()) {
+            ok = false;
+            break;
+          }
+          this.snap();
+          var s = this.lines[this.r],
+            e = Math.min(s.length, this.c + n),
+            mid = s.slice(this.c, e).replace(/./g, function (ch) {
+              return ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
+            });
+          this.lines[this.r] = s.slice(0, this.c) + mid + s.slice(e);
+          this.c = Math.min(e, s.length - 1);
+          break;
+        case "v":
+        case "V":
+          this.mode = p.cmd === "v" ? "visual" : "visual line";
+          this.vr = this.r;
+          this.vc = this.c;
+          break;
+        case ":":
+        case "/":
+        case "?":
+          this.mode = "command";
+          this.cmdKind = p.cmd;
+          this.cmdline = p.count && p.cmd === ":" ? ".,.+" + (p.count - 1) : "";
+          return;
+        case "Z":
+          if (p.arg === "Z") this.ex("x");
+          else if (p.arg === "Q") this.ex("q!");
+          else ok = false;
+          return;
+        case "Esc":
+          break;
+        default:
+          ok = false;
+          desc = "";
+          if (p.cmd && p.cmd.length === 1) this.msg = "Not in this practice vim: " + p.cmd;
+      }
+    if (!ok && changes && !this.replaying) this.rec = null;
+    if (changes && !this.replaying && this.mode !== "insert" && ok) {
+      this.dot = this.rec;
+      this.rec = null;
+    }
+    if (ok || desc) this.done(desc + (ok ? "" : " (nothing to do here)"));
+  };
+  Vim.prototype.visualCmd = function (p, keys) {
+    var line = this.mode === "visual line";
+    var a = { r: this.vr, c: this.vc },
+      b = { r: this.r, c: this.c };
+    if (b.r < a.r || (b.r === a.r && b.c < a.c)) {
+      var x = a;
+      a = b;
+      b = x;
+    }
+    var g = line ? { line: true, r1: a.r, r2: b.r } : { r1: a.r, c1: a.c, r2: b.r, c2: Math.min(b.c + 1, this.len(b.r)) };
+    var what = line ? (b.r - a.r + 1 > 1 ? "the " + (b.r - a.r + 1) + " selected lines" : "the selected line") : "the selection";
+    if (p.obj) {
+      var o = this.object(p.obj);
+      if (o) {
+        if (!(this.vr === this.r && this.vc === this.c)) {
+          o.r1 = Math.min(o.r1, this.vr);
+          if (o.r1 === this.vr && this.vr === this.r) o.c1 = Math.min(o.c1, this.vc);
+        }
+        this.vr = o.r1;
+        this.vc = o.c1;
+        this.r = o.r2;
+        this.c = Math.max(o.c1, o.c2 - 1);
+        this.mode = "visual";
+      }
+      this.done("v" + p.obj + " = select " + VOBJ[p.obj]);
+      return;
+    }
+    if (p.m) {
+      var t = this.motion(p.m, p.count || 1, p.m === "G" || p.m === "gg" ? !!p.count : p.arg);
+      if (t) this.moveTo(t, p.m);
+      this.done(vdescribe(p, keys));
+      return;
+    }
+    var k = p.cmd;
+    if (k === "x") k = "d";
+    if (k === "v" || k === "V") {
+      var want = k === "v" ? "visual" : "visual line";
+      this.mode = this.mode === want ? "normal" : want;
+      return;
+    }
+    if (k === "o") {
+      var r = this.r,
+        c = this.c;
+      this.r = this.vr;
+      this.c = this.vc;
+      this.vr = r;
+      this.vc = c;
+      return;
+    }
+    if (k === ":") {
+      this.mode = "command";
+      this.cmdKind = ":";
+      this.cmdline = "'<,'>";
+      this.vsel = { r1: a.r, r2: b.r };
+      return;
+    }
+    if (k === "d" || k === "y" || k === "c" || k === ">" || k === "<") {
+      this.mode = "normal";
+      if (k === ">" || k === "<") g = { line: true, r1: a.r, r2: b.r };
+      this.applyOp(k, g);
+      if (k === "y" && !line) {
+        this.r = a.r;
+        this.c = a.c;
+      }
+      this.done(k + " = " + VOPS[k] + " " + what);
+      return;
+    }
+    if (k === "J" || k === "~" || k === "u" || k === "U") {
+      this.mode = "normal";
+      return;
+    }
+  };
+  // ---- what a command did, in words, for the readout ----
+  // motions: [alone, alone with count, after an operator, after an operator with count]; %n = count, %a = character
+  var VMD = {
+    h: ["left", "left %n characters", "the character to the left", "%n characters to the left"],
+    l: ["right", "right %n characters", "the character under the cursor", "%n characters"],
+    j: ["down a line", "down %n lines", "this line and the one below", "this line and %n below"],
+    k: ["up a line", "up %n lines", "this line and the one above", "this line and %n above"],
+    w: ["to the next word", "forward %n words", "a word", "%n words"],
+    W: ["to the next WORD (space-separated)", "forward %n WORDs", "a WORD", "%n WORDs"],
+    b: ["back to the start of a word", "back %n words", "the word before the cursor", "%n words before the cursor"],
+    B: ["back a WORD", "back %n WORDs", "the WORD before the cursor", "%n WORDs before the cursor"],
+    e: ["to the end of the word", "to the end of the %nth word", "to the end of the word", "to the end of %n words"],
+    E: ["to the end of the WORD", "to the end of the %nth WORD", "to the end of the WORD", "to the end of %n WORDs"],
+    0: ["to the start of the line", "", "to the start of the line", ""],
+    "^": ["to the first non-blank character", "", "to the first non-blank character", ""],
+    $: ["to the end of the line", "to the end of the line %n-1 below", "to the end of the line", "to the end of the line %n-1 below"],
+    gg: ["to the first line", "to line %n", "to the first line", "to line %n"],
+    G: ["to the last line", "to line %n", "to the last line", "to line %n"],
+    f: ["to the next %a", "to the %nth %a", "up to and including the next %a", "up to and including the %nth %a"],
+    t: ["to just before the next %a", "", "up to (not including) the next %a", ""],
+    F: ["back to the previous %a", "", "back to the previous %a", ""],
+    T: ["back to just after the previous %a", "", "back to just after the previous %a", ""],
+    n: ["to the next match", "to the %nth next match", "", ""],
+    N: ["to the previous match", "", "", ""],
+    Enter: ["to the start of the next line", "", "", ""],
+  };
+  var VALT = { Left: "h", Right: "l", Up: "k", Down: "j", Home: "0", End: "$", " ": "l", Backspace: "h", "+": "Enter", "-": "k" };
+  var VOBJ = {
+    iw: "inside a word (just the word)",
+    aw: "a word and the space after it",
+    iW: "inside a WORD",
+    aW: "a WORD and its space",
+    'i"': "inside the quotes",
+    'a"': "the quotes and what is inside",
+    "i'": "inside the single quotes",
+    "a'": "the single quotes and what is inside",
+    "i`": "inside the backticks",
+    "a`": "the backticks and what is inside",
+  };
+  ["()", "b", "[]", "{}", "B", "<>"].forEach(function (pp) {
+    var nm = { "()": "parentheses", b: "parentheses", "[]": "brackets", "{}": "braces", B: "braces", "<>": "angle brackets" }[pp];
+    pp.split("").forEach(function (ch) {
+      VOBJ["i" + ch] = "inside the " + nm;
+      VOBJ["a" + ch] = "the " + nm + " and what is inside";
+    });
+  });
+  var VCMD = {
+    x: ["delete the character under the cursor", "delete %n characters"],
+    X: ["delete the character before the cursor", "delete %n characters before the cursor"],
+    D: ["delete to the end of the line"],
+    C: ["change to the end of the line"],
+    s: ["delete the character and start inserting", "delete %n characters and start inserting"],
+    S: ["change the whole line"],
+    Y: ["yank (copy) the line", "yank (copy) %n lines"],
+    p: ["put (paste) after the cursor", "put (paste) %n times after the cursor"],
+    P: ["put (paste) before the cursor", "put (paste) %n times before the cursor"],
+    u: ["undo the last change", "undo %n changes"],
+    i: ["insert before the cursor"],
+    a: ["append after the cursor"],
+    A: ["append at the end of the line"],
+    I: ["insert at the start of the line"],
+    o: ["open a new line below and insert"],
+    O: ["open a new line above and insert"],
+    v: ["visual mode: select characters (then d, y, c, > or <)"],
+    V: ["visual line mode: select whole lines"],
+    r: ["replace the character with %a", "replace %n characters with %a"],
+    J: ["join the next line onto this one", "join %n lines"],
+    "~": ["switch the case of the character", "switch the case of %n characters"],
+    ZZ: ["write if changed, then quit"],
+    ZQ: ["quit without writing"],
+  };
+  function vfill(s, n, a) {
+    return s.replace(/%n-1/g, String(n - 1)).replace(/%n/g, String(n)).replace(/%a/g, a === " " ? "space" : a || "");
+  }
+  function vdescribe(p, keys) {
+    var ks = keys.join("").replace(/C-r/g, "Ctrl-r");
+    var n = p.count || 0,
+      e;
+    if (p.alias) {
+      e = VCMD[p.alias];
+      return ks + " = " + vfill(n > 1 && e[1] ? e[1] : e[0], n);
+    }
+    if (p.op) {
+      var verb = VOPS[p.op];
+      if (p.m === "line") {
+        var what = { d: "delete", c: "change", y: "yank (copy)", ">": "indent", "<": "unindent" }[p.op];
+        return ks + " = " + what + (n > 1 ? " " + n + " lines" : p.op === "c" ? " the whole line" : " the line");
+      }
+      if (p.obj) return ks + " = " + verb + " " + (VOBJ[p.obj] || p.obj);
+      e = VMD[VALT[p.m] || p.m];
+      if (!e) return ks + " = " + verb;
+      var ph = n > 1 && e[3] ? e[3] : e[2];
+      if (p.m === "w" && p.op === "c" && n <= 1) ph = "a word (to its end)";
+      return ks + " = " + verb + " " + vfill(ph, n, p.arg);
+    }
+    if (p.m) {
+      e = VMD[VALT[p.m] || p.m];
+      if (!e) return ks;
+      return ks + " = move " + vfill(n > 1 && e[1] ? e[1] : e[0], n, p.arg);
+    }
+    var key = p.cmd === "Z" ? "Z" + p.arg : p.cmd;
+    e = VCMD[key];
+    if (!e) return "";
+    return ks + " = " + vfill(n > 1 && e[1] ? e[1] : e[0], n, p.arg);
+  }
+  // ---- : commands ----
+  Vim.prototype.write = function (name) {
+    var abs = name ? normPath(name, this.sh.cwd) : this.path;
+    var existed = !!walk(this.sh.fs, abs, true);
+    var t = this.text();
+    var err = this.sh.writeFile(abs, t);
+    if (err) {
+      this.msg = 'E212: Can\'t open file for writing: "' + (name || this.name) + '"';
+      return false;
+    }
+    if (abs === this.path) {
+      this.saved = t;
+      this.isNew = false;
+    }
+    this.msg = '"' + (name || this.name) + '" ' + (existed ? "" : "[New] ") + this.lines.length + "L, " + t.length + "B written";
+    return true;
+  };
+  Vim.prototype.close = function () {
+    this.closed = true;
+    this.mode = "closed";
+  };
+  Vim.prototype.ex = function (line) {
+    var self = this,
+      L = this.lines.length;
+    this.lastEx = line;
+    this.sh.lastEx = line.replace(/^\s+|\s+$/g, "");
+    var s = line.replace(/^[\s:]+/, ""),
+      desc = "";
+    // address range
+    var r1 = null,
+      r2 = null;
+    function addr() {
+      var m = s.match(/^(\d+|\.|\$|'<|'>)([+-]\d+)?/);
+      if (!m) return null;
+      s = s.slice(m[0].length);
+      var v = m[1] === "." ? self.r : m[1] === "$" ? L - 1 : m[1] === "'<" ? (self.vsel ? self.vsel.r1 : self.r) : m[1] === "'>" ? (self.vsel ? self.vsel.r2 : self.r) : parseInt(m[1], 10) - 1;
+      if (m[2]) v += parseInt(m[2], 10);
+      return Math.max(0, Math.min(L - 1, v));
+    }
+    if (s.charAt(0) === "%") {
+      r1 = 0;
+      r2 = L - 1;
+      s = s.slice(1);
+    } else {
+      r1 = addr();
+      if (r1 !== null && s.charAt(0) === ",") {
+        s = s.slice(1);
+        r2 = addr();
+      }
+      if (r2 === null) r2 = r1;
+    }
+    var hasRange = r1 !== null;
+    if (r1 === null) r1 = r2 = this.r;
+    s = s.replace(/\s+$/, "");
+    var cm = s.match(/^([a-zA-Z]*)(!?)\s*(.*)$/),
+      name = cm ? cm[1] : "",
+      bang = cm && cm[2] === "!",
+      arg = cm ? cm[3] : "";
+    if (!s) {
+      if (hasRange) {
+        this.r = r2;
+        this.c = this.firstNb(r2);
+        this.done(":" + line + " = go to line " + (r2 + 1));
+      }
+      return;
+    }
+    if (/^s(ubstitute)?$/.test(name) || /^s[^a-zA-Z0-9\s]/.test(s)) return this.subst(s.replace(/^s(ubstitute)?/, ""), r1, r2, line);
+    switch (name) {
+      case "w":
+      case "write":
+      case "wq":
+      case "x":
+      case "xit":
+      case "exit":
+      case "wqa":
+      case "xa":
+      case "up":
+      case "update":
+        var quit = name !== "w" && name !== "write" && name !== "up" && name !== "update";
+        var needWrite = name === "x" || name === "xit" || name === "exit" || name === "xa" || name === "up" || name === "update" ? this.modified() || !!arg || this.isNew : true;
+        if (needWrite && !this.write(arg)) return;
+        if (quit) this.close();
+        desc = { w: "write the file", write: "write the file", wq: "write the file and quit", wqa: "write and quit", x: "write if changed, then quit", xit: "write if changed, then quit", exit: "write if changed, then quit", xa: "write if changed, then quit", up: "write if changed", update: "write if changed" }[name];
+        if (arg && name.charAt(0) === "w") desc = "write to " + arg;
+        break;
+      case "q":
+      case "quit":
+      case "qa":
+      case "qall":
+        if (!bang && this.modified()) {
+          this.msg = "E37: No write since last change (add ! to override)";
+          desc = "quit, refused: the buffer has unsaved changes (:w first, or :q! to throw them away)";
+          break;
+        }
+        this.close();
+        desc = bang ? "quit and throw away the changes" : "quit";
+        break;
+      case "e":
+      case "edit":
+        if (!arg && bang) {
+          this.snap();
+          this.lines = lines(this.saved);
+          if (!this.lines.length) this.lines = [""];
+          desc = "reload the file, throwing away the changes";
+          this.msg = '"' + this.name + '" ' + this.lines.length + "L, " + this.saved.length + "B";
+        } else {
+          this.msg = "E492: Not an editor command here: :e (this practice vim edits one file)";
+        }
+        break;
+      case "set":
+      case "se":
+        var opt = arg.replace(/\s+$/, "");
+        if (opt === "number" || opt === "nu") this.number = true;
+        else if (opt === "nonumber" || opt === "nonu") this.number = false;
+        else if (opt === "number!" || opt === "nu!" || opt === "invnumber" || opt === "invnu") this.number = !this.number;
+        else if (opt === "number?" || opt === "nu?") this.msg = (this.number ? "  " : "no") + "number";
+        else if (/^(no)?(ignorecase|ic|hlsearch|hls|incsearch|is|paste|ruler|ru|showmode|smd)$/.test(opt)) this.ic = /^(ignorecase|ic)$/.test(opt) ? true : /^no(ignorecase|ic)$/.test(opt) ? false : this.ic;
+        else {
+          this.msg = "E518: Unknown option: " + opt;
+          return;
+        }
+        desc = this.number ? "show line numbers" : "hide line numbers";
+        if (!/n/.test(opt)) desc = "set " + opt;
+        break;
+      case "noh":
+      case "nohlsearch":
+        desc = "stop highlighting matches";
+        break;
+      case "d":
+      case "delete":
+        this.applyOp("d", { line: true, r1: r1, r2: r2 });
+        desc = "delete line" + (r2 > r1 ? "s " + (r1 + 1) + " to " + (r2 + 1) : " " + (r1 + 1));
+        break;
+      case "h":
+      case "help":
+        this.msg = "No help files here. Esc, then :q to leave (:q! to throw away changes).";
+        return;
+      default:
+        this.msg = "E492: Not an editor command: " + s;
+        return;
+    }
+    this.done(":" + line + " = " + desc);
+  };
+  Vim.prototype.subst = function (rest, r1, r2, line) {
+    var d = rest.charAt(0);
+    if (!d) {
+      this.msg = "E35: No previous regular expression";
+      return;
+    }
+    var parts = [],
+      cur = "",
+      i;
+    for (i = 1; i < rest.length; i++) {
+      var ch = rest.charAt(i);
+      if (ch === "\\" && rest.charAt(i + 1) === d) {
+        cur += d;
+        i++;
+      } else if (ch === d && parts.length < 2) {
+        parts.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    parts.push(cur);
+    var pat = parts[0] || (this.search && this.search.pat) || "",
+      rep = parts.length > 1 ? parts[1] : "",
+      flags = parts.length > 2 ? parts[2] : "";
+    if (!pat) {
+      this.msg = "E35: No previous regular expression";
+      return;
+    }
+    var re = vimRe(pat, (flags.indexOf("g") >= 0 ? "g" : "") + (flags.indexOf("i") >= 0 || this.ic ? "i" : ""));
+    // vim replacement: & and \0 = the match, \1..\9 = groups, \& = a literal &
+    var jsRep = "";
+    for (i = 0; i < rep.length; i++) {
+      var c = rep.charAt(i);
+      if (c === "$") jsRep += "$$";
+      else if (c === "&") jsRep += "$&";
+      else if (c === "\\" && i + 1 < rep.length) {
+        var nx = rep.charAt(++i);
+        jsRep += /[1-9]/.test(nx) ? "$" + nx : nx === "0" ? "$&" : nx === "n" || nx === "r" ? "\n" : nx === "t" ? "\t" : nx;
+      } else jsRep += c;
+    }
+    var count = 0,
+      nlines = 0,
+      last = -1,
+      before = this.lines.slice();
+    for (var r = r1; r <= r2; r++) {
+      var l = this.lines[r],
+        k = 0;
+      re.lastIndex = 0;
+      var m = l.match(new RegExp(re.source, re.flags.indexOf("i") >= 0 ? "gi" : "g"));
+      if (!m) continue;
+      k = re.global ? m.length : 1;
+      count += k;
+      nlines++;
+      last = r;
+      this.lines[r] = l.replace(re, jsRep);
+    }
+    this.search = { pat: pat, back: false };
+    if (!count) {
+      this.msg = "E486: Pattern not found: " + pat;
+      this.done(":" + line + " = substitute, but " + pat + " was not found");
+      return;
+    }
+    this.undos.push({ lines: before, r: this.r, c: this.c });
+    this.redos = [];
+    var flat = [];
+    for (r = 0; r < this.lines.length; r++) flat = flat.concat(this.lines[r].split("\n"));
+    this.lines = flat;
+    this.r = last;
+    this.c = this.firstNb(last);
+    if (nlines > 2) this.msg = count + " substitution" + (count > 1 ? "s" : "") + " on " + nlines + " lines";
+    var where = r1 === 0 && r2 === before.length - 1 && before.length > 1 ? "on every line" : r1 === r2 ? "on this line" : "on lines " + (r1 + 1) + " to " + (r2 + 1);
+    this.done(":" + line + " = substitute " + pat + " with " + (rep || "nothing") + " " + where + (flags.indexOf("g") >= 0 ? ", every match" : ", first match per line") + " (" + count + " made)");
+  };
+  // ---- the screen: draws a Vim into the terminal area and feeds it keys ----
+  var VKEYS = { ArrowLeft: "Left", ArrowRight: "Right", ArrowUp: "Up", ArrowDown: "Down", Enter: "Enter", Backspace: "Backspace", Delete: "Delete", Home: "Home", End: "End", Escape: "Esc", Esc: "Esc" };
+  function vimApp(ed) {
+    var app = {},
+      box,
+      finish,
+      api,
+      inp,
+      view,
+      status,
+      shown = "";
+    function draw() {
+      clear(view);
+      var rows = Vim.ROWS;
+      if (ed.r < ed.top) ed.top = ed.r;
+      if (ed.r >= ed.top + rows) ed.top = ed.r - rows + 1;
+      var vis = ed.mode === "visual" || ed.mode === "visual line",
+        a = { r: ed.vr, c: ed.vc },
+        b = { r: ed.r, c: ed.c };
+      if (b.r < a.r || (b.r === a.r && b.c < a.c)) {
+        var x = a;
+        a = b;
+        b = x;
+      }
+      var width = String(ed.lines.length).length;
+      for (var i = 0; i < rows; i++) {
+        var r = ed.top + i,
+          d = htmlEl("div", { style: "white-space: pre-wrap; min-height: 1.35em;" }, view);
+        if (r >= ed.lines.length) {
+          htmlEl("span", { style: "opacity: 0.45;" }, d, "~");
+          continue;
+        }
+        if (ed.number) htmlEl("span", { style: "opacity: 0.55;" }, d, pad(r + 1, Math.max(3, width)) + " ");
+        var l = ed.lines[r],
+          cur = r === ed.r && ed.mode !== "command" ? ed.c : -1,
+          sel0 = -1,
+          sel1 = -1;
+        if (vis && r >= a.r && r <= b.r) {
+          if (ed.mode === "visual line") {
+            sel0 = 0;
+            sel1 = l.length + 1;
+          } else {
+            sel0 = r === a.r ? a.c : 0;
+            sel1 = r === b.r ? b.c + 1 : l.length + 1;
+          }
+        }
+        // split the line into runs of plain / selected / cursor characters
+        var run = "",
+          runCls = null;
+        for (var c = 0; c <= l.length; c++) {
+          var ch = c < l.length ? l.charAt(c) : "";
+          var cls = c === cur ? (ed.mode === "insert" ? "nbw-c1" : "nbw-c0") : c >= sel0 && c < sel1 ? "nbw-c3" : null;
+          if (c === l.length && cls === null) break;
+          if (c === l.length) ch = " ";
+          if (cls !== runCls && run) {
+            htmlEl("span", runCls ? { class: runCls } : {}, d, run);
+            run = "";
+          }
+          runCls = cls;
+          run += ch === "\t" ? "    " : ch;
+        }
+        if (run) htmlEl("span", runCls ? { class: runCls } : {}, d, run);
+        if (!l.length && cur < 0 && sel0 < 0) d.appendChild(document.createTextNode(" "));
+      }
+      clear(status);
+      var left = htmlEl("span", { style: "flex: 1 1 auto; white-space: pre;" }, status);
+      if (ed.mode === "command") {
+        left.textContent = ed.cmdKind + ed.cmdline;
+        htmlEl("span", { class: "nbw-c0" }, left, " ");
+      } else if (ed.msg) left.textContent = ed.msg;
+      else if (ed.mode === "insert") left.textContent = "-- INSERT --";
+      else if (ed.mode === "visual") left.textContent = "-- VISUAL --";
+      else if (ed.mode === "visual line") left.textContent = "-- VISUAL LINE --";
+      if (ed.mode === "insert" && ed.msg) left.textContent = "-- INSERT --";
+      htmlEl("span", { style: "white-space: pre; opacity: 0.7;" }, status, (ed.pending.length ? ed.pending.join("") + "   " : "") + (ed.modified() ? "[+] " : "") + (ed.r + 1) + "," + (ed.c + 1));
+    }
+    function feed(keys) {
+      for (var i = 0; i < keys.length && !ed.closed; i++) ed.key(keys[i]);
+      if (ed.last !== shown || ed.lastSeq !== app.seq) {
+        shown = ed.last;
+        app.seq = ed.lastSeq;
+        if (ed.last) api.say(ed.last);
+      }
+      if (ed.closed) {
+        finish();
+        return;
+      }
+      draw();
+      api.changed();
+    }
+    app.feed = feed;
+    app.ed = ed;
+    app.mount = function (b, done, a) {
+      box = b;
+      finish = done;
+      api = a;
+      box.style.position = "relative";
+      inp = htmlEl("input", {
+        type: "text",
+        autocomplete: "off",
+        autocapitalize: "off",
+        autocorrect: "off",
+        spellcheck: "false",
+        "aria-label": "Vim editor: type vim keys here",
+        style: "position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px;",
+      }, box);
+      view = htmlEl("div", { style: "font-family: inherit;" }, box);
+      status = htmlEl("div", { style: "display: flex; gap: 1em; font-weight: 600; min-height: 1.35em;" }, box);
+      var pad_ = htmlEl("div", { class: "nbw-buttons", style: "margin-top: 0.3rem;" }, box);
+      [
+        ["Esc", ["Esc"]],
+        [":", [":"]],
+        ["←", ["Left"]],
+        ["↓", ["Down"]],
+        ["↑", ["Up"]],
+        ["→", ["Right"]],
+        ["i", ["i"]],
+        ["dd", ["d", "d"]],
+        ["u", ["u"]],
+      ].forEach(function (bk) {
+        var btn = H.button(pad_, bk[0], function (e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          feed(bk[1]);
+          app.focus();
+        });
+        btn.setAttribute("aria-label", "vim key " + bk[0]);
+      });
+      inp.addEventListener("keydown", function (e) {
+        var k = e.key,
+          key = null;
+        if (e.isComposing) return;
+        if (e.ctrlKey && !e.altKey && !e.metaKey) {
+          if (k === "r" || k === "R") key = "C-r";
+          else if (k === "[" || k === "c" || k === "C") key = "Esc";
+          else return;
+        } else if (e.altKey || e.metaKey) return;
+        else if (VKEYS[k]) key = VKEYS[k];
+        else if (k === "Tab") {
+          if (ed.mode !== "insert") return; // Tab still moves focus out of the editor
+          key = "Tab";
+        } else if (k && k.length === 1) key = k;
+        else return;
+        e.preventDefault();
+        feed([key]);
+      });
+      // phone keyboards often send no usable key in keydown: take the typed text from the input event
+      inp.addEventListener("input", function () {
+        var v = inp.value;
+        inp.value = "";
+        if (v) feed(v.split(""));
+      });
+      ed.sync();
+      draw();
+      api.say("vim: Esc for normal mode, i to insert, :wq to save and quit, :q! to quit without saving.");
+    };
+    app.focus = function () {
+      try {
+        inp.focus();
+      } catch (e) {}
+    };
+    return app;
+  }
+  function vimCmd(a, io) {
+    var sh = io.sh,
+      line = 0,
+      files = [];
+    a.forEach(function (x) {
+      if (/^\+\d*$/.test(x)) line = x === "+" ? -1 : parseInt(x.slice(1), 10);
+      else if (x.charAt(0) !== "-") files.push(x);
+    });
+    if (!io.tty || !sh.takeOver) {
+      io.err("Vim: Warning: Output is not to a terminal (this practice vim only runs on its own, not in a pipe)\n");
+      return 1;
+    }
+    if (!files.length) {
+      io.err("vim: give a file name: vim FILE (this practice vim needs one)\n");
+      return 1;
+    }
+    var r = sh.lookup(files[0], true);
+    if (r && r.node.type === "d") {
+      io.err('"' + files[0] + '" is a directory\n');
+      return 1;
+    }
+    var ed = new Vim(sh, sh.abs(files[0]), r ? r.node.content : "", !r);
+    if (line) {
+      ed.r = line < 0 ? ed.lines.length - 1 : Math.min(line, ed.lines.length) - 1;
+      ed.c = ed.firstNb(ed.r);
+    }
+    sh.takeOver(vimApp(ed));
+    return 0;
+  }
+  def("vim", "edit a text file (modes: Esc normal, i insert, : commands; :wq saves and quits, :q! quits without saving)", {}, vimCmd);
+  def("vi", "edit a text file (here the same as vim)", {}, vimCmd);
   // ---------- the shell ----------
   function Shell(conf) {
     this.conf = conf || {};
@@ -2780,6 +4239,9 @@
     this.lastOutput = "";
     this.lastLine = "";
     this.clearScreen = false;
+    this.app = null;
+    this.vim = null; // the open editor's state, for task checks
+    this.lastEx = "";
   };
   Shell.prototype.now = function () {
     return T0 + this.ticks * 7000;
@@ -2896,6 +4358,7 @@
       var lists = parse(tokenize(line));
       var skip = false;
       for (var i = 0; i < lists.length; i++) {
+        if (this.app) break; // a full-screen program now owns the terminal
         if (!skip) this.status = this.runPipeline(lists[i].cmds, show);
         var sep = lists[i].sep;
         skip = (sep === "&&" && this.status !== 0) || (sep === "||" && this.status === 0);
@@ -3106,6 +4569,8 @@
   // cwd (start directory), tasks ([{prompt, hint, check}]).
   // check: {type: "cwd", path} | {type: "exists", path, kind: "file"|"dir"} | {type: "output_contains", text} | {type: "output_not_contains", text} |
   //        {type: "command_matches", regex} | {type: "file_contains", path, text} | {type: "file_not_contains", path, text}
+  //        | {type: "editor_open", path} | {type: "editor_closed"} | {type: "mode", value: "normal"|"insert"|"visual"|...}
+  //        | {type: "vim_ex", regex} (the last : command typed in the editor, e.g. "^q!$")
   //        or an array of checks that must all pass.
   window.NBWidgets.register("terminal", function (root, c) {
     var sh = new Shell({ files: c.files, cwd: c.cwd });
@@ -3151,7 +4616,8 @@
 
     function focusInput() {
       try {
-        if (appBox.style.display === "none") input.focus();
+        if (app && app.focus) app.focus();
+        else input.focus();
       } catch (e) {}
     }
     function addLine(textStr, cls) {
@@ -3226,6 +4692,19 @@
           var has = !!(r && r.node.type === "f" && r.node.content.indexOf(ch.text) >= 0);
           if (ch.type === "file_contains") return has;
           return !!(r && r.node.type === "f") && !has;
+        case "editor_open":
+          return !!sh.vim && (!ch.path || sh.vim.path === normPath(ch.path, HOME));
+        case "editor_closed":
+          return !sh.vim;
+        case "mode":
+          // "normal", "insert", "visual", "visual line", "command" (typing after : or /), or "closed"
+          return (sh.vim ? sh.vim.mode : "closed") === ch.value;
+        case "vim_ex":
+          try {
+            return new RegExp(ch.regex).test(sh.lastEx);
+          } catch (e) {
+            return false;
+          }
       }
       return false;
     }
@@ -3263,32 +4742,39 @@
       scrollDown();
       return res;
     }
-    // Screen takeover for full-screen programs (an editor, a pager): app.mount(box, done), app.key(e) -> handled
+    // Screen takeover for full-screen programs (the editor): app.mount(box, done, api) draws into box and reads
+    // its own keys; it calls done() to give the screen back. api: say(text) sets the readout line,
+    // changed() re-checks the current task, focus() puts keyboard focus back on the app. app.focus() is optional.
     var app = null;
+    function closeApp() {
+      app = null;
+      sh.app = null;
+      clear(appBox);
+      appBox.style.display = "none";
+      inLine.style.display = "";
+      scroll.style.display = "";
+    }
     sh.takeOver = function (a) {
       app = a;
+      sh.app = a;
       inLine.style.display = "none";
       scroll.style.display = "none";
       appBox.style.display = "";
       clear(appBox);
-      appBox.setAttribute("tabindex", "0");
-      a.mount(appBox, function () {
-        app = null;
-        clear(appBox);
-        appBox.style.display = "none";
-        inLine.style.display = "";
-        scroll.style.display = "";
-        showPrompt();
-        scrollDown();
-        focusInput();
-      });
-      try {
-        appBox.focus();
-      } catch (e) {}
+      a.mount(
+        appBox,
+        function () {
+          if (app !== a) return;
+          closeApp();
+          showPrompt();
+          scrollDown();
+          focusInput();
+          checkTask();
+        },
+        { say: say, changed: checkTask, focus: focusInput }
+      );
+      focusInput();
     };
-    appBox.addEventListener("keydown", function (e) {
-      if (app && app.key && app.key(e) !== false) e.preventDefault();
-    });
 
     var hpos = 0,
       draft = "";
@@ -3399,6 +4885,7 @@
     });
 
     function reset() {
+      if (app) closeApp();
       sh.reset();
       taskIdx = 0;
       hpos = 0;
