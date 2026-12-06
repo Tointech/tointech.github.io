@@ -201,6 +201,11 @@ readlink -f data                       # where it really points
 
 Deleting the link (`rm data`, no trailing slash) removes only the link, not the dataset.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Print the directory you are in.","hint":"pwd (print working directory)","check":{"type":"command_matches","regex":"^\\s*pwd\\s*$"}},{"prompt":"List everything in your home directory, hidden files included, in long format.","hint":"ls -la","check":[{"type":"command_matches","regex":"^\\s*ls\\s+(-la|-al|-l\\s+-a|-a\\s+-l)\\b"},{"type":"output_contains","text":".bashrc"}]},{"prompt":"Go into the vit project, which is inside projects.","hint":"cd projects/vit (Tab completes names)","check":{"type":"cwd","path":"~/projects/vit"}},{"prompt":"Your home directory has a link called data. Find out where it points.","hint":"ls -l ~/data or readlink ~/data","check":{"type":"output_contains","text":"/mnt/shared/datasets/cifar10"}},{"prompt":"In the vit project, create runs/exp1 with one command (runs does not exist yet).","hint":"mkdir -p runs/exp1 (-p creates the missing parent too)","check":{"type":"exists","path":"~/projects/vit/runs/exp1","kind":"dir"}},{"prompt":"Find every .py file under your home directory.","hint":"find ~ -name \"*.py\" (quote the pattern so the shell does not expand it)","check":[{"type":"command_matches","regex":"^\\s*find\\b"},{"type":"output_contains","text":"train.py"}]}]}'></div>
+<figcaption>Try it: a practice shell on a simulated machine, with nothing real behind it. Work through the tasks, or type help to see the commands. Up/Down recall earlier lines and Tab completes names.</figcaption>
+</figure>
+
 ## Creating, copying, moving and deleting
 
 ```bash

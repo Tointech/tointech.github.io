@@ -296,6 +296,11 @@ pkill -u alice -f train.py                                     # then SIGTERM yo
 
 `fuser` and `lsof` catch processes that `nvidia-smi` does not list, such as orphaned workers that opened the device, and inside containers where `nvidia-smi` cannot map PIDs. You can only signal your own processes; if another user's orphan holds a GPU, write to them or the admin. A process stuck in state `D` (uninterruptible wait, for example on a hung network file system) ignores even SIGKILL until the I/O returns. [[Monitoring GPUs]] continues with the GPU side.
 
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"List every process on the machine, with owner and resource use.","hint":"ps aux","check":[{"type":"command_matches","regex":"^\\s*ps\\s+(aux|-ef|-e)"},{"type":"output_contains","text":"48213"}]},{"prompt":"Show the GPUs. Which PID is using GPU 1?","hint":"nvidia-smi, then read the Processes table at the bottom","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi"},{"type":"output_contains","text":"48213"}]},{"prompt":"Who owns that process? Filter ps aux for its PID.","hint":"ps aux | grep 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b.*\\|\\s*grep"},{"type":"output_contains","text":"bob "}]},{"prompt":"How much memory is available? Show it in human-readable units.","hint":"free -h (look at the available column)","check":{"type":"command_matches","regex":"^\\s*free\\s+-h"}},{"prompt":"Which file system is closest to full?","hint":"df -h (look at Use%)","check":{"type":"command_matches","regex":"^\\s*df\\s+-h"}}]}'></div>
+<figcaption>Try it: a simulated shared GPU server. Find out who is using GPU 1 and how much memory and disk are left.</figcaption>
+</figure>
+
 ## Cheat sheet
 
 The commands from this note, for quick lookup.

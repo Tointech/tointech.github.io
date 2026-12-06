@@ -2,7 +2,7 @@
 # The notebook has its own slim top bar (no personal navbar), so it can be shared on its own.
 book_title: AI Notebook
 # Extra interactive-figure files, assets/js/notebook-widgets-<name>.js, loaded after the core on notes that use widgets.
-widget_files: [math, ml, dl, systems, handson]
+widget_files: [math, ml, dl, systems, handson, terminal]
 bar_title: Notebook
 # Top-bar and progress icon: an outline brain (Lucide "brain", ISC licence), drawn inline so it follows the text colour.
 # Set book_icon to a Font Awesome class instead to use that.
