@@ -1,0 +1,809 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Active Learning · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Active Learning · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/notebooks/ml/limited-labels/active-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Active Learning · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+    {
+        "author":
+        {
+            "@type": "Person",
+            "name": "Anh-Thu Le"
+        },
+        "url": "https://tointech.github.io/notebooks/ml/limited-labels/active-learning/",
+        "@type": "WebSite",
+        "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
+",
+        "headline": "Active Learning",
+        
+        "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
+        
+        "name": "Anh-Thu Le",
+        "@context": "https://schema.org"
+    }
+  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/notebooks/ml/limited-labels/active-learning/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/notebooks/research/research-practice/">practice</a> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/notebooks/">notebook</a> / <a href="/notebooks/#ml">Machine Learning</a> / <a href="/notebooks/#ml/limited-labels">Learning with limited labels</a> </span> <span class="nb-book-num" title="Section number in the notebook">§ II.11.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Active Learning</h1> <button type="button" class="nb-review" data-review-toggle="/notebooks/ml/limited-labels/active-learning/" aria-pressed="false" title="tree: read by you (saved in this browser)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Mark as read</span> </button> </div> <p class="nb-meta"> <span title="leaf: written" data-review-url="/notebooks/ml/limited-labels/active-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">leaf</span></span> · updated Dec 06, 2026 <span class="nb-tag">#limited-labels</span><span class="nb-tag">#data</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.1</span><a href="#choosing-which-examples-to-label">Choosing which examples to label</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.2</span><a href="#the-pool-based-loop">The pool-based loop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.3</span><a href="#uncertainty-sampling">Uncertainty sampling</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.3.1</span><a href="#four-predictions-by-hand">Four predictions by hand</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.3.2</span><a href="#what-uncertainty-scores-cannot-tell-apart">What uncertainty scores cannot tell apart</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.4</span><a href="#disagreement-committees-and-bald">Disagreement: committees and BALD</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.4.1</span><a href="#query-by-committee">Query by committee</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.4.2</span><a href="#bald-information-about-the-parameters">BALD: information about the parameters</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.4.3</span><a href="#expected-model-change">Expected model change</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.5</span><a href="#diversity-and-representativeness">Diversity and representativeness</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.5.1</span><a href="#top-b-queries-are-redundant">Top-b queries are redundant</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.5.2</span><a href="#core-set-selection-k-center-greedy">Core-set selection: k-center greedy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.5.3</span><a href="#badge-uncertainty-and-diversity-in-one-embedding">BADGE: uncertainty and diversity in one embedding</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.5.4</span><a href="#the-cold-start">The cold start</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.6</span><a href="#evaluating-active-learning-honestly">Evaluating active learning honestly</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.6.1</span><a href="#random-sampling-is-a-strong-baseline">Random sampling is a strong baseline</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.6.2</span><a href="#the-protocol">The protocol</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.4.6.3</span><a href="#sampling-bias-the-labelled-set-is-not-iid">Sampling bias: the labelled set is not i.i.d.</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.7</span><a href="#combining-with-semi--and-self-supervised-learning">Combining with semi- and self-supervised learning</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.4.8</span><a href="#active-learning-in-practice">Active learning in practice</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Why it matters.</strong> Unlabelled data is cheap and labels are not: an expert annotator might label a few hundred examples a day. Active learning lets the model choose which examples to label next, spending the budget where the model is uncertain or the data is unexplored instead of on examples it already handles. Done well it reaches a target accuracy with fewer labels; done carelessly it is no better than random sampling and leaves a biased dataset behind.</p> </blockquote> <p class="nb-path"><strong>Builds on:</strong> <a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a> · <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a> · <a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a> · <a class="wikilink" href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a> · <a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a> · <a class="wikilink" href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a><br><strong>Leads to:</strong> <a class="wikilink" href="/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a> · <a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a></p> <h2 id="choosing-which-examples-to-label"><span class="nb-sec-num">11.4.1</span> Choosing which examples to label</h2> <p>You have a million unlabelled support tickets, photos or audio clips, and money to label 2,000 of them. Drawing 2,000 at random is the default. But most random draws are easy, common cases that the model learns from the first few hundred; the rare classes and the confusing borderline cases, where extra labels help most, are a small fraction of the draws. <strong>Active learning</strong> replaces the random draw with a <em>query strategy</em>: the current model looks at the unlabelled data and asks for the labels it expects to learn the most from.</p> <p>There are three classic settings. In <strong>pool-based</strong> active learning, the one used almost everywhere in practice and in this note, a large pool of unlabelled examples is available and the learner picks from it. In <strong>stream-based</strong> selection, examples arrive one at a time and the learner decides on the spot whether to ask for a label (useful when data cannot be stored). In <strong>membership query synthesis</strong>, the learner invents inputs and asks for their labels; it is rarely used with images or text, because synthesized inputs are often meaningless to a human annotator.</p> <h2 id="the-pool-based-loop"><span class="nb-sec-num">11.4.2</span> The pool-based loop</h2> <p>Notation: a labelled set \(\mathcal{L}\) (initially a small <em>seed</em> set), an unlabelled pool \(\mathcal{U}\), a batch size \(b\), and a total label budget. Each round:</p> <ol> <li>Train the model on \(\mathcal{L}\).</li> <li>Compute a score \(a(x)\) (the <em>acquisition function</em>) for every \(x \in \mathcal{U}\).</li> <li>Select a batch \(\mathcal{B}\) of \(b\) examples with high scores (or a high-scoring, diverse set).</li> <li>Ask annotators for their labels, then move them: \(\mathcal{L} \leftarrow \mathcal{L} \cup \mathcal{B}\), \(\mathcal{U} \leftarrow \mathcal{U} \setminus \mathcal{B}\).</li> </ol> <figure class="nb-fig"> <svg viewbox="0 0 600 250" width="600" role="img" aria-label="The pool-based active learning loop: train on the labelled set, score the unlabelled pool, select a batch, have it labelled, repeat"> <rect class="fm" x="30" y="30" width="220" height="60"></rect> <text class="tb tc" x="140" y="54">Labelled set L</text> <text class="ts tc" x="140" y="74">starts with a small seed set</text> <rect class="fm" x="350" y="30" width="220" height="60"></rect> <text class="tb tc" x="460" y="54">Train model on L</text> <text class="ts tc" x="460" y="74">same model and recipe every round</text> <rect class="fm" x="350" y="150" width="220" height="60"></rect> <text class="tb tc" x="460" y="174">Score the pool U</text> <text class="ts tc" x="460" y="194">uncertainty, disagreement, diversity</text> <rect class="fm" x="30" y="150" width="220" height="60"></rect> <text class="tb tc" x="140" y="174">Query b labels</text> <text class="ts tc" x="140" y="194">annotator labels the chosen batch</text> <line class="c1 thick" x1="250" y1="60" x2="340" y2="60"></line><polygon class="f1" points="350,60 338,54 338,66"></polygon> <line class="c1 thick" x1="460" y1="90" x2="460" y2="140"></line><polygon class="f1" points="460,150 454,138 466,138"></polygon> <line class="c1 thick" x1="350" y1="180" x2="260" y2="180"></line><polygon class="f1" points="250,180 262,174 262,186"></polygon> <line class="c1 thick" x1="140" y1="150" x2="140" y2="100"></line><polygon class="f1" points="140,90 134,102 146,102"></polygon> <text class="ts tc" x="300" y="48">fit</text> <text class="ts" x="468" y="124">predict on U</text> <text class="ts tc" x="300" y="198">pick top b</text> <text class="ts" x="20" y="124">L ← L ∪ B</text> <text class="ts" x="20" y="138">U ← U \ B</text> <text class="t tc" x="300" y="116">one round</text> <text class="ts tc" x="300" y="236">repeat until the label budget is spent, then evaluate on a fixed, randomly drawn test set</text> </svg> <figcaption>Figure 1. Pool-based active learning. Each round retrains on everything labelled so far, scores the whole unlabelled pool, and sends the chosen batch to annotators. The test set stays random so the final numbers are unbiased.</figcaption> </figure> <p>Everything interesting is in step 3: the score, and how a batch is assembled from it. The cost is also there: scoring a pool of a million examples means a million forward passes per round, and retraining each round is the other main cost. Both push practitioners toward large batches and few rounds.</p> <h2 id="uncertainty-sampling"><span class="nb-sec-num">11.4.3</span> Uncertainty sampling</h2> <p>The simplest idea: ask about the examples the current model is least sure of. For a classifier with predicted distribution \(p(y \mid x)\) over \(C\) classes, sort the probabilities as \(p_{(1)} \ge p_{(2)} \ge \dots\). Three standard scores, each larger for more uncertain examples:</p> \[a_{\text{LC}}(x) = 1 - p_{(1)}, \qquad a_{\text{margin}}(x) = -\big(p_{(1)} - p_{(2)}\big), \qquad a_{\text{ent}}(x) = -\sum_{c=1}^{C} p(c \mid x) \log p(c \mid x) .\] <ul> <li> <strong>Least confidence</strong> looks only at the top class.</li> <li> <strong>Margin</strong> looks at the top two: a small gap between the two best classes means the example lies near a decision boundary between them.</li> <li> <strong>Entropy</strong> (<a class="wikilink" href="/notebooks/math/information-theory/entropy/">Entropy</a>) looks at the whole distribution: it is largest when probability is spread over many classes. Its maximum is \(\log C\), reached at the uniform distribution.</li> </ul> <p>For two classes all three rank examples identically (each is a monotone function of \(\lvert p - 0.5 \rvert\)). With more classes they disagree.</p> <h3 id="four-predictions-by-hand"><span class="nb-sec-num">11.4.3.1</span> Four predictions by hand</h3> <p>A 3-class model predicts on four pool examples. Entropies are in bits (maximum \(\log_2 3 \approx 1.585\)):</p> <table> <thead> <tr> <th>example</th> <th>\(p(y \mid x)\)</th> <th>least confidence</th> <th>margin \(p_{(1)} - p_{(2)}\)</th> <th>entropy (bits)</th> </tr> </thead> <tbody> <tr> <td>\(x_1\)</td> <td>(0.90, 0.05, 0.05)</td> <td>0.10</td> <td>0.85</td> <td>0.569</td> </tr> <tr> <td>\(x_2\)</td> <td>(0.48, 0.47, 0.05)</td> <td>0.52</td> <td>0.01</td> <td>1.236</td> </tr> <tr> <td>\(x_3\)</td> <td>(0.40, 0.30, 0.30)</td> <td>0.60</td> <td>0.10</td> <td>1.571</td> </tr> <tr> <td>\(x_4\)</td> <td>(0.60, 0.20, 0.20)</td> <td>0.40</td> <td>0.40</td> <td>1.371</td> </tr> </tbody> </table> <p>Check one entropy: for \(x_3\),</p> \[-\big(0.4 \log_2 0.4 + 2 \times 0.3 \log_2 0.3\big) = 0.529 + 2 \times 0.521 = 1.571 .\] <p>The rankings, most informative first:</p> <ul> <li>least confidence: \(x_3, x_2, x_4, x_1\);</li> <li>margin: \(x_2, x_3, x_4, x_1\);</li> <li>entropy: \(x_3, x_4, x_2, x_1\).</li> </ul> <p>All agree that \(x_1\) is the least useful. They disagree about \(x_2\), a near tie between two classes with the third ruled out. Margin puts it first: its label settles exactly the boundary the model is unsure about. Entropy puts it third, below \(x_4\), because \(x_4\) spreads some mass over all three classes. With many classes, margin often works better than entropy for this reason: entropy rewards diffuse uncertainty over classes that are not really in contention.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="softmax" data-config='{"labels":["class 1","class 2","class 3"],"logits":[-0.734,-0.755,-2.996],"temperature":1}'></div> <figcaption>Try it: the logits are those of x₂, so the bars show (0.48, 0.47, 0.05) and entropy 1.24 bits. Raise class 3 toward the others and the entropy climbs toward its 1.58-bit maximum while the margin between the top two barely changes. Lower the temperature: the model becomes more confident and every uncertainty score drops, which is why uncertainty sampling depends on calibration.</figcaption> </figure> <h3 id="what-uncertainty-scores-cannot-tell-apart"><span class="nb-sec-num">11.4.3.2</span> What uncertainty scores cannot tell apart</h3> <p>Uncertainty sampling inherits every weakness of the model’s probabilities.</p> <ul> <li> <strong>Calibration.</strong> Deep networks are often overconfident (<a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>), so their scores rank examples imperfectly. Ranking only needs the <em>order</em> to be right, which is more forgiving than calibration itself, but overconfidence on unfamiliar inputs hides exactly the examples active learning wants.</li> <li> <strong>Noise versus ignorance.</strong> An example can have a near-uniform prediction because it is genuinely ambiguous (a blurry photo, a ticket that fits two categories, a label annotators disagree on) or because the model has seen nothing like it. Labelling the first kind teaches little and can be repeated forever: there are always more ambiguous examples. A single softmax cannot separate the two; the next section can.</li> <li> <strong>Outliers.</strong> Junk inputs (corrupted files, off-topic text) are often uncertain and unrepresentative, so labelling them is wasted budget.</li> </ul> <h2 id="disagreement-committees-and-bald"><span class="nb-sec-num">11.4.4</span> Disagreement: committees and BALD</h2> <h3 id="query-by-committee"><span class="nb-sec-num">11.4.4.1</span> Query by committee</h3> <p>Train a committee of \(M\) models on \(\mathcal{L}\) (different seeds, bootstrap resamples of \(\mathcal{L}\), or MC-dropout samples) and query where they disagree. With \(V(c)\) the number of members that vote for class \(c\), the <strong>vote entropy</strong> is</p> \[a_{\text{VE}}(x) = -\sum_{c} \frac{V(c)}{M} \log \frac{V(c)}{M} .\] <p>With \(M = 5\) and three classes, votes (5, 0, 0) give 0 bits, (3, 2, 0) give 0.971 bits and (2, 2, 1) give 1.522 bits. Disagreement measures how much the plausible models differ, which is what more labels can resolve.</p> <h3 id="bald-information-about-the-parameters"><span class="nb-sec-num">11.4.4.2</span> BALD: information about the parameters</h3> <p>Bayesian active learning by disagreement (BALD; Houlsby et al., 2011) makes this precise. Treat the parameters \(\theta\) as uncertain, with posterior \(p(\theta \mid \mathcal{L})\). A useful label is one that tells us a lot about \(\theta\). The expected reduction in uncertainty about \(\theta\) from observing the label \(y\) of \(x\) is the <a class="wikilink" href="/notebooks/math/information-theory/mutual-information/">Mutual Information</a> between \(y\) and \(\theta\):</p> \[a_{\text{BALD}}(x) = I(y; \theta \mid x, \mathcal{L}) = H[\theta \mid \mathcal{L}] - \mathbb{E}_{y \sim p(y \mid x, \mathcal{L})}\, H[\theta \mid x, y, \mathcal{L}] .\] <p>Entropies over millions of parameters are intractable. But mutual information is symmetric, so the same quantity can be computed in the space of labels, which has only \(C\) values:</p> \[\begin{aligned} I(y; \theta \mid x, \mathcal{L}) &amp;= H[y \mid x, \mathcal{L}] - H[y \mid x, \theta, \mathcal{L}] \\ &amp;= H\big[\bar p(y \mid x)\big] - \mathbb{E}_{\theta \sim p(\theta \mid \mathcal{L})}\, H\big[p(y \mid x, \theta)\big] , \end{aligned}\] <p>where \(\bar p(y \mid x) = \mathbb{E}_{\theta}\, p(y \mid x, \theta)\) is the averaged prediction, and the second line uses that, given \(\theta\), the label depends only on \(x\). This is the total-minus-aleatoric decomposition from <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a>: BALD is exactly the <em>epistemic</em> part of the predictive entropy. With \(M\) samples \(\theta_1, \dots, \theta_M\) (ensemble members or MC-dropout passes, Gal, Islam and Ghahramani 2017),</p> \[\hat a_{\text{BALD}}(x) = H\Big[\frac{1}{M} \sum_{m=1}^{M} p(y \mid x, \theta_m)\Big] - \frac{1}{M} \sum_{m=1}^{M} H\big[p(y \mid x, \theta_m)\big] .\] <p><strong>Three binary examples, three samples each.</strong> Positive-class probabilities from the three samples, entropies in bits:</p> <ul> <li>\(A\): (0.5, 0.5, 0.5). Mean 0.5, total entropy 1.000, each member 1.000, so BALD \(= 0\). Every model agrees it is a coin flip: aleatoric noise.</li> <li>\(B\): (0.95, 0.05, 0.5). Mean again 0.5, total entropy 1.000. Member entropies 0.286, 0.286, 1.000, average 0.524, so BALD \(= 0.476\). The models disagree strongly: a label would rule some of them out.</li> <li>\(C\): (0.9, 0.9, 0.9). Total and average entropy 0.469, BALD \(= 0\).</li> </ul> <p>Entropy sampling scores \(A\) and \(B\) equally; BALD picks \(B\) and ignores \(A\), the ambiguous example that no number of labels would make certain.</p> <h3 id="expected-model-change"><span class="nb-sec-num">11.4.4.3</span> Expected model change</h3> <p>Another family asks how much the model would <em>change</em> if it learned the label. <strong>Expected gradient length</strong> scores an example by the norm of the training gradient it would produce, averaged over the labels the model thinks likely:</p> \[a_{\text{EGL}}(x) = \sum_{c=1}^{C} p(c \mid x)\, \big\lVert \nabla_\theta \ell(x, c; \theta) \big\rVert .\] <p>It favours examples that would move the parameters most. It needs \(C\) gradient computations per pool example, which is expensive for deep networks; BADGE (below) keeps the idea but uses only the last layer.</p> <h2 id="diversity-and-representativeness"><span class="nb-sec-num">11.4.5</span> Diversity and representativeness</h2> <h3 id="top-b-queries-are-redundant"><span class="nb-sec-num">11.4.5.1</span> Top-b queries are redundant</h3> <p>Scores are computed one example at a time, but labels are bought in batches of hundreds. Taking the top \(b\) scores often returns near-duplicates: fifty slightly different photos of the same confusing object, all uncertain for the same reason. Labelling one would have resolved the rest. The fix is to select a batch that is jointly informative: uncertain <em>and</em> spread out over the data. (BatchBALD, Kirsch et al. 2019, does this within the Bayesian framework by scoring the mutual information between the parameters and the whole batch of labels.)</p> <p>Representativeness matters too. An example in a dense region of the pool stands for many others; an isolated outlier stands for itself.</p> <h3 id="core-set-selection-k-center-greedy"><span class="nb-sec-num">11.4.5.2</span> Core-set selection: k-center greedy</h3> <p>Sener and Savarese (2018) cast batch selection as covering the pool. Embed every example with the current model’s penultimate layer, \(z = g(x)\), and choose a batch \(\mathcal{B}\) so that every pool point is close to some labelled point:</p> \[\min_{\mathcal{B} : \lvert \mathcal{B} \rvert = b} \; \max_{x \in \mathcal{U} \cup \mathcal{L}} \; \min_{x' \in \mathcal{L} \cup \mathcal{B}} \lVert z(x) - z(x') \rVert .\] <p>This is the \(k\)-center problem, NP-hard, but the greedy algorithm is a 2-approximation: repeat \(b\) times, pick the pool point farthest from all labelled and already chosen points, and add it.</p> <p>A one-dimensional example: the pool is \(\{1, 2, 10, 11, 20\}\) and \(\mathcal{L} = \{0\}\), with \(b = 3\). Distances to the nearest chosen point are 1, 2, 10, 11, 20, so pick 20. Now the distances are 1, 2, 10, 9: pick 10. Now 1, 2, 1: pick 2. The batch \(\{20, 10, 2\}\) covers the line, while an uncertainty score that happened to peak around 10 and 11 would have spent two labels on one region. Core-set uses no uncertainty at all; it works best with good embeddings and moderate dimension, and the pairwise distances get expensive for very large pools.</p> <h3 id="badge-uncertainty-and-diversity-in-one-embedding"><span class="nb-sec-num">11.4.5.3</span> BADGE: uncertainty and diversity in one embedding</h3> <p>BADGE (Ash et al., 2020) combines both through the gradient of the last layer. For a linear head \(W\) on features \(z\) with cross-entropy loss, the gradient for label \(c\) is</p> \[\nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,\] <p>where \(e_c\) is the one-hot vector for \(c\) (the <a class="wikilink" href="/notebooks/ml/supervised/softmax/">Softmax</a> gradient). BADGE uses the model’s own prediction \(\hat y = \arg\max_c p(c \mid x)\) as a hypothetical label and represents each example by this gradient, flattened. Its norm is \(\lVert p - e_{\hat y} \rVert \, \lVert z \rVert\): small for confident predictions (for \(x_1\) above, \(\lVert p - e_{\hat y} \rVert = 0.12\); for \(x_3\), \(0.74\)). The batch is then chosen by k-means++ seeding (<a class="wikilink" href="/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a>), which picks points with probability proportional to their squared distance from those already chosen. Large gradients (uncertain) and different directions (diverse) are both favoured, without a tuning knob between them.</p> <h3 id="the-cold-start"><span class="nb-sec-num">11.4.5.4</span> The cold start</h3> <p>In round one there is no useful model to score with: a classifier trained on 20 random labels gives unreliable uncertainties, and uncertainty sampling can then fixate on one region. Common starts are a random seed set, or a diversity-only selection in a pretrained embedding space: cluster the pool with features from a <a class="wikilink" href="/notebooks/ml/limited-labels/transfer-learning/">pretrained</a> or <a class="wikilink" href="/notebooks/ml/limited-labels/self-supervised-learning/">self-supervised</a> model and label the example nearest each cluster centre. With very small budgets, typical, representative examples help more than uncertain ones; uncertainty becomes useful only once the model is decent.</p> <h2 id="evaluating-active-learning-honestly"><span class="nb-sec-num">11.4.6</span> Evaluating active learning honestly</h2> <h3 id="random-sampling-is-a-strong-baseline"><span class="nb-sec-num">11.4.6.1</span> Random sampling is a strong baseline</h3> <p>Random sampling is unbiased, automatically diverse, matches the test distribution, and costs nothing to compute. Many reported active learning gains shrink or vanish when the baseline is trained as well as the method: with data augmentation, a good pretrained backbone, semi-supervised use of the pool, and retuned hyperparameters. Gains are also larger with small batches and many rounds than in the large-batch regime practice often forces. None of this means active learning does not work; it means a claim needs the comparison below.</p> <h3 id="the-protocol"><span class="nb-sec-num">11.4.6.2</span> The protocol</h3> <ul> <li> <strong>Label budget curves.</strong> Plot test accuracy (or the metric that matters) against the number of labels, for each strategy, from the seed set to the full budget. A single point at one budget hides whether a method helps early and hurts late. The area under the curve, or the labels needed to reach a target accuracy, are good summaries.</li> <li> <strong>Same everything else.</strong> The same model, training recipe, hyperparameter search, seed set and per-round budget for every strategy, including random. Retrain from the same starting point each round rather than continuing training, unless every strategy does so.</li> <li> <strong>Repeated seeds.</strong> The seed set and the training randomness both vary the result, and differences between strategies are often a point or two. Run several seeds per strategy and report mean and standard error, ideally paired by seed set (<a class="wikilink" href="/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a>).</li> <li> <strong>An honest test set.</strong> Evaluate on a fixed, randomly sampled, labelled test set that never enters the loop, and do not tune hyperparameters on labels the method would not have had in a real deployment.</li> </ul> <h3 id="sampling-bias-the-labelled-set-is-not-iid"><span class="nb-sec-num">11.4.6.3</span> Sampling bias: the labelled set is not i.i.d.</h3> <p>After a few rounds, \(\mathcal{L}\) is drawn from a distribution chosen by the model: heavy on boundary cases, light on easy ones, with skewed class proportions. Consequences:</p> <ul> <li>Accuracy, calibration and class priors estimated on \(\mathcal{L}\) are biased. Use a separate random validation set for model selection and <a class="wikilink" href="/notebooks/research/data-reliability/calibration-uncertainty/">calibration</a>.</li> <li>The learned model can be biased too: a region the early model was confidently wrong about is never queried, so the error is never discovered. Mixing a fraction of random queries into each batch protects against this.</li> <li>If example \(x\) was queried with probability \(q(x)\), weighting its loss by \(1/q(x)\) makes the training loss unbiased for the pool distribution (the importance-weighting identity from <a class="wikilink" href="/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a>); importance-weighted active learning (Beygelzimer, Dasgupta and Langford, 2009) builds on this.</li> <li>The labelled set is tuned to the model that chose it. A dataset collected with one architecture is not guaranteed to be a good training set for the next one.</li> </ul> <h2 id="combining-with-semi--and-self-supervised-learning"><span class="nb-sec-num">11.4.7</span> Combining with semi- and self-supervised learning</h2> <p>Active learning ignores most of the pool: only the queried examples are ever used for training. The other methods in this chapter use the rest.</p> <ul> <li> <strong>Self-supervised pretraining</strong> gives the embedding space for the cold start, for core-set and clustering, and a strong backbone, which also makes the uncertainty estimates better (<a class="wikilink" href="/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a>).</li> <li> <strong>Semi-supervised learning</strong> trains on the unlabelled pool with pseudo-labels or consistency losses (<a class="wikilink" href="/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a>). The two are complementary: the model labels the examples it is confident about itself, and humans label the ones it is unsure about.</li> <li> <strong>Transfer learning</strong> makes each round’s retraining cheap if only a head or a light fine-tune is trained in the loop (<a class="wikilink" href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a>).</li> <li> <strong>Weak supervision</strong> produces noisy labels for many examples at once; active learning can decide where a human label is worth the cost (<a class="wikilink" href="/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a>).</li> </ul> <h2 id="active-learning-in-practice"><span class="nb-sec-num">11.4.8</span> Active learning in practice</h2> <p>In real annotation projects the theory meets logistics.</p> <ul> <li> <strong>Batch size and rounds</strong> are set by the annotation workflow: annotators work through queues of hundreds or thousands, and retraining takes hours. Few rounds with large, diverse batches is the common regime.</li> <li> <strong>Cost varies per example.</strong> A long document costs more to label than a short one, and uncertain examples are often slower and less consistent to label. Dividing the score by the expected cost changes what is worth asking.</li> <li> <strong>Label quality.</strong> Uncertain examples are the ones annotators disagree on. Budget for multiple annotations on hard cases and check agreement (<a class="wikilink" href="/notebooks/research/data-reliability/data-quality/">Data Quality</a>).</li> <li> <strong>Model-in-the-loop labelling.</strong> Showing annotators the model’s prediction to correct is faster than labelling from scratch, but anchors them toward the model’s answer.</li> <li> <strong>Stopping.</strong> Stop when the budget is spent, or when the random validation curve flattens across rounds.</li> </ul> <p>The same ideas appear in the data pipelines of large language models. Human preference data for <a class="wikilink" href="/notebooks/ml/llms/rlhf-dpo/">RLHF</a> is expensive, and choosing which prompts and response pairs to send to annotators, for example where an ensemble of reward models disagrees, is an active learning problem. Selecting fine-tuning examples by model uncertainty or loss from a large unlabelled corpus borrows the same scores, although no label is requested. And when a strong model is used as an automatic annotator, a common pattern is to route only its low-confidence or disagreed-upon cases to humans: uncertainty sampling with the LLM as the model.</p> <h2 id="learn-more">Learn more</h2> <ul> <li>Burr Settles, “Active Learning Literature Survey”: the classic survey of settings and query strategies (uncertainty, query by committee, expected model change, density weighting).</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: the post “Learning with not Enough Data Part 2: Active Learning” covers deep active learning methods including BALD, core-set and BADGE.</li> <li> <a href="https://arxiv.org/abs/1112.5745" rel="external nofollow noopener" target="_blank">Houlsby et al., Bayesian Active Learning for Classification and Preference Learning</a>: the BALD objective and its derivation in output space.</li> <li> <a href="https://arxiv.org/abs/1703.02910" rel="external nofollow noopener" target="_blank">Gal, Islam and Ghahramani, Deep Bayesian Active Learning with Image Data</a>: BALD and other scores with MC dropout for deep networks.</li> <li> <a href="https://arxiv.org/abs/1708.00489" rel="external nofollow noopener" target="_blank">Sener and Savarese, Active Learning for Convolutional Neural Networks: A Core-Set Approach</a>: k-center greedy selection and its analysis.</li> <li>Ash et al., “Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds” (BADGE), and Kirsch, van Amersfoort and Gal, “BatchBALD”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Linked from</h2> <ul> <li><a href="/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></li> <li><a href="/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> <li><a href="/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a></li> </ul> </section> <nav class="nb-pager" aria-label="Previous and next note"> <a class="nb-prev" href="/notebooks/ml/limited-labels/semi-supervised-learning/"><span>← previous</span>Semi-Supervised Learning</a> <a class="nb-next" href="/notebooks/ml/limited-labels/weak-supervision/"><span>next →</span>Weak Supervision</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> </div> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-publications",
+          title: "publications",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/publications/";
+          },
+        },{id: "nav-cv",
+          title: "cv",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "nav-journal",
+          title: "journal",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/journal/";
+          },
+        },{id: "nav-notebook",
+          title: "notebook",
+          description: "A comprehensive, linked notebook on AI, from the mathematics to machine learning to the systems that run it.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/notebooks/";
+          },
+        },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "journal-where-computational-pathology-stands-end-of-2026",
+          title: 'Where computational pathology stands (end of 2026)',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-computational-pathology-state/";
+            },},{id: "journal-paper-reading-residencyrl",
+          title: '[Paper reading] ResidencyRL',
+          description: "",
+          section: "Journal",handler: () => {
+              window.location.href = "/journal/2026-12-06-reading-residencyrl/";
+            },},{id: "news-my-first-first-author-paper-tega-was-accepted-at-icmr-2024-https-icmr2024-org",
+          title: 'My first first-author paper, **TeGA**, was accepted at [ICMR 2024](https://icmr2024.org/).',
+          description: "",
+          section: "News",},{id: "news-graduated-from-the-university-of-science-vnu-hcm-with-a-b-s-in-information-technology-in-3-5-years-with-a-gpa-of-3-8-4-0-and-a-thesis-score-of-10-10",
+          title: 'Graduated from the University of Science, VNU-HCM with a B.S. in Information Technology...',
+          description: "",
+          section: "News",},{id: "news-started-my-ph-d-in-computer-science-supported-by-the-fully-funded-vishc-ph-d-fellowship",
+          title: 'Started my Ph.D. in Computer Science, supported by the fully funded VISHC Ph.D....',
+          description: "",
+          section: "News",},{id: "news-our-paper-fact-checking-at-scale-was-accepted-at-acm-multimedia-2025-https-acmmm2025-org",
+          title: 'Our paper **Fact-Checking at Scale** was accepted at [ACM Multimedia 2025](https://acmmm2025.org/).',
+          description: "",
+          section: "News",},{id: "news-joined-the-coordinated-science-laboratory-university-of-illinois-urbana-champaign-as-a-visiting-researcher-with-prof-minh-n-do-https-minhdo-ece-illinois-edu",
+          title: 'Joined the `Coordinated Science Laboratory`, University of Illinois Urbana-Champaign, as a Visiting Researcher...',
+          description: "",
+          section: "News",},{id: "notebooks-chain-rule",
+          title: 'Chain Rule',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/chain-rule/";
+            },},{id: "notebooks-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/constrained-optimization/";
+            },},{id: "notebooks-derivatives",
+          title: 'Derivatives',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/derivatives/";
+            },},{id: "notebooks-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/gradients/";
+            },},{id: "notebooks-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/jacobian-hessian/";
+            },},{id: "notebooks-taylor-series",
+          title: 'Taylor Series',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/calculus/taylor-series/";
+            },},{id: "notebooks-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/cross-entropy/";
+            },},{id: "notebooks-entropy",
+          title: 'Entropy',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/entropy/";
+            },},{id: "notebooks-mutual-information",
+          title: 'Mutual Information',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/information-theory/mutual-information/";
+            },},{id: "notebooks-cosine-similarity",
+          title: 'Cosine Similarity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/cosine-similarity/";
+            },},{id: "notebooks-distance-measures",
+          title: 'Distance Measures',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/distance-measures/";
+            },},{id: "notebooks-dot-product-and-norms",
+          title: 'Dot Product and Norms',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/dot-product/";
+            },},{id: "notebooks-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/eigenvalues/";
+            },},{id: "notebooks-euclidean-distance",
+          title: 'Euclidean Distance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/euclidean-distance/";
+            },},{id: "notebooks-matrices",
+          title: 'Matrices',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/matrices/";
+            },},{id: "notebooks-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/span-basis-rank/";
+            },},{id: "notebooks-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/svd/";
+            },},{id: "notebooks-vectors",
+          title: 'Vectors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/linear-algebra/vectors/";
+            },},{id: "notebooks-mathematics",
+          title: 'Mathematics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/math/";
+            },},{id: "notebooks-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/bayes-theorem/";
+            },},{id: "notebooks-expectation-and-variance",
+          title: 'Expectation and Variance',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/expectation-variance/";
+            },},{id: "notebooks-gaussian-distribution",
+          title: 'Gaussian Distribution',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/gaussian-distribution/";
+            },},{id: "notebooks-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/maximum-likelihood/";
+            },},{id: "notebooks-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/monte-carlo/";
+            },},{id: "notebooks-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/math/probability/random-variables/";
+            },},{id: "notebooks-attention",
+          title: 'Attention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/attention/";
+            },},{id: "notebooks-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/convolutional-networks/";
+            },},{id: "notebooks-embeddings",
+          title: 'Embeddings',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/embeddings/";
+            },},{id: "notebooks-mixture-of-experts",
+          title: 'Mixture of Experts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/mixture-of-experts/";
+            },},{id: "notebooks-positional-encoding",
+          title: 'Positional Encoding',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/positional-encoding/";
+            },},{id: "notebooks-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/recurrent-networks/";
+            },},{id: "notebooks-state-space-models",
+          title: 'State-Space Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/state-space-models/";
+            },},{id: "notebooks-transformer",
+          title: 'Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/architectures/transformer/";
+            },},{id: "notebooks-activation-functions",
+          title: 'Activation Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/activation-functions/";
+            },},{id: "notebooks-backpropagation",
+          title: 'Backpropagation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/backpropagation/";
+            },},{id: "notebooks-neural-networks",
+          title: 'Neural Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/neural-networks/";
+            },},{id: "notebooks-initialization-and-normalization",
+          title: 'Initialization and Normalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/normalization/";
+            },},{id: "notebooks-residual-connections",
+          title: 'Residual Connections',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/deep-learning/residual-connections/";
+            },},{id: "notebooks-evaluation-metrics",
+          title: 'Evaluation Metrics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/evaluation-metrics/";
+            },},{id: "notebooks-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/generalization/";
+            },},{id: "notebooks-loss-functions",
+          title: 'Loss Functions',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/loss-functions/";
+            },},{id: "notebooks-regularization",
+          title: 'Regularization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/regularization/";
+            },},{id: "notebooks-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/train-validation-test/";
+            },},{id: "notebooks-what-is-machine-learning",
+          title: 'What Is Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/foundations/what-is-machine-learning/";
+            },},{id: "notebooks-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/autoencoders/";
+            },},{id: "notebooks-diffusion-models",
+          title: 'Diffusion Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/diffusion-models/";
+            },},{id: "notebooks-flow-matching",
+          title: 'Flow Matching',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/flow-matching/";
+            },},{id: "notebooks-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/generative-models/gans/";
+            },},{id: "notebooks-active-learning",
+          title: 'Active Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/active-learning/";
+            },},{id: "notebooks-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/multiple-instance-learning/";
+            },},{id: "notebooks-self-supervised-learning",
+          title: 'Self-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/self-supervised-learning/";
+            },},{id: "notebooks-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/semi-supervised-learning/";
+            },},{id: "notebooks-transfer-learning",
+          title: 'Transfer Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/transfer-learning/";
+            },},{id: "notebooks-weak-supervision",
+          title: 'Weak Supervision',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/limited-labels/weak-supervision/";
+            },},{id: "notebooks-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/agents/";
+            },},{id: "notebooks-decoding-and-sampling",
+          title: 'Decoding and Sampling',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/decoding/";
+            },},{id: "notebooks-knowledge-distillation",
+          title: 'Knowledge Distillation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/distillation/";
+            },},{id: "notebooks-evaluating-llms",
+          title: 'Evaluating LLMs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/evaluating-llms/";
+            },},{id: "notebooks-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/fine-tuning-lora/";
+            },},{id: "notebooks-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/in-context-learning/";
+            },},{id: "notebooks-language-models",
+          title: 'Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/language-models/";
+            },},{id: "notebooks-long-context",
+          title: 'Long Context',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/long-context/";
+            },},{id: "notebooks-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/pretraining-scaling/";
+            },},{id: "notebooks-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rag/";
+            },},{id: "notebooks-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/reasoning/";
+            },},{id: "notebooks-rlhf-and-dpo",
+          title: 'RLHF and DPO',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/rlhf-dpo/";
+            },},{id: "notebooks-tokenization",
+          title: 'Tokenization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/llms/tokenization/";
+            },},{id: "notebooks-machine-learning",
+          title: 'Machine Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/machine-learning/";
+            },},{id: "notebooks-convexity",
+          title: 'Convexity',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/convexity/";
+            },},{id: "notebooks-gradient-descent",
+          title: 'Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/gradient-descent/";
+            },},{id: "notebooks-momentum-and-adam",
+          title: 'Momentum and Adam',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/momentum-adam/";
+            },},{id: "notebooks-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/optimization/stochastic-gradient-descent/";
+            },},{id: "notebooks-markov-decision-processes",
+          title: 'Markov Decision Processes',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/markov-decision-processes/";
+            },},{id: "notebooks-policy-gradients",
+          title: 'Policy Gradients',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/policy-gradients/";
+            },},{id: "notebooks-q-learning",
+          title: 'Q-Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/reinforcement-learning/q-learning/";
+            },},{id: "notebooks-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/decision-trees/";
+            },},{id: "notebooks-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/k-nearest-neighbors/";
+            },},{id: "notebooks-linear-regression",
+          title: 'Linear Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/linear-regression/";
+            },},{id: "notebooks-logistic-regression",
+          title: 'Logistic Regression',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/logistic-regression/";
+            },},{id: "notebooks-softmax",
+          title: 'Softmax',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/softmax/";
+            },},{id: "notebooks-support-vector-machines",
+          title: 'Support Vector Machines',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/supervised/support-vector-machines/";
+            },},{id: "notebooks-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/gaussian-mixtures/";
+            },},{id: "notebooks-k-means-clustering",
+          title: 'k-Means Clustering',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/k-means/";
+            },},{id: "notebooks-principal-component-analysis",
+          title: 'Principal Component Analysis',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/unsupervised/pca/";
+            },},{id: "notebooks-clip",
+          title: 'CLIP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/clip/";
+            },},{id: "notebooks-contrastive-learning",
+          title: 'Contrastive Learning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/contrastive-learning/";
+            },},{id: "notebooks-vision-language-models",
+          title: 'Vision-Language Models',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-language-models/";
+            },},{id: "notebooks-vision-transformer",
+          title: 'Vision Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/ml/vision-multimodal/vision-transformer/";
+            },},{id: "notebooks-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/calibration-uncertainty/";
+            },},{id: "notebooks-data-quality",
+          title: 'Data Quality',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/data-quality/";
+            },},{id: "notebooks-distribution-shift",
+          title: 'Distribution Shift',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/distribution-shift/";
+            },},{id: "notebooks-interpretability",
+          title: 'Interpretability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/data-reliability/interpretability/";
+            },},{id: "notebooks-debugging-training",
+          title: 'Debugging Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/debugging-training/";
+            },},{id: "notebooks-experiments-and-statistics",
+          title: 'Experiments and Statistics',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/experiments-statistics/";
+            },},{id: "notebooks-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/experiments/hyperparameter-tuning/";
+            },},{id: "notebooks-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/cuda-environments/";
+            },},{id: "notebooks-monitoring-gpus",
+          title: 'Monitoring GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/monitoring-gpus/";
+            },},{id: "notebooks-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/slurm/";
+            },},{id: "notebooks-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/ssh/";
+            },},{id: "notebooks-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/gpu-server/tmux/";
+            },},{id: "notebooks-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/pipes-text/";
+            },},{id: "notebooks-processes-and-resources",
+          title: 'Processes and Resources',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/processes/";
+            },},{id: "notebooks-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/shell-filesystem/";
+            },},{id: "notebooks-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/linux/users-scripts/";
+            },},{id: "notebooks-practice",
+          title: 'Practice',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/research-practice/";
+            },},{id: "notebooks-git-on-the-command-line",
+          title: 'Git on the Command Line',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/git-cli/";
+            },},{id: "notebooks-vim",
+          title: 'Vim',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/research/tools/vim/";
+            },},{id: "notebooks-systems",
+          title: 'Systems',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/ai-systems/";
+            },},{id: "notebooks-comparing-gpus",
+          title: 'Comparing GPUs',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/comparing-gpus/";
+            },},{id: "notebooks-how-a-gpu-works",
+          title: 'How a GPU Works',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/gpu-architecture/";
+            },},{id: "notebooks-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/interconnects/";
+            },},{id: "notebooks-kernels-and-compilers",
+          title: 'Kernels and Compilers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/kernels-compilers/";
+            },},{id: "notebooks-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/memory-hierarchy/";
+            },},{id: "notebooks-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/hardware/roofline-model/";
+            },},{id: "notebooks-floating-point-numbers",
+          title: 'Floating-Point Numbers',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/floating-point/";
+            },},{id: "notebooks-mixed-precision-training",
+          title: 'Mixed-Precision Training',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/mixed-precision/";
+            },},{id: "notebooks-numerical-stability",
+          title: 'Numerical Stability',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/numerical-stability/";
+            },},{id: "notebooks-quantization",
+          title: 'Quantization',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/numbers/quantization/";
+            },},{id: "notebooks-activation-checkpointing",
+          title: 'Activation Checkpointing',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/activation-checkpointing/";
+            },},{id: "notebooks-collective-communication",
+          title: 'Collective Communication',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/collective-communication/";
+            },},{id: "notebooks-data-parallelism",
+          title: 'Data Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/data-parallelism/";
+            },},{id: "notebooks-flashattention",
+          title: 'FlashAttention',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/flashattention/";
+            },},{id: "notebooks-inference-serving",
+          title: 'Inference Serving',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/inference-serving/";
+            },},{id: "notebooks-kv-cache",
+          title: 'KV Cache',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/kv-cache/";
+            },},{id: "notebooks-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/model-parallelism/";
+            },},{id: "notebooks-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/transformer-flops-memory/";
+            },},{id: "notebooks-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
+          description: "",
+          section: "Notebooks",handler: () => {
+              window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%6C%65%61%6E%68%74%68%75%6E%6B@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Tointech", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=fvfSFboAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/leanhthunk", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
