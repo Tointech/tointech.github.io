@@ -8,7 +8,7 @@ aliases: [MIL, Whole-Slide Images, Computational Pathology]
 ---
 > **Why it matters.** A whole-slide image is a gigapixel scan of a tissue section, far too large for any network to see at once, and its label (tumour or not, subtype, outcome) belongs to the whole slide, not to any pixel. Multiple instance learning treats the slide as a *bag* of thousands of tile *instances* with one bag label, and learns which tiles matter: the standard way to train slide-level models in computational pathology without pixel annotations.
 
-**Builds on:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[AI Systems]]
+**Builds on:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Leads to:** [[AI Systems]] · [[Distribution Shift]] · [[Interpretability]]
 {: .nb-path}
 
 ## One label for a gigapixel image

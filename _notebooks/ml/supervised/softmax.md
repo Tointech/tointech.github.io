@@ -8,7 +8,7 @@ aliases: [Softmax Regression]
 ---
 > **Why it matters.** Whenever a model must choose one of $$K$$ options (an image class, the next token out of 100k, which word to attend to), it produces $$K$$ raw scores and needs a probability distribution over them. Softmax is that conversion, and with cross-entropy it gives the simplest gradient in deep learning: predicted minus true.
 
-**Builds on:** [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Entropy]] · [[Loss Functions]]<br>**Leads to:** [[Attention]] · [[Language Models]] · [[Neural Networks]] · [[Numerical Stability]] · [[Decoding and Sampling]]
+**Builds on:** [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Entropy]] · [[Loss Functions]]<br>**Leads to:** [[Attention]] · [[Language Models]] · [[Neural Networks]] · [[Numerical Stability]] · [[Decoding and Sampling]] · [[Calibration and Uncertainty]]
 {: .nb-path}
 
 ## Scores into probabilities

@@ -8,7 +8,7 @@ aliases: [SGD, Mini-batch]
 ---
 > **Why it matters.** The exact gradient of a training loss is an average over *every* example, and with millions of examples one exact step costs a full pass over the data. Stochastic gradient descent estimates the gradient from a small random **mini-batch** instead, so it takes thousands of cheap, noisy steps in the time [[Gradient Descent]] takes one. It is how essentially every deep network is trained.
 
-**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]]
+**Builds on:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]]
 {: .nb-path}
 
 ## A gradient is an average, so sample it

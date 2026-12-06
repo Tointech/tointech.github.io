@@ -8,7 +8,7 @@ aliases: [RLHF, DPO, Preference Optimization]
 ---
 > **Why it matters.** Supervised fine-tuning teaches a model to imitate good answers, but "helpful, honest, harmless" is easier to *judge* than to write down. People can compare two answers and say which is better. Preference optimization turns those comparisons into a training signal: RLHF via a learned reward model and reinforcement learning, DPO via a single classification-style loss. This is the step that turned GPT-3 into an assistant.
 
-**Builds on:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]
+**Builds on:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Judging is easier than writing

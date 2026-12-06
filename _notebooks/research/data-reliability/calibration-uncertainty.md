@@ -1,0 +1,259 @@
+---
+title: Calibration and Uncertainty
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [data-reliability, uncertainty]
+aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
+---
+> **Why it matters.** A diagnosis model that says "92% tumour" is only useful if, among all slides where it says 92%, about 92% really are tumour, and if it can say "I don't know" on the slides it has never seen anything like. Modern networks are accurate but systematically overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, and turning scores into guarantees.
+
+**Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]]
+{: .nb-path}
+
+## What calibrated means
+
+A classifier outputs a probability vector $$\hat p(x)$$ over $$K$$ classes. Its prediction is $$\hat y = \arg\max_k \hat p_k(x)$$ and its **confidence** is $$\hat c = \max_k \hat p_k(x)$$. The model is (top-label) **calibrated** if, for every confidence level $$c$$,
+
+$$
+P\big(Y = \hat y \mid \hat c = c\big) = c .
+$$
+
+In words: of all the cases where it says 80%, 80% are right. Calibration is separate from accuracy. A model that predicts the class frequencies for every input is perfectly calibrated and useless; a perfect ranker can be badly calibrated. [[Evaluation Metrics]] introduced the reliability diagram and the expected calibration error briefly; here we look at them closely, then at how to fix calibration and what to do beyond it.
+
+A stronger notion, **classwise** calibration, asks the same for every class probability $$\hat p_k$$, not only the top one. It matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
+
+## Measuring it: reliability diagrams and ECE
+
+Calibration is a statement about a conditional probability, so measuring it needs grouping. Sort the $$N$$ test predictions into $$B$$ bins by confidence (typically 10 or 15 equal-width bins). In bin $$b$$ with $$n_b$$ predictions, compute the mean confidence $$\mathrm{conf}_b$$ and the accuracy $$\mathrm{acc}_b$$. A **reliability diagram** plots accuracy against confidence; a calibrated model sits on the diagonal. The **expected calibration error** is the weighted average gap,
+
+$$
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\, \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert .
+$$
+
+### ECE of a hundred predictions by hand
+
+Say 100 test predictions fall into three non-empty bins:
+
+| bin | count | mean confidence | accuracy | gap |
+|---|---|---|---|---|
+| 0.6–0.7 | 20 | 0.65 | 0.55 | 0.10 |
+| 0.8–0.9 | 30 | 0.85 | 0.70 | 0.15 |
+| 0.9–1.0 | 50 | 0.97 | 0.88 | 0.09 |
+
+Then
+
+$$
+\mathrm{ECE} = 0.2 \cdot 0.10 + 0.3 \cdot 0.15 + 0.5 \cdot 0.09 = 0.02 + 0.045 + 0.045 = 0.11 .
+$$
+
+The average confidence is $$0.87$$ and the accuracy $$0.76$$; their difference is also $$0.11$$, because every bin errs in the same direction. When some bins are over- and some underconfident, ECE is larger than the overall gap, since the absolute value stops them from cancelling.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 580 290" width="580" role="img" aria-label="Reliability diagram of an overconfident model whose logits are twice too large, before and after temperature scaling">
+<line class="grid" x1="60" y1="206.0" x2="330" y2="206.0"/>
+<line class="grid" x1="60" y1="162.0" x2="330" y2="162.0"/>
+<line class="grid" x1="60" y1="118.0" x2="330" y2="118.0"/>
+<line class="grid" x1="60" y1="74.0" x2="330" y2="74.0"/>
+<line class="grid" x1="60" y1="30.0" x2="330" y2="30.0"/>
+<line class="ax" x1="60" y1="250" x2="330" y2="250"/>
+<line class="ax" x1="60" y1="250" x2="60" y2="30"/>
+<text class="ts tc" x="60.0" y="266">0</text>
+<text class="ts" x="54" y="254.0" text-anchor="end">0</text>
+<text class="ts tc" x="114.0" y="266">0.2</text>
+<text class="ts" x="54" y="210.0" text-anchor="end">0.2</text>
+<text class="ts tc" x="168.0" y="266">0.4</text>
+<text class="ts" x="54" y="166.0" text-anchor="end">0.4</text>
+<text class="ts tc" x="222.0" y="266">0.6</text>
+<text class="ts" x="54" y="122.0" text-anchor="end">0.6</text>
+<text class="ts tc" x="276.0" y="266">0.8</text>
+<text class="ts" x="54" y="78.0" text-anchor="end">0.8</text>
+<text class="ts tc" x="330.0" y="266">1</text>
+<text class="ts" x="54" y="34.0" text-anchor="end">1</text>
+<text class="t tc" x="195.0" y="284">predicted probability</text>
+<text class="t" x="8" y="18">observed frequency</text>
+<rect class="f1" fill-opacity="0.35" x="61.0" y="208.9" width="25.0" height="41.1"/>
+<rect class="f1" fill-opacity="0.35" x="88.0" y="184.9" width="25.0" height="65.1"/>
+<rect class="f1" fill-opacity="0.35" x="115.0" y="169.5" width="25.0" height="80.5"/>
+<rect class="f1" fill-opacity="0.35" x="142.0" y="156.9" width="25.0" height="93.1"/>
+<rect class="f1" fill-opacity="0.35" x="169.0" y="145.5" width="25.0" height="104.5"/>
+<rect class="f1" fill-opacity="0.35" x="196.0" y="134.5" width="25.0" height="115.5"/>
+<rect class="f1" fill-opacity="0.35" x="223.0" y="123.1" width="25.0" height="126.9"/>
+<rect class="f1" fill-opacity="0.35" x="250.0" y="110.5" width="25.0" height="139.5"/>
+<rect class="f1" fill-opacity="0.35" x="277.0" y="95.1" width="25.0" height="154.9"/>
+<rect class="f1" fill-opacity="0.35" x="304.0" y="71.1" width="25.0" height="178.9"/>
+<line class="cm thick dash" x1="60" y1="250" x2="330" y2="30"/>
+<path class="c2 thick" d="M61.4,235.4 L64.0,225.8 L66.8,219.6 L69.5,214.8 L72.2,210.8 L74.8,207.2 L77.5,204.1 L80.2,201.2 L83.0,198.6 L85.7,196.2 L88.3,193.9 L91.0,191.7 L93.8,189.7 L96.5,187.7 L99.2,185.8 L101.8,184.0 L104.6,182.3 L107.2,180.6 L110.0,179.0 L112.7,177.4 L115.3,175.9 L118.0,174.4 L120.8,173.0 L123.5,171.5 L126.2,170.2 L128.8,168.8 L131.6,167.5 L134.2,166.1 L136.9,164.9 L139.6,163.6 L142.3,162.3 L145.1,161.1 L147.8,159.9 L150.4,158.7 L153.2,157.5 L155.9,156.3 L158.6,155.1 L161.2,154.0 L163.9,152.8 L166.7,151.7 L169.4,150.5 L172.1,149.4 L174.8,148.3 L177.4,147.2 L180.2,146.1 L182.9,145.0 L185.6,143.9 L188.2,142.8 L190.9,141.7 L193.7,140.6 L196.3,139.4 L199.1,138.3 L201.8,137.2 L204.5,136.1 L207.2,135.0 L209.9,133.9 L212.6,132.8 L215.3,131.7 L217.9,130.6 L220.7,129.5 L223.3,128.3 L226.1,127.2 L228.8,126.0 L231.4,124.9 L234.2,123.7 L236.8,122.5 L239.6,121.3 L242.2,120.1 L245.0,118.9 L247.7,117.7 L250.4,116.4 L253.0,115.1 L255.8,113.9 L258.4,112.5 L261.1,111.2 L263.9,109.8 L266.6,108.5 L269.2,107.0 L272.0,105.6 L274.6,104.1 L277.4,102.6 L280.1,101.0 L282.8,99.4 L285.5,97.7 L288.1,96.0 L290.9,94.2 L293.6,92.3 L296.2,90.3 L298.9,88.3 L301.6,86.1 L304.4,83.8 L307.1,81.4 L309.8,78.8 L312.5,75.9 L315.1,72.8 L317.9,69.2 L320.6,65.2 L323.2,60.4 L325.9,54.2 L328.6,44.6"/>
+<line class="c2 thick" x1="350" y1="70" x2="374" y2="70"/>
+<text class="t" x="380" y="74">before (T = 1)</text>
+<line class="cm thick dash" x1="350" y1="96" x2="374" y2="96"/>
+<text class="t" x="380" y="100">after T = 2 (diagonal)</text>
+<rect class="f1" fill-opacity="0.35" x="350" y="114" width="24" height="12"/>
+<text class="t" x="380" y="124">bin accuracy</text>
+<text class="ts" x="350" y="160">says 0.95, right 0.81</text>
+<text class="ts" x="350" y="176">says 0.05, right 0.19</text>
+</svg>
+<figcaption>Figure 1. A binary model whose logits are twice as large as they should be. When it says 0.95 it is right 81% of the time, when it says 0.05 the event still happens 19% of the time: the S-shaped curve below the diagonal at the top and above it at the bottom is the signature of overconfidence. Dividing the logits by T = 2 puts it exactly on the diagonal.</figcaption>
+</figure>
+
+### Reading ECE with care
+
+ECE is an estimate, and a biased one. With few samples per bin, $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ is positive even for a perfectly calibrated model, because sampling noise in $$\mathrm{acc}_b$$ never averages to zero inside an absolute value. Its value also depends on the number and placement of bins, and equal-mass bins (each holding the same number of predictions) often give a different number from equal-width ones. ECE ignores everything but the top label. So report the reliability diagram itself, a bin count, and a proper scoring rule alongside it: the **negative log-likelihood** or the **Brier score**, which are minimized in expectation by the true probabilities and so reward calibration and sharpness together ([[Evaluation Metrics]]). And compare ECE only between models evaluated on the same test set with the same binning.
+
+## Why modern networks are overconfident
+
+Guo et al. (2017) showed that deep networks of the ResNet era were much worse calibrated than older, smaller networks of lower accuracy, almost always in the overconfident direction. The mechanism follows from the cross-entropy loss. Once a training example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by making $$\hat p_y$$ closer to 1, which by the [[Softmax]] means growing the gap between the logits. Nothing stops this except regularization, so with enough capacity and long training the network drives training NLL toward zero by inflating its logits. Validation accuracy may keep improving while validation NLL gets worse: the model ranks better but states its rankings with too much certainty. Guo et al. observed that more depth and width, batch normalization and less weight decay all made calibration worse.
+
+Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1, so the loss stops rewarding larger logits beyond a point, which usually reduces overconfidence (and can overshoot into underconfidence). **Focal loss** ([[Data Quality]]) down-weights confident examples and has a similar effect. Neither replaces measuring calibration on held-out data.
+
+## Temperature scaling
+
+### The method
+
+Keep the trained network fixed. Divide all its logits $$z$$ by one scalar $$T > 0$$ before the softmax:
+
+$$
+\hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
+$$
+
+Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation set is the usual choice). With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. Because dividing by a positive constant preserves the order of the logits, the predicted class, the accuracy and the AUC are unchanged. It is a one-parameter fix and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="softmax" data-config='{"labels":["tumour","stroma","necrosis","fat"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
+<figcaption>Try it: with T = 1 these logits give the top class 0.89. Raise the temperature to 2 and it drops to about 0.65 while the ranking of the four classes stays the same; that is all temperature scaling does.</figcaption>
+</figure>
+
+### Why fitting T is easy
+
+Write $$\beta = 1 / T$$. For one example with true class $$y$$, the NLL as a function of $$\beta$$ is
+
+$$
+\ell(\beta) = -\beta z_y + \log \sum_j e^{\beta z_j} .
+$$
+
+Differentiate. The derivative of the log-sum-exp is a softmax-weighted average:
+
+$$
+\ell'(\beta) = -z_y + \sum_j \hat p_j\, z_j = \mathbb{E}_{\hat p}[z] - z_y ,
+$$
+
+and differentiating once more gives the variance of the logits under the model's distribution,
+
+$$
+\ell''(\beta) = \sum_j \hat p_j z_j^2 - \Big(\sum_j \hat p_j z_j\Big)^2 = \mathrm{Var}_{\hat p}(z) \ \ge 0 .
+$$
+
+So the summed NLL is convex in $$\beta$$, and a one-dimensional search (Newton steps, or L-BFGS) finds the global optimum in a few iterations. Setting the summed derivative to zero gives the optimality condition
+
+$$
+\sum_{i} z_{i, y_i} = \sum_{i} \mathbb{E}_{\hat p_i}\big[z_i\big] :
+$$
+
+at the best temperature, the logit of the true class equals on average the logit the model *expects* under its own distribution. An overconfident model puts its expectation on the top logit even when the true class is another one, so $$\mathbb{E}_{\hat p}[z]$$ is too large and the optimum moves to larger $$T$$.
+
+Check it against Figure 1: a logit of 3 gives $$\sigma(3) = 0.953$$; if the logits are twice too large, the right probability is $$\sigma(1.5) = 0.818$$, which is what $$T = 2$$ produces.
+
+### Other recalibration methods
+
+- **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector and matrix scaling** give each class its own scale and bias; they have more parameters and overfit small calibration sets.
+- **Histogram binning** replaces each bin's confidence by its observed accuracy; **isotonic regression** fits the best monotone step function. Both are non-parametric and need more calibration data.
+
+All of them are fit on one distribution. Under [[Distribution Shift]] calibration degrades, often more than accuracy: Ovadia et al. (2019) found that a model calibrated in-distribution becomes increasingly overconfident as the test data shifts further. A model recalibrated at hospital A is not calibrated at hospital B; recalibrate per site when you have even a few hundred labelled cases there.
+
+## Two kinds of uncertainty
+
+Calibration asks whether the confidence numbers are honest on average. A different question is *why* the model is uncertain on a particular input. Two sources are worth separating.
+
+- **Aleatoric uncertainty** is noise in the data itself: a borderline lesion that experts disagree on, a blurry tile. More training data does not remove it.
+- **Epistemic uncertainty** is the model's ignorance: the input is unlike anything in training (a new stain, a rare tumour subtype), so many settings of the parameters fit the training data equally well and disagree here. More data of this kind reduces it.
+
+The distinction matters for what to do: aleatoric cases may need a second expert, epistemic ones need more data or should be flagged as out of distribution.
+
+### The entropy decomposition
+
+Suppose we have a distribution over parameters $$\theta$$ (a Bayesian posterior, or approximately the members of an ensemble). The predictive distribution averages the members, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. Its [[Entropy|entropy]] splits into two terms. By the definition of [[Mutual Information|mutual information]] between the label and the parameters,
+
+$$
+I(y; \theta \mid x) = H\big[\bar p(y \mid x)\big] - \mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big],
+$$
+
+so
+
+$$
+\underbrace{H\big[\bar p(y \mid x)\big]}_{\text{total}} = \underbrace{\mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big]}_{\text{aleatoric}} + \underbrace{I(y; \theta \mid x)}_{\text{epistemic}} .
+$$
+
+The first term is the average uncertainty each member has on its own: high when every member says "this is a coin flip". The second is how much the members disagree: zero when they all predict the same distribution.
+
+**Two inputs, three members.** On input A, three ensemble members each predict $$0.5$$ for the positive class. Total entropy is $$\ln 2 = 0.693$$ nats; each member's entropy is also $$0.693$$; the mutual information is $$0$$. All the uncertainty is aleatoric. On input B, the members predict $$0.99$$, $$0.01$$ and $$0.5$$. The average is again $$0.5$$, so total entropy is again $$0.693$$, and a single model reporting the mean probability could not tell A from B. But the members' entropies are $$0.056$$, $$0.056$$ and $$0.693$$, averaging $$0.268$$, so the epistemic term is $$0.693 - 0.268 = 0.425$$: most of the uncertainty is disagreement.
+
+### Getting several models: ensembles and MC dropout
+
+**Deep ensembles** (Lakshminarayanan et al., 2017) train $$M$$ copies of the network from different random initializations (and data order) and average their softmax outputs. Different seeds land in different minima that agree on the training data and disagree away from it. Five members are a common choice; ensembles consistently improve accuracy, NLL and calibration, and in the shift benchmark of Ovadia et al. they were the most robust method. The cost is $$M$$ times the training and inference compute.
+
+**MC dropout** (Gal and Ghahramani, 2016) keeps [[Regularization|dropout]] switched on at test time and runs $$M$$ stochastic forward passes, treating each dropout mask as a sample of $$\theta$$; it can be interpreted as approximate Bayesian inference. It needs only one trained model, but the members are highly correlated, so its uncertainty estimates are usually weaker than a real ensemble's.
+
+Both produce the member predictions needed for the decomposition above. Cheaper single-model scores, such as the maximum softmax probability or the entropy of $$\hat p$$, are good baselines for flagging errors but cannot separate the two kinds.
+
+## Conformal prediction: sets with a guarantee
+
+Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
+
+### Split conformal, step by step
+
+Fix a miscoverage level $$\alpha$$, say $$0.1$$ for 90% coverage.
+
+1. Take a held-out calibration set of $$n$$ labelled examples the model has not trained on.
+2. Compute a **nonconformity score** for each, large when the model disagrees with the true label; the simplest is $$s_i = 1 - \hat p_{y_i}(x_i)$$.
+3. Let $$k = \lceil (n + 1)(1 - \alpha) \rceil$$ and let $$\hat q$$ be the $$k$$-th smallest of $$s_1, \dots, s_n$$ (if $$k > n$$, set $$\hat q = \infty$$).
+4. For a new input, output every label whose score is at most $$\hat q$$:
+
+$$
+C(x) = \big\{ y : 1 - \hat p_y(x) \le \hat q \big\} .
+$$
+
+With $$n = 1000$$ and $$\alpha = 0.1$$, $$k = \lceil 1001 \cdot 0.9 \rceil = 901$$: $$\hat q$$ is the 901st smallest calibration score.
+
+### Why the coverage holds
+
+Let $$s_{n+1}$$ be the score of the test example at its true label. The true label is in $$C(x_{n+1})$$ exactly when $$s_{n+1} \le \hat q$$. If the $$n + 1$$ examples are exchangeable (for instance i.i.d.), so are their scores, because the model is fixed and was trained on other data. Assume no ties. Then:
+
+- the rank of $$s_{n+1}$$ among all $$n + 1$$ scores is uniform on $$\{1, \dots, n + 1\}$$;
+- $$s_{n+1} \le \hat q$$, the $$k$$-th smallest calibration score, exactly when $$s_{n+1}$$ ranks at most $$k$$ among all $$n + 1$$;
+- so
+
+$$
+P\big(y_{n+1} \in C(x_{n+1})\big) = \frac{k}{n + 1} \ge \frac{(n + 1)(1 - \alpha)}{n + 1} = 1 - \alpha .
+$$
+
+Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$: the method is not conservative. Note the last bullet of step 3: with $$n = 9$$ and $$\alpha = 0.05$$, $$k = 10 > n$$ and the only valid set is every label, because nine calibration points cannot certify 95%.
+
+Nothing here assumed the model is good or calibrated. A bad model gives valid but large sets; a good one gives small sets. Set size is therefore a useful uncertainty signal per input: a slide whose 90% set is {tumour} is easy, one whose set is {tumour, inflammation, normal} needs a pathologist.
+
+### What the guarantee does not say
+
+The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each hospital or each hard input; coverage can be 99% on easy cases and 60% on a rare subtype. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: the simple score above tends to give small sets for easy inputs and to undercover hard ones; **adaptive prediction sets** use the cumulative probability mass of the sorted classes and give sets that adapt better to input difficulty. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated at hospital A carries no guarantee at hospital B. Recalibrating with even a modest labelled sample from B restores it, and weighted versions exist for known covariate shift.
+
+## Selective prediction: knowing when to abstain
+
+In clinical use the most practical form of uncertainty is a decision rule: answer when confident, otherwise **defer** to a human. Given a confidence score $$g(x)$$ (max softmax, ensemble agreement, conformal set size) and a threshold $$\tau$$, the model predicts when $$g(x) \ge \tau$$ and abstains otherwise. Two numbers describe the result:
+
+- **coverage**, the fraction of inputs the model answers;
+- **selective risk**, the error rate on the inputs it answers.
+
+Sweeping $$\tau$$ traces a **risk-coverage curve**; its area (AURC) summarizes how well the confidence score ranks errors last. Example: a model with 90% accuracy overall whose 20% least confident cases are only 60% accurate. Abstaining on those 20% leaves 80% of cases with accuracy
+
+$$
+\frac{0.90 - 0.2 \cdot 0.60}{0.8} = \frac{0.78}{0.8} = 0.975 .
+$$
+
+The model handles four out of five slides with an error rate of 2.5%, and the pathologist sees the fifth. Whether that is acceptable is a clinical decision; the job of the evaluation is to report the whole curve, pick $$\tau$$ on validation data, and verify the selective risk on the test set and, ideally, at an external site, since the confidence ranking can also degrade under shift.
+
+## Learn more
+
+- Guo, Pleiss, Sun and Weinberger, [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599): overconfidence in deep networks, reliability diagrams, ECE and temperature scaling.
+- Angelopoulos and Bates, [A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification](https://arxiv.org/abs/2107.07511): split conformal, adaptive sets, conditional coverage, with code.
+- Lakshminarayanan, Pritzel and Blundell, [Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles](https://arxiv.org/abs/1612.01474).
+- Gal and Ghahramani, [Dropout as a Bayesian Approximation](https://arxiv.org/abs/1506.02142): MC dropout.
+- Ovadia et al., [Can You Trust Your Model's Uncertainty?](https://arxiv.org/abs/1906.02530): how calibration and uncertainty methods hold up under dataset shift.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): book 2, the chapters on predictive uncertainty and Bayesian neural networks.

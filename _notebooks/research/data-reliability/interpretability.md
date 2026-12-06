@@ -1,0 +1,215 @@
+---
+title: Interpretability
+status: leaf
+updated: 2026-12-06
+order: 4
+tags: [data-reliability, interpretability]
+aliases: [Saliency Maps, Explainability, Probing]
+---
+> **Why it matters.** A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as a slide classifier that reads pen marks or the scanner. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.
+
+**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Research Practice]]
+{: .nb-path}
+
+## Three questions
+
+"Explaining a model" covers three different questions, with different tools:
+
+1. **Attribution.** For this input, which parts of it mattered for this output? Answered by saliency maps, integrated gradients, class activation maps, and in [[Multiple Instance Learning]] by attention heatmaps over tiles.
+2. **Representation.** What information does a layer encode, and does it encode a concept we care about? Answered by probes and concept vectors.
+3. **Mechanism.** What algorithm does the network implement internally? Answered by mechanistic interpretability: features, circuits and causal interventions.
+
+The questions get harder and the answers more complete as you go down the list. A useful attitude for all three: an interpretation is a hypothesis about the model, and it should be tested like one.
+
+## Gradients as attributions
+
+### The linear case
+
+Start where everything is clear. For a linear score $$f(x) = w^\top x + b$$, the contribution of feature $$i$$ is $$w_i x_i$$, and the contributions add up exactly to $$f(x) - b$$. Two natural attributions recover this. The **gradient** $$\partial f / \partial x_i = w_i$$ says how sensitive the output is to feature $$i$$; **gradient times input** $$x_i\, \partial f / \partial x_i = w_i x_i$$ says how much feature $$i$$ actually contributed, relative to an input of zero.
+
+### Saliency maps for deep networks
+
+For a deep network with class score $$f_c(x)$$ (usually the logit, before the [[Softmax]]), the **saliency map** is the gradient $$\nabla_x f_c(x)$$, computed with one backward pass ([[Backpropagation]]), and displayed as its absolute value per pixel. It is the linear approximation of the network around $$x$$, a first-order [[Taylor Series|Taylor expansion]]: which pixels, nudged slightly, would change the score most.
+
+That local view is also its weakness. Gradients measure sensitivity at one point, not contribution. Take the score $$f(x_1, x_2) = \min(1, x_1 + x_2)$$, a ReLU-like unit that saturates at 1, at input $$x = (1, 1)$$. The score is 1, and both features are responsible for it: at $$x = (0, 0)$$ it would be 0. But at $$x$$ the function is flat, so the gradient is $$(0, 0)$$ and the saliency map says nothing mattered. Deep networks are full of saturated units (a confident [[Softmax|softmax]], ReLUs switched off), so raw gradients are noisy and often miss important features.
+
+## Integrated gradients
+
+### Definition
+
+**Integrated gradients** (Sundararajan et al., 2017) fix saturation by accumulating gradients along a path from a **baseline** input $$x'$$ (meaning "absence of signal", e.g. a black image) to the input $$x$$. On the straight path $$\gamma(\alpha) = x' + \alpha (x - x')$$, $$\alpha \in [0, 1]$$,
+
+$$
+\mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, d\alpha .
+$$
+
+It is gradient times input, with the gradient averaged along the path rather than taken at the end.
+
+### Completeness
+
+The attributions add up to the change in output:
+
+$$
+\sum_i \mathrm{IG}_i(x) = f(x) - f(x') .
+$$
+
+The proof is the fundamental theorem of calculus plus the [[Chain Rule]]. Define $$g(\alpha) = f(\gamma(\alpha))$$. Then
+
+$$
+f(x) - f(x') = g(1) - g(0) = \int_0^1 g'(\alpha)\, d\alpha ,
+$$
+
+and by the chain rule, since $$d\gamma_i / d\alpha = x_i - x'_i$$,
+
+$$
+g'(\alpha) = \sum_i \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, (x_i - x'_i) .
+$$
+
+Putting the sum outside the integral gives exactly $$\sum_i \mathrm{IG}_i$$. Completeness means the attribution accounts for the whole prediction, nothing more and nothing less. For a linear model it reduces to $$w_i (x_i - x'_i)$$, the exact contribution.
+
+### The saturating example by hand
+
+Back to $$f = \min(1, x_1 + x_2)$$ with $$x = (1, 1)$$ and baseline $$x' = (0, 0)$$. Along the path, $$\gamma(\alpha) = (\alpha, \alpha)$$ and $$x_1 + x_2 = 2\alpha$$. The function is still rising while $$2\alpha < 1$$, so $$\partial f / \partial x_1 = 1$$ for $$\alpha < 0.5$$ and $$0$$ after. Therefore
+
+$$
+\mathrm{IG}_1 = (1 - 0) \int_0^{0.5} 1\, d\alpha = 0.5 ,
+$$
+
+and by symmetry $$\mathrm{IG}_2 = 0.5$$. They sum to $$1 = f(x) - f(x')$$, as completeness requires, while the plain gradient at $$x$$ gave $$(0, 0)$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Integrated gradients for f(x) = min(1, x1 + x2) along the straight path from baseline 0 to input (1, 1)">
+<line class="ax" x1="40" y1="200" x2="240" y2="200"/>
+<line class="ax" x1="40" y1="200" x2="40" y2="40"/>
+<text class="ts tc" x="40.0" y="216">0</text>
+<text class="ts" x="34" y="204.0" text-anchor="end">0</text>
+<text class="ts tc" x="140.0" y="216">0.5</text>
+<text class="ts" x="34" y="137.3" text-anchor="end">0.5</text>
+<text class="ts tc" x="240.0" y="216">1</text>
+<text class="ts" x="34" y="70.7" text-anchor="end">1</text>
+<text class="t tc" x="140.0" y="234">path position α</text>
+<text class="tb" x="20" y="22">f along the path: min(1, 2α)</text>
+<path class="c1 thick" d="M40.0,200.0 L140.0,66.7 L240.0,66.7"/>
+<circle class="f2" cx="240.0" cy="66.7" r="5"/>
+<text class="ts" x="150.0" y="84.7">input: slope 0</text>
+<text class="ts" x="76.0" y="180.0">rise = f(x) − f(0) = 1</text>
+<line class="ax" x1="330" y1="200" x2="530" y2="200"/>
+<line class="ax" x1="330" y1="200" x2="330" y2="40"/>
+<text class="ts tc" x="330.0" y="216">0</text>
+<text class="ts" x="324" y="204.0" text-anchor="end">0</text>
+<text class="ts tc" x="430.0" y="216">0.5</text>
+<text class="ts" x="324" y="137.3" text-anchor="end">0.5</text>
+<text class="ts tc" x="530.0" y="216">1</text>
+<text class="ts" x="324" y="70.7" text-anchor="end">1</text>
+<text class="t tc" x="430.0" y="234">path position α</text>
+<text class="tb" x="310" y="22">∂f/∂x₁ along the path</text>
+<rect class="f3" fill-opacity="0.35" x="330.0" y="66.7" width="100.0" height="133.3"/>
+<path class="c3 thick" d="M330.0,66.7 L430.0,66.7 L430.0,200.0 L530.0,200.0"/>
+<text class="ts" x="346.0" y="133.3">area 0.5 = IG₁</text>
+<circle class="f2" cx="530.0" cy="200.0" r="5"/>
+<text class="ts" x="526.0" y="188.0" text-anchor="end">at input: 0</text>
+</svg>
+<figcaption>Figure 1. Left: the score along the straight path from the baseline to the input rises by 1, then saturates, so the gradient at the input itself is zero. Right: integrated gradients sum the partial derivative along the whole path; the shaded area 0.5 is the attribution to x₁, and the two attributions add up to the total rise.</figcaption>
+</figure>
+
+### Baselines and steps
+
+In practice the integral is a Riemann sum over $$m$$ points on the path, with $$m$$ between about 20 and 300; checking that $$\sum_i \mathrm{IG}_i$$ is close to $$f(x) - f(x')$$ tells you whether $$m$$ is large enough. The baseline is a real modelling choice, not a detail. A black image says "black pixels carry no information", so dark structures such as nuclei get small attributions just because they are close to the baseline. Alternatives are a blurred copy of the input, uniform noise averaged over several draws, or in histology a tile of plain background glass. Different baselines answer different questions ("compared to what?"), and the answer should be stated with the map.
+
+### Smoothing and class activation maps
+
+Two other widely used methods trade some principle for robustness. **SmoothGrad** averages the gradient over many noisy copies $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, which removes much of the high-frequency noise in raw gradient maps. **Grad-CAM** (Selvaraju et al.) works at the last convolutional layer of a [[Convolutional Neural Networks|CNN]] instead of the pixels. With feature maps $$A^k$$ (channel $$k$$, spatial positions $$(i, j)$$), each channel gets a weight equal to the spatially averaged gradient of the class score,
+
+$$
+\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,
+$$
+
+and the map is $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, upsampled to the image size. It is coarse (one value per feature-map cell) but class-specific and much less noisy, which is why it is common in medical imaging.
+
+## Sanity checks for saliency
+
+A heatmap that highlights the tumour looks convincing. But a method can produce plausible-looking maps without depending on what the model learned. Adebayo et al. (2018) proposed two tests every attribution method should pass:
+
+- **Model randomization.** Re-initialize the network's weights, layer by layer from the top, and recompute the maps. If the map barely changes, it does not explain the trained model; it reflects the input image (edges, contrast) or the architecture.
+- **Data randomization.** Train the same architecture on randomly permuted labels, which forces it to memorize. The maps should differ from those of the model trained on real labels.
+
+Plain gradients and Grad-CAM passed these tests; some methods popular at the time, such as guided backpropagation, produced nearly the same maps for a randomized network and behaved more like edge detectors.
+
+Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or tiles) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
+
+## Attention maps are not explanations
+
+Attention weights are tempting to read as explanations: they are positive, sum to one, and are free to compute. For a single attention-pooling layer, as in attention-based MIL, the weight $$a_k$$ really is the share of tile $$k$$ in the pooled vector, and heatmaps of it are informative ([[Multiple Instance Learning]] discusses the cautions). In a deep [[Transformer]] the reading breaks down, for several reasons:
+
+- **Mixed tokens.** After the first layer, position $$j$$ no longer holds token $$j$$ alone; [[Attention|attention]] and residual streams have already mixed information from other positions. A weight on position $$j$$ in layer 10 is a weight on a blend.
+- **Values matter.** The output is $$\sum_j \alpha_{ij} v_j$$. A large weight on a value vector with a tiny norm contributes little; a small weight on a large one can dominate.
+- **Many heads and layers.** Dozens of heads per layer do different jobs, and the model's computation runs through all of them plus the MLPs.
+- **Non-uniqueness.** Jain and Wallace (2019) showed that for many text classifiers one can find very different attention distributions that give the same prediction, and that attention often correlates poorly with gradient-based importance. (Wiegreffe and Pinter replied that this depends on the setting, so "not necessarily an explanation" is the safe summary.)
+
+**Attention rollout** (Abnar and Zuidema) partly addresses mixing by multiplying the attention matrices of successive layers, with the identity added for the residual path, to trace how much each input token flows to the output. It is still a heuristic: if you need attributions, use a gradient-based method and test it.
+
+## Probing representations
+
+Attribution looks at inputs. **Probing** looks at hidden states. Freeze the network, collect the activations $$h(x)$$ of a layer on a labelled dataset for some property (part of speech, tissue type, the stain batch), and train a small classifier, usually linear, to predict the property from $$h(x)$$. High accuracy means the property is **linearly decodable** from that layer. Linear probing is also the standard way to evaluate [[Self-Supervised Learning|self-supervised]] encoders ([[Contrastive Learning]]).
+
+Two cautions keep probes honest.
+
+- **The probe can do the work.** A powerful nonlinear probe can learn the task from almost any rich representation. Hewitt and Liang (2019) proposed **control tasks**: assign each input type a random label and see how well the same probe learns that. **Selectivity**, the probe's accuracy on the real task minus on the control task, separates what the representation encodes from what the probe memorizes. Prefer linear probes and report selectivity or a random-network baseline.
+- **Decodable is not used.** A property can be present in a layer without the model relying on it. In pathology, a probe can often predict the hospital from tile embeddings; that is a warning sign worth knowing ([[Distribution Shift]]), but it does not prove the classifier uses the site. Only an **intervention** shows use: remove the probed direction from the activations (project it out) and check whether the downstream prediction changes.
+
+### Concepts as directions
+
+**TCAV** (Kim et al., 2018) turns probing into a question about the model's output. Collect example images of a human concept $$C$$ (say "lymphocyte-rich tissue") and random counterexamples, and train a linear classifier on their layer-$$l$$ activations. The normal vector of its decision boundary, $$v_C$$, is the **concept activation vector**. The sensitivity of class $$k$$ to the concept at input $$x$$ is the directional derivative of the class score along it,
+
+$$
+S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,
+$$
+
+and the **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$$. Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user's vocabulary (concepts a pathologist would name) rather than in pixels.
+
+## Mechanistic interpretability
+
+Mechanistic interpretability asks for the algorithm itself, reverse-engineering the network the way one would a compiled program. A few ideas carry most of the field.
+
+**Features are directions.** The working hypothesis is that networks represent meaningful properties as directions in activation space (the **linear representation hypothesis**), and a layer's activation is roughly a sparse sum of active feature directions.
+
+**Superposition.** A layer of width $$d$$ seems to represent more features than it has dimensions. This is possible because in high dimensions there are exponentially many nearly orthogonal directions: two random unit vectors in $$d = 512$$ dimensions have a cosine similarity with standard deviation $$1/\sqrt{512} \approx 0.044$$. If features are sparse (few active at a time), packing them into almost-orthogonal directions causes little interference (Elhage et al., "Toy Models of Superposition"). The cost is that individual neurons become **polysemantic**: one neuron responds to several unrelated features, so looking at neurons one by one is misleading.
+
+**Sparse autoencoders** recover the features from superposition. Train an autoencoder on a layer's activations $$h \in \mathbb{R}^d$$ with a much wider hidden layer of size $$m \gg d$$ and a sparsity penalty:
+
+$$
+f = \mathrm{ReLU}\big(W_e h + b_e\big), \qquad \hat h = W_d f + b_d ,
+$$
+
+$$
+\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
+$$
+
+Each column of $$W_d$$ is a candidate feature direction, and $$f$$ says which features are active. Applied to language models (Anthropic's "Towards Monosemanticity" and follow-up work), many of the learned features are far more interpretable than neurons, responding to a single recognizable concept, and turning a feature up or down changes the model's behaviour accordingly.
+
+**Circuits and patching.** A **circuit** is a subgraph of features and weights that implements a behaviour; the classic example in transformers is the **induction head**, a pair of attention heads that completes a repeated pattern "A B ... A" with "B" and underlies much of [[In-Context Learning|in-context learning]]. Circuits are found and verified with causal interventions: **activation patching** runs the model on a clean and a corrupted input, copies one component's activation from the clean run into the corrupted run, and measures how much of the correct behaviour returns. A component whose patch restores the answer is causally involved.
+
+This line of work is most developed for language models and is still young: features found by sparse autoencoders do not explain all of a model's computation, and complete circuits are known only for narrow behaviours.
+
+## Using interpretability without fooling yourself
+
+In practice, the methods earn their keep as debugging tools more than as explanations for end users. A short procedure for a pathology model:
+
+1. Compute attributions (attention heatmaps for MIL, IG or Grad-CAM for tile models) on a sample of correct and incorrect predictions from every site.
+2. Look for attention on things that are not tissue: pen marks, tissue folds, slide labels, blur, background. Any such pattern is a shortcut to investigate with the metadata tests of [[Data Quality]].
+3. For the patterns that matter, compare heatmaps quantitatively with pathologist annotations on a held-out set rather than by eye on chosen examples.
+4. Run the randomization sanity check once for the method you use.
+5. When a hypothesis emerges ("the model uses necrosis"), test it by intervention: mask those regions, or remove the concept direction, and measure the change in prediction.
+
+And state results in the language of the method: "these tiles received high attention" or "this concept direction increases the score", not "the model diagnoses by looking at X".
+
+## Learn more
+
+- Sundararajan, Taly and Yan, [Axiomatic Attribution for Deep Networks](https://arxiv.org/abs/1703.01365): integrated gradients and the completeness axiom.
+- Adebayo et al., [Sanity Checks for Saliency Maps](https://arxiv.org/abs/1810.03292).
+- Selvaraju et al., [Grad-CAM](https://arxiv.org/abs/1610.02391).
+- Jain and Wallace, [Attention is not Explanation](https://arxiv.org/abs/1902.10186).
+- Hewitt and Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
+- Kim et al., [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
+- Elhage et al., [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
+- Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) and [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

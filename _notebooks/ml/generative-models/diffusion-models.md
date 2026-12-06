@@ -7,7 +7,7 @@ tags: [generative-models, deep-learning]
 ---
 > **Why it matters.** Diffusion models generate images, audio and video by learning to undo noise: start from pure Gaussian noise and denoise step by step until a sample appears. They train with a simple, stable regression loss (predict the noise that was added), avoid the adversarial game of [[Generative Adversarial Networks|GANs]] and the blur of [[VAE|VAEs]], and are behind Stable Diffusion, DALL·E 3, Imagen and most current video models.
 
-**Builds on:** [[Gaussian Distribution]] · [[Neural Networks]] · [[Autoencoders and VAEs]] · [[Generative Adversarial Networks]]<br>**Leads to:** [[Policy Gradients]] · [[CLIP]]
+**Builds on:** [[Gaussian Distribution]] · [[Neural Networks]] · [[Autoencoders and VAEs]] · [[Generative Adversarial Networks]]<br>**Leads to:** [[Flow Matching]] · [[Policy Gradients]] · [[CLIP]]
 {: .nb-path}
 
 ## Generating by denoising

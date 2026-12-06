@@ -7,7 +7,7 @@ tags: [deep-learning, nlp]
 ---
 > **Why it matters.** The meaning of a word depends on other words, sometimes far away: in "the animal didn't cross the street because it was too tired", *it* refers to *animal*. Attention lets every token look directly at every other token and pull in information from the relevant ones, with weights learned from data. It replaced the step-by-step memory of [[RNN|recurrent networks]] and is the core operation of the [[Transformer]].
 
-**Builds on:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Leads to:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]]
+**Builds on:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Leads to:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]]
 {: .nb-path}
 
 ## A soft dictionary lookup

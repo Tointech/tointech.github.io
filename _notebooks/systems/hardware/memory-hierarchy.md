@@ -8,7 +8,7 @@ aliases: [HBM, SRAM, Memory Bandwidth]
 ---
 > **Why it matters.** On a modern GPU, moving a number usually costs far more time than computing with it. Memory comes in levels, from tiny and fast (registers, on-chip SRAM) to huge and slow (HBM, then CPU memory), and fast ML code is mostly the art of keeping data in the fast levels. That one idea explains tiling, kernel fusion, [[FlashAttention]], why LLM decoding speed is set by HBM bandwidth, and why the [[KV Cache]] budget rules LLM serving.
 
-**Builds on:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Arithmetic Intensity and the Roofline Model]] · [[FlashAttention]] · [[KV Cache]]
+**Builds on:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Arithmetic Intensity and the Roofline Model]] · [[Kernels and Compilers]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
 
 ## How fast can a 7B model talk?

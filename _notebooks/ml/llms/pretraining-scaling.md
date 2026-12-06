@@ -8,7 +8,7 @@ aliases: [Scaling Laws, Pretraining, Chinchilla]
 ---
 > **Why it matters.** Pretraining a large model costs millions of GPU-hours, so you get one shot. Scaling laws are the empirical finding that the loss of a [[Language Model]] falls as a smooth, predictable power law in model size, data and compute. That lets you run small experiments, fit a curve, and decide *before* the big run how large the model should be and how many tokens to feed it.
 
-**Builds on:** [[Language Models]] · [[Tokenization]] · [[Transformer]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Fine-Tuning and LoRA]] · [[In-Context Learning]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Mixed Precision]]
+**Builds on:** [[Language Models]] · [[Tokenization]] · [[Transformer]] · [[Stochastic Gradient Descent]] · [[Overfitting and Generalization]] · [[Lagrange Multipliers]]<br>**Leads to:** [[Fine-Tuning and LoRA]] · [[In-Context Learning]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Mixed Precision]] · [[Long Context]]
 {: .nb-path}
 
 ## One budget, two ways to spend it

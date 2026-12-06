@@ -8,7 +8,7 @@ aliases: [Mixed Precision]
 ---
 > **Why it matters.** GPUs multiply 16-bit numbers many times faster than 32-bit ones, and 16-bit activations take half the memory — but training purely in 16 bits loses small updates and small gradients. Mixed-precision training does the heavy matrix math in bf16 or fp16 and keeps the few numerically sensitive pieces in fp32. It is the default way every large model, including every modern LLM, is trained.
 
-**Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Backpropagation]] · [[Momentum and Adam]]<br>**Leads to:** [[Quantization]] · [[Tensor Cores]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]]
+**Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Backpropagation]] · [[Momentum and Adam]]<br>**Leads to:** [[Quantization]] · [[Tensor Cores]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Debugging Training]]
 {: .nb-path}
 
 ## A pocket calculator and a ledger in ink

@@ -8,7 +8,7 @@ aliases: [Counting FLOPs]
 ---
 > **Why it matters.** Before you train or serve a model you should know, within a factor of two, how many FLOPs it needs, how many bytes it occupies, and how long that will take on your GPUs. A few multiplications answer "does a 7B model fit on one GPU?", "how many GPU-days is this run?" and "why is generation slow?" — and they explain why sharding, FlashAttention and the KV cache exist.
 
-**Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
+**Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[Activation Checkpointing]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Everything is matrix multiplication

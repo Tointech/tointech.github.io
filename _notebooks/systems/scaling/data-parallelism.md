@@ -4,11 +4,11 @@ status: leaf
 updated: 2026-12-06
 order: 3
 tags: [scaling, distributed]
-aliases: [DDP, FSDP, ZeRO]
+aliases: [DDP]
 ---
 > **Why it matters.** The simplest way to train on many GPUs is to give each one a copy of the model and a different slice of the batch, then average the gradients. Data parallelism is how almost every large run gets its throughput, and its sharded form (ZeRO / FSDP) is how a model whose 16 bytes per parameter of training state exceeds one GPU still trains, without changing a line of the model code.
 
-**Builds on:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[Model Parallelism]] · [[Collective Communication]]
+**Builds on:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[ZeRO and FSDP]] · [[Activation Checkpointing]] · [[Model Parallelism]] · [[Collective Communication]]
 {: .nb-path}
 
 ## Splitting the batch, not the model
@@ -191,60 +191,11 @@ The ZeRO idea (Zero Redundancy Optimizer) is to keep the data-parallel computati
 <figcaption>Figure 1. Four-way data parallelism. Top: in DDP every GPU holds the full weights W, gradients G and Adam state (16N bytes) and works on its own shard of the batch; a ring all-reduce averages G. Bottom: with ZeRO-3 (FSDP) GPU k owns only the k-th quarter of each, 16N/4 bytes, and the full weights of a layer exist only briefly while that layer runs.</figcaption>
 </figure>
 
-**Stage 1: shard the optimizer state.** GPU $$k$$ keeps the fp32 master weights and Adam moments only for its $$1/p$$ slice of the parameters. After the backward pass, instead of an all-reduce, the GPUs do a **reduce-scatter**: GPU $$k$$ receives only the summed gradient of its own slice. It updates its slice, and an **all-gather** sends the new bf16 weights of each slice to everyone. A reduce-scatter followed by an all-gather moves exactly the same bytes as an all-reduce (that is how a ring all-reduce works), so stage 1 is free in communication. Memory per GPU:
+- **Stage 1** shards the optimizer state: the gradient all-reduce becomes a reduce-scatter (each GPU gets the summed gradient of its own slice and updates it) plus an all-gather of the new weights, the same bytes as an all-reduce. Memory per GPU: $$4N + 12N/p$$.
+- **Stage 2** also shards the gradients, again at no extra communication: $$2N + 14N/p$$.
+- **Stage 3** also shards the weights, gathering each layer just before it runs: $$16N/p$$, at about 1.5× the communication of DDP. PyTorch's **FSDP** implements it.
 
-$$
-2N + 2N + \frac{12N}{p} .
-$$
-
-**Stage 2: also shard the gradients.** Since GPU $$k$$ only needs the reduced gradient of its slice, it can drop the rest as soon as each bucket is reduce-scattered. Still the same communication:
-
-$$
-2N + \frac{2N + 12N}{p} .
-$$
-
-**Stage 3: also shard the weights.** Each GPU keeps only its slice of the bf16 weights too. Before a layer runs, an **all-gather** assembles its full weights, the layer computes, and the gathered copy is freed. The backward pass gathers each layer's weights again, then reduce-scatters its gradients. Memory per GPU:
-
-$$
-\frac{2N + 2N + 12N}{p} = \frac{16N}{p} .
-$$
-
-PyTorch's **FSDP** (Fully Sharded Data Parallel) implements stage 3 (its sharding strategies also offer the stage-2 behaviour).
-
-### ZeRO's own example
-The ZeRO paper illustrates the stages with a 7.5B model on 64 GPUs. Plugging $$N = 7.5 \times 10^9$$, $$p = 64$$ into the formulas:
-
-- DDP: $$16 \cdot 7.5 = 120$$ GB per GPU.
-- Stage 1: $$4 \cdot 7.5 + 12 \cdot 7.5 / 64 \approx 30 + 1.4 = 31.4$$ GB.
-- Stage 2: $$2 \cdot 7.5 + 14 \cdot 7.5 / 64 \approx 15 + 1.6 = 16.6$$ GB.
-- Stage 3: $$16 \cdot 7.5 / 64 \approx 1.9$$ GB.
-
-Stages 1 and 2 remove most of the memory for free, because optimizer state is three quarters of the total. Stage 3 removes the rest, at a price.
-
-### What stage 3 costs
-Count the traffic per step, in units of the bf16 model size $$\Psi = 2N$$ bytes, and approximate the ring factor $$2(p-1)/p \approx 2$$:
-
-- DDP and stages 1–2: one all-reduce of the gradients, that is a reduce-scatter plus an all-gather, $$\approx 2\Psi$$ per GPU.
-- Stage 3: all-gather the weights in the forward pass ($$\Psi$$), again in the backward pass ($$\Psi$$), reduce-scatter the gradients ($$\Psi$$): $$3\Psi$$.
-
-So ZeRO-3 moves **1.5×** the bytes of DDP, and, worse, the weight all-gathers sit on the critical path: a layer cannot start until its weights arrive. Implementations prefetch the next layer's weights while the current one computes, which hides the gathers when there is enough compute per layer, that is, a large enough batch per GPU.
-
-### A 7B model on 8 GPUs
-Take the 7B model, 112 GB of training state, on one 8-GPU A100 server:
-
-| strategy | per-GPU state | formula |
-|---|---|---|
-| DDP | 112 GB | $$16N$$ |
-| ZeRO-1 | 38.5 GB | $$4N + 12N/8$$ |
-| ZeRO-2 | 26.25 GB | $$2N + 14N/8$$ |
-| ZeRO-3 / FSDP | 14 GB | $$16N/8$$ |
-
-DDP does not fit on an 80 GB card at all. ZeRO-1 does, with about 40 GB left for activations; ZeRO-3 leaves about 65 GB. On top comes activation memory, which no stage of ZeRO touches.
-
-<figure class="nb-fig">
-<div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3"}'></div>
-<figcaption>Try it: a 7B model with mixed-precision Adam. Plain data parallelism keeps all 112 GB of training state on every GPU, so it cannot fit in 80 GB however many GPUs you add; step through ZeRO-1, 2 and 3 to see the optimizer states, then gradients, then weights divided by the number of GPUs. Activations do not shrink: try activation checkpointing for that.</figcaption>
-</figure>
+For the 7B model on 8 GPUs that is 38.5 GB (stage 1), 26.25 GB (stage 2) and 14 GB (stage 3) per GPU instead of 112 GB. [[ZeRO and FSDP]] derives these numbers, the communication cost, the layer-by-layer FSDP schedule with prefetching, CPU offload, and when to combine sharding with tensor parallelism.
 
 ## The limits of data parallelism
 **Activations are not sharded.** Each GPU runs the full model on its own micro-batch, so it stores that micro-batch's activations for every layer, about 18 GB for one 4096-token sequence of a 7B model ([[FLOPs and Memory of a Transformer#Activation memory|Activation memory]]). ZeRO cannot reduce this. The tools are smaller micro-batches with gradient accumulation, and **activation checkpointing**, which stores only each layer's input and recomputes the rest in the backward pass at the cost of about one extra forward pass (roughly a third more compute).

@@ -8,7 +8,7 @@ aliases: [Chain-of-Thought, Reasoning Models]
 ---
 > **Why it matters.** A model that must answer a multi-step problem in one token gets one forward pass of computation; letting it write out intermediate steps first gives it more computation and a scratchpad. Chain-of-thought prompting, and models trained with reinforcement learning to reason at length, are behind the large gains on math, code and planning tasks.
 
-**Builds on:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Inference Serving]]
+**Builds on:** [[In-Context Learning]] · [[Decoding and Sampling]] · [[RLHF and DPO]] · [[Policy Gradients]] · [[Tokenization]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Inference Serving]] · [[Evaluating LLMs]]
 {: .nb-path}
 
 ## One forward pass is not enough

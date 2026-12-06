@@ -8,7 +8,7 @@ aliases: [RNN]
 ---
 > **Why it matters.** Text, speech and time series come as sequences of varying length. A recurrent network reads them one step at a time while carrying a hidden state, a running summary of everything seen so far. RNNs (and their gated form, the LSTM) were the standard sequence model until about 2017, and their two weaknesses, fading gradients and strictly sequential computation, explain why [[Attention]] and the [[Transformer]] took over.
 
-**Builds on:** [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[Embeddings]] · [[Attention]] · [[Language Models]]
+**Builds on:** [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[Embeddings]] · [[Attention]] · [[State-Space Models]] · [[Language Models]]
 {: .nb-path}
 
 ## Reading a sequence one step at a time

@@ -7,7 +7,7 @@ tags: [deep-learning, nlp]
 ---
 > **Why it matters.** The Transformer is the architecture behind GPT, BERT, vision transformers and most modern diffusion models. It is a simple stack of identical blocks, each combining [[Attention]] with a small MLP, and it processes all tokens of a sequence in parallel, which makes it fast on GPUs and lets it scale to billions of parameters.
 
-**Builds on:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Residual Connections]] · [[Backpropagation]]<br>**Leads to:** [[Language Models]] · [[Vision Transformer]] · [[Diffusion Models]] · [[FLOPs and Memory of a Transformer]]
+**Builds on:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Residual Connections]] · [[Backpropagation]]<br>**Leads to:** [[Language Models]] · [[Vision Transformer]] · [[Diffusion Models]] · [[Mixture of Experts]] · [[State-Space Models]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
 
 ## Communicate, then compute

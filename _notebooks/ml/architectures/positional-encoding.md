@@ -7,7 +7,7 @@ tags: [deep-learning, nlp]
 ---
 > **Why it matters.** [[Attention]] treats its input as a *set*: shuffle the tokens and the outputs are shuffled the same way, nothing else changes. So without extra help, "dog bites man" and "man bites dog" look identical to a Transformer. A positional encoding adds a position-dependent vector to each token embedding so that order becomes visible.
 
-**Builds on:** [[Vectors]] · [[Dot Product]] · [[Embeddings]] · [[Attention]]<br>**Leads to:** [[Transformer]] · [[Language Models]]
+**Builds on:** [[Vectors]] · [[Dot Product]] · [[Embeddings]] · [[Attention]]<br>**Leads to:** [[Transformer]] · [[Language Models]] · [[Long Context]]
 {: .nb-path}
 
 ## A barcode for every position
