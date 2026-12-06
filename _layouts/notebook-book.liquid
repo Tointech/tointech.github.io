@@ -32,7 +32,7 @@
           <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav">
             <ul class="navbar-nav navbar-menu-list flex-nowrap">
               <li class="nav-item {% if page.url == '/notebooks/' %}active{% endif %}">
-                <a class="nav-link" href="{{ '/notebooks/' | relative_url }}">contents</a>
+                <a class="nav-link" href="{{ '/notebooks/' | relative_url }}">home</a>
               </li>
               {% for part in site.data.notebook_book %}
                 {% if part.hub %}
