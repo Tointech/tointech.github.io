@@ -1,7 +1,7 @@
 ---
 title: Tensor and Pipeline Parallelism
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 5
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
@@ -110,6 +110,14 @@ so the GPUs would have to all-reduce *before* the nonlinearity, then again after
 
 This puts a constraint on $$t$$: the number of heads must be divisible by it. With [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] the binding number is the KV heads. Llama 2 70B has 64 query heads but only 8 KV heads, so tensor parallelism up to 8 splits them cleanly; beyond 8, KV heads must be replicated on several GPUs.
 
+Figure 3 is the original Megatron-LM drawing of both halves.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/model-parallelism-megatron.png" alt="Two diagrams from the Megatron-LM paper. (a) MLP: input X passes an operator f and is copied to two branches; each branch computes X A1 or X A2, a GeLU, and Y1 or Y2; then Y1 B1 and Y2 B2 give Z1 and Z2, which an operator g sums, followed by dropout, into Z. Below: A = [A1, A2] and B stacks B1 over B2. (b) Self-attention: X passes f and is copied to two branches, each with its own Q, K and V, a product, softmax, dropout and a product with V giving Y1 or Y2; then Y1 B1 and Y2 B2 give Z1 and Z2, which g sums, followed by dropout, into Z. A note says the attention heads are split as Q = [Q1, Q2], K = [K1, K2], V = [V1, V2]." width="600" loading="lazy">
+<figcaption>Figure 3. Tensor parallelism as drawn in the Megatron-LM paper, on two GPUs. (a) The MLP: the first weight matrix A is split by columns, so each GPU applies GeLU to its own half of XA without communicating; the second, B, is split by rows, and the partial products Z₁ and Z₂ are summed. (b) Self-attention: Q, K and V are split by heads, and the output projection B by rows. The operator f is the identity in the forward pass and an all-reduce in the backward pass; g is an all-reduce in the forward pass and the identity in the backward pass.
+<span class="nb-credit">Source: Shoeybi et al. (2019), <a href="https://arxiv.org/abs/1909.08053">Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a>, Fig. 3.</span></figcaption>
+</figure>
+
 ### Communication per layer
 Megatron writes the pattern with two conjugate operators around each block:
 
@@ -151,11 +159,11 @@ Now compare it with the hardware's ratio, peak FLOP/s divided by link bandwidth,
 
 Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication.
 
-Figure 3 shows the rule in a measurement on servers of 8 GPUs.
+Figure 4 shows the rule in a measurement on servers of 8 GPUs.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-tp-scaling.svg" alt="Two bar charts against tensor-parallel degree 2, 4, 8, 16 and 32 for a 3B model. Left: throughput in tokens per second per GPU falls from about 13,900 to 12,400, 10,900, 6,200 and 2,100, with drops of 10.8, 12.2, 42.7 and 65.6 percent marked. Right: the maximum batch size grows from 3 to 8, 12, 16 and 20." width="680" loading="lazy">
-<figcaption>Figure 3. Measured tensor-parallel scaling of a 3B model. Left: throughput per GPU drops by about 11–12% per doubling up to t = 8, while the all-reduces stay on NVLink, then by 43% at t = 16 and 66% at t = 32, once they cross the network between servers. Right: the reward is memory, since each GPU holds a smaller share of the weights and activations, so the largest batch that fits grows with t.
+<figcaption>Figure 4. Measured tensor-parallel scaling of a 3B model. Left: throughput per GPU drops by about 11–12% per doubling up to t = 8, while the all-reduces stay on NVLink, then by 43% at t = 16 and 66% at t = 32, once they cross the network between servers. Right: the reward is memory, since each GPU holds a smaller share of the weights and activations, so the largest batch that fits grows with t.
 <span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
@@ -213,7 +221,7 @@ Done naively, only one stage works at a time: stage 2 waits for stage 1's forwar
 <text class="ts" x="616" y="172" text-anchor="end">grey = idle (bubble): 3 of 7 slots per GPU</text>
 <text class="ts" x="70" y="18">blue: forward of micro-batch j · green: backward</text>
 </svg>
-<figcaption>Figure 4. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
+<figcaption>Figure 5. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
 </figure>
 
 **Deriving the bubble.** Let one micro-batch take $$t_f$$ for the forward pass and $$t_b$$ for the backward pass on one stage. The first micro-batch reaches the last stage after $$(p-1)t_f$$; the last stage then needs $$m\,t_f$$ for its forwards. The backward pass mirrors this. Total time for one batch:
@@ -235,7 +243,7 @@ GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-1f1b-interleaved.png" alt="Two pipeline timelines on 4 GPUs, with numbered forward (teal) and backward (pink) blocks and grey idle blocks. Top: 1F1B, where each GPU does a few forwards and then alternates one forward and one backward. Bottom: interleaved 1F1B, where forwards and backwards for the first and last layers of each GPU are shown in four shades and the blocks are half as long." width="680" loading="lazy">
-<figcaption>Figure 5. Pipeline schedules on 4 GPUs; numbers are micro-batch IDs, grey is idle time. Top: 1F1B. After a warm-up of a few forwards, each GPU alternates one forward and one backward, so only a few micro-batches have activations in flight at once. Bottom: interleaved 1F1B with v = 2. Each GPU holds two chunks of layers (dark: its first chunk, light: its second), so every block is half as long and the warm-up and drain take less time.
+<figcaption>Figure 6. Pipeline schedules on 4 GPUs; numbers are micro-batch IDs, grey is idle time. Top: 1F1B. After a warm-up of a few forwards, each GPU alternates one forward and one backward, so only a few micro-batches have activations in flight at once. Bottom: interleaved 1F1B with v = 2. Each GPU holds two chunks of layers (dark: its first chunk, light: its second), so every block is half as long and the warm-up and drain take less time.
 <span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Pipeline Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 

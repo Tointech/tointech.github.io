@@ -1,7 +1,7 @@
 ---
 title: Transformer
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -134,6 +134,14 @@ Token embeddings plus [[Positional Encoding]] → $$N$$ blocks → final LayerNo
 - **Encoder-only** (BERT, ViT): no mask, every token sees every other; used for classification and representations. The [[Vision Transformer]] treats a picture as a sequence of patch [[Embeddings]] (an alternative to [[CNN|CNNs]]), and [[Diffusion Models]] increasingly use Transformer backbones on image patches.
 - **Encoder–decoder** (the original 2017 model, T5): the decoder adds a cross-attention sublayer whose keys and values come from the encoder output; used for translation.
 
+Figure 2 is the original encoder–decoder as drawn in the 2017 paper.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/transformer-original-architecture.png" alt="The Transformer architecture diagram from the original paper. Left column, the encoder: inputs go through an input embedding, a positional encoding (a sine-wave symbol) is added, then a grey box repeated N times holds Multi-Head Attention and Feed Forward, each followed by Add & Norm with a residual arrow around it. Right column, the decoder: outputs shifted right go through an output embedding plus positional encoding, then a grey box repeated N times holds Masked Multi-Head Attention, a Multi-Head Attention that also receives the encoder output, and Feed Forward, each with Add & Norm. On top: Linear, Softmax and Output Probabilities." width="380" loading="lazy">
+<figcaption>Figure 2. The original Transformer. Left: the encoder, N = 6 identical blocks of multi-head self-attention and a feed-forward MLP, each sublayer followed by Add &amp; Norm (post-norm, as in Figure 1). Right: the decoder, whose blocks have a masked self-attention sublayer and a cross-attention sublayer that takes its keys and values from the encoder output. Sinusoidal positional encodings are added to both embeddings, and a linear layer and softmax give the next-token probabilities. A decoder-only model keeps the right column without its cross-attention sublayer.
+<span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
+</figure>
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
 <figcaption>Try it: attention weights inside a decoder-only model. With the causal mask on, each row (a query token) only spreads its weight over itself and earlier tokens, so the model cannot peek at the token it must predict. Switch the mask off to get the encoder-only (BERT-style) pattern, where every token sees every other.</figcaption>
@@ -143,7 +151,7 @@ Training is plain cross-entropy with [[Adam|AdamW]] and a warm-up then decaying 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Diagram of a decoder-only Transformer during training. Left, the tokens start, It, takes, great, courage, to, let are mapped to word embeddings. Middle, a gray block with masked self-attention and an MLP, each with a residual addition, repeated K times. Right, each position goes through a linear and softmax layer to a probability vector over the vocabulary (a, aardvark, abacus, ..., zero, zeta), whose target is the next word: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
-<figcaption>Figure 2. A decoder-only model in training. The targets are the input shifted by one: position t sees tokens up to t through masked self-attention, and its linear + softmax output must give high probability to token t + 1 (right). All positions are trained at once, so one sequence of n tokens yields n next-token predictions; each of the K stacked blocks is a block like the one in Figure 1.
+<figcaption>Figure 3. A decoder-only model in training. The targets are the input shifted by one: position t sees tokens up to t through masked self-attention, and its linear + softmax output must give high probability to token t + 1 (right). All positions are trained at once, so one sequence of n tokens yields n next-token predictions; each of the K stacked blocks is a block like the one in Figure 1.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 12.12. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 

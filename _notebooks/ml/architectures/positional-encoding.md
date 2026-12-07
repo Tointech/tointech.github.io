@@ -1,7 +1,7 @@
 ---
 title: Positional Encoding
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -122,6 +122,14 @@ The absolute positions have cancelled: the score depends on the content ($$q$$, 
 <text class="ts tc" x="420" y="282">angle between them 159.6°, score q·k = −6.627</text>
 </svg>
 <figcaption>Figure 2. RoPE on one coordinate pair with ω = 1, for q = (1, 2) and k = (3, 1). Each vector is rotated by its position (in radians). Shifting both positions by 4 turns the whole picture but keeps the angle between q and k, so the attention score is the same: it depends only on the offset 3 − 1 = 7 − 5 = 2.</figcaption>
+</figure>
+
+The RoFormer paper, which introduced RoPE, draws the same idea for a whole vector (Figure 3).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/positional-encoding-rope.png" alt="Diagram from the RoFormer paper. Top, inside a dashed box labelled d=2: a query or key pair (x1, x2) with constant angle theta 1 and position m is rotated by the angle m theta 1 on a 2-D plot, giving the position-encoded pair (x'1, x'2). Bottom: six query or key vectors at positions 1 to 6, each split into coloured pairs with angles theta 1 to theta d/2, become position-encoded vectors whose colours shade differently for each position." width="640" loading="lazy">
+<figcaption>Figure 3. RoPE as drawn in the RoFormer paper. Top (d = 2): a query or key pair (x₁, x₂) at position m is rotated by the angle mθ₁. Bottom: a d-dimensional query or key is split into d/2 pairs, each with its own frequency θ₁ … θ_{d/2} (ω_i in this note), and every pair is rotated by an angle proportional to the token's position, 1 to 6 here; the shading shows the rotation changing with position.
+<span class="nb-credit">Source: Su et al. (2021), <a href="https://arxiv.org/abs/2104.09864">RoFormer: Enhanced Transformer with Rotary Position Embedding</a>, Fig. 1. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 **Check the numbers** (Figure 2, $$\omega = 1$$). With $$q = (1, 2)$$ at position 3 and $$k = (3, 1)$$ at position 1, the rotated vectors are $$\tilde q = (-1.272, -1.839)$$ and $$\tilde k = (0.779, 3.065)$$, so the score is $$-0.991 - 5.636 = -6.627$$. Move both to positions 7 and 5: $$\tilde q = (-0.560, 2.165)$$, $$\tilde k = (1.810, -2.593)$$, score $$-1.014 - 5.613 = -6.627$$ again. Directly, $$R(-2)\,k = (-0.339, -3.144)$$ and $$q^\top R(-2)\,k = -0.339 - 6.288 = -6.627$$.

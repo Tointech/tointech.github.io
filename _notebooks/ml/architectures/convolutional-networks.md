@@ -1,7 +1,7 @@
 ---
 title: Convolutional Neural Networks
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -148,6 +148,14 @@ The ideas above were mostly in place by the late 1990s; what changed later was d
 | U-Net | 2015 | an encoder–decoder with skip connections between equal resolutions, for per-pixel segmentation |
 
 AlexNet's ImageNet result (15.3% top-5 error against 26.2% for the runner-up) is usually taken as the start of the deep learning era in vision. ResNet-50's parameter count, much smaller than VGG-16's, shows the trend: deeper, narrower networks with global average pooling instead of huge dense layers. The U-Net's encoder downsamples to capture context, its decoder upsamples back to full resolution, and the skips carry fine detail across; the same shape became the standard denoiser of [[Diffusion Models]].
+
+Figure 4 is the U-Net from its paper, the encoder–decoder shape that reappears in [[Diffusion Models]].
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/convolutional-networks-unet.png" alt="U-shaped network diagram. Blue bars are feature maps labelled with channel counts (1, 64, 128, 256, 512, 1024) and spatial sizes (572 by 572 down to 28 by 28). The left side goes down with red max-pool arrows, the right side goes up with green up-convolution arrows, and long grey copy-and-crop arrows join each left level to the right level at the same height. Legend: conv 3x3 ReLU, copy and crop, max pool 2x2, up-conv 2x2, conv 1x1." width="640" loading="lazy">
+<figcaption>Figure 4. The U-Net. Each blue box is a feature map, with its channel count on top and its spatial size at the lower left. The contracting path (left) halves the resolution with 2×2 max pooling and doubles the channels; the expanding path (right) upsamples with 2×2 up-convolutions and concatenates the encoder map of the same resolution (grey arrows). That map is cropped because the original uses unpadded convolutions, which shrink each map by 2 pixels per 3×3 layer. A final 1×1 convolution gives a class score for every pixel.
+<span class="nb-credit">Source: Ronneberger, Fischer and Brox (2015), <a href="https://arxiv.org/abs/1505.04597">U-Net: Convolutional Networks for Biomedical Image Segmentation</a>, Fig. 1.</span></figcaption>
+</figure>
 
 Two later building blocks are worth knowing. A **1×1 convolution** mixes channels at each pixel without looking at neighbours: it is a dense layer applied at every position, used to change the channel count cheaply (the ResNet bottleneck). A **depthwise separable** convolution splits a $$k \times k$$ convolution into a per-channel spatial filter followed by a 1×1 channel mixer, cutting cost by roughly a factor $$k^2$$ for many channels; mobile architectures are built from it.
 

@@ -1,7 +1,7 @@
 ---
 title: Policy Gradients
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -232,6 +232,12 @@ $$
 $$
 
 which is the group-average baseline from above, plus a rescaling. With a PPO-style clipped ratio and a KL term on top, this is the workhorse for training [[Reasoning and Chain-of-Thought|reasoning models]] on verifiable rewards: the reward is 1 if the final answer is correct or the tests pass, and 0 otherwise.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/policy-gradients-grpo.png" alt="Two pipeline diagrams separated by a dashed line. Top, PPO: a question q goes to the Policy Model, giving an output o, which goes to a Reference Model, a Reward Model and a Value Model; the KL to the reference and the reward combine into r, the value model gives v, and GAE turns r and v into an advantage A that returns to the policy. Bottom, GRPO: the Policy Model produces a group of outputs o1 to oG, which go to the Reference Model and Reward Model, giving rewards r1 to rG; a Group Computation turns them into advantages A1 to AG that return to the policy, with a KL arrow from the reference model. Legend: yellow boxes are trained models, blue boxes are frozen models." loading="lazy">
+<figcaption>Figure 3. PPO versus GRPO for language models. PPO (top) trains a value model next to the policy and computes each token's advantage A with GAE from the value v and the reward r (the reward model's score minus a KL penalty to the frozen reference model). GRPO (bottom) has no value model: it samples a group of G outputs o₁ … o_G for the same question q, scores them, and turns the rewards into advantages A₁ … A_G by standardizing within the group, the formula above; the KL to the reference model is added to the loss directly. Yellow: trained; blue: frozen.
+<span class="nb-credit">Source: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
+</figure>
 
 ## Learn more
 - [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): ch. 13 (Policy Gradient Methods): REINFORCE, baselines, actor–critic.

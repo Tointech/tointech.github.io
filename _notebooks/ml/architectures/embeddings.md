@@ -1,7 +1,7 @@
 ---
 title: Embeddings
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -87,11 +87,19 @@ $$
 
 A gradient step $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ therefore moves $$v_w$$ *toward* the context vector $$u_c$$ (strongly when the model still underrates the pair, i.e. when $$\sigma(u_c^\top v_w)$$ is small) and *away from* the random words' vectors. Over many updates, each word's vector is pulled toward the context vectors of the words it appears with. "cat" and "dog" share contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up close; "apple" is pulled elsewhere.
 
-**The same mechanism in a language model.** The output layer scores token $$j$$ with $$e_j^\top h_t$$, where $$h_t$$ summarizes the context. With softmax and cross-entropy, the gradient for row $$e_j$$ is $$(p_j - y_j)\, h_t$$ (predicted minus true probability, see [[Softmax]]): the correct token's row moves toward the context vector $$h_t$$, and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image. Figure 2 shows the outcome in a small character-level model.
+Skip-gram is one of the two models of the original word2vec paper (Figure 2); the other, CBOW, runs the prediction the other way.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/embeddings-word2vec.png" alt="Two network diagrams. Left, CBOW: four input boxes w(t-2), w(t-1), w(t+1), w(t+2) feed arrows into one projection box marked SUM, which feeds an output box w(t). Right, Skip-gram: one input box w(t) feeds a projection box, which sends arrows to four output boxes w(t-2), w(t-1), w(t+1), w(t+2)." width="600" loading="lazy">
+<figcaption>Figure 2. The two word2vec models. CBOW (left) combines the vectors of the surrounding words w(t−2) … w(t+2) and predicts the centre word w(t); skip-gram (right) uses the centre word's vector to predict each surrounding word. The projection layer is only the embedding lookup, with no nonlinearity, which is what made training on billions of words cheap. Negative sampling, the loss above, came in a follow-up paper the same year.
+<span class="nb-credit">Source: Mikolov, Chen, Corrado and Dean (2013), <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a>, Fig. 1.</span></figcaption>
+</figure>
+
+**The same mechanism in a language model.** The output layer scores token $$j$$ with $$e_j^\top h_t$$, where $$h_t$$ summarizes the context. With softmax and cross-entropy, the gradient for row $$e_j$$ is $$(p_j - y_j)\, h_t$$ (predicted minus true probability, see [[Softmax]]): the correct token's row moves toward the context vector $$h_t$$, and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image. Figure 3 shows the outcome in a small character-level model.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Scatter plot of 27 labelled dots, the 26 lowercase letters and a period, at their learned 2-D embedding coordinates. The vowels a, e, i, o and u sit together at the far left; q lies alone at the far right, g alone at the top, and the period near the bottom." width="400" loading="lazy">
-<figcaption>Figure 2. Geometry that comes from training rather than from hand-made features: the 2-D embedding table of a small character-level language model (an MLP that predicts the next letter of a name from the previous three) after training on about 32,000 names. The vowels, which occur in similar contexts, end up close together; rare letters such as q, and the end-of-name token “.”, sit apart.
+<figcaption>Figure 3. Geometry that comes from training rather than from hand-made features: the 2-D embedding table of a small character-level language model (an MLP that predicts the next letter of a name from the previous three) after training on about 32,000 names. The vowels, which occur in similar contexts, end up close together; rare letters such as q, and the end-of-name token “.”, sit apart.
 <span class="nb-credit">Source: Karpathy (2022), <a href="https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb">Neural Networks: Zero to Hero, makemore part 2 (MLP)</a>. MIT.</span></figcaption>
 </figure>
 

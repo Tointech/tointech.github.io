@@ -1,7 +1,7 @@
 ---
 title: Residual Connections
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -149,6 +149,14 @@ $$
 $$
 
 The bottleneck is about 17 times cheaper, which is what makes 50+ layers affordable ([[CNN]] counts convolution parameters).
+
+Figure 5 shows both blocks as drawn in the ResNet paper.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/residual-connections-resnet-blocks.png" alt="Two residual block diagrams. Left: a 64-dimensional input passes through a 3x3, 64 convolution, a ReLU and a second 3x3, 64 convolution; a curved shortcut carries the input around both, the two are added, and a ReLU follows. Right: a 256-dimensional input passes through 1x1, 64, ReLU, 3x3, 64, ReLU, and 1x1, 256; a curved shortcut carries the input around them to the addition, followed by a ReLU." width="640" loading="lazy">
+<figcaption>Figure 5. The two residual blocks of the original ResNet. Left: the basic block, two 3×3 convolutions on 64 channels, used in ResNet-18 and ResNet-34. Right: the bottleneck block of ResNet-50, 101 and 152: a 1×1 convolution reduces 256 channels to 64, a 3×3 convolution works at 64, and a second 1×1 convolution restores 256. In both, the identity shortcut is added before the last ReLU. The BatchNorm after each convolution is not drawn.
+<span class="nb-credit">Source: He, Zhang, Ren and Sun (2015), <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>, Fig. 5.</span></figcaption>
+</figure>
 
 ### When shapes change
 The addition $$x + F(x)$$ needs matching shapes. When a stage halves the spatial resolution and doubles the channels, the skip itself must change shape: ResNet uses a **projection shortcut**, a 1×1 convolution with stride 2, $$y = W_s x + F(x)$$. It is used only at those few transitions; everywhere else the skip stays a pure identity, because the identity is what guarantees the clean gradient path.

@@ -1,7 +1,7 @@
 ---
 title: Vision-Language Models
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
@@ -58,6 +58,14 @@ $$
 <figcaption>Figure 1. A LLaVA-style VLM. The frozen CLIP ViT (dashed) turns a 336×336 image into 24 × 24 = 576 patch features; the projector (orange) maps each to the LLM's width; these visual tokens are prepended to the text tokens (blue), and the language model answers as usual.</figcaption>
 </figure>
 
+Figure 2 is the same design as drawn in the LLaVA paper.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vision-language-models-llava.png" alt="LLaVA architecture diagram. Bottom left, an image X_v enters a Vision Encoder, giving Z_v, which a Projection W turns into a row of visual tokens H_v. Next to them, a language instruction X_q becomes text tokens H_q. All tokens feed into a wide band labelled Language Model f_phi, whose lines lead to the green output tokens of the Language Response X_a at the top." loading="lazy">
+<figcaption>Figure 2. The LLaVA architecture. The vision encoder (a CLIP ViT) maps the image X_v to features Z_v; the projection W turns them into visual tokens H_v in the language model's embedding space; these are placed in front of the tokens H_q of the text instruction X_q, and the language model f_φ generates the response X_a.
+<span class="nb-credit">Source: Liu, Li, Wu and Lee (2023), <a href="https://arxiv.org/abs/2304.08485">Visual Instruction Tuning</a>, Fig. 1. CC BY 4.0.</span></figcaption>
+</figure>
+
 ## How image tokens enter the LLM
 Nothing inside the LLM changes. The change is in how its input sequence is built:
 
@@ -99,7 +107,7 @@ Instead of feeding every patch, a *resampler* can compress them into a fixed sma
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-flamingo.png" alt="Architecture diagram. Two images, a dog and a cat, each go through a frozen vision encoder and a trained Perceiver Resampler. Their outputs feed trained GATED XATTN-DENSE layers interleaved with frozen LM blocks, from the first to the n-th. The processed text '&lt;image&gt; This is a very cute dog. &lt;image&gt; This is' enters at the bottom, built from interleaved images and text, and the output text is 'a very serious cat.'" width="680" loading="lazy">
-<figcaption>Figure 2. Flamingo, the cross-attention design. A frozen vision encoder embeds each image, a Perceiver Resampler compresses its features to a fixed small number of tokens, and new gated cross-attention layers (GATED XATTN-DENSE), inserted between the frozen language-model blocks, let the text read them. Images and text can be interleaved in one sequence. Blue parts are frozen, purple parts trained.
+<figcaption>Figure 3. Flamingo, the cross-attention design. A frozen vision encoder embeds each image, a Perceiver Resampler compresses its features to a fixed small number of tokens, and new gated cross-attention layers (GATED XATTN-DENSE), inserted between the frozen language-model blocks, let the text read them. Images and text can be interleaved in one sequence. Blue parts are frozen, purple parts trained.
 <span class="nb-credit">Source: Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
 </figure>
 

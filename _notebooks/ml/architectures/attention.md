@@ -1,7 +1,7 @@
 ---
 title: Attention
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -189,6 +189,14 @@ The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$
 <span class="nb-credit">Source: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption>
 </figure>
 
+The original Transformer paper draws the same computation in two pieces (Figure 4).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/attention-scaled-dot-product-multi-head.png" alt="Two block diagrams from the Transformer paper. Left, Scaled Dot-Product Attention: Q and K enter a MatMul, then Scale, an optional Mask and SoftMax; the result and V enter a second MatMul. Right, Multi-Head Attention: V, K and Q each pass through a stack of Linear layers, h stacked Scaled Dot-Product Attention blocks run in parallel, their outputs are concatenated and pass through a final Linear layer." width="520" loading="lazy">
+<figcaption>Figure 4. Attention as drawn in the original Transformer paper. Left: scaled dot-product attention, softmax(QKᵀ/√d_k)V, with the optional mask that makes it causal. Right: multi-head attention, h copies of it run in parallel on separately projected queries, keys and values (the stacked Linear boxes), concatenated and mixed by a final linear layer, W_O.
+<span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 2.</span></figcaption>
+</figure>
+
 **What heads learn.** Studies of trained models find recognisable patterns: *previous-token* heads; heads that link words in a syntactic relation (a verb to its object, a determiner to its noun); coreference heads ("it" → "animal"); and *induction heads*, which find the previous occurrence of the current token and copy what followed it (… A B … A → predict B), a mechanism behind [[In-Context Learning]]. Many heads are less clean than this, and a sizeable fraction can often be removed after training with little loss. Treat such stories with care, though: an attention map shows where information was mixed from in one layer, not why the model made its prediction.
 
 ## Cross-attention
@@ -202,7 +210,7 @@ Each of the $$n$$ tokens reads from the $$m$$ source tokens; no causal mask is n
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Grayscale matrix with the English words 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;' along the top and the French words 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;' down the side. Bright cells run mostly along the diagonal, except for a block where 'zone économique européenne' links to 'European Economic Area' in reverse order." width="420" loading="lazy">
-<figcaption>Figure 4. Learned cross-attention weights of an English-to-French translation model. Each row is one generated French word, each column a source English word, and brighter cells mean larger weights. The weights mostly follow the diagonal, but "zone économique européenne" reads "European Economic Area" in reverse order, following French word order. The alignment is never supervised; it is learned from sentence pairs alone. (This early model is an RNN with additive scores rather than a Transformer, but its weights play the same role as each row of the softmax above.)
+<figcaption>Figure 5. Learned cross-attention weights of an English-to-French translation model. Each row is one generated French word, each column a source English word, and brighter cells mean larger weights. The weights mostly follow the diagonal, but "zone économique européenne" reads "European Economic Area" in reverse order, following French word order. The alignment is never supervised; it is learned from sentence pairs alone. (This early model is an RNN with additive scores rather than a Transformer, but its weights play the same role as each row of the softmax above.)
 <span class="nb-credit">Source: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 

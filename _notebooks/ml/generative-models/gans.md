@@ -1,7 +1,7 @@
 ---
 title: Generative Adversarial Networks
 status: leaf
-updated: 2026-12-06
+updated: 2026-12-07
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
@@ -153,12 +153,18 @@ The derivation assumed an optimal discriminator and a generator moving in the sp
 ## Fixes that made GANs work
 - **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance (Figure 4), which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a *critic* (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
 - **Spectral normalization.** Divide each discriminator weight matrix by its largest singular value (estimated cheaply by power iteration). Each linear layer then has Lipschitz constant 1, and with 1-Lipschitz activations such as ReLU so does the whole discriminator, which keeps its gradients well-behaved.
-- **Architecture and conditioning.** Convolutional GANs (DCGAN) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).
+- **Architecture and conditioning.** Convolutional GANs (DCGAN, Figure 5) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-wasserstein-distance.png" alt="Four panels. (a) A histogram Pr(x = i) over ten bins. (b) A second histogram q(x = j). (c) A 10 by 10 transport-plan matrix P drawn between the two histograms, with most mass near the diagonal and one highlighted cell at i = 5, j = 4. (d) A 10 by 10 matrix of distances |i − j|, dark on the diagonal and bright in the corners, and the formula: Wasserstein distance equals the sum of P times |i − j|." width="640" loading="lazy">
 <figcaption>Figure 4. The earth mover's distance between two discrete distributions (a, b). A transport plan P (c) says how much mass moves from bin i to bin j; its rows sum to the first histogram and its columns to the second. Each move costs the mass times the distance |i − j| (d), and the Wasserstein distance is the cost of the cheapest plan. Unlike the JSD, it keeps growing smoothly as two distributions are pulled apart, even once they no longer overlap.
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.8. CC BY-NC-ND 4.0.</span></figcaption>
+</figure>
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gans-dcgan-generator.png" alt="DCGAN generator diagram. A 100-dimensional vector z is projected and reshaped into a 4 by 4 by 1024 block; four convolution stages labelled CONV 1 to CONV 4, each with 5 by 5 kernels and stride 2, grow it to 8 by 8 by 512, 16 by 16 by 256, 32 by 32 by 128 and finally a 64 by 64 by 3 image G(z)." width="640" loading="lazy">
+<figcaption>Figure 5. The DCGAN generator for 64×64 images. A 100-dimensional noise vector z is projected and reshaped to a 4×4×1024 tensor; four transposed convolutions with 5×5 kernels and stride 2 each double the resolution and halve the channels, ending in a 64×64×3 image G(z). There is no pooling and no dense hidden layer; the generator uses BatchNorm and ReLU, with tanh at the output.
+<span class="nb-credit">Source: Radford, Metz and Chintala (2015), <a href="https://arxiv.org/abs/1511.06434">Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ## Where adversarial training lives today
