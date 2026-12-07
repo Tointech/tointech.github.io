@@ -26,7 +26,7 @@ Trước khi áp dụng bất kỳ cách sửa nào dưới đây, hãy nhìn v�
 
 ## Trùng lặp và gần trùng lặp {#duplicates-and-near-duplicates}
 
-Dữ liệu trùng lặp gây hai loại hại. Bên trong tập huấn luyện, chúng lãng phí tính toán và tăng trọng số cho bất cứ thứ gì bị lặp lại: một mô hình ngôn ngữ được huấn luyện trên một kho văn bản mà một trang văn mẫu xuất hiện mười nghìn lần sẽ học thuộc lòng trang đó. Khi vắt qua hai phía của lần chia tập, chúng thổi phồng điểm test, vì mô hình được kiểm tra trên thứ nó đã thấy ([[Train, Validation and Test Sets]] gọi đây là rò rỉ). Khử trùng lặp (deduplication) văn bản web được ghi nhận là làm giảm việc học thuộc nguyên văn và tiết kiệm số bước huấn luyện mà không làm giảm chất lượng (Lee và cộng sự, 2021). Hình 1 cho thấy hiệu ứng học thuộc này.
+Dữ liệu trùng lặp gây hai loại hại. Bên trong tập huấn luyện, chúng lãng phí tính toán và tăng trọng số cho bất cứ thứ gì bị lặp lại: một mô hình ngôn ngữ được huấn luyện trên một kho văn bản mà một trang văn mẫu xuất hiện mười nghìn lần sẽ học thuộc lòng trang đó. Khi nằm ở cả hai phía của lần chia tập, chúng thổi phồng điểm test, vì mô hình được kiểm tra trên thứ nó đã thấy ([[Train, Validation and Test Sets]] gọi đây là rò rỉ). Khử trùng lặp (deduplication) văn bản web được ghi nhận là làm giảm việc học thuộc nguyên văn và tiết kiệm số bước huấn luyện mà không làm giảm chất lượng (Lee và cộng sự, 2021). Hình 1 cho thấy hiệu ứng học thuộc này.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-duplicates-memorization.png" alt="Biểu đồ cột ngang. Các hàng là nguồn của prompt: train dup, train unique, valid in train, valid unique. Với mỗi nguồn, ba cột cho biết tỉ lệ phần viết tiếp của mô hình ngôn ngữ khớp với phần tiếp theo thật, với các mô hình được huấn luyện trên dữ liệu gốc, trên dữ liệu đã khử trùng lặp bằng NearDup và bằng ExactSubstr. Với train dup, mô hình gốc đạt khoảng 0.40 so với khoảng 0.08 của cả hai mô hình đã khử trùng lặp; với valid in train là khoảng 0.25 so với khoảng 0.06. Với các prompt duy nhất, mọi cột đều gần 0.01." width="520" loading="lazy">
@@ -62,7 +62,7 @@ Với $$k$$ hàm băm độc lập, tỉ lệ các giá trị nhỏ nhất trùn
 
 ### Tìm cặp ứng viên bằng cách chia band {#finding-candidate-pairs-with-banding}
 
-Chữ ký làm mỗi phép so sánh trở nên rẻ, nhưng số cặp vẫn quá nhiều. **Băm nhạy cục bộ (locality-sensitive hashing)** giúp tránh phải so sánh phần lớn các cặp đó. Chia $$k = br$$ giá trị chữ ký thành $$b$$ **band**, mỗi band gồm $$r$$ giá trị, rồi băm mỗi band vào một ô (bucket). Hai tài liệu trở thành một **cặp ứng viên** nếu chúng rơi vào cùng một ô ở ít nhất một band. Với một cặp có độ tương đồng Jaccard $$s$$:
+Chữ ký làm mỗi phép so sánh trở nên rẻ, nhưng số cặp vẫn quá nhiều. **Locality-sensitive hashing** (LSH, băm nhạy cục bộ) giúp tránh phải so sánh phần lớn các cặp đó. Chia $$k = br$$ giá trị chữ ký thành $$b$$ **band**, mỗi band gồm $$r$$ giá trị, rồi băm mỗi band vào một ô (bucket). Hai tài liệu trở thành một **cặp ứng viên** nếu chúng rơi vào cùng một ô ở ít nhất một band. Với một cặp có độ tương đồng Jaccard $$s$$:
 
 - một band khớp ở cả $$r$$ vị trí với xác suất $$s^r$$;
 - nó không khớp với xác suất $$1 - s^r$$;
@@ -111,7 +111,7 @@ Với $$b = 20$$ và $$r = 5$$ (100 hàm băm), một cặp có $$s = 0.8$$ bị
 
 ### Ảnh và embedding {#images-and-embeddings}
 
-Với ảnh, **perceptual hash** (băm một phiên bản ảnh rất nhỏ, đã làm mờ và chuyển sang ảnh xám) bắt được các bản mã hóa lại và đổi kích thước. Với ảnh bị cắt, xoay hay đổi màu, hãy dùng [[Embeddings]] từ một encoder đã pretrain và gắn cờ các cặp có [[Cosine Similarity]] vượt một ngưỡng, kèm một chỉ mục láng giềng gần nhất xấp xỉ (approximate nearest-neighbour index) để tránh chi phí bậc hai. Trong một số bộ sưu tập, các bản gần trùng lặp nằm sẵn trong bản chất dữ liệu: nhiều khung hình đến từ cùng một video, một người dùng tải lên cả loạt ảnh gần như giống hệt nhau, một bệnh nhân có nhiều lần chụp, và một ảnh rất lớn khi cắt thành các ô cho ra hàng nghìn mảnh có liên quan với nhau. Khi đó cách sửa không phải là xóa mà là **gom nhóm**: mọi dữ liệu từ cùng một nguồn (video, người dùng, bệnh nhân) phải nằm trong cùng một phần của lần chia tập ([[Multiple Instance Learning]] cũng nhấn mạnh điều này cho các ô của cùng một ảnh lớn).
+Với ảnh, **perceptual hash** (băm một phiên bản ảnh rất nhỏ, đã làm mờ và chuyển sang ảnh xám) bắt được các bản mã hóa lại và đổi kích thước. Với ảnh bị cắt, xoay hay đổi màu, hãy dùng [[Embeddings]] từ một encoder đã pretrain và gắn cờ các cặp có [[Cosine Similarity]] vượt một ngưỡng, kèm một chỉ mục láng giềng gần nhất xấp xỉ (approximate nearest-neighbour index) để tránh chi phí bậc hai. Trong một số bộ dữ liệu, bản gần trùng lặp là chuyện tự nhiên: nhiều khung hình đến từ cùng một video, một người dùng tải lên cả loạt ảnh gần như giống hệt nhau, một bệnh nhân có nhiều lần chụp, và một ảnh rất lớn khi cắt thành các ô cho ra hàng nghìn mảnh có liên quan với nhau. Khi đó cách sửa không phải là xóa mà là **gom nhóm**: mọi dữ liệu từ cùng một nguồn (video, người dùng, bệnh nhân) phải nằm trong cùng một phần của lần chia tập ([[Multiple Instance Learning]] cũng nhấn mạnh điều này cho các ô của cùng một ảnh lớn).
 
 ## Nhãn sai {#wrong-labels}
 
@@ -167,7 +167,7 @@ Ba công cụ thực tế, xếp theo chi phí:
 
 Bài [[Train, Validation and Test Sets]] đã nói về rò rỉ qua tiền xử lý, qua dữ liệu trùng lặp, qua thời gian và qua nhóm. Có một vấn đề liên quan vẫn tồn tại ngay cả khi chia tập đúng: một **lối tắt (shortcut)**, tức một đặc trưng dự đoán được nhãn trong dữ liệu đã thu thập vì một lý do chẳng liên quan gì đến nhiệm vụ. Ví dụ: máy chụp X-quang của một bệnh viện, khi bệnh viện đó đóng góp phần lớn ca dương tính; một watermark bản quyền xuất hiện trên nhiều ảnh của một lớp; một cây thước kẻ xuất hiện chủ yếu trong ảnh chụp các tổn thương da đáng ngờ; hay đường dẫn file chứa luôn tên lớp. Một mô hình được huấn luyện và kiểm tra trên cùng một bộ dữ liệu thiên lệch sẽ đạt điểm cao rồi thất bại ngay khi mối tương quan đó bị phá vỡ.
 
-Để tìm lối tắt, hãy hỏi: còn thứ gì khác dự đoán được nhãn? Huấn luyện một mô hình nhỏ chỉ dùng metadata (nguồn, thiết bị, ngày tháng, kích thước ảnh) để dự đoán nhãn; nếu nó tốt hơn hẳn mức ngẫu nhiên, mô hình chính cũng có thể khai thác cùng tín hiệu đó. Phân tầng metric test theo các biến đó: một AUC 0.95 mà lại là 0.99 ở nguồn có nhiều ca dương tính và 0.70 ở nơi khác là một lối tắt, không phải một bộ phân loại. Các công cụ [[Interpretability]] như heatmap hữu ích nhất chính ở đây, như những thiết bị dò xem mô hình đang nhìn vào đâu. Và phép thử mạnh nhất là kiểm tra bên ngoài: dữ liệu từ một nguồn không hề đóng góp vào việc huấn luyện ([[Distribution Shift]]).
+Để tìm lối tắt, hãy hỏi: còn thứ gì khác dự đoán được nhãn? Huấn luyện một mô hình nhỏ chỉ dùng metadata (nguồn, thiết bị, ngày tháng, kích thước ảnh) để dự đoán nhãn; nếu nó tốt hơn hẳn mức ngẫu nhiên, mô hình chính cũng có thể khai thác cùng tín hiệu đó. Phân tầng metric test theo các biến đó: một AUC 0.95 mà lại là 0.99 ở nguồn có nhiều ca dương tính và 0.70 ở nơi khác là một lối tắt, không phải một bộ phân loại. Các công cụ [[Interpretability]] như heatmap hữu ích nhất chính ở đây, để dò xem mô hình đang nhìn vào đâu. Và phép thử mạnh nhất là kiểm tra bên ngoài: dữ liệu từ một nguồn không hề đóng góp vào việc huấn luyện ([[Distribution Shift]]).
 
 ## Mất cân bằng lớp {#class-imbalance}
 
@@ -211,13 +211,13 @@ Nếu bỏ sót một ca ung thư tệ gấp 10 lần một báo động nhầm,
 
 ### Focal loss {#focal-loss}
 
-**Focal loss** (Lin và cộng sự, 2017) co giãn cross-entropy của mỗi mẫu theo mức độ mà mẫu đó đang bị xử lý kém. Với $$p_t$$ là xác suất dự đoán cho lớp đúng,
+**Focal loss** (Lin và cộng sự, 2017) nhân cross-entropy của mỗi mẫu với một hệ số tùy theo mô hình đang dự đoán mẫu đó kém đến đâu. Với $$p_t$$ là xác suất dự đoán cho lớp đúng,
 
 $$
 \mathrm{FL}(p_t) = -(1 - p_t)^{\gamma} \log p_t .
 $$
 
-Với $$\gamma = 2$$, loss của một mẫu dễ ở $$p_t = 0.9$$ bị nhân với $$0.01$$, còn một mẫu khó ở $$p_t = 0.1$$ được nhân với $$0.81$$. Cơn lũ mẫu âm dễ (nền trong phát hiện vật thể, giao dịch hợp lệ trong phát hiện gian lận) thôi chi phối gradient, mà không phải bỏ đi dữ liệu nào. Nó cũng làm thay đổi các xác suất học được, nên hãy hiệu chuẩn lại sau đó.
+Với $$\gamma = 2$$, loss của một mẫu dễ ở $$p_t = 0.9$$ bị nhân với $$0.01$$, còn một mẫu khó ở $$p_t = 0.1$$ được nhân với $$0.81$$. Số lượng khổng lồ các mẫu âm dễ (nền trong phát hiện vật thể, giao dịch hợp lệ trong phát hiện gian lận) không còn chi phối gradient nữa, mà không phải bỏ đi dữ liệu nào. Nó cũng làm thay đổi các xác suất học được, nên hãy hiệu chuẩn lại sau đó.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-quality-focal-loss.png" alt="Đồ thị đường của loss theo xác suất của lớp đúng, từ 0 đến 1, với gamma bằng 0, 0.5, 1, 2 và 5. Mọi đường đều bắt đầu cao ở gần xác suất 0 và giảm về 0 tại xác suất 1; đường có gamma lớn hơn nằm thấp hơn và về gần không sớm hơn. Một dấu ngoặc đánh dấu các xác suất từ 0.6 đến 1 là các mẫu đã được phân loại tốt." width="480" loading="lazy">

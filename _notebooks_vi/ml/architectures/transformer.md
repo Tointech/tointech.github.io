@@ -5,18 +5,18 @@ updated: 2026-12-07
 order: 6
 tags: [deep-learning, nlp]
 ---
-> **Vì sao quan trọng?** Transformer là kiến trúc đứng sau GPT, BERT, vision transformer và phần lớn các mô hình khuếch tán (diffusion) hiện đại. Nó chỉ là một chồng các khối giống hệt nhau, mỗi khối kết hợp [[Attention]] với một MLP nhỏ, và nó xử lý mọi token của một chuỗi song song cùng lúc; nhờ vậy nó chạy nhanh trên GPU và mở rộng được tới hàng tỉ tham số.
+> **Vì sao quan trọng?** Transformer là kiến trúc đứng sau GPT, BERT, Vision Transformer và phần lớn các diffusion model hiện đại. Nó chỉ là nhiều khối giống hệt nhau xếp chồng lên nhau, mỗi khối kết hợp [[Attention]] với một MLP nhỏ, và nó xử lý mọi token của một chuỗi song song cùng lúc; nhờ vậy nó chạy nhanh trên GPU và mở rộng được tới hàng tỉ tham số.
 
 **Cần biết trước:** [[Embeddings]] · [[Attention]] · [[Positional Encoding]] · [[MLP]] · [[Layer Normalization]] · [[Residual Connections]] · [[Backpropagation]]<br>**Đọc tiếp:** [[Language Models]] · [[Vision Transformer]] · [[Diffusion Models]] · [[Mixture of Experts]] · [[State-Space Models]] · [[FLOPs and Memory of a Transformer]]
 {: .nb-path}
 
 ## Trao đổi, rồi tính toán {#communicate-then-compute}
-Mỗi token bắt đầu là một vector ([[Embedding]] của nó cộng với vị trí) và đi lên qua một chồng các khối. Mỗi khối làm hai việc:
+Mỗi token bắt đầu là một vector ([[Embedding]] của nó cộng với mã hóa vị trí) rồi lần lượt đi lên qua các khối. Mỗi khối làm hai việc:
 
 1. **Trao đổi.** Multi-head self-attention cho phép mỗi token thu thập thông tin từ các token khác ("*nó* ở đây chỉ danh từ nào?").
 2. **Tính toán.** Sau đó một MLP xử lý *riêng* từng token, biến thông tin vừa thu thập thành các đặc trưng mới.
 
-Cả hai bước đều được bọc trong một **[[Residual Connections|kết nối tắt]]** (residual connection): một khối không ghi đè lên vector của token mà *cộng thêm* một phần cập nhật vào nó. Hãy hình dung mỗi token có một cuốn sổ ghi chép dùng chung (gọi là "luồng residual", residual stream), mà lớp nào cũng đọc và ghi thêm vào một chút. Kết nối tắt cho gradient một đường đi thẳng từ loss về lớp đầu tiên, và đó là điều giúp các chồng 12, 48 hay hơn 100 khối huấn luyện được.
+Cả hai bước đều được bọc trong một **[[Residual Connections|kết nối tắt]]** (residual connection): một khối không ghi đè lên vector của token mà *cộng thêm* một phần cập nhật vào nó. Hãy hình dung mỗi token có một cuốn sổ ghi chép dùng chung (gọi là "luồng residual", residual stream), mà lớp nào cũng đọc và ghi thêm vào một chút. Kết nối tắt cho gradient một đường đi thẳng từ loss về lớp đầu tiên, và nhờ đó các mạng gồm 12, 48 hay hơn 100 khối mới huấn luyện được.
 
 ## Viết ra một khối {#one-block-written-out}
 Một khối của Transformer gốc (post-norm) ánh xạ các vector token $$X \in \mathbb{R}^{n \times d}$$ thành các vector mới có cùng kích thước:
@@ -84,13 +84,13 @@ Vector cuối cùng bằng embedding cộng với tổng đóng góp của mọi
 
 - **Một đường truyền chung.** Bất kỳ lớp con nào cũng đọc được những gì một lớp con trước đó đã ghi, mà không bị các lớp ở giữa viết lại. Các head attention chuyển thông tin *giữa* các luồng của những token khác nhau; các MLP biến đổi thông tin *bên trong* một luồng.
 - **Một đường đi thẳng cho gradient.** Lấy đạo hàm của tổng, $$\partial x_L / \partial x_\ell$$ bằng ma trận đơn vị cộng với các số hạng đi qua những lớp con phía sau, nên gradient của loss đến được mọi lớp mà không bị suy giảm qua đường đồng nhất (trường hợp residual trong [[Backpropagation]]).
-- **Những chỉnh sửa nhỏ.** Mỗi lớp con chỉ thay đổi dần dần một vector mà nó không sở hữu; bỏ đi một lớp ở giữa của một mô hình đã huấn luyện thường gây thiệt hại ít hơn bạn nghĩ.
+- **Những chỉnh sửa nhỏ.** Mỗi lớp con chỉ sửa từng chút một vector dùng chung, không thuộc riêng lớp nào; bỏ đi một lớp ở giữa của một mô hình đã huấn luyện thường gây thiệt hại ít hơn bạn nghĩ.
 - **Một độ rộng cố định.** Mọi lớp dùng chung một luồng $$d$$ chiều. Độ rộng mô hình $$d$$ là nút thắt mà qua đó mọi lớp giao tiếp với nhau.
 
 ## Pre-norm, post-norm và RMSNorm {#pre-norm-post-norm-and-rmsnorm}
-Vị trí đặt LayerNorm quyết định đường đồng nhất có thật sự sạch hay không.
+Vị trí đặt LayerNorm quyết định đường đồng nhất có thật sự thông suốt (không bị gì chen vào) hay không.
 
-**Post-norm** (thiết kế gốc, Hình 1) đặt LN *trên* đường residual: $$x \leftarrow \mathrm{LN}(x + f(x))$$. Luồng được chuẩn hóa lại sau mỗi lớp con, nên gradient đi xuống theo đường residual phải qua $$2N$$ Jacobian của LayerNorm. Trong thực tế, các chồng post-norm khá mong manh: lúc khởi tạo, gradient gần đầu ra rất lớn, và các mô hình sâu thường phân kỳ nếu learning rate không được làm nóng (warm-up) từ từ.
+**Post-norm** (thiết kế gốc, Hình 1) đặt LN *trên* đường residual: $$x \leftarrow \mathrm{LN}(x + f(x))$$. Luồng được chuẩn hóa lại sau mỗi lớp con, nên gradient đi xuống theo đường residual phải qua $$2N$$ Jacobian của LayerNorm. Trong thực tế, các mạng post-norm khá khó huấn luyện: lúc khởi tạo, gradient gần đầu ra rất lớn, và các mô hình sâu thường phân kỳ nếu không có giai đoạn warm-up tăng learning rate từ từ.
 
 **Pre-norm** (GPT-2 và gần như mọi mô hình sau đó) chỉ chuẩn hóa *bản sao* mà một lớp con đọc vào, rồi cộng kết quả vào một luồng không được chuẩn hóa:
 
@@ -98,7 +98,7 @@ $$
 X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
 $$
 
-Giờ luồng chính xác là tổng ở phần trước, và đường đồng nhất từ loss về embedding hoàn toàn không có phép chuẩn hóa nào; các chồng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ: chuẩn (norm) của luồng tăng theo độ sâu (vì nó là tổng của các cập nhật), nên mỗi cập nhật về sau tương đối nhỏ hơn, và cần một **LayerNorm cuối** trước lớp đầu ra.
+Giờ luồng residual đúng bằng tổng ở phần trước, và đường đồng nhất từ loss về embedding hoàn toàn không có phép chuẩn hóa nào; các mạng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ: chuẩn (norm) của luồng tăng theo độ sâu (vì nó là tổng của các cập nhật), nên mỗi cập nhật về sau tương đối nhỏ hơn, và cần một **LayerNorm cuối** trước lớp đầu ra.
 
 **RMSNorm** bỏ bước trừ trung bình và độ dời $$\beta$$:
 
@@ -106,10 +106,10 @@ $$
 \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
 $$
 
-Nó rẻ hơn một chút và trong thực tế hoạt động tốt không kém; Llama và phần lớn các LLM gần đây dùng nó. Với vector ở trên, $$\sqrt{(1 + 4 + 9 + 36)/4} = \sqrt{12.5} = 3.536$$ và đầu ra là $$(0.283, 0.566, 0.849, 1.697)$$: đã được co giãn thang đo nhưng không được đưa về tâm.
+Nó rẻ hơn một chút và trong thực tế chạy tốt không kém; Llama và phần lớn các LLM gần đây dùng nó. Với vector ở trên, $$\sqrt{(1 + 4 + 9 + 36)/4} = \sqrt{12.5} = 3.536$$ và đầu ra là $$(0.283, 0.566, 0.849, 1.697)$$: đã được chuẩn hóa thang đo nhưng không bị trừ trung bình.
 
 ## MLP: độ rộng 4d, GELU và SwiGLU {#the-mlp-width-4d-gelu-and-swiglu}
-Lớp con attention trộn các token với nhau; MLP mới là nơi đặc trưng của từng token thực sự được biến đổi, và nó chứa phần lớn tham số. Một hình ảnh hữu ích: trong $$W_2\,\phi(W_1 z)$$, mỗi hàng trong $$d_{ff}$$ hàng của $$W_1$$ là một bộ dò mẫu ("key") áp lên token, và khi bộ dò $$j$$ bật, cột $$j$$ của $$W_2$$ (một "value") được cộng vào luồng residual. Độ rộng gốc $$d_{ff} = 4d$$ (2,048 khi $$d = 512$$) là một quy ước hoạt động tốt, không phải một định luật. GPT-2 và BERT dùng GELU, một phiên bản trơn của ReLU.
+Lớp con attention trộn các token với nhau; MLP mới là nơi đặc trưng của từng token thực sự được biến đổi, và nó chứa phần lớn tham số. Một hình ảnh hữu ích: trong $$W_2\,\phi(W_1 z)$$, mỗi hàng trong $$d_{ff}$$ hàng của $$W_1$$ là một bộ dò mẫu ("key") áp lên token, và khi bộ dò $$j$$ bật, cột $$j$$ của $$W_2$$ (một "value") được cộng vào luồng residual. Độ rộng gốc $$d_{ff} = 4d$$ (2,048 khi $$d = 512$$) là một quy ước chạy tốt, không phải một định luật. GPT-2 và BERT dùng GELU, một phiên bản trơn của ReLU.
 
 Phần lớn các LLM hiện nay (Llama, PaLM và nhiều mô hình khác) dùng một MLP **có cổng**, SwiGLU:
 
@@ -123,31 +123,31 @@ $$
 3 \, d \, d_{ff} = 8 d^2 \quad \Rightarrow \quad d_{ff} = \tfrac{8}{3} d .
 $$
 
-Llama 2 7B có $$d = 4096$$, nên $$\tfrac83 d \approx 10{,}923$$, được làm tròn lên thành $$d_{ff} = 11{,}008 = 43 \times 256$$ để các ma trận có kích thước hiệu quả.
+Llama 2 7B có $$d = 4096$$, nên $$\tfrac83 d \approx 10{,}923$$, được làm tròn lên thành $$d_{ff} = 11{,}008 = 43 \times 256$$ để kích thước ma trận thuận lợi cho phần cứng.
 
 Như vậy, một khối hiện đại (kiểu Llama) kết hợp tất cả những điều trên: pre-RMSNorm, attention với [[Positional Encoding|RoPE]] trên query và key cùng [[Attention|dùng chung key/value]] theo nhóm query (grouped-query), một MLP SwiGLU, và không có vector bias.
 
 ## Từ các khối đến một mô hình {#from-blocks-to-a-model}
 Token embedding cộng [[Positional Encoding]] → $$N$$ khối → LayerNorm cuối → một lớp tuyến tính ra kích thước từ vựng → [[Softmax]]. Ba họ mô hình dùng cùng một khối:
 
-- **Chỉ có decoder** (decoder-only; GPT, Llama): có mặt nạ nhân quả (causal mask), được huấn luyện để dự đoán token tiếp theo; đây là [[Language Model]] tiêu chuẩn. Mặt nạ là bắt buộc: không có nó, decoder có thể "dự đoán" token tiếp theo bằng cách nhìn thẳng vào nó, loss huấn luyện trông rất đẹp, nhưng văn bản sinh ra thì vô nghĩa.
-- **Chỉ có encoder** (encoder-only; BERT, ViT): không có mặt nạ, mọi token thấy mọi token khác; dùng cho phân loại và học biểu diễn. [[Vision Transformer]] coi một bức ảnh là một chuỗi các [[Embeddings|embedding]] của từng mảnh ảnh (patch) (một lựa chọn thay thế cho [[CNN|CNN]]), và [[Diffusion Models]] ngày càng dùng Transformer làm xương sống trên các mảnh ảnh.
+- **Chỉ có decoder** (decoder-only; GPT, Llama): có causal mask (mặt nạ nhân quả), được huấn luyện để dự đoán token tiếp theo; đây là [[Language Model]] tiêu chuẩn. Causal mask là bắt buộc: không có nó, decoder có thể "dự đoán" token tiếp theo bằng cách nhìn thẳng vào nó, loss huấn luyện trông rất đẹp, nhưng văn bản sinh ra thì vô nghĩa.
+- **Chỉ có encoder** (encoder-only; BERT, ViT): không có mask, mọi token thấy mọi token khác; dùng cho phân loại và học biểu diễn (representation learning). [[Vision Transformer]] coi một bức ảnh là một chuỗi các [[Embeddings|embedding]] của từng mảnh ảnh (patch) (một lựa chọn thay thế cho [[CNN]]), và [[Diffusion Models]] ngày càng dùng Transformer làm backbone xử lý các mảnh ảnh.
 - **Encoder–decoder** (mô hình gốc năm 2017, T5): decoder có thêm một lớp con cross-attention, với key và value lấy từ đầu ra của encoder; dùng cho dịch máy.
 
 Hình 2 là mô hình encoder–decoder gốc như được vẽ trong bài báo năm 2017.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-original-architecture.png" alt="Sơ đồ kiến trúc Transformer trong bài báo gốc. Cột trái, encoder: đầu vào đi qua input embedding, được cộng thêm positional encoding (ký hiệu sóng sin), rồi đến một hộp xám lặp lại N lần chứa Multi-Head Attention và Feed Forward, mỗi phần theo sau bởi Add & Norm có một mũi tên residual vòng qua. Cột phải, decoder: các đầu ra dịch sang phải một vị trí đi qua output embedding cộng positional encoding, rồi đến một hộp xám lặp lại N lần chứa Masked Multi-Head Attention, một Multi-Head Attention nhận thêm đầu ra của encoder, và Feed Forward, mỗi phần có Add & Norm. Trên cùng: Linear, Softmax và Output Probabilities." width="380" loading="lazy">
-<figcaption>Hình 2. Transformer gốc. Trái: encoder, N = 6 khối giống hệt nhau gồm multi-head self-attention và một MLP feed-forward, mỗi lớp con theo sau bởi Add &amp; Norm (post-norm, như trong Hình 1). Phải: decoder, các khối của nó có một lớp con self-attention có mặt nạ và một lớp con cross-attention lấy key và value từ đầu ra của encoder. Positional encoding dạng sin được cộng vào cả hai embedding, và một lớp tuyến tính cùng softmax cho ra xác suất token tiếp theo. Một mô hình decoder-only giữ lại cột bên phải, bỏ đi lớp con cross-attention.
+<figcaption>Hình 2. Transformer gốc. Trái: encoder, N = 6 khối giống hệt nhau gồm multi-head self-attention và một MLP feed-forward, mỗi lớp con theo sau bởi Add &amp; Norm (post-norm, như trong Hình 1). Phải: decoder, các khối của nó có một lớp con self-attention có mask (masked) và một lớp con cross-attention lấy key và value từ đầu ra của encoder. Positional encoding dạng sin được cộng vào cả hai embedding, và một lớp tuyến tính cùng softmax cho ra xác suất token tiếp theo. Một mô hình decoder-only giữ lại cột bên phải, bỏ đi lớp con cross-attention.
 <span class="nb-credit">Nguồn: Vaswani và cộng sự (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
 </figure>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat","on","the","mat"],"causal":true}'></div>
-<figcaption>Thử xem: trọng số attention bên trong một mô hình decoder-only. Khi bật mặt nạ nhân quả, mỗi hàng (một token query) chỉ phân bổ trọng số cho chính nó và các token đứng trước, nên mô hình không thể nhìn trộm token mà nó phải dự đoán. Tắt mặt nạ để thấy kiểu encoder-only (giống BERT), trong đó mọi token thấy mọi token khác.</figcaption>
+<figcaption>Thử xem: trọng số attention bên trong một mô hình decoder-only. Khi bật causal mask, mỗi hàng (một token query) chỉ phân bổ trọng số cho chính nó và các token đứng trước, nên mô hình không thể nhìn trộm token mà nó phải dự đoán. Tắt mask để thấy kiểu encoder-only (giống BERT), trong đó mọi token thấy mọi token khác.</figcaption>
 </figure>
 
-Việc huấn luyện chỉ đơn giản là cross-entropy với [[Adam|AdamW]] và một learning rate được làm nóng (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
+Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]], với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Sơ đồ một Transformer decoder-only trong lúc huấn luyện. Trái, các token start, It, takes, great, courage, to, let được ánh xạ thành word embedding. Giữa, một khối xám gồm masked self-attention và một MLP, mỗi phần có một phép cộng residual, lặp lại K lần. Phải, mỗi vị trí đi qua một lớp linear và softmax để ra một vector xác suất trên từ vựng (a, aardvark, abacus, ..., zero, zeta), với mục tiêu là từ tiếp theo: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
@@ -173,7 +173,7 @@ Số đếm chính xác cho một khối của mô hình base gốc, $$d = 512$$
 
 Quy tắc ước lượng cho $$12 \cdot 512^2 = 3{,}145{,}728$$, sai lệch dưới 0.2%. MLP chiếm khoảng hai phần ba khối, và số tham số không phụ thuộc vào độ dài chuỗi $$n$$ (chỉ lượng tính toán mới phụ thuộc: tính toán và bộ nhớ của attention tăng theo $$n^2$$). 6 lớp encoder của mô hình base chứa $$6 \times 3{,}152{,}384 \approx 18.9$$ triệu tham số.
 
-**GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 khối, từ vựng 50,257, context 1,024): cùng công thức đó cho 7,087,872 mỗi khối và 85,054,464 cho 12 khối. Cộng thêm 38,597,376 tham số token embedding, 786,432 tham số position embedding được học và 1,536 cho LayerNorm cuối: **124,439,808**, chính là mô hình "124M" (lớp đầu ra dùng lại ma trận token embedding, nên không thêm tham số nào). Quy tắc $$12 N d^2 + V d$$ cho 123.5M.
+**GPT-2 small** ($$d = 768$$, $$d_{ff} = 3072$$, 12 khối, từ vựng 50,257, ngữ cảnh 1,024): cùng công thức đó cho 7,087,872 mỗi khối và 85,054,464 cho 12 khối. Cộng thêm 38,597,376 tham số token embedding, 786,432 tham số position embedding được học và 1,536 cho LayerNorm cuối: **124,439,808**, chính là mô hình "124M" (lớp đầu ra dùng lại ma trận token embedding, nên không thêm tham số nào). Quy tắc $$12 N d^2 + V d$$ cho 123.5M.
 
 **Llama 2 7B** (một khối hiện đại: $$d = 4096$$, 32 khối, SwiGLU với $$d_{ff} = 11{,}008$$, RMSNorm, không có bias, từ vựng 32,000, ma trận đầu vào và đầu ra riêng biệt):
 

@@ -17,7 +17,7 @@ Code thông thường hỏng một cách ồn ào: một chỉ số sai sẽ né
 
 - Nếu đầu vào được chuẩn hóa với giá trị trung bình sai, bias của lớp đầu tiên sẽ học cách bù lại, được một phần.
 - Nếu một phần tư số nhãn bị xáo lệch so với ảnh, mô hình sẽ khớp ba phần tư còn lại và đạt accuracy thấp hơn.
-- Nếu phép tăng cường dữ liệu (augmentation) lật ảnh trong khi nhiệm vụ là phân biệt trái với phải, mô hình sẽ học cách bỏ qua đúng tín hiệu mà nó cần.
+- Nếu augmentation (tăng cường dữ liệu) lật ảnh trong khi nhiệm vụ là phân biệt trái với phải, mô hình sẽ học cách bỏ qua đúng tín hiệu mà nó cần.
 - Nếu mô hình ngôn ngữ thiếu causal mask, mọi vị trí đều nhìn thấy token mà nó phải dự đoán, và loss huấn luyện giảm nhanh, giảm sâu. Trông như một lần chạy tuyệt vời.
 
 Trong mọi trường hợp trên, đường cong loss đều trông hợp lý. Vì vậy bạn không thể debug bằng cách xem loss có giảm hay không. Bạn phải kiểm tra *những điều có thể dự đoán trước*: loss ở bước 0 phải bằng bao nhiêu, một tập dữ liệu rất nhỏ phải học thuộc được, một con số baseline đã biết phải tái tạo được. Một phép kiểm tra thất bại sẽ chỉ đúng chỗ cần tìm. Hình 1 đưa ra một trình tự hiệu quả, đi từ phép kiểm tra rẻ nhất đến đắt nhất.
@@ -82,7 +82,7 @@ Trong mọi trường hợp trên, đường cong loss đều trông hợp lý. 
 
 ## Nhìn vào những gì mô hình thực sự thấy {#look-at-what-the-model-actually-sees}
 
-Phần lớn bug khi huấn luyện là bug dữ liệu, và cách đáng tin cậy duy nhất để tìm ra chúng là nhìn vào dữ liệu *tại đúng điểm nó đi vào mô hình*: sau khi đã nạp, giải mã, cắt, augmentation và chuẩn hóa, tức chính tensor được truyền vào `forward`. Vẽ các file trên đĩa ra xem thì không tính, vì bug thường nằm ở đoạn code giữa đĩa và mô hình.
+Phần lớn bug khi huấn luyện là bug dữ liệu, và cách đáng tin cậy duy nhất để tìm ra chúng là nhìn vào dữ liệu *tại đúng điểm nó đi vào mô hình*: sau khi đã nạp, giải mã, cắt, augmentation và chuẩn hóa, tức chính tensor được truyền vào `forward`. Xem các file trên đĩa thì chưa đủ, vì bug thường nằm ở đoạn code giữa đĩa và mô hình.
 
 Lấy một batch, đảo ngược phép chuẩn hóa, rồi hiển thị từng mẫu cùng nhãn của nó. Hãy kiểm tra:
 
@@ -140,7 +140,7 @@ Nếu không làm được, đó là bug, chứ không phải vấn đề siêu 
 - gradient bị đặt về 0 sai chỗ, hoặc không bao giờ được đặt về 0, nên nó cứ cộng dồn mãi;
 - learning rate quá nhỏ hoặc quá lớn.
 
-Khi một batch đã chạy đúng, hãy tăng dần lượng dữ liệu theo từng bậc: một batch, rồi vài trăm mẫu, rồi toàn bộ tập. Mỗi bậc phải cư xử đúng như mong đợi: vài trăm mẫu cũng phải được học thuộc, còn toàn bộ tập phải cho loss huấn luyện giảm đều và loss validation đi theo nó.
+Khi một batch đã chạy đúng, hãy tăng dần lượng dữ liệu theo từng bậc: một batch, rồi vài trăm mẫu, rồi toàn bộ tập. Ở mỗi bậc, kết quả phải đúng như mong đợi: vài trăm mẫu cũng phải được học thuộc, còn toàn bộ tập phải cho loss huấn luyện giảm đều và loss validation đi theo nó.
 
 Một phép kiểm tra đi kèm hữu ích là **kiểm tra với nhãn ngẫu nhiên**. Thay nhãn bằng nhãn ngẫu nhiên rồi huấn luyện. Một mạng lớn vẫn có thể học thuộc tập huấn luyện, nhưng accuracy trên validation phải ở mức đoán mò. Nếu accuracy validation cao hơn mức đoán mò khi dùng nhãn ngẫu nhiên, thông tin đang rò rỉ từ tập huấn luyện sang tập validation (mẫu trùng lặp, cùng một người dùng hay bệnh nhân xuất hiện ở cả hai phía). Xem [[Train, Validation and Test Sets]] về rò rỉ dữ liệu.
 
@@ -156,7 +156,7 @@ có sai số bậc $$h^2$$, trong khi sai phân một phía $$\big(f(x+h) - f(x)
 
 ## Các tín hiệu cần theo dõi trong lúc chạy {#signals-to-watch-during-a-run}
 
-Khi pipeline đã đúng, những vấn đề còn lại thuộc về tối ưu hóa: learning rate, warmup, độ chính xác số. Vài con số, ghi lại sau mỗi vài bước, sẽ cho thấy các vấn đề này trước khi loss kịp lộ ra.
+Khi pipeline đã đúng, những vấn đề còn lại thuộc về tối ưu hóa: learning rate, warmup, độ chính xác số. Vài con số, ghi lại sau mỗi vài bước, sẽ cho thấy các vấn đề này trước khi chúng lộ ra trên đường loss.
 
 **Loss huấn luyện và loss validation.** Loss trên mini-batch rất nhiễu ([[Stochastic Gradient Descent]] giải thích lý do), nên hãy vẽ trung bình trượt. Loss validation *thấp hơn* loss huấn luyện là chuyện thường gặp và vô hại khi dropout hay augmentation chỉ bật trong lúc huấn luyện. Còn một loss validation bỗng tốt hơn loss huấn luyện rất nhiều, hay một mô hình đạt điểm vượt xa các kết quả đã công bố, thì thường là do rò rỉ dữ liệu hơn là do thiên tài.
 
@@ -176,7 +176,7 @@ $$
 
 trong đó $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình bình phương các phần tử. Với $$\eta = 3 \times 10^{-4}$$ và trọng số có RMS 0.02, tỷ lệ này là 0.015 mỗi bước, và đây là một cận trên: gradient nhiễu khiến $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ nhỏ hơn 1 khá nhiều. Tỷ lệ này hữu ích nhất khi xem *theo từng lớp*: một lớp có tỷ lệ gấp 100 lần các lớp khác (thường là lớp embedding hoặc lớp đầu ra) chính là nơi sự mất ổn định bắt đầu.
 
-**Thống kê activation.** Trung bình và độ lệch chuẩn của đầu ra mỗi lớp, tỷ lệ ReLU bằng 0 trên cả batch ("chết"), tỷ lệ đơn vị tanh hoặc sigmoid bão hòa gần ±1, logit lớn nhất. [[Initialization and Normalization]] giải thích giá trị thế nào là khỏe mạnh: độ lệch chuẩn cỡ 1, không tăng hay giảm theo độ sâu. Trong Transformer, hãy theo dõi logit attention $$q^\top k / \sqrt{d}$$ và logit đầu ra: một xu hướng tăng đều đặn là dấu hiệu báo trước phân kỳ đã được biết đến.
+**Thống kê activation.** Trung bình và độ lệch chuẩn của đầu ra mỗi lớp, tỷ lệ ReLU bằng 0 trên cả batch ("chết"), tỷ lệ đơn vị tanh hoặc sigmoid bão hòa gần ±1, logit lớn nhất. [[Initialization and Normalization]] giải thích giá trị thế nào là khỏe mạnh: độ lệch chuẩn cỡ 1, không tăng hay giảm theo độ sâu. Trong Transformer, hãy theo dõi logit attention $$q^\top k / \sqrt{d}$$ và logit đầu ra: một xu hướng tăng đều đặn là dấu hiệu quen thuộc báo trước sự phân kỳ.
 
 **Chế độ đánh giá.** Một mô hình làm tốt ở chế độ huấn luyện nhưng kém ở chế độ đánh giá thường gặp vấn đề với [[Batch Normalization]]: thống kê trượt (running statistics) của nó khác với thống kê của batch. Điều này xảy ra khi mỗi batch chỉ chứa mẫu từ một nguồn duy nhất, chẳng hạn mọi khung hình của một video, hay mọi mảnh cắt của một ảnh lớn. Khi đó thống kê của batch mô tả ánh sáng và màu sắc của nguồn đó, nên mô hình học cách dựa vào chúng, còn các trung bình trượt dùng lúc đánh giá thì không mô tả nguồn nào cả. Hãy trộn nhiều nguồn trong một batch, hoặc dùng một phép chuẩn hóa không phụ thuộc vào batch (layer normalization hoặc group normalization).
 
@@ -201,11 +201,11 @@ Hình 2 phác họa các dạng này dưới dạng đường cong loss, đúng 
 <figcaption>Thử xem: hàm loss ½(x² + 10y²) có hai độ cong là 1 và 10, nên giới hạn ổn định là η &lt; 2/10 = 0.2. Với η = 0.21, theo hướng dốc (y) mỗi bước lại vượt quá xa hơn và phân kỳ, trong khi theo hướng thoải (x) vẫn đang hội tụ chậm. Hạ η xuống 0.19: tọa độ y giờ đi zig-zag nhưng hội tụ. Độ cong lớn nhất đặt ra giới hạn, rồi độ cong nhỏ nhất quyết định bạn tiến chậm đến mức nào.</figcaption>
 </figure>
 
-Đây cũng là lý do một lần chạy có thể phân kỳ muộn. Độ sắc $$\lambda_{\max}$$ không cố định trong suốt quá trình huấn luyện; nó có thể tăng dần cho đến khi chạm giới hạn ổn định ứng với $$\eta$$ hiện tại. Warmup tồn tại cũng vì lý do này, ở giai đoạn đầu huấn luyện (xem [[Stochastic Gradient Descent]]). Còn chọn $$\eta$$ ngay từ đầu như thế nào là chủ đề của [[Hyperparameter Tuning]].
+Đây cũng là lý do một lần chạy có thể phân kỳ muộn. Độ sắc (sharpness) $$\lambda_{\max}$$ không cố định trong suốt quá trình huấn luyện; nó có thể tăng dần cho đến khi chạm giới hạn ổn định ứng với $$\eta$$ hiện tại. Warmup tồn tại cũng vì lý do này, ở giai đoạn đầu huấn luyện (xem [[Stochastic Gradient Descent]]). Còn chọn $$\eta$$ ngay từ đầu như thế nào là chủ đề của [[Hyperparameter Tuning]].
 
 ## Truy tìm NaN {#nan-hunting}
 
-Một NaN ("not a number", không phải là số) trong loss không phải là một hỏng hóc từ từ: chỉ một NaN trong một tham số là đủ biến mọi đầu ra về sau thành NaN. Giá trị không hữu hạn đầu tiên mới là thứ cần tìm, vì mọi thứ phía sau chỉ là hệ quả.
+Một NaN ("not a number", không phải là số) trong loss không làm hỏng mọi thứ từ từ: chỉ một NaN trong một tham số là đủ biến mọi đầu ra về sau thành NaN. Giá trị không hữu hạn đầu tiên mới là thứ cần tìm, vì mọi thứ phía sau chỉ là hệ quả.
 
 **NaN và vô cực đến từ đâu.** Theo [[Numerical Stability]] và [[Floating-Point Numbers]]:
 
@@ -226,7 +226,7 @@ Một NaN ("not a number", không phải là số) trong loss không phải là 
 
 Các lần chạy lớn, nhất là pretraining Transformer, có một kiểu hỏng đặc trưng: loss đang giảm êm thì bỗng vọt lên chỉ trong vài bước. Đôi khi nó hồi phục sau vài trăm bước. Đôi khi nó không bao giờ quay lại đường cong cũ, hoặc phân kỳ thành NaN.
 
-Các nguyên nhân thường gặp, xếp gần đúng theo mức độ thường là đáp án:
+Các nguyên nhân thường gặp, xếp gần đúng từ hay gặp nhất:
 
 - **Learning rate ở sát giới hạn ổn định**: learning rate đỉnh quá cao, hoặc warmup quá ngắn.
 - **Một batch xấu**: dữ liệu bị hỏng hoặc lặp lại cực nhiều, một chuỗi dài bất thường, một nguồn dữ liệu bị lấy mẫu quá nhiều. Nếu đỉnh nhọn xuất hiện ở cùng một bước trong hai lần chạy có cùng thứ tự dữ liệu nhưng khác seed, hãy nghi ngờ dữ liệu.

@@ -14,7 +14,7 @@ aliases: [Embedding, Word Embeddings]
 ## Từ vector one-hot đến vector học được {#from-one-hot-vectors-to-learned-vectors}
 Cách đơn giản nhất để đưa từ "cat" (con mèo) vào mạng là dùng vector **one-hot**: một vector dài bằng kích thước bộ từ vựng, toàn số 0, chỉ có một số 1 ở vị trí của "cat". Cách này chạy được, nhưng không nói gì về nghĩa: "cat" và "dog" khác nhau đúng bằng "cat" và "banana" (mọi cặp vector one-hot đều trực giao với nhau).
 
-Embedding thì khác: nó cho mỗi từ một vector ngắn và dày đặc, chẳng hạn 300 hay 4096 số, với các giá trị được *học*. Quá trình huấn luyện đẩy những từ xuất hiện trong ngữ cảnh giống nhau ("I fed my ___", tôi cho ___ ăn) về phía các vector giống nhau. Nhờ vậy nghĩa của từ trở thành hình học: từ giống nhau thì nằm gần nhau, và một số quan hệ trở thành hướng (bước đi từ "man" đến "woman" gần giống bước đi từ "king" đến "queen").
+Embedding thì khác: nó cho mỗi từ một vector ngắn và đặc (dense, hầu hết phần tử khác 0), chẳng hạn 300 hay 4096 số, với các giá trị được *học*. Quá trình huấn luyện đẩy những từ xuất hiện trong ngữ cảnh giống nhau ("I fed my ___", tôi cho ___ ăn) về phía các vector giống nhau. Nhờ vậy nghĩa của từ được thể hiện bằng hình học: từ giống nhau thì nằm gần nhau, và một số quan hệ trở thành hướng (bước đi từ "man" đến "woman" gần giống bước đi từ "king" đến "queen").
 
 ## Embedding là một bảng tra cứu {#an-embedding-is-a-lookup-table}
 Với bộ từ vựng gồm $$V$$ phần tử và số chiều embedding $$d$$, lớp embedding chỉ là một ma trận
@@ -68,10 +68,10 @@ $$
 <figcaption>Hình 1. Các embedding từ đơn giản: mỗi từ được gán một vector 7 đặc trưng (royal, person, male, animal, pet, fruit, sweet: hoàng gia, người, nam, động vật, thú cưng, trái cây, ngọt) cộng thêm một chút nhiễu, rồi được chiếu xuống 2 chiều bằng PCA. Người, động vật và trái cây tạo thành các cụm riêng, và bước man → woman gần như song song với king → queen. Các embedding học được trong thực tế cũng cho thấy những hiệu ứng như vậy, nhưng trong hàng trăm chiều.</figcaption>
 </figure>
 
-Các bước song song trong Hình 1 chính là hiệu ứng nổi tiếng *king − man + woman ≈ queen*. Đừng diễn giải nó quá mức: nó đúng với một số quan hệ và một số embedding; đây là một minh họa ấn tượng, không phải một quy luật đáng tin cậy.
+Các bước song song trong Hình 1 chính là hiệu ứng nổi tiếng *king − man + woman ≈ queen*. Đừng suy diễn quá nhiều từ nó: nó chỉ đúng với một số quan hệ và một số embedding; đây là một minh họa ấn tượng, không phải một quy luật đáng tin cậy.
 
 ## Hình học này từ đâu mà có {#where-the-geometry-comes-from}
-Vì sao huấn luyện lại đặt "cat" cạnh "dog"? Câu trả lời là *giả thuyết phân bố* (distributional hypothesis): những từ xuất hiện trong ngữ cảnh giống nhau thường có nghĩa giống nhau ("you shall know a word by the company it keeps", muốn biết một từ, hãy xem nó hay đi cùng những từ nào). Gradient descent biến điều đó thành hình học, và word2vec cho thấy cơ chế này rõ ràng nhất.
+Vì sao huấn luyện lại đặt "cat" cạnh "dog"? Câu trả lời là *giả thuyết phân bố* (distributional hypothesis): những từ xuất hiện trong ngữ cảnh giống nhau thường có nghĩa giống nhau ("you shall know a word by the company it keeps", muốn biết một từ, hãy xem nó hay đi cùng những từ nào). Gradient descent biến điều đó thành hình học, và word2vec là nơi thấy rõ cơ chế này nhất.
 
 **Skip-gram với negative sampling.** Mỗi từ $$w$$ có hai vector: $$v_w$$ (dùng khi nó là từ trung tâm) và $$u_w$$ (dùng khi nó là từ ngữ cảnh). Với mỗi cặp $$(w, c)$$ xuất hiện cách nhau không quá vài từ, cùng $$k$$ từ "âm" (negative) ngẫu nhiên $$n_1, \dots, n_k$$, loss là
 
@@ -95,7 +95,7 @@ Skip-gram là một trong hai mô hình của bài báo word2vec gốc (Hình 2)
 <span class="nb-credit">Nguồn: Mikolov, Chen, Corrado and Dean (2013), <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**Cùng cơ chế đó trong mô hình ngôn ngữ.** Lớp đầu ra chấm điểm token $$j$$ bằng $$e_j^\top h_t$$, trong đó $$h_t$$ tóm tắt ngữ cảnh. Với softmax và cross-entropy, gradient cho hàng $$e_j$$ là $$(p_j - y_j)\, h_t$$ (xác suất dự đoán trừ xác suất thật, xem [[Softmax]]): hàng của token đúng dịch về phía vector ngữ cảnh $$h_t$$, còn mọi hàng khác dịch ra xa, tỉ lệ với xác suất mà chúng đã nhận sai. Những token được dự đoán từ các ngữ cảnh giống nhau rốt cuộc sẽ có các hàng giống nhau. Giữa các phương pháp, chỉ có khái niệm ngữ cảnh là thay đổi: word2vec dùng một cửa sổ gồm các từ lân cận, mô hình ngôn ngữ dùng toàn bộ phần văn bản phía trước, còn mô hình contrastive (như CLIP) dùng bức ảnh tương ứng. Hình 3 cho thấy kết quả trong một mô hình nhỏ ở mức ký tự.
+**Cùng cơ chế đó trong mô hình ngôn ngữ.** Lớp đầu ra chấm điểm token $$j$$ bằng $$e_j^\top h_t$$, trong đó $$h_t$$ tóm tắt ngữ cảnh. Với softmax và cross-entropy, gradient cho hàng $$e_j$$ là $$(p_j - y_j)\, h_t$$ (xác suất dự đoán trừ xác suất thật, xem [[Softmax]]): hàng của token đúng dịch về phía vector ngữ cảnh $$h_t$$, còn mọi hàng khác dịch ra xa, tỉ lệ với xác suất mà mô hình đã gán nhầm cho chúng. Những token được dự đoán từ các ngữ cảnh giống nhau rốt cuộc sẽ có các hàng giống nhau. Giữa các phương pháp, chỉ có định nghĩa "ngữ cảnh" là khác nhau: word2vec dùng một cửa sổ gồm các từ lân cận, mô hình ngôn ngữ dùng toàn bộ phần văn bản phía trước, còn mô hình contrastive (như CLIP) dùng bức ảnh tương ứng. Hình 3 cho thấy kết quả trong một mô hình nhỏ ở mức ký tự.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Biểu đồ phân tán gồm 27 điểm có nhãn, là 26 chữ cái thường và một dấu chấm, đặt tại tọa độ embedding 2 chiều học được. Các nguyên âm a, e, i, o và u nằm cạnh nhau ở tận cùng bên trái; q nằm riêng ở tận cùng bên phải, g nằm riêng ở trên cùng, và dấu chấm ở gần đáy." width="400" loading="lazy">
@@ -104,19 +104,19 @@ Skip-gram là một trong hai mô hình của bài báo word2vec gốc (Hình 2)
 </figure>
 
 ## Embedding tĩnh và embedding theo ngữ cảnh {#static-versus-contextual-embeddings}
-Bảng embedding cho mỗi token *một* vector duy nhất, bất kể ngữ cảnh. "bank" trong "river bank" (bờ sông) và trong "bank account" (tài khoản ngân hàng) nhận cùng một hàng, là sự pha trộn của cả hai nghĩa. Đó là embedding **tĩnh** (static).
+Bảng embedding cho mỗi token *một* vector duy nhất, bất kể ngữ cảnh. "bank" trong "river bank" (bờ sông) và trong "bank account" (tài khoản ngân hàng) nhận cùng một hàng, pha trộn cả hai nghĩa. Đó là embedding **tĩnh** (static).
 
 Bên trong một [[Transformer]], các lớp phía trên bảng embedding sửa được điều này: [[Attention]] trộn thông tin từ các token xung quanh vào từng vị trí, nên sau vài lớp, trạng thái ẩn (hidden state) của "bank" trong hai câu sẽ khác nhau. Các trạng thái ẩn này là embedding **theo ngữ cảnh** (contextual), và chính chúng là thứ các hệ thống hiện đại dùng làm biểu diễn. Để có một vector cho cả một đoạn văn bản (chẳng hạn để tìm kiếm), người ta gộp (pool) các trạng thái ẩn (ví dụ lấy trung bình) hoặc đọc trạng thái của một token đặc biệt, và thường fine-tune mô hình bằng [[Contrastive Learning]] để các văn bản giống nhau nằm gần nhau.
 
 ## Embedding trong mô hình ngôn ngữ {#embeddings-in-language-models}
-Mô hình ngôn ngữ thường embed các **token** (các mảnh dưới mức từ) chứ không phải cả từ, và nhiều mô hình gắn (tie) lớp đầu ra với $$E$$: điểm của token tiếp theo $$j$$ là tích vô hướng giữa trạng thái ẩn cuối cùng và hàng $$j$$ của $$E$$.
+Mô hình ngôn ngữ thường embed các **token** (các mảnh nhỏ hơn từ) chứ không phải cả từ, và nhiều mô hình dùng lại chính $$E$$ làm trọng số của lớp đầu ra: điểm của token tiếp theo $$j$$ là tích vô hướng giữa trạng thái ẩn cuối cùng và hàng $$j$$ của $$E$$.
 
-Việc dùng chung trọng số này (weight tying) giúp tiết kiệm tham số, điều quan trọng vì bảng embedding rất lớn. Một bộ từ vựng 50,000 token với $$d = 768$$ có $$50{,}000 \times 768 = 38.4$$ triệu tham số embedding, khoảng 154 MB ở dạng số thực 32-bit. Trong các mô hình ngôn ngữ nhỏ, bảng embedding có thể chiếm tới một phần ba tổng số tham số.
+Việc dùng chung trọng số này (weight tying) giúp tiết kiệm tham số, và điều đó quan trọng vì bảng embedding rất lớn. Một bộ từ vựng 50,000 token với $$d = 768$$ có $$50{,}000 \times 768 = 38.4$$ triệu tham số embedding, khoảng 154 MB ở dạng số thực 32-bit. Trong các mô hình ngôn ngữ nhỏ, bảng embedding có thể chiếm tới một phần ba tổng số tham số.
 
 ## Láng giềng gần nhất: tìm kiếm, truy xuất và không gian chung {#nearest-neighbours-search-retrieval-and-shared-spaces}
 Khi các phần tử đã nằm trong cùng một không gian vector, bài toán "tìm phần tử giống" trở thành "tìm vector gần nhất". Các hệ thống truy xuất và gợi ý embed cả truy vấn lẫn phần tử vào một không gian, rồi trả về [[k-Nearest Neighbors|các láng giềng gần nhất]] theo [[Cosine Similarity|độ tương đồng cosine]]. [[Contrastive Learning]] huấn luyện embedding mà không cần nhãn, bằng cách kéo các cặp khớp nhau lại gần nhau; [[CLIP]] đặt ảnh và chú thích ảnh vào cùng một không gian embedding chung.
 
-Có một lưu ý áp dụng ở mọi nơi: embedding học từ văn bản sẽ hấp thụ các mối liên tưởng có trong văn bản đó, kể cả những định kiến xã hội, và phép tìm láng giềng gần nhất sẽ tái hiện chúng một cách trung thành.
+Có một lưu ý áp dụng ở mọi nơi: embedding học từ văn bản sẽ hấp thụ các mối liên tưởng có trong văn bản đó, kể cả những định kiến xã hội, và phép tìm láng giềng gần nhất sẽ tái hiện y nguyên chúng.
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng và ghi chú đầu tiên về vector từ và word2vec.

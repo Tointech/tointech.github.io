@@ -29,7 +29,7 @@ Hãy bắt đầu từ chỗ mọi thứ đều rõ ràng. Với một điểm s
 
 ### Saliency map cho mạng sâu {#saliency-maps-for-deep-networks}
 
-Với một mạng sâu có điểm số lớp $$f_c(x)$$ (thường là logit, trước [[Softmax]]), **saliency map** là gradient $$\nabla_x f_c(x)$$, tính bằng một lượt lan truyền ngược ([[Backpropagation]]), rồi hiển thị bằng giá trị tuyệt đối tại từng pixel. Nó là xấp xỉ tuyến tính của mạng quanh $$x$$, tức một [[Taylor Series|khai triển Taylor]] bậc nhất: những pixel nào, khi bị đẩy nhẹ, sẽ làm điểm số thay đổi nhiều nhất.
+Với một mạng sâu có điểm số lớp $$f_c(x)$$ (thường là logit, trước [[Softmax]]), **saliency map** là gradient $$\nabla_x f_c(x)$$, tính bằng một lượt [[Backpropagation|backpropagation]], rồi hiển thị bằng giá trị tuyệt đối tại từng pixel. Nó là xấp xỉ tuyến tính của mạng quanh $$x$$, tức một [[Taylor Series|khai triển Taylor]] bậc nhất: những pixel nào, khi bị đẩy nhẹ, sẽ làm điểm số thay đổi nhiều nhất.
 
 Cái nhìn cục bộ đó cũng chính là điểm yếu của nó. Gradient đo độ nhạy tại một điểm, chứ không đo đóng góp. Lấy điểm số $$f(x_1, x_2) = \min(1, x_1 + x_2)$$, một đơn vị giống ReLU bão hòa ở mức 1, tại đầu vào $$x = (1, 1)$$. Điểm số bằng 1, và cả hai đặc trưng đều góp phần tạo ra nó: tại $$x = (0, 0)$$ điểm số sẽ là 0. Nhưng tại $$x$$ hàm số phẳng, nên gradient bằng $$(0, 0)$$ và saliency map bảo rằng chẳng có gì quan trọng. Mạng sâu đầy những đơn vị bão hòa (một [[Softmax|softmax]] rất tự tin, các ReLU bị tắt), nên gradient thô thường nhiễu và hay bỏ sót những đặc trưng quan trọng.
 
@@ -118,7 +118,7 @@ Trong thực tế, tích phân được tính bằng một tổng Riemann trên 
 
 ### Làm mượt và class activation map {#smoothing-and-class-activation-maps}
 
-Hai phương pháp phổ biến khác chấp nhận hy sinh một chút tính nguyên tắc để đổi lấy độ ổn định. **SmoothGrad** lấy trung bình gradient trên nhiều bản sao có nhiễu $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, nhờ đó loại bỏ phần lớn nhiễu tần số cao trong bản đồ gradient thô. **Grad-CAM** (Selvaraju và cộng sự) làm việc ở lớp tích chập cuối cùng của một [[Convolutional Neural Networks|CNN]] thay vì ở các pixel. Với các feature map $$A^k$$ (kênh $$k$$, vị trí không gian $$(i, j)$$), mỗi kênh nhận một trọng số bằng trung bình theo không gian của gradient điểm số lớp,
+Hai phương pháp phổ biến khác chấp nhận kém chặt chẽ về lý thuyết một chút để đổi lấy độ ổn định. **SmoothGrad** lấy trung bình gradient trên nhiều bản sao có nhiễu $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, nhờ đó loại bỏ phần lớn nhiễu tần số cao trong bản đồ gradient thô. **Grad-CAM** (Selvaraju và cộng sự) làm việc ở lớp tích chập cuối cùng của một [[Convolutional Neural Networks|CNN]] thay vì ở các pixel. Với các feature map $$A^k$$ (kênh $$k$$, vị trí không gian $$(i, j)$$), mỗi kênh nhận một trọng số bằng trung bình theo không gian của gradient điểm số lớp,
 
 $$
 \alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,
@@ -147,7 +147,7 @@ Vượt qua các phép kiểm tra này là điều kiện cần, chưa phải đ
 
 ## Bản đồ attention không phải là lời giải thích {#attention-maps-are-not-explanations}
 
-Rất dễ bị cám dỗ đọc trọng số attention như một lời giải thích: chúng dương, có tổng bằng một, và tính ra miễn phí. Với một lớp attention pooling đơn lẻ, như trong MIL dựa trên attention, trọng số $$a_k$$ đúng là tỷ phần của instance $$k$$ trong vector đã gộp, và heatmap của nó có giá trị thông tin ([[Multiple Instance Learning]] bàn về những điều cần thận trọng). Nhưng trong một [[Transformer]] sâu, cách đọc này không còn đứng vững, vì nhiều lý do:
+Người ta rất dễ đọc trọng số attention như một lời giải thích: chúng dương, có tổng bằng một, và tính ra miễn phí. Với một lớp attention pooling đơn lẻ, như trong MIL dựa trên attention, trọng số $$a_k$$ đúng là tỷ phần của instance $$k$$ trong vector đã gộp, và heatmap của nó có giá trị thông tin ([[Multiple Instance Learning]] bàn về những điều cần thận trọng). Nhưng trong một [[Transformer]] sâu, cách đọc này không còn đứng vững, vì nhiều lý do:
 
 - **Token đã bị trộn.** Sau lớp đầu tiên, vị trí $$j$$ không còn chỉ chứa token $$j$$; [[Attention|attention]] và luồng residual đã trộn thông tin từ các vị trí khác vào. Một trọng số trên vị trí $$j$$ ở lớp 10 là trọng số trên một hỗn hợp.
 - **Giá trị (value) cũng quan trọng.** Đầu ra là $$\sum_j \alpha_{ij} v_j$$. Một trọng số lớn đặt lên một vector value có chuẩn rất nhỏ thì đóng góp ít; một trọng số nhỏ đặt lên một vector lớn lại có thể áp đảo.
@@ -164,9 +164,9 @@ Rất dễ bị cám dỗ đọc trọng số attention như một lời giải 
 
 ## Thăm dò biểu diễn bằng probe {#probing-representations}
 
-Attribution nhìn vào đầu vào. **Probing** (thăm dò) nhìn vào các trạng thái ẩn. Hãy đóng băng mạng, thu thập activation $$h(x)$$ của một lớp trên một tập dữ liệu có gán nhãn cho một thuộc tính nào đó (từ loại, loại vật thể, chiếc máy ảnh đã chụp tấm ảnh), rồi huấn luyện một bộ phân loại nhỏ, thường là tuyến tính, để dự đoán thuộc tính đó từ $$h(x)$$. Accuracy cao nghĩa là thuộc tính đó **giải mã được bằng mô hình tuyến tính** (linearly decodable) từ lớp ấy. Linear probing cũng là cách chuẩn để đánh giá các encoder [[Self-Supervised Learning|tự giám sát]] ([[Contrastive Learning]]).
+Attribution nhìn vào đầu vào. **Probing** (thăm dò) nhìn vào các trạng thái ẩn. Hãy đóng băng mạng, thu thập activation $$h(x)$$ của một lớp trên một tập dữ liệu có gán nhãn cho một thuộc tính nào đó (từ loại, loại vật thể, chiếc máy ảnh đã chụp tấm ảnh), rồi huấn luyện một bộ phân loại nhỏ, thường là tuyến tính, để dự đoán thuộc tính đó từ $$h(x)$$. Accuracy cao nghĩa là thuộc tính đó **giải mã được bằng mô hình tuyến tính** (linearly decodable) từ lớp ấy. Linear probing cũng là cách chuẩn để đánh giá các encoder [[Self-Supervised Learning|self-supervised]] ([[Contrastive Learning]]).
 
-Có hai điều cần thận trọng để probe giữ được tính trung thực.
+Có hai điều cần lưu ý để kết luận rút ra từ probe không bị sai lệch.
 
 - **Probe có thể tự làm hết việc.** Một probe phi tuyến mạnh có thể học được nhiệm vụ từ gần như bất kỳ biểu diễn giàu thông tin nào. Hewitt và Liang (2019) đề xuất **control task** (nhiệm vụ đối chứng): gán cho mỗi loại đầu vào một nhãn ngẫu nhiên rồi xem cùng probe đó học được tốt đến đâu. **Độ chọn lọc (selectivity)**, tức accuracy của probe trên nhiệm vụ thật trừ đi accuracy trên nhiệm vụ đối chứng, tách bạch điều biểu diễn thực sự mã hóa với điều probe tự học thuộc. Hãy ưu tiên probe tuyến tính và báo cáo selectivity hoặc một baseline với mạng ngẫu nhiên.
 - **Giải mã được không có nghĩa là được dùng.** Một thuộc tính có thể hiện diện trong một lớp mà mô hình không hề dựa vào nó. Một probe thường dự đoán được nguồn dữ liệu (máy ảnh nào, bệnh viện nào, trang web nào) từ embedding của ảnh; đó là một dấu hiệu cảnh báo đáng biết ([[Distribution Shift]]), nhưng nó không chứng minh rằng bộ phân loại dùng thông tin về nguồn. Chỉ có **can thiệp** (intervention) mới cho thấy thông tin có được dùng hay không: loại bỏ hướng mà probe tìm ra khỏi các activation (chiếu nó ra ngoài) rồi kiểm tra xem dự đoán ở phía sau có thay đổi không.
@@ -183,9 +183,9 @@ và **điểm TCAV** là tỷ lệ các đầu vào thuộc lớp $$k$$ có $$S_
 
 ## Diễn giải cơ chế {#mechanistic-interpretability}
 
-Mechanistic interpretability (diễn giải cơ chế) đòi hỏi tìm ra chính thuật toán, tức là dịch ngược mạng giống như dịch ngược một chương trình đã biên dịch. Phần lớn lĩnh vực này dựa trên vài ý tưởng chính.
+Mechanistic interpretability (diễn giải cơ chế) nhắm tới việc tìm ra chính thuật toán, tức là dịch ngược mạng giống như dịch ngược một chương trình đã biên dịch. Phần lớn lĩnh vực này dựa trên vài ý tưởng chính.
 
-**Đặc trưng là những hướng.** Giả thuyết làm việc là mạng biểu diễn các thuộc tính có ý nghĩa dưới dạng các hướng trong không gian activation (gọi là **giả thuyết biểu diễn tuyến tính**, linear representation hypothesis), và activation của một lớp xấp xỉ một tổng thưa của các hướng đặc trưng đang hoạt động.
+**Đặc trưng là những hướng.** Giả thuyết đang được dùng là mạng biểu diễn các thuộc tính có ý nghĩa dưới dạng các hướng trong không gian activation (gọi là **giả thuyết biểu diễn tuyến tính**, linear representation hypothesis), và activation của một lớp xấp xỉ một tổng thưa của các hướng đặc trưng đang hoạt động.
 
 **Chồng chập (superposition).** Một lớp có độ rộng $$d$$ dường như biểu diễn được nhiều đặc trưng hơn số chiều của nó. Điều này khả thi vì trong không gian nhiều chiều có số lượng hướng gần trực giao lớn theo hàm mũ: hai vector đơn vị ngẫu nhiên trong $$d = 512$$ chiều có độ tương đồng cosine với độ lệch chuẩn $$1/\sqrt{512} \approx 0.044$$. Nếu các đặc trưng thưa (mỗi lúc chỉ có ít đặc trưng hoạt động), việc xếp chúng vào các hướng gần trực giao chỉ gây ra rất ít nhiễu lẫn nhau (Elhage và cộng sự, "Toy Models of Superposition"). Cái giá phải trả là từng nơ-ron trở nên **đa nghĩa (polysemantic)**: một nơ-ron phản ứng với nhiều đặc trưng không liên quan đến nhau, nên xem xét từng nơ-ron riêng lẻ sẽ dễ gây hiểu lầm.
 
@@ -207,7 +207,7 @@ $$
 
 Mỗi cột của $$W_d$$ là một hướng đặc trưng ứng viên, còn $$f$$ cho biết đặc trưng nào đang hoạt động. Khi áp dụng cho mô hình ngôn ngữ (công trình "Towards Monosemanticity" của Anthropic và các nghiên cứu tiếp theo), nhiều đặc trưng học được dễ diễn giải hơn hẳn so với từng nơ-ron: mỗi đặc trưng phản ứng với một khái niệm duy nhất, dễ nhận ra, và việc tăng hay giảm một đặc trưng sẽ làm hành vi của mô hình thay đổi tương ứng.
 
-**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B", và là nền tảng của phần lớn [[In-Context Learning|khả năng học trong ngữ cảnh]]. Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
+**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B", và là nền tảng của phần lớn [[In-Context Learning|in-context learning]]. Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
 
 Hướng nghiên cứu này phát triển mạnh nhất với mô hình ngôn ngữ và vẫn còn non trẻ: các đặc trưng mà sparse autoencoder tìm ra chưa giải thích được toàn bộ phép tính của mô hình, và các mạch hoàn chỉnh mới chỉ được biết cho những hành vi hẹp.
 

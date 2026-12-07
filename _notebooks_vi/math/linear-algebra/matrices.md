@@ -6,15 +6,15 @@ order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
 ---
-> **Vì sao quan trọng?** Một lớp (layer) của mạng nơ-ron, một mô hình hồi quy tuyến tính, một phép xoay ảnh, một batch embedding — tất cả đều là ma trận. Phần lớn khối lượng tính toán trong deep learning là phép nhân ma trận, và đó là lý do GPU được thiết kế xoay quanh nó. Hiểu ma trận như "một cỗ máy biến đổi vector" sẽ khiến tất cả những thứ trên trở thành cùng một ý tưởng.
+> **Vì sao quan trọng?** Một lớp (layer) của mạng nơ-ron, một mô hình hồi quy tuyến tính, một phép xoay ảnh, một batch embedding — tất cả đều là ma trận. Phần lớn khối lượng tính toán trong deep learning là phép nhân ma trận, và đó là lý do GPU được thiết kế xoay quanh nó. Khi hiểu ma trận là "một cỗ máy biến đổi vector", bạn sẽ thấy tất cả những thứ trên chỉ là một ý tưởng.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Span, Basis and Rank]] · [[Eigenvalues and Eigenvectors]] · [[Linear Regression]] · [[Neural Networks]] · [[How a GPU Works]]
 {: .nb-path}
 
-## Ma trận là một hàm làm dịch chuyển không gian {#a-matrix-is-a-function-that-moves-space}
+## Ma trận là một hàm biến đổi không gian {#a-matrix-is-a-function-that-moves-space}
 Ma trận là một bảng số hình chữ nhật, nhưng hình ảnh hữu ích hơn là xem nó như một **hàm**: đưa vào một vector, nhận ra một vector. Ma trận chính là những hàm giữ cho các đường lưới luôn thẳng, song song và cách đều nhau, đồng thời giữ gốc tọa độ đứng yên — chúng kéo giãn, xoay, làm trượt và lật không gian, nhưng không bao giờ uốn cong nó.
 
-Toàn bộ phép biến đổi được xác định hoàn toàn bởi nơi các vector cơ sở đi đến. Trong 2 chiều: $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
+Phép biến đổi được xác định hoàn toàn bởi vị trí mà các vector cơ sở được đưa tới. Trong 2 chiều: $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,-1],[1,1]],"x":[2,1]}'></div>
@@ -27,7 +27,7 @@ Một ma trận $$A \in \mathbb{R}^{m \times n}$$ có $$m$$ hàng và $$n$$ cộ
 - **Góc nhìn theo hàng:** phần tử thứ $$i$$ của $$A\mathbf{x}$$ là tích vô hướng của hàng $$i$$ với $$\mathbf{x}$$: $$(A\mathbf{x})_i = \sum_j A_{ij} x_j$$.
 - **Góc nhìn theo cột:** $$A\mathbf{x} = x_1 \mathbf{a}_1 + x_2 \mathbf{a}_2 + \dots + x_n \mathbf{a}_n$$, một tổ hợp tuyến tính của các cột $$\mathbf{a}_j$$.
 
-Góc nhìn theo cột là cái nên nhớ: nó nói rằng $$A\mathbf{x}$$ là "$$x_1$$ lần nơi $$\mathbf{e}_1$$ đi đến, cộng $$x_2$$ lần nơi $$\mathbf{e}_2$$ đi đến, …". Đó chính là lý do các cột là ảnh của các vector cơ sở: $$\mathbf{x} = x_1 \mathbf{e}_1 + \dots + x_n \mathbf{e}_n$$, và một ánh xạ tuyến tính biến một tổ hợp tuyến tính thành đúng tổ hợp đó của các ảnh.
+Góc nhìn theo cột là điều nên nhớ: nó nói rằng $$A\mathbf{x}$$ là "$$x_1$$ lần ảnh của $$\mathbf{e}_1$$, cộng $$x_2$$ lần ảnh của $$\mathbf{e}_2$$, …". Đó chính là lý do các cột là ảnh của các vector cơ sở: $$\mathbf{x} = x_1 \mathbf{e}_1 + \dots + x_n \mathbf{e}_n$$, và một ánh xạ tuyến tính biến một tổ hợp tuyến tính thành đúng tổ hợp đó của các ảnh.
 
 Ví dụ xuyên suốt bài này là ma trận của widget, cùng với một phép quay 90° $$B$$:
 
@@ -43,12 +43,12 @@ $$
 ## Định thức và ma trận nghịch đảo {#determinant-and-inverse}
 **Định thức** (determinant) $$\det A$$ là hệ số mà $$A$$ nhân vào diện tích (thể tích trong 3 chiều trở lên), kèm dấu trừ nếu nó lật hướng. Với ma trận $$2 \times 2$$ $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$, hình vuông đơn vị biến thành hình bình hành dựng trên hai cột $$(a, c)$$ và $$(b, d)$$, có diện tích có dấu là $$ad - bc$$. Với $$A$$ của ta: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$ — hình bình hành tô màu trong widget có diện tích 3.
 
-**Ma trận đơn vị** (identity) $$I$$ giữ nguyên mọi vector; **ma trận nghịch đảo** (inverse) $$A^{-1}$$ (nếu tồn tại) hoàn tác $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ nghĩa là không gian bị ép xuống một tập có số chiều thấp hơn. Khi đó hai đầu vào khác nhau rơi vào cùng một đầu ra, thông tin phân biệt chúng đã mất, và không ma trận nào có thể hoàn tác $$A$$: không có nghịch đảo. Trong code, đừng nghịch đảo để giải hệ: với $$A\mathbf{x} = \mathbf{b}$$ hãy dùng hàm giải (`np.linalg.solve`), đừng dùng `inv(A) @ b` — cách này nhanh hơn và chính xác hơn.
+**Ma trận đơn vị** (identity) $$I$$ giữ nguyên mọi vector; **ma trận nghịch đảo** (inverse) $$A^{-1}$$ (nếu tồn tại) hoàn tác $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ nghĩa là không gian bị ép xuống một tập có số chiều thấp hơn. Khi đó hai đầu vào khác nhau rơi vào cùng một đầu ra, thông tin phân biệt chúng đã mất, và không ma trận nào có thể hoàn tác $$A$$: không có nghịch đảo. Trong code, đừng tính ma trận nghịch đảo để giải hệ: với $$A\mathbf{x} = \mathbf{b}$$ hãy dùng hàm giải (`np.linalg.solve`), đừng dùng `inv(A) @ b` — cách này nhanh hơn và chính xác hơn.
 
 ## Nhân ma trận là hợp các phép biến đổi {#matrix-multiplication-is-composition}
 Vì sao tích của hai ma trận lại được định nghĩa bằng quy tắc "hàng nhân cột" kỳ lạ đó? Vì đó là quy tắc duy nhất làm cho $$(AB)\mathbf{x} = A(B\mathbf{x})$$: một ma trận duy nhất làm việc "áp $$B$$, rồi áp $$A$$" chỉ trong một bước.
 
-Hãy suy ra nó. Gọi các cột của $$B$$ là $$\mathbf{b}_1, \dots, \mathbf{b}_n$$. Theo góc nhìn theo cột,
+Ta hãy suy ra quy tắc này. Gọi các cột của $$B$$ là $$\mathbf{b}_1, \dots, \mathbf{b}_n$$. Theo góc nhìn theo cột,
 
 $$
 B\mathbf{x} = x_1 \mathbf{b}_1 + \dots + x_n \mathbf{b}_n .
@@ -72,7 +72,7 @@ $$
 (AB)_{ij} = \sum_{l=1}^{k} A_{il} B_{lj}.
 $$
 
-Vậy quy tắc này không phải là một quy ước ai đó tùy ý chọn; nó là điều bắt buộc khi hợp hai ánh xạ tuyến tính.
+Vậy quy tắc này không phải một quy ước do ai đó tùy ý đặt ra; nó là hệ quả tất yếu khi hợp hai ánh xạ tuyến tính.
 
 ### Vì sao kích thước phải khớp {#why-the-shapes-must-match}
 Với $$A \in \mathbb{R}^{m \times k}$$ và $$B \in \mathbb{R}^{k \times n}$$: $$B$$ đưa vector trong $$\mathbb{R}^n$$ sang $$\mathbb{R}^k$$, còn $$A$$ đưa vector trong $$\mathbb{R}^k$$ sang $$\mathbb{R}^m$$. Đầu ra của $$B$$ phải là đầu vào hợp lệ của $$A$$, nên **kích thước bên trong** ($$k$$) phải bằng nhau, và ánh xạ hợp đi từ $$\mathbb{R}^n$$ sang $$\mathbb{R}^m$$, nên kết quả có kích thước $$m \times n$$:
@@ -83,10 +83,10 @@ $$
 
 Trong tổng $$\sum_l A_{il} B_{lj}$$, chỉ số $$l$$ chạy qua $$k$$ tọa độ trung gian: nếu kích thước không khớp thì ta sẽ ghép cặp những con số không tương ứng với nhau. Khi viết code, hãy ghi ra kích thước trước khi nhân; phần lớn bug là do thiếu một phép chuyển vị. Và lưu ý rằng `A * B` trong NumPy/PyTorch là phép nhân từng phần tử, còn `A @ B` mới là phép nhân ma trận.
 
-**Chi phí.** Kết quả có $$m \cdot n$$ phần tử, mỗi phần tử là một tích vô hướng độ dài $$k$$, nên một phép nhân tốn $$m k n$$ phép nhân-cộng, thường được tính là $$2mkn$$ FLOP. Nhân hai ma trận $$4096 \times 4096$$ tốn $$2 \cdot 4096^3 \approx 1.4 \times 10^{11}$$ FLOP. Con số này là đơn vị của gần như mọi ước lượng chi phí trong [[FLOPs and Memory of a Transformer]].
+**Chi phí.** Kết quả có $$m \cdot n$$ phần tử, mỗi phần tử là một tích vô hướng độ dài $$k$$, nên một phép nhân tốn $$m k n$$ phép nhân-cộng, thường được tính là $$2mkn$$ FLOP. Nhân hai ma trận $$4096 \times 4096$$ tốn $$2 \cdot 4096^3 \approx 1.4 \times 10^{11}$$ FLOP. Cách đếm này là đơn vị cơ bản của gần như mọi ước lượng chi phí trong [[FLOPs and Memory of a Transformer]].
 
 ### Góc nhìn tích ngoài {#the-outer-product-view}
-Có một cách thứ ba để đọc một tích, và ML dùng nó liên tục. Gom tổng theo chỉ số bên trong $$l$$ thay vì theo phần tử $$(i, j)$$:
+Có một cách thứ ba để đọc một tích, và học máy dùng nó liên tục. Gom tổng theo chỉ số bên trong $$l$$ thay vì theo phần tử $$(i, j)$$:
 
 $$
 AB = \sum_{l=1}^{k} (\text{column } l \text{ of } A)\,(\text{row } l \text{ of } B).
@@ -99,7 +99,7 @@ Kiểm tra trên ví dụ xuyên suốt: cột 1 của $$A$$, $$(2, 1)$$, nhân 
 ### Thứ tự là quan trọng, và chuyển vị đảo ngược thứ tự {#order-matters-and-the-transpose-reverses-it}
 Nói chung $$AB \ne BA$$, vì "xoay rồi kéo giãn" là một ánh xạ khác với "kéo giãn rồi xoay". Với ví dụ xuyên suốt, $$AB = \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$ nhưng $$BA = \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}$$. Kiểm tra một phần tử: $$(AB)_{11} = (\text{row 1 of } A)\cdot(\text{column 1 of } B) = 2\cdot 0 + (-1)\cdot 1 = -1$$. "Xoay rồi áp $$A$$" không giống "áp $$A$$ rồi xoay".
 
-Hình 1 áp các ánh xạ này lên một bức ảnh. Đặt ảnh vào hình vuông đơn vị và đưa mỗi điểm $$\mathbf{x}$$ của nó đến $$M\mathbf{x}$$. Mỗi điểm ảnh đầu ra được tính bằng cách giải $$M\mathbf{x} = \mathbf{p}$$ để tìm điểm $$\mathbf{x}$$ mà nó đến từ đó.
+Hình 1 áp các ánh xạ này lên một bức ảnh. Đặt ảnh vào hình vuông đơn vị và đưa mỗi điểm $$\mathbf{x}$$ của nó đến $$M\mathbf{x}$$. Để tô mỗi điểm ảnh đầu ra, ta giải $$M\mathbf{x} = \mathbf{p}$$ để tìm điểm $$\mathbf{x}$$ của ảnh gốc được đưa tới đó.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/matrices-photo-transforms.png" alt="Bốn ô hình cùng tỉ lệ. a: một bức ảnh ngôi chùa tháp lấp đầy hình vuông đơn vị, với một mũi tên cam dọc theo e₁ ở cạnh dưới và một mũi tên xanh dương dọc theo e₂ ở cạnh trái. b: bức ảnh sau khi áp A = [2 −1; 1 1], bị làm trượt thành một hình bình hành có các đỉnh tại 0, (2, 1), (1, 2) và (−1, 1); mũi tên cam giờ kết thúc tại (2, 1), mũi tên xanh dương tại (−1, 1). c: bức ảnh sau khi áp AB, một hình bình hành nằm bên trái gốc tọa độ với ngôi chùa bị lộn ngược và nghiêng. d: bức ảnh sau khi áp BA, một hình bình hành khác đứng thẳng bên trái gốc tọa độ, ngôi chùa nằm nghiêng. Các ô b đến d ghi chú rằng diện tích được nhân 3; hình vuông đơn vị nét đứt đánh dấu vị trí ban đầu của bức ảnh." loading="lazy">
@@ -114,7 +114,7 @@ Phép chuyển vị đảo ngược thứ tự: $$(AB)^\top = B^\top A^\top$$. P
 ## Lớp, batch và phần còn lại của ML {#layers-batches-and-the-rest-of-ml}
 Một lớp nơ-ron có 3 đầu vào và 2 đầu ra có ma trận trọng số $$W \in \mathbb{R}^{2 \times 3}$$ và độ lệch (bias) $$\mathbf{b}$$, và tính $$W\mathbf{x} + \mathbf{b}$$. Với một batch gồm 64 đầu vào xếp thành các hàng của $$X \in \mathbb{R}^{64 \times 3}$$, cả batch chỉ là một phép nhân $$X W^\top \in \mathbb{R}^{64 \times 2}$$ — kiểm tra kích thước: $$(64 \times 3)(3 \times 2)$$.
 
-- [[Neural Networks]]: mỗi lớp kết nối đầy đủ là $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, một phép nhân ma trận theo sau bởi một hàm phi tuyến.
+- [[Neural Networks]]: mỗi lớp kết nối đầy đủ là $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, một phép nhân ma trận rồi đến một hàm phi tuyến.
 - [[Linear Regression]] xếp dữ liệu thành một ma trận thiết kế (design matrix) $$X$$ và dự đoán $$\hat{\mathbf{y}} = X\mathbf{w}$$; nghiệm dạng đóng giải hệ $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$.
 - [[Attention]] được xây từ ba phép nhân ma trận: $$Q = XW_Q$$, ma trận điểm số $$QK^\top$$, và tổng có trọng số của các value.
 - [[Eigenvalues and Eigenvectors]] và [[Singular Value Decomposition|SVD]] cho thấy những hướng mà ma trận kéo giãn nhiều nhất — nền tảng của [[PCA]].

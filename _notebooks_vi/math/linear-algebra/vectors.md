@@ -32,28 +32,28 @@ $$n$$ là **số chiều**, $$x_i$$ là **thành phần** thứ $$i$$. Trong cod
 ## Cộng và nhân với số {#adding-and-scaling}
 Chỉ hai phép toán là đủ để định nghĩa mọi thứ:
 
-- **Phép cộng**, theo từng thành phần: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Về hình học: nối đuôi mũi tên này vào đầu mũi tên kia.
-- **Nhân với số vô hướng (scalar)**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Phép này kéo dãn mũi tên $$c$$ lần (và lật ngược nó nếu $$c < 0$$).
+- **Phép cộng**, theo từng thành phần: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Về hình học: đặt gốc của mũi tên thứ hai vào đầu mũi tên thứ nhất.
+- **Nhân với số vô hướng (scalar)**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Phép này kéo giãn mũi tên $$c$$ lần (và lật ngược nó nếu $$c < 0$$).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"sum"}'></div>
-<figcaption>Thử xem: a = (3, 1) và b = (1, 2) nối đuôi nhau cho ra (4, 3), và cộng theo thứ tự nào cũng đến cùng một điểm (hình bình hành nét đứt). Hãy kéo các đầu mũi tên: ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖, và hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.</figcaption>
+<figcaption>Thử xem: đặt b = (1, 2) nối tiếp sau a = (3, 1) ta đến (4, 3), và cộng theo thứ tự nào cũng đến cùng một điểm (hình bình hành nét đứt). Hãy kéo các đầu mũi tên: ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖, và hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.</figcaption>
 </figure>
 
 Với $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ như trong widget: $$\mathbf{a} + \mathbf{b} = (4, 3)$$, $$2\mathbf{a} = (6, 2)$$, và $$2\mathbf{a} - \mathbf{b} = (6 - 1,\ 2 - 2) = (5, 0)$$.
 
-**Điểm và hướng.** Cùng một bộ số có thể chỉ một vị trí (một điểm dữ liệu) hoặc một độ dời (một bước gradient). Cộng hai vị trí với nhau hiếm khi có nghĩa; cộng một bước dời vào một vị trí thì có.
+**Điểm và hướng.** Cùng một bộ số có thể chỉ một vị trí (một điểm dữ liệu) hoặc một độ dịch chuyển (một bước gradient). Cộng hai vị trí với nhau hiếm khi có nghĩa; cộng một bước dịch chuyển vào một vị trí thì có.
 
-## Tổ hợp tuyến tính: thứ mà một nơ-ron tính {#linear-combinations-what-a-neuron-computes}
+## Tổ hợp tuyến tính: điều một nơ-ron tính {#linear-combinations-what-a-neuron-computes}
 Kết hợp cả hai phép toán, ta được một **tổ hợp tuyến tính** (linear combination) $$c_1 \mathbf{a} + c_2 \mathbf{b}$$ — phép toán phổ biến nhất trong học máy (một nơ-ron tính một tổ hợp tuyến tính, một trung bình có trọng số là một tổ hợp tuyến tính, một bước gradient cũng vậy).
 
-Một "mô hình" tí hon: với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là thứ mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
+Một "mô hình" tí hon: với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là giá trị mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
 
 Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức không thể vẽ. Hình 1 coi những ảnh nhỏ chụp chữ số viết tay là các vector, mỗi vector có 64 thành phần.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vectors-digits.png" alt="Ba ô hình. a: một ảnh nhỏ 8 x 8 pixel của chữ số 3 viết tay, bên dưới là biểu đồ cột của chính 64 giá trị pixel đó theo thứ tự đọc, mỗi giá trị từ 0 đến 16, chia thành các nhóm tám giá trị cách nhau bởi vạch xám. b: hai hàng trên là ảnh trung bình của từng lớp chữ số 0 đến 9, mỗi ảnh hơi nhòe nhưng vẫn nhận ra được chữ số, kèm số ảnh đã lấy trung bình (174 đến 183); hàng dưới là năm ảnh pha trộn: chữ số 3 ở ô a, điểm giữa của nó và chữ số 3 trung bình, chữ số 3 trung bình, điểm giữa của chữ số 3 trung bình và chữ số 8 trung bình, và chữ số 8 trung bình. c: histogram khoảng cách từ chữ số 3 ở ô a đến mọi ảnh khác; các chữ số 3 khác (màu xanh) nằm ở khoảng cách nhỏ hơn, phần lớn từ 20 đến 40, so với các chữ số còn lại (màu xám), phần lớn từ 40 đến 60." loading="lazy">
-<figcaption>Hình 1. Vector có 64 thành phần: 1797 chữ số viết tay đi kèm scikit-learn, mỗi chữ số là một ảnh xám 8 × 8. (a) Một bức ảnh là một danh sách số: đọc các pixel lần lượt từng hàng, chữ số 3 trở thành x ∈ ℝ⁶⁴, có độ dài ‖x‖ = 54.3. (b) Phép cộng và phép nhân với số được thực hiện theo từng thành phần, nên trung bình hay pha trộn của các ảnh vẫn là ảnh. Mỗi trung bình lớp mₖ = (1/n)(x₁ + … + xₙ) là một tổ hợp tuyến tính với mọi trọng số bằng 1/n. Hàng dưới cùng di chuyển dọc theo các đường thẳng trong ℝ⁶⁴: từ x đến chữ số 3 trung bình, rồi đến chữ số 8 trung bình. (c) Những thứ giống nhau trở thành những vector gần nhau. Các chữ số 3 khác nằm gần x hơn (khoảng cách trung vị 32.9) so với các chữ số còn lại (trung vị 47.4), và với 98.8% số ảnh, ảnh khác nằm gần nó nhất biểu diễn cùng một chữ số.
+<figcaption>Hình 1. Vector có 64 thành phần: 1797 chữ số viết tay đi kèm scikit-learn, mỗi chữ số là một ảnh xám 8 × 8. (a) Một bức ảnh là một danh sách số: đọc các pixel lần lượt từng hàng, chữ số 3 trở thành x ∈ ℝ⁶⁴, có độ dài ‖x‖ = 54.3. (b) Phép cộng và phép nhân với số được thực hiện theo từng thành phần, nên trung bình hay pha trộn của các ảnh vẫn là ảnh. Mỗi trung bình lớp mₖ = (1/n)(x₁ + … + xₙ) là một tổ hợp tuyến tính với mọi trọng số bằng 1/n. Hàng dưới cùng di chuyển dọc theo các đường thẳng trong ℝ⁶⁴: từ x đến chữ số 3 trung bình, rồi đến chữ số 8 trung bình. (c) Những thứ giống nhau trở thành những vector gần nhau. Các chữ số 3 khác nằm gần x hơn (khoảng cách trung vị 32.9) so với các chữ số còn lại (trung vị 47.4), và với 98.8% số ảnh, ảnh gần nó nhất (không kể chính nó) là cùng một chữ số.
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 

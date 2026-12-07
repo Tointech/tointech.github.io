@@ -12,11 +12,11 @@ aliases: [BPE, Byte-Pair Encoding, Tokenizer]
 {: .nb-path}
 
 ## Ký tự, từ hay từ con? {#characters-words-or-subwords}
-Có hai thái cực, và cả hai đều tệ. **Ký tự** cho bộ từ vựng rất nhỏ và không bao giờ gặp ký hiệu lạ, nhưng chuỗi trở nên rất dài, mà chi phí của [[Attention]] tăng theo bình phương độ dài. **Nguyên từ** cho chuỗi ngắn, nhưng bộ từ vựng phình to (mọi tên riêng, lỗi chính tả, con số và biến thể của từ), và mọi từ không có trong đó đều trở thành một token "không biết" (unknown) vô dụng.
+Có hai thái cực, và cả hai đều tệ. **Ký tự** cho bộ từ vựng rất nhỏ và không bao giờ gặp ký hiệu lạ, nhưng chuỗi trở nên rất dài, mà chi phí của [[Attention]] tăng theo bình phương độ dài. **Cả từ** (mỗi từ một token) cho chuỗi ngắn, nhưng bộ từ vựng phình to (mọi tên riêng, lỗi chính tả, con số và biến thể của từ), và mọi từ không có trong đó đều trở thành một token "không biết" (unknown) vô dụng.
 
-Tokenization theo **từ con** (subword) nằm ở giữa: từ thông dụng được một token riêng ("the", " language"), còn từ hiếm được ghép lại từ các mảnh thông dụng ("token" + "ization"). Byte-pair encoding (BPE) tìm ra các mảnh đó bằng một quy tắc tham lam: bắt đầu từ các ký hiệu đơn lẻ và cứ thế gộp cặp nào xuất hiện nhiều nhất.
+Tokenization theo **từ con** (subword) nằm ở giữa: từ thông dụng được một token riêng ("the", " language"), còn từ hiếm được ghép lại từ các mảnh thông dụng ("token" + "ization"). Byte-pair encoding (BPE) tìm ra các mảnh đó bằng một quy tắc greedy (tham lam): bắt đầu từ các ký hiệu đơn lẻ và cứ thế gộp cặp nào xuất hiện nhiều nhất.
 
-Hình 1 cho thấy sự khác biệt này trong dịch máy. Mọi hệ thống đều xử lý từ thông dụng tốt như nhau; chúng chỉ khác nhau ở các từ hiếm, nơi mô hình theo từ cạn từ vựng còn mô hình theo từ con thì không.
+Hình 1 cho thấy sự khác biệt này trong dịch máy. Mọi hệ thống đều xử lý từ thông dụng tốt như nhau; chúng chỉ khác nhau ở các từ hiếm, nơi mô hình theo từ gặp phải những từ nằm ngoài bộ từ vựng, còn mô hình theo từ con thì không.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/tokenization-rare-word-f1.png" alt="Biểu đồ đường của unigram F1, từ 0 đến 1, theo thứ hạng tần suất của từ trong tập huấn luyện trên trục log từ 1 đến khoảng 2 triệu, cho năm hệ thống dịch từ tiếng Anh sang tiếng Đức. Mọi đường cong trùng nhau, giảm từ 0.83 xuống khoảng 0.45, cho tới hạng 50,000 (đường xám thứ nhất). Sau hạng 500,000 (đường xám thứ hai), hệ thống theo từ dùng token không biết (WUnk, chấm đen) rơi về 0, hệ thống theo từ có từ điển dự phòng (WDict, đen liền) giảm còn khoảng 0.17, còn các hệ thống BPE (cam) và cặp ký tự (đỏ, xanh nét đứt) vẫn ở gần 0.3." width="460" loading="lazy">
@@ -30,7 +30,7 @@ Cùng ý tưởng đó còn vượt ra ngoài văn bản: một [[Vision Transfo
 **Huấn luyện BPE** (Sennrich và cộng sự, 2016):
 
 1. Tách văn bản huấn luyện thành các từ (pre-tokenization) và mỗi từ thành các ký hiệu gốc. Đếm tần suất của từng từ.
-2. Đếm mọi cặp ký hiệu đứng cạnh nhau, có tính trọng số theo tần suất của từ.
+2. Đếm mọi cặp ký hiệu đứng cạnh nhau, có nhân trọng số theo tần suất của từ.
 3. Gộp cặp phổ biến nhất thành một ký hiệu mới ở mọi chỗ, và ghi lại quy tắc gộp này.
 4. Lặp lại cho đến khi bộ từ vựng đạt kích thước mong muốn: $$V = (\text{number of base symbols}) + (\text{number of merges})$$.
 
@@ -56,7 +56,7 @@ Giờ hãy mã hóa những từ **không có trong dữ liệu huấn luyện**
 - "lowest": l o w e s t → (gộp 1) l o w es t → (2) l o w est → (3) lo w est → (4) **low est**: 2 token (Hình 1).
 - "newer": n e w e r → (5) ne w e r → (6) **new e r**: 3 token.
 
-Các phép gộp đã tự phát hiện ra hình thái học của từ: một gốc từ "low", một hậu tố "est". Toàn bộ sức hấp dẫn của từ con nằm ở đó.
+Các phép gộp đã tự phát hiện ra cấu tạo (hình thái) của từ: một gốc từ "low", một hậu tố "est". Toàn bộ sức hấp dẫn của từ con nằm ở đó.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 220" width="480" role="img" aria-label="Cây gộp cho từ chưa gặp lowest: e+s, rồi es+t, rồi l+o, rồi lo+w, cho ra hai token low và est">
@@ -107,7 +107,7 @@ Pre-tokenization chỉ là một công đoạn trong một pipeline dài hơn (H
 <span class="nb-credit">Nguồn: Hugging Face, <a href="https://huggingface.co/learn/llm-course/chapter6/4">LLM Course, chapter 6: Normalization and pre-tokenization</a>. Apache-2.0.</span></figcaption>
 </figure>
 
-Vì các mã token được xác định bởi tất cả những lựa chọn trên, tokenizer dùng lúc suy luận (inference) phải khớp chính xác với tokenizer lúc huấn luyện, kể cả các token đặc biệt và bước chuẩn hóa; nếu không, mọi mã đều mang một nghĩa khác.
+Vì các mã token được xác định bởi tất cả những lựa chọn trên, tokenizer dùng lúc inference phải khớp chính xác với tokenizer lúc huấn luyện, kể cả các token đặc biệt và bước chuẩn hóa; nếu không, mọi mã đều mang một nghĩa khác.
 
 ## Chọn kích thước từ vựng {#choosing-the-vocabulary-size}
 Số lần gộp quyết định $$V$$, và $$V$$ là một sự đánh đổi thực sự giữa độ dài chuỗi và kích thước bảng.
@@ -127,7 +127,7 @@ Vì vậy, đừng bao giờ coi một token là một từ khi ước lượng 
 
 ## Tokenization giải thích những hành vi kỳ lạ của LLM {#why-tokenization-explains-odd-llm-behaviour}
 - **Đánh vần và đếm chữ cái.** Mô hình thấy " strawberry" là một hoặc vài mã khó hiểu, chứ không phải mười chữ cái. Muốn đếm số chữ r, nó phải biết cách đánh vần của từng token, điều mà mô hình chỉ học được một cách gián tiếp.
-- **Số học.** Nếu "1234" là một token còn "1235" bị tách thành "12" + "35", các chữ số không thẳng hàng theo giá trị hàng, và phép nhớ rất khó học. Tách số thành từng chữ số (hoặc các cụm cố định) sẽ giúp ích.
+- **Số học.** Nếu "1234" là một token còn "1235" bị tách thành "12" + "35", các chữ số không thẳng hàng theo hàng đơn vị, hàng chục..., và việc nhớ sang hàng bên trái rất khó học. Tách số thành từng chữ số (hoặc các cụm cố định) sẽ giúp ích.
 - **Khoảng trắng và chữ hoa.** " Hello", "Hello" và "HELLO" có thể là những mã chẳng liên quan gì đến nhau; một khoảng trắng thừa ở cuối prompt làm thay đổi token nào dễ xuất hiện tiếp theo.
 - **Chi phí không đều giữa các ngôn ngữ.** Một ngôn ngữ cần nhiều token hơn cho mỗi từ sẽ phải trả nhiều hơn cho mỗi yêu cầu, nhét được ít văn bản hơn vào ngữ cảnh, và được thấy ít từ hơn trên mỗi token huấn luyện.
 - **Glitch token.** Một chuỗi xuất hiện nhiều trong dữ liệu huấn luyện tokenizer nhưng lại hiếm trong dữ liệu huấn luyện mô hình sẽ có mã riêng với embedding gần như chưa được huấn luyện, và mô hình hành xử thất thường khi gặp nó.

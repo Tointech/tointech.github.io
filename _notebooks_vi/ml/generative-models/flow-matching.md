@@ -20,7 +20,7 @@ $$
 
 cho đến $$t = 1$$, rồi xem chúng dừng ở đâu. Nếu trường vận tốc đúng, đám điểm đến sẽ có phân phối giống dữ liệu. Một mô hình như vậy gọi là **continuous normalizing flow** (CNF): một ánh xạ tất định, khả nghịch từ nhiễu sang dữ liệu, được định nghĩa bởi một mạng nơ-ron $$v_\theta$$ và được tính bằng một bộ giải ODE. (Quy ước trong bài này: $$t = 0$$ là nhiễu và $$t = 1$$ là dữ liệu, giống các bài báo về flow matching; bài [[Diffusion Models]] cho thời gian chạy theo chiều ngược lại.)
 
-CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (độ phân kỳ, tức vết của ma trận Jacobi của $$v$$), nên muốn tính likelihood của một mẫu huấn luyện, ta phải giải một ODE và ước lượng vết ở mọi bước của bộ giải. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp. **Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ đúng như bộ đoán nhiễu của mô hình khuếch tán.
+CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (độ phân kỳ, tức vết của ma trận Jacobi của $$v$$), nên muốn tính likelihood của một mẫu huấn luyện, ta phải giải một ODE và ước lượng vết ở mọi bước của bộ giải. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp. **Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ như huấn luyện bộ đoán nhiễu của diffusion model.
 
 ## Đường xác suất và phương trình liên tục {#probability-paths-and-the-continuity-equation}
 Khi các hạt di chuyển, phân phối của chúng thay đổi: $$p_0$$ là nhiễu, $$p_t$$ là đám hạt tại thời điểm $$t$$, còn $$p_1$$ phải là phân phối dữ liệu $$q$$. Họ $$(p_t)_{t \in [0,1]}$$ gọi là một **đường xác suất (probability path)**. Một trường $$v$$ **sinh ra** một đường nếu việc di chuyển các hạt theo $$v$$ biến $$p_0$$ thành đúng $$p_t$$ tại mọi $$t$$. Điều kiện cho việc này là **phương trình liên tục (continuity equation)**, tức định luật bảo toàn khối lượng xác suất:
@@ -38,7 +38,7 @@ $$
 L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .
 $$
 
-Nhưng ta không biết: $$u_t$$ phụ thuộc vào toàn bộ phân phối dữ liệu chưa biết. Mẹo ở đây là xây đường xác suất từ những mảnh mà mảnh nào cũng đơn giản.
+Nhưng ta không biết: $$u_t$$ phụ thuộc vào toàn bộ phân phối dữ liệu chưa biết. Mẹo là ghép đường xác suất từ nhiều mảnh, mảnh nào cũng đơn giản.
 
 ### Đường có điều kiện {#conditional-paths}
 Cố định một điểm dữ liệu $$x_1$$ và chọn một đường đơn giản từ nhiễu tới điểm đó. Lựa chọn phổ biến nhất là đường thẳng: rút $$x_0 \sim \mathcal{N}(0, I)$$ và đặt
@@ -119,7 +119,7 @@ chính là số hạng chéo của $$L_{\text{CFM}}$$. Bằng nhau.
 
 **Phần còn lại.** Các số hạng còn lại, $$\lVert u_t(x) \rVert^2$$ và $$\lVert u_t(x \mid x_1) \rVert^2$$, không chứa $$\theta$$.
 
-Do đó $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. Đây là sự thật quen thuộc: hồi quy sai số bình phương trên các mục tiêu nhiễu sẽ học được kỳ vọng có điều kiện của chúng ([[Loss Functions]], [[Expectation and Variance]]). Ta hồi quy trên vận tốc có điều kiện của một cặp ngẫu nhiên, và nghiệm tối ưu là trung bình của nó khi biết $$x$$, tức chính là trường biên. Cùng lập luận này cũng lý giải loss đoán nhiễu của mô hình khuếch tán.
+Do đó $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. Đây là một kết quả quen thuộc: hồi quy sai số bình phương trên các giá trị đích có nhiễu sẽ học được kỳ vọng có điều kiện của chúng ([[Loss Functions]], [[Expectation and Variance]]). Ta hồi quy trên vận tốc có điều kiện của một cặp ngẫu nhiên, và nghiệm tối ưu là trung bình của nó khi biết $$x$$, tức chính là trường biên. Cùng lập luận này cũng lý giải loss đoán nhiễu của diffusion model.
 
 ## Công thức huấn luyện {#the-training-recipe}
 Với đường thẳng, mục tiêu CFM dọc theo đường đơn giản là $$x_1 - x_0$$. Một bước huấn luyện:
@@ -128,7 +128,7 @@ Với đường thẳng, mục tiêu CFM dọc theo đường đơn giản là $
 2. tạo $$x_t = (1 - t) \, x_0 + t \, x_1$$;
 3. cập nhật một bước gradient trên $$\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2$$.
 
-Đó là toàn bộ thuật toán: không phải suy ra lịch nhiễu, không có ELBO, không có mô phỏng. Kiến trúc mạng giống hệt những gì một mô hình khuếch tán dùng (một U-Net hoặc một Transformer trên các patch latent), và việc điều kiện hóa cũng như classifier-free guidance hoạt động y như cũ, chỉ là áp dụng cho vận tốc thay vì cho nhiễu đoán được. Stable Diffusion 3 (Esser và cộng sự, 2024) huấn luyện với mục tiêu rectified flow này, và lấy mẫu $$t$$ từ một phân phối dồn nhiều trọng số hơn vào các thời điểm ở giữa, nơi việc dự đoán khó nhất, thay vì lấy mẫu đều.
+Đó là toàn bộ thuật toán: không phải suy ra lịch nhiễu, không có ELBO, không có mô phỏng. Kiến trúc mạng giống hệt những gì một diffusion model dùng (một U-Net hoặc một Transformer trên các patch latent), và cách đưa điều kiện (conditioning) lẫn classifier-free guidance vẫn dùng y như cũ, chỉ là áp lên vận tốc thay vì lên nhiễu dự đoán. Stable Diffusion 3 (Esser và cộng sự, 2024) huấn luyện với mục tiêu rectified flow này, và lấy mẫu $$t$$ từ một phân phối dồn nhiều trọng số hơn vào các thời điểm ở giữa, nơi việc dự đoán khó nhất, thay vì lấy mẫu đều.
 
 ## Một ví dụ một chiều {#a-one-dimensional-example}
 Giả sử dữ liệu chỉ gồm hai điểm, $$x_1 = -2$$ hoặc $$x_1 = +2$$, mỗi điểm với xác suất $$\tfrac12$$, và dùng đường thẳng. Ở đây ta tính chính xác được trường biên.
@@ -193,20 +193,20 @@ Tại mọi điểm, trường vận tốc nhắm tới đích là kỳ vọng h
 </svg>
 <figcaption>Hình 1. Nhiễu x₀ ~ N(0, 1) (trái) được đưa tới hai điểm dữ liệu ±2 (phải) theo đường thẳng. Nét đứt: các đường có điều kiện, là những đoạn thẳng cắt nhau. Xanh dương: quỹ đạo của trường biên đã học, tính chính xác cho ví dụ đơn giản này; chúng uốn cong và không bao giờ cắt nhau, nên mỗi giá trị nhiễu chỉ có một đích đến. Cam: hai bước Euler từ x₀ = 0.5 dừng ở 1.52, chưa tới 2.</figcaption>
 </figure>
-Hình 1 cho thấy sự thật hình học then chốt. Các đường **có điều kiện** thì thẳng nhưng cắt nhau: nhiễu tại $$x_0 = 0.6$$ có thể được ghép cặp với $$-2$$, còn nhiễu tại $$-0.6$$ với $$+2$$. Các quỹ đạo **biên** thì không thể cắt nhau, vì một ODE chỉ gán cho mỗi điểm một vận tốc; ở chỗ các đường có điều kiện cắt nhau, trường vận tốc lấy trung bình chúng và quỹ đạo bị uốn cong. Nhiễu lớn hơn 0 đi tới $$+2$$, nhiễu nhỏ hơn 0 đi tới $$-2$$, và mỗi nửa của phân phối Gauss bị ép dồn vào điểm của nó.
+Hình 1 cho thấy điểm mấu chốt về mặt hình học. Các đường **có điều kiện** thì thẳng nhưng cắt nhau: nhiễu tại $$x_0 = 0.6$$ có thể được ghép cặp với $$-2$$, còn nhiễu tại $$-0.6$$ với $$+2$$. Các quỹ đạo **biên** thì không thể cắt nhau, vì một ODE chỉ gán cho mỗi điểm một vận tốc; ở chỗ các đường có điều kiện cắt nhau, trường vận tốc lấy trung bình chúng và quỹ đạo bị uốn cong. Nhiễu lớn hơn 0 đi tới $$+2$$, nhiễu nhỏ hơn 0 đi tới $$-2$$, và mỗi nửa của phân phối Gauss bị ép dồn vào điểm của nó.
 
 **Lấy mẫu với ít bước.** Tích phân từ $$x_0 = 0.5$$ với các bước Euler $$x \leftarrow x + h \, u_t(x)$$.
 
-- Một bước ($$h = 1$$): tại $$t = 0$$, $$\hat{x}_1 = 0$$, nên $$u_0(0.5) = -0.5$$ và $$x_1 = 0.5 - 0.5 = 0$$. Mọi điểm xuất phát đều rơi vào $$0$$, tức *trung bình* của dữ liệu, vốn chẳng phải điểm dữ liệu nào cả. Đây là thất bại khi chỉ dùng một bước của mọi mô hình kiểu này: vận tốc đầu tiên chỉ về giá trị trung bình, mà với ảnh thì đó là một ảnh nhòe.
+- Một bước ($$h = 1$$): tại $$t = 0$$, $$\hat{x}_1 = 0$$, nên $$u_0(0.5) = -0.5$$ và $$x_1 = 0.5 - 0.5 = 0$$. Mọi điểm xuất phát đều rơi vào $$0$$, tức *trung bình* của dữ liệu, vốn chẳng phải điểm dữ liệu nào cả. Đây là lỗi chung của mọi mô hình kiểu này khi chỉ lấy mẫu một bước: vận tốc đầu tiên chỉ về giá trị trung bình, mà với ảnh thì đó là một ảnh nhòe.
 - Hai bước ($$h = 0.5$$): trước hết $$x = 0.5 + 0.5 \cdot (-0.5) = 0.25$$ tại $$t = 0.5$$. Ở đó $$\hat{x}_1 = 2 \tanh(2 \cdot 0.25 \cdot 0.5 / 0.25) = 2 \tanh(1) = 1.523$$, nên $$u = (1.523 - 0.25)/0.5 = 2.546$$ và $$x = 0.25 + 0.5 \cdot 2.546 = 1.523$$.
 - Bốn bước: 2.000 (làm tròn đến ba chữ số thập phân), trùng với nghiệm chính xác của ODE.
 
-Để ý rằng bước Euler cuối cùng luôn rơi đúng vào $$\hat{x}_1$$ tại thời điểm cuối cùng được ghé qua: một bước dài $$1 - t$$ theo hướng $$(\hat{x}_1 - x)/(1 - t)$$ nhảy thẳng tới đích đã dự đoán. Lấy mẫu là một chuỗi "đoán đích đến, đi một phần quãng đường, rồi đoán lại".
+Để ý rằng bước Euler cuối cùng luôn rơi đúng vào $$\hat{x}_1$$ tính tại thời điểm cuối cùng mà bộ giải đi qua: một bước dài $$1 - t$$ theo hướng $$(\hat{x}_1 - x)/(1 - t)$$ nhảy thẳng tới đích đã dự đoán. Lấy mẫu là lặp lại: "đoán đích đến, đi một đoạn, rồi đoán lại".
 
 ## Đường thẳng và ít bước hơn {#straight-paths-and-fewer-steps}
 Sai số của phương pháp Euler đến hoàn toàn từ độ cong. Nếu mọi quỹ đạo biên đều là đường thẳng đi với tốc độ không đổi, một bước Euler sẽ chính xác tuyệt đối, và mô hình có thể sinh dữ liệu chỉ với một lần chạy mạng. Đường thẳng có điều kiện làm cho các quỹ đạo *có điều kiện* thẳng, nhưng như ví dụ đã cho thấy, các quỹ đạo biên bị cong ở bất cứ đâu các đường có điều kiện cắt nhau. Có hai ý tưởng giúp giảm số chỗ cắt nhau.
 
-**Reflow** (rectified flow, Liu và cộng sự). Huấn luyện một flow, rồi lấy mẫu nhiều cặp $$(x_0, \Phi(x_0))$$, trong đó $$\Phi$$ là ánh xạ ODE đã huấn luyện từ nhiễu sang dữ liệu. Các cặp này đến từ những quỹ đạo không cắt nhau, nên các đoạn thẳng nối chúng cắt nhau ít hơn hẳn so với các cặp ngẫu nhiên. Huấn luyện lại trên các cặp này với cùng loss đường thẳng. Flow mới có quỹ đạo thẳng hơn, và lặp lại quy trình sẽ làm nó thẳng hơn nữa; Liu và cộng sự chứng minh rằng reflow không bao giờ làm tăng chi phí vận chuyển, với bất kỳ hàm chi phí lồi nào. Sau đó, một flow đã được làm thẳng có thể được chưng cất (distill) thành một mô hình sinh một bước ([[Knowledge Distillation]]).
+**Reflow** (rectified flow, Liu và cộng sự). Huấn luyện một flow, rồi lấy mẫu nhiều cặp $$(x_0, \Phi(x_0))$$, trong đó $$\Phi$$ là ánh xạ ODE đã huấn luyện từ nhiễu sang dữ liệu. Các cặp này đến từ những quỹ đạo không cắt nhau, nên các đoạn thẳng nối chúng cắt nhau ít hơn hẳn so với các cặp ngẫu nhiên. Huấn luyện lại trên các cặp này với cùng loss đường thẳng. Flow mới có quỹ đạo thẳng hơn, và lặp lại quy trình sẽ làm nó thẳng hơn nữa; Liu và cộng sự chứng minh rằng reflow không bao giờ làm tăng chi phí vận chuyển, với bất kỳ hàm chi phí lồi nào. Sau đó, một flow đã được làm thẳng có thể được distill thành một mô hình sinh một bước ([[Knowledge Distillation]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Bốn ô quỹ đạo giữa hai cụm nhiễu màu tím bên trái và hai cụm dữ liệu màu đỏ bên phải, kèm một hình phác nhỏ và chú giải. (a) Các đoạn thẳng nét đứt nối các cặp ngẫu nhiên cắt nhau thành hình chữ X. (b) Các quỹ đạo rectified flow nét liền uốn tránh chỗ giao nhau, trên tới trên và dưới tới dưới. Một hình phác cho thấy hai mũi tên cắt nhau được nối lại tại giao điểm. (c) Các đoạn thẳng nét đứt nối các cặp mới chạy ngang, không cắt nhau. (d) Các quỹ đạo nét liền của flow huấn luyện lại thẳng và nằm ngang." width="680" loading="lazy">
@@ -218,18 +218,18 @@ Sai số của phương pháp Euler đến hoàn toàn từ độ cong. Nếu m�
 
 Trong thực tế, các mô hình ảnh huấn luyện với đường thẳng lấy mẫu tốt trong khoảng 20 đến 50 bước giải, so với 1,000 bước của bộ lấy mẫu DDPM ban đầu; các bộ giải bậc cao hơn như phương pháp Heun (hai lần chạy mạng mỗi bước, chính xác bậc hai) chấp nhận tốn thêm lần chạy mạng mỗi bước để đổi lấy ít bước hơn.
 
-## Liên hệ với mô hình khuếch tán {#relation-to-diffusion}
+## Liên hệ với diffusion {#relation-to-diffusion}
 Flow matching dùng được với bất kỳ đường có điều kiện nào, không chỉ đường thẳng. **Đường Gauss** tổng quát là
 
 $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu), và mục tiêu vận tốc có điều kiện của nó là $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. Đường thẳng ứng với $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. Đường bảo toàn phương sai (variance-preserving) của DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (với thời gian đảo ngược và tham số hóa lại), là một thành viên khác của họ này, và flow matching trên đường đó cho lại đúng ODE probability flow tất định của mô hình khuếch tán. Vậy mô hình khuếch tán và mô hình flow matching là cùng một loại đối tượng: một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng chỉ khác nhau ở đường đi (đường cong bảo toàn phương sai hay đường thẳng) và ở cách đánh trọng số cho bài toán hồi quy theo thời gian.
+với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu), và mục tiêu vận tốc có điều kiện của nó là $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. Đường thẳng ứng với $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. Đường bảo toàn phương sai (variance-preserving) của DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (với thời gian đảo ngược và tham số hóa lại), là một thành viên khác của họ này, và flow matching trên đường đó cho lại đúng ODE probability flow tất định của diffusion model. Vậy diffusion model và mô hình flow matching về bản chất là cùng một thứ: một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng chỉ khác nhau ở đường đi (đường cong bảo toàn phương sai hay đường thẳng) và ở cách đánh trọng số cho bài toán hồi quy theo thời gian.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Hai ô vuông, mỗi ô có một vùng tô bóng thể hiện phân phối nhiễu, một hình vuông đen ở tâm và một chấm đen là một điểm dữ liệu. Bên trái, 'Diffusion': sáu đường màu từ các mẫu nhiễu khác nhau cong dần về phía chấm đen, vài đường vòng vượt qua nó rồi quay lại. Bên phải, 'OT': sáu đoạn thẳng màu đi từ cùng các điểm xuất phát tới chấm đen." width="480" loading="lazy">
-<figcaption>Hình 3. Các đường có điều kiện từ một số mẫu nhiễu tới một điểm dữ liệu (chấm đen); vùng tô bóng là phân phối nhiễu. Trái: trên đường khuếch tán (bảo toàn phương sai), các quỹ đạo uốn cong và một số đi quá đích rồi mới quay lại. Phải: trên đường thẳng (vận chuyển tối ưu), mỗi mẫu đi theo một đường thẳng với tốc độ không đổi.
+<figcaption>Hình 3. Các đường có điều kiện từ một số mẫu nhiễu tới một điểm dữ liệu (chấm đen); vùng tô bóng là phân phối nhiễu. Trái: trên đường diffusion (bảo toàn phương sai), các quỹ đạo uốn cong và một số đi quá đích rồi mới quay lại. Phải: trên đường thẳng (vận chuyển tối ưu), mỗi mẫu đi theo một đường thẳng với tốc độ không đổi.
 <span class="nb-credit">Nguồn: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
 </figure>
 
@@ -240,7 +240,7 @@ $$
 \hat{x}_1 = x_t + (1 - t) \, v, \qquad \hat{x}_0 = x_t - t \, v .
 $$
 
-(Kiểm tra: $$x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1$$.) Vậy một mạng đoán vận tốc cũng là một bộ khử nhiễu ($$\hat{x}_1$$) và một bộ đoán nhiễu ($$\hat{x}_0$$, chính là $$\epsilon$$ trong mô hình khuếch tán). Các loss chỉ khác nhau ở trọng số: vì $$\hat{x}_0 - x_0 = -t \, (v_\theta - v)$$, sai số vận tốc bằng sai số đoán nhiễu chia cho $$t$$,
+(Kiểm tra: $$x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1$$.) Vậy một mạng đoán vận tốc cũng là một bộ khử nhiễu ($$\hat{x}_1$$) và một bộ đoán nhiễu ($$\hat{x}_0$$, chính là $$\epsilon$$ trong diffusion model). Các loss chỉ khác nhau ở trọng số: vì $$\hat{x}_0 - x_0 = -t \, (v_\theta - v)$$, sai số vận tốc bằng sai số đoán nhiễu chia cho $$t$$,
 
 $$
 \lVert v_\theta - v \rVert^2 = \frac{1}{t^2} \lVert \hat{x}_0 - x_0 \rVert^2 = \frac{1}{(1 - t)^2} \lVert \hat{x}_1 - x_1 \rVert^2 .
@@ -261,10 +261,10 @@ $$
 = s \, \hat{x}_1 + (1 - s) \, \hat{x}_0 .
 $$
 
-Bước Euler đoán mẫu sạch và nhiễu, rồi trộn chúng lại ở mức nhiễu mới với *cùng* phần nhiễu đó. Đây đúng là bước cập nhật DDIM tất định trong [[Diffusion Models]], viết cho đường thẳng. Chất lượng đáng ngạc nhiên của DDIM khi dùng ít bước thực chất là phép tích phân Euler của một flow, và đường càng thẳng thì phép tích phân đó càng chính xác.
+Bước Euler đoán mẫu sạch và nhiễu, rồi trộn chúng lại ở mức nhiễu mới với *cùng* phần nhiễu đó. Đây đúng là bước cập nhật DDIM tất định trong [[Diffusion Models]], viết cho đường thẳng. Việc DDIM cho chất lượng tốt đáng ngạc nhiên với ít bước, thực chất là nhờ nó chính là phép tích phân Euler của một flow, và đường càng thẳng thì phép tích phân đó càng chính xác.
 
 ## Likelihood và các ứng dụng khác {#likelihoods-and-other-uses}
-Vì bộ lấy mẫu là một ODE khả nghịch, mô hình flow matching cũng cho log-likelihood chính xác thông qua công thức đổi biến ở trên (tích phân độ phân kỳ của $$v_\theta$$ dọc theo quỹ đạo). GAN không làm được điều này, còn mô hình khuếch tán chỉ làm được thông qua ODE probability flow của nó. Khung lý thuyết này cũng không đòi hỏi nhiễu Gauss tại $$t = 0$$: phân phối nguồn nào và cách ghép cặp nào với dữ liệu cũng được, nên cùng công thức đó học được ánh xạ giữa hai phân phối dữ liệu (chuyển ảnh sang ảnh, hay dịch chuyển phân phối trạng thái tế bào trong sinh học), và mở rộng được cho dữ liệu trên đa tạp lẫn token rời rạc. Giống mô hình khuếch tán, mô hình flow cũng có thể được fine-tuning hướng tới một phần thưởng bằng cách xem quỹ đạo lấy mẫu như một dãy hành động ([[Policy Gradients]]).
+Vì bộ lấy mẫu là một ODE khả nghịch, mô hình flow matching cũng cho log-likelihood chính xác thông qua công thức đổi biến ở trên (tích phân độ phân kỳ của $$v_\theta$$ dọc theo quỹ đạo). GAN không làm được điều này, còn diffusion model chỉ làm được thông qua ODE probability flow của nó. Khung lý thuyết này cũng không đòi hỏi nhiễu Gauss tại $$t = 0$$: phân phối nguồn nào và cách ghép cặp nào với dữ liệu cũng được, nên cùng công thức đó học được ánh xạ giữa hai phân phối dữ liệu (chuyển ảnh sang ảnh, hay dịch chuyển phân phối trạng thái tế bào trong sinh học), và mở rộng được cho dữ liệu trên đa tạp lẫn token rời rạc. Giống diffusion model, mô hình flow cũng có thể được fine-tuning hướng tới một phần thưởng bằng cách xem quỹ đạo lấy mẫu như một dãy hành động ([[Policy Gradients]]).
 
 ## Tìm hiểu thêm {#learn-more}
 - Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747): các mục tiêu FM và CFM, định lý về gradient bằng nhau và các đường Gauss.
@@ -272,4 +272,4 @@ Vì bộ lấy mẫu là một ODE khả nghịch, mô hình flow matching cũng
 - Chen et al., [Neural Ordinary Differential Equations](https://arxiv.org/abs/1806.07366): continuous normalizing flow và công thức đổi biến tức thời.
 - Lipman et al., "Flow Matching Guide and Code" (2024): một bài hướng dẫn dài, có đầy đủ chứng minh và một bản cài đặt tham khảo.
 - [CS236 Deep Generative Models](https://deepgenerativemodels.github.io/): ghi chép về normalizing flow, điểm xuất phát để hiểu các flow liên tục.
-- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, các chương về normalizing flow và mô hình khuếch tán.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 2, các chương về normalizing flow và diffusion model.

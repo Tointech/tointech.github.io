@@ -18,7 +18,7 @@ Một benchmark là một mẫu gồm $$n$$ câu hỏi lấy từ một không g
 2. **Cách trích xuất câu trả lời**: đọc xác suất của các chữ cái ứng với phương án, so sánh độ hợp lý (likelihood) của từng câu trả lời đầy đủ, hoặc để mô hình sinh tự do rồi phân tích đầu ra.
 3. **Cách tạo đầu ra**: giải mã greedy hay lấy mẫu ở một [[Temperature|temperature]] nào đó, một mẫu hay nhiều mẫu.
 
-Yếu tố thứ tư nằm ngoài bản thân quá trình đánh giá: các câu hỏi kiểm tra có nằm trong dữ liệu huấn luyện hay không. Ta sẽ xem cách chấm điểm trước, rồi đến độ bất định, rồi đến nhiễm bẩn dữ liệu và việc chấm các câu trả lời mở.
+Yếu tố thứ tư nằm ngoài bản thân quá trình đánh giá: các câu hỏi kiểm tra có nằm trong dữ liệu huấn luyện hay không. Ta sẽ xem cách chấm điểm trước, rồi đến độ bất định, rồi đến contamination (câu hỏi test bị lọt vào dữ liệu huấn luyện) và việc chấm các câu trả lời mở.
 
 ## Chấm điểm câu hỏi trắc nghiệm {#scoring-multiple-choice}
 MMLU, một benchmark kiến thức tiêu chuẩn, có khoảng 14,000 câu hỏi kiểm tra thuộc 57 môn, mỗi câu có bốn phương án từ A đến D, nên đoán bừa sẽ được 25%. Có ba cách phổ biến để chấm cùng một câu hỏi.
@@ -33,7 +33,7 @@ $$
 
 rồi chọn phương án cao nhất. Cách này dùng được cho cả các mô hình base yếu, vì vậy người ta dùng nó để theo dõi các mô hình nhỏ trong quá trình pretraining. Điểm cần lưu ý: câu trả lời dài hơn có nhiều số hạng hơn, mỗi số hạng đều âm, nên tổng thô ưu tiên các phương án ngắn. Các cách sửa phổ biến là chia cho số token hoặc số ký tự, hoặc trừ đi log-likelihood của câu trả lời sau một prompt trung tính như "Answer:".
 
-**Sinh rồi phân tích.** Để mô hình trả lời tự do (có thể sau một [[Chain-of-Thought|chuỗi suy luận]]) rồi trích ra chữ cái cuối cùng bằng một quy tắc hoặc một biểu thức chính quy (regular expression). Cách này gần nhất với cách mô hình được dùng thực tế, và là cách mà các mô hình suy luận cần, nhưng những lần phân tích thất bại bị tính là sai, nên một thói quen định dạng kỳ quặc có thể trông như một lỗ hổng kiến thức.
+**Sinh rồi phân tích.** Để mô hình trả lời tự do (có thể sau một [[Chain-of-Thought|chuỗi suy luận]]) rồi trích ra chữ cái cuối cùng bằng một quy tắc hoặc một biểu thức chính quy (regular expression). Cách này gần nhất với cách mô hình được dùng thực tế, và là cách mà các reasoning model cần, nhưng những lần phân tích thất bại bị tính là sai, nên một thói quen định dạng kỳ quặc có thể trông như một lỗ hổng kiến thức.
 
 ### Chuẩn hóa theo độ dài làm đổi đáp án như thế nào {#how-length-normalization-flips-an-answer}
 Một ví dụ minh họa: "The capital of Australia is" ("Thủ đô của Úc là") với hai phương án " Sydney" (một token) và " Canberra" (ba token, chẳng hạn " Can", "ber", "ra"). Giả sử log-xác suất của mô hình là
@@ -207,25 +207,25 @@ $$
 
 nên $$z = 0.05 / 0.016 = 3.1$$ và khoảng tin cậy 95% cho mức cải thiện là từ 1.9 đến 8.1 điểm: một cải thiện thật. Nếu coi đây là hai mẫu độc lập, sai số chuẩn sẽ là $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, cho $$z = 1.8$$ và một khoảng tin cậy chứa cả số 0. Chỉ 65 câu mà hai mô hình bất đồng mới mang thông tin về việc mô hình nào tốt hơn; đây chính là kiểm định McNemar, và bài [[Experiments and Statistics]] trình bày chung về kiểm định ghép cặp, seed và so sánh bội.
 
-## Nhiễm bẩn dữ liệu {#contamination}
+## Contamination: câu hỏi test lọt vào dữ liệu huấn luyện {#contamination}
 Kho dữ liệu pretraining được thu thập từ web, mà câu hỏi benchmark cũng nằm trên web: trong repository gốc, trong các bài báo, trong các bài blog bàn về chúng. Một mô hình đã thấy một câu hỏi kiểm tra có thể trả lời nó bằng trí nhớ, và khi đó điểm số đo khả năng nhớ lại chứ không đo năng lực.
 
 **Phát hiện.** Bài báo GPT-3 kiểm tra sự trùng lặp 13-gram giữa từng câu hỏi benchmark với dữ liệu huấn luyện, và báo cáo riêng điểm trên tập con "sạch". Khi không có quyền truy cập dữ liệu huấn luyện, có thể kiểm tra việc học thuộc trực tiếp: đưa cho mô hình nửa đầu một câu hỏi kiểm tra và xem nó có viết tiếp nguyên văn phần còn lại không, hoặc so sánh loss của nó trên câu hỏi gốc với loss trên các bản diễn đạt lại (loss thấp hơn hẳn trên đúng câu chữ gốc gợi ý rằng nó đã từng thấy câu đó). Một số benchmark nhúng một **chuỗi canary** duy nhất để các pipeline dữ liệu có trách nhiệm lọc chúng ra, và một mô hình tái tạo được chuỗi canary tức là đã thấy các file đó.
 
-**Phòng tránh.** Giữ một tập test riêng tư không bao giờ xuất hiện trên mạng. Dùng các benchmark được làm mới theo thời gian và chỉ đánh giá trên các câu được công bố sau mốc kết thúc dữ liệu huấn luyện của mô hình, như LiveCodeBench làm với các bài thi lập trình. Viết lại các câu hỏi để hình thức bề mặt của chúng là mới. Về phía huấn luyện thì khử nhiễm (decontaminate): loại bỏ những tài liệu trùng lặp với các tập test đã biết, dùng đúng kỹ thuật phát hiện gần trùng lặp như trong [[Data Quality|khử trùng lặp]] (deduplication).
+**Phòng tránh.** Giữ một tập test riêng tư không bao giờ xuất hiện trên mạng. Dùng các benchmark được làm mới theo thời gian và chỉ đánh giá trên các câu được công bố sau mốc kết thúc dữ liệu huấn luyện của mô hình, như LiveCodeBench làm với các bài thi lập trình. Viết lại các câu hỏi để câu chữ của chúng là mới. Về phía huấn luyện thì làm decontamination: loại bỏ những tài liệu trùng với các tập test đã biết, bằng chính kỹ thuật phát hiện văn bản gần trùng nhau dùng trong [[Data Quality|deduplication]] (khử trùng lặp).
 
 Vấn đề rộng hơn là **overfitting benchmark** dù không có rò rỉ nào: khi cả cộng đồng tinh chỉnh kiến trúc, tỷ lệ pha trộn dữ liệu và prompt dựa trên cùng một tập test công khai trong nhiều năm, tập test dần biến thành tập validation ([[Train, Validation and Test Sets]]). Những cải thiện trên một benchmark đã bão hòa thường không chuyển sang được một benchmark mới được xây dựng để đo cùng kỹ năng đó.
 
 ## Câu trả lời mở và LLM-as-judge {#open-ended-answers-and-llm-as-judge}
 Bản tóm tắt, câu trả lời chat hay bài luận không có một đáp án đúng duy nhất. Đánh giá của con người là tiêu chuẩn vàng nhưng chậm và đắt, nên người ta thường dùng một LLM mạnh làm **giám khảo** (judge): cho câu hỏi và một câu trả lời, nó chấm một điểm số (chấm từng câu, pointwise); cho hai câu trả lời, nó nói câu nào tốt hơn (so sánh cặp, pairwise).
 
-Zheng và cộng sự (2023), những người giới thiệu MT-Bench và phân tích dữ liệu Chatbot Arena, nhận thấy một giám khảo mạnh (GPT-4 vào thời điểm đó) đồng ý với sở thích của con người thường xuyên ngang với mức con người đồng ý với nhau, trên 80% trên dữ liệu của họ. Họ cũng ghi nhận các thiên kiến (bias) của nó:
+Zheng và cộng sự (2023), những người giới thiệu MT-Bench và phân tích dữ liệu Chatbot Arena, nhận thấy một giám khảo mạnh (GPT-4 vào thời điểm đó) đồng ý với lựa chọn của con người thường xuyên ngang với mức những người chấm đồng ý với nhau: trên 80% trên dữ liệu của họ. Họ cũng ghi nhận các thiên kiến (bias) của nó:
 
 - **Thiên kiến vị trí** (position bias): ưu tiên câu trả lời được hiển thị trước (hoặc sau), bất kể nội dung.
 - **Thiên kiến dài dòng** (verbosity bias): ưu tiên câu trả lời dài hơn, chi tiết hơn, ngay cả khi phần thêm vào không có giá trị gì.
 - **Thiên kiến tự đề cao** (self-enhancement bias): ưu tiên câu trả lời do chính nó hoặc do các mô hình tương tự viết.
 
-**Cách giảm thiểu.** Chạy mỗi phép so sánh cặp hai lần với thứ tự đảo ngược, và chỉ tính thắng khi kết quả nhất quán (nếu không thì tính hòa). Cho giám khảo một bảng tiêu chí (rubric) hoặc một câu trả lời tham chiếu. Yêu cầu nó giải thích ngắn gọn trước khi đưa ra phán quyết. Trên hết, hãy **kiểm chứng giám khảo so với con người** trên một mẫu thuộc chính bài toán của bạn: đo tỷ lệ đồng thuận (hoặc hệ số kappa của Cohen, có hiệu chỉnh cho sự đồng thuận do may rủi), và xem xét các trường hợp bất đồng. Một giám khảo đồng ý 85% trên tổng thể vẫn có thể sai một cách có hệ thống ở đúng những trường hợp bạn quan tâm, chẳng hạn chấm điểm cao cho lời khuyên y tế tự tin nhưng sai.
+**Cách giảm thiểu.** Chạy mỗi phép so sánh cặp hai lần với thứ tự đảo ngược, và chỉ tính thắng khi kết quả nhất quán (nếu không thì tính hòa). Cho giám khảo một bảng tiêu chí (rubric) hoặc một câu trả lời tham chiếu. Yêu cầu nó giải thích ngắn gọn trước khi đưa ra phán quyết. Trên hết, hãy **kiểm chứng giám khảo so với con người** trên một mẫu thuộc chính bài toán của bạn: đo tỷ lệ đồng thuận (hoặc hệ số kappa của Cohen, có trừ đi phần đồng thuận do ngẫu nhiên), và xem xét các trường hợp bất đồng. Một giám khảo đồng ý 85% trên tổng thể vẫn có thể sai một cách có hệ thống ở đúng những trường hợp bạn quan tâm, chẳng hạn chấm điểm cao cho lời khuyên y tế tự tin nhưng sai.
 
 ### Từ phiếu bầu theo cặp đến bảng xếp hạng {#from-pairwise-votes-to-a-leaderboard}
 Chatbot Arena cho người dùng xem câu trả lời của hai mô hình ẩn danh cho chính prompt của họ và hỏi câu nào tốt hơn. Để biến rất nhiều phiếu bầu như vậy thành một bảng xếp hạng, người ta dùng đúng mô hình **Bradley–Terry** giống như reward model trong [[RLHF and DPO#Step 2: a reward model from comparisons|RLHF]]: mỗi mô hình có một điểm xếp hạng (rating) $$r$$, và
@@ -234,17 +234,17 @@ $$
 P(\text{A beats B}) = \sigma(r_A - r_B) ,
 $$
 
-được khớp bằng [[Logistic Regression|hồi quy logistic]] trên kết quả các phiếu bầu. Điểm xếp hạng được báo cáo theo thang Elo của cờ vua, trong đó $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: chênh 100 điểm nghĩa là A thắng 64% số lần, chênh 200 điểm là 76%. Điểm xếp hạng đi kèm khoảng tin cậy bootstrap, và các mô hình có khoảng tin cậy chồng lên nhau nên được coi là ngang nhau. Điểm Arena cũng thừa hưởng thiên kiến của người bỏ phiếu (văn phong và độ dài cũng có ý nghĩa với con người) và của tập prompt.
+được khớp bằng [[Logistic Regression|logistic regression]] trên kết quả các phiếu bầu. Điểm xếp hạng được báo cáo theo thang Elo của cờ vua, trong đó $$P(\text{A beats B}) = 1 / (1 + 10^{(R_B - R_A)/400})$$: chênh 100 điểm nghĩa là A thắng 64% số lần, chênh 200 điểm là 76%. Điểm xếp hạng đi kèm khoảng tin cậy bootstrap, và các mô hình có khoảng tin cậy chồng lên nhau nên được coi là ngang nhau. Điểm Arena cũng thừa hưởng thiên kiến của người bỏ phiếu (văn phong và độ dài cũng có ý nghĩa với con người) và của tập prompt.
 
 ## Đánh giá bởi con người là bước kiểm tra cuối cùng {#human-evaluation-as-the-final-check}
 Khi một quyết định thực sự quan trọng, chẳng hạn đưa một mô hình đến người dùng hay so sánh hai chiến lược fine-tuning trong một bài báo, hãy kết thúc bằng một đợt đánh giá bởi con người trên dữ liệu giữ riêng (held-out):
 
 - **Ẩn danh và đặt cạnh nhau.** Người chấm thấy hai đầu ra theo thứ tự ngẫu nhiên, không biết mô hình nào tạo ra cái nào.
-- **Prompt thật, được giữ riêng.** Dùng prompt từ đúng mục đích sử dụng mục tiêu, thu thập sau khi đã dừng phát triển và chưa bao giờ dùng để tinh chỉnh prompt.
+- **Prompt thật, được giữ riêng.** Dùng prompt lấy từ đúng tình huống sử dụng thực tế, thu thập sau khi đã dừng phát triển và chưa bao giờ dùng để tinh chỉnh prompt.
 - **Hướng dẫn rõ ràng và đo độ đồng thuận.** Viết bảng tiêu chí, cho hai người trở lên chấm một tập con, và báo cáo độ đồng thuận giữa những người chấm. Độ đồng thuận thấp nghĩa là câu hỏi được đặt ra chưa tốt, chứ không phải các mô hình ngang nhau.
-- **Đủ số lượng.** Phép tính sai số chuẩn ở trên vẫn áp dụng: tỷ lệ ưa thích 55% từ 100 lần so sánh có khoảng tin cậy 95% khoảng ±10 điểm, không đủ để phân biệt 55% với việc tung đồng xu.
+- **Đủ số lượng.** Phép tính sai số chuẩn ở trên vẫn áp dụng: tỷ lệ được chọn là 55% từ 100 lần so sánh có khoảng tin cậy 95% khoảng ±10 điểm, không đủ để phân biệt 55% với việc tung đồng xu.
 
-Cuối cùng, hãy báo cáo đủ thông tin để người khác tái tạo được con số: prompt và số shot, quy tắc chấm, thiết lập giải mã và số mẫu, phiên bản benchmark, một khoảng tin cậy, và những gì đã làm để xử lý nhiễm bẩn dữ liệu. Các bộ đánh giá toàn diện như HELM làm điều này một cách tường minh: đánh giá nhiều mô hình dưới cùng một harness cố định, trên nhiều kịch bản và nhiều thước đo (độ chính xác, độ hiệu chuẩn (calibration), độ bền vững (robustness), và hơn nữa), vì một con số duy nhất trên một benchmark duy nhất che khuất phần lớn những gì quan trọng.
+Cuối cùng, hãy báo cáo đủ thông tin để người khác tái tạo được con số: prompt và số shot, quy tắc chấm, thiết lập giải mã và số mẫu, phiên bản benchmark, một khoảng tin cậy, và những gì đã làm để xử lý contamination. Các bộ đánh giá toàn diện như HELM làm điều này một cách tường minh: đánh giá nhiều mô hình dưới cùng một harness cố định, trên nhiều kịch bản và nhiều thước đo (độ chính xác, độ hiệu chuẩn (calibration), độ bền vững (robustness), và hơn nữa), vì một con số duy nhất trên một benchmark duy nhất che khuất phần lớn những gì quan trọng.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Chen et al., Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374): HumanEval, pass@k, cùng chứng minh và dạng ổn định số của bộ ước lượng không chệch.

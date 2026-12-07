@@ -6,7 +6,7 @@ order: 5
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
 ---
-> **Vì sao quan trọng?** Khi ma trận của một lớp, hay activation của mô hình, không còn vừa một GPU, hoặc khi mỗi bản sao chỉ chạy trên một GPU thì quá chậm, ta phải chia nhỏ chính mô hình. Song song tensor (tensor parallelism) chia mỗi phép nhân ma trận cho nhiều GPU; song song pipeline (pipeline parallelism) chia chồng các lớp. Kết hợp với [[Data Parallelism|song song dữ liệu]], chúng tạo thành "song song 3D" (3D parallelism) dùng để huấn luyện những Transformer lớn nhất. Song song tensor cũng là cách để phục vụ một mô hình 70B trên nhiều GPU cùng lúc.
+> **Vì sao quan trọng?** Khi ma trận của một lớp, hay activation của mô hình, không còn vừa một GPU, hoặc khi mỗi bản sao chỉ chạy trên một GPU thì quá chậm, ta phải chia nhỏ chính mô hình. Tensor parallelism chia mỗi phép nhân ma trận cho nhiều GPU; pipeline parallelism chia chồng lớp thành nhiều đoạn. Kết hợp với [[Data Parallelism|song song dữ liệu]], chúng tạo thành "3D parallelism" (song song 3D), cách dùng để huấn luyện những Transformer lớn nhất. Tensor parallelism cũng là cách để phục vụ một mô hình 70B trên nhiều GPU cùng lúc.
 
 **Cần biết trước:** [[Matrix Multiplication]] · [[Transformer]] · [[How a GPU Works]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Mixture of Experts]]<br>**Đọc tiếp:** [[FlashAttention]] · [[KV Cache]] · [[Collective Communication]]
 {: .nb-path}
@@ -18,10 +18,10 @@ aliases: [Model Parallelism]
 - **Activation tăng theo độ dài chuỗi và độ rộng mô hình**, và song song dữ liệu không bao giờ chia nhỏ chúng.
 - **Độ trễ.** Một GPU xử lý micro-batch của một bản sao với tốc độ của đúng một GPU. Chia công việc của mỗi lớp cho nhiều GPU sẽ làm mỗi bước nhanh hơn.
 
-Vì vậy ta chia nhỏ mô hình. Có hai cách cắt tự nhiên: cắt *bên trong* một lớp, bằng cách chia các ma trận của nó (**song song tensor**), và cắt *giữa* các lớp, bằng cách giao các lớp liên tiếp cho những GPU khác nhau (**song song pipeline**).
+Vì vậy ta chia nhỏ mô hình. Có hai cách cắt tự nhiên: cắt *bên trong* một lớp, bằng cách chia các ma trận của nó (**tensor parallelism**), và cắt *giữa* các lớp, bằng cách giao các lớp liên tiếp cho những GPU khác nhau (**pipeline parallelism**).
 
 ## Chia một phép nhân ma trận {#splitting-one-matrix-multiplication}
-Mọi thứ trong song song tensor đều đến từ hai cách cắt phép nhân $$Y = XW$$ cho hai GPU, với $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (mỗi hàng là một token) và $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. Cả hai đều dựa trên phép nhân ma trận khối ([[Matrices]]).
+Mọi thứ trong tensor parallelism đều đến từ hai cách cắt phép nhân $$Y = XW$$ cho hai GPU, với $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (mỗi hàng là một token) và $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. Cả hai đều dựa trên phép nhân ma trận khối ([[Matrices]]).
 
 **Chia theo cột.** Cắt $$W$$ thành các khối cột, $$W = [\,W_1 \;\; W_2\,]$$, mỗi khối kích thước $$d_{\text{in}} \times d_{\text{out}}/2$$. Khi đó
 
@@ -41,7 +41,7 @@ GPU $$k$$ chỉ cần nửa số cột input của mình, và cho ra một **t�
 
 Hai cách cắt này khớp nhau. Chia theo cột để lại output bị chia theo cột; đó đúng là dạng input mà chia theo hàng cần. Nối chúng lại, ta được hai phép nhân ma trận mà chỉ cần giao tiếp một lần ở cuối.
 
-## Song song tensor trong một khối Transformer {#tensor-parallelism-in-a-transformer-block}
+## Tensor parallelism trong một khối Transformer {#tensor-parallelism-in-a-transformer-block}
 Công thức của Megatron-LM áp dụng cặp cắt này cho cả hai nửa của một khối [[Transformer]], trên $$t$$ GPU.
 
 ### MLP: cột trước, hàng sau {#the-mlp-column-first-then-row}
@@ -66,7 +66,7 @@ $$
 nên các GPU sẽ phải all-reduce *trước* hàm phi tuyến, rồi lại all-reduce sau $$B$$: giao tiếp gấp đôi. Cột trước, hàng sau là cách cắt cho phép hàm phi tuyến chạy cục bộ trên từng GPU. Điều này cũng đúng với MLP dùng SwiGLU: phép chiếu gate và phép chiếu up đều được chia theo cột, và tích từng phần tử của chúng vẫn ở cục bộ.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 640 230" width="640" role="img" aria-label="MLP song song tensor kiểu Megatron trên hai GPU: ma trận thứ nhất chia theo cột, ma trận thứ hai chia theo hàng, một phép all-reduce">
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="MLP dùng tensor parallelism kiểu Megatron trên hai GPU: ma trận thứ nhất chia theo cột, ma trận thứ hai chia theo hàng, một phép all-reduce">
 <defs><marker id="mp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <rect class="fm" x="10" y="90" width="70" height="44" rx="4"/><rect class="ax thin" x="10" y="90" width="70" height="44" rx="4"/>
 <text class="t tc" x="45.0" y="110.0">X</text><text class="ts tc" x="45.0" y="124.0">b·s × d</text>
@@ -96,7 +96,7 @@ nên các GPU sẽ phải all-reduce *trước* hàm phi tuyến, rồi lại al
 <text class="t tc" x="575.0" y="110.0">Z = Z1 + Z2</text><text class="ts tc" x="575.0" y="124.0">all-reduce</text>
 <text class="ts tc" x="165" y="222">không giao tiếp giữa hai phép nhân ma trận</text>
 </svg>
-<figcaption>Hình 1. Một MLP song song tensor trên hai GPU. Mỗi GPU giữ một nửa số cột của A và nửa số hàng tương ứng của B, tính phần lớp ẩn của mình và một output riêng phần có kích thước đầy đủ; chỉ một phép all-reduce cộng Z₁ + Z₂. Mỗi GPU lưu và tính một nửa trong 8d² trọng số của MLP.</figcaption>
+<figcaption>Hình 1. Một MLP dùng tensor parallelism trên hai GPU. Mỗi GPU giữ một nửa số cột của A và nửa số hàng tương ứng của B, tính phần lớp ẩn của mình và một output riêng phần có kích thước đầy đủ; chỉ một phép all-reduce cộng Z₁ + Z₂. Mỗi GPU lưu và tính một nửa trong 8d² trọng số của MLP.</figcaption>
 </figure>
 
 ### Attention: chia theo head {#attention-split-by-heads}
@@ -108,13 +108,13 @@ nên các GPU sẽ phải all-reduce *trước* hàm phi tuyến, rồi lại al
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-Điều này đặt ra một ràng buộc cho $$t$$: số head phải chia hết cho nó. Với [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]], con số quyết định là số KV head. Llama 2 70B có 64 query head nhưng chỉ 8 KV head, nên song song tensor với bậc tối đa 8 chia chúng gọn gàng; vượt quá 8, các KV head phải được nhân bản trên nhiều GPU.
+Điều này đặt ra một ràng buộc cho $$t$$: số head phải chia hết cho nó. Với [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]], con số quyết định là số KV head. Llama 2 70B có 64 query head nhưng chỉ 8 KV head, nên tensor parallelism với bậc tối đa 8 chia chúng gọn gàng; vượt quá 8, các KV head phải được nhân bản trên nhiều GPU.
 
 Hình 3 là hình vẽ gốc của Megatron-LM cho cả hai nửa.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-megatron.png" alt="Hai sơ đồ từ bài báo Megatron-LM. (a) MLP: input X đi qua toán tử f và được sao sang hai nhánh; mỗi nhánh tính X A1 hoặc X A2, một GeLU, và Y1 hoặc Y2; rồi Y1 B1 và Y2 B2 cho ra Z1 và Z2, được toán tử g cộng lại, sau đó qua dropout, thành Z. Bên dưới: A = [A1, A2] và B xếp B1 trên B2. (b) Self-attention: X đi qua f và được sao sang hai nhánh, mỗi nhánh có Q, K và V riêng, một phép nhân, softmax, dropout và phép nhân với V cho ra Y1 hoặc Y2; rồi Y1 B1 và Y2 B2 cho ra Z1 và Z2, được g cộng lại, sau đó qua dropout, thành Z. Một ghi chú cho biết các head attention được chia thành Q = [Q1, Q2], K = [K1, K2], V = [V1, V2]." width="600" loading="lazy">
-<figcaption>Hình 3. Song song tensor như được vẽ trong bài báo Megatron-LM, trên hai GPU. (a) MLP: ma trận trọng số thứ nhất A được chia theo cột, nên mỗi GPU áp GeLU lên nửa XA của mình mà không cần giao tiếp; ma trận thứ hai B được chia theo hàng, và các tích riêng phần Z₁ và Z₂ được cộng lại. (b) Self-attention: Q, K và V được chia theo head, còn phép chiếu output B chia theo hàng. Toán tử f là hàm đồng nhất ở forward pass và là all-reduce ở backward pass; g là all-reduce ở forward pass và là hàm đồng nhất ở backward pass.
+<figcaption>Hình 3. Tensor parallelism như được vẽ trong bài báo Megatron-LM, trên hai GPU. (a) MLP: ma trận trọng số thứ nhất A được chia theo cột, nên mỗi GPU áp GeLU lên nửa XA của mình mà không cần giao tiếp; ma trận thứ hai B được chia theo hàng, và các tích riêng phần Z₁ và Z₂ được cộng lại. (b) Self-attention: Q, K và V được chia theo head, còn phép chiếu output B chia theo hàng. Toán tử f là hàm đồng nhất ở forward pass và là all-reduce ở backward pass; g là all-reduce ở forward pass và là hàm đồng nhất ở backward pass.
 <span class="nb-credit">Nguồn: Shoeybi et al. (2019), <a href="https://arxiv.org/abs/1909.08053">Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a>, Fig. 3.</span></figcaption>
 </figure>
 
@@ -127,10 +127,10 @@ Megatron viết mẫu này bằng hai toán tử liên hợp đặt quanh mỗi 
 Vậy mỗi lớp Transformer (attention cộng MLP) cần **2 phép all-reduce ở forward pass và 2 ở backward pass**, mỗi phép trên một tensor activation gồm $$b \cdot s \cdot d$$ số ($$b$$ chuỗi, mỗi chuỗi $$s$$ token).
 
 ### Những gì được chia nhỏ {#what-gets-divided}
-Trọng số, gradient và trạng thái optimizer của các ma trận bị chia đều được chia cho $$t$$, và các activation trung gian lớn bên trong MLP và attention (lớp ẩn rộng $$4d$$, điểm attention của từng head) cũng vậy. Nhưng các tensor nằm *giữa* các khối, tức input của lớp, input của LayerNorm và luồng residual có kích thước $$b \cdot s \cdot d$$, lại bị nhân bản trên cả $$t$$ GPU. **Song song chuỗi (sequence parallelism)** giải quyết chuyện này: trong vùng LayerNorm và dropout, mỗi GPU chỉ giữ $$s/t$$ số token. Khi đó phép all-reduce được thay bằng hai nửa của nó: một reduce-scatter (chia thành các mảnh theo chuỗi) và một all-gather (gom lại thành chuỗi đầy đủ). Hai phép này truyền đúng số byte như all-reduce, nên phần bộ nhớ tiết kiệm được không tốn thêm chút giao tiếp nào.
+Trọng số, gradient và trạng thái optimizer của các ma trận bị chia đều được chia cho $$t$$, và các activation trung gian lớn bên trong MLP và attention (lớp ẩn rộng $$4d$$, điểm attention của từng head) cũng vậy. Nhưng các tensor nằm *giữa* các khối, tức input của lớp, input của LayerNorm và luồng residual có kích thước $$b \cdot s \cdot d$$, lại bị nhân bản trên cả $$t$$ GPU. **Sequence parallelism** (song song theo chuỗi) giải quyết chuyện này: trong vùng LayerNorm và dropout, mỗi GPU chỉ giữ $$s/t$$ số token. Khi đó phép all-reduce được thay bằng hai nửa của nó: một reduce-scatter (chia thành các mảnh theo chuỗi) và một all-gather (gom lại thành chuỗi đầy đủ). Hai phép này truyền đúng số byte như all-reduce, nên phần bộ nhớ tiết kiệm được không tốn thêm chút giao tiếp nào.
 
-## Vì sao song song tensor chỉ nằm trong một node {#why-tensor-parallelism-stays-inside-a-node}
-Song song tensor giao tiếp ở mọi lớp, cả ở forward pass lẫn backward pass, và phép tính tiếp theo không thể bắt đầu cho đến khi all-reduce xong. Đường truyền có đủ nhanh không? Hãy so sánh tính toán và giao tiếp của mỗi lớp trong forward pass, với $$b \cdot s$$ token.
+## Vì sao tensor parallelism chỉ nằm trong một node {#why-tensor-parallelism-stays-inside-a-node}
+Tensor parallelism giao tiếp ở mọi lớp, cả ở forward pass lẫn backward pass, và phép tính tiếp theo không thể bắt đầu cho đến khi all-reduce xong. Đường truyền có đủ nhanh không? Hãy so sánh tính toán và giao tiếp của mỗi lớp trong forward pass, với $$b \cdot s$$ token.
 
 **Tính toán trên mỗi GPU.** Một lớp tốn khoảng $$2 \cdot 12 d^2 = 24 d^2$$ FLOPs cho mỗi token ([[FLOPs and Memory of a Transformer]]), chia cho $$t$$ GPU:
 
@@ -144,7 +144,7 @@ $$
 C = 2 \cdot 2 \frac{t-1}{t} \cdot 2bsd = \frac{8\, bsd\, (t-1)}{t} .
 $$
 
-**Tỉ số của chúng** là cường độ tính toán của song song tensor so với đường truyền, tức số FLOPs trên mỗi byte giao tiếp:
+**Tỉ số của chúng** là cường độ tính toán của tensor parallelism so với đường truyền, tức số FLOPs trên mỗi byte giao tiếp:
 
 $$
 \frac{F}{C} = \frac{24\, d^2\, bs / t}{8\, bsd\, (t-1)/t} = \frac{3d}{t - 1} .
@@ -157,24 +157,24 @@ Giờ hãy so nó với tỉ số của phần cứng, tức FLOP/s đỉnh chia
 - **NVLink trong một server A100** (khoảng 300 GB/s mỗi chiều cho mỗi GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs mỗi byte. Con số 3500 của lớp cao hơn khá nhiều, nên giao tiếp chỉ mất khoảng 30% thời gian tính toán: đáng kể nhưng chấp nhận được, và có thể chồng lấp (overlap) một phần.
 - **Một đường InfiniBand giữa các server** (200 Gb/s, khoảng 25 GB/s): $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs mỗi byte. Lúc này giao tiếp mất thời gian gấp khoảng 3.6 lần tính toán.
 
-Từ đó có quy tắc: song song tensor với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không.
+Từ đó có quy tắc: tensor parallelism với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không.
 
 Hình 4 cho thấy quy tắc này qua một phép đo trên các server 8 GPU.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/model-parallelism-tp-scaling.svg" alt="Hai biểu đồ cột theo bậc song song tensor 2, 4, 8, 16 và 32 cho một mô hình 3B. Trái: thông lượng tính bằng token mỗi giây trên mỗi GPU giảm từ khoảng 13900 xuống 12400, 10900, 6200 và 2100, với mức giảm 10.8, 12.2, 42.7 và 65.6 phần trăm được ghi chú. Phải: batch size tối đa tăng từ 3 lên 8, 12, 16 và 20." width="680" loading="lazy">
-<figcaption>Hình 4. Khả năng mở rộng của song song tensor đo trên một mô hình 3B. Trái: thông lượng mỗi GPU giảm khoảng 11–12% mỗi lần tăng gấp đôi cho đến t = 8, khi các phép all-reduce vẫn đi qua NVLink; sau đó giảm 43% ở t = 16 và 66% ở t = 32, khi chúng phải đi qua mạng giữa các server. Phải: cái được là bộ nhớ, vì mỗi GPU giữ phần trọng số và activation nhỏ hơn, nên batch lớn nhất vừa bộ nhớ tăng theo t.
+<img src="/assets/img/notebook/model-parallelism-tp-scaling.svg" alt="Hai biểu đồ cột theo bậc tensor parallelism 2, 4, 8, 16 và 32 cho một mô hình 3B. Trái: thông lượng tính bằng token mỗi giây trên mỗi GPU giảm từ khoảng 13900 xuống 12400, 10900, 6200 và 2100, với mức giảm 10.8, 12.2, 42.7 và 65.6 phần trăm được ghi chú. Phải: batch size tối đa tăng từ 3 lên 8, 12, 16 và 20." width="680" loading="lazy">
+<figcaption>Hình 4. Khả năng mở rộng của tensor parallelism đo trên một mô hình 3B. Trái: thông lượng mỗi GPU giảm khoảng 11–12% mỗi lần tăng gấp đôi cho đến t = 8, khi các phép all-reduce vẫn đi qua NVLink; sau đó giảm 43% ở t = 16 và 66% ở t = 32, khi chúng phải đi qua mạng giữa các server. Phải: cái được là bộ nhớ, vì mỗi GPU giữ phần trọng số và activation nhỏ hơn, nên batch lớn nhất vừa bộ nhớ tăng theo t.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-## Song song pipeline {#pipeline-parallelism}
-Cách cắt còn lại là giữa các lớp. Với $$p$$ **stage**, GPU $$k$$ giữ các lớp từ $$kL/p$$ đến $$(k+1)L/p - 1$$. Nó nhận activation từ stage $$k-1$$, chạy các lớp của mình rồi gửi kết quả cho stage $$k+1$$; backward pass thì chảy theo chiều ngược lại. Giao tiếp là điểm-điểm (point-to-point) và nhỏ, chỉ một activation $$b \cdot s \cdot d$$ ở mỗi ranh giới, nên các stage có thể nằm ở các server khác nhau.
+## Pipeline parallelism {#pipeline-parallelism}
+Cách cắt còn lại là giữa các lớp. Với $$p$$ **stage**, GPU $$k$$ giữ các lớp từ $$kL/p$$ đến $$(k+1)L/p - 1$$. Nó nhận activation từ stage $$k-1$$, chạy các lớp của mình rồi gửi kết quả cho stage $$k+1$$; backward pass thì chảy theo chiều ngược lại. Giao tiếp là point-to-point (điểm-điểm) và nhỏ, chỉ một activation $$b \cdot s \cdot d$$ ở mỗi ranh giới, nên các stage có thể nằm ở các server khác nhau.
 
-### Bong bóng {#the-bubble}
-Nếu làm ngây thơ, mỗi lúc chỉ có một stage làm việc: stage 2 chờ forward pass của stage 1, stage 1 chờ backward pass của stage 2. Với $$p$$ stage, mỗi GPU ngồi không một phần $$(p-1)/p$$ thời gian. Cách khắc phục là chia batch thành $$m$$ **micro-batch** rồi cho chúng chảy qua liên tục, giống một dây chuyền lắp ráp. Trong lịch GPipe, mọi forward pass chạy trước, rồi đến mọi backward pass.
+### Bubble {#the-bubble}
+Nếu làm theo cách đơn giản nhất, mỗi lúc chỉ có một stage làm việc: stage 2 chờ forward pass của stage 1, stage 1 chờ backward pass của stage 2. Với $$p$$ stage, mỗi GPU ngồi không một phần $$(p-1)/p$$ thời gian. Để giảm thời gian chết này (gọi là **bubble**, "bong bóng"), ta chia batch thành $$m$$ **micro-batch** rồi cho chúng chảy qua liên tục, giống một dây chuyền lắp ráp. Trong lịch GPipe, mọi forward pass chạy trước, rồi đến mọi backward pass.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 640 200" width="640" role="img" aria-label="Lịch GPipe với 4 stage và 4 micro-batch; bong bóng thời gian rảnh ở đầu và cuối">
+<svg viewBox="0 0 640 200" width="640" role="img" aria-label="Lịch GPipe với 4 stage và 4 micro-batch; bubble (thời gian rảnh) ở đầu và cuối">
 <text class="t" x="10" y="49">GPU 0</text>
 <rect class="fm" x="70" y="30" width="546" height="24"/>
 <rect class="f1" fill-opacity="0.55" x="70" y="30" width="26" height="24"/><text class="ts tc" x="83.0" y="46">F1</text>
@@ -218,13 +218,13 @@ Nếu làm ngây thơ, mỗi lúc chỉ có một stage làm việc: stage 2 ch�
 <rect class="ax thin" x="70" y="30" width="546" height="114"/>
 <line class="ax" x1="70" y1="156" x2="616" y2="156"/>
 <text class="ts" x="70" y="172">thời gian →  (forward = 1 đơn vị, backward = 2)</text>
-<text class="ts" x="616" y="172" text-anchor="end">xám = rảnh (bong bóng): 3/7 ô mỗi GPU</text>
+<text class="ts" x="616" y="172" text-anchor="end">xám = rảnh (bubble): 3/7 ô mỗi GPU</text>
 <text class="ts" x="70" y="18">xanh dương: forward của micro-batch j · xanh lá: backward</text>
 </svg>
-<figcaption>Hình 5. Lịch GPipe với p = 4 stage và m = 4 micro-batch. Stage k bắt đầu trễ k ô, và backward pass cuối cùng đến stage 0 muộn, nên mỗi GPU ngồi không (màu xám) trong 3 trên 7 ô micro-batch: tỉ lệ bong bóng là (p − 1)/(m + p − 1).</figcaption>
+<figcaption>Hình 5. Lịch GPipe với p = 4 stage và m = 4 micro-batch. Stage k bắt đầu trễ k ô, và backward pass cuối cùng đến stage 0 muộn, nên mỗi GPU ngồi không (màu xám) trong 3 trên 7 ô micro-batch: tỉ lệ bubble là (p − 1)/(m + p − 1).</figcaption>
 </figure>
 
-**Tính kích thước bong bóng.** Giả sử một micro-batch mất $$t_f$$ cho forward pass và $$t_b$$ cho backward pass trên một stage. Micro-batch đầu tiên đến stage cuối sau $$(p-1)t_f$$; sau đó stage cuối cần $$m\,t_f$$ cho các forward của nó. Backward pass diễn ra đối xứng như vậy. Tổng thời gian cho một batch:
+**Tính kích thước bubble.** Giả sử một micro-batch mất $$t_f$$ cho forward pass và $$t_b$$ cho backward pass trên một stage. Micro-batch đầu tiên đến stage cuối sau $$(p-1)t_f$$; sau đó stage cuối cần $$m\,t_f$$ cho các forward của nó. Backward pass diễn ra đối xứng như vậy. Tổng thời gian cho một batch:
 
 $$
 T = (m + p - 1)(t_f + t_b) .
@@ -236,10 +236,10 @@ $$
 \frac{T - m(t_f + t_b)}{T} = \frac{(p - 1)(t_f + t_b)}{(m + p - 1)(t_f + t_b)} = \frac{p - 1}{m + p - 1} .
 $$
 
-Với $$p = 4$$: $$m = 4$$ cho $$3/7 \approx 43\%$$ thời gian rảnh, $$m = 8$$ cho $$3/11 \approx 27\%$$, $$m = 32$$ cho $$3/35 \approx 8.6\%$$. Cần nhiều micro-batch cho mỗi stage thì bong bóng mới nhỏ, nên song song pipeline gắn liền với một batch toàn cục (global batch) lớn.
+Với $$p = 4$$: $$m = 4$$ cho $$3/7 \approx 43\%$$ thời gian rảnh, $$m = 8$$ cho $$3/11 \approx 27\%$$, $$m = 32$$ cho $$3/35 \approx 8.6\%$$. Cần nhiều micro-batch cho mỗi stage thì bubble mới nhỏ, nên pipeline parallelism gắn liền với một batch toàn cục (global batch) lớn.
 
-<h3 id="1f1b-the-same-bubble-less-memory">1F1B: bong bóng như cũ, bớt bộ nhớ</h3>
-GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bong bóng vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$. Các lịch **đan xen (interleaved)** còn đi xa hơn: mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bong bóng cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
+<h3 id="1f1b-the-same-bubble-less-memory">1F1B: bubble như cũ, bớt bộ nhớ</h3>
+GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bubble vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$. Các lịch **đan xen (interleaved)** còn đi xa hơn: mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bubble cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/model-parallelism-1f1b-interleaved.png" alt="Hai dòng thời gian pipeline trên 4 GPU, với các khối forward (xanh mòng két) và backward (hồng) được đánh số, và các khối rảnh màu xám. Trên: 1F1B, mỗi GPU làm vài forward rồi xen kẽ một forward và một backward. Dưới: 1F1B đan xen, forward và backward cho các lớp đầu và cuối của mỗi GPU được vẽ bằng bốn sắc độ và các khối ngắn bằng một nửa." width="680" loading="lazy">
@@ -249,31 +249,31 @@ GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của
 
 Pipeline còn cần các stage cân bằng. Lớp embedding và lớp output (mỗi lớp là một ma trận $$V \times d$$, cộng thêm softmax trên cả bộ từ vựng) khiến stage đầu và stage cuối nặng hơn, mà stage chậm nhất sẽ quyết định nhịp độ cho tất cả.
 
-## Ghép tất cả lại: song song 3D {#putting-it-together-3d-parallelism}
+## Ghép tất cả lại: 3D parallelism {#putting-it-together-3d-parallelism}
 Các lần chạy lớn kết hợp cả ba cách, mỗi cách đặt trên loại đường truyền mà nó chịu được:
 
-- **Song song tensor** (bậc $$t$$, thường tối đa 8) bên trong một server, qua NVLink, vì nó giao tiếp ở mọi lớp.
-- **Song song pipeline** (bậc $$p$$) giữa các server, vì nó chỉ gửi activation giữa các stage kề nhau.
+- **Tensor parallelism** (bậc $$t$$, thường tối đa 8) bên trong một server, qua NVLink, vì nó giao tiếp ở mọi lớp.
+- **Pipeline parallelism** (bậc $$p$$) giữa các server, vì nó chỉ gửi activation giữa các stage kề nhau.
 - **Song song dữ liệu** (bậc $$r$$, thường kèm ZeRO-1) ở chiều ngoài cùng, vì nó chỉ giao tiếp một lần mỗi bước và phép all-reduce chồng lấp được với backward pass.
 
-Tổng số GPU là $$t \cdot p \cdot r$$. Với chuỗi rất dài, chiều thứ tư là **song song ngữ cảnh (context parallelism)** chia chính chuỗi cho nhiều GPU, chuyền các khối key và value vòng quanh để mỗi GPU tính được attention trên toàn bộ ngữ cảnh. Các mô hình mixture-of-experts thêm **song song expert (expert parallelism)**, dùng phép all-to-all để chuyển token đến những GPU đang giữ expert của chúng.
+Tổng số GPU là $$t \cdot p \cdot r$$. Với chuỗi rất dài, chiều thứ tư là **context parallelism** (song song theo ngữ cảnh), chia chính chuỗi cho nhiều GPU, chuyền các khối key và value vòng quanh để mỗi GPU tính được attention trên toàn bộ ngữ cảnh. Các mô hình Mixture of Experts thêm **expert parallelism**, dùng phép all-to-all để chuyển token đến những GPU đang giữ expert của chúng.
 
 ### Mô hình 70B trên 512 GPU {#a-70b-model-on-512-gpus}
 Lấy một mô hình 70B với 80 lớp. Trọng số bf16 của nó là $$70 \times 10^9 \times 2 = 140$$ GB, còn trạng thái Adam khi huấn luyện mixed precision là $$16 \times 70 = 1{,}120$$ GB.
 
-1. **Song song tensor $$t = 8$$** bên trong mỗi server 8 GPU: mỗi GPU giữ $$140 / 8 = 17.5$$ GB trọng số. Như vậy đủ để *phục vụ* mô hình ở bf16 trên một server, phần còn lại dành cho [[KV Cache]]. Nhưng để huấn luyện, trạng thái vẫn là $$1{,}120 / 8 = 140$$ GB mỗi GPU: quá nhiều.
-2. **Song song pipeline $$p = 4$$**, 20 lớp mỗi stage: giờ 32 GPU dùng chung một bản sao, mỗi GPU giữ $$140 / 32 \approx 4.4$$ GB trọng số và $$1{,}120 / 32 = 35$$ GB trạng thái huấn luyện.
+1. **Tensor parallelism $$t = 8$$** bên trong mỗi server 8 GPU: mỗi GPU giữ $$140 / 8 = 17.5$$ GB trọng số. Như vậy đủ để *phục vụ* mô hình ở bf16 trên một server, phần còn lại dành cho [[KV Cache]]. Nhưng để huấn luyện, trạng thái vẫn là $$1{,}120 / 8 = 140$$ GB mỗi GPU: quá nhiều.
+2. **Pipeline parallelism $$p = 4$$**, 20 lớp mỗi stage: giờ 32 GPU dùng chung một bản sao, mỗi GPU giữ $$140 / 32 \approx 4.4$$ GB trọng số và $$1{,}120 / 32 = 35$$ GB trạng thái huấn luyện.
 3. **Song song dữ liệu $$r = 16$$ kèm ZeRO-1** trên 16 bản sao: 12 byte trạng thái optimizer cho mỗi tham số được chia thêm 16 lần nữa. Mỗi GPU giữ: trọng số và gradient $$4N / 32 = 8.75$$ GB, optimizer $$12N / (32 \cdot 16) \approx 1.6$$ GB, tổng cộng khoảng 10.4 GB, để lại phần lớn trong 80 GB cho activation của các micro-batch đang chạy.
 
-Tổng cộng là $$8 \times 4 \times 16 = 512$$ GPU. Mỗi lựa chọn đều là một sự đánh đổi: $$t$$ nhỏ hơn thì mỗi GPU phải dùng nhiều bộ nhớ hơn; $$p$$ lớn hơn thì cần nhiều micro-batch hơn để che bong bóng; $$r$$ lớn hơn thì batch toàn cục lớn lên.
+Tổng cộng là $$8 \times 4 \times 16 = 512$$ GPU. Mỗi lựa chọn đều là một sự đánh đổi: $$t$$ nhỏ hơn thì mỗi GPU phải dùng nhiều bộ nhớ hơn; $$p$$ lớn hơn thì cần nhiều micro-batch hơn để che bubble; $$r$$ lớn hơn thì batch toàn cục lớn lên.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":70,"gpus":8,"strategy":"tp"}'></div>
-<figcaption>Thử xem: một mô hình 70B chia 8 phần bằng song song tensor vẫn còn 140 GB trạng thái huấn luyện trên mỗi GPU, nên các lần chạy thật kết hợp nó với các stage pipeline và ZeRO giữa các node. Hãy so sánh song song tensor với song song pipeline: cả hai đều chia nhỏ trọng số, nhưng song song tensor còn chia cả activation, trong khi một stage pipeline phải giữ nhiều micro-batch đang chạy cùng lúc.</figcaption>
+<figcaption>Thử xem: một mô hình 70B chia 8 phần bằng tensor parallelism vẫn còn 140 GB trạng thái huấn luyện trên mỗi GPU, nên các lần chạy thật kết hợp nó với các stage pipeline và ZeRO giữa các node. Hãy so sánh tensor parallelism với pipeline parallelism: cả hai đều chia nhỏ trọng số, nhưng tensor parallelism còn chia cả activation, trong khi một stage pipeline phải giữ nhiều micro-batch đang chạy cùng lúc.</figcaption>
 </figure>
 
 ## Tìm hiểu thêm {#learn-more}
-- [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): song song trong lớp (song song tensor) cho các khối MLP và attention của Transformer, với hai toán tử f và g.
-- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về song song tensor, song song chuỗi, song song ngữ cảnh và song song pipeline, và cách kết hợp chúng.
+- [Megatron-LM paper (Shoeybi et al.)](https://arxiv.org/abs/1909.08053): song song bên trong lớp (tensor parallelism) cho các khối MLP và attention của Transformer, với hai toán tử f và g.
+- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về tensor parallelism, sequence parallelism, context parallelism và pipeline parallelism, và cách kết hợp chúng.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): phép nhân ma trận được chia nhỏ (sharded) và chi phí của từng chiến lược song song.
-- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về song song hóa, so sánh song song dữ liệu, tensor và pipeline trên phần cứng thật.
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về song song hóa, so sánh song song dữ liệu, tensor parallelism và pipeline parallelism trên phần cứng thật.

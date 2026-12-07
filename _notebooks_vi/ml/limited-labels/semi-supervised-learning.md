@@ -6,18 +6,18 @@ order: 3
 tags: [limited-labels, semi-supervised]
 aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]
 ---
-> **Vì sao quan trọng?** Thường thì chỉ vài trăm ví dụ có nhãn, còn cả triệu ví dụ thì không: vài đoạn giọng nói đã được chép lại so với hàng giờ âm thanh thô, vài ảnh sản phẩm đã gắn thẻ so với cả danh mục, một nhúm bài đánh giá đã chấm điểm so với toàn bộ trang web. Học bán giám sát dùng đống dữ liệu không nhãn đó để định hình biên quyết định, và những phương pháp tốt nhất đạt accuracy gần bằng học có giám sát đầy đủ chỉ với vài phần trăm số nhãn. Biết khi nào cách này có ích, và đánh giá nó một cách trung thực, cũng quan trọng không kém bản thân các phương pháp.
+> **Vì sao quan trọng?** Thường thì chỉ vài trăm ví dụ có nhãn, còn cả triệu ví dụ thì không: vài đoạn giọng nói đã được chép lại so với hàng giờ âm thanh thô, vài ảnh sản phẩm đã gắn thẻ so với cả danh mục, một nhúm bài đánh giá đã chấm điểm so với toàn bộ trang web. Semi-supervised learning (học bán giám sát) dùng đống dữ liệu không nhãn đó để định hình biên quyết định, và những phương pháp tốt nhất đạt accuracy gần bằng huấn luyện có giám sát với đầy đủ nhãn, chỉ với vài phần trăm số nhãn. Biết khi nào cách này có ích, và đánh giá nó một cách trung thực, cũng quan trọng không kém bản thân các phương pháp.
 
 **Cần biết trước:** [[Transfer Learning]] · [[Self-Supervised Learning]] · [[Entropy]] · [[k-Means Clustering]] · [[k-Nearest Neighbors]] · [[Regularization]] · [[Train, Validation and Test Sets]]<br>**Đọc tiếp:** [[Weak Supervision]] · [[Multiple Instance Learning]] · [[Experiments and Statistics]]
 {: .nb-path}
 
 ## Ít nhãn, nhiều ví dụ không nhãn {#a-few-labels-many-unlabelled-examples}
-Bối cảnh: một tập có nhãn $$D_l = \{(x_i, y_i)\}_{i=1}^{n_l}$$ và một tập không nhãn $$D_u = \{u_j\}_{j=1}^{n_u}$$ lấy từ cùng một phân phối, với $$n_u \gg n_l$$. Một benchmark tiêu chuẩn là CIFAR-10 (60,000 ảnh nhỏ thuộc 10 lớp), trong đó chỉ 250 ảnh huấn luyện, 25 ảnh mỗi lớp, được giữ nhãn, còn 49,750 ảnh còn lại coi như không có nhãn. Một bộ phân loại thông thường huấn luyện trên 250 ảnh cho accuracy kém; FixMatch, được mô tả bên dưới, báo cáo khoảng 95% với đúng 250 nhãn đó, gần bằng kết quả khi có giám sát đầy đủ.
+Bối cảnh: một tập có nhãn $$D_l = \{(x_i, y_i)\}_{i=1}^{n_l}$$ và một tập không nhãn $$D_u = \{u_j\}_{j=1}^{n_u}$$ lấy từ cùng một phân phối, với $$n_u \gg n_l$$. Một benchmark tiêu chuẩn là CIFAR-10 (60,000 ảnh nhỏ thuộc 10 lớp), trong đó chỉ 250 ảnh huấn luyện, 25 ảnh mỗi lớp, được giữ nhãn, còn 49,750 ảnh còn lại coi như không có nhãn. Một bộ phân loại thông thường huấn luyện trên 250 ảnh cho accuracy kém; FixMatch, được mô tả bên dưới, báo cáo khoảng 95% với đúng 250 nhãn đó, gần bằng kết quả khi có đầy đủ nhãn.
 
-Làm sao những ví dụ không có nhãn lại nói được điều gì về nhãn? Hãy xem Hình 1. Có hai điểm có nhãn, mỗi lớp một điểm, và 138 điểm không nhãn. Nếu chỉ dựa vào nhãn, biên hợp lý nhất là đường trung trực của hai điểm đó (một bộ phân loại 1 láng giềng gần nhất, [[k-Nearest Neighbors]]). Đường này cắt ngang cả hai hình lưỡi liềm và phân loại sai 22 trong 138 điểm không nhãn. Nhưng các điểm không nhãn đã vẽ ra hình dạng của dữ liệu: hai hình lưỡi liềm với một khe hở ở giữa. Một biên đi qua khe hở đó, chính là biên mà lan truyền nhãn (label propagation, xem bên dưới) tìm ra, phân loại đúng tất cả.
+Làm sao những ví dụ không có nhãn lại nói được điều gì về nhãn? Hãy xem Hình 1. Có hai điểm có nhãn, mỗi lớp một điểm, và 138 điểm không nhãn. Nếu chỉ dựa vào nhãn, biên hợp lý nhất là đường trung trực của hai điểm đó (một bộ phân loại 1 láng giềng gần nhất, [[k-Nearest Neighbors]]). Đường này cắt ngang cả hai hình lưỡi liềm và phân loại sai 22 trong 138 điểm không nhãn. Nhưng các điểm không nhãn đã vẽ ra hình dạng của dữ liệu: hai hình lưỡi liềm với một khe hở ở giữa. Một biên đi qua khe hở đó, chính là biên mà label propagation (lan truyền nhãn, xem bên dưới) tìm ra, phân loại đúng tất cả.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 520 350" width="520" role="img" aria-label="Hai hình trăng lưỡi liềm: hai điểm có nhãn, nhiều điểm không nhãn; biên chỉ dựa vào nhãn cắt ngang cả hai hình, còn biên sau khi lan truyền nhãn đi theo khe hở">
+<svg viewBox="0 0 520 350" width="520" role="img" aria-label="Hai hình trăng lưỡi liềm: hai điểm có nhãn, nhiều điểm không nhãn; biên chỉ dựa vào nhãn cắt ngang cả hai hình, còn biên sau label propagation đi theo khe hở">
 <g class="fm cm">
 <circle cx="221" cy="81" r="3"/>
 <circle cx="334" cy="166" r="3"/>
@@ -165,10 +165,10 @@ Làm sao những ví dụ không có nhãn lại nói được điều gì về 
 <text class="t" x="215.0" y="60.8">có nhãn: lớp A</text>
 <text class="t" x="338.9" y="276.0">có nhãn: lớp B</text>
 <line class="c2 thick dash" x1="300" y1="318" x2="330" y2="318"/><text class="ts" x="336" y="322">biên chỉ từ 2 điểm có nhãn</text>
-<line class="c3 thick" x1="300" y1="338" x2="330" y2="338"/><text class="ts" x="336" y="342">biên sau lan truyền nhãn</text>
+<line class="c3 thick" x1="300" y1="338" x2="330" y2="338"/><text class="ts" x="336" y="342">biên sau label propagation</text>
 <circle class="fm cm" cx="30" cy="330" r="3"/><text class="ts" x="40" y="334">điểm không nhãn</text>
 </svg>
-<figcaption>Hình 1. Hai hình trăng lưỡi liềm, 140 điểm (make_moons của scikit-learn, nhiễu 0.08), trong đó hai điểm có nhãn. Đường nét đứt chỉ dùng nhãn và phân loại sai 22 điểm. Đường cong màu xanh lá là biên sau khi lan truyền nhãn trên đồ thị 8 láng giềng gần nhất của tất cả các điểm: nó đi theo khe hở có mật độ thấp và phân loại đúng mọi điểm.</figcaption>
+<figcaption>Hình 1. Hai hình trăng lưỡi liềm, 140 điểm (make_moons của scikit-learn, nhiễu 0.08), trong đó hai điểm có nhãn. Đường nét đứt chỉ dùng nhãn và phân loại sai 22 điểm. Đường cong màu xanh lá là biên sau khi chạy label propagation trên đồ thị 8 láng giềng gần nhất của tất cả các điểm: nó đi theo khe hở có mật độ thấp và phân loại đúng mọi điểm.</figcaption>
 </figure>
 
 ## Khi nào dữ liệu không nhãn có ích {#when-unlabelled-data-can-help}
@@ -196,31 +196,31 @@ $$
 = \Big[ p(\theta) \prod_{i} p(y_i \mid x_i, \theta) \Big] \cdot \Big[ p(\mu) \prod_{i} p(x_i \mid \mu) \prod_{j} p(u_j \mid \mu) \Big] .
 $$
 
-Lấy tích phân theo $$\mu$$, ta còn lại phân phối hậu nghiệm của $$\theta$$ chỉ chứa dữ liệu có nhãn: $$D_u$$ đã biến mất. Vậy học bán giám sát cần một **mối liên hệ** giữa $$p(x)$$ và $$p(y \mid x)$$, và mọi phương pháp dưới đây đều cài sẵn một mối liên hệ như thế, thông qua cụm, đồ thị hoặc tính nhất quán. Khi mối liên hệ đó sai, dữ liệu không nhãn thậm chí có thể **gây hại**: nếu biên giữa các lớp chạy qua một vùng dày đặc, một phương pháp đẩy biên về vùng mật độ thấp sẽ dời nó đến sai chỗ. Tư duy nhân quả cho ta một quy tắc kinh nghiệm (Schölkopf et al. 2012): khi nhãn là nguyên nhân sinh ra đầu vào (vật thể trong ảnh sinh ra các pixel của ảnh), $$p(x)$$ là hỗn hợp của các phân phối theo từng lớp và hình dạng của nó để lộ ra các lớp; khi đầu vào là nguyên nhân sinh ra nhãn (dự đoán một kết cục từ các nguyên nhân của nó), $$p(x)$$ thường độc lập với cơ chế $$p(y \mid x)$$, và học bán giám sát không giúp được bao nhiêu.
+Lấy tích phân theo $$\mu$$, ta còn lại phân phối hậu nghiệm của $$\theta$$ chỉ chứa dữ liệu có nhãn: $$D_u$$ đã biến mất. Vậy semi-supervised learning cần một **mối liên hệ** giữa $$p(x)$$ và $$p(y \mid x)$$, và mọi phương pháp dưới đây đều cài sẵn một mối liên hệ như thế, thông qua cụm, đồ thị hoặc tính nhất quán. Khi mối liên hệ đó sai, dữ liệu không nhãn thậm chí có thể **gây hại**: nếu biên giữa các lớp chạy qua một vùng dày đặc, một phương pháp đẩy biên về vùng mật độ thấp sẽ dời nó đến sai chỗ. Tư duy nhân quả cho ta một quy tắc kinh nghiệm (Schölkopf et al. 2012): khi nhãn là nguyên nhân sinh ra đầu vào (vật thể trong ảnh sinh ra các pixel của ảnh), $$p(x)$$ là hỗn hợp của các phân phối theo từng lớp và hình dạng của nó để lộ ra các lớp; khi đầu vào là nguyên nhân sinh ra nhãn (dự đoán một kết cục từ các nguyên nhân của nó), $$p(x)$$ thường độc lập với cơ chế $$p(y \mid x)$$, và semi-supervised learning không giúp được bao nhiêu.
 
 Một phiên bản thực tế của cùng lời cảnh báo này: dữ liệu không nhãn có chứa những lớp không có trong tập có nhãn, hoặc có tỉ lệ giữa các lớp khác đi, sẽ làm yếu hoặc phá vỡ các giả định, và mức cải thiện được công bố thường co lại trong bối cảnh thực tế đó.
 
 ## Cực tiểu hóa entropy {#entropy-minimization}
-Giả định cụm nói rằng biên nên tránh các vùng dày đặc. Nói cách khác, bộ phân loại nên **tự tin** trên các điểm không nhãn: một điểm nằm gần biên sẽ nhận một dự đoán không chắc chắn. Grandvalet và Bengio (2004) biến ý này thành một hàm mất mát. Gọi $$p_\theta(\cdot \mid u)$$ là phân phối lớp được dự đoán trên $$C$$ lớp,
+Giả định cụm nói rằng biên nên tránh các vùng dày đặc. Nói cách khác, bộ phân loại nên **tự tin** trên các điểm không nhãn: một điểm nằm gần biên sẽ nhận một dự đoán không chắc chắn. Grandvalet và Bengio (2004) biến ý này thành một hàm mất mát, gọi là cực tiểu hóa entropy (entropy minimization). Gọi $$p_\theta(\cdot \mid u)$$ là phân phối lớp được dự đoán trên $$C$$ lớp,
 
 $$
 \mathcal{L} = \frac{1}{n_l} \sum_{i=1}^{n_l} \ell_{\text{CE}}\big(y_i, p_\theta(\cdot \mid x_i)\big) + \lambda\, \frac{1}{n_u} \sum_{j=1}^{n_u} H\big(p_\theta(\cdot \mid u_j)\big), \qquad H(p) = -\sum_{c=1}^{C} p_c \log p_c .
 $$
 
-Số hạng [[Entropy]] bằng 0 với một dự đoán one-hot và bằng $$\log C$$ với một dự đoán đều. Cực tiểu hóa nó sẽ đẩy mọi điểm không nhãn ra xa biên, nên biên dời về chỗ không có điểm nào. Cùng ý tưởng này nằm sau các SVM truyền dẫn (transductive SVM), vốn cực đại hóa lề trên cả các điểm không nhãn ([[Support Vector Machines]]). Rủi ro thì rõ ràng: entropy cũng có thể nhỏ khi mô hình tự tin mà sai, và một mạng linh hoạt có thể khiến mọi dự đoán trên dữ liệu không nhãn trở nên tự tin ngay từ đầu quá trình huấn luyện, khóa chặt những phỏng đoán đầu tiên của nó. Ngày nay cực tiểu hóa entropy hiếm khi được dùng riêng, nhưng nó xuất hiện trở lại bên trong gán nhãn giả và trong bước làm sắc của MixMatch.
+Số hạng [[Entropy]] bằng 0 với một dự đoán one-hot và bằng $$\log C$$ với một dự đoán đều. Cực tiểu hóa nó sẽ đẩy mọi điểm không nhãn ra xa biên, nên biên dời về chỗ không có điểm nào. Cùng ý tưởng này nằm sau các transductive SVM (SVM truyền dẫn), vốn cực đại hóa lề trên cả các điểm không nhãn ([[Support Vector Machines]]). Rủi ro thì rõ ràng: entropy cũng có thể nhỏ khi mô hình tự tin mà sai, và một mạng linh hoạt có thể khiến mọi dự đoán trên dữ liệu không nhãn trở nên tự tin ngay từ đầu quá trình huấn luyện, khóa chặt những phỏng đoán đầu tiên của nó. Ngày nay cực tiểu hóa entropy hiếm khi được dùng riêng, nhưng nó xuất hiện trở lại bên trong pseudo-labelling và trong bước làm sắc của MixMatch.
 
-## Gán nhãn giả và tự huấn luyện {#pseudo-labelling-and-self-training}
-Đây là phương pháp đơn giản nhất, và cũng thuộc loại lâu đời nhất: huấn luyện trên dữ liệu có nhãn, dự đoán dữ liệu không nhãn, coi những dự đoán tự tin là nhãn, huấn luyện lại, rồi lặp lại. Ở dạng hiện đại cho mạng sâu (**gán nhãn giả (pseudo-labelling)**, Lee 2013), việc này diễn ra ngay trong lúc huấn luyện: trong mỗi batch, với mỗi ví dụ không nhãn, lớp có khả năng cao nhất theo mô hình hiện tại $$\hat y_j = \arg\max_c p_\theta(c \mid u_j)$$ trở thành nhãn đích nếu mô hình đủ tự tin,
+## Pseudo-labelling và self-training {#pseudo-labelling-and-self-training}
+Self-training (tự huấn luyện) là phương pháp đơn giản nhất, và cũng thuộc loại lâu đời nhất: huấn luyện trên dữ liệu có nhãn, dự đoán dữ liệu không nhãn, coi những dự đoán tự tin là nhãn, huấn luyện lại, rồi lặp lại. Ở dạng hiện đại cho mạng sâu (**pseudo-labelling**, gán nhãn giả, Lee 2013), việc này diễn ra ngay trong lúc huấn luyện: trong mỗi batch, với mỗi ví dụ không nhãn, lớp có khả năng cao nhất theo mô hình hiện tại $$\hat y_j = \arg\max_c p_\theta(c \mid u_j)$$ trở thành nhãn đích nếu mô hình đủ tự tin,
 
 $$
 \mathcal{L}_u = \frac{1}{n_u} \sum_{j=1}^{n_u} \mathbb{1}\big[\max_c p_\theta(c \mid u_j) \ge \tau\big]\; \ell_{\text{CE}}\big(\hat y_j, p_\theta(\cdot \mid u_j)\big) .
 $$
 
-Huấn luyện với một nhãn cứng bằng đúng argmax của chính mô hình sẽ làm giảm entropy của dự đoán đó, nên gán nhãn giả là một dạng cực tiểu hóa entropy chỉ tác động lên các điểm mà mô hình tự tin.
+Huấn luyện với một nhãn cứng bằng đúng argmax của chính mô hình sẽ làm giảm entropy của dự đoán đó, nên pseudo-labelling là một dạng cực tiểu hóa entropy chỉ tác động lên các điểm mà mô hình tự tin.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/semi-supervised-learning-unlabelled-losses.png" alt="Ba đường cong hình chuông biểu diễn loss trên một ví dụ không nhãn, từ 0 đến 0.7, theo logit của một bộ phân loại nhị phân từ -8 đến 8. Cả ba đạt đỉnh 0.69 tại logit 0. Cực tiểu hóa entropy (xanh dương) rộng nhất và tròn ở đỉnh; tự huấn luyện (đỏ) có một mũi nhọn tại 0 và giảm nhanh nhất; nhãn đích làm sắc với T = 1/2 (xanh lá) nằm giữa hai đường kia, tròn ở đỉnh." width="480" loading="lazy">
-<figcaption>Hình 2. Loss mà ba phương pháp đặt lên một ví dụ không nhãn của bộ phân loại nhị phân, theo logit của nó (0 là biên quyết định). Cả ba đều lớn nhất, log 2 ≈ 0.69, ngay trên biên và tiến về 0 khi dự đoán trở nên tự tin theo hướng nào cũng vậy, nên mỗi phương pháp đều đẩy các điểm không nhãn ra xa biên. Cực tiểu hóa entropy (xanh dương) tác động xa nhất; tự huấn luyện với nhãn cứng của chính mô hình (đỏ) có mũi nhọn tại 0 và chủ yếu tác động gần biên; nhãn đích được làm sắc với nhiệt độ ½, như trong MixMatch (xanh lá), nằm ở giữa.
+<img src="/assets/img/notebook/semi-supervised-learning-unlabelled-losses.png" alt="Ba đường cong hình chuông biểu diễn loss trên một ví dụ không nhãn, từ 0 đến 0.7, theo logit của một bộ phân loại nhị phân từ -8 đến 8. Cả ba đạt đỉnh 0.69 tại logit 0. Cực tiểu hóa entropy (xanh dương) rộng nhất và tròn ở đỉnh; self-training (đỏ) có một mũi nhọn tại 0 và giảm nhanh nhất; nhãn đích làm sắc với T = 1/2 (xanh lá) nằm giữa hai đường kia, tròn ở đỉnh." width="480" loading="lazy">
+<figcaption>Hình 2. Loss mà ba phương pháp đặt lên một ví dụ không nhãn của bộ phân loại nhị phân, theo logit của nó (0 là biên quyết định). Cả ba đều lớn nhất, log 2 ≈ 0.69, ngay trên biên và tiến về 0 khi dự đoán trở nên tự tin theo hướng nào cũng vậy, nên mỗi phương pháp đều đẩy các điểm không nhãn ra xa biên. Cực tiểu hóa entropy (xanh dương) tác động xa nhất; self-training với nhãn cứng của chính mô hình (đỏ) có mũi nhọn tại 0 và chủ yếu tác động gần biên; nhãn đích được làm sắc với nhiệt độ ½, như trong MixMatch (xanh lá), nằm ở giữa.
 <span class="nb-credit">Nguồn: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 19.9. File hình theo giấy phép MIT (probml/pml-book).</span></figcaption>
 </figure>
 
@@ -231,13 +231,13 @@ Kiểu thất bại chính là **thiên kiến xác nhận (confirmation bias)**
 - tạo lại nhãn giả từ một **mô hình riêng** hoặc một **mô hình lấy trung bình** (gọi là teacher) thay vì chính mô hình đang được huấn luyện;
 - **thêm nhiễu và tăng cường dữ liệu (augmentation)** vào đầu vào của student, để nó không thể chỉ sao chép teacher; đây là thành phần then chốt của FixMatch và Noisy Student ở phần sau.
 
-Độ tự tin cũng phải có ý nghĩa: các mạng quá tự tin vượt qua ngưỡng với câu trả lời sai, và đó là một lý do khiến [[Calibration and Uncertainty|hiệu chỉnh xác suất]] quan trọng ở đây.
+Độ tự tin cũng phải có ý nghĩa: các mạng quá tự tin vượt qua ngưỡng với câu trả lời sai, và đó là một lý do khiến [[Calibration and Uncertainty|calibration]] quan trọng ở đây.
 
-## Chính quy hóa nhất quán {#consistency-regularization}
-Một cách khác để dùng dữ liệu không nhãn: dự đoán không nên thay đổi khi ta áp những nhiễu loạn không làm đổi nhãn. Thêm nhiễu, dropout hoặc augmentation vào một ví dụ không nhãn hai lần; hai dự đoán phải khớp nhau. Cách này không dùng nhãn nào và áp đặt tính trơn: hàm phải phẳng theo những hướng mà các nhiễu loạn dò tới, và với augmentation tốt thì đó là những hướng nằm dọc theo đa tạp dữ liệu.
+## Consistency regularization {#consistency-regularization}
+Một cách khác để dùng dữ liệu không nhãn (consistency regularization, chính quy hóa nhất quán): dự đoán không nên thay đổi khi ta áp những nhiễu loạn không làm đổi nhãn. Thêm nhiễu, dropout hoặc augmentation vào một ví dụ không nhãn hai lần; hai dự đoán phải khớp nhau. Cách này không dùng nhãn nào và áp đặt tính trơn: hàm phải phẳng theo những hướng mà các nhiễu loạn dò tới, và với augmentation tốt thì đó là những hướng nằm dọc theo đa tạp dữ liệu.
 
-### Mô hình Π {#the-π-model}
-Mô hình Π (Laine và Aila 2017; Sajjadi et al. 2016 đề xuất cùng ý tưởng) cho mỗi ví dụ không nhãn đi qua mạng hai lần với augmentation và dropout ngẫu nhiên khác nhau, $$\tilde u, \tilde u'$$, rồi phạt bình phương độ chênh giữa hai phân phối dự đoán:
+### Π-model {#the-π-model}
+Π-model (Laine và Aila 2017; Sajjadi et al. 2016 đề xuất cùng ý tưởng) cho mỗi ví dụ không nhãn đi qua mạng hai lần với augmentation và dropout ngẫu nhiên khác nhau, $$\tilde u, \tilde u'$$, rồi phạt bình phương độ chênh giữa hai phân phối dự đoán:
 
 $$
 \mathcal{L}_u = \frac{1}{n_u} \sum_{j} \big\lVert p_\theta(\cdot \mid \tilde u_j) - p_\theta(\cdot \mid \tilde u'_j) \big\rVert^2 .
@@ -256,7 +256,7 @@ $$
 \mathcal{L}_u = \frac{1}{n_u} \sum_{j} \big\lVert p_\theta(\cdot \mid \tilde u_j) - p_{\theta'}(\cdot \mid \tilde u'_j) \big\rVert^2 ,
 $$
 
-với $$\alpha$$ từ 0.99 đến 0.999. Khai triển công thức truy hồi sẽ thấy teacher là trung bình có trọng số của các student trong quá khứ với trọng số $$(1-\alpha)\alpha^k$$, tức là trung bình trên khoảng $$1/(1-\alpha)$$ bước (chứng minh có trong bài [[Self-Supervised Learning]], nơi BYOL và DINO dùng cùng kiểu cập nhật này). Trung bình các trọng số dọc theo quỹ đạo huấn luyện thường chính xác hơn trọng số mới nhất, và nó thay đổi chậm, nên student nhận được nhãn đích tốt hơn và ổn định hơn. Huấn luyện đối kháng ảo (virtual adversarial training, VAT) dùng cùng ý tưởng nhất quán, nhưng với nhiễu loạn nhỏ tệ nhất thay vì nhiễu loạn ngẫu nhiên.
+với $$\alpha$$ từ 0.99 đến 0.999. Khai triển công thức truy hồi sẽ thấy teacher là trung bình có trọng số của các student trong quá khứ với trọng số $$(1-\alpha)\alpha^k$$, tức là trung bình trên khoảng $$1/(1-\alpha)$$ bước (chứng minh có trong bài [[Self-Supervised Learning]], nơi BYOL và DINO dùng cùng kiểu cập nhật này). Trung bình các trọng số dọc theo quỹ đạo huấn luyện thường chính xác hơn trọng số mới nhất, và nó thay đổi chậm, nên student nhận được nhãn đích tốt hơn và ổn định hơn. Virtual adversarial training (VAT, huấn luyện đối kháng ảo) dùng cùng ý tưởng nhất quán, nhưng với nhiễu loạn nhỏ tệ nhất thay vì nhiễu loạn ngẫu nhiên.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/semi-supervised-learning-mean-teacher.png" alt="Sơ đồ. Một ảnh đầu vào có nhãn là số nhà 3 đi vào hai mạng được vẽ như chồng các lớp: một mô hình student màu cam với tham số theta và nhiễu eta, và một mô hình teacher màu xanh dương với tham số theta phẩy và nhiễu eta phẩy. Một mũi tên ghi trung bình trượt lũy thừa đi từ theta sang theta phẩy. Mỗi mạng cho ra một biểu đồ cột xác suất các lớp, cả hai đều cao nhất ở số 3. Một chi phí phân loại nối đầu ra của student với nhãn one-hot 3 ở bên trái; một chi phí nhất quán nối đầu ra của student và của teacher." width="640" loading="lazy">
@@ -290,7 +290,7 @@ $$
 
 Bài báo dùng $$\tau = 0.95$$, $$\mu = 7$$ (bảy ảnh không nhãn cho mỗi ảnh có nhãn) và $$\lambda_u = 1$$. Nhãn giả $$q_b$$ được coi là hằng số: không có gradient nào chảy qua nhánh yếu. Hãy để ý mẫu số: $$\ell_u$$ được chia cho kích thước của cả batch không nhãn, chứ không chia cho số ví dụ vượt ngưỡng. Vì vậy ở đầu quá trình huấn luyện, khi ít ví dụ vượt ngưỡng, số hạng không giám sát tự động nhỏ; không cần lịch tăng dần trọng số.
 
-Vì sao sự bất đối xứng này hiệu quả: view yếu gần với phân phối huấn luyện, nên dự đoán trên nó là nhãn giả đáng tin nhất mà mô hình tạo ra được. View mạnh thì khó, nên việc khớp nhãn trên đó buộc mô hình trở nên bất biến với các biến dạng lớn, và đó chính là chính quy hóa nhất quán. Dự đoán nhãn của một view khó từ nhãn của một view dễ cũng chính là điều ngăn mô hình chỉ đơn giản tự xác nhận chính nó trên cùng một đầu vào.
+Vì sao sự bất đối xứng này hiệu quả: view yếu gần với phân phối huấn luyện, nên dự đoán trên nó là nhãn giả đáng tin nhất mà mô hình tạo ra được. View mạnh thì khó, nên việc khớp nhãn trên đó buộc mô hình trở nên bất biến với các biến dạng lớn, và đó chính là consistency regularization. Dự đoán nhãn của một view khó từ nhãn của một view dễ cũng chính là điều ngăn mô hình chỉ đơn giản tự xác nhận chính nó trên cùng một đầu vào.
 
 Hình 4 cho thấy toàn bộ phương pháp trên một ảnh không nhãn.
 
@@ -335,7 +335,7 @@ $$
 
 Với $$T = 0.5$$, trung bình $$(0.6, 0.3, 0.1)$$ trở thành $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: entropy thấp hơn, đúng như cực tiểu hóa entropy đòi hỏi, nhưng vẫn mềm. Sau đó các ví dụ có nhãn và không nhãn cùng với nhãn (giả) của chúng được kết hợp bằng MixUp, phương pháp huấn luyện trên các tổ hợp lồi của từng cặp đầu vào và của nhãn tương ứng. FixMatch cho thấy phần lớn bộ máy này có thể thay bằng một ngưỡng và một augmentation mạnh.
 
-## Lan truyền nhãn trên đồ thị {#label-propagation-on-a-graph}
+## Label propagation trên đồ thị {#label-propagation-on-a-graph}
 Góc nhìn đồ thị làm cho giả định trơn trở nên tường minh. Dựng một đồ thị có các đỉnh là toàn bộ $$n = n_l + n_u$$ điểm, cả có nhãn lẫn không nhãn, với trọng số cạnh $$W_{ij}$$ lớn khi hai điểm gần nhau, ví dụ $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ với $$k$$ láng giềng gần nhất của mỗi điểm và bằng 0 với các cặp còn lại (trong thực tế, các điểm là embedding từ một encoder đã pretrain, chứ không phải pixel thô). Gọi $$f_i$$ là điểm số của lớp 1 tại đỉnh $$i$$, được cố định $$f_i = y_i \in \{0, 1\}$$ trên các đỉnh có nhãn. Tính trơn nói rằng các đỉnh nối với nhau nên có điểm số gần nhau, nên ta cực tiểu hóa
 
 $$
@@ -363,7 +363,7 @@ $$
 f \leftarrow P f, \quad \text{then reset } f_i = y_i \text{ on the labelled nodes} .
 $$
 
-Nhãn chảy dần ra ngoài dọc theo các cạnh, mỗi lần một bước, và đó là nguồn gốc của cái tên "lan truyền nhãn". $$P_{ij}$$ cũng là xác suất để một bước đi ngẫu nhiên đang ở $$i$$ bước sang $$j$$, nên $$f_i$$ là xác suất để một bước đi ngẫu nhiên xuất phát từ $$i$$ chạm tới một đỉnh có nhãn thuộc lớp 1 trước tiên. Với $$C$$ lớp, ta chạy cùng phép cập nhật trên một ma trận $$F \in \mathbb{R}^{n \times C}$$ có mỗi cột cho một lớp, rồi dự đoán $$\arg\max_c F_{ic}$$; Hình 1 được tính đúng theo cách đó.
+Nhãn chảy dần ra ngoài dọc theo các cạnh, mỗi lần một bước, và đó là nguồn gốc của cái tên "label propagation" (lan truyền nhãn). $$P_{ij}$$ cũng là xác suất để một bước đi ngẫu nhiên đang ở $$i$$ bước sang $$j$$, nên $$f_i$$ là xác suất để một bước đi ngẫu nhiên xuất phát từ $$i$$ chạm tới một đỉnh có nhãn thuộc lớp 1 trước tiên. Với $$C$$ lớp, ta chạy cùng phép cập nhật trên một ma trận $$F \in \mathbb{R}^{n \times C}$$ có mỗi cột cho một lớp, rồi dự đoán $$\arg\max_c F_{ic}$$; Hình 1 được tính đúng theo cách đó.
 
 ### Nghiệm dạng đóng {#the-closed-form}
 Sắp xếp các đỉnh có nhãn lên trước và chia $$P$$ thành các khối:
@@ -384,29 +384,29 @@ $$
 
 $$I - P_{uu}$$ khả nghịch khi mọi đỉnh không nhãn đều nối được tới một đỉnh có nhãn nào đó, vì khi đó bước đi ngẫu nhiên bị giới hạn trong các đỉnh không nhãn sẽ bị rò rỉ xác suất và $$P_{uu}^t \to 0$$; phép lặp hội tụ về nghiệm này cũng vì lý do đó. Kiểm tra trên một đường đi gồm bốn đỉnh $$1 - 2 - 3 - 4$$ với trọng số bằng 1, có nhãn $$f_1 = 1$$ và $$f_4 = 0$$: điều kiện điều hòa là $$f_2 = (1 + f_3)/2$$ và $$f_3 = (f_2 + 0)/2$$, nên $$f_2 = 2/3$$ và $$f_3 = 1/3$$: nhãn được nội suy tuyến tính dọc theo chuỗi. Nghiệm dạng đóng đòi hỏi giải một hệ với ma trận $$n_u \times n_u$$; với đồ thị lớn, người ta dùng phép lặp thưa. Một biến thể phổ biến, label spreading (Zhou et al. 2004), cho phép cả các đỉnh có nhãn thay đổi: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ với ma trận chuẩn hóa đối xứng $$S = D^{-1/2} W D^{-1/2}$$ và $$0 < \alpha < 1$$, hội tụ về $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, nhờ đó chịu được một vài nhãn sai.
 
-Các phương pháp đồ thị chỉ tốt bằng chính đồ thị. Trên pixel thô, láng giềng gần nhất phản ánh màu sắc và nền ảnh nhiều hơn là lớp; trên đặc trưng từ một encoder đã pretrain tốt, chúng hoạt động tốt, và lan truyền nhãn trên những đặc trưng như vậy là một baseline rẻ mà mạnh.
+Các phương pháp đồ thị chỉ tốt bằng chính đồ thị. Trên pixel thô, láng giềng gần nhất phản ánh màu sắc và nền ảnh nhiều hơn là lớp; trên đặc trưng từ một encoder đã pretrain tốt, chúng hoạt động tốt, và label propagation trên những đặc trưng như vậy là một baseline rẻ mà mạnh.
 
 ## Thực tế hiện nay: pretrain trước, rồi mới dùng nhãn {#modern-practice-pretrain-first-then-use-the-labels}
-Từ khoảng năm 2020, cách mạnh nhất để tận dụng một tập không nhãn lớn thường không phải là một hàm mất mát bán giám sát cổ điển, mà là **pretrain tự giám sát rồi fine-tune** trên số ít nhãn ([[Self-Supervised Learning]], [[Transfer Learning]]). Dữ liệu không nhãn định hình biểu diễn; sau đó nhãn chỉ cần vẽ một đường biên trong một không gian mà các lớp vốn đã tụ thành cụm, tức là giả định cụm được làm cho đúng ngay từ cách xây dựng. SimCLRv2 (Chen et al. 2020) đưa ra phiên bản ba giai đoạn: pretrain tự giám sát một mạng lớn, fine-tune nó trên 1% hoặc 10% số nhãn của ImageNet, rồi chưng cất nó vào một student trên dữ liệu không nhãn bằng các dự đoán mềm của mô hình đã fine-tune ([[Knowledge Distillation]]), và đây cũng là một dạng tự huấn luyện. Mô hình pretrain càng lớn càng tiết kiệm nhãn. Với ngôn ngữ cũng vậy: một mô hình ngôn ngữ đã pretrain, fine-tune trên vài trăm ví dụ hoặc được prompt với vài ví dụ trong ngữ cảnh, thường thắng mọi phương pháp bán giám sát huấn luyện từ đầu. Tuy vậy, hai hướng này bổ sung cho nhau: chính quy hóa nhất quán kiểu FixMatch đặt lên trên một backbone đã pretrain vẫn có ích khi có nhiều ví dụ không nhãn từ chính bài toán đích.
+Từ khoảng năm 2020, cách mạnh nhất để tận dụng một tập không nhãn lớn thường không phải là một hàm mất mát semi-supervised cổ điển, mà là **pretrain self-supervised rồi fine-tune** trên số ít nhãn ([[Self-Supervised Learning]], [[Transfer Learning]]). Dữ liệu không nhãn định hình biểu diễn; sau đó nhãn chỉ cần vẽ một đường biên trong một không gian mà các lớp vốn đã tụ thành cụm, tức là giả định cụm được làm cho đúng ngay từ cách xây dựng. SimCLRv2 (Chen et al. 2020) đưa ra phiên bản ba giai đoạn: pretrain self-supervised một mạng lớn, fine-tune nó trên 1% hoặc 10% số nhãn của ImageNet, rồi distill nó vào một student trên dữ liệu không nhãn bằng các dự đoán mềm của mô hình đã fine-tune ([[Knowledge Distillation]]), và đây cũng là một dạng self-training. Mô hình pretrain càng lớn càng tiết kiệm nhãn. Với ngôn ngữ cũng vậy: một mô hình ngôn ngữ đã pretrain, fine-tune trên vài trăm ví dụ hoặc được prompt với vài ví dụ trong ngữ cảnh, thường thắng mọi phương pháp semi-supervised huấn luyện từ đầu. Tuy vậy, hai hướng này bổ sung cho nhau: consistency regularization kiểu FixMatch đặt lên trên một backbone đã pretrain vẫn có ích khi có nhiều ví dụ không nhãn từ chính bài toán đích.
 
-### Tự huấn luyện ở quy mô lớn: Noisy Student {#self-training-at-scale-noisy-student}
-Noisy Student (Xie et al. 2020) cho thấy tự huấn luyện thuần túy vẫn hiệu quả ở quy mô rất lớn nếu student được **thêm nhiễu**. Huấn luyện một teacher trên ImageNet có nhãn; dùng nó gán nhãn giả cho một tập ảnh web không nhãn lớn hơn nhiều (khoảng 300 triệu ảnh); huấn luyện một student bằng hoặc lớn hơn teacher trên dữ liệu có nhãn cộng với dữ liệu nhãn giả, với nhiễu mạnh: RandAugment trên đầu vào, dropout và stochastic depth trong mô hình; rồi lấy student làm teacher mới và lặp lại. Teacher dự đoán trên ảnh sạch, student học trên ảnh đã thêm nhiễu: lại là sự bất đối xứng của FixMatch. Kết quả cải thiện accuracy trên ImageNet, và đặc biệt là trên các benchmark về độ bền vững, so với cùng kiến trúc chỉ huấn luyện bằng nhãn. Nhận dạng giọng nói cũng dùng vòng lặp này: một mô hình mạnh chép lời cho âm thanh không nhãn để huấn luyện mô hình kế tiếp.
+### Self-training ở quy mô lớn: Noisy Student {#self-training-at-scale-noisy-student}
+Noisy Student (Xie et al. 2020) cho thấy self-training thuần túy vẫn hiệu quả ở quy mô rất lớn nếu student được **thêm nhiễu**. Huấn luyện một teacher trên ImageNet có nhãn; dùng nó gán nhãn giả cho một tập ảnh web không nhãn lớn hơn nhiều (khoảng 300 triệu ảnh); huấn luyện một student bằng hoặc lớn hơn teacher trên dữ liệu có nhãn cộng với dữ liệu nhãn giả, với nhiễu mạnh: RandAugment trên đầu vào, dropout và stochastic depth trong mô hình; rồi lấy student làm teacher mới và lặp lại. Teacher dự đoán trên ảnh sạch, student học trên ảnh đã thêm nhiễu: lại là sự bất đối xứng của FixMatch. Kết quả cải thiện accuracy trên ImageNet, và đặc biệt là trên các benchmark về độ bền vững, so với cùng kiến trúc chỉ huấn luyện bằng nhãn. Nhận dạng giọng nói cũng dùng vòng lặp này: một mô hình mạnh chép lời cho âm thanh không nhãn để huấn luyện mô hình kế tiếp.
 
-## Đánh giá công bằng các phương pháp bán giám sát {#evaluating-semi-supervised-methods-fairly}
-Các bài báo về học bán giám sát rất dễ bị đọc quá lên. Oliver et al. (2018), "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms", nhận thấy nhiều mức cải thiện được báo cáo co lại hoặc biến mất khi đánh giá theo một quy trình công bằng. Danh sách cần kiểm tra:
+## Đánh giá công bằng các phương pháp semi-supervised {#evaluating-semi-supervised-methods-fairly}
+Kết quả trong các bài báo về semi-supervised learning rất dễ bị đánh giá quá cao. Oliver et al. (2018), "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms", nhận thấy nhiều mức cải thiện được báo cáo co lại hoặc biến mất khi đánh giá theo một quy trình công bằng. Danh sách cần kiểm tra:
 
 - **Cùng tập có nhãn, cùng backbone, cùng ngân sách huấn luyện** cho mọi phương pháp và cho baseline có giám sát. Baseline phải được tinh chỉnh cẩn thận như phương pháp; với augmentation và chính quy hóa tốt, nó thường mạnh hơn nhiều so với con số được báo cáo.
 - **Một tập validation thực tế.** Nếu chỉ có 250 nhãn, thì không có tập validation có nhãn 5000 ảnh nào để chỉnh siêu tham số. Chỉnh trên một tập validation lớn là âm thầm dùng nhiều nhãn hơn hẳn so với con số phương pháp tuyên bố. Hãy dùng tập validation không lớn hơn mức mà tập có nhãn cho phép, hoặc cross-validation trên chính tập đó ([[Train, Validation and Test Sets]]), và báo cáo cách đã chọn siêu tham số.
 - **Nhiều cách chia tập có nhãn.** Với 25 nhãn mỗi lớp, chọn 25 ví dụ nào ảnh hưởng rất lớn. Hãy báo cáo giá trị trung bình và độ phân tán qua nhiều lần rút ngẫu nhiên tập có nhãn, chứ không phải một seed duy nhất ([[Experiments and Statistics]]).
-- **So sánh với học chuyển giao.** Fine-tune một mô hình đã pretrain trên cùng số nhãn là baseline cần vượt qua trong thực tế.
+- **So sánh với transfer learning.** Fine-tune một mô hình đã pretrain trên cùng số nhãn là baseline cần vượt qua trong thực tế.
 - **Kiểm tra với dữ liệu không nhãn thực tế.** Tập không nhãn có thêm lớp lạ hoặc có tỉ lệ lớp khác với tập có nhãn là chuyện bình thường ngoài các benchmark; hãy kiểm tra rằng phương pháp không tệ hơn việc bỏ qua chúng.
 - **Báo cáo số lượng nhãn, không chỉ tỉ lệ phần trăm**, và lấy accuracy khi dùng toàn bộ nhãn làm mức trần.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Sohn et al., FixMatch](https://arxiv.org/abs/2001.07685): Hình 1 và Algorithm 1 là toàn bộ phương pháp; các thí nghiệm ablation về ngưỡng và augmentation rất đáng đọc.
 - [Berthelot et al., MixMatch](https://arxiv.org/abs/1905.02249) và [Tarvainen and Valpola, Mean Teacher](https://arxiv.org/abs/1703.01780): làm sắc kết hợp MixUp, và teacher EMA.
-- [Xie et al., Self-training with Noisy Student](https://arxiv.org/abs/1911.04252): tự huấn luyện ở quy mô lớn và vì sao student phải được thêm nhiễu.
+- [Xie et al., Self-training with Noisy Student](https://arxiv.org/abs/1911.04252): self-training ở quy mô lớn và vì sao student phải được thêm nhiễu.
 - Oliver et al., "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms" (NeurIPS 2018): những cạm bẫy khi đánh giá đã nêu ở trên, kèm thí nghiệm.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Learning with not Enough Data Part 1: Semi-Supervised Learning" tổng quan các phương pháp nhất quán, gán nhãn giả và các phương pháp lai.
-- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít ví dụ có nhãn (học bán giám sát, lan truyền nhãn).
-- Zhu, "Semi-Supervised Learning Literature Survey" (2005) và Chapelle, Schölkopf và Zien (chủ biên), *Semi-Supervised Learning* (2006): các giả định cổ điển, phương pháp đồ thị và SVM truyền dẫn.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Learning with not Enough Data Part 1: Semi-Supervised Learning" tổng quan các phương pháp consistency, pseudo-labelling và các phương pháp lai.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít ví dụ có nhãn (semi-supervised learning, label propagation).
+- Zhu, "Semi-Supervised Learning Literature Survey" (2005) và Chapelle, Schölkopf và Zien (chủ biên), *Semi-Supervised Learning* (2006): các giả định cổ điển, phương pháp đồ thị và transductive SVM.

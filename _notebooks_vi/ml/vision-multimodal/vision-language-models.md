@@ -6,7 +6,7 @@ order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn thấy gì. Mô hình thị giác–ngôn ngữ (vision-language model, VLM) cho nó đôi mắt: nó biến một bức ảnh thành vài trăm "token hình ảnh" mà LLM đọc như đọc chữ, nhờ đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Điều bất ngờ là cần rất ít cơ chế mới, nên câu hỏi thiết kế chính là ngân sách token, chứ không phải kiến trúc.
+> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn thấy gì. Vision-language model (VLM, mô hình thị giác–ngôn ngữ) cho nó đôi mắt: nó biến một bức ảnh thành vài trăm "token hình ảnh" mà LLM đọc như đọc chữ, nhờ đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Điều bất ngờ là cần rất ít cơ chế mới, nên câu hỏi thiết kế chính là ngân sách token, chứ không phải kiến trúc.
 
 **Cần biết trước:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Fine-Tuning and LoRA]]<br>**Đọc tiếp:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -81,9 +81,9 @@ Với LLM, một visual token là một từ chưa từng có trong bộ từ v�
 1. **Căn chỉnh đặc trưng (feature alignment).** Các cặp ảnh–chú thích (khoảng 595K cặp, lọc từ CC3M, trong LLaVA). Đóng băng image encoder *và* LLM; chỉ huấn luyện projector sao cho LLM sinh ra đúng chú thích. Bước này dạy $$W$$ đưa vector vào đúng vùng của không gian embedding.
 2. **Visual instruction tuning.** Các đoạn hội thoại đa phương thức (khoảng 158K trong LLaVA, do một GPT-4 chỉ đọc văn bản sinh ra từ chú thích và khung bao vật thể: hỏi–đáp, mô tả chi tiết, suy luận). Giữ image encoder đóng băng; huấn luyện projector và LLM, toàn bộ hoặc bằng [[LoRA]].
 
-**Vì sao đóng băng LLM ở giai đoạn 1?** Lúc đầu projector là ngẫu nhiên, nên đầu ra của nó là những vector tùy ý, vô nghĩa với LLM, và loss rất lớn. Nếu LLM được phép huấn luyện, các gradient lớn đó cũng sẽ chảy vào trọng số của nó và làm hỏng kỹ năng ngôn ngữ của nó trong khi chạy theo nhiễu. Khi LLM bị đóng băng, thứ duy nhất có thể thay đổi là $$W$$, nên nhiệm vụ trở thành "tìm các vector đầu vào mà LLM cố định này đọc ra đúng chú thích": giống như học một soft prompt cho mỗi ảnh. Cách này cũng rẻ, vì chỉ có projector (từ 4M đến 21M tham số, tính ở dưới) được huấn luyện. Khi visual token đã mang ý nghĩa, giai đoạn 2 có thể an toàn mở băng LLM và dạy nó *sử dụng* chúng: làm theo chỉ dẫn, suy luận, trả lời trong hội thoại.
+**Vì sao đóng băng LLM ở giai đoạn 1?** Lúc đầu projector là ngẫu nhiên, nên đầu ra của nó là những vector tùy ý, vô nghĩa với LLM, và loss rất lớn. Nếu LLM được phép huấn luyện, các gradient lớn đó cũng sẽ chảy vào trọng số của nó và làm hỏng kỹ năng ngôn ngữ của nó trong khi chạy theo nhiễu. Khi LLM bị đóng băng, thứ duy nhất có thể thay đổi là $$W$$, nên nhiệm vụ trở thành "tìm các vector đầu vào mà LLM cố định này đọc ra đúng chú thích": giống như học một soft prompt cho mỗi ảnh. Cách này cũng rẻ, vì chỉ có projector (từ 4M đến 21M tham số, tính ở dưới) được huấn luyện. Khi visual token đã mang ý nghĩa, giai đoạn 2 có thể an toàn bỏ đóng băng LLM và dạy nó *sử dụng* chúng: làm theo chỉ dẫn, suy luận, trả lời trong hội thoại.
 
-Các công thức về sau giữ nguyên khung này nhưng mở rộng quy mô: nhiều dữ liệu hơn và đa dạng hơn (tài liệu, biểu đồ, OCR, các trang xen kẽ ảnh và văn bản), và thường có thêm một giai đoạn mở băng cả vision encoder, để nó thích nghi với những gì LLM cần.
+Các công thức về sau giữ nguyên khung này nhưng mở rộng quy mô: nhiều dữ liệu hơn và đa dạng hơn (tài liệu, biểu đồ, OCR, các trang xen kẽ ảnh và văn bản), và thường có thêm một giai đoạn bỏ đóng băng cả vision encoder, để nó thích nghi với những gì LLM cần.
 
 Nói theo ngôn ngữ [[Fine-Tuning and LoRA|fine-tuning]], giai đoạn 2 là instruction tuning, thường dùng LoRA để tiết kiệm bộ nhớ; [[RLHF and DPO|tối ưu theo sở thích (preference optimisation)]] cũng được dùng để giảm các câu trả lời bịa đặt.
 
@@ -92,7 +92,7 @@ Lấy một LLM 7B (độ rộng 4096, 32 lớp, 32 head kích thước 128, gi�
 
 1. **Số visual token.** Ở 224 pixel: $$(224/14)^2 = 16^2 = 256$$. Ở 336 pixel: $$(336/14)^2 = 24^2 = 576$$.
 2. **Kích thước projector.** Tuyến tính 1024 → 4096: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ tham số. MLP 1024 → 4096 → 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, khoảng 21M, tức 0.3% của LLM. Giai đoạn 1 chỉ huấn luyện chừng này tham số.
-3. **Ngữ cảnh.** Chỉ một ảnh 336 pixel đã dùng $$576/4096 = 14\%$$ ngữ cảnh. Chia nó thành 2×2 ô cắt cộng một ảnh tổng quan thu nhỏ tốn $$5 \cdot 576 = 2{,}880$$ token (70%). Tám khung hình video sẽ tốn $$8 \cdot 576 = 4{,}608$$ token và hoàn toàn không vừa, đó là lý do các mô hình video phải gộp (pool) hoặc lấy mẫu lại (resample) từng khung hình.
+3. **Ngữ cảnh.** Chỉ một ảnh 336 pixel đã dùng $$576/4096 = 14\%$$ ngữ cảnh. Cắt ảnh thành 2×2 ô cộng thêm một ảnh tổng quan thu nhỏ sẽ tốn $$5 \cdot 576 = 2{,}880$$ token (70%). Tám khung hình video sẽ tốn $$8 \cdot 576 = 4{,}608$$ token và hoàn toàn không vừa, đó là lý do các mô hình video phải gộp (pool) hoặc lấy mẫu lại (resample) từng khung hình.
 4. **KV cache.** Mỗi token lưu một key và một value ở mỗi lớp: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ byte = 0.5 MiB. Riêng 576 visual token đã chiếm $$288$$ MiB cho mỗi chuỗi trong [[KV Cache]].
 5. **Tính toán prefill.** Khoảng $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOP chỉ để đọc các token ảnh (chưa kể attention), trước khi sinh ra dù chỉ một token câu trả lời.
 6. **Một ảnh gigapixel.** Một ảnh 100,000 × 100,000 pixel (một cảnh vệ tinh lớn hay một bản quét kính hiển vi) với patch 14 pixel sẽ cho $$(100{,}000/14)^2 \approx 51$$ triệu token. Không context window nào chứa nổi; muốn suy luận trên những ảnh như vậy, trước hết phải tổng hợp các ô (tile), ví dụ bằng [[Multiple Instance Learning]].
@@ -111,10 +111,10 @@ Thay vì đưa vào mọi patch, một *resampler* có thể nén chúng thành 
 <span class="nb-credit">Nguồn: Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
 </figure>
 
-Độ phân giải là mặt còn lại của sự đánh đổi. Ở 336 pixel, chữ nhỏ và chi tiết nhỏ đều mất. Tỉ lệ thu phóng cũng quan trọng: một ô cắt ở sai mức zoom sẽ che mất chính những đặc trưng (chữ in nhỏ trong tài liệu, xe cộ nhỏ trong ảnh chụp từ trên không) mà câu hỏi đang nhắm tới.
+Độ phân giải là mặt còn lại của sự đánh đổi. Ở 336 pixel, chữ nhỏ và chi tiết nhỏ đều mất. Tỉ lệ (scale) cũng quan trọng: một ô cắt ở sai mức zoom sẽ che mất chính những đặc trưng (chữ in nhỏ trong tài liệu, xe cộ nhỏ trong ảnh chụp từ trên không) mà câu hỏi đang nhắm tới.
 
 ## Ảo giác và trả lời mà không nhìn ảnh {#hallucination-and-answering-without-looking}
-- **Ảo giác (hallucination).** Tiên nghiệm ngôn ngữ rất mạnh: VLM mô tả những vật "thường" xuất hiện trong khung cảnh kiểu này nhưng lại không có trong ảnh đang xét. Hãy kiểm tra bằng cách hỏi về những vật không có mặt.
+- **Ảo giác (hallucination).** Thói quen sẵn có của mô hình ngôn ngữ (language prior) rất mạnh: VLM mô tả những vật "thường" xuất hiện trong khung cảnh kiểu này nhưng lại không có trong ảnh đang xét. Hãy kiểm tra bằng cách hỏi về những vật không có mặt.
 - **Trả lời mà không nhìn ảnh.** Nhiều câu hỏi trong benchmark có thể trả lời chỉ từ văn bản; hãy kiểm tra bằng một ảnh trống hoặc ảnh bị xáo trộn.
 
 ## VLM trong agent và với ảnh rất lớn {#vlms-in-agents-and-very-large-images}

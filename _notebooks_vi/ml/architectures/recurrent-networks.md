@@ -6,7 +6,7 @@ order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
 ---
-> **Vì sao quan trọng?** Văn bản, tiếng nói và chuỗi thời gian đều là những chuỗi có độ dài thay đổi. Mạng hồi quy (recurrent network) đọc chúng từng bước một, đồng thời mang theo một trạng thái ẩn (hidden state), là bản tóm tắt liên tục mọi thứ đã thấy cho tới lúc đó. RNN (và dạng có cổng của nó, LSTM) là mô hình chuỗi tiêu chuẩn cho đến khoảng năm 2017, và hai điểm yếu của chúng, gradient bị phai dần và việc tính toán buộc phải tuần tự, giải thích vì sao [[Attention]] và [[Transformer]] đã thay thế chúng.
+> **Vì sao quan trọng?** Văn bản, tiếng nói và chuỗi thời gian đều là những chuỗi có độ dài thay đổi. Recurrent neural network (RNN, mạng nơ-ron hồi quy) đọc chúng từng bước một, đồng thời mang theo một trạng thái ẩn (hidden state), một bản tóm tắt được cập nhật liên tục về mọi thứ đã thấy cho tới lúc đó. RNN (và biến thể có cổng của nó, LSTM) là mô hình chuỗi tiêu chuẩn cho đến khoảng năm 2017, và hai điểm yếu của chúng (gradient bị phai dần, và việc tính toán buộc phải tuần tự) giải thích vì sao [[Attention]] và [[Transformer]] đã thay thế chúng.
 
 **Cần biết trước:** [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Đọc tiếp:** [[Embeddings]] · [[Attention]] · [[State-Space Models]] · [[Language Models]]
 {: .nb-path}
@@ -14,7 +14,7 @@ aliases: [RNN]
 ## Đọc một chuỗi từng bước một {#reading-a-sequence-one-step-at-a-time}
 Một [[Neural Networks|MLP]] nhận đầu vào có kích thước cố định. Một câu thì không có kích thước cố định, và nghĩa của nó phụ thuộc vào thứ tự: "dog bites man" (chó cắn người) khác "man bites dog" (người cắn chó). Ta có thể đệm mọi câu cho đủ một độ dài tối đa rồi đưa cả câu vào một MLP, nhưng khi đó một mẫu học được ở vị trí 3 sẽ phải học lại ở vị trí 30, giống như một lớp dense trên ảnh phải học lại một cạnh ở mọi điểm ảnh ([[CNN]]).
 
-Mạng hồi quy làm cho trục thời gian điều mà phép tích chập làm cho không gian: nó **dùng chung trọng số ở mọi vị trí**. Nó đọc đầu vào $$x_1, x_2, \dots, x_T$$ lần lượt từng vector (với văn bản, $$x_t$$ là [[Embeddings|embedding]] của token $$t$$) và giữ một **trạng thái ẩn** $$h_t \in \mathbb{R}^{d_h}$$, được cập nhật theo cùng một quy tắc ở mọi bước:
+RNN làm với trục thời gian điều mà phép tích chập làm với không gian: nó **dùng chung trọng số ở mọi vị trí**. Nó đọc đầu vào $$x_1, x_2, \dots, x_T$$ lần lượt từng vector (với văn bản, $$x_t$$ là [[Embeddings|embedding]] của token $$t$$) và giữ một **trạng thái ẩn** $$h_t \in \mathbb{R}^{d_h}$$, được cập nhật theo cùng một quy tắc ở mọi bước:
 
 $$
 h_t = \tanh\big( W_{hh} \, h_{t-1} + W_{xh} \, x_t + b \big), \qquad \hat{y}_t = W_{hy} \, h_t .
@@ -31,10 +31,10 @@ Lấy một RNN vô hướng, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$, với $$h_0
 - $$t = 2$$: $$h_2 = \tanh(0.5 \cdot 0.762) = \tanh(0.381) = 0.363$$.
 - $$t = 3$$: $$h_3 = \tanh(0.5 \cdot 0.363) = \tanh(0.182) = 0.180$$.
 
-Ký ức về xung giảm khoảng một nửa sau mỗi bước, vì trọng số hồi quy là 0.5 và tanh gần như tuyến tính quanh 0. Sau 10 bước, nó chỉ còn khoảng 0.2% so với ban đầu ($$0.5^{9} \approx 0.002$$). Sự phai dần này chính là bộ mặt ở lượt truyền xuôi của vấn đề gradient biến mất (vanishing gradient) được bàn ở dưới.
+Dấu vết của xung giảm khoảng một nửa sau mỗi bước, vì trọng số hồi quy là 0.5 và tanh gần như tuyến tính quanh 0. Sau 10 bước, nó chỉ còn khoảng 0.2% so với ban đầu ($$0.5^{9} \approx 0.002$$). Sự phai dần này chính là vấn đề gradient biến mất (vanishing gradient) được bàn ở dưới, nhưng nhìn từ phía forward pass.
 
 ## Trải ra theo thời gian: RNN là một mạng sâu {#unrolling-an-rnn-is-a-deep-network}
-Vẽ vòng lặp trải ra theo thời gian, RNN trở thành một mạng truyền thẳng bình thường với mỗi bước thời gian là một lớp, và mọi lớp đều dùng chung trọng số (Hình 1).
+Khi vẽ vòng lặp trải ra theo thời gian, RNN trở thành một mạng truyền thẳng (feedforward) bình thường với mỗi bước thời gian là một lớp, và mọi lớp đều dùng chung trọng số (Hình 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Một ô RNN vẽ với vòng lặp, và cùng ô đó được trải ra qua bốn bước thời gian dùng chung trọng số">
@@ -79,7 +79,7 @@ Vẽ vòng lặp trải ra theo thời gian, RNN trở thành một mạng truy�
 <text class="ts tc" x="490.0" y="105">W_hh</text>
 <text class="ts tc" x="300" y="226">cùng W_xh, W_hh, W_hy ở mọi bước; gradient chạy ngược theo các mũi tên cam</text>
 </svg>
-<figcaption>Hình 1. Bên trái: ô RNN với vòng lặp hồi quy (trọng số W_hh). Bên phải: cùng ô đó được trải ra qua bốn bước. Mỗi bản sao đọc một đầu vào x_t, cập nhật trạng thái và đưa ra một đầu ra ŷ_t; mọi bản sao dùng chung trọng số. Lan truyền ngược qua thời gian chỉ là lan truyền ngược thông thường trên đồ thị đã trải ra, và gradient từ ŷ₄ về h₁ phải đi qua W_hh ba lần.</figcaption>
+<figcaption>Hình 1. Bên trái: ô RNN với vòng lặp hồi quy (trọng số W_hh). Bên phải: cùng ô đó được trải ra qua bốn bước. Mỗi bản sao đọc một đầu vào x_t, cập nhật trạng thái và đưa ra một đầu ra ŷ_t; mọi bản sao dùng chung trọng số. Backpropagation through time chỉ là backpropagation thông thường trên đồ thị đã trải ra, và gradient từ ŷ₄ về h₁ phải đi qua W_hh ba lần.</figcaption>
 </figure>
 
 **Huấn luyện.** Với mô hình ngôn ngữ, đầu ra ở bước $$t$$ dự đoán token $$t + 1$$, và loss là tổng các [[Cross-Entropy|cross-entropy]] ở từng bước:
@@ -88,15 +88,15 @@ $$
 L = \sum_{t=1}^{T} \ell_t, \qquad \ell_t = -\log \mathrm{softmax}(\hat{y}_t)_{x_{t+1}} .
 $$
 
-Trong lúc huấn luyện, ở mỗi bước ta đưa vào token đúng trước đó chứ không phải token mà mô hình tự dự đoán (**teacher forcing**), nên mọi đích cần dự đoán đều đã biết trước.
+Trong lúc huấn luyện, ở mỗi bước ta đưa vào token đúng trước đó chứ không phải token mà mô hình tự dự đoán (**teacher forcing**), nên mọi mục tiêu cần dự đoán đều đã biết trước.
 
-**Lan truyền ngược qua thời gian** (backpropagation through time, BPTT) chỉ là [[Backpropagation]] trên đồ thị đã trải ra. Vì trọng số được dùng chung, gradient của một trọng số là tổng các gradient của nó ở mọi bước thời gian, ví dụ
+**Backpropagation through time** (BPTT, lan truyền ngược qua thời gian) chỉ là [[Backpropagation]] trên đồ thị đã trải ra. Vì trọng số được dùng chung, gradient của một trọng số là tổng các gradient của nó ở mọi bước thời gian, ví dụ
 
 $$
 \frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^{T} \Big( \delta_t \odot (1 - h_t^2) \Big) h_{t-1}^\top , \qquad \delta_t = \frac{\partial L}{\partial h_t} ,
 $$
 
-trong đó $$1 - h_t^2$$ là đạo hàm của tanh, còn $$\delta_t$$ gom gradient từ đầu ra ở bước $$t$$ *và* từ mọi bước sau đó thông qua $$h_{t+1}$$. Lưu toàn bộ $$T$$ trạng thái ẩn cho lượt truyền ngược tốn bộ nhớ tuyến tính theo $$T$$; **truncated BPTT** (BPTT cắt ngắn) chia chuỗi dài thành các đoạn (chẳng hạn 100 bước), vẫn mang trạng thái ẩn từ đoạn này sang đoạn kia ở lượt truyền xuôi, nhưng chặn gradient tại ranh giới giữa các đoạn.
+trong đó $$1 - h_t^2$$ là đạo hàm của tanh, còn $$\delta_t$$ gom gradient từ đầu ra ở bước $$t$$ *và* từ mọi bước sau đó thông qua $$h_{t+1}$$. Lưu toàn bộ $$T$$ trạng thái ẩn cho backward pass tốn bộ nhớ tuyến tính theo $$T$$; **truncated BPTT** (BPTT cắt ngắn) chia chuỗi dài thành các đoạn (chẳng hạn 100 bước), vẫn mang trạng thái ẩn từ đoạn này sang đoạn kia ở forward pass, nhưng chặn gradient tại ranh giới giữa các đoạn.
 
 ## Vì sao gradient biến mất hoặc bùng nổ {#why-gradients-vanish-or-explode}
 Loss ở bước $$T$$ phụ thuộc vào trạng thái ở một bước trước đó $$t$$ như thế nào? Theo [[Chain Rule|quy tắc chuỗi]], nó đi qua mọi bước ở giữa:
@@ -111,13 +111,13 @@ $$
 \Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
 $$
 
-Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$. Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng: $$1.1^{30} \approx 17$$, và chỉ có các đơn vị tanh bị bão hòa mới hãm được nó. (Nếu bỏ tanh, $$W_{hh}^{T-t}$$ sẽ hành xử đúng như lũy thừa của trị riêng lớn nhất.)
+Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$. Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng: $$1.1^{30} \approx 17$$, và chỉ có các đơn vị tanh bị bão hòa mới hãm được nó. (Nếu bỏ tanh, $$W_{hh}^{T-t}$$ sẽ biến đổi đúng như lũy thừa của trị riêng lớn nhất.)
 
-Hệ quả rất cụ thể. Gradient *biến mất* không làm việc huấn luyện dừng lại; nó khiến mạng "mù" trước các **phụ thuộc xa** (long-range dependency). Tín hiệu gradient nói rằng "động từ ở bước 40 phải hợp với chủ ngữ ở bước 2" yếu hơn các tín hiệu cục bộ $$0.9^{38}$$ lần, nên trong thực tế các RNN cơ bản chỉ học được những phụ thuộc trải dài khoảng 10 đến 20 bước, xa hơn thì gần như không.
+Hệ quả rất cụ thể. Gradient *biến mất* không làm việc huấn luyện dừng lại; nó khiến mạng "mù" trước các **phụ thuộc xa** (long-range dependency). Tín hiệu gradient báo rằng "động từ ở bước 40 phải hợp với chủ ngữ ở bước 2" yếu hơn các tín hiệu cục bộ $$0.9^{38}$$ lần, nên trong thực tế các RNN cơ bản chỉ học được những phụ thuộc trải dài khoảng 10 đến 20 bước, xa hơn thì gần như không.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="rnn-unroll" data-config='{"rho":0.9,"T":30,"tanh":true}'></div>
-<figcaption>Thử xem: lan truyền ngược qua thời gian trong một RNN có 8 đơn vị ẩn và W = ρ·(ma trận trực giao), nên mọi giá trị kỳ dị của W đều bằng ρ. Chuẩn của gradient ở bước t không vượt quá ρ^(T−t) (nét đứt), đúng là cận đã chứng minh ở trên: với ρ = 0.9, nó giảm xuống dưới 0.05 sau 30 bước. Đẩy ρ lên quá 1 một chút thì nó lại tăng; tắt tanh để thấy tốc độ cấp số nhân thuần túy, vì độ dốc của tanh chỉ có thể làm nó nhỏ thêm.</figcaption>
+<figcaption>Thử xem: backpropagation through time trong một RNN có 8 đơn vị ẩn và W = ρ·(ma trận trực giao), nên mọi giá trị kỳ dị của W đều bằng ρ. Chuẩn của gradient ở bước t không vượt quá ρ^(T−t) (nét đứt), đúng là cận đã chứng minh ở trên: với ρ = 0.9, nó giảm xuống dưới 0.05 sau 30 bước. Đẩy ρ lên quá 1 một chút thì nó lại tăng; tắt tanh để thấy tốc độ cấp số nhân thuần túy, vì độ dốc của tanh chỉ có thể làm nó nhỏ thêm.</figcaption>
 </figure>
 
 **Gradient clipping** (cắt gradient) xử lý phía bùng nổ. Nếu chuẩn của gradient vượt quá ngưỡng $$c$$, ta co nó lại:
@@ -126,10 +126,10 @@ $$
 g \leftarrow g \cdot \min\Big(1, \frac{c}{\lVert g \rVert}\Big) .
 $$
 
-Hướng được giữ nguyên, chỉ độ dài bước bị giới hạn, nên một gradient khổng lồ hiếm gặp (một "vách đá" trên bề mặt loss) không thể hất văng trọng số đi quá xa. Cắt theo chuẩn toàn cục, thường với $$c = 1$$, đến nay vẫn là chuẩn mực khi huấn luyện Transformer. Nó không giúp gì cho gradient biến mất; vấn đề đó cần thay đổi kiến trúc.
+Hướng được giữ nguyên, chỉ độ dài bước bị giới hạn, nên một gradient khổng lồ hiếm gặp (một "vách đá" trên bề mặt loss) không thể hất văng trọng số đi quá xa. Clipping theo chuẩn toàn cục (global norm), thường với $$c = 1$$, đến nay vẫn là cách làm tiêu chuẩn khi huấn luyện Transformer. Nó không giúp gì cho gradient biến mất; vấn đề đó phải giải quyết bằng thay đổi kiến trúc.
 
 ## LSTM: bộ nhớ được cộng thêm, không bị ghi đè {#lstm-a-memory-that-is-added-to-not-rewritten}
-**Long short-term memory** (LSTM, Hochreiter và Schmidhuber 1997) tấn công trực tiếp vào tích các ma trận Jacobi. Vấn đề của RNN thường là trạng thái bị *ghi đè* ở mỗi bước, $$h_t = \tanh(W h_{t-1} + \dots)$$, nên trạng thái cũ lần nào cũng phải đi qua một ma trận và một hàm nén. LSTM thêm một trạng thái thứ hai, gọi là **ô nhớ** (cell) $$c_t$$, được cập nhật bằng phép cộng, dưới sự điều khiển của các **cổng** (gate) học được:
+**Long short-term memory** (LSTM, Hochreiter và Schmidhuber 1997) giải quyết trực tiếp vấn đề tích các ma trận Jacobian. Vấn đề của RNN thường là trạng thái bị *ghi đè* ở mỗi bước, $$h_t = \tanh(W h_{t-1} + \dots)$$, nên trạng thái cũ lần nào cũng phải đi qua một ma trận và một hàm nén giá trị (tanh). LSTM thêm một trạng thái thứ hai, gọi là **ô nhớ** (cell) $$c_t$$, được cập nhật bằng phép cộng, dưới sự điều khiển của các **cổng** (gate) học được:
 
 $$
 f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o),
@@ -155,13 +155,13 @@ $$
 <span class="nb-credit">Nguồn: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a>.</span></figcaption>
 </figure>
 
-**Vì sao gradient sống sót.** Dọc theo đường đi của ô nhớ, nếu bỏ qua sự phụ thuộc gián tiếp của các cổng vào $$c_{t-1}$$ thông qua $$h_{t-1}$$, ta có
+**Vì sao gradient không bị mất.** Dọc theo đường đi của ô nhớ, nếu bỏ qua sự phụ thuộc gián tiếp của các cổng vào $$c_{t-1}$$ thông qua $$h_{t-1}$$, ta có
 
 $$
 \frac{\partial c_t}{\partial c_{t-1}} = \mathrm{diag}(f_t) .
 $$
 
-Trên đường này không có ma trận trọng số nào và không có độ dốc của tanh, chỉ có cổng quên. Khi mạng muốn nhớ một điều gì đó, nó giữ $$f_t \approx 1$$ cho phần tử đó, và gradient chảy ngược qua nhiều bước mà gần như không bị suy giảm: chính cấu trúc "đồng nhất cộng thêm một chút" đã giúp [[Residual Connections]] hoạt động, chỉ khác là ở đây nó đi dọc theo thời gian thay vì theo chiều sâu. (Cổng quên được thêm vào vài năm sau LSTM gốc, vốn về thực chất có $$f_t = 1$$; một mẹo phổ biến là khởi tạo $$b_f$$ bằng 1 hoặc lớn hơn để các ô nhớ ban đầu ở trạng thái "nhớ".)
+Trên đường này không có ma trận trọng số nào và không có độ dốc của tanh, chỉ có cổng quên. Khi mạng muốn nhớ một điều gì đó, nó giữ $$f_t \approx 1$$ cho phần tử đó, và gradient chảy ngược qua nhiều bước mà gần như không bị suy giảm: chính cấu trúc "hàm đồng nhất cộng thêm một chút" là thứ giúp [[Residual Connections]] hiệu quả, chỉ khác là ở đây nó đi dọc theo thời gian thay vì theo chiều sâu. (Cổng quên được thêm vào vài năm sau LSTM gốc, vốn thực chất luôn có $$f_t = 1$$; một mẹo phổ biến là khởi tạo $$b_f$$ bằng 1 hoặc lớn hơn để các ô nhớ ban đầu ở trạng thái "nhớ".)
 
 **Chi phí.** Một LSTM có bốn ma trận trọng số kích thước $$d_h \times (d_h + d_x)$$ cộng với bốn bias, tức $$4 \big( d_h (d_h + d_x) + d_h \big)$$ tham số, gấp bốn lần RNN thường. Với $$d_h = d_x = 256$$: $$4 \cdot (256 \cdot 512 + 256) = 525{,}312$$.
 
@@ -170,14 +170,14 @@ Trên đường này không có ma trận trọng số nào và không có độ
 ## Nút thắt cổ chai, và vì sao attention lên ngôi {#the-bottleneck-and-why-attention-took-over}
 Trong mô hình **encoder–decoder** (sequence-to-sequence) cho dịch máy năm 2014, một RNN đọc câu nguồn và trạng thái cuối cùng $$h_T$$ của nó được dùng để khởi tạo một RNN thứ hai, RNN này viết ra bản dịch. Mọi thông tin về câu nguồn, dù dài đến đâu, đều phải đi qua một vector kích thước cố định duy nhất đó. Chất lượng dịch giảm rõ rệt với các câu dài.
 
-**Attention** (Bahdanau, Cho và Bengio, 2014) đã gỡ bỏ nút thắt này: ở mỗi bước đầu ra, decoder tính trung bình có trọng số theo [[Softmax]] của *mọi* trạng thái encoder, tức là tự chọn xem nên nhìn vào những từ nào trong câu nguồn. Bài [[Attention]] trình bày chi tiết cơ chế này. Sau đó [[Transformer]] (2017) bỏ hẳn phần hồi quy, vì hai lý do suy ra trực tiếp từ bài này:
+**Attention** (Bahdanau, Cho và Bengio, 2014) đã gỡ bỏ nút thắt này: ở mỗi bước đầu ra, decoder tính trung bình có trọng số theo [[Softmax]] của *mọi* trạng thái encoder, tức là tự chọn xem nên nhìn vào những từ nào trong câu nguồn. Bài [[Attention]] trình bày chi tiết cơ chế này. Sau đó [[Transformer]] (2017) bỏ hẳn phần hồi quy, vì hai lý do rút ra trực tiếp từ những gì đã nói trong bài này:
 
 - **Độ dài đường đi.** Trong RNN, thông tin từ bước 1 đến được bước $$T$$ sau $$T - 1$$ lần áp dụng phép hồi quy, và gradient cũng phải đi con đường dài như vậy. Trong self-attention, mọi token đến được mọi token khác chỉ trong một bước.
-- **Tính song song.** Không thể tính $$h_t$$ trước khi có $$h_{t-1}$$, nên huấn luyện RNN trên một chuỗi dài $$T$$ cần $$T$$ bước tuần tự, mỗi bước là một phép nhân ma trận–vector nhỏ, dùng GPU rất kém hiệu quả. Attention xử lý cùng lúc mọi vị trí của một chuỗi huấn luyện bằng các phép nhân ma trận lớn ([[How a GPU Works]]).
+- **Tính song song.** Không thể tính $$h_t$$ trước khi có $$h_{t-1}$$, nên huấn luyện RNN trên một chuỗi dài $$T$$ cần $$T$$ bước tuần tự, mỗi bước là một phép nhân ma trận–vector nhỏ, tận dụng GPU rất kém. Attention xử lý cùng lúc mọi vị trí của một chuỗi huấn luyện bằng các phép nhân ma trận lớn ([[How a GPU Works]]).
 
-Khi suy luận thì sự đánh đổi lại theo chiều ngược lại. RNN mang một trạng thái kích thước cố định, nên sinh mỗi token mới đều tốn như nhau và bộ nhớ không tăng theo ngữ cảnh; còn Transformer phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các kiến trúc **hồi quy tuyến tính** gần đây (các mô hình không gian trạng thái như Mamba, và các mô hình giống RNN như RWKV) cố gắng có được cả hai: phép hồi quy của chúng tuyến tính theo trạng thái, cho phép huấn luyện song song trên cả chuỗi (dưới dạng một phép scan), trong khi lúc sinh văn bản vẫn chỉ giữ một trạng thái kích thước không đổi. Liệu chúng có thể theo kịp hoàn toàn attention trong những bài toán cần nhớ lại chính xác từ ngữ cảnh dài hay không vẫn là một câu hỏi nghiên cứu đang mở.
+Khi suy luận (inference) thì lợi thế lại đảo chiều. RNN mang một trạng thái kích thước cố định, nên sinh mỗi token mới đều tốn như nhau và bộ nhớ không tăng theo ngữ cảnh; còn Transformer phải giữ một [[KV Cache]] tăng tuyến tính theo ngữ cảnh. Các kiến trúc **hồi quy tuyến tính** gần đây (các state-space model như Mamba, và các mô hình giống RNN như RWKV) cố gắng có được cả hai: phép hồi quy của chúng tuyến tính theo trạng thái, cho phép huấn luyện song song trên cả chuỗi (dưới dạng một phép scan), trong khi lúc sinh văn bản vẫn chỉ giữ một trạng thái kích thước không đổi. Liệu chúng có thể theo kịp hoàn toàn attention trong những bài toán cần nhớ lại chính xác từ ngữ cảnh dài hay không vẫn là một câu hỏi nghiên cứu đang mở.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 10 (Sequence Modeling: Recurrent and Recursive Nets).
-- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng và ghi chú về mạng hồi quy, gradient biến mất và LSTM.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng và ghi chú về RNN, gradient biến mất và LSTM.
 - [colah's blog](https://colah.github.io/): "Understanding LSTM Networks", bài giải thích kinh điển về LSTM, lấy sơ đồ làm trọng tâm.

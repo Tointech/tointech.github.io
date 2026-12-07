@@ -13,7 +13,7 @@ aliases: [Softmax Regression]
 
 ## Biến điểm số thành xác suất {#scores-into-probabilities}
 
-Hãy coi mỗi điểm số (gọi là một **logit**) như sức nặng của một lá phiếu. Lấy hàm mũ làm mọi lá phiếu đều dương và khuếch đại sự chênh lệch (hơn nhau 1 đơn vị trở thành gấp $$e \approx 2.7$$ lần); chia cho tổng làm các lá phiếu cộng lại bằng 1. Kết quả là một phiên bản "mềm" của việc chọn giá trị lớn nhất: lớp đứng đầu nhận phần lớn xác suất, nhưng các lớp khác vẫn giữ lại một phần, tỉ lệ với mức độ chúng bám sát lớp đầu.
+Hãy coi mỗi điểm số (gọi là một **logit**) như sức nặng của một lá phiếu. Lấy hàm mũ làm mọi lá phiếu đều dương và khuếch đại sự chênh lệch (hơn nhau 1 đơn vị trở thành gấp $$e \approx 2.7$$ lần); chia cho tổng làm các lá phiếu cộng lại bằng 1. Kết quả là một phiên bản "mềm" của việc chọn giá trị lớn nhất: lớp đứng đầu nhận phần lớn xác suất, nhưng các lớp khác vẫn giữ lại một phần, nhiều hay ít tùy theo chúng sát lớp đầu đến đâu.
 
 Với các logit $$z \in \mathbb{R}^K$$,
 
@@ -84,9 +84,9 @@ Những tính chất đáng nhớ:
 - **Một hàm max mềm**: log của mẫu số, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, thỏa mãn $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$ (tổng chứa số hạng lớn nhất và có không quá $$K$$ số hạng như vậy), và gradient của nó đúng bằng $$\operatorname{softmax}(z)$$. Vì vậy log-sum-exp là một hàm max trơn, còn softmax là phiên bản trơn của vector one-hot "phần tử nào lớn nhất".
 - **Nhiệt độ** (temperature): $$\operatorname{softmax}(z / T)$$. Khi $$T \to 0$$, nó tiến tới vector one-hot của argmax; khi $$T \to \infty$$, nó tiến tới phân phối đều (Hình 1).
 
-## Hồi quy softmax và hàm loss của nó {#softmax-regression-and-its-loss}
+## Softmax regression và hàm loss của nó {#softmax-regression-and-its-loss}
 
-Phiên bản nhiều lớp của hồi quy logistic dùng một vector trọng số cho mỗi lớp, $$z_k = w_k^\top x$$ (hay $$z = Wx$$), và loss là cross-entropy với lớp thật $$y$$:
+Phiên bản nhiều lớp của logistic regression (còn gọi là softmax regression) dùng một vector trọng số cho mỗi lớp, $$z_k = w_k^\top x$$ (hay $$z = Wx$$), và loss là cross-entropy với lớp thật $$y$$:
 
 $$
 \ell = -\log \operatorname{softmax}(z)_y = -z_y + \log \sum_{j} e^{z_j}.
@@ -130,7 +130,7 @@ $$
 \frac{\partial \ell}{\partial z_k} = -\frac{1}{p_y} \cdot p_y\,\big([y = k] - p_k\big) = p_k - [k = y].
 $$
 
-Giống như sigmoid trong [[Logistic Regression]], thừa số $$1/p_y$$ đến từ hàm log triệt tiêu thừa số $$p_y$$ đến từ softmax. Đó là lý do các framework gộp softmax và cross-entropy thành một phép toán duy nhất: lượt lan truyền ngược (backward pass) của phép gộp này chỉ là một phép trừ.
+Giống như sigmoid trong [[Logistic Regression]], thừa số $$1/p_y$$ đến từ hàm log triệt tiêu thừa số $$p_y$$ đến từ softmax. Đó là lý do các framework gộp softmax và cross-entropy thành một phép toán duy nhất: backward pass của phép gộp này chỉ là một phép trừ.
 
 **Quay về trọng số.** Với $$z = Wx$$ (mỗi lớp một hàng $$w_k$$), $$\partial z_k / \partial w_k = x$$, nên
 
@@ -138,7 +138,7 @@ $$
 \nabla_W \ell = (p - e_y)\, x^\top,
 $$
 
-một tích ngoài (outer product): hàng $$k$$ là $$(p_k - [k = y])\,x$$, tức là bước cập nhật của hồi quy logistic, lặp lại một lần cho mỗi lớp.
+một tích ngoài (outer product): hàng $$k$$ là $$(p_k - [k = y])\,x$$, tức là bước cập nhật của logistic regression, lặp lại một lần cho mỗi lớp.
 
 ## Tính tay: mèo, chó, chim {#cat-dog-bird-by-hand}
 
@@ -164,13 +164,13 @@ $$
 q = (1 - \varepsilon)\, e_y + \frac{\varepsilon}{K}\mathbf{1}, \qquad \ell = -\sum_k q_k \log p_k,
 $$
 
-và cách chứng minh y hệt cho ra $$\partial \ell / \partial z = p - q$$. Giờ nghiệm tối ưu là $$p = q$$, đạt được tại một khoảng cách hữu hạn $$z_y - z_k = \log\big(q_y / q_k\big)$$. Với $$K = 3$$ và $$\varepsilon = 0.1$$: $$q = (0.933, 0.033, 0.033)$$ và khoảng cách dừng lại ở $$\log 28 = 3.33$$. [[Transformer]] gốc được huấn luyện với $$\varepsilon = 0.1$$; đây là giá trị mặc định phổ biến cho các bộ phân loại ảnh và các mô hình dịch máy.
+và lập luận y hệt như trên cho ra $$\partial \ell / \partial z = p - q$$. Giờ nghiệm tối ưu là $$p = q$$, đạt được tại một khoảng cách hữu hạn $$z_y - z_k = \log\big(q_y / q_k\big)$$. Với $$K = 3$$ và $$\varepsilon = 0.1$$: $$q = (0.933, 0.033, 0.033)$$ và khoảng cách dừng lại ở $$\log 28 = 3.33$$. [[Transformer]] gốc được huấn luyện với $$\varepsilon = 0.1$$; đây là giá trị mặc định phổ biến cho các bộ phân loại ảnh và các mô hình dịch máy.
 
 Trong ví dụ mèo, chó, chim với $$\varepsilon = 0.1$$, nhãn mục tiêu trở thành $$q = (0.933, 0.033, 0.033)$$ và gradient là $$p - q = (-0.274, 0.209, 0.065)$$: lực đẩy lên *cat* nhỏ hơn $$-0.341$$, vì giờ chỉ cần đạt 0.933 là đủ.
 
 ## Tính toán an toàn: mẹo log-sum-exp {#computing-it-safely-the-log-sum-exp-trick}
 
-$$e^{z}$$ bị tràn số (overflow) rất nhanh trong [[Floating-Point Numbers|số dấu phẩy động]]: với float64 khi $$z > 709.8$$, với float32 khi $$z > 88.7$$. Lấy các logit $$z = (1000, 1001, 1002)$$. Công thức ngây thơ tính $$e^{1000} = \infty$$ cho mọi số hạng và trả về $$\infty / \infty$$ = NaN.
+$$e^{z}$$ bị tràn số (overflow) rất nhanh trong [[Floating-Point Numbers|số dấu phẩy động]]: với float64 khi $$z > 709.8$$, với float32 khi $$z > 88.7$$. Lấy các logit $$z = (1000, 1001, 1002)$$. Nếu tính thẳng theo công thức, ta được $$e^{1000} = \infty$$ cho mọi số hạng và kết quả là $$\infty / \infty$$ = NaN.
 
 Hãy tận dụng tính bất biến với phép dịch và trừ đi giá trị lớn nhất $$m = \max_k z_k$$ trước:
 
@@ -180,20 +180,20 @@ $$
 
 Ở đây $$z - m = (-2, -1, 0)$$, các giá trị hàm mũ là $$(0.135, 0.368, 1)$$, tổng $$1.503$$, nên $$p = (0.090, 0.245, 0.665)$$, cùng kết quả với các logit $$(0, 1, 2)$$. Số hạng lớn nhất giờ đúng bằng $$e^0 = 1$$, nên không có gì bị tràn, và tổng ít nhất bằng 1, nên lấy log của nó là an toàn. Giá trị log-sum-exp là $$1002 + \log 1.503 = 1002.408$$.
 
-Với loss, đừng bao giờ tính $$\log(\operatorname{softmax}(z))$$ thành hai bước; hãy dùng thẳng $$\ell = -z_y + \operatorname{LSE}(z)$$ (đây là việc mà các hàm "cross-entropy with logits" làm). Xem thêm trong bài [[Numerical Stability]]. Một bug liên quan: áp dụng softmax rồi lại đưa vào hàm cross-entropy của library vốn đã có sẵn softmax bên trong (softmax hai lần): quá trình huấn luyện âm thầm kém đi mà không báo lỗi.
+Với loss, đừng bao giờ tính $$\log(\operatorname{softmax}(z))$$ thành hai bước; hãy dùng thẳng $$\ell = -z_y + \operatorname{LSE}(z)$$ (đây là việc mà các hàm "cross-entropy with logits" làm). Xem thêm trong bài [[Numerical Stability]]. Một bug liên quan: áp dụng softmax rồi đưa kết quả vào hàm cross-entropy của thư viện, vốn đã có sẵn softmax bên trong (softmax hai lần): mô hình vẫn huấn luyện nhưng âm thầm kém đi, không có lỗi nào được báo.
 
 ## Softmax bên trong các mô hình lớn hơn {#softmax-inside-larger-models}
 
 - [[Attention]] biến điểm số query-key thành trọng số trên các vị trí bằng một softmax (được nhân với $$1/\sqrt{d}$$ để logit không lớn dần theo số chiều).
 - [[Language Models]] đặt một softmax trên toàn bộ từ vựng ở mỗi bước; nhiệt độ lấy mẫu (sampling temperature) chính là $$T$$ ở trên, và [[Decoding and Sampling]] thêm các ngưỡng cắt top-k và top-p lên trên đó.
 - [[Neural Networks]] dùng cho phân loại kết thúc bằng một lớp tuyến tính, cộng softmax, cộng cross-entropy.
-- Chưng cất tri thức (knowledge distillation) huấn luyện một mô hình nhỏ trên đầu ra softmax của một mô hình lớn ở nhiệt độ được nâng lên.
+- Knowledge distillation (chưng cất tri thức) huấn luyện một mô hình nhỏ theo đầu ra softmax của một mô hình lớn, lấy ở nhiệt độ cao.
 - Xác suất softmax thường tự tin thái quá; chúng không tự động được hiệu chuẩn (calibrated).
 - Softmax chọn đúng một lớp; với bài toán đa nhãn (một ảnh có nhiều thẻ), hãy dùng một sigmoid độc lập cho mỗi lớp.
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): bộ phân loại softmax, loss cross-entropy của nó, và ghi chú "practical issues: numeric stability".
+- [CS231n notes: Linear Classification](https://cs231n.github.io/linear-classify/): bộ phân loại softmax, loss cross-entropy của nó, và mục "practical issues: numeric stability".
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 6, mục 6.2.2 về các đơn vị đầu ra (đơn vị softmax), và chương 4, mục 4.1 "Overflow and Underflow".
-- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Classification" (cài đặt hồi quy softmax từ đầu).
-- [CS229 main lecture notes](https://cs229.stanford.edu/): hồi quy softmax như một mô hình tuyến tính tổng quát hóa (generalized linear model).
+- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Classification" (tự cài đặt softmax regression từ đầu).
+- [CS229 main lecture notes](https://cs229.stanford.edu/): softmax regression như một generalized linear model (mô hình tuyến tính tổng quát).

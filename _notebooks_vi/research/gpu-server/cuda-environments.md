@@ -17,9 +17,9 @@ Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng
 
 - **GPU** có một *compute capability*, tức số phiên bản của tập lệnh: 7.0 cho V100, 8.0 cho A100, 8.6 cho RTX A5000/A6000 và RTX 3090, 8.9 cho RTX 4090 và L40, 9.0 cho H100. Code GPU đã biên dịch được viết cho những compute capability cụ thể (có tên `sm_80`, `sm_86`, `sm_90`, ...).
 - **Kernel driver** (`nvidia.ko`) là một module của kernel Linux. Nó nói chuyện với phần cứng, quản lý bộ nhớ GPU và sắp lịch công việc từ các tiến trình (process) khác nhau.
-- **User-mode driver** (`libcuda.so`) là library mà các chương trình gọi tới; giao diện của nó là **CUDA driver API**. Nó được cài cùng với kernel driver thành một *gói driver*, và hai thành phần này phải có phiên bản giống hệt nhau.
-- **CUDA runtime** (`libcudart.so`) là một lớp dễ dùng hơn nằm trên driver API, và bên cạnh nó là các **CUDA library**: cuBLAS (nhân ma trận), cuDNN (tích chập, attention và các kernel khác cho mạng nơ-ron), NCCL (truyền thông giữa các GPU, xem [[Collective Communication]]). Đây chính là "CUDA 12.1" hay "CUDA 11.8" mà mọi người hay nhắc tới.
-- **CUDA toolkit** là bộ công cụ cho lập trình viên: runtime và các library, cộng thêm trình biên dịch `nvcc` và các file header. Bạn chỉ cần `nvcc` khi phải *biên dịch* code CUDA: một CUDA extension tự viết, hoặc một package như flash-attn được build từ mã nguồn.
+- **User-mode driver** (`libcuda.so`) là thư viện mà các chương trình gọi tới; giao diện của nó là **CUDA driver API**. Nó được cài cùng với kernel driver thành một *gói driver*, và hai thành phần này phải có phiên bản giống hệt nhau.
+- **CUDA runtime** (`libcudart.so`) là một lớp dễ dùng hơn nằm trên driver API, và bên cạnh nó là các **thư viện CUDA**: cuBLAS (nhân ma trận), cuDNN (tích chập, attention và các kernel khác cho mạng nơ-ron), NCCL (truyền thông giữa các GPU, xem [[Collective Communication]]). Đây chính là "CUDA 12.1" hay "CUDA 11.8" mà mọi người hay nhắc tới.
+- **CUDA toolkit** là bộ công cụ cho lập trình viên: runtime và các thư viện, cộng thêm trình biên dịch `nvcc` và các file header. Bạn chỉ cần `nvcc` khi phải *biên dịch* code CUDA: một CUDA extension tự viết, hoặc một package như flash-attn được build từ mã nguồn.
 - **PyTorch** được biên dịch với một phiên bản CUDA cụ thể, và các wheel PyTorch bạn cài bằng pip **mang theo bản sao riêng** của runtime, cuBLAS, cuDNN và NCCL dưới dạng các package Python (tên kiểu `nvidia-cublas-cu12`).
 
 
@@ -36,7 +36,7 @@ Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng
 <text class="ts" x="28" y="98">torch.__version__, vd. 2.5.1+cu121</text>
 <text class="t" x="370" y="92">môi trường (venv, conda, uv)</text>
 <rect class="f3" fill-opacity="0.25" x="20" y="110" width="330" height="34" rx="4"/>
-<text class="tb" x="28" y="124">CUDA runtime + library</text>
+<text class="tb" x="28" y="124">CUDA runtime + thư viện</text>
 <text class="ts" x="28" y="138">libcudart, cuBLAS, cuDNN, NCCL</text>
 <text class="t" x="370" y="132">môi trường (wheel/container)</text>
 <rect class="fm" fill-opacity="0.25" x="20" y="150" width="330" height="34" rx="4"/>
@@ -63,11 +63,11 @@ Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng
 
 Hệ quả rút ra là điều hữu ích nhất trong bài này: **để huấn luyện bằng PyTorch, trên máy chỉ cần có driver.** Bạn không cần một CUDA toolkit cài cho toàn hệ thống, và nếu máy có cài sẵn thì PyTorch cũng bỏ qua nó. Mọi thứ màu xanh trong Hình 1 nằm trong môi trường dự án của bạn, và bạn có thể thay đổi chúng mà không cần hỏi ai.
 
-Cái giá phải trả là dung lượng: các library đóng gói kèm này rất lớn, và môi trường nào cài PyTorch cũng có một bản sao riêng. Hình 2 cộng lại những gì `pip install torch` tải về trên Linux, dựa trên metadata của các package trên PyPI.
+Cái giá phải trả là dung lượng: các thư viện đóng gói kèm này rất lớn, và môi trường nào cài PyTorch cũng có một bản sao riêng. Hình 2 cộng lại những gì `pip install torch` tải về trên Linux, dựa trên metadata của các package trên PyPI.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Hai panel. a: các thanh ngang thể hiện dung lượng tải về của từng wheel mà pip install torch==2.5.1 lấy về trên Linux x86_64: bản thân torch 906 MB, rồi các library CUDA của nvidia gồm cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 và vài cái nhỏ, cộng thêm triton 210 MB; tổng cộng 3,00 GB, trong đó 1,88 GB là library của nvidia. b: các thanh xếp chồng cho cùng tổng đó ở mỗi bản phát hành từ 2.0 đến 2.15, chia thành wheel torch, các library nvidia và triton, mỗi thanh ghi phiên bản CUDA mà nó đóng gói kèm; tổng tăng từ 2,3 GB ở bản 2.0 (CUDA 11.7) lên khoảng 4,1 GB ở các bản 2.8 đến 2.10 (CUDA 12.8), giảm xuống 2,7 GB với các bản build CUDA 13.0 của 2.11 và đạt 3,0 GB ở bản 2.15 (CUDA 13.2)." loading="lazy">
-<figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux x86_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn). (a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các library mà nó phụ thuộc, dưới dạng các package <code>nvidia-*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1. (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và khoảng 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
+<img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Hai panel. a: các thanh ngang thể hiện dung lượng tải về của từng wheel mà pip install torch==2.5.1 lấy về trên Linux x86_64: bản thân torch 906 MB, rồi các library CUDA của nvidia gồm cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 và vài cái nhỏ, cộng thêm triton 210 MB; tổng cộng 3.00 GB, trong đó 1.88 GB là library của nvidia. b: các thanh xếp chồng cho cùng tổng đó ở mỗi bản phát hành từ 2.0 đến 2.15, chia thành wheel torch, các library nvidia và triton, mỗi thanh ghi phiên bản CUDA mà nó đóng gói kèm; tổng tăng từ 2.3 GB ở bản 2.0 (CUDA 11.7) lên khoảng 4.1 GB ở các bản 2.8 đến 2.10 (CUDA 12.8), giảm xuống 2.7 GB với các bản build CUDA 13.0 của 2.11 và đạt 3.0 GB ở bản 2.15 (CUDA 13.2)." loading="lazy">
+<figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux x86_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn). (a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các thư viện mà nó phụ thuộc, dưới dạng các package <code>nvidia-*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1. (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và khoảng 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
 <span class="nb-credit">Dữ liệu: metadata trên PyPI của các package torch, nvidia-* và triton (JSON API công khai và các file metadata của wheel), lấy ngày 6 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
@@ -141,7 +141,7 @@ Dùng `python -m pip` thay vì `pip` trơn đảm bảo pip cài vào đúng Pyt
 
 ### conda và mamba {#conda-and-mamba}
 
-conda quản lý các môi trường chứa **phiên bản Python riêng và cả các library không phải Python** (trình biên dịch, CUDA toolkit, FFmpeg, GDAL...). Hãy cài nó dưới dạng **Miniforge**, bản mặc định dùng kênh cộng đồng conda-forge và có kèm `mamba`, một bản thay thế nhanh hơn nhiều, dùng y hệt lệnh `conda`.
+conda quản lý các môi trường chứa **phiên bản Python riêng và cả các thư viện không phải Python** (trình biên dịch, CUDA toolkit, FFmpeg, GDAL...). Hãy cài nó dưới dạng **Miniforge**, bản mặc định dùng kênh cộng đồng conda-forge và có kèm `mamba`, một bản thay thế nhanh hơn nhiều, dùng y hệt lệnh `conda`.
 
 ```bash
 conda create -n proj python=3.11      # một môi trường mới tên proj với Python 3.11
@@ -172,7 +172,7 @@ uv run python train.py                # chạy trong môi trường của dự �
 
 Muốn cài các wheel CUDA của PyTorch bằng quy trình theo dự án của uv, bạn cần cấu hình index của PyTorch trong `pyproject.toml`; tài liệu của uv có một trang về PyTorch chỉ rõ cách làm.
 
-Nên chọn cái nào? Với một dự án mới thuần Python, chọn uv. Khi cần library không phải Python, chọn conda (Miniforge). Dùng venv khi máy không có công cụ nào khác. Chọn gì thì chọn, hãy ghi **tên hoặc thư mục của môi trường vào README của dự án**.
+Nên chọn cái nào? Với một dự án mới thuần Python, chọn uv. Khi cần thư viện không phải Python, chọn conda (Miniforge). Dùng venv khi máy không có công cụ nào khác. Chọn gì thì chọn, hãy ghi **tên hoặc thư mục của môi trường vào README của dự án**.
 
 ## Ghi cố định phiên bản để chạy lại được kết quả {#pinning-versions-so-results-can-be-rerun}
 
@@ -202,7 +202,7 @@ Môi trường và cache rất lớn (một môi trường PyTorch nặng vài G
 
 ## Container {#containers}
 
-Một môi trường tách biệt các package Python, nhưng không tách biệt các library của hệ điều hành bên dưới. Một **container** đóng gói mọi thứ phía trên kernel: phần userland của Ubuntu, CUDA runtime và các library, Python và các package của bạn, vào một file **image** duy nhất. Nó chạy giống hệt nhau trên mọi máy có driver tương thích. Driver GPU là thứ duy nhất nằm ngoài: kernel driver của máy host được dùng chung, và **NVIDIA Container Toolkit** mount `libcuda.so` của máy host vào container khi container khởi động. Vì vậy quy tắc tương thích vẫn áp dụng: bản CUDA bên trong image không được mới hơn bản mà driver của host hỗ trợ.
+Một môi trường tách biệt các package Python, nhưng không tách biệt các thư viện của hệ điều hành bên dưới. Một **container** đóng gói mọi thứ phía trên kernel: phần userland của Ubuntu, CUDA runtime và các thư viện, Python và các package của bạn, vào một file **image** duy nhất. Nó chạy giống hệt nhau trên mọi máy có driver tương thích. Driver GPU là thứ duy nhất nằm ngoài: kernel driver của máy host được dùng chung, và **NVIDIA Container Toolkit** mount `libcuda.so` của máy host vào container khi container khởi động. Vì vậy quy tắc tương thích vẫn áp dụng: bản CUDA bên trong image không được mới hơn bản mà driver của host hỗ trợ.
 
 ### Docker {#docker}
 
@@ -255,11 +255,11 @@ Hầu hết lỗi khi thiết lập CUDA rơi vào vài nhóm. Tìm thông báo 
 
 **`The NVIDIA driver on your system is too old (found version 11040)`.** Driver hỗ trợ CUDA 11.4 (11040 nghĩa là 11.4) còn PyTorch của bạn cần CUDA 12. Hãy cài bản build PyTorch cho CUDA cũ hơn (ví dụ `cu118`), hoặc xin nâng cấp driver.
 
-**`Failed to initialize NVML: Driver/library version mismatch`** từ nvidia-smi. Gói driver đã được nâng cấp (thường do cập nhật tự động) nhưng module kernel cũ vẫn đang được nạp, nên library user-mode và module kernel không khớp nhau. Không gì trong môi trường của bạn sửa được lỗi này; máy cần khởi động lại (hoặc quản trị viên nạp lại module).
+**`Failed to initialize NVML: Driver/library version mismatch`** từ nvidia-smi. Gói driver đã được nâng cấp (thường do cập nhật tự động) nhưng module kernel cũ vẫn đang được nạp, nên thư viện user-mode và module kernel không khớp nhau. Không gì trong môi trường của bạn sửa được lỗi này; máy cần khởi động lại (hoặc quản trị viên nạp lại module).
 
 **`CUDA error: no kernel image is available for execution on the device`.** File nhị phân không chứa code cho compute capability của GPU này: một bản PyTorch cũ trên GPU mới, hoặc một extension tự viết được biên dịch cho card khác. Hãy nâng cấp PyTorch, hoặc build lại extension cho card của bạn, ví dụ `TORCH_CUDA_ARCH_LIST="8.0;8.6;9.0" pip install --no-build-isolation .` để có code cho A100, A6000 và H100.
 
-**`ImportError: libcudart.so.11.0: cannot open shared object file`.** Một package đã biên dịch cần một library CUDA runtime ở phiên bản chưa được cài, hoặc không nằm trên đường dẫn tìm library. Thường là package đó được build cho bản CUDA khác với PyTorch của bạn; hãy cài biến thể build cho đúng bản CUDA của bạn. Để xem một file đã biên dịch cần những library nào và thiếu những cái nào:
+**`ImportError: libcudart.so.11.0: cannot open shared object file`.** Một package đã biên dịch cần một thư viện CUDA runtime ở phiên bản chưa được cài, hoặc không nằm trên đường dẫn tìm thư viện. Thường là package đó được build cho bản CUDA khác với PyTorch của bạn; hãy cài biến thể build cho đúng bản CUDA của bạn. Để xem một file đã biên dịch cần những thư viện nào và thiếu những cái nào:
 
 ```bash
 ldd path/to/extension.so | grep "not found"
@@ -269,7 +269,7 @@ ldd path/to/extension.so | grep "not found"
 
 **`CUDA error: device-side assert triggered`.** Một phép kiểm tra bên trong kernel GPU bị thất bại, thường gặp nhất là chỉ số vượt phạm vi: một nhãn lớp ≥ số lớp trong cross-entropy, hoặc một token ID ≥ kích thước embedding. Vì kernel chạy bất đồng bộ, traceback của Python sẽ chỉ vào một dòng phía sau, vô can. Hãy chạy lại với `CUDA_LAUNCH_BLOCKING=1 python train.py` (mỗi kernel chờ kernel trước xong, chậm nhưng traceback giờ sẽ đúng), hoặc chạy cùng batch đó trên CPU để có thông báo lỗi dễ đọc. Sau một device-side assert, CUDA context đã hỏng; hãy khởi động lại tiến trình.
 
-**Job nhiều GPU bị treo** ở phép collective đầu tiên (hoặc sau vài bước). NCCL, library chuyển gradient giữa các GPU, mặc định sẽ chờ mãi một đối tác không bao giờ tới. Trước hết hãy bật log:
+**Job nhiều GPU bị treo** ở phép collective đầu tiên (hoặc sau vài bước). NCCL, thư viện chuyển gradient giữa các GPU, mặc định sẽ chờ mãi một đối tác không bao giờ tới. Trước hết hãy bật log:
 
 ```bash
 NCCL_DEBUG=INFO torchrun --nproc_per_node=4 train.py 2>&1 | tee nccl.log
@@ -299,7 +299,7 @@ Log cho thấy NCCL đã chọn kênh truyền nào (NVLink/P2P, bộ nhớ dùn
 | `module load cuda/12.1` | nạp một CUDA toolkit do cluster cung cấp |
 | `CUDA_LAUNCH_BLOCKING=1 python train.py` | tìm đúng dòng gây ra lỗi CUDA |
 | `NCCL_DEBUG=INFO` | bắt NCCL giải thích cách nó thiết lập và nó treo ở đâu |
-| `ldd FILE.so` | các shared library mà một file đã biên dịch cần, và những cái bị thiếu |
+| `ldd FILE.so` | các shared thư viện mà một file đã biên dịch cần, và những cái bị thiếu |
 
 ## Tìm hiểu thêm {#learn-more}
 

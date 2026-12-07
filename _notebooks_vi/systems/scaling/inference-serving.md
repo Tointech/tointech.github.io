@@ -6,7 +6,7 @@ order: 9
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---
-> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) một LLM là bài toán cân bằng giữa độ trễ (latency) cho từng người dùng và thông lượng (throughput) của GPU: bước decode bị giới hạn bởi bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Batching, lập lịch liên tục, cache phân trang và speculative decoding là những mẹo biến một GPU sinh 140 token mỗi giây thành một GPU sinh hàng nghìn token mỗi giây, và nhờ đó các mô hình chat mới có giá chấp nhận được.
+> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) một LLM là bài toán cân bằng giữa độ trễ (latency) cho từng người dùng và thông lượng (throughput) của GPU: bước decode bị giới hạn bởi bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Batching, continuous batching (lập lịch liên tục), paged cache (cache phân trang) và speculative decoding là những mẹo biến một GPU sinh 140 token mỗi giây thành một GPU sinh hàng nghìn token mỗi giây, và nhờ đó các mô hình chat mới có giá chấp nhận được.
 
 **Cần biết trước:** [[Decoding and Sampling]] · [[Quantization]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[KV Cache]]<br>**Đọc tiếp:** [[Collective Communication]]
 {: .nb-path}
@@ -19,7 +19,7 @@ Người dùng gửi một prompt rồi xem câu trả lời hiện ra dần. B�
 - **Thông lượng:** số token output mỗi giây trên mỗi GPU, cộng cho mọi người dùng.
 - **Chi phí cho mỗi triệu token:** giá GPU mỗi giờ chia cho số token sinh ra mỗi giờ.
 
-Độ trễ và thông lượng kéo về hai phía ngược nhau. Nghệ thuật của serving là chọn đứng ở đâu giữa hai thái cực đó. Con số chi phí cho thấy rõ chuyện này quan trọng đến đâu. Giả sử thuê GPU giá 2 đô-la mỗi giờ. Một GPU sinh 140 token/s làm ra khoảng 0.5 triệu token mỗi giờ, tức khoảng 4 đô-la cho mỗi triệu token. Ở 3000 token/s, nó làm ra 10.8 triệu token mỗi giờ, chưa tới 20 xu cho mỗi triệu token. Chênh lệch 20 lần này gần như hoàn toàn đến từ batching.
+Độ trễ và thông lượng kéo về hai phía ngược nhau, và cái khó của serving là chọn điểm cân bằng giữa hai bên. Con số chi phí cho thấy rõ cái được mất ở đây lớn đến đâu. Giả sử thuê GPU giá 2 đô-la mỗi giờ. Một GPU sinh 140 token/s làm ra khoảng 0.5 triệu token mỗi giờ, tức khoảng 4 đô-la cho mỗi triệu token. Ở 3000 token/s, nó làm ra 10.8 triệu token mỗi giờ, chưa tới 20 xu cho mỗi triệu token. Chênh lệch 20 lần này gần như hoàn toàn đến từ batching.
 
 Hình 1 cho thấy sự đánh đổi này, đo trên các mô hình thật.
 
@@ -70,7 +70,7 @@ Vậy mục tiêu của server rất dễ phát biểu: nhét càng nhiều chu�
 ## Static batching và continuous batching {#static-versus-continuous-batching}
 Request không đến theo từng nhóm gọn gàng, và output của chúng dài ngắn rất khác nhau: câu trả lời này 20 token, câu kia 2000 token. Server đơn giản nhất, **static batching** (batching tĩnh), gom một batch, chạy cho đến khi *mọi* chuỗi đều xong, rồi mới lấy batch tiếp theo. Những request ngắn xong sớm, và slot của chúng bị bỏ trống, chỉ chứa padding, cho đến khi request dài nhất kết thúc. Request mới đến phải đứng chờ bên ngoài dù vẫn còn chỗ.
 
-**Continuous batching** (batching liên tục, hay lập lịch theo từng vòng lặp, do hệ thống Orca giới thiệu) thì ra quyết định lập lịch ở mỗi bước decode. Chuỗi nào xong sẽ rời batch ngay, giải phóng slot và cache của nó; một request đang chờ sẽ vào batch ở bước kế tiếp. Batch lúc này là một dòng chảy các chuỗi đang ở những vị trí khác nhau, chứ không phải một khối cố định.
+**Continuous batching** (batching liên tục, còn gọi là iteration-level scheduling, do hệ thống Orca giới thiệu) thì ra quyết định lập lịch ở từng bước decode. Chuỗi nào xong sẽ rời batch ngay, giải phóng slot và cache của nó; một request đang chờ sẽ vào batch ở bước kế tiếp. Batch lúc này là một dòng chảy các chuỗi đang ở những vị trí khác nhau, chứ không phải một khối cố định.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 290" width="640" role="img" aria-label="Tám request trên bốn slot của batch: static batching chờ request dài nhất, continuous batching lấp lại slot ngay khi nó trống">
@@ -118,7 +118,7 @@ Request không đến theo từng nhóm gọn gàng, và output của chúng dà
 Ba điều giúp continuous batching chạy được trong thực tế:
 
 - **Batch không đều (ragged batch).** Các chuỗi trong cùng một bước có độ dài khác nhau, nên attention không thể là một phép nhân ma trận hình chữ nhật duy nhất. Các kernel như PagedAttention nhận vào một danh sách chuỗi, mỗi chuỗi có độ dài cache riêng; còn các phép nhân với ma trận trọng số chỉ việc xếp chồng $$B$$ token hiện tại, bất kể chúng đang ở vị trí nào.
-- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì những vùng nhớ liền mạch dài bằng độ dài tối đa. Phần lãng phí luôn dưới một khối cho mỗi chuỗi, nên batch vừa trong bộ nhớ lớn lên trực tiếp. Khi hết bộ nhớ, bộ lập lịch sẽ tạm dừng (preempt) một chuỗi: chuyển các khối của nó sang bộ nhớ của máy chủ (host), hoặc bỏ chúng đi để tính lại sau.
+- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì những vùng nhớ liền mạch dài bằng độ dài tối đa. Mỗi chuỗi lãng phí chưa tới một khối, nên batch nhét vừa bộ nhớ cũng lớn lên tương ứng. Khi hết bộ nhớ, bộ lập lịch sẽ tạm dừng (preempt) một chuỗi: chuyển các khối của nó sang bộ nhớ của CPU (host), hoặc bỏ chúng đi để tính lại sau.
 - **Trộn prefill với decode.** Một request mới cần prefill, vốn dài và bị giới hạn bởi tính toán, trong khi các request đang chạy cần những bước decode ngắn và bị giới hạn bởi bộ nhớ. Nếu chạy riêng một prefill dài, dòng token của mọi người dùng sẽ khựng lại (TPOT tăng vọt). **Chunked prefill** chia prompt thành nhiều mảnh và ghép một mảnh vào mỗi bước decode, tận dụng phần tính toán mà decode bỏ trống. Các hệ thống lớn còn đi xa hơn và **tách rời (disaggregate)** hai pha: GPU riêng làm prefill, GPU riêng làm decode, và KV cache được chuyển từ bên này sang bên kia.
 
 ## Speculative decoding {#speculative-decoding}
@@ -180,12 +180,12 @@ Hình 4 cho thấy các hiệu ứng này, đo trên mô hình đích 70B với 
 
 ## Những đòn bẩy khác {#other-levers}
 - **[[Quantization|Lượng tử hóa (quantization)]].** Lượng tử hóa riêng trọng số xuống int4 giảm 14 GB của mô hình 7B xuống khoảng 3.5 GB, nên một bước với batch 1 chỉ đọc một phần tư số byte và chạy nhanh hơn tới khoảng 4 lần; cache int8 hoặc fp8 giúp batch vừa trong bộ nhớ lớn gấp đôi. Vì decode bị giới hạn bởi bộ nhớ, bớt byte gần như tỉ lệ thuận với tăng tốc.
-- **Song song tensor (tensor parallelism)** ([[Tensor and Pipeline Parallelism]]). 140 GB trọng số bf16 của mô hình 70B không vừa một GPU 80 GB. Chia mỗi lớp lên 8 GPU trong một server sẽ chia số byte mỗi GPU phải đọc mỗi bước cho 8, giúp giảm TPOT. Đổi lại, mỗi lớp phải làm hai phép all-reduce nhỏ cho mỗi token, và các phép này bị giới hạn bởi độ trễ ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
+- **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). 140 GB trọng số bf16 của mô hình 70B không vừa một GPU 80 GB. Chia mỗi lớp lên 8 GPU trong một server sẽ chia số byte mỗi GPU phải đọc mỗi bước cho 8, giúp giảm TPOT. Đổi lại, mỗi lớp phải làm hai phép all-reduce nhỏ cho mỗi token, và các phép này bị giới hạn bởi độ trễ ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
 - **Prefix caching.** Nhiều request dùng chung một system prompt hay tài liệu dài. Giữ lại các khối KV của phần đó giúp những request sau bỏ qua phần prefill tương ứng, giảm TTFT và lượng tính toán.
 - **Chính sách nhận request và lập lịch.** Nên chạy gì khi bộ nhớ đầy (tạm dừng request mới nhất, hay request dài nhất?), và đánh đổi TTFT với TPOT ra sao theo các mục tiêu chất lượng dịch vụ (service-level target): đây là chỗ các server trong thực tế như vLLM, SGLang và TensorRT-LLM khác nhau nhiều nhất.
 
 ## Tìm hiểu thêm {#learn-more}
-- [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): độ trễ và thông lượng của prefill và decode, và batch size đưa bạn di chuyển dọc roofline như thế nào.
+- [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): độ trễ và thông lượng của prefill và decode, và việc tăng batch size đưa bạn đi dọc theo roofline ra sao.
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): các đánh đổi giữa độ trễ, thông lượng và chi phí khi phục vụ mô hình lớn trên nhiều chip.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về suy luận và serving với Transformer.
-- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết của cô về tối ưu suy luận cho transformer lớn, tổng quan về batching, lượng tử hóa và các phương pháp phỏng đoán.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết của cô về tối ưu suy luận cho Transformer lớn, tổng quan về batching, lượng tử hóa và các phương pháp speculative (phỏng đoán).

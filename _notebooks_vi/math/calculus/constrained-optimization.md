@@ -6,7 +6,7 @@ order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
 ---
-> **Vì sao quan trọng?** Rất nhiều bài toán có dạng "làm cho cái này nhỏ nhất có thể, nhưng phải tuân theo các luật sau": một hướng có độ dài đơn vị với phương sai lớn nhất, một vector xác suất có tổng bằng 1, một bộ phân loại thỏa mãn mọi ràng buộc về lề. Nhân tử Lagrange biến những bài toán có ràng buộc như vậy thành bài toán quen thuộc "cho gradient bằng 0", các điều kiện KKT mở rộng chúng sang ràng buộc bất đẳng thức, và bài toán đối ngẫu mà chúng dẫn tới là trái tim của máy vector hỗ trợ (SVM) và thủ thuật kernel.
+> **Vì sao quan trọng?** Rất nhiều bài toán có dạng "làm cho cái này nhỏ nhất có thể, nhưng phải tuân theo các luật sau": một hướng có độ dài đơn vị với phương sai lớn nhất, một vector xác suất có tổng bằng 1, một bộ phân loại thỏa mãn mọi ràng buộc về lề. Nhân tử Lagrange (Lagrange multiplier) biến những bài toán có ràng buộc như vậy thành bài toán quen thuộc "cho gradient bằng 0", các điều kiện KKT mở rộng cách làm đó sang ràng buộc bất đẳng thức, và bài toán đối ngẫu mà chúng dẫn tới là cốt lõi của Support Vector Machine (SVM) và kernel trick.
 
 **Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Taylor Series]]<br>**Đọc tiếp:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
 {: .nb-path}
@@ -21,15 +21,15 @@ $$
 
 Ở đây bạn có thể **thế** vào: $$y = 10 - x$$, nên diện tích là $$x(10 - x) = 10x - x^2$$. Đạo hàm $$10 - 2x$$ bằng 0 tại $$x = 5$$, nên chuồng tốt nhất là hình vuông, $$x = y = 5$$, với diện tích 25.
 
-Cách thế chỉ dùng được khi bạn giải được ràng buộc theo một biến. Thường thì không làm được: "$$w$$ có độ dài đơn vị" trong 1000 chiều, hay "các xác suất có tổng bằng 1 và không cái nào âm", hay cả trăm ràng buộc về lề cùng lúc. Ta cần một phương pháp giữ nguyên ràng buộc như nó vốn có.
+Cách thế chỉ dùng được khi bạn rút được một biến từ ràng buộc. Thường thì không làm được: "$$w$$ có độ dài đơn vị" trong 1000 chiều, hay "các xác suất có tổng bằng 1 và không cái nào âm", hay cả trăm ràng buộc về lề cùng lúc. Ta cần một cách làm giữ nguyên ràng buộc như vốn có.
 
 ## Tại điểm tối ưu, các gradient thẳng hàng {#at-the-optimum-the-gradients-line-up}
 
-Viết bài toán ở dạng chuẩn: cực tiểu hóa (hoặc cực đại hóa) $$f(\mathbf{x})$$ với $$\mathbf{x} \in \mathbb{R}^n$$, thỏa mãn $$g(\mathbf{x}) = 0$$. Ở đây $$f$$ là **hàm mục tiêu** (objective), còn tập các điểm có $$g = 0$$ là **mặt ràng buộc** (constraint surface) (với hàng rào, $$g(x, y) = x + y - 10$$, một đường thẳng).
+Viết bài toán ở dạng chuẩn: cực tiểu hóa (hoặc cực đại hóa) $$f(\mathbf{x})$$ với $$\mathbf{x} \in \mathbb{R}^n$$, thỏa mãn $$g(\mathbf{x}) = 0$$. Ở đây $$f$$ là **hàm mục tiêu** (objective), còn tập các điểm có $$g = 0$$ là **mặt ràng buộc** (constraint surface). Với bài toán hàng rào, $$g(x, y) = x + y - 10$$ và mặt ràng buộc là một đường thẳng.
 
-Hai tính chất của [[Gradient|gradient]] giải quyết câu hỏi này.
+Hai tính chất của [[Gradient|gradient]] cho ta câu trả lời.
 
-1. $$\nabla g$$ vuông góc với mặt ràng buộc. Di chuyển dọc theo mặt thì giữ nguyên $$g = 0$$, nên thay đổi bậc nhất $$\nabla g^\top \mathbf{d}$$ bằng 0 với mọi hướng $$\mathbf{d}$$ tiếp xúc với mặt.
+1. $$\nabla g$$ vuông góc với mặt ràng buộc. Di chuyển dọc theo mặt thì giữ nguyên $$g = 0$$, nên thay đổi bậc nhất $$\nabla g^\top \mathbf{d}$$ bằng 0 với mọi hướng $$\mathbf{d}$$ tiếp tuyến với mặt.
 2. Nếu $$\nabla f$$ có thành phần nào nằm dọc theo mặt, bạn có thể trượt theo hướng đó (hoặc hướng ngược lại), vẫn thỏa ràng buộc, và làm $$f$$ thay đổi ở bậc nhất ([[Taylor Series]]). Vì vậy tại một điểm tối ưu có ràng buộc, $$\nabla f$$ **không có thành phần tiếp tuyến**.
 
 Một vector vuông góc với mặt thì là bội của $$\nabla g$$. Vậy tại điểm tối ưu
@@ -38,7 +38,7 @@ $$
 \nabla f(\mathbf{x}^\ast) = -\lambda\, \nabla g(\mathbf{x}^\ast) \quad \text{for some number } \lambda .
 $$
 
-Dấu chỉ là quy ước; con số $$\lambda$$ là **nhân tử Lagrange** (Lagrange multiplier). Về hình học: đường mức của $$f$$ đi qua điểm tối ưu **tiếp xúc** với ràng buộc. Nếu đường mức cắt ngang ràng buộc, thì $$f$$ cao hơn ở một phía và thấp hơn ở phía kia, nên bạn vẫn còn cải thiện được.
+Dấu chỉ là quy ước; con số $$\lambda$$ là **nhân tử Lagrange** (Lagrange multiplier). Về hình học: đường mức của $$f$$ đi qua điểm tối ưu **tiếp xúc** với ràng buộc. Nếu đường mức cắt ngang ràng buộc thì $$f$$ cao hơn ở một phía và thấp hơn ở phía kia, nên bạn vẫn còn cải thiện được.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 420 380" width="420" role="img" aria-label="Các đường mức của f = xy và đường ràng buộc x + y = 10 tiếp xúc tại (5, 5), nơi hai gradient chỉ cùng một hướng">
@@ -70,7 +70,7 @@ Dấu chỉ là quy ước; con số $$\lambda$$ là **nhân tử Lagrange** (La
 <text class="t" x="159.6" y="223.5">(5, 5)</text>
 <text class="ts" x="300" y="60">đường mức xy = c</text>
 </svg>
-<figcaption>Hình 1. Cực đại hóa f = xy trên đường thẳng x + y = 10 (màu cam). Các đường cong màu xanh dương là các tập mức xy = 9, 16, 25, 36, 49. Đi dọc theo đường thẳng, f tăng dần cho đến khi đường thẳng vừa chạm tập mức xy = 25 tại (5, 5), rồi giảm sau đó. Tại đó, đường mức tiếp xúc với đường thẳng, nên ∇f = (y, x) = (5, 5) và ∇g = (1, 1) chỉ cùng một hướng: ∇f = 5 ∇g.</figcaption>
+<figcaption>Hình 1. Cực đại hóa f = xy trên đường thẳng x + y = 10 (màu cam). Các đường cong màu xanh dương là các đường mức xy = 9, 16, 25, 36, 49. Đi dọc theo đường thẳng, f tăng dần cho đến khi đường thẳng vừa chạm đường mức xy = 25 tại (5, 5), rồi giảm dần sau đó. Tại đó, đường mức tiếp xúc với đường thẳng, nên ∇f = (y, x) = (5, 5) và ∇g = (1, 1) chỉ cùng một hướng: ∇f = 5 ∇g.</figcaption>
 </figure>
 
 ## Hàm Lagrange {#the-lagrangian}
@@ -89,13 +89,13 @@ $$
 
 Phương trình thứ nhất là điều kiện tiếp xúc; phương trình thứ hai chính là ràng buộc. Như vậy, bài toán có ràng buộc với $$n$$ biến trở thành bài toán tìm điểm dừng không ràng buộc với $$n + 1$$ biến. Với $$m$$ ràng buộc đẳng thức $$g_1, \dots, g_m$$, bạn thêm một nhân tử cho mỗi ràng buộc, $$\mathcal{L} = f + \sum_i \lambda_i g_i$$, và $$\nabla f$$ phải nằm trong không gian sinh (span) của các $$\nabla g_i$$.
 
-**Lại là hàng rào.** Cực đại hóa $$f = xy$$ với $$g = x + y - 10$$. Cực đại hóa $$f$$ cũng là cực tiểu hóa $$-f$$, nhưng với điều kiện điểm dừng thì dấu không quan trọng; lấy $$\mathcal{L} = xy - \lambda (x + y - 10)$$:
+**Quay lại bài toán hàng rào.** Cực đại hóa $$f = xy$$ với $$g = x + y - 10$$. Cực đại hóa $$f$$ cũng là cực tiểu hóa $$-f$$, nhưng với điều kiện điểm dừng thì dấu không quan trọng; lấy $$\mathcal{L} = xy - \lambda (x + y - 10)$$:
 
 1. $$\partial \mathcal{L} / \partial x = y - \lambda = 0$$, nên $$y = \lambda$$.
 2. $$\partial \mathcal{L} / \partial y = x - \lambda = 0$$, nên $$x = \lambda$$.
 3. $$\partial \mathcal{L} / \partial \lambda = -(x + y - 10) = 0$$, nên $$2\lambda = 10$$ và $$\lambda = 5$$.
 
-Vậy $$x = y = 5$$, diện tích 25, như trước, mà không cần giải ràng buộc theo một biến nào.
+Vậy $$x = y = 5$$, diện tích 25, như trước, mà không cần rút biến nào từ ràng buộc.
 
 ### Ý nghĩa của nhân tử {#what-the-multiplier-means}
 
@@ -105,7 +105,7 @@ $$
 \frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,
 $$
 
-đúng bằng $$\lambda$$ ta đã tìm được. Tăng ngân sách $$x + y$$ từ 10 lên 10.1 làm diện tích tăng khoảng $$5 \times 0.1 = 0.5$$ m² (chính xác là $$5.05^2 - 25 = 0.5025$$). Trong kinh tế học, $$\lambda$$ được gọi là giá bóng (shadow price); trong SVM ở bên dưới, một nhân tử lớn đánh dấu một điểm huấn luyện đang giữ cố định lời giải.
+đúng bằng $$\lambda$$ ta đã tìm được. Tăng ngân sách $$x + y$$ từ 10 lên 10.1 làm diện tích tăng khoảng $$5 \times 0.1 = 0.5$$ m² (chính xác là $$5.05^2 - 25 = 0.5025$$). Trong kinh tế học, $$\lambda$$ được gọi là giá bóng (shadow price); trong SVM ở bên dưới, nhân tử lớn đánh dấu những điểm huấn luyện đang "ghim" lời giải tại chỗ.
 
 ### Điểm dừng là một ứng viên, chưa phải đáp án {#a-stationary-point-is-a-candidate-not-an-answer}
 
@@ -113,31 +113,31 @@ Các điều kiện Lagrange là điều kiện cần, không phải điều ki�
 
 ## Ba kết quả từ một phương pháp {#three-results-from-one-method}
 
-Ba sự thật được dùng khắp cuốn notebook này chỉ cách nhau một hàm Lagrange.
+Ba kết quả được dùng khắp notebook này đều suy ra được chỉ bằng một hàm Lagrange.
 
 ### Phân phối có entropy cực đại là phân phối đều {#the-maximum-entropy-distribution-is-uniform}
 
-Phân phối $$p = (p_1, \dots, p_K)$$ nào trên $$K$$ kết cục có [[Entropy|entropy]] $$H(p) = -\sum_k p_k \log p_k$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
+Phân phối $$p = (p_1, \dots, p_K)$$ nào trên $$K$$ kết quả có thể xảy ra có [[Entropy|entropy]] $$H(p) = -\sum_k p_k \log p_k$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
 
 $$
 \frac{\partial \mathcal{L}}{\partial p_k} = -\log p_k - 1 + \lambda = 0 \quad \Rightarrow \quad p_k = e^{\lambda - 1} .
 $$
 
-Vế phải không phụ thuộc vào $$k$$, nên mọi $$p_k$$ đều bằng nhau, và ràng buộc cho $$p_k = 1/K$$, với $$H = \log K$$. (Ta đã bỏ qua $$p_k \ge 0$$; hóa ra ràng buộc này không hoạt động, điều mà mục KKT bên dưới sẽ làm rõ.)
+Vế phải không phụ thuộc vào $$k$$, nên mọi $$p_k$$ đều bằng nhau, và ràng buộc cho $$p_k = 1/K$$, với $$H = \log K$$. (Ta đã bỏ qua $$p_k \ge 0$$; hóa ra ràng buộc này không hoạt động (inactive), điều mà mục KKT bên dưới sẽ nói rõ.)
 
 ### Softmax là một lựa chọn entropy cực đại {#softmax-is-a-maximum-entropy-choice}
 
-Thêm vào một phần thưởng: cực đại hóa $$\sum_k p_k z_k + T\, H(p)$$ trên các phân phối $$p$$, trong đó $$z_k$$ là các điểm số và $$T > 0$$ là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Điều kiện điểm dừng cho $$z_k - T(\log p_k + 1) + \lambda = 0$$, nên $$\log p_k = z_k / T + \text{const}$$ và, sau khi chuẩn hóa,
+Thêm một phần thưởng (reward): cực đại hóa $$\sum_k p_k z_k + T\, H(p)$$ trên các phân phối $$p$$, trong đó $$z_k$$ là các điểm số và $$T > 0$$ là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Điều kiện điểm dừng cho $$z_k - T(\log p_k + 1) + \lambda = 0$$, nên $$\log p_k = z_k / T + \text{const}$$ và, sau khi chuẩn hóa,
 
 $$
 p_k = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-Đây là [[Softmax]] có nhiệt độ: phân phối thu được nhiều điểm số nhất với một mức ngẫu nhiên cho trước. Cùng phép tính này cho ra policy tối ưu của RL có chính quy hóa entropy và dạng đóng nằm sau [[RLHF and DPO|DPO]].
+Đây là [[Softmax]] có nhiệt độ: phân phối gom được nhiều điểm số nhất ứng với một mức độ ngẫu nhiên cho trước. Cùng phép tính này cho ra policy tối ưu của RL có chính quy hóa bằng entropy, và công thức dạng đóng (closed form) đằng sau [[RLHF and DPO|DPO]].
 
 ### Hướng có phương sai lớn nhất là vector riêng đầu tiên {#the-direction-of-maximum-variance-is-the-top-eigenvector}
 
-[[Principal Component Analysis]] tìm vector đơn vị $$\mathbf{w}$$ mà dọc theo nó dữ liệu có ma trận hiệp phương sai $$\Sigma$$ biến thiên nhiều nhất: cực đại hóa $$\mathbf{w}^\top \Sigma \mathbf{w}$$ với ràng buộc $$\mathbf{w}^\top \mathbf{w} = 1$$. Không có ràng buộc, hàm mục tiêu tăng vô hạn chỉ bằng cách phóng to $$\mathbf{w}$$. Với $$\mathcal{L} = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda(\mathbf{w}^\top \mathbf{w} - 1)$$ và các đẳng thức trong [[Jacobian, Hessian and Matrix Calculus]]:
+[[Principal Component Analysis]] tìm vector đơn vị $$\mathbf{w}$$ sao cho dữ liệu (với ma trận hiệp phương sai $$\Sigma$$) biến thiên nhiều nhất theo hướng đó: cực đại hóa $$\mathbf{w}^\top \Sigma \mathbf{w}$$ với ràng buộc $$\mathbf{w}^\top \mathbf{w} = 1$$. Nếu không có ràng buộc, chỉ cần phóng to $$\mathbf{w}$$ là hàm mục tiêu tăng vô hạn. Với $$\mathcal{L} = \mathbf{w}^\top \Sigma \mathbf{w} - \lambda(\mathbf{w}^\top \mathbf{w} - 1)$$ và các đẳng thức trong [[Jacobian, Hessian and Matrix Calculus]]:
 
 $$
 \nabla_{\mathbf{w}} \mathcal{L} = 2\Sigma \mathbf{w} - 2\lambda \mathbf{w} = 0 \quad \Rightarrow \quad \Sigma \mathbf{w} = \lambda \mathbf{w} .
@@ -149,8 +149,8 @@ Các điểm dừng là các [[Eigenvectors|vector riêng]] của $$\Sigma$$, v�
 
 Phần lớn ràng buộc thực tế là bất đẳng thức: một xác suất phải $$\ge 0$$, một lề phải $$\ge 1$$, một chuẩn phải $$\le r$$. Viết chúng thành $$h_j(\mathbf{x}) \le 0$$ và cực tiểu hóa $$f$$. Tại điểm tối ưu, mỗi bất đẳng thức ở một trong hai trạng thái.
 
-- **Không hoạt động** (inactive, $$h_j < 0$$): điểm nằm hẳn bên trong, ràng buộc không có tiếng nói nào ở lân cận, và nó không nên ảnh hưởng tới điều kiện gradient.
-- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên. Lúc này chỉ một phía bị cấm, nên $$\nabla f$$ có thể chỉ vào bức tường nhưng không được chỉ dọc theo nó, và không được chỉ ra xa phía khả thi.
+- **Không hoạt động** (inactive, $$h_j < 0$$): điểm nằm hẳn bên trong, quanh điểm đó ràng buộc không có tác dụng gì, nên nó không được ảnh hưởng tới điều kiện gradient.
+- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên, như đang tựa vào một bức tường. Lúc này chỉ một phía bị cấm, nên $$\nabla f$$ có thể chỉ vào bức tường nhưng không được có thành phần dọc theo tường, và không được chỉ ra xa phía khả thi.
 
 ### Một ví dụ một chiều {#a-one-dimensional-example}
 
@@ -163,20 +163,20 @@ Như trước, nhân tử là một cái giá: $$f^\ast(c) = (c - 2)^2$$ với $
 
 ### Bốn điều kiện {#the-four-conditions}
 
-**Các điều kiện Karush–Kuhn–Tucker (KKT)** gom tất cả những điều trên vào một danh sách. Khi cực tiểu hóa $$f$$ với ràng buộc $$g_i(\mathbf{x}) = 0$$ và $$h_j(\mathbf{x}) \le 0$$, với $$\mathcal{L} = f + \sum_i \lambda_i g_i + \sum_j \mu_j h_j$$, một điểm tối ưu (dưới các điều kiện chính quy nhẹ) thỏa mãn:
+**Các điều kiện Karush–Kuhn–Tucker (KKT)** gom tất cả những điều trên vào một danh sách. Khi cực tiểu hóa $$f$$ với ràng buộc $$g_i(\mathbf{x}) = 0$$ và $$h_j(\mathbf{x}) \le 0$$, với $$\mathcal{L} = f + \sum_i \lambda_i g_i + \sum_j \mu_j h_j$$, một điểm tối ưu (với vài điều kiện chính quy nhẹ) thỏa mãn:
 
-1. **Điểm dừng:** $$\nabla f + \sum_i \lambda_i \nabla g_i + \sum_j \mu_j \nabla h_j = 0$$.
+1. **Điều kiện dừng (stationarity):** $$\nabla f + \sum_i \lambda_i \nabla g_i + \sum_j \mu_j \nabla h_j = 0$$.
 2. **Khả thi của bài toán gốc (primal feasibility):** $$g_i(\mathbf{x}) = 0$$ và $$h_j(\mathbf{x}) \le 0$$.
 3. **Khả thi của bài toán đối ngẫu (dual feasibility):** $$\mu_j \ge 0$$. Bức tường chỉ có thể đẩy, không thể kéo.
 4. **Điều kiện bù (complementary slackness):** $$\mu_j\, h_j(\mathbf{x}) = 0$$ với mỗi $$j$$. Hoặc ràng buộc hoạt động ($$h_j = 0$$), hoặc nhân tử của nó bằng 0 ($$\mu_j = 0$$).
 
-Điều kiện bù là phiên bản hình thức của hai trường hợp ở trên, và chính nó làm cho máy vector hỗ trợ trở nên thưa (sparse).
+Điều kiện bù là phiên bản hình thức của hai trường hợp ở trên, và chính nó làm cho lời giải của SVM thưa (sparse).
 
-Hình 2 kiểm tra các điều kiện này trên một bài toán khớp dữ liệu thật: bình phương tối thiểu với một ngân sách cho độ lớn của trọng số, $$h(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 - c \le 0$$. Điều kiện điểm dừng là $$2A\mathbf{w} - 2\mathbf{b} + 2\mu\mathbf{w} = 0$$ (với $$A = X^\top X / n$$, $$\mathbf{b} = X^\top \mathbf{y} / n$$), nên với mỗi $$\mu$$ ứng viên là $$\mathbf{w} = (A + \mu I)^{-1}\mathbf{b}$$, và $$\mu$$ được điều chỉnh cho đến khi ngân sách được dùng vừa đúng.
+Hình 2 kiểm tra các điều kiện này trên dữ liệu thật: bài toán bình phương tối thiểu (least squares) với một ngân sách giới hạn độ lớn của trọng số, $$h(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 - c \le 0$$. Điều kiện điểm dừng là $$2A\mathbf{w} - 2\mathbf{b} + 2\mu\mathbf{w} = 0$$ (với $$A = X^\top X / n$$, $$\mathbf{b} = X^\top \mathbf{y} / n$$), nên với mỗi $$\mu$$ ứng viên là $$\mathbf{w} = (A + \mu I)^{-1}\mathbf{b}$$, và ta chỉnh $$\mu$$ cho đến khi dùng vừa hết ngân sách.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường đồng mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường đồng mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c = 0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c = 0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c = 0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy">
-<figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường đồng mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của hồi quy ridge: chọn λ là chọn cái giá thay vì chọn ngân sách.
+<img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c = 0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c = 0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c = 0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy">
+<figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của ridge regression: chọn λ là chọn cái giá thay vì chọn ngân sách.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -194,15 +194,15 @@ $$
 q(\lambda, \mu) \le \mathcal{L}(\tilde{\mathbf{x}}, \lambda, \mu) = f(\tilde{\mathbf{x}}) + \sum_j \mu_j h_j(\tilde{\mathbf{x}}) \le f(\tilde{\mathbf{x}}) .
 $$
 
-Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá trị khả thi, nên chặn tốt nhất, tức **bài toán đối ngẫu** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, thỏa mãn $$d^\ast \le p^\ast$$, giá trị tối ưu của bài toán gốc. Hiệu $$p^\ast - d^\ast \ge 0$$ là **khoảng cách đối ngẫu** (duality gap). Hàm đối ngẫu là cực tiểu của các hàm tuyến tính theo $$(\lambda, \mu)$$, nên nó luôn lõm: bài toán đối ngẫu luôn là một bài toán dễ chịu, kể cả khi bài toán gốc thì không.
+Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá trị khả thi, nên chặn tốt nhất, tức **bài toán đối ngẫu** $$d^\ast = \max_{\lambda,\, \mu \ge 0} q(\lambda, \mu)$$, thỏa mãn $$d^\ast \le p^\ast$$, giá trị tối ưu của bài toán gốc. Hiệu $$p^\ast - d^\ast \ge 0$$ là **khoảng cách đối ngẫu** (duality gap). Hàm đối ngẫu là cực tiểu của các hàm tuyến tính theo $$(\lambda, \mu)$$, nên nó luôn lõm: bài toán đối ngẫu luôn dễ xử lý, kể cả khi bài toán gốc thì không.
 
-**Đối ngẫu mạnh.** Với các bài toán [[Convexity|lồi]] ($$f$$ và $$h_j$$ lồi, $$g_i$$ affine) và có một điểm khả thi chặt (điều kiện Slater), khoảng cách bằng 0: $$d^\ast = p^\ast$$, và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.
+**Đối ngẫu mạnh.** Với các bài toán [[Convexity|lồi]] ($$f$$ và $$h_j$$ lồi, $$g_i$$ affine) và có một điểm thỏa mãn chặt mọi bất đẳng thức (điều kiện Slater), khoảng cách bằng 0: $$d^\ast = p^\ast$$, và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.
 
 Một phép kiểm tra nhỏ: cực tiểu hóa $$x^2$$ với ràng buộc $$x \ge 1$$, tức là $$h = 1 - x \le 0$$. Đáp án là $$p^\ast = 1$$ tại $$x = 1$$. Hàm Lagrange $$x^2 + \mu(1 - x)$$ đạt cực tiểu theo $$x$$ tại $$x = \mu/2$$, nên $$q(\mu) = \mu - \mu^2/4$$. Hàm này đạt cực đại tại $$\mu = 2$$ với $$q = 1$$: khoảng cách bằng 0, và điểm cực đại $$\mu = 2$$ của bài toán đối ngẫu đúng bằng nhân tử trong các điều kiện KKT.
 
 ## Bài toán đối ngẫu của SVM chỉ cần tích vô hướng {#the-svm-dual-only-needs-dot-products}
 
-Một [[Support Vector Machines|máy vector hỗ trợ]] lề cứng tách các điểm $$\mathbf{x}_i$$ có nhãn $$y_i \in \{-1, +1\}$$ bằng siêu phẳng $$\mathbf{w}^\top \mathbf{x} + b = 0$$ có lề rộng nhất:
+Một [[Support Vector Machines|Support Vector Machine]] lề cứng (hard-margin) tách các điểm $$\mathbf{x}_i$$ có nhãn $$y_i \in \{-1, +1\}$$ bằng siêu phẳng $$\mathbf{w}^\top \mathbf{x} + b = 0$$ có lề rộng nhất:
 
 $$
 \min_{\mathbf{w}, b} \ \tfrac12 \lVert \mathbf{w} \rVert^2 \quad \text{subject to} \quad y_i(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \quad i = 1, \dots, n .
@@ -224,13 +224,13 @@ $$
 \frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .
 $$
 
-Thế ngược trở lại. Số hạng chứa $$b$$ biến mất nhờ điều kiện thứ hai, và $$\sum_i \alpha_i y_i \mathbf{w}^\top \mathbf{x}_i = \mathbf{w}^\top \mathbf{w}$$ nhờ điều kiện thứ nhất, nên $$\tfrac12 \lVert \mathbf{w} \rVert^2 - \lVert \mathbf{w} \rVert^2 = -\tfrac12 \lVert \mathbf{w} \rVert^2$$ và bài toán đối ngẫu là
+Thế các kết quả này ngược vào hàm Lagrange. Số hạng chứa $$b$$ biến mất nhờ điều kiện thứ hai, và $$\sum_i \alpha_i y_i \mathbf{w}^\top \mathbf{x}_i = \mathbf{w}^\top \mathbf{w}$$ nhờ điều kiện thứ nhất, nên $$\tfrac12 \lVert \mathbf{w} \rVert^2 - \lVert \mathbf{w} \rVert^2 = -\tfrac12 \lVert \mathbf{w} \rVert^2$$ và bài toán đối ngẫu là
 
 $$
 \max_{\alpha \ge 0} \ \sum_i \alpha_i - \frac12 \sum_i \sum_j \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top \mathbf{x}_j \quad \text{subject to} \quad \sum_i \alpha_i y_i = 0 .
 $$
 
-Hai hệ quả gánh toàn bộ chương SVM.
+Hai hệ quả sau là nền tảng của cả chương SVM.
 
 - **Tính thưa.** Theo điều kiện bù, $$\alpha_i > 0$$ chỉ với những điểm nằm đúng trên lề, $$y_i(\mathbf{w}^\top \mathbf{x}_i + b) = 1$$. Chỉ riêng những **vector hỗ trợ** (support vector) này quyết định $$\mathbf{w}$$; di chuyển bất kỳ điểm nào khác (miễn không vượt qua lề) cũng không thay đổi gì.
 - **Kernel.** Dữ liệu chỉ xuất hiện qua các tích vô hướng $$\mathbf{x}_i^\top \mathbf{x}_j$$, và phép dự đoán cũng vậy, vì $$\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}$$. Thay mọi tích vô hướng bằng một kernel $$k(\mathbf{x}_i, \mathbf{x}_j)$$, tức một tích vô hướng trong một không gian đặc trưng nào đó, và bạn có một bộ phân loại phi tuyến mà không bao giờ phải tính các đặc trưng.
@@ -239,14 +239,14 @@ Hai hệ quả gánh toàn bộ chương SVM.
 
 ## Ràng buộc trong học máy hiện đại {#constraints-in-modern-ml}
 
-Ràng buộc cứng hiếm gặp trong học sâu hơn là trong học máy cổ điển, nhưng các ý tưởng này vẫn xuất hiện trở lại.
+Ràng buộc cứng hiếm gặp trong học sâu hơn là trong học máy cổ điển, nhưng các ý tưởng này vẫn quay lại dưới hình thức khác.
 
-- **Số hạng phạt là nhân tử đội lốt.** Với một loss lồi, cực tiểu hóa $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) chính là hàm Lagrange của bài toán "cực tiểu hóa $$L$$ với ràng buộc $$\lVert \theta \rVert^2 \le r$$" với một bán kính $$r$$ tương ứng; vặn núm weight decay là chọn cái giá thay vì chọn ngân sách.
+- **Số hạng phạt thực chất là một nhân tử.** Với một loss lồi, cực tiểu hóa $$L(\theta) + \lambda \lVert \theta \rVert^2$$ ([[Regularization]]) chính là hàm Lagrange của bài toán "cực tiểu hóa $$L$$ với ràng buộc $$\lVert \theta \rVert^2 \le r$$" với một bán kính $$r$$ tương ứng; vặn núm weight decay là chọn cái giá thay vì chọn ngân sách.
 - **Ràng buộc KL.** Các phương pháp trust region trong [[Policy Gradients]] và số hạng phạt KL của [[RLHF and DPO|RLHF]] giữ cho policy mới ở gần policy cũ; hệ số phạt đóng vai trò của một nhân tử, và một số phương pháp điều chỉnh nó như một biến đối ngẫu.
-- **Phép chiếu.** Các ràng buộc đơn giản (một đơn hình xác suất, một quả cầu chuẩn) thường được xử lý bằng cách bước một bước gradient rồi chiếu ngược trở lại tập khả thi, và đó chính là thứ mà các điều kiện KKT của bài toán "điểm khả thi gần nhất" tính ra.
+- **Phép chiếu.** Các ràng buộc đơn giản (một đơn hình xác suất, một quả cầu chuẩn) thường được xử lý bằng cách đi một bước gradient rồi chiếu ngược về tập khả thi; phép chiếu này chính là lời giải mà các điều kiện KKT của bài toán "tìm điểm khả thi gần nhất" cho ra.
 
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.2 về tối ưu có ràng buộc và nhân tử Lagrange.
 - [Boyd & Vandenberghe, Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/): chương 5 (Duality), về hàm Lagrange, bài toán đối ngẫu và các điều kiện KKT.
-- [CS229 lecture notes](https://cs229.stanford.edu/): chương về máy vector hỗ trợ, mục về đối ngẫu Lagrange.
+- [CS229 lecture notes](https://cs229.stanford.edu/): chương về Support Vector Machine, mục về đối ngẫu Lagrange (Lagrange duality).

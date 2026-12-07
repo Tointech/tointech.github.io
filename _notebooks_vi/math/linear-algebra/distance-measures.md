@@ -5,7 +5,7 @@ updated: 2026-12-06
 order: 3
 tags: [foundations, geometry]
 ---
-> **Vì sao quan trọng?** Tìm láng giềng gần nhất, phân cụm, truy xuất bằng embedding và học tương phản đều dựa trên một câu hỏi: những điểm nào là "gần nhau"? Khoảng cách bạn chọn sẽ *quyết định* câu trả lời, nên cùng một dữ liệu có thể cho ra những láng giềng gần nhất, những cụm và kết quả tìm kiếm khác nhau dưới những thước đo khác nhau.
+> **Vì sao quan trọng?** Tìm kiếm láng giềng gần nhất (nearest-neighbour search), phân cụm (clustering), truy xuất (retrieval) bằng embedding và contrastive learning đều dựa trên một câu hỏi: những điểm nào là "gần nhau"? Khoảng cách bạn chọn sẽ *quyết định* câu trả lời, nên với những thước đo khác nhau, cùng một dữ liệu có thể cho ra láng giềng gần nhất, cụm và kết quả tìm kiếm khác nhau.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Đọc tiếp:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
 {: .nb-path}
@@ -14,7 +14,7 @@ tags: [foundations, geometry]
 
 ## Gần hay xa tùy vào cách bạn đo {#closeness-depends-on-what-you-measure}
 
-Hỏi "quán cà phê cách bao xa?" và bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong ML, thước đo đúng phụ thuộc vào ý nghĩa của các đặc trưng: là độ lớn (hãy dùng chuẩn của hiệu), hay chỉ là hướng (hãy dùng góc).
+Hỏi "quán cà phê cách bao xa?", bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong học máy, nên chọn thước đo nào là tùy vào ý nghĩa của các đặc trưng: nếu độ lớn có ý nghĩa, hãy dùng chuẩn của hiệu; nếu chỉ hướng có ý nghĩa, hãy dùng góc.
 
 ## Điều kiện để một khoảng cách là metric {#what-makes-a-distance-a-metric}
 
@@ -24,7 +24,7 @@ Một **khoảng cách** (metric) $$d(x, y)$$ phải thỏa mãn, với mọi $$
 2. tính đối xứng, $$d(x, y) = d(y, x)$$;
 3. bất đẳng thức tam giác, $$d(x, z) \le d(x, y) + d(y, z)$$.
 
-Một **độ tương đồng** (similarity) $$s(x, y)$$ thì ngược lại: càng lớn nghĩa là càng gần. Hầu hết các khoảng cách giữa vector đều đến từ một [[Dot Product and Norms|chuẩn]] của hiệu, $$d(x, y) = \lVert x - y \rVert$$; họ Minkowski là
+Một **độ tương đồng** (similarity) $$s(x, y)$$ thì ngược lại: càng lớn nghĩa là càng gần. Hầu hết các khoảng cách giữa vector đều đến từ một [[Dot Product and Norms|chuẩn]] của hiệu, $$d(x, y) = \lVert x - y \rVert$$; họ khoảng cách Minkowski có dạng
 
 $$
 \lVert x - y \rVert_p = \Big(\sum_{i=1}^d \lvert x_i - y_i \rvert^p\Big)^{1/p}, \qquad p = 1 \text{ (Manhattan)},\ 2 \text{ (Euclidean)},\ \infty \text{ (max)}.
@@ -34,12 +34,12 @@ $$
 
 | Thước đo | Công thức | Là metric? | Dùng khi |
 |---|---|---|---|
-| [[Euclidean Distance]] (L2) | $$\sqrt{\sum_i (x_i - y_i)^2}$$ | có | các đặc trưng so sánh được với nhau và đã được chuẩn hóa; hình học là quan trọng (k-means, kNN) |
-| Manhattan (L1) | $$\sum_i \lvert x_i - y_i \rvert$$ | có | bạn muốn ít bị ảnh hưởng bởi một tọa độ chênh lệch lớn; dữ liệu thưa hoặc dạng lưới |
-| Chebyshev (L∞) | $$\max_i \lvert x_i - y_i \rvert$$ | có | chỉ tọa độ tệ nhất là quan trọng (dung sai, nhiễu đối kháng) |
+| [[Euclidean Distance]] (L2) | $$\sqrt{\sum_i (x_i - y_i)^2}$$ | có | các đặc trưng cùng thang đo và đã được chuẩn hóa; hình học có ý nghĩa (k-means, kNN) |
+| Manhattan (L1) | $$\sum_i \lvert x_i - y_i \rvert$$ | có | bạn muốn kết quả ít bị chi phối bởi một tọa độ chênh lệch lớn; dữ liệu thưa hoặc dạng lưới |
+| Chebyshev (L∞) | $$\max_i \lvert x_i - y_i \rvert$$ | có | chỉ tọa độ chênh lệch nhiều nhất là quan trọng (dung sai, nhiễu đối kháng) |
 | [[Cosine Similarity]] | $$\frac{x^\top y}{\lVert x \rVert \lVert y \rVert}$$ | không (là độ tương đồng; $$1 - \cos$$ không phải metric) | độ dài là nhiễu còn hướng mang ý nghĩa: văn bản, embedding |
-| Tích vô hướng | $$x^\top y$$ | không | độ dài cần được tính đến (độ phổ biến, độ tự tin); điểm attention, hệ gợi ý |
-| Mahalanobis | $$\sqrt{(x - y)^\top \Sigma^{-1} (x - y)}$$ | có ($$\Sigma$$ xác định dương) | các đặc trưng tương quan với nhau hoặc khác thang đo; phát hiện ngoại lai theo một [[Gaussian Distribution]] |
+| Tích vô hướng | $$x^\top y$$ | không | độ dài cần được tính đến (độ phổ biến, độ tự tin); điểm attention, hệ thống gợi ý (recommender system) |
+| Mahalanobis | $$\sqrt{(x - y)^\top \Sigma^{-1} (x - y)}$$ | có ($$\Sigma$$ xác định dương) | các đặc trưng tương quan với nhau hoặc khác thang đo; phát hiện điểm ngoại lai (outlier) khi dữ liệu theo [[Gaussian Distribution]] |
 | Hamming | số vị trí mà $$x_i \ne y_i$$ | có | mã nhị phân, chuỗi cùng độ dài, giá trị băm (hash) |
 
 ## Ba khoảng cách giữa hai điểm {#three-distances-between-two-points}
@@ -125,24 +125,24 @@ nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng lán
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>
-<figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì quả cầu trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương chỉ cùng hướng, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật vùng quyết định lên để xem mỗi thước đo chia mặt phẳng theo những cách khác nhau.</figcaption>
+<figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì vùng láng giềng trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương chỉ cùng hướng, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật hiển thị vùng quyết định (decision region) để thấy mỗi thước đo chia mặt phẳng theo một cách khác.</figcaption>
 </figure>
 
 ## Hai lưu ý: thang đo và số chiều {#two-cautions-scale-and-dimension}
 
 Có hai lưu ý áp dụng cho mọi thước đo. Các đặc trưng phải có thang đo tương đương nhau thì chuẩn của hiệu mới có ý nghĩa (hãy chuẩn hóa trước; xem [[Euclidean Distance]]). Và trong không gian rất nhiều chiều, mọi khoảng cách giữa các cặp điểm đều trở nên na ná nhau, nên khái niệm "gần nhất" mang ít thông tin hơn.
 
-Hình 3 lượng hóa lưu ý thứ nhất và danh mục ở trên bằng hai tập dữ liệu thật cỡ nhỏ.
+Hình 3 dùng hai tập dữ liệu thật cỡ nhỏ để đo cụ thể lưu ý thứ nhất và bảng danh mục ở trên.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Ba ô hình. a: các cột nhóm thể hiện accuracy của phân loại 5 láng giềng gần nhất trên dữ liệu rượu vang với khoảng cách L1, L2, L vô cùng và cosine; trên đơn vị gốc, accuracy lần lượt là 76, 70, 69 và 84 phần trăm, sau khi chuẩn hóa là 97, 97, 92 và 96 phần trăm. b: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của chim cánh cụt Gentoo, một đám mây thuôn dài nghiêng lên; các đường tròn nét đứt màu xám đánh dấu khoảng cách Euclid 1, 2 và 3 từ tâm, các elip nghiêng màu cam đánh dấu khoảng cách Mahalanobis 1, 2 và 3; một vòng tròn đen đánh dấu điểm xa nhất theo khoảng cách Euclid, ở đầu trục dài của đám mây, và một hình vuông cam đánh dấu một điểm khác xa nhất theo khoảng cách Mahalanobis, nằm lệch sang một bên đám mây. c: một bảng 4 x 4 cho biết hai khoảng cách chọn cùng một chai rượu gần nhất với tần suất bao nhiêu: L1 và L vô cùng đồng ý với 37 phần trăm số chai, L2 và cosine với 77 phần trăm." loading="lazy">
-<figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách bỏ phiếu theo 5 chai gần nhất khác (lần lượt để riêng từng chai ra). Ở đơn vị gốc, một phép đo là proline (cỡ hàng trăm) lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này. (b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước. (c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
+<figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách lấy phiếu bầu của 5 chai khác gần nhất (lần lượt để riêng từng chai ra để kiểm tra). Ở đơn vị gốc, một phép đo, proline (giá trị cỡ hàng trăm), lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này. (b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước. (c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
 <span class="nb-credit">Dữ liệu: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Khoảng cách bên trong các phương pháp ML {#distances-inside-ml-methods}
+## Khoảng cách trong các phương pháp học máy {#distances-inside-ml-methods}
 
-- [[k-Nearest Neighbors]] dự đoán dựa trên các điểm huấn luyện gần nhất; đổi khoảng cách là đổi các láng giềng.
+- [[k-Nearest Neighbors]] dự đoán dựa trên các điểm huấn luyện gần nhất; đổi khoảng cách thì các láng giềng cũng đổi.
 - [[k-Means Clustering]] gán mỗi điểm vào tâm cụm gần nhất theo bình phương khoảng cách Euclid.
 - [[Embeddings]] được so sánh bằng [[Cosine Similarity]] cho truy xuất và tìm kiếm ngữ nghĩa.
 - [[Attention]] chấm điểm query với các key bằng tích vô hướng (có chia tỉ lệ).

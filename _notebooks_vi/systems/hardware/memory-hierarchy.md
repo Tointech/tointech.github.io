@@ -6,7 +6,7 @@ order: 2
 tags: [hardware, memory]
 aliases: [HBM, SRAM, Memory Bandwidth]
 ---
-> **Vì sao quan trọng?** Trên GPU hiện đại, việc di chuyển một con số thường tốn thời gian hơn nhiều so với việc tính toán với nó. Bộ nhớ được chia thành nhiều tầng, từ rất nhỏ mà rất nhanh (register, SRAM trên chip) đến rất lớn mà chậm (HBM, rồi bộ nhớ của CPU). Viết code ML chạy nhanh phần lớn là nghệ thuật giữ dữ liệu ở các tầng nhanh. Chỉ một ý đó thôi đã giải thích được tiling, gộp kernel (kernel fusion), [[FlashAttention]], vì sao tốc độ decode của LLM do băng thông HBM quyết định, và vì sao ngân sách cho [[KV Cache]] chi phối việc phục vụ LLM.
+> **Vì sao quan trọng?** Trên GPU hiện đại, việc di chuyển một con số thường tốn thời gian hơn nhiều so với việc tính toán với nó. Bộ nhớ được chia thành nhiều tầng, từ rất nhỏ mà rất nhanh (register, SRAM trên chip) đến rất lớn mà chậm (HBM, rồi bộ nhớ của CPU). Viết code ML chạy nhanh phần lớn là nghệ thuật giữ dữ liệu ở các tầng nhanh. Chỉ một ý đó thôi đã giải thích được tiling, gộp kernel (kernel fusion), [[FlashAttention]], vì sao tốc độ decode của LLM do băng thông HBM quyết định, và vì sao dung lượng dành cho [[KV Cache]] chi phối việc phục vụ (serving) LLM.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Arithmetic Intensity and the Roofline Model]] · [[Kernels and Compilers]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
@@ -64,11 +64,11 @@ Một con số mà Tensor Core dùng có thể đến từ năm nơi. Càng gầ
 
 - **Register (thanh ghi).** 256 KB mỗi SM, tổng khoảng 27 MB trên 108 SM. Mỗi thread sở hữu từ vài chục đến vài trăm register 32 bit. Toán hạng của các phép tính lấy từ đây; truy cập gần như không tốn gì.
 - **Shared memory / L1.** Tới 192 KB SRAM mỗi SM, chia giữa cache L1 do phần cứng quản lý và *shared memory*, một vùng nháp mà lập trình viên tự nạp dữ liệu vào và mọi thread trong cùng block đều đọc được. Mỗi SM lấy được 128 byte mỗi chu kỳ xung nhịp từ đây; với 108 SM ở khoảng 1.41 GHz, ta có $$128 \times 108 \times 1.41 \times 10^9 \approx 19.5$$ TB/s, chính là con số "19 TB/s" được nêu trong bài báo [[FlashAttention]].
-- **L2 cache.** 40 MB trên chip, mọi SM dùng chung. Nó đón các lần đọc lại: nếu hai SM cần cùng một tile của ma trận, SM thứ hai thường tìm thấy tile đó ở đây.
+- **L2 cache.** 40 MB trên chip, mọi SM dùng chung. Nó giữ dữ liệu cho các lần đọc lặp lại: nếu hai SM cần cùng một tile của ma trận, SM thứ hai thường tìm thấy tile đó ở đây.
 - **HBM (high-bandwidth memory, bộ nhớ băng thông cao).** 80 GB DRAM xếp chồng, đặt cùng gói với chip, tốc độ khoảng 2.0 TB/s. Đây là nơi chứa trọng số, activation, gradient, trạng thái optimizer và [[KV Cache]]. Khi gặp lỗi hết bộ nhớ (out-of-memory), "bộ nhớ GPU" chính là HBM.
 - **Bộ nhớ host.** DRAM của CPU, truy cập qua PCIe 4.0 với khoảng 32 GB/s mỗi chiều cho một đường x16. Dung lượng lớn nhưng chậm hơn HBM khoảng 60 lần: chép 14 GB trọng số từ host mất khoảng 0.44 s, quá lâu so với một bước decode 7 ms.
 
-Khi có nhiều GPU, còn hai đường kết nối nữa đáng quan tâm. Các GPU trong một server nói chuyện với nhau qua NVLink (tổng cộng khoảng 600 GB/s cho mỗi A100), còn các server nói chuyện qua mạng như InfiniBand, chậm hơn nữa. Chúng định hình [[Data Parallelism]], [[Tensor and Pipeline Parallelism]] và [[Collective Communication]].
+Khi có nhiều GPU, còn hai đường kết nối nữa đáng quan tâm. Các GPU trong một server trao đổi dữ liệu qua NVLink (tổng cộng khoảng 600 GB/s cho mỗi A100), còn các server trao đổi với nhau qua mạng như InfiniBand, còn chậm hơn nữa. Hai đường này quyết định cách làm [[Data Parallelism]], [[Tensor and Pipeline Parallelism]] và [[Collective Communication]].
 
 **Sao không làm toàn bộ bằng SRAM?** SRAM lưu một bit bằng sáu transistor và nằm ngay cạnh mạch logic, nên rất nhanh nhưng tốn nhiều diện tích chip cho mỗi byte. DRAM lưu một bit dưới dạng điện tích trong một tụ điện, nên mật độ lưu trữ cao nhưng truy cập chậm, và nằm ngoài chip. Diện tích chip có hạn, nên các tầng nhanh chỉ tính bằng megabyte, còn các tầng lớn tính bằng gigabyte. Mỗi tầng là một sự thỏa hiệp giữa dung lượng và tốc độ, và đó là lý do có nhiều tầng đến vậy.
 
@@ -76,7 +76,7 @@ Khi có nhiều GPU, còn hai đường kết nối nữa đáng quan tâm. Các
 Có hai con số mô tả một bộ nhớ, và chúng gây chậm theo hai kiểu khác nhau.
 
 - **Độ trễ (latency)** là thời gian một yêu cầu phải chờ cho tới byte đầu tiên. Một lần đọc từ HBM mất vài trăm chu kỳ xung nhịp.
-- **Băng thông (bandwidth)** là số byte đến nơi mỗi giây khi các yêu cầu đã chảy liên tục.
+- **Băng thông (bandwidth)** là số byte đến nơi mỗi giây khi các yêu cầu được gửi tới liên tục.
 
 Hình ảnh quen thuộc là đường cao tốc: độ trễ là thời gian lái xe hết quãng đường, băng thông là số xe đi qua một điểm mỗi giờ. Thêm làn đường không làm chuyến đi ngắn lại, và chuyến đi ngắn cũng chẳng giúp gì nếu chỉ có một làn.
 
@@ -93,7 +93,7 @@ $$
 2.0 \times 10^{12}\ \text{B/s} \times 425 \times 10^{-9}\ \text{s} \approx 850\ \text{KB in flight},
 $$
 
-tức khoảng 7.9 KB mỗi SM. Con số đó tương đương mỗi thread trong 2048 thread của một SM có một lệnh đọc 4 byte đang chờ. Một kernel có quá ít thread, hoặc có thread phát một lệnh đọc rồi ngồi chờ, sẽ không đạt được băng thông tối đa dù băng thông vẫn có sẵn. Đây là một lý do khiến các kernel nhỏ chạy trên tensor nhỏ nằm thấp hơn hẳn mọi trần.
+tức khoảng 7.9 KB mỗi SM. Con số đó tương đương mỗi thread trong 2048 thread của một SM có một lệnh đọc 4 byte đang chờ. Một kernel có quá ít thread, hoặc có thread phát một lệnh đọc rồi ngồi chờ, sẽ không đạt được băng thông tối đa dù băng thông vẫn có sẵn. Đây là một lý do khiến các kernel nhỏ chạy trên tensor nhỏ đạt hiệu năng thấp hơn hẳn mọi trần (roofline).
 
 ### Những gì che độ trễ không cứu được {#what-latency-hiding-cannot-fix}
 Khi đã có đủ yêu cầu đang trên đường, độ trễ được che đi và băng thông trở thành giới hạn. Lúc này chuyển đổi thread bao nhiêu cũng vô ích: nếu một kernel cần 14 GB mỗi bước và đường ống chuyển được 2.0 TB/s, nó sẽ mất 7 ms. Độ trễ là vấn đề *thiếu song song*; băng thông là vấn đề *thừa byte*. Cách chữa cũng khác nhau: với vấn đề thứ nhất, cần thêm warp hoặc thêm việc độc lập; với vấn đề thứ hai, cần *bớt byte*. Phần còn lại của bài nói về cách bớt byte.
@@ -116,10 +116,10 @@ $$
 \frac{\text{FLOPs}}{\text{numbers loaded}} = \frac{2 T^2 k_t}{2 T k_t} = T .
 $$
 
-Tile càng lớn thì càng dùng lại được nhiều, nhưng tile phải vừa shared memory và các biến tích lũy của nó phải vừa register. Vì vậy dung lượng SRAM đặt ra trần cho mức dùng lại. [[How a GPU Works#Tiling: how a matmul reuses data|How a GPU Works]] tính chi tiết trường hợp $$T = 128$$. Cùng một khuôn mẫu đó, với kích thước khớp với cùng lượng SRAM, là lõi của [[FlashAttention]]: ở đó "tile" là một khối query, còn dữ liệu được dùng lại là một khối key và value.
+Tile càng lớn thì càng dùng lại được nhiều, nhưng tile phải vừa shared memory và các biến tích lũy của nó phải vừa register. Vì vậy dung lượng SRAM đặt ra trần cho mức dùng lại. [[How a GPU Works#Tiling: how a matmul reuses data|How a GPU Works]] tính chi tiết trường hợp $$T = 128$$. Cũng cách làm đó, với kích thước chọn cho vừa lượng SRAM ấy, là phần cốt lõi của [[FlashAttention]]: ở đó "tile" là một khối query, còn dữ liệu được dùng lại là một khối key và value.
 
 ### Gộp kernel: đừng ghi ra thứ mình sắp đọc lại ngay {#fusion-dont-write-what-you-will-read-right-back}
-Các phép toán theo phần tử không dùng lại được dữ liệu: mỗi phần tử đầu vào chỉ được dùng một lần. Điều chúng tránh được là các *chuyến đi về*. Lấy ví dụ cộng bias, nhân hệ số và GELU áp lên một tensor activation gồm $$M$$ phần tử ở bf16. Nếu chạy thành ba kernel riêng, mỗi kernel đọc $$2M$$ byte và ghi $$2M$$ byte:
+Các phép toán theo phần tử không dùng lại được dữ liệu: mỗi phần tử đầu vào chỉ được dùng một lần. Cái chúng tránh được là các *chuyến đi về* (ghi ra HBM rồi lại đọc vào). Lấy ví dụ cộng bias, nhân hệ số và GELU áp lên một tensor activation gồm $$M$$ phần tử ở bf16. Nếu chạy thành ba kernel riêng, mỗi kernel đọc $$2M$$ byte và ghi $$2M$$ byte:
 
 $$
 \text{unfused: } 3 \times (2M + 2M) = 12M \text{ bytes}, \qquad \text{fused: } 2M + 2M = 4M \text{ bytes}.
@@ -128,7 +128,7 @@ $$
 Kernel đã gộp giữ các giá trị trung gian trong register, làm đúng số FLOP như cũ và chạy nhanh hơn khoảng 3 lần, vì toàn bộ thời gian vốn nằm ở phần byte. Đây là việc mà `torch.compile`, XLA và các kernel gộp viết tay (fused LayerNorm, fused softmax, fused Adam) làm. Gộp kernel còn tiết kiệm được chi phí khởi chạy (launch) vài micro giây cho mỗi kernel, điều này đáng kể với tensor nhỏ.
 
 ### Tính lại thay vì lưu {#recompute-instead-of-store}
-Đôi khi cách rẻ nhất để có lại một con số là tính lại nó. Nếu một giá trị chỉ tốn vài FLOP trên mỗi byte để tính lại, nhưng lại tốn một chuyến đi về qua HBM để lưu rồi nạp lại, thì tính lại sẽ thắng mỗi khi kernel đang memory-bound. Lượt backward của FlashAttention tính lại các điểm attention thay vì lưu chúng, còn activation checkpointing ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]) tính lại cả lượt forward của một lớp để tiết kiệm dung lượng bộ nhớ.
+Đôi khi cách rẻ nhất để có lại một con số là tính lại nó. Nếu một giá trị chỉ tốn vài FLOP trên mỗi byte để tính lại, nhưng lại tốn một chuyến đi về qua HBM để lưu rồi nạp lại, thì tính lại sẽ có lợi hơn mỗi khi kernel đang memory-bound. Lượt backward của FlashAttention tính lại các điểm attention thay vì lưu chúng, còn activation checkpointing ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]) tính lại cả lượt forward của một lớp để tiết kiệm dung lượng bộ nhớ.
 
 ## Kiểu truy cập: coalescing {#access-patterns-coalescing}
 HBM trả dữ liệu theo từng khúc. Trên GPU NVIDIA, mỗi lần truy cập bộ nhớ toàn cục (global memory) được phục vụ theo các *sector* 32 byte, và hệ thống bộ nhớ gộp yêu cầu của 32 thread trong một warp vào càng ít sector càng tốt. Vì vậy, điều quan trọng không chỉ là warp dùng bao nhiêu byte, mà còn là nó đọc *những* địa chỉ nào.
@@ -137,7 +137,7 @@ HBM trả dữ liệu theo từng khúc. Trên GPU NVIDIA, mỗi lần truy cậ
 
 **Truy cập cách quãng (strided).** Thread $$i$$ đọc phần tử $$32i$$, chẳng hạn khi đi dọc một cột của ma trận 32 cột lưu theo hàng (row-major). 4 byte của mỗi thread rơi vào một sector khác nhau, nên warp phải lấy $$32 \times 32 = 1024$$ byte để dùng 128 byte. Băng thông hiệu dụng giảm 8 lần, dù lượng dữ liệu "cần đọc" vẫn như cũ.
 
-Đó là lý do bố cục (layout) của tensor quan trọng trong thực tế. Lệnh `.transpose()` hay `.permute()` của PyTorch chỉ đổi stride; kernel tiếp theo khi đó có thể đọc bộ nhớ theo kiểu cách quãng. Gọi `.contiguous()` tốn một lần sao chép để xếp các phần tử về lại thứ tự theo hàng, nhờ đó các kernel sau đọc được liền. Những kernel buộc phải đọc ma trận "theo chiều ngược", như phép chuyển vị, sẽ trung chuyển các tile qua shared memory: đọc từng hàng một cách liền từ HBM, rồi đọc theo cột từ SRAM, nơi truy cập cách quãng có giá rẻ (miễn là tránh được *bank conflict*, tức khi các thread trong một warp cùng đụng vào một trong 32 bank của shared memory).
+Đó là lý do bố cục (layout) của tensor quan trọng trong thực tế. Lệnh `.transpose()` hay `.permute()` của PyTorch chỉ đổi stride; kernel tiếp theo khi đó có thể đọc bộ nhớ theo kiểu cách quãng. Gọi `.contiguous()` tốn một lần sao chép để xếp các phần tử về lại thứ tự theo hàng, nhờ đó các kernel sau đọc được liền. Những kernel buộc phải đọc ma trận "theo chiều ngược", như phép chuyển vị, sẽ trung chuyển các tile qua shared memory: đọc từng hàng một cách liền từ HBM, rồi đọc theo cột từ SRAM, nơi truy cập cách quãng tốn rất ít (miễn là tránh được *bank conflict*, tức khi các thread trong một warp cùng đụng vào một trong 32 bank của shared memory).
 
 ## Dung lượng: cái gì phải vừa ở đâu {#capacity-what-has-to-fit-where}
 Băng thông quyết định một bước chạy nhanh đến đâu; dung lượng quyết định nó có chạy được hay không. Ở tầng nào câu hỏi cũng như nhau: tập dữ liệu đang làm việc (working set) có vừa không?
@@ -153,13 +153,13 @@ $$
 \text{tokens/s} \approx \frac{\text{HBM bandwidth}}{\text{bytes read per token}} = \frac{2.0 \times 10^{12}}{14 \times 10^9} \approx 140 .
 $$
 
-Mọi cách tăng tốc đều hoặc tấn công vào mẫu số, hoặc tăng mức dùng lại:
+Mọi cách tăng tốc đều hoặc giảm mẫu số, hoặc tăng mức dùng lại:
 
 - **Ít byte hơn cho mỗi trọng số**: [[Quantization]] xuống int8 hay int4 giảm thời gian mỗi bước đi một nửa hoặc ba phần tư.
 - **Nhiều token hơn cho mỗi byte**: gom batch $$b$$ chuỗi giúp mỗi trọng số được dùng lại $$b$$ lần sau mỗi lần đọc, nên một bước tốn thời gian gần như cũ nhưng cho ra $$b$$ token ([[Inference Serving]]). Tuy vậy, lượng đọc [[KV Cache]] tăng theo batch và chẳng mấy chốc chiếm phần lớn.
 - **Nhiều token hơn cho mỗi bước**: [[Inference Serving|Speculative Decoding]] kiểm tra nhiều token nháp chỉ trong một lượt đi qua trọng số.
 
-Cùng một lối suy nghĩ đó, "đếm số byte phải đi qua đường truyền chậm nhất", sẽ giải quyết gần như mọi câu hỏi về hệ thống trong phần còn lại của cuốn sách này.
+Cũng lối suy nghĩ đó, "đếm số byte phải đi qua đường truyền chậm nhất", sẽ trả lời được gần như mọi câu hỏi về hệ thống trong phần còn lại của cuốn sách này.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): mục "memory bandwidth" và lý do việc gộp toán tử (operator fusion) có ích.

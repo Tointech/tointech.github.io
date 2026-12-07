@@ -125,7 +125,7 @@ $$
 \Delta_G = 0.5 - \tfrac{6}{8} \times 0.444 = 0.167, \qquad \text{gain} = 1 - \tfrac{6}{8} \times 0.918 = 0.311 \text{ bits}.
 $$
 
-Phép tách B thắng theo cả hai tiêu chí. Trong thực tế, Gini và entropy gần như luôn chọn cùng một phép tách; Gini là mặc định trong nhiều library vì không cần tính logarit.
+Phép tách B thắng theo cả hai tiêu chí. Trong thực tế, Gini và entropy gần như luôn chọn cùng một phép tách; Gini là mặc định trong nhiều thư viện vì không cần tính logarit.
 
 ### Sao không đếm số lỗi cho đơn giản? {#why-not-just-count-mistakes}
 
@@ -222,7 +222,7 @@ $$
 
 Như vậy, mỗi vòng tính gradient âm tại mọi điểm huấn luyện và dịch giá trị dự đoán một bước cỡ $$\nu$$ theo hướng đó: đây chính là [[Gradient Descent]], với "tham số" là $$n$$ giá trị dự đoán. Cần đến cây vì bước đi phải là một hàm xác định ở mọi nơi, chứ không chỉ tại các điểm huấn luyện: $$h_m$$ là xấp xỉ tốt nhất có dạng cây của gradient âm. **Gradient boosting** áp dụng công thức này cho mọi loss khả vi: với loss logistic, "phần dư" trở thành $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán, đúng là tín hiệu lỗi của [[Logistic Regression]]. AdaBoost, thuật toán boosting thành công đầu tiên, hóa ra cũng chính là cơ chế này với loss mũ (exponential loss).
 
-Các library hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), gradient-boosted tree vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; còn mạng nơ-ron thắng trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
+Các thư viện hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), gradient-boosted tree vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; còn mạng nơ-ron thắng trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
 
 ## Đọc hiểu một rừng {#reading-a-forest}
 

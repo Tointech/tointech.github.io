@@ -37,7 +37,7 @@ Số hạng $$5as^2b$$ là các ma trận điểm attention, đầu ra softmax v
 So sánh với trạng thái huấn luyện: với FSDP trên 8 GPU, nó là 14 GB mỗi GPU. Ở context 4k, activation đã lớn hơn trạng thái huấn luyện; ở 32k, chỉ một chuỗi đã không vừa trên một GPU 80 GB. Và không mẹo song song dữ liệu nào giúp được, vì mỗi GPU chạy toàn bộ mô hình trên các chuỗi của riêng nó.
 
 ## Đổi tính toán lấy bộ nhớ {#trade-compute-for-memory}
-Lượt lan truyền xuôi là một hàm tất định của đầu vào các lớp và trọng số. Vì vậy, activation nào cũng có thể vứt đi rồi tính lại sau, miễn là ta giữ lại một thứ gì đó ở phía trước để tính lại từ đó. Đó là **activation checkpointing** (còn gọi là gradient checkpointing hay rematerialization):
+Forward pass là một hàm tất định của đầu vào các lớp và trọng số. Vì vậy, activation nào cũng có thể vứt đi rồi tính lại sau, miễn là ta giữ lại một thứ gì đó ở phía trước để tính lại từ đó. Đó là **activation checkpointing** (còn gọi là gradient checkpointing hay rematerialization):
 
 1. **Forward pass.** Chia $$L$$ lớp thành các đoạn. Chạy forward pass như bình thường, nhưng bên trong một đoạn, giải phóng mọi giá trị trung gian ngay khi phép toán kế tiếp đã dùng xong. Chỉ giữ đầu vào của mỗi đoạn, gọi là *checkpoint*.
 2. **Backward pass.** Khi backward pass đến một đoạn, chạy lại forward pass của đoạn đó từ checkpoint của nó, lần này giữ mọi giá trị trung gian, rồi chạy backward pass của đoạn và giải phóng chúng.

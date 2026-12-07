@@ -81,7 +81,7 @@ encoder, decoder, batch, mini-batch, epoch, learning rate, optimizer, momentum, 
 checkpoint, dropout, softmax, logit, ReLU, LayerNorm, benchmark, prompt, context window, KV cache, overfitting,
 underfitting, accuracy, precision (metric), recall, F1, baseline, pipeline, kernel, GPU, CPU, cache, warp, Tensor Core,
 interconnect, roofline, mixed precision, activation checkpointing, LoRA, RLHF, agent, terminal, shell, script, SSH,
-tmux, Git, commit, branch, file, server, job, log, framework, library, API, debug, bug.
+tmux, Git, commit, branch, file, server, job, log, framework, API, debug, bug. (library is "thư viện".)
 
 **Use Vietnamese** (English in brackets on first use where helpful):
 

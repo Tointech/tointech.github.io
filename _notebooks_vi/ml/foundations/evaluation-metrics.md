@@ -56,7 +56,7 @@ Với $$\mathrm{TPR} = 0.8$$ và $$\mathrm{FPR} = 0.022$$: tại $$\pi = 0.01$$,
 
 ## F1 và ngưỡng {#f1-and-the-threshold}
 
-Hầu hết các bộ phân loại trả về một điểm số, chẳng hạn xác suất $$\hat p(x)$$ từ [[Logistic Regression|hồi quy logistic]], và dự đoán dương khi điểm số vượt quá một **ngưỡng (threshold)** $$t$$. Giá trị mặc định $$t = 0.5$$ là tùy ý. Hạ $$t$$ xuống sẽ đánh dấu nhiều ca hơn: recall tăng (ít bỏ sót hơn) và precision thường giảm (nhiều báo động giả hơn). Nâng $$t$$ lên thì ngược lại. Chọn $$t$$ là một quyết định về chi phí, và nên được thực hiện trên dữ liệu validation, không phải dữ liệu test ([[Train, Validation and Test Sets]]).
+Hầu hết các bộ phân loại trả về một điểm số, chẳng hạn xác suất $$\hat p(x)$$ từ [[Logistic Regression|logistic regression]], và dự đoán dương khi điểm số vượt quá một **ngưỡng (threshold)** $$t$$. Giá trị mặc định $$t = 0.5$$ là tùy ý. Hạ $$t$$ xuống sẽ đánh dấu nhiều ca hơn: recall tăng (ít bỏ sót hơn) và precision thường giảm (nhiều báo động giả hơn). Nâng $$t$$ lên thì ngược lại. Chọn $$t$$ là một quyết định về chi phí, và nên được thực hiện trên dữ liệu validation, không phải dữ liệu test ([[Train, Validation and Test Sets]]).
 
 Khi cần một con số duy nhất, **điểm F1** là trung bình điều hòa của precision $$P$$ và recall $$R$$:
 
@@ -64,7 +64,7 @@ $$
 F_1 = \frac{2}{1/P + 1/R} = \frac{2PR}{P + R} .
 $$
 
-Vì sao dùng trung bình điều hòa mà không dùng trung bình cộng? Trung bình điều hòa bị chi phối bởi giá trị nhỏ hơn. Một bộ phân loại đánh dấu tất cả mọi người có $$R = 1$$ và $$P = \pi$$; với $$\pi = 0.01$$, trung bình cộng là 0.505, trông có vẻ ổn, trong khi $$F_1 = 0.0198$$, phản ánh trung thực. Với mô hình sàng lọc ở trên, $$F_1 = 2 \times 0.267 \times 0.8 / 1.067 = 0.40$$. Dạng tổng quát $$F_\beta = (1 + \beta^2) P R / (\beta^2 P + R)$$ coi trọng recall gấp $$\beta$$ lần precision; với bài toán sàng lọc, nơi bỏ sót rất đắt giá, $$F_2$$ hay được dùng (ở đây bằng $$0.57$$). F1 bỏ qua hoàn toàn TN, và đó đúng là điều bạn muốn khi các ca âm là phần đông không đáng quan tâm.
+Vì sao dùng trung bình điều hòa mà không dùng trung bình cộng? Trung bình điều hòa bị chi phối bởi giá trị nhỏ hơn. Một bộ phân loại đánh dấu tất cả mọi người có $$R = 1$$ và $$P = \pi$$; với $$\pi = 0.01$$, trung bình cộng là 0.505, trông có vẻ ổn, trong khi $$F_1 = 0.0198$$, phản ánh đúng thực chất. Với mô hình sàng lọc ở trên, $$F_1 = 2 \times 0.267 \times 0.8 / 1.067 = 0.40$$. Dạng tổng quát $$F_\beta = (1 + \beta^2) P R / (\beta^2 P + R)$$ coi trọng recall gấp $$\beta$$ lần precision; với bài toán sàng lọc, khi bỏ sót phải trả giá đắt, $$F_2$$ hay được dùng (ở đây bằng $$0.57$$). F1 bỏ qua hoàn toàn TN, và đó đúng là điều bạn muốn khi các ca âm là phần đông không đáng quan tâm.
 
 ## Đường cong ROC và AUC {#the-roc-curve-and-auc}
 
@@ -144,11 +144,11 @@ Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi 
 
 ### Khi lớp dương hiếm: đường cong precision-recall {#when-positives-are-rare-the-precision-recall-curve}
 
-Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng lại là điểm yếu khi lớp dương hiếm. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision cảm nhận được tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin và phát hiện đối tượng. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
+Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng lại là điểm yếu khi lớp dương hiếm. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision phụ thuộc vào tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin (information retrieval) và object detection. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
 
-## Xác suất có đúng không? Hiệu chỉnh xác suất {#are-the-probabilities-right-calibration}
+## Xác suất có đúng không? Hiệu chuẩn (calibration) {#are-the-probabilities-right-calibration}
 
-Một mô hình được **hiệu chuẩn tốt (calibrated)** nếu trong tất cả các ca nó dự đoán xác suất 0.8, có khoảng 80% là dương. Hiệu chuẩn quan trọng mỗi khi chính xác suất được dùng đến: quyết định điều trị cho ai, kết hợp các mô hình, hay từ chối trả lời khi không chắc chắn. AUC không nhìn thấy điều này, vì nó chỉ dùng thứ hạng.
+Một mô hình được **hiệu chuẩn tốt (well calibrated)** nếu trong tất cả các ca nó dự đoán xác suất 0.8, có khoảng 80% là dương. Hiệu chuẩn quan trọng mỗi khi chính xác suất được dùng đến: quyết định điều trị cho ai, kết hợp các mô hình, hay từ chối trả lời khi không chắc chắn. AUC không nhìn thấy điều này, vì nó chỉ dùng thứ hạng.
 
 Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo độ tự tin (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành khoảng chênh trung bình, có trọng số theo kích thước từng khoảng,
 
@@ -158,15 +158,15 @@ $$
 
 trong đó khoảng $$b$$ chứa $$n_b$$ trong số $$N$$ dự đoán, $$\mathrm{conf}_b$$ là xác suất dự đoán trung bình của chúng và $$\mathrm{acc}_b$$ là accuracy quan sát được.
 
-Các bộ phân loại học sâu hiện đại thường **quá tự tin**: huấn luyện bằng cross-entropy cứ đẩy các logit ra xa nhau mãi (xem [[Softmax]]). Một cách sửa rẻ là **temperature scaling**: chia mọi logit cho một số vô hướng duy nhất $$T > 1$$, được chọn để cực tiểu hóa log loss trên tập validation. Cách này thay đổi độ tự tin mà không làm thay đổi bất kỳ dự đoán nào, cũng không đổi AUC.
+Các bộ phân loại deep learning hiện đại thường **quá tự tin**: huấn luyện bằng cross-entropy cứ đẩy các logit ra xa nhau mãi (xem [[Softmax]]). Một cách sửa rẻ là **temperature scaling**: chia mọi logit cho một số vô hướng duy nhất $$T > 1$$, được chọn để cực tiểu hóa log loss trên tập validation. Cách này thay đổi độ tự tin mà không làm thay đổi bất kỳ dự đoán nào, cũng không đổi AUC.
 
-Có hai thước đo thưởng cho cả khả năng xếp hạng lẫn độ hiệu chuẩn, vì giá trị kỳ vọng của chúng đạt cực tiểu tại xác suất thật (chúng là các *quy tắc chấm điểm đúng đắn*, proper scoring rules): **log loss** (cross-entropy trong bài [[Loss Functions]]) và **điểm Brier**, tức sai số bình phương trung bình giữa xác suất dự đoán và nhãn 0/1.
+Có hai thước đo thưởng cho cả khả năng xếp hạng lẫn độ hiệu chuẩn, vì giá trị kỳ vọng của chúng đạt cực tiểu tại xác suất thật (chúng là các *proper scoring rule*): **log loss** (cross-entropy trong bài [[Loss Functions]]) và **Brier score**, tức sai số bình phương trung bình giữa xác suất dự đoán và nhãn 0/1.
 
 Hình 2 ghép ba phần vừa rồi lại trên một bài toán thật: quyết định xem một chữ số viết tay có phải là số 8 hay không.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Ba panel. a: đường cong ROC của hồi quy logistic (AUC 0.977) và random forest (AUC 0.996) khi phát hiện chữ số 8 trong 899 chữ số test, cả hai đều bám sát góc trên bên trái, với ngưỡng 0.5 của hồi quy logistic được đánh dấu tại tỉ lệ dương tính thật 0.71. b: đường cong precision-recall của hồi quy logistic ở tỉ lệ mẫu dương 9.7% của tập test (average precision 0.84) và tính lại cho tỉ lệ mẫu dương 1% (average precision 0.49); tại ngưỡng 0,5, precision giảm từ 0.84 xuống 0.33. c: biểu đồ độ tin cậy; hồi quy logistic bám theo đường chéo (ECE 0.011), còn random forest nằm phía trên, mọi chữ số mà nó gán xác suất khoảng 0.5 đến 0.9 thực ra đều là số 8 (ECE 0.062)." loading="lazy">
-<figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn hồi quy logistic (AUC 0.996 so với 0.977). Tại t = 0,5, hồi quy logistic đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của hồi quy logistic. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC sẽ không nhúc nhích, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Hồi quy logistic gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0,9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại có xác suất tệ hơn, và AUC không thể cho thấy điều đó.
+<img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Ba hình con. a: đường cong ROC của logistic regression (AUC 0.977) và random forest (AUC 0.996) khi phát hiện chữ số 8 trong 899 chữ số test, cả hai đều bám sát góc trên bên trái, với ngưỡng 0.5 của logistic regression được đánh dấu tại tỉ lệ dương tính thật 0.71. b: đường cong precision-recall của logistic regression ở tỉ lệ mẫu dương 9.7% của tập test (average precision 0.84) và tính lại cho tỉ lệ mẫu dương 1% (average precision 0.49); tại ngưỡng 0.5, precision giảm từ 0.84 xuống 0.33. c: biểu đồ độ tin cậy; logistic regression bám theo đường chéo (ECE 0.011), còn random forest nằm phía trên, mọi chữ số mà nó gán xác suất khoảng 0.5 đến 0.9 thực ra đều là số 8 (ECE 0.062)." loading="lazy">
+<figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn logistic regression (AUC 0.996 so với 0.977). Tại t = 0.5, logistic regression đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của logistic regression. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC không hề thay đổi, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Logistic regression gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0.9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại có xác suất tệ hơn, và AUC không thể cho thấy điều đó.
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -183,8 +183,8 @@ Khi các lớp mất cân bằng và các lớp hiếm lại quan trọng, hãy 
 
 Với các dự đoán giá trị thực có sai số $$e_i = y_i - \hat y_i$$:
 
-- **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ và căn bậc hai của nó, **RMSE**, có cùng đơn vị với $$y$$. Việc bình phương làm các sai số lớn chiếm ưu thế.
-- **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, bền vững hơn với các điểm ngoại lai. Hằng số cực tiểu hóa MSE là trung bình của $$y$$; hằng số cực tiểu hóa MAE là trung vị.
+- **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ và căn bậc hai của nó, **RMSE**, có cùng đơn vị với $$y$$. Phép bình phương làm các sai số lớn lấn át phần còn lại.
+- **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, ít bị các điểm ngoại lai (outlier) chi phối hơn. Hằng số cực tiểu hóa MSE là trung bình của $$y$$; hằng số cực tiểu hóa MAE là trung vị.
 - $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: tỉ lệ phương sai được giải thích, so với việc luôn dự đoán giá trị trung bình.
 
 Các sai số $$(1, -1, 2, -10)$$ cho MSE $$= (1 + 1 + 4 + 100)/4 = 26.5$$, RMSE $$= 5.15$$ và MAE $$= 3.5$$: riêng sai số bằng 10 đã đóng góp 100 trong tổng số 106 đơn vị bình phương.
@@ -195,7 +195,7 @@ $$
 \mathrm{PPL} = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p(x_t \mid x_{<t}) \Big).
 $$
 
-Một mô hình phân phối đều trên bộ từ vựng gồm $$V$$ token có perplexity bằng $$V$$, nên có thể hiểu perplexity là "số lựa chọn hiệu dụng" cho mỗi token; một loss trung bình 2.0 nat cho $$e^{2} = 7.39$$. Perplexity chỉ so sánh được khi dùng cùng một [[Tokenization|tokenizer]], vì số token $$T$$ của cùng một đoạn văn bản thay đổi theo tokenizer. Với các mô hình ngôn ngữ đã triển khai, các benchmark theo nhiệm vụ và đánh giá ưa thích do con người hoặc mô hình chấm mới là những thứ có trọng lượng nhất.
+Một mô hình phân phối đều trên bộ từ vựng gồm $$V$$ token có perplexity bằng $$V$$, nên có thể hiểu perplexity là "số lựa chọn hiệu dụng" cho mỗi token; một loss trung bình 2.0 nat cho $$e^{2} = 7.39$$. Perplexity chỉ so sánh được khi dùng cùng một [[Tokenization|tokenizer]], vì số token $$T$$ của cùng một đoạn văn bản thay đổi theo tokenizer. Với các mô hình ngôn ngữ đã triển khai, các benchmark theo từng nhiệm vụ và đánh giá mức độ ưa thích (preference) do con người hoặc mô hình chấm mới là những thứ có trọng lượng nhất.
 
 ## Chọn thước đo {#choosing-a-metric}
 

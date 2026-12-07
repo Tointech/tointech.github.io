@@ -118,7 +118,7 @@ Linux không có ký tự ổ đĩa như C: hay D:. Mọi file trên mọi ổ �
 |---|---|
 | `/home/alice` | thư mục home của bạn, còn viết là `~`; code, file cấu hình và dotfile của bạn |
 | `/etc` | cấu hình hệ thống dưới dạng file văn bản (ví dụ `/etc/hosts`, `/etc/ssh/sshd_config`) |
-| `/usr/bin`, `/usr/lib` | các chương trình và library đã cài; `/usr/local` dành cho phần mềm do quản trị viên tự build |
+| `/usr/bin`, `/usr/lib` | các chương trình và thư viện đã cài; `/usr/local` dành cho phần mềm do quản trị viên tự build |
 | `/opt` | các gói lớn của bên thứ ba; thường là nơi cài conda hoặc công cụ của nhà cung cấp |
 | `/var/log` | log của hệ thống |
 | `/tmp` | vùng nháp cho mọi người, thường bị xóa khi khởi động lại |

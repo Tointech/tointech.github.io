@@ -6,7 +6,7 @@ order: 2
 tags: [optimization]
 aliases: [GD]
 ---
-> **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là tìm các tham số làm cho loss nhỏ, và với gần như mọi mô hình đáng quan tâm, không có công thức nào cho ra đáp án. Gradient descent (hạ gradient) là phương án dự phòng dùng được ở mọi nơi: bắt đầu từ đâu đó, tính xem hướng nào đi xuống dốc, bước một bước nhỏ, rồi lặp lại. Mọi mạng nơ-ron bạn sẽ gặp đều được huấn luyện bằng một phiên bản nào đó của nó.
+> **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là tìm các tham số làm cho loss nhỏ, và với gần như mọi mô hình đáng quan tâm, không có công thức nào cho ra đáp án. Gradient descent (hạ gradient) là cách làm dùng được cho mọi trường hợp như vậy: bắt đầu từ đâu đó, tính xem hướng nào đi xuống dốc, bước một bước nhỏ, rồi lặp lại. Mọi mạng nơ-ron bạn sẽ gặp đều được huấn luyện bằng một phiên bản nào đó của nó.
 
 **Cần biết trước:** [[Derivatives]] · [[Gradients]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Stochastic Gradient Descent]] · [[Momentum and Adam]] · [[Convexity]] · [[Backpropagation]]
 {: .nb-path}
@@ -24,7 +24,7 @@ $$
 
 - $$\theta_t$$: toàn bộ tham số sau $$t$$ bước (một vector, có thể có hàng tỷ phần tử).
 - $$\nabla_\theta L(\theta_t)$$: gradient, gồm một đạo hàm riêng cho mỗi tham số.
-- $$\eta > 0$$: **learning rate** (kích thước bước), siêu tham số quan trọng nhất trong học sâu.
+- $$\eta > 0$$: **learning rate** (kích thước bước), siêu tham số quan trọng nhất trong deep learning.
 
 Thuật toán đầy đủ:
 
@@ -72,7 +72,7 @@ Mỗi bước loại bỏ cùng một tỷ lệ của phần sai số còn lại
 
 ## Thung lũng hẹp: xét từng hướng riêng một {#narrow-valleys-one-eigen-direction-at-a-time}
 
-Gần một điểm cực tiểu $$\theta^\ast$$, mọi hàm loss trơn đều trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở mọi nơi, xét cục bộ. Lấy
+Gần một điểm cực tiểu $$\theta^\ast$$, mọi hàm loss trơn đều trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở gần bất kỳ điểm cực tiểu nào. Lấy
 
 $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
@@ -104,7 +104,7 @@ $$
 1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1 \quad\Longrightarrow\quad \eta^\ast = \frac{2}{\lambda_{\min} + \lambda_{\max}}, \qquad \rho^\ast = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
 $$
 
-trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiện** (condition number). Trong Hình 1, $$\lambda = 1$$ và $$10$$, nên $$\eta^\ast = 2/11 = 0.18$$ và sai số co lại theo hệ số $$\rho^\ast = 9/11 = 0.82$$ sau mỗi bước. Để giảm sai số đi 1000 lần cần khoảng 34 bước khi $$\kappa = 10$$, khoảng 345 bước khi $$\kappa = 100$$, và khoảng 3,450 bước khi $$\kappa = 1000$$: số bước tăng tỷ lệ thuận với $$\kappa$$. Thung lũng dài và hẹp thì chậm, vì một learning rate duy nhất phải phục vụ mọi hướng. Chuẩn hóa thang đo đặc trưng (feature scaling), tiền điều kiện (preconditioning, như kích thước bước riêng cho từng tham số của Adam) và [[Momentum and Adam|momentum]] đều nhắm vào $$\kappa$$.
+trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiện** (condition number). Trong Hình 1, $$\lambda = 1$$ và $$10$$, nên $$\eta^\ast = 2/11 = 0.18$$ và sai số co lại theo hệ số $$\rho^\ast = 9/11 = 0.82$$ sau mỗi bước. Để giảm sai số đi 1000 lần cần khoảng 34 bước khi $$\kappa = 10$$, khoảng 345 bước khi $$\kappa = 100$$, và khoảng 3,450 bước khi $$\kappa = 1000$$: số bước tăng tỷ lệ thuận với $$\kappa$$. Thung lũng dài và hẹp thì chậm, vì mọi hướng phải dùng chung một learning rate. Chuẩn hóa thang đo đặc trưng (feature scaling), tiền điều kiện (preconditioning, như kích thước bước riêng cho từng tham số của Adam) và [[Momentum and Adam|momentum]] đều nhắm vào $$\kappa$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 240" width="600" role="img" aria-label="Đường đi của gradient descent trên các đường đồng mức elip thuôn dài, với một learning rate nhỏ và một learning rate lớn">
@@ -183,7 +183,7 @@ trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiệ
 <line class="c1 thick" x1="380" y1="18" x2="404" y2="18"/><text class="t" x="410" y="22">η = 0.03: mượt nhưng chậm</text>
 <line class="c2 thick" x1="380" y1="38" x2="404" y2="38"/><text class="t" x="410" y="42">η = 0.19: nhanh nhưng zig-zag</text>
 </svg>
-<figcaption>Hình 1. Gradient descent trên L(x, y) = ½x² + 5y² (độ cong 1 và 10), 40 bước từ cùng một điểm xuất phát. Với η = 0.03 (xanh), hướng y dốc ổn định nhanh nhưng hướng x thoải thì bò rất chậm (hệ số 0.97 mỗi bước). Với η = 0.19 (cam), x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Mọi η lớn hơn 2/10 = 0.2 đều phân kỳ.</figcaption>
+<figcaption>Hình 1. Gradient descent trên L(x, y) = ½x² + 5y² (độ cong 1 và 10), 40 bước từ cùng một điểm xuất phát. Với η = 0.03 (xanh), hướng y dốc hội tụ nhanh nhưng hướng x thoải thì bò rất chậm (hệ số 0.97 mỗi bước). Với η = 0.19 (cam), x co lại theo hệ số 0.81 mỗi bước, nhưng y đổi dấu sau mỗi bước (hệ số −0.9) và đi zig-zag qua lại hai bên thung lũng. Mọi η lớn hơn 2/10 = 0.2 đều phân kỳ.</figcaption>
 </figure>
 
 <figure class="nb-fig">
@@ -196,14 +196,14 @@ trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiệ
 Hình 2 đo hiện tượng này trên một bài toán bình phương tối thiểu thật, nơi loss đúng là hàm bậc hai và phân tích ở trên áp dụng được mà không cần xấp xỉ.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Ba ô hình cho bài toán hồi quy bình phương tối thiểu dự đoán cân nặng chim cánh cụt từ chiều dài vây và độ dày mỏ. a: các đường đồng mức của loss theo hai trọng số ở đơn vị gốc là những elip dọc dài và mảnh; đường đi của gradient descent từ gốc tọa độ nhảy một bước dài xuống đáy thung lũng rồi bò một đoạn ngắn dọc thung lũng, sau 40 bước vẫn dừng ở khá xa phía dưới điểm cực tiểu (dấu chéo đen). b: sau khi chuẩn hóa đặc trưng, các đường đồng mức là những elip hơi nghiêng; đường đi tới điểm cực tiểu trong khoảng mười bước nhìn thấy được. c: khoảng cách loss so với lúc bắt đầu trên thang log theo số bước, tới 300 bước; lần chạy đã chuẩn hóa (xanh) giảm xuống dưới 10 mũ trừ 12 trong khoảng 45 bước, còn lần chạy ở đơn vị gốc (đỏ) giảm mạnh một lần rồi đi xuống theo một đường thẳng, chỉ tới khoảng 10 mũ trừ 6 ở bước 300; các đường nét đứt là tốc độ dự đoán, song song với tốc độ đo được." loading="lazy">
-<figcaption>Hình 2. Gradient descent trên một hàm bậc hai thật: dự đoán cân nặng (kg) của 342 con chim cánh cụt từ chiều dài vây và độ dày mỏ bằng bình phương tối thiểu, đặc trưng đã trừ trung bình, xuất phát từ w = 0, với η = 1/λmax. (a) Tính bằng milimét, chiều dài vây dao động khoảng 14 mm còn độ dày mỏ khoảng 2 mm, nên các trị riêng của Hessian là 198 và 2.5, và κ = 78. Bước đầu tiên xóa sạch sai số theo hướng dốc; sau đó mỗi bước chỉ làm phần còn lại co theo hệ số 1 − 1/κ = 0.987, và sau 40 bước, trọng số của độ dày mỏ mới đi được chưa tới một phần ba quãng đường tới giá trị tối ưu. (b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới thẳng điểm cực tiểu. (c) Khoảng cách loss: khi đã chuẩn hóa, nó giảm một triệu lần chỉ trong 21 bước; ở đơn vị gốc, phải mất 300 bước mới xuống tới 1.6 × 10⁻⁶. Độ dốc đo được khớp với tốc độ dự đoán (1 − 1/κ)²ᵗ (nét đứt), một đường thẳng trên thang log này.
+<img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Ba ô hình cho bài toán hồi quy bình phương tối thiểu dự đoán cân nặng chim cánh cụt từ chiều dài vây và độ dày mỏ. a: các đường đồng mức của loss theo hai trọng số ở đơn vị gốc là những elip dọc dài và mảnh; đường đi của gradient descent từ gốc tọa độ nhảy một bước dài xuống đáy thung lũng rồi bò một đoạn ngắn dọc thung lũng, sau 40 bước vẫn dừng ở khá xa phía dưới điểm cực tiểu (dấu chéo đen). b: sau khi chuẩn hóa đặc trưng, các đường đồng mức là những elip hơi nghiêng; đường đi tới điểm cực tiểu trong khoảng mười bước nhìn thấy được. c: phần loss còn dư (so với cực tiểu), tính tương đối so với lúc bắt đầu, trên thang log theo số bước, tới 300 bước; lần chạy đã chuẩn hóa (xanh) giảm xuống dưới 10 mũ trừ 12 trong khoảng 45 bước, còn lần chạy ở đơn vị gốc (đỏ) giảm mạnh một lần rồi đi xuống theo một đường thẳng, chỉ tới khoảng 10 mũ trừ 6 ở bước 300; các đường nét đứt là tốc độ dự đoán, song song với tốc độ đo được." loading="lazy">
+<figcaption>Hình 2. Gradient descent trên một hàm bậc hai thật: dự đoán cân nặng (kg) của 342 con chim cánh cụt từ chiều dài vây và độ dày mỏ bằng bình phương tối thiểu, đặc trưng đã trừ trung bình, xuất phát từ w = 0, với η = 1/λmax. (a) Tính bằng milimét, chiều dài vây dao động khoảng 14 mm còn độ dày mỏ khoảng 2 mm, nên các trị riêng của Hessian là 198 và 2.5, và κ = 78. Bước đầu tiên xóa sạch sai số theo hướng dốc; sau đó mỗi bước chỉ làm phần còn lại co theo hệ số 1 − 1/κ = 0.987, và sau 40 bước, trọng số của độ dày mỏ mới đi được chưa tới một phần ba quãng đường tới giá trị tối ưu. (b) Sau khi chuẩn hóa, κ = 3.8 (phần còn lại chỉ đến từ hệ số tương quan −0.58 giữa hai đặc trưng), và đường đi tới thẳng điểm cực tiểu. (c) Phần loss còn dư so với cực tiểu: khi đã chuẩn hóa, nó giảm một triệu lần chỉ trong 21 bước; ở đơn vị gốc, phải mất 300 bước mới xuống tới 1.6 × 10⁻⁶. Độ dốc đo được khớp với tốc độ dự đoán (1 − 1/κ)²ᵗ (nét đứt), một đường thẳng trên thang log này.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Vượt ra ngoài hàm bậc hai: tính trơn và bổ đề giảm dần {#beyond-quadratics-smoothness-and-the-descent-lemma}
 
-Hàm loss thực tế không phải hàm bậc hai, nhưng cận trên vẫn đúng nếu độ cong không bao giờ vượt quá một giá trị $$\beta$$ nào đó (trong tài liệu thường viết là $$L$$): loss là **$$\beta$$-trơn** (smooth) khi gradient của nó thay đổi nhanh nhất là $$\beta$$ lần so với $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Khi đó, quanh bất kỳ điểm nào, loss luôn nằm dưới một hàm bậc hai:
+Hàm loss thực tế không phải hàm bậc hai, nhưng cận trên vẫn đúng nếu độ cong không bao giờ vượt quá một giá trị $$\beta$$ nào đó (trong tài liệu thường viết là $$L$$): loss là **$$\beta$$-trơn** (smooth) khi gradient của nó thay đổi nhanh nhất chỉ gấp $$\beta$$ lần tốc độ thay đổi của $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Khi đó, quanh bất kỳ điểm nào, loss luôn nằm dưới một hàm bậc hai:
 
 $$
 L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
@@ -215,7 +215,7 @@ $$
 L(\theta - \eta g) \le L(\theta) - \eta \lVert g \rVert^2 + \frac{\beta \eta^2}{2}\lVert g \rVert^2 = L(\theta) - \eta\Big(1 - \frac{\beta\eta}{2}\Big)\lVert g \rVert^2 .
 $$
 
-**Bổ đề giảm dần** (descent lemma) này làm cho lập luận Taylor trở nên chặt chẽ. Với $$\eta < 2/\beta$$, biểu thức trong ngoặc dương và mỗi bước đều làm loss giảm; $$\eta = 1/\beta$$ cho mức giảm được bảo đảm lớn nhất, $$\lVert g \rVert^2 / (2\beta)$$. Cộng các mức giảm qua $$T$$ bước (tổng này không thể vượt quá tổng độ cao $$L(\theta_0) - L_{\min}$$) ta được
+**Bổ đề giảm dần** (descent lemma) này làm cho lập luận Taylor trở nên chặt chẽ. Với $$\eta < 2/\beta$$, biểu thức trong ngoặc dương và mỗi bước đều làm loss giảm; $$\eta = 1/\beta$$ cho mức giảm được bảo đảm lớn nhất, $$\lVert g \rVert^2 / (2\beta)$$. Cộng các mức giảm qua $$T$$ bước (tổng này không thể vượt quá tổng độ cao có thể đi xuống, $$L(\theta_0) - L_{\min}$$) ta được
 
 $$
 \min_{t < T} \lVert g_t \rVert^2 \le \frac{2\beta\,\big(L(\theta_0) - L_{\min}\big)}{T},
@@ -225,7 +225,7 @@ nên gradient buộc phải trở nên nhỏ. Điều này đúng cả với los
 
 ## Chọn learning rate, và tiếp theo là gì {#setting-the-learning-rate-and-what-comes-next}
 
-Trong học sâu, độ cong không cố định. Người ta đã quan sát thấy GD trên toàn bộ dữ liệu (full-batch) với mạng nơ-ron làm tăng độ sắc $$\lambda_{\max}$$ cho đến khi nó dao động quanh $$2/\eta$$, gọi là bờ ổn định (edge of stability), nơi loss vẫn giảm nhưng không giảm đơn điệu. Đây là một lý do khiến learning rate trong thực tế được tìm bằng cách thử vài giá trị và được thay đổi trong quá trình huấn luyện theo một lịch trình (schedule) ([[Stochastic Gradient Descent]]).
+Trong deep learning, độ cong không cố định. Người ta đã quan sát thấy GD trên toàn bộ dữ liệu (full-batch) với mạng nơ-ron làm tăng độ sắc (sharpness) $$\lambda_{\max}$$ cho đến khi nó dao động quanh $$2/\eta$$, hiện tượng gọi là edge of stability (bờ ổn định), nơi loss vẫn giảm nhưng không giảm đơn điệu. Đây là một lý do khiến learning rate trong thực tế được tìm bằng cách thử vài giá trị và được thay đổi trong quá trình huấn luyện theo một lịch trình (schedule) ([[Stochastic Gradient Descent]]).
 
 Loss bùng nổ hoặc thành NaN thường có nghĩa là $$\eta$$ quá lớn; loss gần như không nhúc nhích nghĩa là quá nhỏ. Hãy thử các giá trị theo thang log (1e-1, 1e-2, 1e-3, ...).
 
@@ -236,7 +236,7 @@ GD dẫn tới đâu tiếp theo:
 - [[Convexity|Tính lồi]] là điều kiện để GD chắc chắn tìm ra cực tiểu toàn cục; [[Policy Gradients]] áp dụng cùng ý tưởng đó nhưng đi lên dốc (gradient *ascent*) trên phần thưởng kỳ vọng.
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS229 lecture notes](https://cs229.stanford.edu/): chương hồi quy tuyến tính giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
+- [CS229 lecture notes](https://cs229.stanford.edu/): chương linear regression giới thiệu song song batch gradient descent (quy tắc LMS) và stochastic gradient descent.
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 7 (Continuous Optimization), mục 7.1 về gradient descent và kích thước bước.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4 (Numerical Computation) giải thích tối ưu dựa trên gradient, Hessian và số điều kiện.
 - [Distill, Why Momentum Really Works](https://distill.pub/2017/momentum/): phiên bản tương tác của Hình 1; thử chỉnh kích thước bước và xem GD phân kỳ.

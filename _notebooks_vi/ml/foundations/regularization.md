@@ -6,14 +6,14 @@ order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
 ---
-> **Vì sao quan trọng?** Chính quy hóa (regularization) là mọi thay đổi giúp mô hình tổng quát hóa tốt hơn mà không cần thêm dữ liệu, thường gặp nhất là một khoản phạt giữ cho các trọng số nhỏ. Đây là cần gạt chính để chống overfitting, từ hồi quy ridge cho đến weight decay khi huấn luyện LLM, và dropout là dạng nổi tiếng nhất của nó trong mạng nơ-ron.
+> **Vì sao quan trọng?** Chính quy hóa (regularization) là mọi thay đổi giúp mô hình tổng quát hóa tốt hơn mà không cần thêm dữ liệu, thường gặp nhất là một khoản phạt giữ cho các trọng số nhỏ. Đây là cần gạt chính để chống overfitting, từ ridge regression cho đến weight decay khi huấn luyện LLM, và dropout là dạng nổi tiếng nhất của nó trong mạng nơ-ron.
 
 **Cần biết trước:** [[Overfitting and Generalization]] · [[Loss Functions]] · [[Dot Product and Norms]] · [[MAP Estimation]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Linear Regression]] · [[Neural Networks]] · [[Momentum and Adam]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
 ## Phạt sự phức tạp {#a-penalty-on-complexity}
 
-Một đa thức bậc 9 đi qua mười điểm có nhiễu sẽ có những hệ số khổng lồ, triệt tiêu lẫn nhau để đi qua được mọi điểm (Hình 1 bên dưới, với λ = 0). Trong loss huấn luyện không có gì nói rằng "hãy ưu tiên một đường cong êm hơn", nên ta thêm một số hạng làm việc đó. **Hàm mục tiêu có phạt** là
+Một đa thức bậc 9 đi qua mười điểm có nhiễu sẽ có những hệ số khổng lồ, triệt tiêu lẫn nhau để đi qua được mọi điểm (Hình 1 bên dưới, với λ = 0). Loss huấn luyện không có gì nói rằng "hãy ưu tiên một đường cong trơn hơn", nên ta thêm một số hạng để làm việc đó. **Hàm mục tiêu có phạt** là
 
 $$
 J(\theta) = \hat{R}(\theta) + \lambda\, \Omega(\theta),
@@ -23,21 +23,21 @@ trong đó $$\hat{R}(\theta)$$ là loss huấn luyện (loss trung bình trên $
 
 Hai khoản phạt chuẩn dùng các [[Dot Product and Norms|chuẩn (norm)]] của vector trọng số $$w$$:
 
-- **L2** (hồi quy ridge, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$.
+- **L2** (ridge regression, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$.
 - **L1** (lasso): $$\Omega(w) = \lVert w \rVert_1 = \sum_j \lvert w_j \rvert$$.
 
 Hệ số chặn (bias) $$b$$ thường không bị phạt: dịch mọi dự đoán đi một hằng số không làm hàm uốn lượn thêm. Trong mạng nơ-ron, vì cùng lý do đó, các bias và hệ số khuếch đại (gain) của lớp chuẩn hóa thường được loại khỏi weight decay.
 
-Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], một khoản phạt đổi một mức tăng nhỏ về độ chệch lấy một mức giảm lớn về phương sai: mô hình không còn đuổi theo từng điểm nhiễu, cái giá là bị kéo nhẹ về phía 0.
+Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], một khoản phạt đổi một mức tăng nhỏ về độ chệch lấy một mức giảm lớn về phương sai: mô hình không còn chạy theo từng điểm nhiễu, đổi lại các trọng số bị kéo nhẹ về phía 0.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"degree":9,"test":true,"ridge":true,"lambda":0}'></div>
 <figcaption>Hình 1. Thử xem: một đa thức bậc 9 đi qua mười điểm có nhiễu của sin(2πx) chạm đúng vào từng điểm và trượt rất xa các điểm giữ lại. Hãy tăng khoản phạt ridge λ: ở λ ≈ 0.0001 các chỗ uốn lượn biến mất và sai số trên điểm giữ lại giảm khoảng tám lần; tăng tiếp thì đường cong phẳng dần thành một hằng số (underfitting). λ tốt nhất là giá trị cho sai số thấp nhất trên dữ liệu giữ lại, và đó chính là việc của tập validation.</figcaption>
 </figure>
 
-## Hồi quy ridge dạng nghiệm đóng {#ridge-regression-in-closed-form}
+## Ridge regression dạng nghiệm đóng {#ridge-regression-in-closed-form}
 
-Với [[Linear Regression|hồi quy tuyến tính]] có ma trận thiết kế $$X \in \mathbb{R}^{n \times d}$$ và giá trị đích $$y \in \mathbb{R}^n$$, hàm mục tiêu ridge là
+Với [[Linear Regression|linear regression]] có ma trận thiết kế $$X \in \mathbb{R}^{n \times d}$$ và giá trị đích $$y \in \mathbb{R}^n$$, hàm mục tiêu ridge là
 
 $$
 J(w) = \lVert y - Xw \rVert_2^2 + \lambda \lVert w \rVert_2^2 .
@@ -73,7 +73,7 @@ $$
 \frac{s_j}{s_j + \lambda} .
 $$
 
-Những hướng mà dữ liệu biến thiên nhiều ($$s_j \gg \lambda$$) gần như không bị đụng tới. Những hướng mà dữ liệu hầu như không biến thiên ($$s_j \ll \lambda$$) bị co gần về 0. Đó đúng là những hướng mà ước lượng bình phương tối thiểu không đáng tin: chia cho một $$s_j$$ rất nhỏ sẽ khuếch đại nhiễu. Ridge là phiên bản "mềm" của cách "chỉ giữ lại vài thành phần chính đầu tiên" ([[Principal Component Analysis]]).
+Những hướng mà dữ liệu biến thiên nhiều ($$s_j \gg \lambda$$) gần như giữ nguyên. Những hướng mà dữ liệu hầu như không biến thiên ($$s_j \ll \lambda$$) bị co gần về 0. Đó đúng là những hướng mà ước lượng bình phương tối thiểu không đáng tin: chia cho một $$s_j$$ rất nhỏ sẽ khuếch đại nhiễu. Ridge là phiên bản "mềm" của cách "chỉ giữ lại vài thành phần chính đầu tiên" ([[Principal Component Analysis]]).
 
 ### Tính tay với hai đặc trưng gần giống hệt nhau {#two-nearly-identical-features-by-hand}
 
@@ -160,7 +160,7 @@ $$\lambda$$ là một siêu tham số (hyperparameter), nên nó được chọn
 Cần gạt này cũng dùng được cho bộ phân loại. Hình 3 giữ nguyên kích thước mạng và chỉ thay đổi $$\lambda$$: khoản phạt yếu cho phép biên quyết định khoét ra những hòn đảo nhỏ quanh từng điểm đơn lẻ, còn khoản phạt mạnh để lại một đường biên trơn, bỏ qua các điểm đó. Vì vậy, chọn một mô hình đủ lớn rồi chính quy hóa nó thường tốt hơn là thu nhỏ mô hình.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Ba panel của cùng một tập dữ liệu hai lớp gồm các điểm đỏ và xanh lá, mỗi panel cho thấy các miền quyết định của một mạng nơ-ron có 20 nơ-ron ẩn. Với lambda = 0.001, các miền có những ngón tay mảnh và hòn đảo quanh từng điểm; với lambda = 0.01, biên là một đường cong duy nhất; với lambda = 0.1, biên gần như thẳng." width="640" loading="lazy">
+<img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Ba hình con của cùng một tập dữ liệu hai lớp gồm các điểm đỏ và xanh lá, mỗi hình cho thấy các miền quyết định của một mạng nơ-ron có 20 nơ-ron ẩn. Với lambda = 0.001, các miền có những ngón tay mảnh và hòn đảo quanh từng điểm; với lambda = 0.01, biên là một đường cong duy nhất; với lambda = 0.1, biên gần như thẳng." width="640" loading="lazy">
 <figcaption>Hình 3. Các miền quyết định của cùng một mạng (một lớp ẩn 20 nơ-ron) huấn luyện trên cùng dữ liệu 2 chiều với khoản phạt L2 có cường độ λ = 0.001, 0.01 và 0.1. Năng lực của mạng không đổi; chỉ có khoản phạt tăng lên, và đường biên chuyển từ chỗ khớp từng điểm riêng lẻ thành một đường cong trơn.
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
@@ -169,7 +169,7 @@ Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng trư
 
 ## Chính quy hóa không cần số hạng phạt {#regularization-without-a-penalty-term}
 
-Trong học sâu, phần lớn việc chính quy hóa là ngầm định: nó đến từ cách bạn huấn luyện chứ không phải từ một số hạng trong loss.
+Trong deep learning, phần lớn việc chính quy hóa là ngầm định: nó đến từ cách bạn huấn luyện chứ không phải từ một số hạng trong loss.
 
 **Weight decay.** Một bước gradient trên $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ với learning rate $$\eta$$ là
 
@@ -179,9 +179,9 @@ $$
 
 nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với SGD thuần, phạt L2 và weight decay là một. Với các optimizer thích nghi như [[Momentum and Adam|Adam]] thì không: số hạng L2 trong loss bị chia cho thang đo riêng của từng tham số trong Adam, nên các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra và áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi. AdamW, thường với weight decay khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer|Transformer]], kể cả các mô hình ngôn ngữ lớn.
 
-**Dừng sớm (early stopping).** Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp các hướng có phương sai cao (các $$s_j$$ nhỏ) sau cùng, nên dừng sớm sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
+**Early stopping** (dừng sớm). Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp các hướng có phương sai cao (các $$s_j$$ nhỏ) sau cùng, nên early stopping sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
 
-**Tăng cường dữ liệu (data augmentation).** Huấn luyện trên các ảnh bị cắt ngẫu nhiên, lật, xáo trộn màu, hoặc đầu vào được thêm nhiễu. Cách này mã hóa những tính bất biến đã biết ("một con mèo bị lật vẫn là con mèo") và làm tập dữ liệu hiệu dụng lớn hơn. Đây thường là cách chính quy hóa hiệu quả nhất trong thị giác máy tính, và là trọng tâm của [[Contrastive Learning]].
+**Data augmentation** (tăng cường dữ liệu). Huấn luyện trên các ảnh bị cắt ngẫu nhiên, lật, xáo trộn màu, hoặc đầu vào được thêm nhiễu. Cách này mã hóa những tính bất biến đã biết ("một con mèo bị lật vẫn là con mèo") và làm tập dữ liệu hiệu dụng lớn hơn. Đây thường là cách chính quy hóa hiệu quả nhất trong thị giác máy tính, và là trọng tâm của [[Contrastive Learning]].
 
 **Label smoothing** ([[Softmax]]) ngăn các logit tăng vô hạn, và chính nhiễu của [[Stochastic Gradient Descent]] được cho là kéo quá trình huấn luyện về phía các nghiệm phẳng hơn, tổng quát hóa tốt hơn. [[Initialization and Normalization|Các lớp chuẩn hóa]] và kiến trúc mạng cũng định hình việc hàm nào dễ học. Cách chính quy hóa ngầm lớn cuối cùng là dropout.
 
@@ -189,7 +189,7 @@ nên ở mỗi bước, các trọng số trước hết bị co lại ("suy gi�
 
 ### Quy tắc {#the-rule}
 
-Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một mặt nạ ngẫu nhiên độc lập $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: với xác suất $$p$$ (**tỉ lệ dropout**), đơn vị đó cho ra 0 với ví dụ này; ngược lại, nó được giữ nguyên. Mỗi ví dụ và mỗi bước đều rút một mặt nạ mới. Khi kiểm tra, mọi đơn vị đều được dùng.
+Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một mặt nạ ngẫu nhiên độc lập $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: với xác suất $$p$$ (**tỉ lệ dropout**), đơn vị đó cho ra 0 với ví dụ này; ngược lại, nó được giữ nguyên. Mỗi ví dụ, ở mỗi bước, dùng một mặt nạ ngẫu nhiên mới. Khi kiểm tra, mọi đơn vị đều được dùng.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 230" width="560" role="img" aria-label="Cùng một mạng với hai mặt nạ dropout ngẫu nhiên khác nhau: các đơn vị bị gạch chéo và các kết nối của chúng bị loại bỏ">
@@ -315,9 +315,9 @@ tức bằng $$a_i^2$$ khi $$p = 0.5$$: độ lệch chuẩn lớn ngang chính 
 
 **Một ensemble các mạng đã tỉa thưa.** Một mạng có $$n$$ đơn vị có thể bị bỏ thì có $$2^n$$ mạng con, mỗi mạng ứng với một mặt nạ, và tất cả dùng chung trọng số. Mỗi bước huấn luyện chỉ cập nhật một trong số chúng, trên một mini-batch. Khi kiểm tra, dùng mọi đơn vị với phép nhân hệ số giữ nguyên kỳ vọng sẽ xấp xỉ việc lấy trung bình dự đoán của cả $$2^n$$ mạng con: chính xác với một lớp tuyến tính, xấp xỉ khi đi qua các hàm phi tuyến. Lấy trung bình nhiều mô hình làm giảm phương sai ([[Overfitting and Generalization]]), và dropout có được một ensemble lớn theo cấp số mũ với chi phí của chỉ một mạng.
 
-**Không có đồng thích nghi (co-adaptation).** Một đơn vị không thể trông cậy vào việc một đơn vị cụ thể nào khác luôn có mặt, nên nó không thể học một đặc trưng mong manh chỉ hoạt động khi đi cùng vài "đồng đội" nhất định. Mỗi đơn vị phải hữu ích trong nhiều hoàn cảnh, và điều này thường cho ra các đặc trưng bền vững hơn, có tính dư thừa hơn.
+**Không có co-adaptation (đồng thích nghi).** Một đơn vị không thể trông cậy vào việc một đơn vị cụ thể nào khác luôn có mặt, nên nó không thể học một đặc trưng mong manh chỉ hoạt động khi đi cùng vài "đồng đội" nhất định. Mỗi đơn vị phải hữu ích trong nhiều hoàn cảnh, và điều này thường cho ra các đặc trưng bền vững hơn, có tính dư thừa hơn.
 
-**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Lấy hồi quy tuyến tính với dropout trên đầu vào: dự đoán là $$\hat y = \sum_j w_j x_j \tilde m_j$$ với $$\tilde m_j = m_j / (1 - p)$$, nên $$\mathbb{E}[\tilde m_j] = 1$$ và $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. Sai số bình phương kỳ vọng của một ví dụ tách thành bình phương độ chệch và phương sai (như trong [[Expectation and Variance]]):
+**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Lấy linear regression với dropout trên đầu vào: dự đoán là $$\hat y = \sum_j w_j x_j \tilde m_j$$ với $$\tilde m_j = m_j / (1 - p)$$, nên $$\mathbb{E}[\tilde m_j] = 1$$ và $$\operatorname{Var}[\tilde m_j] = p / (1 - p)$$. Sai số bình phương kỳ vọng của một ví dụ tách thành bình phương độ chệch và phương sai (như trong [[Expectation and Variance]]):
 
 $$
 \mathbb{E}\big[(y - \hat y)^2\big] = \big(y - \mathbb{E}[\hat y]\big)^2 + \operatorname{Var}[\hat y]
@@ -331,10 +331,10 @@ với các mặt nạ độc lập nên các phương sai cộng lại được.
 
 ### Dropout trong thực tế {#dropout-in-practice}
 
-- **Đặt ở đâu.** Trong MLP, đặt sau các lớp ẩn, với $$p$$ khoảng 0.1 đến 0.5 (0.5 là giá trị mặc định ban đầu cho các lớp kết nối đầy đủ lớn). Hiếm khi đặt ở đầu vào, và nếu có thì với $$p$$ nhỏ. Mạng tích chập ít dùng dropout hơn, vì [[Initialization and Normalization|batch normalization]] và tăng cường dữ liệu đã chính quy hóa chúng rồi.
+- **Đặt ở đâu.** Trong MLP, đặt sau các lớp ẩn, với $$p$$ khoảng 0.1 đến 0.5 (0.5 là giá trị mặc định ban đầu cho các lớp kết nối đầy đủ lớn). Hiếm khi đặt ở đầu vào, và nếu có thì với $$p$$ nhỏ. CNN (mạng tích chập) ít dùng dropout hơn, vì [[Initialization and Normalization|batch normalization]] và data augmentation đã chính quy hóa chúng rồi.
 - **Trong [[Transformer]].** Transformer gốc dùng $$p = 0.1$$ trên đầu ra của mọi lớp con (trước khi cộng vào luồng residual) và trên các embedding; các bản cài đặt thường áp dụng thêm cho trọng số [[Attention]].
 - **Trong pretraining quy mô lớn.** Nhiều mô hình ngôn ngữ lớn được pretrain hoàn toàn không dùng dropout. Với một kho dữ liệu lớn đến mức mỗi token chỉ được thấy khoảng một lần, gần như không có gì để overfit, và nhiễu của dropout chỉ làm chậm việc học. Dropout quay trở lại khi fine-tuning trên các tập dữ liệu nhỏ, nơi overfitting lại xuất hiện.
-- **Độ bất định.** Giữ dropout bật khi kiểm tra và lấy trung bình nhiều lần lan truyền xuôi ngẫu nhiên ("Monte Carlo dropout") cho ra một độ phân tán của dự đoán với chi phí thấp, đôi khi được dùng như một ước lượng thô về độ bất định.
+- **Độ bất định.** Giữ dropout bật khi kiểm tra và lấy trung bình kết quả của nhiều lần forward pass ngẫu nhiên ("Monte Carlo dropout") cho ra một độ phân tán của dự đoán với chi phí thấp, đôi khi được dùng như một ước lượng thô về độ bất định.
 
 ## Tìm hiểu thêm {#learn-more}
 

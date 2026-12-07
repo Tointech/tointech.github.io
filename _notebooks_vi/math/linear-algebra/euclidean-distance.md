@@ -6,14 +6,14 @@ order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
-> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách "đo bằng thước kẻ", và nó ẩn mình trong rất nhiều phần của ML: phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k láng giềng gần nhất được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Biết hai điểm yếu của nó, thang đo của đặc trưng và số chiều cao, sẽ giúp bạn đỡ mất rất nhiều công debug.
+> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách "đo bằng thước kẻ", và nó ẩn mình trong rất nhiều phần của học máy: phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k-nearest neighbours (kNN) được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Nắm được hai điểm yếu của nó — thang đo của đặc trưng và số chiều cao — sẽ giúp bạn đỡ tốn rất nhiều công debug.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Đọc tiếp:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
 ## Định lý Pythagoras trong d chiều {#pythagoras-in-d-dimensions}
 
-Đó là độ dài đoạn thẳng nối hai điểm, tức định lý Pythagoras áp dụng cho từng tọa độ: đi hết phần chênh lệch dọc theo mỗi trục, bình phương các cạnh, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn có trọng lượng lớn hơn chênh lệch nhỏ vì chúng được bình phương.
+Đó là độ dài đoạn thẳng nối hai điểm, tính bằng định lý Pythagoras áp dụng cho từng tọa độ: lấy phần chênh lệch theo mỗi trục, bình phương lên, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương.
 
 Với $$x, y \in \mathbb{R}^d$$,
 
@@ -103,13 +103,13 @@ Ví dụ, $$x = (1, 2)$$ và $$y = (4, 6)$$ chênh nhau $$3$$ và $$4$$, nên $$
 
 ## Hai đẳng thức: tích vô hướng và cosine {#two-identities-dot-products-and-cosine}
 
-Có hai đẳng thức được dùng suốt. Đẳng thức thứ nhất khai triển bình phương:
+Có hai đẳng thức được dùng rất thường xuyên. Đẳng thức thứ nhất khai triển bình phương:
 
 $$
 \lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
 $$
 
-nhờ đó các library tính được khoảng cách giữa mọi cặp điểm chỉ bằng một phép nhân ma trận; và đẳng thức thứ hai, với các vector đơn vị, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, gắn nó với [[Cosine Similarity]].
+nhờ đó các thư viện tính được khoảng cách giữa mọi cặp điểm chỉ bằng một phép nhân ma trận; và đẳng thức thứ hai, với các vector đơn vị, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, gắn nó với [[Cosine Similarity]].
 
 Kiểm tra đẳng thức thứ nhất trên ví dụ ở trên: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, nên $$5 + 52 - 32 = 25 = 5^2$$.
 
@@ -126,11 +126,11 @@ Ba người được mô tả bằng (chiều cao, thu nhập tính bằng nghì
 - Chiều cao tính bằng centimet: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. Đáp án: C.
 - Chiều cao tính bằng mét, (1.70, 50), v.v.: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. Đáp án: B.
 
-Không có gì về những người này thay đổi, chỉ có đơn vị thay đổi. Chuẩn hóa sẽ loại bỏ sự tùy tiện này.
+Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay đổi. Chuẩn hóa sẽ loại bỏ sự tùy tiện này.
 
 ## Điểm yếu 2: số chiều cao {#weak-spot-2-high-dimensions}
 
-Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất rốt cuộc nằm ở khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều được học ra ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
+Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
 
 Điểm ảnh thô còn cho thấy một vấn đề thứ hai: khoảng cách giữa hai đầu vào không nhất thiết phản ánh điều ta hiểu là "giống nhau". Hình 2 cho thấy một bức ảnh và ba bản chỉnh sửa của nó, cả ba đều cách ảnh gốc cùng một khoảng cách Euclid, khi coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh.
 
@@ -140,7 +140,7 @@ Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, Stanford. Giấy phép MIT.</span></figcaption>
 </figure>
 
-## Khoảng cách Euclid bên trong ML {#euclidean-distance-inside-ml}
+## Khoảng cách Euclid trong học máy {#euclidean-distance-inside-ml}
 
 - [[Linear Regression]]: phương pháp bình phương tối thiểu cực tiểu hóa bình phương độ dài Euclid của vector phần dư $$\lVert y - X\theta \rVert^2$$.
 - [[Principal Component Analysis]] tìm không gian con làm cực tiểu sai số tái tạo theo bình phương khoảng cách Euclid.
@@ -150,5 +150,5 @@ Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry": chuẩn và mục "Lengths and Distances".
-- [CS231n notes: Image Classification](https://cs231n.github.io/classification/): phân loại láng giềng gần nhất với khoảng cách L1 và L2, và vì sao khoảng cách điểm ảnh là một khái niệm tương đồng kém.
-- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2, phần bàn về K láng giềng gần nhất, và chương 12 về việc chuẩn hóa các biến trước khi phân cụm.
+- [CS231n notes: Image Classification](https://cs231n.github.io/classification/): phân loại láng giềng gần nhất với khoảng cách L1 và L2, và vì sao khoảng cách điểm ảnh là một thước đo độ tương đồng kém.
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2, phần bàn về K-nearest neighbours, và chương 12 về việc chuẩn hóa các biến trước khi phân cụm.

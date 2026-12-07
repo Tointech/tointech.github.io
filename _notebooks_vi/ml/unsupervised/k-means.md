@@ -7,14 +7,14 @@ tags: [unsupervised, clustering]
 aliases: [k-Means]
 parents: [Distance Measures]
 ---
-> **Vì sao quan trọng?** k-means là cách quen thuộc nhất để chia nhóm các điểm không có nhãn: chọn $$k$$ tâm, gán mỗi điểm cho tâm gần nó nhất, dời mỗi tâm về trung bình của các điểm thuộc nó, rồi lặp lại. Nó cũng là nền tảng của lượng tử hóa vector (vector quantization), tức các bảng mã (codebook) dùng để nén dữ liệu và để token hóa ảnh hoặc âm thanh.
+> **Vì sao quan trọng?** k-means là cách quen thuộc nhất để chia nhóm các điểm không có nhãn: chọn $$k$$ tâm, gán mỗi điểm cho tâm gần nó nhất, dời mỗi tâm về trung bình của các điểm thuộc nó, rồi lặp lại. Nó cũng là nền tảng của vector quantization (lượng tử hóa vector), tức các codebook dùng để nén dữ liệu và để token hóa ảnh hoặc âm thanh.
 
 **Cần biết trước:** [[Distance Measures]] · [[Euclidean Distance]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Đọc tiếp:** [[Gaussian Mixture Models and EM]] · [[Principal Component Analysis]]
 {: .nb-path}
 
 ## Chia nhóm các điểm khi không có nhãn {#grouping-points-without-labels}
 
-Bạn có tọa độ các giao dịch mua hàng của 10,000 khách hàng, hoặc embedding của một triệu bức ảnh, nhưng không có nhãn nào. Câu hỏi đầu tiên là: các điểm này có tự chia thành từng nhóm không? **k-means** trả lời bằng $$k$$ nhóm, mỗi nhóm được tóm tắt bằng một **tâm** (centre) duy nhất, chính là trung bình của nhóm. Mỗi điểm thuộc về nhóm có tâm gần nó nhất.
+Bạn có dữ liệu mua hàng của 10,000 khách hàng (mỗi khách là một điểm), hoặc embedding của một triệu bức ảnh, nhưng không có nhãn nào. Câu hỏi đầu tiên là: các điểm này có tự tụ lại thành từng nhóm không? **k-means** trả lời bằng $$k$$ nhóm, mỗi nhóm được tóm tắt bằng một **tâm** (centre) duy nhất, chính là trung bình của nhóm. Mỗi điểm thuộc về nhóm có tâm gần nó nhất.
 
 Ký hiệu dữ liệu là $$x_1, \dots, x_n \in \mathbb{R}^d$$, các tâm là $$\mu_1, \dots, \mu_k$$, và phép gán của điểm $$i$$ là $$c(i) \in \{1, \dots, k\}$$. k-means cực tiểu hóa tổng bình phương [[Euclidean Distance|khoảng cách Euclid]] từ mỗi điểm tới tâm của nó:
 
@@ -22,7 +22,7 @@ $$
 J(c, \mu) = \sum_{i=1}^{n} \lVert x_i - \mu_{c(i)} \rVert^2 .
 $$
 
-$$J$$ còn được gọi là tổng bình phương trong cụm (within-cluster sum of squares) hay **độ méo** (distortion). Hãy hiểu nó như một chi phí nén: nếu thay mỗi điểm bằng tâm của nó, $$J$$ là tổng bình phương sai số của phép tái tạo đó. Góc nhìn này sẽ quay lại ở phần sau, trong lượng tử hóa vector và khi so sánh với [[Principal Component Analysis]].
+$$J$$ còn được gọi là tổng bình phương trong cụm (within-cluster sum of squares) hay **độ méo** (distortion). Hãy hiểu nó như một chi phí nén: nếu thay mỗi điểm bằng tâm của nó, $$J$$ là tổng bình phương sai số của phép tái tạo đó. Góc nhìn này sẽ quay lại ở phần sau, trong vector quantization và khi so sánh với [[Principal Component Analysis]].
 
 ## Thuật toán Lloyd {#lloyds-algorithm}
 
@@ -35,7 +35,7 @@ Cực tiểu hóa $$J$$ đồng thời theo cả phép gán lẫn các tâm là 
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kmeans" data-config='{"k":4,"seed":1}'></div>
-<figcaption>Hình 1. Thử xem: nhấn **Bước** để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; **Chạy** sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn **Khởi tạo ngẫu nhiên mới** vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và hội tụ về một giá trị J tệ hơn hẳn, đó là một cực tiểu địa phương. Khởi tạo bằng k-means++ giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
+<figcaption>Hình 1. Thử xem: nhấn **Bước** để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; **Chạy** sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn **Khởi tạo ngẫu nhiên mới** vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và hội tụ về một giá trị J tệ hơn hẳn, đó là một cực tiểu cục bộ. Khởi tạo bằng k-means++ giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
 </figure>
 
 Bước gán chia không gian thành các **ô Voronoi** (Voronoi cell): ô của tâm $$j$$ là tập hợp các điểm gần $$\mu_j$$ hơn mọi tâm khác. Biên giữa hai ô là siêu phẳng nằm chính giữa hai tâm và vuông góc với đoạn thẳng nối chúng, nên các cụm của k-means luôn là những đa diện lồi.
@@ -60,7 +60,7 @@ $$
 
 vì tổng các độ lệch so với trung bình bằng 0. Số hạng thứ nhất không phụ thuộc vào $$\mu$$, còn số hạng thứ hai đạt nhỏ nhất, bằng 0, khi $$\mu = \bar x$$. Vậy trung bình là tâm tốt nhất, và dời tâm về đó không thể làm $$J$$ tăng. (Đây cũng chính là đẳng thức đứng sau câu "trung bình cực tiểu hóa sai số bình phương" trong bài [[Expectation and Variance]]. Nếu dùng khoảng cách tuyệt đối thì tâm tốt nhất sẽ là trung vị, và ta có k-medians.)
 
-**Sự hội tụ.** $$J$$ không bao giờ tăng, và chỉ có hữu hạn cách gán $$n$$ điểm vào $$k$$ cụm. Khi một phép gán lặp lại, thuật toán đã dừng. Vì vậy thuật toán Lloyd luôn kết thúc, thường sau vài chục vòng lặp. Nhưng thứ nó đạt được là một **cực tiểu địa phương**: không bước đơn lẻ nào cải thiện được nữa, nhưng một điểm khởi đầu khác có thể dẫn đến một giá trị $$J$$ tốt hơn nhiều (Hình 1).
+**Sự hội tụ.** $$J$$ không bao giờ tăng, và chỉ có hữu hạn cách gán $$n$$ điểm vào $$k$$ cụm. Khi một phép gán lặp lại, thuật toán đã dừng. Vì vậy thuật toán Lloyd luôn kết thúc, thường sau vài chục vòng lặp. Nhưng thứ nó đạt được là một **cực tiểu cục bộ**: không bước đơn lẻ nào cải thiện được nữa, nhưng một điểm khởi đầu khác có thể dẫn đến một giá trị $$J$$ tốt hơn nhiều (Hình 1).
 
 Mỗi vòng lặp tốn $$O(nkd)$$: khoảng cách từ mọi điểm tới mọi tâm. Với tập dữ liệu rất lớn, **mini-batch k-means** cập nhật các tâm từ những batch nhỏ chọn ngẫu nhiên, theo tinh thần của [[Stochastic Gradient Descent]].
 
@@ -72,7 +72,7 @@ Sáu điểm trên một đường thẳng, $$x = (1, 2, 4, 7, 8, 10)$$, $$k = 2
 
 **Cập nhật.** $$\mu_1 = (1 + 2)/2 = 1.5$$ và $$\mu_2 = (4 + 7 + 8 + 10)/4 = 7.25$$. Giờ $$J = 0.25 + 0.25 + 10.5625 + 0.0625 + 0.5625 + 7.5625 = 19.25$$.
 
-**Vòng lặp thứ hai.** Điểm 4 giờ cách $$\mu_1$$ là 2.5 và cách $$\mu_2$$ là 3.25, nên nó chuyển sang cụm 1: $$\{1, 2, 4\}$$ và $$\{7, 8, 10\}$$. Với các tâm cũ, $$J = 14.94$$; sau khi cập nhật, $$\mu = (2.33, 8.33)$$ và $$J = 9.33$$. Bước gán thứ ba không thay đổi gì, nên thuật toán dừng. Dãy $$62 \to 19.25 \to 14.94 \to 9.33$$ giảm sau mỗi nửa bước, đúng như chứng minh đã hứa.
+**Vòng lặp thứ hai.** Điểm 4 giờ cách $$\mu_1$$ là 2.5 và cách $$\mu_2$$ là 3.25, nên nó chuyển sang cụm 1: $$\{1, 2, 4\}$$ và $$\{7, 8, 10\}$$. Với các tâm cũ, $$J = 14.94$$; sau khi cập nhật, $$\mu = (2.33, 8.33)$$ và $$J = 9.33$$. Bước gán thứ ba không thay đổi gì, nên thuật toán dừng. Dãy $$62 \to 19.25 \to 14.94 \to 9.33$$ giảm sau mỗi nửa bước, đúng như chứng minh ở trên.
 
 ## Khởi tạo: k-means++ {#initialization-k-means}
 
@@ -85,7 +85,7 @@ Vì kết quả phụ thuộc vào điểm xuất phát, cách khởi tạo rấ
 3. Chọn tâm tiếp theo một cách ngẫu nhiên, với xác suất tỉ lệ với $$D(x)^2$$.
 4. Lặp lại cho đến khi đủ $$k$$ tâm, rồi chạy thuật toán Lloyd.
 
-Những điểm nằm xa mọi tâm hiện có, nhiều khả năng thuộc một cụm chưa có tâm, sẽ có xác suất được chọn cao hơn nhiều. Arthur và Vassilvitskii (2007) đã chứng minh rằng chỉ riêng cách khởi tạo này đã cho giá trị kỳ vọng của $$J$$ nằm trong phạm vi gấp $$O(\log k)$$ lần giá trị tối ưu. Trong thực tế, người ta còn chạy nhiều lần khởi tạo và giữ lại lần có $$J$$ cuối cùng thấp nhất.
+Những điểm nằm xa mọi tâm hiện có, nhiều khả năng thuộc một cụm chưa có tâm, sẽ có xác suất được chọn cao hơn nhiều. Arthur và Vassilvitskii (2007) đã chứng minh rằng chỉ riêng cách khởi tạo này đã bảo đảm kỳ vọng của $$J$$ không vượt quá $$O(\log k)$$ lần giá trị tối ưu. Trong thực tế, người ta còn chạy nhiều lần khởi tạo và giữ lại lần có $$J$$ cuối cùng thấp nhất.
 
 ## Chọn k {#choosing-k}
 
@@ -97,11 +97,11 @@ Bản thân $$J$$ không thể dùng để chọn $$k$$: càng nhiều tâm thì
   gần 1 khi điểm nằm sâu bên trong cụm của mình, và âm khi nó hợp với một cụm khác hơn. Chọn $$k$$ có silhouette trung bình cao nhất.
 - **Mục đích sử dụng.** Thường thì $$k$$ được quyết định bởi việc các cụm dùng để làm gì: 16 màu cho một bảng màu, kích thước codebook vừa với giới hạn bộ nhớ, số phân khúc mà đội marketing có thể triển khai được.
 
-Hình 2 chạy k-means, biểu đồ khuỷu tay, silhouette và cả hai cách khởi tạo trên số liệu đo thực tế, nơi các nhóm "thật" đã được biết trước nhưng không bao giờ được đưa cho thuật toán.
+Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách khởi tạo trên số liệu đo thực tế, trong đó các nhóm "thật" đã biết trước nhưng không hề được đưa cho thuật toán.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/k-means-penguins.png" alt="Ba ô hình về 342 con chim cánh cụt Palmer được phân cụm theo bốn số đo đã chuẩn hóa. a: các con chim vẽ theo chiều dài mỏ (trục x) và độ sâu mỏ (trục y), tô màu theo cụm k-means (cam, hồng, xanh lá), hình dạng điểm ứng với loài thật (tròn là Adelie, tam giác là Chinstrap, vuông là Gentoo), và dấu chữ thập đen tại ba tâm cụm; cụm xanh lá trùng khớp hoàn toàn với các ô vuông Gentoo, cụm cam chủ yếu là các chấm tròn Adelie, còn cụm hồng chứa các tam giác Chinstrap cùng một nhóm chấm tròn Adelie có mỏ dài hơn. b: độ méo J (xanh dương, trục trái) giảm từ 1368 ở k = 1 xuống 566 ở k = 2, 379 ở k = 3 và 149 ở k = 10, còn silhouette trung bình (đỏ, trục phải) cao nhất ở k = 2 (0.53) và giảm xuống 0.28 ở k = 10. c: phân phối tích lũy của J cuối cùng qua 300 lần chạy riêng lẻ với k = 8; các lần khởi tạo k-means++ (xanh dương) đều kết thúc dưới 200, các lần khởi tạo ngẫu nhiên (đỏ) trải rộng tới khoảng 275 với những bậc phẳng dài." loading="lazy">
-<figcaption>Hình 2. k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ sâu mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình. (a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng. (b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm. (c) Khởi tạo với k = 8, mỗi lần khởi tạo chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
+<figcaption>Hình 2. k-means trên 342 con chim cánh cụt Palmer, dùng chiều dài mỏ, độ sâu mỏ, chiều dài vây và khối lượng cơ thể, mỗi đặc trưng đều đã chuẩn hóa; nhãn loài chỉ được dùng để tô màu hình. (a) Lần chạy tốt nhất trong 50 lần k-means++ với k = 3, vẽ trên hai trong bốn chiều. Một cụm trùng khớp đúng với 123 con Gentoo; hai cụm còn lại chia Adelie và Chinstrap với một ít lẫn lộn (24 con Adelie lọt vào cụm Chinstrap), nên 92% số chim nằm trong cụm mang tên loài của chúng. (b) Biểu đồ khuỷu tay: J giảm từ 1368 (k = 1) xuống 566 (k = 2) và 379 (k = 3), rồi phẳng dần mà không có khuỷu tay rõ nét. Silhouette trung bình ưu tiên k = 2 (0.53, Gentoo với phần còn lại) hơn là ba loài thật (0.45): các cách làm kinh nghiệm tìm ra cấu trúc tách biệt rõ nhất, chứ không nhất thiết là cấu trúc mà bạn quan tâm. (c) So sánh hai cách khởi tạo với k = 8, mỗi điểm xuất phát chạy thuật toán Lloyd một lần: với k-means++, lần tệ nhất trong 300 lần kết thúc ở J = 199 và 41% số lần kết thúc trong phạm vi 1% so với J tốt nhất tìm được (171.0); khi khởi tạo bằng các điểm dữ liệu ngẫu nhiên, lần tệ nhất kết thúc ở 275 và chỉ 20% đạt được mức trong phạm vi 1%.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -114,15 +114,15 @@ Việc cực tiểu hóa bình phương khoảng cách Euclid tới một tâm d
 - **Điểm ngoại lai.** Trung bình bị các điểm ở xa kéo lệch, nên chỉ một điểm ngoại lai cũng có thể "chiếm" riêng một tâm.
 - **Phép gán cứng.** Một điểm nằm giữa hai tâm vẫn bị gán hoàn toàn cho một tâm, mà không để lại dấu vết nào của sự lưỡng lự.
 
-[[Gaussian Mixture Models and EM|Mô hình hỗn hợp Gauss]] nới lỏng ba giả định cuối: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
+[[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng ba giả định cuối: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
 
-## Lượng tử hóa vector: k-means như một phép nén {#vector-quantization-k-means-as-compression}
+## Vector quantization: k-means như một phép nén {#vector-quantization-k-means-as-compression}
 
-Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **lượng tử hóa vector** (vector quantization): các tâm tạo thành một **bảng mã** (codebook), và một vector $$d$$ chiều được lưu bằng một số nguyên duy nhất có $$\log_2 k$$ bit. $$J$$ đúng bằng bình phương sai số tái tạo, nên k-means là bảng mã cực tiểu hóa sai số đó (theo nghĩa địa phương). Một bức ảnh có hàng triệu màu có thể được vẽ lại bằng một bảng $$k = 16$$ màu tìm được nhờ chạy k-means trên các pixel của nó, với 4 bit cho mỗi pixel.
+Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **vector quantization** (lượng tử hóa vector): các tâm tạo thành một **codebook** (bảng mã), và một vector $$d$$ chiều được lưu bằng một số nguyên duy nhất có $$\log_2 k$$ bit. $$J$$ đúng bằng bình phương sai số tái tạo, nên k-means tìm codebook cực tiểu hóa sai số đó (theo nghĩa cục bộ). Một bức ảnh có hàng triệu màu có thể được vẽ lại bằng một bảng $$k = 16$$ màu tìm được nhờ chạy k-means trên các pixel của nó, với 4 bit cho mỗi pixel.
 
 Ý tưởng này xuất hiện xuyên suốt các hệ thống hiện đại:
 
-- **Tìm kiếm láng giềng gần đúng** (approximate nearest-neighbour search) dùng k-means hai lần: để chia một cơ sở dữ liệu vector thành các ô và chỉ tìm kiếm trong một số ô được chọn, và, trong lượng tử hóa tích (product quantization), để nén từng vector theo từng đoạn ([[k-Nearest Neighbors]]).
+- **Approximate nearest neighbor search** (tìm láng giềng gần nhất xấp xỉ) dùng k-means hai lần: để chia một cơ sở dữ liệu vector thành các ô và chỉ tìm kiếm trong một số ô được chọn, và, trong product quantization, để nén từng vector theo từng đoạn ([[k-Nearest Neighbors]]).
 - **Token rời rạc cho ảnh và âm thanh.** VQ-VAE và các codec âm thanh nơ-ron ánh xạ đầu ra liên tục của encoder tới phần tử gần nhất trong một codebook được học, biến tín hiệu thành chuỗi token mà một [[Language Models|mô hình ngôn ngữ]] có thể mô hình hóa ([[Autoencoders and VAEs]]).
 - **Lượng tử hóa trọng số** của mạng nơ-ron có thể dùng k-means để chọn các mức giá trị, một phương án không đều thay cho các lưới chia đều trong [[Quantization]].
 

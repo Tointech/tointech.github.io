@@ -6,14 +6,14 @@ order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
 ---
-> **Vì sao quan trọng?** Dữ liệu nhiều chiều thường nằm gần một không gian con ít chiều. PCA tìm ra các hướng có phương sai lớn nhất, nhờ đó bạn có thể nén, khử nhiễu và trực quan hóa dữ liệu; nó cũng là "tổ tiên" tuyến tính của autoencoder và của các embedding được học.
+> **Vì sao quan trọng?** Dữ liệu nhiều chiều thường nằm gần một không gian con ít chiều. PCA (Principal Component Analysis) tìm ra các hướng có phương sai lớn nhất, nhờ đó bạn có thể nén, khử nhiễu và trực quan hóa dữ liệu; nó cũng là "tổ tiên" tuyến tính của autoencoder và của các embedding được học.
 
 **Cần biết trước:** [[Eigenvalues and Eigenvectors]] · [[Singular Value Decomposition]] · [[Expectation and Variance]] · [[Euclidean Distance]]<br>**Đọc tiếp:** [[Gaussian Mixture Models and EM]] · [[Autoencoders and VAEs]] · [[Embeddings]]
 {: .nb-path}
 
 ## Dữ liệu "dẹt" hơn vẻ ngoài của nó {#data-that-is-flatter-than-it-looks}
 
-Hãy đo chiều cao và sải tay của 500 người. Mỗi người là một điểm trong mặt phẳng, nhưng đám điểm lại là một hình elip mảnh nằm chéo: người cao thì tay dài. Chỉ một con số, "kích thước tổng thể", đo dọc theo trục dài của elip, đã mô tả mỗi người gần như trọn vẹn; con số thứ hai, độ lệch nhỏ theo phương ngang trục, bổ sung được rất ít. **Phân tích thành phần chính** (principal component analysis, PCA) tìm ra những trục như vậy với số chiều bất kỳ: một tập các hướng trực chuẩn, sắp xếp theo mức độ dữ liệu biến thiên dọc theo chúng. Giữ lại vài hướng đầu tiên cho ta một cách mô tả ít chiều hơn mà mất mát ít nhất có thể.
+Hãy đo chiều cao và sải tay của 500 người. Mỗi người là một điểm trong mặt phẳng, nhưng đám điểm lại là một hình elip mảnh nằm chéo: người cao thì tay dài. Chỉ một con số, "kích thước tổng thể", đo dọc theo trục dài của elip, đã mô tả mỗi người gần như trọn vẹn; con số thứ hai, độ lệch nhỏ theo phương vuông góc với trục đó, bổ sung được rất ít. **Principal Component Analysis** (PCA, phân tích thành phần chính) tìm ra những trục như vậy với số chiều bất kỳ: một tập các hướng trực chuẩn, sắp xếp theo mức độ dữ liệu biến thiên dọc theo chúng. Giữ lại vài hướng đầu tiên cho ta một cách mô tả ít chiều hơn mà mất ít thông tin nhất có thể.
 
 ## Chuẩn bị: dời về tâm, rồi đo hiệp phương sai {#setup-centre-then-measure-covariance}
 
@@ -49,7 +49,7 @@ $$
 S u = \lambda u .
 $$
 
-Mọi hướng dừng đều là một vector riêng của $$S$$ ([[Eigenvalues and Eigenvectors]]), và theo hướng đó phương sai bằng $$u^\top S u = \lambda\, u^\top u = \lambda$$. Vậy giá trị lớn nhất là trị riêng lớn nhất $$\lambda_1$$, đạt được tại vector riêng $$u_1$$ của nó: đó là **thành phần chính thứ nhất**.
+Mọi hướng là điểm dừng (stationary point) đều là một vector riêng của $$S$$ ([[Eigenvalues and Eigenvectors]]), và theo hướng đó phương sai bằng $$u^\top S u = \lambda\, u^\top u = \lambda$$. Vậy giá trị lớn nhất là trị riêng lớn nhất $$\lambda_1$$, đạt được tại vector riêng $$u_1$$ của nó: đó là **thành phần chính thứ nhất**.
 
 Thành phần thứ hai cực đại hóa phương sai trong số các hướng trực giao với $$u_1$$, và lập luận tương tự cho ra vector riêng của trị riêng lớn thứ hai, và cứ thế tiếp tục. Vì $$S$$ đối xứng và nửa xác định dương, nó có $$d$$ vector riêng trực chuẩn $$u_1, \dots, u_d$$ với các trị riêng $$\lambda_1 \ge \dots \ge \lambda_d \ge 0$$. Chúng là các thành phần chính, và
 
@@ -57,11 +57,11 @@ Thành phần thứ hai cực đại hóa phương sai trong số các hướng 
 - hình chiếu lên các thành phần khác nhau không tương quan với nhau, vì $$u_j^\top S u_l = \lambda_l\, u_j^\top u_l = 0$$ khi $$j \ne l$$;
 - tổng phương sai được bảo toàn: $$\sum_j \lambda_j = \operatorname{tr}(S) = \sum_j S_{jj}$$, tức tổng phương sai của các đặc trưng.
 
-PCA là một phép xoay hệ trục tọa độ về các trục của hình elip dữ liệu, sau đó bỏ đi những trục mỏng.
+PCA xoay hệ trục tọa độ cho trùng với các trục của hình elip dữ liệu, rồi bỏ đi những trục mà theo đó dữ liệu trải rất mỏng.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="pca" data-config='{"rho":0.8,"sx":2,"sy":1,"n":60}'></div>
-<figcaption>Hình 1. Thử xem: các thanh trượt đặt ma trận hiệp phương sai của đám điểm; PC1 (màu cam) và PC2 (màu xanh lá) là các vector riêng của nó, được vẽ với độ dài ±2√λ. Khi ρ = 0, các trục trùng với trục x và y; tăng ρ thì chúng xoay đi; cho độ trải rộng hai trục bằng nhau với ρ = 0 thì các hướng trở nên tùy ý (trị riêng bằng nhau). Bật phép chiếu để xem phép nén xuống 1 chiều, với sai số bình phương trung bình đúng bằng λ₂. Kéo một điểm ra thật xa và quan sát nó làm PC1 xoay lệch đi.</figcaption>
+<figcaption>Hình 1. Thử xem: các thanh trượt quy định ma trận hiệp phương sai của đám điểm; PC1 (màu cam) và PC2 (màu xanh lá) là các vector riêng của nó, được vẽ với độ dài ±2√λ. Khi ρ = 0, các trục trùng với trục x và y; tăng ρ thì chúng xoay đi; cho độ trải rộng hai trục bằng nhau với ρ = 0 thì các hướng trở nên tùy ý (trị riêng bằng nhau). Bật phép chiếu để xem phép nén xuống 1 chiều, với sai số bình phương trung bình đúng bằng λ₂. Kéo một điểm ra thật xa và quan sát nó làm PC1 xoay lệch đi.</figcaption>
 </figure>
 
 ## Góc nhìn thứ hai: cực tiểu hóa sai số tái tạo {#second-view-minimize-the-reconstruction-error}
@@ -78,13 +78,13 @@ $$
 \frac{1}{n} \sum_i \lVert x_i - \hat x_i \rVert^2 = \frac{1}{n} \sum_i \lVert x_i \rVert^2 - u^\top S u .
 $$
 
-Số hạng đầu đã cố định theo dữ liệu. Do đó cực tiểu hóa sai số cũng chính là cực đại hóa phần phương sai được giữ lại $$u^\top S u$$: vẫn là $$u_1$$. Với $$k$$ thành phần, $$\hat x_i = \sum_{j \le k} (u_j^\top x_i)\, u_j$$, và các bước tương tự cho
+Số hạng đầu chỉ phụ thuộc vào dữ liệu, không đổi khi ta đổi hướng. Do đó cực tiểu hóa sai số cũng chính là cực đại hóa phần phương sai được giữ lại $$u^\top S u$$: vẫn là $$u_1$$. Với $$k$$ thành phần, $$\hat x_i = \sum_{j \le k} (u_j^\top x_i)\, u_j$$, và các bước tương tự cho
 
 $$
 \text{mean squared reconstruction error} = \sum_{j > k} \lambda_j ,
 $$
 
-tức là tổng các trị riêng bạn đã bỏ đi (vế trái là sai số tái tạo bình phương trung bình). Không có không gian con $$k$$ chiều nào làm tốt hơn. Đây là góc nhìn có thể tổng quát hóa: một autoencoder ([[Autoencoders and VAEs]]) cũng nén rồi tái tạo, nhưng với encoder và decoder phi tuyến; một autoencoder tuyến tính huấn luyện bằng sai số bình phương sẽ học ra đúng không gian con mà PCA tìm được (dù không nhất thiết là cùng một cơ sở trực chuẩn).
+tức là tổng các trị riêng bạn đã bỏ đi (vế trái là sai số tái tạo bình phương trung bình). Không có không gian con $$k$$ chiều nào làm tốt hơn. Góc nhìn này mở rộng được ra ngoài PCA: một autoencoder ([[Autoencoders and VAEs]]) cũng nén rồi tái tạo, nhưng với encoder và decoder phi tuyến; một autoencoder tuyến tính huấn luyện bằng sai số bình phương sẽ học ra đúng không gian con mà PCA tìm được (dù không nhất thiết là cùng một cơ sở trực chuẩn).
 
 ## Tính tay PCA của một ma trận hiệp phương sai 2×2 {#pca-of-a-22-covariance-by-hand}
 
@@ -114,7 +114,7 @@ Hãy để ý cách hệ số tương quan làm nghiêng trục: nếu $$\rho = 
 
 ## Tính bằng SVD {#computing-it-with-the-svd}
 
-Trong thực tế không ai tạo ra ma trận $$S$$. Thay vào đó, lấy [[Singular Value Decomposition|phân rã giá trị kỳ dị]] (SVD) của ma trận dữ liệu đã dời về tâm, $$X = U \Sigma V^\top$$, với các cột trực chuẩn trong $$U$$ và $$V$$ và các giá trị kỳ dị $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Khi đó
+Trong thực tế, người ta không tính ma trận $$S$$. Thay vào đó, lấy [[Singular Value Decomposition|phân rã giá trị kỳ dị]] (SVD) của ma trận dữ liệu đã dời về tâm, $$X = U \Sigma V^\top$$, với các cột trực chuẩn trong $$U$$ và $$V$$ và các giá trị kỳ dị $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Khi đó
 
 $$
 S = \frac{1}{n} X^\top X = \frac{1}{n} V \Sigma U^\top U \Sigma V^\top = V\, \frac{\Sigma^2}{n}\, V^\top .
@@ -122,11 +122,11 @@ $$
 
 Đây chính là một phép phân rã trị riêng của $$S$$. Vì vậy:
 
-- các thành phần chính là các cột của $$V$$ (các vector suy biến phải);
+- các thành phần chính là các cột của $$V$$ (các vector kỳ dị phải);
 - các phương sai là $$\lambda_j = \sigma_j^2 / n$$;
 - tọa độ của dữ liệu trong cơ sở mới, gọi là các **điểm số** (score), là $$Z = X V = U \Sigma$$; giữ lại $$k$$ cột cho ta dữ liệu đã nén.
 
-Làm việc trực tiếp với $$X$$ chính xác hơn: tạo ra $$X^\top X$$ sẽ bình phương số điều kiện (condition number), nên các trị riêng nhỏ có thể bị mất do [[Floating-Point Numbers|sai số làm tròn]]. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc ngẫu nhiên hóa tìm ra chúng nhanh hơn nhiều. SVD cắt cụt (truncated SVD) cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young), đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
+Làm việc trực tiếp với $$X$$ chính xác hơn: tính $$X^\top X$$ sẽ làm số điều kiện (condition number) bị bình phương lên, nên các trị riêng nhỏ có thể bị mất do [[Floating-Point Numbers|sai số làm tròn]]. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc phương pháp ngẫu nhiên (randomized) tìm ra chúng nhanh hơn nhiều. SVD cắt cụt (truncated SVD) cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young), đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
 
 ## Bao nhiêu thành phần, và trên thang đo nào {#how-many-components-and-on-what-scale}
 
@@ -136,11 +136,11 @@ $$
 \frac{\lambda_1 + \dots + \lambda_k}{\lambda_1 + \dots + \lambda_d} .
 $$
 
-Một quy tắc phổ biến là giữ đủ số thành phần để đạt 90% hoặc 95%; một quy tắc khác là vẽ các trị riêng theo thứ tự giảm dần (**biểu đồ scree**, scree plot) và cắt tại chỗ chúng chững lại thành một "nền" nhiễu. Khi trực quan hóa thì dù thế nào cũng lấy $$k = 2$$ hoặc 3. Khi PCA là bước tiền xử lý cho một mô hình, hãy coi $$k$$ là một siêu tham số và chọn nó trên dữ liệu validation ([[Train, Validation and Test Sets]]).
+Một quy tắc phổ biến là giữ đủ số thành phần để đạt 90% hoặc 95%; một quy tắc khác là vẽ các trị riêng theo thứ tự giảm dần (**biểu đồ scree**, scree plot) và cắt tại chỗ chúng chững lại thành một "nền" nhiễu. Để trực quan hóa thì đằng nào cũng chỉ lấy $$k = 2$$ hoặc 3. Khi PCA là bước tiền xử lý cho một mô hình, hãy coi $$k$$ là một siêu tham số và chọn nó trên dữ liệu validation ([[Train, Validation and Test Sets]]).
 
 **Chuẩn hóa khi các đơn vị khác nhau.** PCA cực đại hóa phương sai, mà phương sai lại phụ thuộc vào đơn vị đo. Đo chiều cao bằng milimét và cân nặng bằng kilogam, PC1 sẽ gần như chỉ là "chiều cao", đơn giản vì các con số của nó lớn hơn. Nếu các đặc trưng có đơn vị khác nhau, hãy chia mỗi đặc trưng cho độ lệch chuẩn của nó trước. Làm vậy tức là thực hiện PCA trên ma trận tương quan thay vì ma trận hiệp phương sai. Nếu mọi đặc trưng có chung một đơn vị có ý nghĩa (cường độ pixel, mức biểu hiện gen trên cùng một thang đo), hãy để nguyên không chuẩn hóa.
 
-**Phương sai không có nghĩa là liên quan.** PCA không bao giờ nhìn vào nhãn. Hướng tách được hai lớp có thể có phương sai nhỏ và là hướng đầu tiên bị bỏ đi. PCA là phép nén không giám sát, không phải là cách chọn đặc trưng cho một bài toán dự đoán.
+**Phương sai lớn không có nghĩa là hữu ích.** PCA không bao giờ nhìn vào nhãn. Hướng tách được hai lớp có thể có phương sai nhỏ và là hướng đầu tiên bị bỏ đi. PCA là phép nén không giám sát, không phải là cách chọn đặc trưng cho một bài toán dự đoán.
 
 **Những lưu ý khác.** Các thành phần chỉ được xác định sai khác một dấu (và, khi các trị riêng bằng nhau, sai khác một phép xoay trong không gian con của chúng), nên đừng so sánh trực tiếp các vector thành phần giữa các lần chạy khi chưa căn chỉnh chúng. Sai số bình phương khiến PCA nhạy cảm với điểm ngoại lai: chỉ một điểm ở xa cũng có thể làm PC1 xoay lệch đi (thử trong Hình 1). Và PCA chỉ tìm ra cấu trúc tuyến tính: dữ liệu nằm trên một mặt cong, chẳng hạn một hình xoắn ốc, cần nhiều thành phần tuyến tính hơn số chiều thật của nó.
 
@@ -150,7 +150,7 @@ Một quy tắc phổ biến là giữ đủ số thành phần để đạt 90%
 - **Trực quan hóa.** Vẽ hai điểm số đầu tiên để nhìn vào một tập dữ liệu nhiều chiều, chẳng hạn [[Embeddings]] hay hồ sơ biểu hiện gen. Các phương pháp phi tuyến (t-SNE, UMAP) cũng thường được dùng cho cùng mục đích, và thường được chạy sau một bước PCA xuống khoảng 50 chiều.
 - **Tiền xử lý.** Khử tương quan giữa các đặc trưng và giảm số lượng của chúng giúp các mô hình phía sau chạy nhanh và ổn định hơn; chia mỗi điểm số cho $$\sqrt{\lambda_j}$$ cho ra dữ liệu đã được **làm trắng** (whitened), có ma trận hiệp phương sai là ma trận đơn vị.
 - **Phân tích mô hình.** Phổ trị riêng của một ma trận trọng số hoặc của một tập activation cho thấy có bao nhiêu hướng thực sự quan trọng. Quan sát rằng các cập nhật trọng số trong quá trình fine-tuning gần như có hạng thấp là động lực cho [[Fine-Tuning and LoRA|LoRA]].
-- **Hồi quy ridge.** Bài [[Regularization]] cho thấy ridge co các trọng số mạnh nhất theo những hướng chính có phương sai thấp: một phiên bản mềm của việc hồi quy trên các thành phần đầu tiên.
+- **Ridge regression.** Bài [[Regularization]] cho thấy ridge co các trọng số mạnh nhất theo những hướng chính có phương sai thấp: một phiên bản mềm của việc chỉ hồi quy trên các thành phần đầu tiên.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pca-cifar10-eigenvectors.jpg" alt="Bốn lưới ảnh nhỏ đặt cạnh nhau. Original images: 49 ảnh màu chụp máy bay, ô tô, động vật và tàu thủy. Top 144 eigenvectors: các họa tiết mượt, ban đầu là những mảng màu đều và các vệt loang, càng xuống dưới lưới càng trở thành những sọc mịn giống bàn cờ. Reduced images: cùng 49 ảnh đó, vẫn nhận ra được nhưng bị mờ. Whitened images: cùng các ảnh đó dưới dạng ảnh xám, chỉ còn thấy các cạnh và chi tiết nhỏ." width="680" loading="lazy">
@@ -158,10 +158,10 @@ Một quy tắc phổ biến là giữ đủ số thành phần để đạt 90%
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-2/">CS231n: Neural Networks Part 2</a>, "Data Preprocessing". MIT.</span></figcaption>
 </figure>
 
-PCA xác suất (probabilistic PCA) viết cùng mô hình đó dưới dạng một biến ẩn [[Gaussian Distribution|Gauss]], $$x = W z + \mu + \varepsilon$$ với $$z \sim \mathcal{N}(0, I)$$, được khớp bằng ước lượng hợp lý cực đại. Hỗn hợp của những mô hình như vậy và thuật toán EM dùng để khớp chúng dẫn đến [[Gaussian Mixture Models and EM]], còn thay $$W z$$ bằng một mạng nơ-ron thì dẫn đến VAE.
+Probabilistic PCA (PCA xác suất) viết lại cùng mô hình đó với một biến ẩn [[Gaussian Distribution|Gauss]], $$x = W z + \mu + \varepsilon$$ với $$z \sim \mathcal{N}(0, I)$$, được khớp bằng ước lượng hợp lý cực đại. Hỗn hợp của những mô hình như vậy và thuật toán EM dùng để khớp chúng dẫn đến [[Gaussian Mixture Models and EM]], còn thay $$W z$$ bằng một mạng nơ-ron thì dẫn đến VAE.
 
 ## Tìm hiểu thêm {#learn-more}
 
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 10 "Dimensionality Reduction with Principal Component Analysis".
-- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning", mục về phân tích thành phần chính.
-- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về phân tích thành phần chính.
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning", mục về principal component analysis.
+- [CS229 main lecture notes](https://cs229.stanford.edu/): chương về principal component analysis.

@@ -6,7 +6,7 @@ order: 1
 tags: [optimization]
 aliases: [Convex]
 ---
-> **Vì sao quan trọng?** Với một hàm loss lồi, mọi cực tiểu cục bộ đều là cực tiểu toàn cục, nên [[Gradient Descent]] chắc chắn tìm ra đáp án tốt nhất, với tốc độ có thể dự đoán trước. Hồi quy tuyến tính, hồi quy logistic và SVM là các bài toán lồi; mạng nơ-ron thì không. Hiểu sự khác biệt này giúp bạn biết những bảo đảm nào có thể tin cậy, và vì sao học sâu vẫn chạy tốt dù không có chúng.
+> **Vì sao quan trọng?** Với một hàm loss lồi, mọi cực tiểu cục bộ đều là cực tiểu toàn cục, nên [[Gradient Descent]] chắc chắn tìm ra đáp án tốt nhất, với tốc độ có thể dự đoán trước. Linear regression, logistic regression và SVM là các bài toán lồi; mạng nơ-ron thì không. Hiểu sự khác biệt này giúp bạn biết những bảo đảm nào có thể tin cậy, và vì sao deep learning vẫn chạy tốt dù không có chúng.
 
 **Cần biết trước:** [[Gradient Descent]] · [[Hessian]] · [[Eigenvalues]] · [[Linear Regression]] · [[Logistic Regression]]<br>**Đọc tiếp:** [[Neural Networks]] · [[Backpropagation]]
 {: .nb-path}
@@ -15,7 +15,7 @@ aliases: [Convex]
 
 Gradient descent chỉ nhìn thấy độ dốc tại chỗ nó đang đứng. Trên đường cong bên phải của Hình 1, nó có thể lăn vào thung lũng nông bên phải rồi dừng lại ở đó, mà không có tín hiệu cục bộ nào cho biết còn một thung lũng sâu hơn. Trên đường cong bên trái, điều đó không thể xảy ra: chỉ có một thung lũng, và dù bắt đầu từ đâu, cứ đi xuống dốc là sẽ tới nó.
 
-Tính chất phân biệt hai trường hợp này liên quan đến dây cung. Chọn hai điểm bất kỳ trên đồ thị và nối chúng bằng một đoạn thẳng. Ở bên trái, đoạn thẳng luôn nằm phía trên đồ thị. Ở bên phải, đoạn thẳng nối hai điểm cực tiểu lại chui xuống dưới cái gò ở giữa chúng. Các hàm thuộc loại thứ nhất được gọi là **lồi** (convex), và chỉ riêng điều kiện hình học đó đã làm cho việc tối ưu trở nên dễ dàng.
+Điều phân biệt hai trường hợp này nằm ở các dây cung. Chọn hai điểm bất kỳ trên đồ thị và nối chúng bằng một đoạn thẳng. Ở bên trái, đoạn thẳng luôn nằm phía trên đồ thị. Ở bên phải, đoạn thẳng nối hai điểm cực tiểu lại chui xuống dưới cái gò ở giữa chúng. Các hàm thuộc loại thứ nhất được gọi là **lồi** (convex), và chỉ riêng điều kiện hình học đó đã làm cho việc tối ưu trở nên dễ dàng.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 260" width="600" role="img" aria-label="Trái: một hàm lồi với dây cung nằm phía trên đồ thị. Phải: một hàm không lồi có hai cực tiểu cục bộ và một dây cung chui xuống dưới đồ thị">
@@ -50,7 +50,7 @@ $$
 
 Vế trái là giá trị của hàm tại một điểm nằm giữa $$x$$ và $$y$$; vế phải là giá trị của dây cung tại cùng điểm đó. Hàm là **lồi chặt** (strictly convex) nếu bất đẳng thức là chặt với $$x \neq y$$ và $$0 < \lambda < 1$$ (không có đoạn nào phẳng). Hàm là **lõm** (concave) nếu $$-f$$ lồi; tìm cực đại của một hàm lõm cũng chính là bài toán tìm cực tiểu của một hàm lồi.
 
-Áp dụng cho nhiều điểm có trọng số thay vì chỉ hai điểm, định nghĩa trở thành **bất đẳng thức Jensen**, $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ với $$f$$ lồi. Đó là bước chứng minh KL divergence không bao giờ âm ([[Cross-Entropy and KL Divergence]]) và cũng là bước đằng sau cận dưới evidence (evidence lower bound) của [[Autoencoders and VAEs|VAE]].
+Áp dụng cho nhiều điểm có trọng số thay vì chỉ hai điểm, định nghĩa trở thành **bất đẳng thức Jensen**, $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ với $$f$$ lồi. Đó là bước chứng minh KL divergence không bao giờ âm ([[Cross-Entropy and KL Divergence]]) và cũng là bước then chốt để có evidence lower bound (ELBO, cận dưới của evidence) của [[Autoencoders and VAEs|VAE]].
 
 ## Ba cách kiểm tra tương đương {#three-equivalent-tests}
 
@@ -82,7 +82,7 @@ $$
 \mathbf{h}^\top \nabla^2 f(x)\, \mathbf{h} \ge 0 \qquad \text{for all } x \text{ and all directions } \mathbf{h},
 $$
 
-hay tương đương, mọi [[Eigenvalues|trị riêng]] của $$\nabla^2 f(x)$$ đều $$\ge 0$$. Trong một chiều, điều này là $$f''(x) \ge 0$$: độ dốc không bao giờ giảm. Ý tưởng là $$\mathbf{h}^\top \nabla^2 f\, \mathbf{h}$$ chính là đạo hàm bậc hai của $$f$$ dọc theo đường thẳng đi qua $$x$$ theo hướng $$\mathbf{h}$$, và một hàm lồi đúng khi nó lồi dọc theo mọi đường thẳng.
+hay tương đương, mọi [[Eigenvalues|trị riêng]] của $$\nabla^2 f(x)$$ đều $$\ge 0$$. Trong một chiều, điều này là $$f''(x) \ge 0$$: độ dốc không bao giờ giảm. Ý tưởng là $$\mathbf{h}^\top \nabla^2 f\, \mathbf{h}$$ chính là đạo hàm bậc hai của $$f$$ dọc theo đường thẳng đi qua $$x$$ theo hướng $$\mathbf{h}$$, và một hàm là lồi khi và chỉ khi nó lồi dọc theo mọi đường thẳng.
 
 Hai ví dụ kiểm tra:
 
@@ -103,7 +103,7 @@ $$
 f\big(\lambda x + (1 - \lambda) y\big) \le \lambda f(x) + (1 - \lambda) f(y) < f(x) .
 $$
 
-Có những điểm gần $$x$$ tùy ý (lấy $$\lambda$$ gần 1) mà giá trị thấp hơn hẳn, nên $$x$$ không thể là cực tiểu cục bộ. Mâu thuẫn. Dùng cách kiểm tra bậc nhất thì còn ngắn hơn: nếu $$\nabla f(x) = 0$$, bất đẳng thức tiếp tuyến trở thành $$f(y) \ge f(x)$$ với mọi $$y$$. **Gradient bằng 0 là bằng chứng cho tối ưu toàn cục.**
+Có những điểm gần $$x$$ tùy ý (lấy $$\lambda$$ gần 1) mà giá trị thấp hơn hẳn, nên $$x$$ không thể là cực tiểu cục bộ. Mâu thuẫn. Dùng cách kiểm tra bậc nhất thì còn ngắn hơn: nếu $$\nabla f(x) = 0$$, bất đẳng thức tiếp tuyến trở thành $$f(y) \ge f(x)$$ với mọi $$y$$. **Gradient bằng 0 là đủ để khẳng định đã đạt cực tiểu toàn cục.**
 
 Thêm hai hệ quả nữa. Tập các điểm cực tiểu là tập lồi (nếu hai điểm cùng tối ưu thì cả đoạn thẳng nối chúng cũng vậy), nên hoặc chỉ có một cực tiểu, hoặc có cả một vùng phẳng liền mạch gồm các cực tiểu, không bao giờ có những thung lũng tách rời cạnh tranh nhau. Và một hàm lồi chặt có nhiều nhất một điểm cực tiểu.
 
@@ -135,7 +135,7 @@ $$
 L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
 $$
 
-Khoảng cách tới điểm tối ưu co lại theo một hệ số cố định sau mỗi bước: **hội tụ tuyến tính** (trông như đường thẳng trên đồ thị thang log). Với $$\kappa = 10$$, hệ số là $$0.9$$, và để giảm khoảng cách đi $$10^6$$ lần cần $$\ln(10^6)/(-\ln 0.9) \approx 131$$ bước. Với $$\kappa = 1000$$ thì cần khoảng 13,800 bước. Chính số điều kiện, chứ không phải số chiều, quyết định chi phí; đó là lý do các thung lũng hẹp trong [[Gradient Descent]] lại chậm, và vì sao [[Momentum and Adam|momentum]] (cải thiện sự phụ thuộc thành $$\sqrt\kappa$$ trên hàm bậc hai) cùng kỹ thuật tiền điều kiện (preconditioning) giúp ích.
+Khoảng cách tới điểm tối ưu co lại theo một hệ số cố định sau mỗi bước: **hội tụ tuyến tính** (trông như đường thẳng trên đồ thị thang log). Với $$\kappa = 10$$, hệ số là $$0.9$$, và để giảm khoảng cách đi $$10^6$$ lần cần $$\ln(10^6)/(-\ln 0.9) \approx 131$$ bước. Với $$\kappa = 1000$$ thì cần khoảng 13,800 bước. Chính số điều kiện, chứ không phải số chiều, quyết định chi phí; đó là lý do các thung lũng hẹp trong [[Gradient Descent]] lại chậm, và vì sao [[Momentum and Adam|momentum]] (cải thiện sự phụ thuộc thành $$\sqrt\kappa$$ trên hàm bậc hai) và preconditioning (tiền điều kiện) lại giúp ích.
 
 Không có lồi mạnh ($$\mu = 0$$, cho phép có các hướng phẳng), gradient descent vẫn hội tụ, nhưng chỉ theo tốc độ $$L(\theta_T) - L^\ast \le \beta\, \lVert \theta_0 - \theta^\ast \rVert^2 / (2T)$$: muốn giảm khoảng cách đi một nửa thì phải gấp đôi số bước.
 
@@ -147,19 +147,19 @@ Thay vì mỗi lần lại đi kiểm tra Hessian, ta xây các hàm lồi từ 
 - **Ghép với một ánh xạ affine ở bên trong**: nếu $$f$$ lồi thì $$\theta \mapsto f(A\theta + b)$$ cũng lồi. Một đường thẳng theo $$\theta$$ biến thành một đường thẳng theo $$A\theta + b$$, nên các dây cung được bảo toàn.
 - **Cực đại theo từng điểm**: $$\max(f, g)$$ của các hàm lồi là hàm lồi. Một dây cung nằm trên cả hai đồ thị thì cũng nằm trên đồ thị của hàm max.
 
-Giờ thì với mỗi mô hình cổ điển, ta chỉ cần một dòng. Khuôn mẫu chung: một hàm lồi của một đại lượng **tuyến tính theo tham số**.
+Giờ thì mỗi mô hình cổ điển chỉ cần một dòng để kiểm tra. Khuôn mẫu chung: một hàm lồi của một đại lượng **tuyến tính theo tham số**.
 
 | mô hình | loss trên mỗi mẫu | vì sao lồi |
 |---|---|---|
 | [[Linear Regression]] | $$(y - w^\top x)^2$$ | bình phương (lồi) của một hàm affine theo $$w$$ |
 | [[Logistic Regression]] | $$\log(1 + e^{-y\, w^\top x})$$ | softplus (lồi) của một hàm affine |
-| Hồi quy [[Softmax]] | $$-z_y + \log \sum_k e^{z_k}$$, $$z = Wx$$ | log-sum-exp (lồi) cộng một số hạng tuyến tính |
+| [[Softmax]] regression | $$-z_y + \log \sum_k e^{z_k}$$, $$z = Wx$$ | log-sum-exp (lồi) cộng một số hạng tuyến tính |
 | [[Support Vector Machines]] | $$\max(0,\ 1 - y\, w^\top x)$$ | cực đại của hai hàm affine |
 | [[Regularization|Chính quy hóa]] L2 hoặc L1 | $$\lambda \lVert w \rVert_2^2$$ hoặc $$\lambda \lVert w \rVert_1$$ | chuẩn là hàm lồi |
 
-Lồi không đồng nghĩa với có cực tiểu duy nhất. Bình phương tối thiểu có Hessian $$2X^\top X$$, luôn nửa xác định dương, nhưng chỉ xác định dương (lồi chặt) khi các cột đặc trưng độc lập tuyến tính ([[Span, Basis and Rank]]). Khi các đặc trưng cộng tuyến, các điểm cực tiểu tạo thành một đường thẳng, đúng như tính lồi cho phép. Thêm số hạng phạt L2 sẽ cộng $$2\lambda$$ vào mọi trị riêng, làm bài toán trở thành lồi mạnh với $$\mu \ge 2\lambda$$. Tương tự, hồi quy logistic trên dữ liệu tách được tuyến tính không hề có điểm cực tiểu: loss cứ giảm mãi khi $$\lVert w \rVert \to \infty$$.
+Lồi không đồng nghĩa với có cực tiểu duy nhất. Bình phương tối thiểu có Hessian $$2X^\top X$$, luôn nửa xác định dương, nhưng chỉ xác định dương (lồi chặt) khi các cột đặc trưng độc lập tuyến tính ([[Span, Basis and Rank]]). Khi các đặc trưng cộng tuyến, các điểm cực tiểu tạo thành một đường thẳng, đúng như tính lồi cho phép. Thêm số hạng phạt L2 sẽ cộng $$2\lambda$$ vào mọi trị riêng, làm bài toán trở thành lồi mạnh với $$\mu \ge 2\lambda$$. Tương tự, logistic regression trên dữ liệu tách được tuyến tính không hề có điểm cực tiểu: loss cứ giảm mãi khi $$\lVert w \rVert \to \infty$$.
 
-Một hệ quả có ích cho học sâu: chỉ huấn luyện một lớp tuyến tính (hoặc một đầu logistic) trên các đặc trưng đã **đóng băng** là một bài toán lồi. Vì lý do đó, linear probe, thường dùng để đánh giá các biểu diễn [[Contrastive Learning|tự giám sát]], có một nghiệm tối ưu duy nhất và tái lập được.
+Một hệ quả có ích cho deep learning: chỉ huấn luyện một lớp tuyến tính (hoặc một đầu logistic) trên các đặc trưng đã **đóng băng** (frozen) là một bài toán lồi. Vì lý do đó, linear probe, thường dùng để đánh giá các biểu diễn học bằng [[Contrastive Learning|self-supervised learning]], có một nghiệm tối ưu duy nhất và tái lập được.
 
 ## Mạng nơ-ron không lồi {#neural-networks-are-not-convex}
 
@@ -179,22 +179,22 @@ Mạng thực tế có đúng những đặc điểm này, nhưng ở quy mô kh
 
 ## Vì sao gradient descent vẫn chạy tốt {#why-gradient-descent-works-anyway}
 
-Không bảo đảm nào của trường hợp lồi còn áp dụng được, vậy mà SGD vẫn huấn luyện mạng một cách đáng tin cậy. Câu trả lời đầy đủ vẫn còn bỏ ngỏ, nhưng có vài mảnh ghép đã được ủng hộ khá vững.
+Không bảo đảm nào của trường hợp lồi còn áp dụng được, vậy mà SGD vẫn huấn luyện mạng một cách đáng tin cậy. Câu trả lời đầy đủ vẫn còn bỏ ngỏ, nhưng đã có vài mảnh ghép với bằng chứng khá vững.
 
-- **Điểm yên ngựa không ổn định.** Một điểm yên ngựa có một hướng với độ cong âm, và dọc theo hướng đó gradient descent bị đẩy ra xa; với khởi tạo ngẫu nhiên và nhiễu của [[Stochastic Gradient Descent|SGD]], trong thực tế các bước lặp không bị kẹt ở những điểm yên ngựa chặt, dù chúng có thể chậm lại khi đi gần đó.
+- **Điểm yên ngựa không ổn định.** Một điểm yên ngựa có một hướng với độ cong âm, và dọc theo hướng đó gradient descent bị đẩy ra xa; với khởi tạo ngẫu nhiên và nhiễu của [[Stochastic Gradient Descent|SGD]], trong thực tế các bước lặp không bị kẹt ở những điểm yên ngựa chặt (strict saddle), dù chúng có thể chậm lại khi đi gần đó.
 - **Cực tiểu cục bộ tồi có vẻ hiếm ở mạng lớn.** Các nghiên cứu thực nghiệm trên những mạng lớn, quá tham số hóa (over-parameterized) cho thấy các cực tiểu cục bộ mà SGD đạt tới có loss huấn luyện thấp và tương đương nhau, và các nghiệm khác nhau thường được nối với nhau bằng những đường đi có loss thấp. Có rất nhiều bộ tham số khớp được dữ liệu, và chúng tạo thành những vùng lớn liền mạch chứ không phải những cái hố tách biệt.
 - **Nhìn cục bộ thì trông như lồi.** Gần một cực tiểu hợp lý, loss xấp xỉ một hàm bậc hai có Hessian nửa xác định dương ([[Taylor Series]]), nên phân tích lồi ở trên mô tả được giai đoạn cuối của quá trình huấn luyện, dù không mô tả được giai đoạn đầu.
-- **Mục tiêu không phải là cực tiểu toàn cục.** Với [[Overfitting and Generalization|khả năng tổng quát hóa]], nghiệm tối ưu chính xác trên tập huấn luyện không quan trọng lắm; điều quan trọng hơn là optimizer tìm ra cực tiểu nào trong số rất nhiều cực tiểu tốt, và điều đó do learning rate, batch size và kiến trúc định hình.
+- **Mục tiêu không phải là cực tiểu toàn cục.** Xét về [[Overfitting and Generalization|khả năng tổng quát hóa]], nghiệm tối ưu chính xác trên tập huấn luyện không quan trọng lắm; điều quan trọng hơn là optimizer tìm ra cực tiểu nào trong số rất nhiều cực tiểu tốt, và điều đó do learning rate, batch size và kiến trúc định hình.
 
 Sự chậm lại gần điểm yên ngựa dễ thấy trên một ví dụ hai chiều (Hình 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convexity-optimizers-saddle-point.png" alt="Một mặt yên ngựa 3 chiều, cong lên theo một trục ngang và cong xuống theo trục kia, có vẽ đường đi của các optimizer trên đó. Chú thích: SGD (đỏ), Momentum (xanh lá), NAG (đỏ tươi), Adagrad (xanh dương), Adadelta (vàng), RMSprop (đen). Đường đỏ vẫn đứng ở điểm yên ngựa, đường xanh lá và đỏ tươi mới di chuyển một chút, đường xanh dương và đen chạy xuống phía sườn dốc xuống, còn đường vàng đã ra khỏi phần mặt được vẽ." width="480" loading="lazy">
-<figcaption>Hình 2. Sáu optimizer xuất phát gần điểm yên ngựa của một mặt cong lên theo một hướng và cong xuống theo hướng kia, chụp lại giữa chừng quá trình chạy. Gradient descent thông thường (đỏ) gần như không nhúc nhích: gần điểm yên ngựa, thành phần gradient theo hướng thoát ra rất nhỏ. Momentum và Nesterov (xanh lá, đỏ tươi) chỉ tăng tốc từ từ, trong khi các phương pháp điều chỉnh theo từng tọa độ (Adagrad, RMSprop, Adadelta) phóng to thành phần nhỏ đó và lao xuống phía có độ cong âm.
+<figcaption>Hình 2. Sáu optimizer xuất phát gần điểm yên ngựa của một mặt cong lên theo một hướng và cong xuống theo hướng kia, chụp lại giữa chừng quá trình chạy. Gradient descent thông thường (đỏ) gần như không nhúc nhích: gần điểm yên ngựa, thành phần gradient theo hướng thoát ra rất nhỏ. Momentum và Nesterov (xanh lá, đỏ tươi) chỉ tăng tốc từ từ, trong khi các phương pháp có learning rate thích nghi theo từng tọa độ (Adagrad, RMSprop, Adadelta) phóng to thành phần nhỏ đó và lao xuống phía có độ cong âm.
 <span class="nb-credit">Nguồn: Sebastian Ruder (2016), <a href="https://arxiv.org/abs/1609.04747">An overview of gradient descent optimization algorithms</a>, Hình 4b (khung hình từ ảnh động của Alec Radford).</span></figcaption>
 </figure>
 
-Vậy bài học thực tế là: với mô hình lồi, hãy tin optimizer và chỉ cần tinh chỉnh cho nhanh; với mạng nơ-ron, bức tranh lồi giải thích hành vi cục bộ (kích thước bước, điều kiện của bài toán, vì sao [[Momentum and Adam]] giúp ích), còn khởi tạo, chuẩn hóa và kiến trúc lo cho địa hình toàn cục.
+Vậy bài học thực tế là: với mô hình lồi, hãy tin optimizer và chỉ cần tinh chỉnh để nó chạy nhanh hơn; với mạng nơ-ron, bức tranh lồi giải thích hành vi cục bộ (kích thước bước, điều kiện của bài toán, vì sao [[Momentum and Adam]] giúp ích), còn khởi tạo, chuẩn hóa và kiến trúc quyết định hình dạng toàn cục của hàm loss.
 
 ## Tìm hiểu thêm {#learn-more}
 

@@ -11,20 +11,20 @@ aliases: [LoRA, Fine-Tuning, Instruction Tuning]
 **Cần biết trước:** [[Pretraining and Scaling Laws]] · [[Matrices]] · [[Span, Basis and Rank]] · [[Singular Value Decomposition]] · [[Stochastic Gradient Descent]] · [[Adam]]<br>**Đọc tiếp:** [[RLHF and DPO]] · [[In-Context Learning]] · [[Vision-Language Models]] · [[Quantization]] · [[Mixed Precision]] · [[Knowledge Distillation]]
 {: .nb-path}
 
-## Fine-tuning có giám sát {#supervised-fine-tuning}
-**Fine-tuning có giám sát (supervised fine-tuning, SFT) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) do con người viết hoặc kiểm tra, định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn; chất lượng quan trọng hơn số lượng.
+## Supervised fine-tuning {#supervised-fine-tuning}
+**Supervised fine-tuning (SFT, fine-tuning có giám sát) / instruction tuning.** Ta thu thập các cặp (prompt, câu trả lời) do con người viết hoặc kiểm tra, định dạng chúng theo một chat template, rồi huấn luyện tiếp bằng loss dự đoán token kế tiếp như trong [[Language Models]]. Điểm khác là loss chỉ tính trên các token của câu trả lời (các token của prompt bị che, không tính vào loss). Chỉ vài nghìn đến vài trăm nghìn ví dụ tốt đã đem lại hiệu quả rất lớn; chất lượng quan trọng hơn số lượng.
 
 Việc che này rất quan trọng: nếu không che, mô hình sẽ học luôn cả cách bắt chước prompt của người dùng.
 
-Rủi ro chính là **quên thảm khốc** (catastrophic forgetting): fine-tuning trên một tập dữ liệu hẹp, nhất là với learning rate cao hoặc nhiều epoch, sẽ làm mòn dần các khả năng chung của mô hình. Ràng buộc của LoRA làm giảm hiện tượng này nhưng không loại bỏ được hẳn.
+Rủi ro chính là **catastrophic forgetting** (quên thảm khốc): fine-tuning trên một tập dữ liệu hẹp, nhất là với learning rate cao hoặc nhiều epoch, sẽ làm mòn dần các khả năng chung của mô hình. Ràng buộc của LoRA làm giảm hiện tượng này nhưng không loại bỏ được hẳn.
 
-Cũng chính bước này giúp mô hình thích nghi với loại đầu vào mới: các [[Vision-Language Models|mô hình thị giác–ngôn ngữ]] như LLaVA, sau khi huấn luyện một bộ chiếu (projector), sẽ fine-tune LLM (toàn bộ hoặc bằng LoRA) trên dữ liệu gồm ảnh kèm chỉ dẫn.
+Cũng chính bước này giúp mô hình thích nghi với loại đầu vào mới: các [[Vision-Language Models|vision-language model]] như LLaVA, sau khi huấn luyện một projector (lớp chiếu ảnh sang không gian token), sẽ fine-tune LLM (toàn bộ hoặc bằng LoRA) trên dữ liệu gồm ảnh kèm chỉ dẫn.
 
 ## Chi phí bộ nhớ của fine-tuning toàn phần {#the-memory-bill-of-full-fine-tuning}
-Mỗi trọng số đều cần một gradient và trạng thái của [[Adam]]. Với [[Mixed Precision]], ngân sách thông thường là khoảng 16 byte cho mỗi tham số (trọng số và gradient ở bf16, cộng thêm bản trọng số chính ở fp32 và hai moment của Adam ở fp32). Vì vậy một mô hình 6.7B cần khoảng 108 GB, chưa kể activation, và mỗi tác vụ lại sinh ra một checkpoint mới nặng 13 GB.
+Mỗi trọng số đều cần một gradient và trạng thái của [[Adam]]. Với [[Mixed Precision]], mức thông thường là khoảng 16 byte cho mỗi tham số (trọng số và gradient ở bf16, cộng thêm bản sao trọng số chính (master weights) ở fp32 và hai moment của Adam ở fp32). Vì vậy một mô hình 6.7B cần khoảng 108 GB, chưa kể activation, và mỗi tác vụ lại sinh ra một checkpoint mới nặng 13 GB.
 
 ## LoRA: học một bản cập nhật hạng thấp {#lora-learn-a-low-rank-update}
-Pretraining đã dạy mô hình ngữ pháp, kiến thức và các kiểu suy luận. Fine-tuning chỉ cần *lái* những hiểu biết đó: trả lời theo dạng hội thoại, ưu tiên một văn phong, chuyên sâu vào một lĩnh vực. Giả thuyết đằng sau LoRA là thay đổi kiểu "lái" như vậy rất đơn giản, nên bản cập nhật trọng số $$\Delta W$$ có **[[Rank|hạng]]** thấp: nó chỉ dịch chuyển đầu ra của lớp theo một vài hướng. Một ma trận hạng 8 kích thước 4096 × 4096 được mô tả trọn vẹn bằng hai ma trận mảnh, mỗi ma trận có 8 cột. Do đó ta có thể học trực tiếp hai ma trận mảnh đó mà không bao giờ phải động đến ma trận lớn.
+Pretraining đã dạy mô hình ngữ pháp, kiến thức và các kiểu suy luận. Fine-tuning chỉ cần *lái* những hiểu biết đó: trả lời theo dạng hội thoại, ưu tiên một văn phong, chuyên sâu vào một lĩnh vực. Giả thuyết đằng sau LoRA là thay đổi kiểu "lái" như vậy rất đơn giản, nên bản cập nhật trọng số $$\Delta W$$ có **[[Rank|hạng]]** thấp: nó chỉ dịch chuyển đầu ra của lớp theo một vài hướng. Một ma trận hạng 8 kích thước 4096 × 4096 được mô tả trọn vẹn bằng hai ma trận hẹp, mỗi ma trận có 8 cột. Do đó ta có thể học trực tiếp hai ma trận hẹp đó mà không bao giờ phải động đến ma trận lớn.
 
 **LoRA (Hu và cộng sự, 2021)** làm đúng như vậy. Đóng băng ma trận đã pretrain $$W_0 \in \mathbb{R}^{d \times k}$$ và học một bản cập nhật hạng thấp:
 
@@ -34,11 +34,11 @@ $$
 
 - $$A$$ chiếu đầu vào xuống $$r$$ chiều, $$B$$ chiếu ngược lên lại; $$BA$$ có hạng tối đa là $$r$$.
 - **Khởi tạo:** $$A$$ lấy ngẫu nhiên theo phân phối Gauss, $$B = 0$$. Nhờ vậy $$\Delta W = 0$$ lúc đầu, và quá trình huấn luyện bắt đầu đúng từ mô hình đã pretrain.
-- **Lan truyền xuôi (forward pass):** $$h = W_0 x + \frac{\alpha}{r} B (A x)$$. Hãy tính $$Ax$$ trước: nhánh phụ chỉ tốn $$r(d + k)$$ phép nhân-cộng thay vì $$dk$$.
+- **Forward pass:** $$h = W_0 x + \frac{\alpha}{r} B (A x)$$. Hãy tính $$Ax$$ trước: nhánh phụ chỉ tốn $$r(d + k)$$ phép nhân-cộng thay vì $$dk$$.
 - **Số tham số huấn luyện được của mỗi ma trận:** $$r(d + k)$$ thay vì $$dk$$. Gradient và trạng thái Adam chỉ tồn tại cho $$A$$ và $$B$$.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 300" width="560" role="img" aria-label="Lan truyền xuôi của LoRA: đầu vào x đi qua trọng số đóng băng W, đồng thời đi qua một nhánh mảnh huấn luyện được gồm A rồi B; hai đầu ra được cộng lại">
+<svg viewBox="0 0 560 300" width="560" role="img" aria-label="Forward pass của LoRA: đầu vào x đi qua trọng số đóng băng W, đồng thời đi qua một nhánh hẹp huấn luyện được gồm A rồi B; hai đầu ra được cộng lại">
 <rect class="fm" x="110" y="262" width="300" height="20" rx="3"/><text class="t tc" x="260" y="277">đầu vào x  (d = 4096)</text>
 <rect class="fm" x="60" y="100" width="160" height="120" rx="4"/><rect class="cm" x="60" y="100" width="160" height="120" rx="4"/>
 <text class="tb tc" x="140" y="150">W₀  (đóng băng)</text><text class="ts tc" x="140" y="170">d × d = 16.8M</text><text class="ts tc" x="140" y="186">đã pretrain</text>
@@ -57,7 +57,7 @@ $$
 <line class="ax" x1="250" y1="42" x2="250" y2="20"/><polygon class="f1" points="246,22 254,22 250,14"/>
 <text class="t" x="262" y="22">h = W₀x + (α/r)·BAx</text>
 </svg>
-<figcaption>Hình 1. LoRA thêm một nhánh phụ mảnh, huấn luyện được, bên cạnh một ma trận trọng số bị đóng băng. A nén đầu vào 4096 chiều xuống còn r = 8 con số, rồi B mở rộng chúng trở lại; vì B bắt đầu bằng 0 nên lúc đầu mô hình không hề thay đổi.</figcaption>
+<figcaption>Hình 1. LoRA thêm một nhánh phụ hẹp, huấn luyện được, bên cạnh một ma trận trọng số bị đóng băng. A nén đầu vào 4096 chiều xuống còn r = 8 con số, rồi B mở rộng chúng trở lại; vì B bắt đầu bằng 0 nên lúc đầu mô hình không hề thay đổi.</figcaption>
 </figure>
 
 **Tính tay một bản cập nhật hạng 1.** Lấy $$d = k = 4$$ và $$r = 1$$, với
@@ -124,7 +124,7 @@ Bộ nhớ: phần mô hình gốc bf16 bị đóng băng chiếm khoảng 13.5 
 </figure>
 
 ## Gộp và hoán đổi adapter {#merging-and-swapping-adapters}
-Sau khi huấn luyện, chỉ cần tính $$W = W_0 + \frac{\alpha}{r} BA$$ một lần và lưu nó thành một ma trận bình thường. Vì phép nhân ma trận có tính phân phối với phép cộng, ta có chính xác $$W x = W_0 x + \frac{\alpha}{r} B A x$$: mô hình đã gộp cho ra cùng đầu ra mà **không tốn thêm chi phí suy luận**. Việc gộp cũng đảo ngược được: chỉ cần trừ lại $$\frac{\alpha}{r} BA$$ (sai khác do làm tròn).
+Sau khi huấn luyện, chỉ cần tính $$W = W_0 + \frac{\alpha}{r} BA$$ một lần và lưu nó thành một ma trận bình thường. Vì phép nhân ma trận có tính phân phối với phép cộng, ta có chính xác $$W x = W_0 x + \frac{\alpha}{r} B A x$$: mô hình đã gộp cho ra cùng đầu ra mà **không tốn thêm chi phí inference**. Việc gộp cũng đảo ngược được: chỉ cần trừ lại $$\frac{\alpha}{r} BA$$ (sai khác do làm tròn).
 
 Cách còn lại là giữ các adapter tách riêng: một mô hình gốc nằm trong bộ nhớ, cùng một cặp $$(A, B)$$ nhỏ cho mỗi tác vụ hoặc mỗi người dùng, được hoán đổi theo từng yêu cầu. Các [[Inference Serving|hệ thống phục vụ mô hình]] thậm chí có thể gom vào cùng một batch những yêu cầu dùng các adapter khác nhau, chỉ trả thêm chi phí nhỏ của nhánh phụ thay vì phải giữ nhiều mô hình đầy đủ.
 
@@ -135,7 +135,7 @@ Cách còn lại là giữ các adapter tách riêng: một mô hình gốc nằ
 - **Hệ số tỷ lệ theo khối và lượng tử hóa kép.** Mỗi khối 64 trọng số có hệ số tỷ lệ riêng; lưu các hệ số này ở fp32 tốn thêm $$32/64 = 0.5$$ bit cho mỗi trọng số. Lượng tử hóa luôn cả các hệ số tỷ lệ sẽ giảm con số đó xuống còn khoảng 0.13 bit.
 - **Paged optimizer** chuyển trạng thái optimizer sang bộ nhớ CPU khi bộ nhớ tăng vọt đột ngột, thay vì để GPU hết bộ nhớ.
 
-Trong mỗi lượt lan truyền xuôi và ngược, một khối 4-bit được giải lượng tử về bf16 ngay tại chỗ để thực hiện phép nhân ma trận. Gradient chảy *xuyên qua* $$W_0$$ (các adapter ở những lớp trước cần $$\partial \mathcal{L} / \partial x$$) nhưng không bao giờ chảy *vào* nó. Có một điểm cần lưu ý: gộp một adapter QLoRA nghĩa là cộng một bản cập nhật bf16 vào một ma trận 4-bit. Vì vậy bạn phải giải lượng tử, cộng vào, rồi lượng tử hóa lại nếu muốn có lại mô hình 4-bit; kết quả sẽ hơi khác so với mô hình đã được huấn luyện.
+Trong mỗi lượt forward và backward, một khối 4-bit được giải lượng tử về bf16 ngay tại chỗ để thực hiện phép nhân ma trận. Gradient chảy *xuyên qua* $$W_0$$ (các adapter ở những lớp trước cần $$\partial \mathcal{L} / \partial x$$) nhưng không bao giờ chảy *vào* nó. Có một điểm cần lưu ý: gộp một adapter QLoRA nghĩa là cộng một bản cập nhật bf16 vào một ma trận 4-bit. Vì vậy bạn phải giải lượng tử, cộng vào, rồi lượng tử hóa lại nếu muốn có lại mô hình 4-bit; kết quả sẽ hơi khác so với mô hình đã được huấn luyện.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fine-tuning-lora-qlora-memory.png" alt="Ba cột gồm các hộp và mũi tên: Full Finetuning, LoRA và QLoRA, mỗi cột có các hàng cho trạng thái optimizer (32 bit), adapter (16 bit) và mô hình gốc. Fine-tuning toàn phần có một hộp trạng thái optimizer lớn cập nhật trực tiếp một transformer 16-bit. LoRA có các hộp optimizer nhỏ cập nhật các adapter nhỏ trên một transformer 16-bit, với gradient chảy từ mô hình gốc lên các adapter. QLoRA có cùng các adapter đó trên một hộp transformer 4-bit nhỏ hơn nhiều, và một mũi tên phân trang màu hồng chuyển trạng thái optimizer qua lại với một hộp CPU viền chấm." width="600" loading="lazy">
@@ -145,6 +145,6 @@ Trong mỗi lượt lan truyền xuôi và ngược, một khối 4-bit được
 
 ## Tìm hiểu thêm {#learn-more}
 - [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685): phương pháp, mức tiết kiệm tham số và bộ nhớ trên GPT-3, và phân tích về hạng của bản cập nhật.
-- [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): bước 1 của pipeline, fine-tuning có giám sát trên các minh họa do con người viết.
+- [Ouyang et al., Training language models to follow instructions (InstructGPT)](https://arxiv.org/abs/2203.02155): bước 1 của pipeline, supervised fine-tuning trên các câu trả lời mẫu do con người viết.
 - [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): fine-tuning một mô hình đã pretrain bằng Trainer API.
-- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về hậu huấn luyện (post-training), gồm SFT và alignment.
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về post-training (hậu huấn luyện), gồm SFT và alignment.

@@ -6,7 +6,7 @@ order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
 ---
-> **Vì sao quan trọng?** Một mô hình thật có hàng triệu tham số chứ không phải một. Gradient gom độ dốc theo từng tham số vào một vector duy nhất, chỉ theo hướng loss tăng nhanh nhất. Việc huấn luyện, gần như lúc nào cũng vậy, là "bước một bước ngược chiều gradient".
+> **Vì sao quan trọng?** Một mô hình thật có hàng triệu tham số chứ không phải một. Gradient gom độ dốc theo từng tham số vào một vector duy nhất; vector này chỉ theo hướng loss tăng nhanh nhất. Huấn luyện, gần như lúc nào cũng vậy, là "đi một bước ngược chiều gradient".
 
 **Cần biết trước:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
@@ -18,7 +18,7 @@ Hãy hình dung loss là một vùng đồi núi trải trên mặt phẳng tham
 - **Gradient** gộp chúng lại thành một mũi tên. Mũi tên này chỉ thẳng lên dốc, vuông góc với đường đồng mức bạn đang đứng, và độ dài của nó cho biết đồi dốc đến mức nào.
 - Đi **ngược chiều** gradient là cách xuống dốc nhanh nhất — đó chính là gradient descent.
 
-Phần còn lại của bài biến mỗi câu trong ba câu trên thành một chứng minh ngắn, dùng xuyên suốt ví dụ $$f(x, y) = x^2 + 3y^2$$ (Hình 1).
+Phần còn lại của bài lần lượt chứng minh ngắn gọn từng ý trong ba ý trên, với ví dụ xuyên suốt $$f(x, y) = x^2 + 3y^2$$ (Hình 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 460 285" width="460" role="img" aria-label="Các đường đồng mức của f(x,y)=x^2+3y^2 với các mũi tên gradient vuông góc với đường đồng mức">
@@ -54,7 +54,7 @@ Phần còn lại của bài biến mỗi câu trong ba câu trên thành một 
 <text class="f2" x="293.6" y="65.2" font-size="12" text-anchor="start">∇f(1, 1) = (2, 6)</text>
 <text class="f3" x="262.4" y="124.8" font-size="12" text-anchor="end">−∇f</text>
 </svg>
-<figcaption>Hình 1. Các đường đồng mức của f(x, y) = x² + 3y² (mức 1, 4, 9, 16). Mỗi mũi tên gradient màu cam vuông góc với đường đồng mức của nó và chỉ lên dốc; mũi tên dài hơn ở nơi các đường đồng mức xếp sít nhau hơn. Mũi tên xanh lá −∇f tại (1, 1) là bước đi theo hướng dốc xuống nhất. Các mũi tên được vẽ bằng 0.1 × độ dài thật.</figcaption>
+<figcaption>Hình 1. Các đường đồng mức của f(x, y) = x² + 3y² (mức 1, 4, 9, 16). Mỗi mũi tên gradient màu cam vuông góc với đường đồng mức của nó và chỉ lên dốc; mũi tên dài hơn ở nơi các đường đồng mức xếp sít nhau hơn. Mũi tên xanh lá −∇f tại (1, 1) là bước đi theo hướng dốc xuống nhanh nhất (steepest descent). Các mũi tên được vẽ bằng 0.1 × độ dài thật.</figcaption>
 </figure>
 
 ## Đạo hàm riêng và gradient {#partial-derivatives-and-the-gradient}
@@ -79,7 +79,7 @@ $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x}) \cdot \mathbf{h}.
 $$
 
-Vì sao lại là tích vô hướng? Hãy thực hiện bước dời $$\mathbf{h} = (h_1, h_2)$$ thành hai chặng, mỗi chặng đổi một tọa độ. Chặng thứ nhất chỉ đổi $$x_1$$, một lượng $$h_1$$, nên theo xấp xỉ một biến, $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_1} h_1$$. Chặng thứ hai chỉ đổi $$x_2$$, nên $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_2} h_2$$ (đạo hàm riêng này được lấy tại một điểm chỉ cách $$h_1$$, và với bước nhỏ cùng một hàm $$f$$ trơn thì giá trị gần như không đổi). Cộng hai chặng lại:
+Vì sao lại là tích vô hướng? Hãy thực hiện bước dời $$\mathbf{h} = (h_1, h_2)$$ thành hai chặng, mỗi chặng đổi một tọa độ. Chặng thứ nhất chỉ đổi $$x_1$$, một lượng $$h_1$$, nên theo xấp xỉ một biến, $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_1} h_1$$. Chặng thứ hai chỉ đổi $$x_2$$, nên $$f$$ thay đổi khoảng $$\frac{\partial f}{\partial x_2} h_2$$ (đạo hàm riêng này được lấy tại một điểm chỉ lệch đi $$h_1$$; với bước nhỏ và $$f$$ trơn, giá trị của nó gần như không đổi). Cộng hai chặng lại:
 
 $$
 \Delta f \approx \frac{\partial f}{\partial x_1} h_1 + \frac{\partial f}{\partial x_2} h_2 = \nabla f \cdot \mathbf{h} .
@@ -96,31 +96,31 @@ $$
 
 trong đó $$\theta$$ là góc giữa $$\mathbf{u}$$ và gradient. Chỉ có $$\cos\theta$$ phụ thuộc vào hướng bạn chọn, nên:
 
-- $$\theta = 0$$ ($$\mathbf{u}$$ cùng hướng $$\nabla f$$): độ dốc lớn nhất có thể, $$\lVert \nabla f \rVert$$. Đây là hướng **dốc lên nhất** (steepest ascent), và đây chính là bất đẳng thức Cauchy–Schwarz trong [[Dot Product and Norms]] đang phát huy tác dụng: $$\nabla f \cdot \mathbf{u}$$ không bao giờ vượt quá $$\lVert \nabla f \rVert$$.
-- $$\theta = 180°$$ ($$\mathbf{u}$$ cùng hướng $$-\nabla f$$): độ dốc âm nhất, $$-\lVert \nabla f \rVert$$. Đây là hướng **dốc xuống nhất** (steepest descent), hướng đi của [[Gradient Descent]].
+- $$\theta = 0$$ ($$\mathbf{u}$$ cùng hướng $$\nabla f$$): độ dốc lớn nhất có thể, $$\lVert \nabla f \rVert$$. Đây là hướng **dốc lên nhanh nhất** (steepest ascent), và đây chính là bất đẳng thức Cauchy–Schwarz trong [[Dot Product and Norms]] được áp dụng: $$\nabla f \cdot \mathbf{u}$$ không bao giờ vượt quá $$\lVert \nabla f \rVert$$.
+- $$\theta = 180°$$ ($$\mathbf{u}$$ cùng hướng $$-\nabla f$$): độ dốc âm nhất, $$-\lVert \nabla f \rVert$$. Đây là hướng **dốc xuống nhanh nhất** (steepest descent), hướng đi của [[Gradient Descent]].
 - $$\theta = 90°$$: độ dốc bằng 0. Bạn đang đi dọc theo đường đồng mức.
 
-Tại $$(1, 1)$$: hướng đông cho độ dốc $$(2, 6)\cdot(1, 0) = 2$$, hướng bắc cho 6, đường chéo $$(1, 1)/\sqrt2$$ cho $$(2 + 6)/\sqrt2 \approx 5.66$$, còn hướng gradient cho $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, lớn hơn mọi hướng đơn vị khác. Hướng $$y$$ dốc gấp ba hướng $$x$$, nên gradient chủ yếu nói "đi lên theo $$y$$".
+Tại $$(1, 1)$$: hướng đông cho độ dốc $$(2, 6)\cdot(1, 0) = 2$$, hướng bắc cho 6, đường chéo $$(1, 1)/\sqrt2$$ cho $$(2 + 6)/\sqrt2 \approx 5.66$$, còn hướng gradient cho $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, lớn hơn mọi hướng đơn vị khác. Hướng $$y$$ dốc gấp ba hướng $$x$$, nên gradient chủ yếu bảo ta "đi lên theo $$y$$".
 
 "Dốc nhất" ở đây được tính trên mỗi đơn vị độ dài bước theo chuẩn Euclid (L2). Nếu đo kích thước bước theo cách khác thì hướng dốc nhất cũng đổi theo: với chuẩn L∞ (mỗi tọa độ chỉ được dịch tối đa $$\epsilon$$), bước tốt nhất là $$-\epsilon\, \mathrm{sign}(\nabla f)$$ — một cách để hiểu việc co giãn theo từng tọa độ trong [[Momentum and Adam|Adam]].
 
 ### Vì sao gradient vuông góc với các đường đồng mức {#why-the-gradient-is-perpendicular-to-the-contours}
-Đường đồng mức là một đường cong mà trên đó $$f$$ không đổi. Nếu bạn đi dọc theo nó, $$f$$ không thay đổi, nên độ dốc theo hướng tiếp tuyến $$\mathbf{t}$$ bằng 0. Theo công thức ở trên, $$\nabla f \cdot \mathbf{t} = 0$$: gradient trực giao với mọi hướng dọc theo đường đồng mức. Kiểm tra bằng số: đường đồng mức $$x^2 + 3y^2 = 4$$ tại $$(1, 1)$$ có hướng tiếp tuyến $$(3, -1)$$, và $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓ Điều này cũng giải thích khoảng cách giữa các đường trong Hình 1: ở nơi các đường đồng mức xếp sít nhau, một bước nhỏ đã vượt qua nhiều mức, nên độ dốc $$\lVert \nabla f \rVert$$ lớn.
+Đường đồng mức là một đường cong mà trên đó $$f$$ không đổi. Nếu bạn đi dọc theo nó, $$f$$ không thay đổi, nên độ dốc theo hướng tiếp tuyến $$\mathbf{t}$$ bằng 0. Theo công thức ở trên, $$\nabla f \cdot \mathbf{t} = 0$$: gradient vuông góc với mọi hướng dọc theo đường đồng mức. Kiểm tra bằng số: đường đồng mức $$x^2 + 3y^2 = 4$$ tại $$(1, 1)$$ có hướng tiếp tuyến $$(3, -1)$$, và $$(2, 6) \cdot (3, -1) = 6 - 6 = 0$$. ✓ Điều này cũng giải thích khoảng cách giữa các đường trong Hình 1: ở nơi các đường đồng mức xếp sít nhau, một bước nhỏ đã vượt qua nhiều mức, nên độ dốc $$\lVert \nabla f \rVert$$ lớn.
 
-## Bước ngược chiều gradient {#stepping-against-the-gradient}
+## Đi ngược chiều gradient {#stepping-against-the-gradient}
 Một bước gradient descent với learning rate $$\eta = 0.1$$ từ $$(1, 1)$$: $$(1, 1) - 0.1\,(2, 6) = (0.8, 0.4)$$, và $$f(0.8, 0.4) = 0.64 + 0.48 = 1.12$$, giảm từ $$4$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":2,"b":6,"lr":0.1,"momentum":0,"steps":12,"start":[1,1]}'></div>
-<figcaption>Thử xem: vẫn là f(x, y) = x² + 3y², viết thành ½(2x² + 6y²). Từ (1, 1), mỗi bước là −η∇f, nên mọi đoạn đều rời đường đồng mức của nó theo góc vuông; đoạn đầu tiên đáp xuống (0.8, 0.4) như đã tính ở trên. Bấm vào chỗ xa hơn để bắt đầu từ nơi khác, và đẩy η vượt quá 1/3 để thấy hiện tượng vọt quá được mô tả bên dưới.</figcaption>
+<figcaption>Thử xem: vẫn là f(x, y) = x² + 3y², viết thành ½(2x² + 6y²). Từ (1, 1), mỗi bước là −η∇f, nên mọi đoạn đều rời đường đồng mức của nó theo góc vuông; đoạn đầu tiên đáp xuống (0.8, 0.4) như đã tính ở trên. Bấm vào chỗ xa hơn để bắt đầu từ nơi khác, và đẩy η vượt quá 1/3 để thấy hiện tượng vọt quá (overshooting) được mô tả bên dưới.</figcaption>
 </figure>
 
-Gradient là một hướng cục bộ, không phải một đích đến. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu nói "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$ — vọt quá. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp lớn dần thay vì nhỏ lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thuần túy đi zig-zag; các trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] làm rõ điều này một cách chính xác.
+Gradient là một hướng cục bộ, không phải một đích đến. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu bảo ta "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$ — vọt quá. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp (iterate) lớn dần thay vì co lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thông thường đi zig-zag; trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] giải thích chính xác điều này.
 
 Vì cùng lý do đó, đơn vị và thang đo rất quan trọng. Nếu một đặc trưng tính bằng mét còn một đặc trưng khác tính bằng milimét, gradient sẽ bị một tọa độ lấn át và các đường đồng mức là những elip dài và hẹp. Chuẩn hóa đầu vào làm các đường đồng mức tròn hơn.
 
-## Chứng minh gradient của bình phương tối thiểu {#the-least-squares-gradient-derived}
-Sai số bình phương trung bình trong [[Linear Regression]]: ma trận dữ liệu $$X$$ có mỗi hàng là một mẫu ($$\mathbf{x}_i^\top$$, với các phần tử $$x_{ij}$$), giá trị đích là $$\mathbf{y}$$, và trọng số là $$\mathbf{w}$$. Định nghĩa phần dư (residual) $$r_i = \mathbf{x}_i^\top \mathbf{w} - y_i$$ (dự đoán trừ giá trị đích). Khi đó
+## Tính gradient của bình phương tối thiểu {#the-least-squares-gradient-derived}
+Xét sai số bình phương trung bình (mean squared error) trong [[Linear Regression]]: ma trận dữ liệu $$X$$ có mỗi hàng là một mẫu ($$\mathbf{x}_i^\top$$, với các phần tử $$x_{ij}$$), giá trị đích là $$\mathbf{y}$$, và trọng số là $$\mathbf{w}$$. Định nghĩa phần dư (residual) $$r_i = \mathbf{x}_i^\top \mathbf{w} - y_i$$ (dự đoán trừ giá trị đích). Khi đó
 
 $$
 L(\mathbf{w}) = \frac1n \sum_{i=1}^{n} r_i^2 .
@@ -138,9 +138,9 @@ $$
 \nabla_{\mathbf{w}} L = \frac{2}{n} X^\top (X\mathbf{w} - \mathbf{y}).
 $$
 
-Nói bằng lời: các phần dư được gửi ngược trở lại qua các đặc trưng. Một trọng số nhận gradient lớn khi đặc trưng của nó lớn đúng ở những chỗ sai số lớn. Kích thước cũng khớp: $$X^\top$$ có kích thước $$d \times n$$ và $$\mathbf{r}$$ có $$n$$ phần tử, nên gradient có $$d$$ phần tử, giống $$\mathbf{w}$$. (Gradient luôn có cùng shape với đại lượng mà ta lấy đạo hàm theo — một cách kiểm tra nhanh rất tiện.) Với con số cụ thể: các điểm $$(0, 1), (1, 2), (2, 4)$$, các hàng $$\mathbf{x}_i = (1, x_i)$$ (số 1 nhân với hệ số chặn), và $$\mathbf{w} = (0, 0)$$ cho $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ và $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Cả hai đều âm: hãy tăng hệ số chặn và độ dốc. (Tập dữ liệu này xuất hiện lại trong [[Jacobian, Hessian and Matrix Calculus]], nơi cùng gradient này được suy ra từ một đẳng thức ma trận rồi cho bằng 0.)
+Nói bằng lời: các phần dư được gửi ngược trở lại qua các đặc trưng. Một trọng số nhận gradient lớn khi đặc trưng của nó lớn đúng ở những chỗ sai số lớn. Kích thước cũng khớp: $$X^\top$$ có kích thước $$d \times n$$ và $$\mathbf{r}$$ có $$n$$ phần tử, nên gradient có $$d$$ phần tử, giống $$\mathbf{w}$$. (Gradient luôn có cùng kích thước (shape) với biến mà ta lấy đạo hàm theo — một cách kiểm tra nhanh rất tiện.) Với con số cụ thể: các điểm $$(0, 1), (1, 2), (2, 4)$$, các hàng $$\mathbf{x}_i = (1, x_i)$$ (số 1 nhân với hệ số chặn), và $$\mathbf{w} = (0, 0)$$ cho $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ và $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Cả hai đều âm: hãy tăng hệ số chặn và độ dốc. (Tập dữ liệu này xuất hiện lại trong [[Jacobian, Hessian and Matrix Calculus]], nơi cùng gradient này được suy ra từ một đẳng thức ma trận rồi cho bằng 0.)
 
-Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán cân nặng của một con chim cánh cụt từ hai số đo, cả hai đều tính bằng milimét, và hóa ra như vậy đã đủ để gặp vấn đề thang đo của mục trước.
+Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán cân nặng của một con chim cánh cụt từ hai số đo, cả hai đều tính bằng milimét, và chỉ như vậy đã đủ để gặp vấn đề thang đo ở mục trước.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradients-penguins.png" alt="Ba ô hình. a: các đường đồng mức của sai số bình phương trung bình theo hai trọng số, một trọng số cho mỗi milimét chiều dài vây và một cho mỗi milimét độ sâu mỏ, tạo thành một thung lũng rất hẹp, gần như thẳng đứng quanh điểm cực tiểu (dấu chữ thập đen); các mũi tên màu cam cho hướng gradient tại bốn điểm, mỗi mũi tên cắt các đường đồng mức theo góc vuông; một đường gradient descent màu xanh dương đi zig-zag sang trái sang phải qua thung lũng và bò chậm xuống dọc theo nó. b: độ dốc của loss theo một hướng đơn vị, vẽ theo góc giữa hướng đó và gradient; 24 phép đo sai phân hữu hạn màu cam nằm đúng trên đường cosin màu đen, cao nhất tại 0 độ, bằng 0 tại 90 và 270, thấp nhất tại 180. c: phần loss vượt trên giá trị cực tiểu, theo thang log, theo số bước gradient descent; lần chạy với đặc trưng đã chuẩn hóa giảm xuống dưới 10 mũ trừ 8 chỉ trong khoảng 15 bước, còn lần chạy với đơn vị gốc giảm theo một đường thẳng chậm và cần khoảng 250 bước để đạt 10 mũ trừ 6." loading="lazy">
@@ -152,10 +152,10 @@ Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán câ
 - [[Gradient Descent]] lặp lại $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] ước lượng $$\nabla L$$ từ một mini-batch.
 - [[Backpropagation]] là cách hiệu quả để có $$\nabla L$$ cho mọi trọng số của một mạng cùng lúc, nhờ [[Chain Rule|quy tắc chuỗi]].
 - [[Jacobian, Hessian and Matrix Calculus]]: xếp chồng gradient của nhiều đầu ra thành ma trận Jacobian; lấy gradient của gradient để có ma trận Hessian (độ cong).
-- [[Momentum and Adam]] biến đổi gradient thô (lấy trung bình, co giãn từng tọa độ) trước khi bước; [[Convexity]] cho biết khi nào đi theo gradient chắc chắn tìm được điểm cực tiểu.
+- [[Momentum and Adam]] biến đổi gradient thô (lấy trung bình, co giãn từng tọa độ) trước khi cập nhật; [[Convexity]] cho biết khi nào đi theo gradient chắc chắn tìm được điểm cực tiểu.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 5 (Vector Calculus), mục 5.2 (đạo hàm riêng và gradient) và 5.3 (gradient của hàm có giá trị vector).
-- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.
+- [CS229](https://cs229.stanford.edu/): tài liệu bài giảng chính (lecture notes), chương 1 về hồi quy tuyến tính và phép cập nhật LMS / gradient descent.
 - [CS229 cheatsheets](https://stanford.edu/~shervine/teaching/cs-229/): "Linear algebra and calculus refresher", phần giải tích ma trận (gradient, Hessian).
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 4, mục 4.3 (Gradient-Based Optimization).

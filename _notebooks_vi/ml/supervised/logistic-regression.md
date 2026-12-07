@@ -6,16 +6,16 @@ order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
 ---
-> **Vì sao quan trọng?** Phần lớn các câu hỏi có/không trong học máy (thư rác hay không, người dùng có nhấp hay không, token tiếp theo có phải là "the" hay không) cần một *xác suất*, chứ không chỉ một nhãn. Hồi quy logistic là mô hình đơn giản nhất cho ra một xác suất: một điểm số tuyến tính được "nén" qua hàm sigmoid, và được huấn luyện bằng cross-entropy. Nó cũng chính là một nơ-ron đơn lẻ trong mạng nơ-ron.
+> **Vì sao quan trọng?** Phần lớn các câu hỏi có/không trong học máy (thư rác hay không, người dùng có nhấp hay không, token tiếp theo có phải là "the" hay không) cần một *xác suất*, chứ không chỉ một nhãn. Logistic regression (hồi quy logistic) là mô hình đơn giản nhất cho ra một xác suất: một điểm số tuyến tính được "nén" qua hàm sigmoid, và được huấn luyện bằng cross-entropy. Nó cũng chính là một nơ-ron đơn lẻ trong mạng nơ-ron.
 
 **Cần biết trước:** [[Dot Product and Norms]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Softmax]] · [[Neural Networks]] · [[Support Vector Machines]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## Từ điểm số đến xác suất {#from-a-score-to-a-probability}
 
-Tính một điểm số như trong [[Linear Regression|hồi quy tuyến tính]]: số dương lớn nghĩa là "chắc chắn thuộc lớp 1", số âm lớn nghĩa là "chắc chắn thuộc lớp 0". Điểm số có thể là bất kỳ số thực nào, còn xác suất thì phải nằm trong $$[0, 1]$$, nên ta cho điểm số đi qua một hàm nén hình chữ S, gọi là **sigmoid**. Tập các đầu vào có điểm số đúng bằng 0 (xác suất 0.5) là một đường thẳng (một siêu phẳng): đó là **biên quyết định** (decision boundary).
+Tính một điểm số như trong [[Linear Regression|linear regression]]: số dương lớn nghĩa là "chắc chắn thuộc lớp 1", số âm lớn nghĩa là "chắc chắn thuộc lớp 0". Điểm số có thể là bất kỳ số thực nào, còn xác suất thì phải nằm trong $$[0, 1]$$, nên ta cho điểm số đi qua một hàm nén hình chữ S, gọi là **sigmoid**. Tập các đầu vào có điểm số đúng bằng 0 (xác suất 0.5) là một đường thẳng (một siêu phẳng): đó là **biên quyết định** (decision boundary).
 
-**Mô hình.** Với đầu vào $$x$$ (có $$x_0 = 1$$ cho hệ số bias) và nhãn $$y \in \{0, 1\}$$,
+**Mô hình.** Với đầu vào $$x$$ (có $$x_0 = 1$$ ứng với hệ số chặn, hay bias) và nhãn $$y \in \{0, 1\}$$,
 
 $$
 z = \theta^\top x, \qquad p = P(y = 1 \mid x) = \sigma(z) = \frac{1}{1 + e^{-z}}.
@@ -103,7 +103,7 @@ $$
 P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0},
 $$
 
-trong đó $$\pi_k$$ là xác suất tiên nghiệm (prior) của các lớp (chia cả tử và mẫu cho tử số là thấy ngay). Như vậy xác suất hậu nghiệm (posterior) thật *luôn luôn* là sigmoid của log-odds $$a(x)$$. Hồi quy logistic chỉ đặt thêm một giả định: $$a(x)$$ tuyến tính theo $$x$$. Ví dụ, giả định này đúng hoàn toàn khi cả hai lớp đều có phân phối Gauss với cùng một ma trận hiệp phương sai: các số hạng bậc hai trong log-mật độ của hai lớp triệt tiêu nhau và chỉ còn lại một số hạng tuyến tính.
+trong đó $$\pi_k$$ là xác suất tiên nghiệm (prior) của các lớp (chia cả tử và mẫu cho tử số là thấy ngay). Như vậy xác suất hậu nghiệm (posterior) thật *luôn luôn* là sigmoid của log-odds $$a(x)$$. Logistic regression chỉ đặt thêm một giả định: $$a(x)$$ tuyến tính theo $$x$$. Ví dụ, giả định này đúng hoàn toàn khi cả hai lớp đều có phân phối Gauss với cùng một ma trận hiệp phương sai: các số hạng bậc hai trong log-mật độ của hai lớp triệt tiêu nhau và chỉ còn lại một số hạng tuyến tính.
 
 ## Cross-entropy từ hàm hợp lý Bernoulli {#cross-entropy-from-the-bernoulli-likelihood}
 
@@ -117,7 +117,7 @@ Nó gần bằng 0 khi mô hình gán cho nhãn đúng một xác suất gần 1
 
 ## Gradient, từng bước một {#the-gradient-step-by-step}
 
-Xét một mẫu và đi theo [[Chain Rule|quy tắc chuỗi]] qua chuỗi $$\theta \to z \to p \to \ell$$:
+Xét một mẫu và áp dụng [[Chain Rule|quy tắc chuỗi]] dọc theo $$\theta \to z \to p \to \ell$$:
 
 $$
 \frac{\partial \ell}{\partial \theta} = \frac{\partial \ell}{\partial p} \cdot \frac{dp}{dz} \cdot \frac{\partial z}{\partial \theta}.
@@ -143,7 +143,7 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-"Sai số nhân đầu vào" — cùng dạng với gradient của hồi quy tuyến tính. Một cách kiểm tra nhanh hơn: thay $$p = \sigma(z)$$ vào loss, ta được $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$. (Dạng này không bao giờ phải tính $$\log p$$, đại lượng vốn sẽ bị tràn dưới (underflow) khi $$z$$ âm rất lớn; đây chính là cách các hàm gộp "BCE with logits" trong các library cài đặt.) Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
+"Sai số nhân đầu vào" — cùng dạng với gradient của linear regression. Một cách kiểm tra nhanh hơn: thay $$p = \sigma(z)$$ vào loss, ta được $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$. (Dạng này không bao giờ phải tính $$\log p$$, đại lượng dễ bị tràn dưới (underflow) khi $$z$$ âm rất lớn; các hàm gộp "BCE with logits" trong thư viện được cài đặt đúng theo cách này.) Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
 
 **Vì sao sự triệt tiêu này quan trọng.** Sigmoid phẳng ở hai đầu: $$p(1 - p)$$ rất nhỏ khi $$p$$ gần 0 hoặc gần 1. Nếu ta dùng sai số bình phương $$(p - y)^2$$ trên xác suất, gradient theo $$z$$ sẽ là $$2(p - y)\,p(1 - p)$$ và vẫn mang thừa số nhỏ đó. Với một dự đoán sai mà rất tự tin, $$p = 0.01$$ trong khi $$y = 1$$, gradient này là $$-0.0196$$, còn cross-entropy cho $$p - y = -0.99$$, lớn hơn năm mươi lần. Hàm log trong cross-entropy bù trừ đúng phần phẳng của sigmoid, nhờ vậy mô hình học nhanh nhất từ chính những lỗi mà nó tự tin nhất ([[Loss Functions]]).
 
@@ -166,35 +166,35 @@ Giờ $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ và $$p = \sigma(0.823) 
 
 ## Hàm lồi, nên gradient descent tìm được nghiệm tối ưu {#convex-so-gradient-descent-finds-the-optimum}
 
-Lấy đạo hàm thêm một lần nữa của gradient $$(\sigma(\theta^\top x) - y)\,x$$: chỉ có $$\sigma$$ phụ thuộc vào $$\theta$$, nên mỗi mẫu đóng góp $$p(1 - p)\, x x^\top$$ vào ma trận [[Hessian]]:
+Lấy đạo hàm của gradient thêm một lần nữa $$(\sigma(\theta^\top x) - y)\,x$$: chỉ có $$\sigma$$ phụ thuộc vào $$\theta$$, nên mỗi mẫu đóng góp $$p(1 - p)\, x x^\top$$ vào ma trận [[Hessian]]:
 
 $$
 H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
 $$
 
-Với mọi hướng $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, nên loss là hàm [[Convexity|lồi]] theo $$\theta$$: không có cực tiểu địa phương xấu nào. Bài toán không có nghiệm dạng đóng (cho $$X^\top(p - y) = 0$$ ta được các phương trình phi tuyến theo $$\theta$$), nhưng [[Gradient Descent]] vẫn đến được cực tiểu toàn cục. Vì $$p(1 - p) \le \tfrac14$$, độ cong không bao giờ lớn hơn độ cong của hàm bậc hai cố định có Hessian $$\frac{1}{4n} X^\top X$$, nên một learning rate nhỏ hơn $$2$$ chia cho trị riêng lớn nhất của ma trận đó là an toàn (xem [[Gradient Descent]]). Các bộ giải cổ điển thì dùng phương pháp Newton, $$\theta \leftarrow \theta - H^{-1}\nabla$$; mỗi bước Newton giải một bài toán bình phương tối thiểu có trọng số $$S$$, vì thế nó còn được gọi là bình phương tối thiểu có trọng số lặp lại (iteratively reweighted least squares).
+Với mọi hướng $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, nên loss là hàm [[Convexity|lồi]] theo $$\theta$$: không có cực tiểu cục bộ xấu nào. Bài toán không có nghiệm dạng đóng (cho $$X^\top(p - y) = 0$$ ta được các phương trình phi tuyến theo $$\theta$$), nhưng [[Gradient Descent]] vẫn đến được cực tiểu toàn cục. Vì $$p(1 - p) \le \tfrac14$$, độ cong không bao giờ lớn hơn độ cong của hàm bậc hai cố định có Hessian $$\frac{1}{4n} X^\top X$$, nên một learning rate nhỏ hơn $$2$$ chia cho trị riêng lớn nhất của ma trận đó là an toàn (xem [[Gradient Descent]]). Các bộ giải cổ điển thì dùng phương pháp Newton, $$\theta \leftarrow \theta - H^{-1}\nabla$$; mỗi bước Newton giải một bài toán bình phương tối thiểu có trọng số $$S$$, vì thế cách làm này còn có tên là iteratively reweighted least squares (bình phương tối thiểu có trọng số lặp lại).
 
-Có một ngoại lệ: nếu các lớp tách được hoàn toàn, sẽ không có cực tiểu hữu hạn. Phóng to $$\theta$$ giữ nguyên vị trí của biên nhưng làm mọi dự đoán tự tin hơn, nên loss cứ giảm mãi khi $$\lVert \theta \rVert \to \infty$$ và các trọng số tăng không giới hạn. [[Regularization|Chính quy hóa]] giúp lấy lại một nghiệm tối ưu hữu hạn.
+Có một ngoại lệ: nếu các lớp tách được hoàn toàn, sẽ không có cực tiểu hữu hạn. Nhân $$\theta$$ với một số lớn thì biên vẫn nằm yên chỗ cũ nhưng mọi dự đoán đều tự tin hơn, nên loss cứ giảm mãi khi $$\lVert \theta \rVert \to \infty$$ và các trọng số tăng không giới hạn. [[Regularization|Chính quy hóa]] giúp lấy lại một nghiệm tối ưu hữu hạn.
 
-Hình 3 chạy tất cả những điều trên với dữ liệu thật: các xác suất mà mô hình đưa ra, liệu có thể tin chúng như những xác suất thật hay không, và chuyện gì xảy ra khi các lớp tách được.
+Hình 3 đưa tất cả những điều trên vào dữ liệu thật: các xác suất mà mô hình đưa ra, có thể tin chúng như xác suất thật hay không, và chuyện gì xảy ra khi các lớp tách được hoàn toàn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Ba ô hình. a: 333 con chim cánh cụt vẽ theo khối lượng cơ thể (trục x, kg) và độ sâu mỏ (trục y, mm), con cái màu cam và con đực màu xanh dương, chia thành hai cụm (Adelie và Chinstrap ở góc trên bên trái, Gentoo ở góc dưới bên phải); một đường chéo liền có hệ số góc âm đánh dấu p = 0.5 và hai đường nét đứt song song đánh dấu p = 0.1 và p = 0.9, tách hai giới tính trong cả hai cụm. b: biểu đồ độ tin cậy; trục x là xác suất dự đoán trên dữ liệu giữ lại, trục y là tỉ lệ chim cánh cụt thực sự là con đực, mười khoảng chia có thanh sai số nằm sát đường chéo, với 110 và 112 con ở hai khoảng ngoài cùng và 7 đến 23 con ở các khoảng giữa. c: chuẩn L2 của trọng số theo số bước gradient descent trên trục log từ 1 đến 100000, cho một bài toán tách được; không có phạt (màu đỏ) thì chuẩn cứ tăng lên đến khoảng 23, có phạt L2 (màu xanh dương) thì nó chững lại gần 3.2 sau khoảng 100 bước." loading="lazy">
-<figcaption>Hình 3. Hồi quy logistic trên 333 con chim cánh cụt Palmer, khớp bằng gradient descent trên log-loss trung bình với các đặc trưng đã chuẩn hóa. (a) Dự đoán giới tính (đực = 1) từ khối lượng cơ thể và độ sâu mỏ trên cả ba loài: biên p = 0.5 là một đường thẳng, và dải nằm giữa p = 0.1 và p = 0.9 là vùng mô hình không chắc chắn; 89% số chim nằm đúng phía. (b) Độ hiệu chuẩn (calibration) của các xác suất trên dữ liệu giữ lại, lấy từ cross-validation 10 phần: trong số những con được gán p ≈ 0.75, khoảng 76% là con đực; các khoảng chia bám theo đường chéo, các khoảng nhỏ ở giữa (7 đến 23 con) dao động trong mức mà kích thước của chúng cho phép, và độ lệch trung bình là 0.03; có thể đọc các xác suất của mô hình như tần suất, và đó đúng là điều log-loss khuyến khích. (c) Adelie với Gentoo theo chiều dài và độ sâu mỏ, một cặp tách được hoàn toàn (n = 274). Không có phạt, gradient descent không bao giờ dừng: sau 100,000 bước, chuẩn của trọng số là 23.5 và vẫn đang tăng, trong khi loss đã xuống 0.0004. Phạt L2 với λ = 0.01 cho một nghiệm tối ưu hữu hạn với chuẩn 3.2.
+<figcaption>Hình 3. Logistic regression trên 333 con chim cánh cụt Palmer, khớp bằng gradient descent trên log-loss trung bình với các đặc trưng đã chuẩn hóa. (a) Dự đoán giới tính (đực = 1) từ khối lượng cơ thể và độ sâu mỏ trên cả ba loài: biên p = 0.5 là một đường thẳng, và dải nằm giữa p = 0.1 và p = 0.9 là vùng mô hình không chắc chắn; 89% số chim nằm đúng phía. (b) Độ hiệu chuẩn (calibration) của các xác suất trên dữ liệu giữ lại, lấy từ 10-fold cross-validation: trong số những con được gán p ≈ 0.75, khoảng 76% là con đực; các khoảng chia bám theo đường chéo, các khoảng nhỏ ở giữa (7 đến 23 con) dao động trong phạm vi bình thường với số mẫu ít như vậy, và độ lệch trung bình là 0.03; có thể đọc các xác suất của mô hình như tần suất, và đó đúng là điều log-loss khuyến khích. (c) Adelie với Gentoo theo chiều dài và độ sâu mỏ, một cặp tách được hoàn toàn (n = 274). Không có phạt, gradient descent không bao giờ dừng: sau 100,000 bước, chuẩn của trọng số là 23.5 và vẫn đang tăng, trong khi loss đã xuống 0.0004. Phạt L2 với λ = 0.01 cho một nghiệm tối ưu hữu hạn với chuẩn 3.2.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Một nơ-ron, nhiều hậu duệ {#one-neuron-many-descendants}
 
 - [[Softmax]] tổng quát hóa sigmoid cho $$K$$ lớp; khi chỉ có hai lớp, softmax chính là sigmoid của hiệu hai điểm số.
-- [[Neural Networks]]: một nơ-ron đơn với hàm sigmoid là hồi quy logistic; một mạng nơ-ron là hồi quy logistic trên các đặc trưng được học ra.
+- [[Neural Networks]]: một nơ-ron đơn với hàm sigmoid chính là logistic regression; một mạng nơ-ron là logistic regression trên các đặc trưng mà nó tự học ra.
 - [[Support Vector Machines]] dùng cùng một biên tuyến tính nhưng với hinge loss, loại loss chỉ quan tâm đến lề (margin).
 - [[Language Models]] và [[Attention]] dựa trên cùng một khuôn mẫu "tính điểm số, rồi chuẩn hóa thành xác suất".
-- Các bộ phân loại nhị phân ở khắp nơi (dự đoán lượt nhấp, điểm rủi ro y khoa) vẫn thường là hồi quy logistic, vì các trọng số dễ diễn giải dưới dạng log-odds.
+- Các bộ phân loại nhị phân ở khắp nơi (dự đoán lượt nhấp, điểm rủi ro y khoa) vẫn thường là logistic regression, vì các trọng số dễ diễn giải dưới dạng log-odds.
 
 ## Tìm hiểu thêm {#learn-more}
 
 - [CS229 main lecture notes](https://cs229.stanford.edu/): phần "Classification and logistic regression" (sigmoid, hàm hợp lý, gradient ascent, phương pháp Newton).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 4 "Classification", mục 4.3 "Logistic Regression".
-- [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, quyển 1): chương về hồi quy logistic (trường hợp nhị phân, MLE, chính quy hóa).
-- [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): sigmoid và hồi quy logistic gói gọn trong vài dòng.
+- [Probabilistic Machine Learning](https://probml.github.io/pml-book/) (Murphy, quyển 1): chương về logistic regression (trường hợp nhị phân, MLE, chính quy hóa).
+- [CS229 supervised learning cheatsheet](https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-supervised-learning): sigmoid và logistic regression gói gọn trong vài dòng.

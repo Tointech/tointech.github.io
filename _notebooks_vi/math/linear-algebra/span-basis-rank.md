@@ -6,7 +6,7 @@ order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]
 ---
-> **Vì sao quan trọng?** Một ma trận hay một tập dữ liệu có thể có hàng nghìn cột nhưng chỉ có một số ít hướng thực sự độc lập. Hạng (rank) đếm số hướng đó. Nó quyết định một hệ phương trình tuyến tính có nghiệm duy nhất hay không, giải thích vì sao hồi quy với các đặc trưng cộng tuyến có vô số nghiệm, và vì sao các kỹ thuật hạng thấp như LoRA có thể fine-tuning một mô hình lớn chỉ với một phần rất nhỏ số tham số của nó.
+> **Vì sao quan trọng?** Một ma trận hay một tập dữ liệu có thể có hàng nghìn cột nhưng chỉ có một số ít hướng thực sự độc lập. Hạng (rank) đếm số hướng đó. Nó quyết định một hệ phương trình tuyến tính có nghiệm duy nhất hay không, giải thích vì sao hồi quy với các đặc trưng cộng tuyến có vô số nghiệm, và vì sao các kỹ thuật hạng thấp (low-rank) như LoRA có thể fine-tune một mô hình lớn chỉ với một phần rất nhỏ số tham số của nó.
 
 **Cần biết trước:** [[Vectors]] · [[Matrices]]<br>**Đọc tiếp:** [[Eigenvalues and Eigenvectors]] · [[Singular Value Decomposition]] · [[PCA]]
 {: .nb-path}
@@ -60,7 +60,7 @@ Không gian sinh luôn là một **không gian con** (subspace): nó chứa $$\m
 
 ## Độc lập tuyến tính: không có vector "đi nhờ" {#linear-independence-no-passengers}
 
-Sự khác nhau giữa hai hình là có một vector bị thừa hay không. Các vector $$\mathbf{v}_1, \dots, \mathbf{v}_k$$ là **độc lập tuyến tính** (linearly independent) nếu tổ hợp duy nhất cho ra vector không là tổ hợp tầm thường:
+Sự khác nhau giữa hai hình là có một vector bị thừa hay không. Các vector $$\mathbf{v}_1, \dots, \mathbf{v}_k$$ là **độc lập tuyến tính** (linearly independent) nếu tổ hợp duy nhất cho ra vector không là tổ hợp tầm thường (mọi hệ số bằng 0):
 
 $$
 c_1 \mathbf{v}_1 + \dots + c_k \mathbf{v}_k = \mathbf{0} \quad \Rightarrow \quad c_1 = \dots = c_k = 0 .
@@ -80,9 +80,9 @@ Vì sao tính độc lập quan trọng: nó làm cho tọa độ là **duy nh�
 
 ## Cơ sở, số chiều và tọa độ {#basis-dimension-and-coordinates}
 
-Một **cơ sở** (basis) của một không gian con là một tập vector vừa sinh ra không gian đó vừa độc lập tuyến tính. Nói cách khác, đó là một tập sinh không có vector "đi nhờ", hay một tập độc lập không thể thêm vector nào nữa. Mọi cơ sở của cùng một không gian con đều có cùng số vector; con số đó là **số chiều** (dimension) của nó. Mặt phẳng trong Hình 1 có số chiều 2 (cơ sở $$\mathbf{a}, \mathbf{b}$$), đường thẳng có số chiều 1 (cơ sở $$\mathbf{c}$$).
+Một **cơ sở** (basis) của một không gian con là một tập vector vừa sinh ra không gian đó vừa độc lập tuyến tính. Nói cách khác, đó là một tập sinh không có vector "đi nhờ", hay một tập độc lập không thể thêm vector nào mà vẫn độc lập. Mọi cơ sở của cùng một không gian con đều có cùng số vector; con số đó là **số chiều** (dimension) của nó. Mặt phẳng trong Hình 1 có số chiều 2 (cơ sở $$\mathbf{a}, \mathbf{b}$$), đường thẳng có số chiều 1 (cơ sở $$\mathbf{c}$$).
 
-Cơ sở chính tắc $$\mathbf{e}_1 = (1, 0), \mathbf{e}_2 = (0, 1)$$ chỉ là một lựa chọn. Hãy lấy thay vào đó $$\mathbf{b}_1 = (1, 1)$$ và $$\mathbf{b}_2 = (1, -1)$$. Điểm $$\mathbf{x} = (3, 1)$$ có tọa độ chính tắc $$(3, 1)$$, nhưng trong cơ sở mới ta cần tìm $$c_1, c_2$$ sao cho $$c_1 \mathbf{b}_1 + c_2 \mathbf{b}_2 = \mathbf{x}$$:
+Cơ sở chính tắc $$\mathbf{e}_1 = (1, 0), \mathbf{e}_2 = (0, 1)$$ chỉ là một lựa chọn. Thay vào đó, hãy lấy $$\mathbf{b}_1 = (1, 1)$$ và $$\mathbf{b}_2 = (1, -1)$$. Điểm $$\mathbf{x} = (3, 1)$$ có tọa độ chính tắc $$(3, 1)$$, nhưng trong cơ sở mới ta cần tìm $$c_1, c_2$$ sao cho $$c_1 \mathbf{b}_1 + c_2 \mathbf{b}_2 = \mathbf{x}$$:
 
 $$
 c_1 + c_2 = 3, \quad c_1 - c_2 = 1 \quad \Rightarrow \quad c_1 = 2, \ c_2 = 1 .
@@ -90,7 +90,7 @@ $$
 
 Kiểm tra: $$2(1, 1) + 1(1, -1) = (3, 1)$$. ✓ Dưới dạng ma trận, với các vector cơ sở là các cột của $$B$$, ta có $$\mathbf{x} = B\mathbf{c}$$, nên tọa độ mới là $$\mathbf{c} = B^{-1}\mathbf{x}$$. Đây là một phép **đổi cơ sở** (change of basis). Điểm không hề di chuyển; chỉ có cách mô tả nó thay đổi.
 
-Có hai trường hợp đặc biệt xuất hiện liên tục.
+Có hai trường hợp đặc biệt rất hay gặp.
 
 - **Cơ sở trực chuẩn.** Nếu các vector cơ sở có độ dài đơn vị và đôi một vuông góc, thì $$B^{-1} = B^\top$$ và mỗi tọa độ chỉ là một [[Dot Product|tích vô hướng]], $$c_i = \mathbf{b}_i^\top \mathbf{x}$$. Hai vector $$\mathbf{b}_1, \mathbf{b}_2$$ của ta trở thành trực chuẩn sau khi chia cho $$\sqrt2$$.
 - **Cơ sở riêng.** Trong một cơ sở gồm các [[Eigenvectors|vector riêng]] của ma trận $$A$$, áp $$A$$ chỉ đơn giản là co giãn từng tọa độ. Chọn đúng cơ sở là cách mà [[Eigenvalues and Eigenvectors]], [[Singular Value Decomposition|SVD]] và [[PCA]] biến những bài toán khó thành đơn giản.
@@ -103,7 +103,7 @@ $$
 \operatorname{rank}(A) = \text{number of independent columns} = \dim(\text{column space}) .
 $$
 
-Tức là hạng bằng số cột độc lập tuyến tính. Một sự thật đáng chú ý: số **hàng** độc lập tuyến tính cũng đúng bằng con số đó. Vậy $$\operatorname{rank}(A) \le \min(m, n)$$, và một ma trận có **hạng đầy đủ** (full rank) khi dấu bằng xảy ra.
+Tức là hạng bằng số cột độc lập tuyến tính. Một điều đáng chú ý: số **hàng** độc lập tuyến tính cũng đúng bằng con số đó. Vậy $$\operatorname{rank}(A) \le \min(m, n)$$, và một ma trận có **hạng đầy đủ** (full rank) khi dấu bằng xảy ra.
 
 ### Tìm hạng bằng phép khử {#rank-by-elimination}
 
@@ -113,7 +113,7 @@ $$
 A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 0 & 1 \end{bmatrix} .
 $$
 
-Các phép biến đổi hàng (trừ một hàng cho bội của một hàng khác) không làm thay đổi việc tổ hợp cột nào triệt tiêu, nên chúng giữ nguyên hạng. Lấy hàng 2 trừ 2 lần hàng 1, và hàng 3 trừ hàng 1:
+Các phép biến đổi hàng (trừ một hàng cho bội của một hàng khác) không làm thay đổi việc tổ hợp nào của các cột bằng vector không, nên chúng giữ nguyên hạng. Lấy hàng 2 trừ 2 lần hàng 1, và hàng 3 trừ hàng 1:
 
 $$
 \begin{bmatrix} 1 & 2 & 3 \\ 0 & 0 & 0 \\ 0 & -2 & -2 \end{bmatrix} .
@@ -143,7 +143,7 @@ $$
 \operatorname{rank}(A) + \dim(\text{null space of } A) = n .
 $$
 
-Nói bằng lời: mỗi trong $$n$$ chiều đầu vào hoặc sống sót thành một hướng đầu ra, hoặc bị nghiền về 0. Với $$A$$ của ta: $$2 + 1 = 3$$.
+Nói bằng lời: mỗi chiều trong $$n$$ chiều đầu vào hoặc được giữ lại thành một hướng đầu ra, hoặc bị ép về 0. Với $$A$$ của ta: $$2 + 1 = 3$$.
 
 Điều này phân loại được mọi hệ tuyến tính $$A\mathbf{x} = \mathbf{b}$$:
 
@@ -153,7 +153,7 @@ Nói bằng lời: mỗi trong $$n$$ chiều đầu vào hoặc sống sót thà
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[1,2],[0.5,1]],"x":[2,-1],"show_eigen":true}'></div>
-<figcaption>Thử xem: ma trận có các cột (1, 0.5) và (2, 1) có hai cột song song, nên hạng bằng 1. Toàn bộ lưới sụp xuống đường thẳng đi qua (1, 0.5), hình vuông đơn vị bị ép thành một đoạn thẳng dẹt, và det A = 0. Điểm được đánh dấu x = (2, −1) sinh ra không gian null: nó rơi vào gốc tọa độ (trị riêng 0). Nhích nhẹ bất kỳ phần tử nào và hạng nhảy trở lại 2: với số dấu phẩy động, việc thiếu hạng chính xác rất mong manh.</figcaption>
+<figcaption>Thử xem: ma trận có các cột (1, 0.5) và (2, 1) có hai cột song song, nên hạng bằng 1. Toàn bộ lưới sụp xuống đường thẳng đi qua (1, 0.5), hình vuông đơn vị bị ép thành một đoạn thẳng dẹt, và det A = 0. Điểm được đánh dấu x = (2, −1) sinh ra không gian null: nó rơi vào gốc tọa độ (trị riêng 0). Chỉ cần nhích nhẹ một phần tử bất kỳ, hạng sẽ nhảy lại về 2: với số dấu phẩy động, trạng thái thiếu hạng chính xác rất dễ bị phá vỡ.</figcaption>
 </figure>
 
 ## Đặc trưng cộng tuyến trong hồi quy tuyến tính {#collinear-features-in-linear-regression}
@@ -166,19 +166,19 @@ $$
 X = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \\ 2 & 1 & 3 \end{bmatrix}, \qquad X^\top X = \begin{bmatrix} 6 & 3 & 9 \\ 3 & 3 & 6 \\ 9 & 6 & 15 \end{bmatrix} .
 $$
 
-$$X$$ có hạng 2, nên ma trận $$3 \times 3$$ $$X^\top X$$ có hạng 2 và định thức bằng 0. Giả sử mục tiêu là $$y = x_1 + x_2$$. Khi đó $$\mathbf{w} = (1, 1, 0)$$ khớp hoàn hảo, nhưng $$(0, 0, 1)$$ cũng vậy, và $$(1, 1, 0) + t(-1, -1, 1)$$ với mọi $$t$$ cũng vậy: hướng null $$(-1, -1, 1)$$ có thể cộng thêm vào mà không tốn gì. Đường khớp là duy nhất; các trọng số thì không, nên đọc "độ quan trọng của đặc trưng" từ chúng là vô nghĩa. Có ba cách xử lý tiêu chuẩn:
+$$X$$ có hạng 2, nên ma trận $$3 \times 3$$ $$X^\top X$$ có hạng 2 và định thức bằng 0. Giả sử mục tiêu là $$y = x_1 + x_2$$. Khi đó $$\mathbf{w} = (1, 1, 0)$$ khớp hoàn hảo, nhưng $$(0, 0, 1)$$ cũng vậy, và $$(1, 1, 0) + t(-1, -1, 1)$$ với mọi $$t$$ cũng vậy: có thể cộng thêm tùy ý hướng null $$(-1, -1, 1)$$ mà dự đoán không hề thay đổi. Dự đoán (đường khớp) là duy nhất, còn các trọng số thì không, nên đọc "độ quan trọng của đặc trưng" từ chúng là vô nghĩa. Có ba cách xử lý tiêu chuẩn:
 
 - **Bỏ đặc trưng thừa** (ví dụ bỏ một trong các cột one-hot khi đã có hệ số chặn).
-- **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này dàn trọng số ra các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
-- **Hồi quy ridge.** Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Cộng $$\lambda I$$ là cộng $$\lambda$$ vào mọi trị riêng của $$X^\top X$$, vốn đều $$\ge 0$$, nên ma trận khả nghịch với mọi $$\lambda > 0$$.
+- **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này chia đều trọng số cho các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
+- **Ridge regression** (hồi quy ridge). Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Cộng $$\lambda I$$ là cộng $$\lambda$$ vào mọi trị riêng của $$X^\top X$$, vốn đều $$\ge 0$$, nên ma trận khả nghịch với mọi $$\lambda > 0$$.
 
-Hai tình huống liên quan: khi có nhiều đặc trưng hơn số mẫu ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ luôn suy biến. Và khi các đặc trưng **gần như** cộng tuyến, $$X^\top X$$ khả nghịch nhưng có một trị riêng rất nhỏ, nên các trọng số dao động dữ dội khi dữ liệu thay đổi một chút. Hạng chính xác là câu hỏi có-hoặc-không; đại số tuyến tính số thì hỏi thay vào đó một ma trận gần với hạng thấp hơn đến mức nào, và các giá trị kỳ dị (singular value) trả lời câu hỏi đó.
+Hai tình huống liên quan: khi có nhiều đặc trưng hơn số mẫu ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ luôn suy biến. Và khi các đặc trưng **gần như** cộng tuyến, $$X^\top X$$ khả nghịch nhưng có một trị riêng rất nhỏ, nên các trọng số dao động dữ dội khi dữ liệu thay đổi một chút. Hạng chính xác chỉ là câu hỏi có hoặc không; đại số tuyến tính số (numerical linear algebra) hỏi một câu khác: ma trận gần với một ma trận hạng thấp hơn đến mức nào, và các giá trị kỳ dị (singular value) trả lời câu hỏi đó.
 
-Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma trận dữ liệu thiếu hạng, một bài hồi quy cộng tuyến chính xác, và một bài gần như cộng tuyến.
+Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma trận dữ liệu thiếu hạng, một bài toán hồi quy cộng tuyến hoàn toàn, và một bài toán gần như cộng tuyến.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/span-basis-rank-collinearity.png" alt="Ba ô hình. a: 64 giá trị kỳ dị của ma trận dữ liệu chữ số viết tay trên thang log; 61 điểm xanh dương giảm từ từ từ khoảng 2000 xuống 1, sau đó ba điểm đỏ nằm gần 10 mũ trừ 15 hoặc bằng 0, thấp hơn nhiều so với đường nét đứt biểu thị sai số làm tròn. b: sai số bình phương trung bình của một bài hồi quy về chim cánh cụt theo một bước t rời khỏi nghiệm có chuẩn nhỏ nhất; dọc theo hướng null đường cong phẳng hoàn toàn ở mức 0.139, dọc theo trọng số của chiều dài vây thì nó là một parabol. c: biểu đồ điểm của 1000 ước lượng bootstrap cho hai trọng số hồi quy; các ước lượng bình phương tối thiểu (xanh dương) tạo thành một đám mây dài và mảnh chạy từ trên trái xuống dưới phải; các ước lượng ridge (cam) tạo thành một đám mây ngắn hơn bị kéo về phía trên trái." loading="lazy">
-<figcaption>Hình 2. Hạng và cộng tuyến trong dữ liệu thật. (a) Ma trận 1797 × 64 gồm các ảnh chữ số viết tay (mỗi hàng một ảnh, mỗi cột một điểm ảnh) có hạng 61. Ba điểm ảnh ở rìa trống trong mọi ảnh, nên các cột của chúng bằng 0 và ba giá trị kỳ dị bằng 0 nếu bỏ qua sai số làm tròn (≤ 5·10⁻¹⁵, so với giá trị lớn nhất là 2193). 61 giá trị còn lại giảm từ từ xuống 0.86, không có khoảng trống rõ rệt. (b) Khối lượng cơ thể của 342 con chim cánh cụt được hồi quy theo một hệ số chặn, các cột one-hot cho ba loài và chiều dài vây: 5 cột, hạng 4. Hướng null z = (1, −1, −1, −1, 0) có thể cộng vào trọng số mà không tốn gì. Dọc theo hướng đó, loss giữ đúng ở mức nhỏ nhất, 0.139 kg², trong khi bất kỳ hướng nào khác, chẳng hạn thay đổi trọng số của chiều dài vây, đều làm nó tăng. Đường khớp là duy nhất; các trọng số thì không. (c) Chiều dài mỏ được dự đoán từ chiều dài vây và khối lượng cơ thể (đã chuẩn hóa), hai đại lượng có tương quan 0.87, nên XᵀX/n có các trị riêng 1.87 và 0.13. Khớp lại trên 1000 mẫu bootstrap, các trọng số bình phương tối thiểu (xanh dương) dao động theo hướng gần-null (1, −1)/√2 mạnh gấp 4.3 lần so với theo hướng (1, 1)/√2. Hồi quy ridge với λ = 0.1 n (cam) thu hẹp độ dao động của cả hai trọng số từ 0.41–0.43 xuống 0.24–0.26 (độ lệch chuẩn).
+<figcaption>Hình 2. Hạng và cộng tuyến trong dữ liệu thật. (a) Ma trận 1797 × 64 gồm các ảnh chữ số viết tay (mỗi hàng một ảnh, mỗi cột một điểm ảnh) có hạng 61. Ba điểm ảnh ở rìa trống trong mọi ảnh, nên các cột của chúng bằng 0 và ba giá trị kỳ dị bằng 0 nếu bỏ qua sai số làm tròn (≤ 5·10⁻¹⁵, so với giá trị lớn nhất là 2193). 61 giá trị còn lại giảm từ từ xuống 0.86, không có khoảng trống rõ rệt. (b) Khối lượng cơ thể của 342 con chim cánh cụt được hồi quy theo một hệ số chặn, các cột one-hot cho ba loài và chiều dài vây: 5 cột, hạng 4. Hướng null z = (1, −1, −1, −1, 0) có thể cộng vào trọng số mà không tốn gì. Dọc theo hướng đó, loss giữ đúng ở mức nhỏ nhất, 0.139 kg², trong khi bất kỳ hướng nào khác, chẳng hạn thay đổi trọng số của chiều dài vây, đều làm nó tăng. Dự đoán là duy nhất, còn các trọng số thì không. (c) Chiều dài mỏ được dự đoán từ chiều dài vây và khối lượng cơ thể (đã chuẩn hóa), hai đại lượng có tương quan 0.87, nên XᵀX/n có các trị riêng 1.87 và 0.13. Khớp lại trên 1000 mẫu bootstrap, các trọng số bình phương tối thiểu (xanh dương) dao động theo hướng gần như null (1, −1)/√2 mạnh gấp 4.3 lần so với theo hướng (1, 1)/√2. Ridge regression với λ = 0.1 n (cam) thu hẹp độ dao động của cả hai trọng số từ 0.41–0.43 xuống 0.24–0.26 (độ lệch chuẩn).
 <span class="nb-credit">Dữ liệu: (a) Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b, c) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -187,9 +187,9 @@ Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma tr�
 Các ma trận trọng số lớn có hạng đầy đủ theo nghĩa chính xác (nhiễu ngẫu nhiên đảm bảo điều đó), nhưng phần lớn tác động của chúng thường tập trung vào một vài hướng. Nhiều phương pháp tận dụng điều này.
 
 - **LoRA.** [[Fine-Tuning and LoRA|LoRA]] đóng băng ma trận trọng số $$W \in \mathbb{R}^{d \times d}$$ và học một bản cập nhật hạng $$r$$, $$\Delta W = BA$$ với $$B \in \mathbb{R}^{d \times r}$$ và $$A \in \mathbb{R}^{r \times d}$$. Theo quy tắc về tích ở trên, $$\operatorname{rank}(BA) \le r$$. Với $$d = 4096$$ và $$r = 8$$, đó là $$2 \cdot 4096 \cdot 8 = 65{,}536$$ số cần huấn luyện thay vì $$4096^2 = 16{,}777{,}216$$, khoảng 0.4%.
-- **Lớp phân tích nhân tử.** Thay $$W$$ ($$m \times n$$) bằng một tích $$UV$$ có kích thước bên trong $$r$$ giúp giảm cả số tham số lẫn số phép nhân-cộng từ $$mn$$ xuống $$r(m + n)$$. Cách này đáng dùng khi $$r$$ nhỏ hơn hẳn $$mn/(m + n)$$.
+- **Lớp phân tích nhân tử** (factorized layer). Thay $$W$$ ($$m \times n$$) bằng một tích $$UV$$ có kích thước bên trong $$r$$ giúp giảm cả số tham số lẫn số phép nhân-cộng từ $$mn$$ xuống $$r(m + n)$$. Cách này đáng dùng khi $$r$$ nhỏ hơn hẳn $$mn/(m + n)$$.
 - **Embedding.** Ma trận đồng xuất hiện từ–ngữ cảnh xấp xỉ có hạng thấp; phân tích nhân tử nó cho ra các [[Embeddings|word vector]] dày đặc, con đường kinh điển để có word embedding.
-- **Nút thắt cổ chai (bottleneck).** Bất kỳ lớp nào đưa $$d$$ chiều xuống $$r < d$$ rồi đưa trở lại, như trong một attention head với $$d_k < d$$ hay một [[Autoencoders and VAEs|autoencoder]], nếu tuyến tính thì tính một hàm có hạng tối đa $$r$$: thông tin buộc phải đi qua $$r$$ con số.
+- **Nút thắt cổ chai (bottleneck).** Nếu tuyến tính, bất kỳ lớp nào nén $$d$$ chiều xuống $$r < d$$ rồi đưa trở lại (như trong một attention head với $$d_k < d$$ hay một [[Autoencoders and VAEs|autoencoder]]) đều tính một hàm có hạng tối đa $$r$$: thông tin buộc phải đi qua $$r$$ con số.
 
 ## Tìm hiểu thêm {#learn-more}
 

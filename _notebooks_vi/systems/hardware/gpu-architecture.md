@@ -116,7 +116,7 @@ Bạn viết một **kernel**: một hàm mà mỗi thread chạy trên phần d
 - một **block** = tối đa 1024 thread chạy trên một SM và có thể dùng chung shared memory của SM đó;
 - một **grid** = toàn bộ các block của một lần chạy kernel, trải ra trên mọi SM.
 
-Vì cả warp dùng chung một luồng lệnh, việc rẽ nhánh sẽ tốn thêm: nếu các thread trong cùng một warp đi vào các nhánh `if` khác nhau, warp phải chạy lần lượt cả hai nhánh (gọi là warp divergence, tức warp bị phân kỳ).
+Vì cả warp dùng chung một luồng lệnh, việc rẽ nhánh sẽ tốn thêm: nếu các thread trong cùng một warp đi vào các nhánh `if` khác nhau, warp phải chạy lần lượt cả hai nhánh (gọi là warp divergence).
 
 Mỗi thread tìm phần tử của mình dựa vào chỉ số block và chỉ số thread. Đây là một kernel cộng vector viết bằng CUDA C++:
 
@@ -128,7 +128,7 @@ __global__ void add(const float* a, const float* b, float* c, int n) {
 add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 threads each
 ```
 
-Các lời gọi GPU là bất đồng bộ: Python trả về trước khi kernel chạy xong. Vì vậy khi đo thời gian, hãy dùng `torch.cuda.synchronize()` (hoặc CUDA event), nếu không bạn chỉ đo được thời gian khởi chạy kernel.
+Các lời gọi GPU là bất đồng bộ (asynchronous): Python trả về ngay, trước khi kernel chạy xong. Vì vậy khi đo thời gian, hãy dùng `torch.cuda.synchronize()` (hoặc CUDA event), nếu không bạn chỉ đo được thời gian khởi chạy kernel.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 610 158" width="610" role="img" aria-label="Thứ bậc thread trong CUDA: grid gồm các block, block gồm các warp, warp gồm 32 thread">
@@ -212,7 +212,7 @@ Trên đường tới một đơn vị tính toán, một con số đi qua nhi�
 | L2 cache | trên chip | 40 MB | mọi SM |
 | HBM | ngoài chip, cùng gói | 80 GB, khoảng 2.0 TB/s | mọi SM |
 
-Register và shared memory là SRAM nằm trên chip: chỉ cách vài đến vài chục chu kỳ, và có tổng băng thông lớn hơn HBM rất nhiều. HBM thì lớn nhưng cách hàng trăm chu kỳ, và băng thông của nó là đường ống hẹp nhất trong cả hệ thống.
+Register và shared memory là SRAM nằm trên chip: mỗi lần truy cập chỉ mất vài đến vài chục chu kỳ, và tổng băng thông lớn hơn HBM rất nhiều. HBM thì lớn nhưng mỗi lần truy cập mất hàng trăm chu kỳ, và băng thông của nó là đường ống hẹp nhất trong cả hệ thống.
 
 Hãy đặt hai con số chính cạnh nhau. Tensor Core làm được khoảng $$312 \times 10^{12}$$ FLOP/s, còn HBM cung cấp khoảng $$2.0 \times 10^{12}$$ byte/s. Trong thời gian HBM đưa tới một byte, chip có thể làm khoảng 156 FLOP. Kernel nào làm ít việc hơn mức đó trên mỗi byte đọc từ HBM sẽ để các core phải chờ: nó bị **giới hạn bởi bộ nhớ (memory-bound)**.
 
@@ -233,12 +233,12 @@ Phần tính **nhanh hơn 60 lần** so với việc di chuyển dữ liệu, n�
 
 Các lớp theo phần tử ([[Activation Functions]], phép cộng của kết nối tắt, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) đều bị giới hạn bởi băng thông giống như phép cộng vector này. Vì thế trình biên dịch *gộp* chuỗi các phép đó thành một kernel duy nhất, chỉ đọc dữ liệu từ HBM một lần.
 
-Kernel rất nhỏ còn gặp giới hạn thứ ba ngoài bộ nhớ và tính toán: chi phí phụ (overhead). Mỗi lần khởi chạy kernel tốn vài micro giây thời gian của CPU và driver; nhiều phép toán nhỏ trên tensor nhỏ sẽ để GPU ngồi không. Batch lớn hơn, gộp kernel và CUDA graph giúp giảm vấn đề này.
+Kernel rất nhỏ còn gặp giới hạn thứ ba ngoài bộ nhớ và tính toán: chi phí phụ (overhead). Mỗi lần khởi chạy kernel tốn vài micro giây thời gian của CPU và driver; nhiều phép toán nhỏ trên tensor nhỏ sẽ khiến GPU phải ngồi chờ. Batch lớn hơn, gộp kernel và CUDA graph giúp giảm vấn đề này.
 
 ### Tiling: phép nhân ma trận dùng lại dữ liệu như thế nào {#tiling-how-a-matmul-reuses-data}
 Xét $$C = AB$$ ở bf16 với chiều trong là $$k$$.
 
-**Kernel ngây thơ.** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP: 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte. Nếu cache không đón được gì, kernel này sẽ chạy thấp hơn khoảng 300 lần so với mức 156 FLOP/byte mà chip cần, dù các phần tử giống hệt nhau của $$A$$ và $$B$$ vẫn bị các thread lân cận nạp đi nạp lại.
+**Kernel đơn giản (naive).** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP: 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte. Nếu cache không giúp được gì, kernel này sẽ chạy thấp hơn khoảng 300 lần so với mức 156 FLOP/byte mà chip cần, dù các phần tử giống hệt nhau của $$A$$ và $$B$$ vẫn bị các thread lân cận nạp đi nạp lại.
 
 **Kernel chia tile.** Mỗi block tính một tile $$T \times T$$ của $$C$$ và giữ nó trong register. Block đi dọc theo $$k$$ theo từng lát có độ rộng $$k_t$$. Với mỗi lát:
 
@@ -259,16 +259,16 @@ $$
 \frac{2T^2 k_t \text{ FLOPs}}{2Tk_t \text{ numbers}} = T \text{ FLOPs per number} = \frac{T}{2} \text{ FLOPs per byte (bf16)} .
 $$
 
-Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần. Với $$T = 128$$ và $$k_t = 32$$, hai lát chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB shared memory, nên có thể nạp lát kế tiếp trong khi lát hiện tại đang được dùng (double buffering, tức bộ đệm kép). Tile tích lũy fp32 kích thước $$128 \times 128$$ chiếm 64 KB, trải đều trên register của các thread trong block. Kích thước tile bị giới hạn bởi chính hai dung lượng này.
+Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần. Với $$T = 128$$ và $$k_t = 32$$, hai lát chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB shared memory, nên có thể nạp lát kế tiếp trong khi lát hiện tại đang được dùng (double buffering). Tile tích lũy fp32 kích thước $$128 \times 128$$ chiếm 64 KB, trải đều trên register của các thread trong block. Kích thước tile bị giới hạn bởi chính hai dung lượng này.
 
-Với $$T = 128$$, ta có 64 FLOP mỗi byte xét từ phía HBM, nếu mọi lát đều phải lấy từ HBM. Trong thực tế, các block lân cận cần cùng những lát của $$A$$ và $$B$$ và thường tìm thấy chúng trong cache L2 40 MB, nên lưu lượng HBM thật còn thấp hơn nữa. Đó là cách một phép nhân ma trận lớn vượt qua điểm gãy và leo lên trần tính toán của [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]]. Cùng một nước đi đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là lõi của [[FlashAttention]].
+Với $$T = 128$$, ta có 64 FLOP mỗi byte xét từ phía HBM, nếu mọi lát đều phải lấy từ HBM. Trong thực tế, các block lân cận cần cùng những lát của $$A$$ và $$B$$ và thường tìm thấy chúng trong cache L2 40 MB, nên lưu lượng HBM thật còn thấp hơn nữa. Đó là cách một phép nhân ma trận lớn vượt qua điểm gãy và leo lên trần tính toán của [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]]. Cũng cách làm đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là cốt lõi của [[FlashAttention]].
 
 ## Tensor Core {#tensor-cores}
 Gần như toàn bộ số FLOP được quảng cáo của một GPU hiện đại đến từ **Tensor Core**: các đơn vị bên trong mỗi SM nhân những tile ma trận nhỏ chỉ trong một lệnh. Một warp phát ra một lệnh *nhân-tích lũy ma trận* (matrix multiply-accumulate) $$D = AB + C$$ trên một tile, chẳng hạn $$16 \times 16 \times 16$$ với $$A, B$$ ở fp16, trong khi phần tích lũy $$C, D$$ thường được giữ ở fp32.
 
 - **Vì sao chúng nhanh đến vậy.** Trên A100, 4 Tensor Core của mỗi SM cùng nhau làm được 1024 phép nhân-cộng fp16/bf16 dày mỗi chu kỳ, so với 64 trên các core FP32: gấp 16 lần. Trên 108 SM ở khoảng 1.4 GHz, con số đó là chừng 312 TFLOP/s so với 19.5 TFLOP/s (giá trị đỉnh xấp xỉ).
 - **Đầu vào độ chính xác thấp, đầu ra fp32.** Đầu vào là fp16, [[Floating-Point Numbers|bf16]], TF32 hoặc int8 (và cả fp8 trên các GPU cỡ H100); các tích được cộng dồn ở fp32, vì cộng hàng nghìn số hạng ở bf16 sẽ làm mất phần lớn chữ số. Đây là nửa phần cứng của [[Mixed-Precision Training]]; các đường int8/fp8 phục vụ cho [[Quantization]].
-- **Kích thước quan trọng.** Các chiều là bội của 8 hoặc 16 (tốt hơn nữa là 64) khớp trọn vào các tile; còn lại sẽ phải đệm thêm hoặc rơi xuống các đường chậm hơn. Đó là lý do bộ từ vựng thường được đệm cho tròn, ví dụ 50,257 token của GPT-2 được đệm thành 50,304 = 64 × 786.
+- **Kích thước quan trọng.** Các chiều là bội của 8 hoặc 16 (tốt hơn nữa là 64) khớp trọn vào các tile; nếu không sẽ phải đệm thêm hoặc chuyển sang đường tính chậm hơn. Đó là lý do bộ từ vựng thường được đệm cho tròn, ví dụ 50,257 token của GPT-2 được đệm thành 50,304 = 64 × 786.
 - **Hiếm khi bạn lập trình trực tiếp cho chúng.** Các phép nhân ma trận và tích chập của cuBLAS/cuDNN dùng Tensor Core khi đầu vào là 16 bit (`autocast` trong PyTorch), hoặc dùng TF32 cho phép nhân ma trận fp32 nếu được bật; kernel tự viết thì gọi tới chúng qua các lệnh cấp warp `mma` / WMMA, hoặc qua các tile của Triton được trung chuyển qua shared memory.
 
 Chỉ phép nhân ma trận mới hợp với khuôn này. Softmax, chuẩn hóa, hàm kích hoạt và phép cộng của kết nối tắt chạy trên các core thông thường, và như ví dụ phía trên cho thấy, giới hạn thật của chúng dù sao cũng nằm ở bộ nhớ.

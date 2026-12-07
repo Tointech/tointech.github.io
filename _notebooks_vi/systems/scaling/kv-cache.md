@@ -5,13 +5,13 @@ updated: 2026-12-06
 order: 8
 tags: [scaling, inference]
 ---
-> **Vì sao quan trọng?** Khi mô hình ngôn ngữ sinh văn bản từng token một, key và value của mọi token phía trước không bao giờ thay đổi, nên tính lại chúng ở mỗi bước là hoàn toàn lãng phí. Lưu chúng vào cache khiến mỗi bước decode rẻ về FLOPs, nhưng chính cache lại trở thành thứ ngốn nhiều bộ nhớ và băng thông GPU nhất khi phục vụ LLM. Kích thước cache quyết định một GPU phục vụ được bao nhiêu người dùng. Đó là lý do grouped-query attention, cache fp8 và bộ nhớ phân trang ra đời.
+> **Vì sao quan trọng?** Khi mô hình ngôn ngữ sinh văn bản từng token một, key và value của mọi token phía trước không bao giờ thay đổi, nên tính lại chúng ở mỗi bước là hoàn toàn lãng phí. Lưu chúng vào cache khiến mỗi bước decode rẻ về FLOPs, nhưng chính cache lại trở thành thứ ngốn nhiều bộ nhớ và băng thông GPU nhất khi phục vụ LLM. Kích thước cache quyết định một GPU phục vụ được bao nhiêu người dùng. Đó là lý do grouped-query attention, cache fp8 và paged memory (bộ nhớ phân trang) ra đời.
 
 **Cần biết trước:** [[Attention]] · [[Next-Token Prediction]] · [[Quantization]] · [[Memory Hierarchy and Bandwidth]] · [[Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]]<br>**Đọc tiếp:** [[Inference Serving]]
 {: .nb-path}
 
 ## Quá trình sinh văn bản tính lại những gì {#what-generation-recomputes}
-Một [[Language Models|mô hình ngôn ngữ]] chỉ có decoder sinh văn bản bằng cách [[Next-Token Prediction|dự đoán token tiếp theo]]: chạy mô hình trên prefix $$x_1, \dots, x_t$$, lấy mẫu $$x_{t+1}$$ từ phân phối ở vị trí cuối ([[Decoding and Sampling]]), nối nó vào, rồi lặp lại. Nếu làm đúng từng chữ như vậy, bước $$t$$ phải chạy một forward pass đầy đủ trên cả $$t$$ token. Với $$N$$ tham số, mỗi bước tốn khoảng $$2N t$$ FLOPs, nên sinh $$T$$ token tốn khoảng $$2N \sum_t t \approx N T^2$$: tăng theo bình phương độ dài, và gần như toàn bộ là việc làm lặp lại.
+Một [[Language Models|mô hình ngôn ngữ]] chỉ có decoder sinh văn bản bằng cách [[Next-Token Prediction|dự đoán token tiếp theo]]: chạy mô hình trên prefix $$x_1, \dots, x_t$$, lấy mẫu $$x_{t+1}$$ từ phân phối ở vị trí cuối ([[Decoding and Sampling]]), nối nó vào, rồi lặp lại. Nếu làm y nguyên như vậy, bước $$t$$ phải chạy một forward pass đầy đủ trên cả $$t$$ token. Với $$N$$ tham số, mỗi bước tốn khoảng $$2N t$$ FLOPs, nên sinh $$T$$ token tốn khoảng $$2N \sum_t t \approx N T^2$$: tăng theo bình phương độ dài, và gần như toàn bộ là việc làm lặp lại.
 
 Vì sao lại lặp? Hãy xem một lớp tính gì cho token $$i$$. Query, key và value của nó là các ánh xạ tuyến tính của hidden state của token đó: $$q_i = h_i W_Q$$, $$k_i = h_i W_K$$, $$v_i = h_i W_V$$. Với causal mask, $$h_i$$ ở mọi lớp chỉ phụ thuộc vào các token $$1, \dots, i$$ (mask che hết mọi token phía sau). Ta chứng minh bằng quy nạp theo lớp:
 
@@ -134,7 +134,7 @@ tức 1.25 GiB cho 4096 token. Tính trên mỗi token, con số này còn nhỏ
 ## Prefill và decode {#prefill-and-decode}
 Phục vụ một request gồm hai pha có đặc điểm hiệu năng trái ngược nhau.
 
-**Prefill** xử lý toàn bộ prompt gồm $$P$$ token trong một forward pass, song song, và ghi key và value của tất cả chúng vào cache. Mỗi ma trận trọng số được nhân với một khối activation kích thước $$P \times d$$, nên mỗi byte trọng số đọc từ HBM được dùng khoảng $$P$$ lần. Cường độ tính toán (arithmetic intensity) khoảng $$P$$ FLOPs mỗi byte ([[Arithmetic Intensity and the Roofline Model#Only as intense as the smallest dimension|Mô hình roofline]]), vượt ngưỡng ridge khoảng 156 của A100 với mọi prompt dài vài trăm token trở lên. Vậy prefill **bị giới hạn bởi tính toán (compute-bound)**, và [[FlashAttention]] lo phần attention của nó.
+**Prefill** xử lý toàn bộ prompt gồm $$P$$ token trong một forward pass, song song, và ghi key và value của tất cả chúng vào cache. Mỗi ma trận trọng số được nhân với một khối activation kích thước $$P \times d$$, nên mỗi byte trọng số đọc từ HBM được dùng khoảng $$P$$ lần. Cường độ tính toán (arithmetic intensity) khoảng $$P$$ FLOPs mỗi byte ([[Arithmetic Intensity and the Roofline Model#Only as intense as the smallest dimension|Mô hình roofline]]), vượt ridge point khoảng 156 của A100 với mọi prompt dài vài trăm token trở lên. Vậy prefill **bị giới hạn bởi tính toán (compute-bound)**, và [[FlashAttention]] lo phần attention của nó.
 
 **Decode** sinh một token cho mỗi chuỗi ở mỗi bước. Mỗi bước phải đọc mọi trọng số và, với mỗi chuỗi, toàn bộ cache của chuỗi đó, chỉ để làm vài FLOPs trên mỗi byte. Decode **bị giới hạn bởi bộ nhớ (memory-bound)**, và tốc độ của nó bằng số byte chia cho băng thông HBM ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|Mô hình 7B "nói" nhanh đến đâu?]]).
 
@@ -151,7 +151,7 @@ $$
 \text{intensity} = \frac{4 h \, d_{\text{head}} \, t}{4 n_{\text{kv}} \, d_{\text{head}} \, t} = \frac{h}{n_{\text{kv}}} \text{ FLOPs per byte}.
 $$
 
-Với multi-head attention ($$h = n_{\text{kv}}$$), con số này là 1 FLOP mỗi byte, bất kể batch hay độ dài ngữ cảnh. Grouped-query attention nâng nó lên bằng kích thước nhóm ($$h / n_{\text{kv}} = 8$$ với Llama 2 70B), vẫn còn rất xa ngưỡng ridge. Attention khi decode bị giới hạn bởi bộ nhớ ngay từ bản chất, và với ngữ cảnh dài, batch lớn, **chính cache chứ không phải trọng số chiếm phần lớn số byte của mỗi bước**.
+Với multi-head attention ($$h = n_{\text{kv}}$$), con số này là 1 FLOP mỗi byte, bất kể batch hay độ dài ngữ cảnh. Grouped-query attention nâng nó lên bằng kích thước nhóm ($$h / n_{\text{kv}} = 8$$ với Llama 2 70B), vẫn còn rất xa ridge point. Attention khi decode bị giới hạn bởi bộ nhớ ngay từ bản chất, và với ngữ cảnh dài, batch lớn, **chính cache chứ không phải trọng số chiếm phần lớn số byte của mỗi bước**.
 
 ## Phục vụ được bao nhiêu người dùng: mô hình 7B trên một A100 {#how-many-users-fit-a-7b-model-on-one-a100}
 Phục vụ một mô hình 7B ở bf16 trên A100 80GB, với các request 4096 token. Trọng số chiếm 14 GB, còn lại khoảng 66 GB cho cache (bỏ qua activation và phần overhead của framework, vốn chiếm vài GB trong thực tế).
@@ -169,11 +169,11 @@ Khi đó một bước decode đọc $$14 + 30 \cdot 2.15 \approx 78$$ GB, mất
 Điều này đúng một cách tổng quát. Thông lượng token khi decode xấp xỉ bằng (băng thông HBM) / (số byte cho mỗi token), và ở quy mô lớn, số byte cho mỗi token chủ yếu là cache. Mỗi byte bớt được khỏi cache vừa là bộ nhớ cho thêm người dùng, vừa là thời gian tiết kiệm được ở mọi bước.
 
 ## Làm cache nhỏ lại {#making-the-cache-smaller}
-Mỗi thừa số trong công thức kích thước đều đã có người tìm cách giảm.
+Thừa số nào trong công thức kích thước cũng đã có người tìm cách giảm.
 
 - **Ít KV head hơn ($$n_{\text{kv}}$$).** Multi-query attention chỉ giữ một KV head, grouped-query attention giữ vài head ([[Attention#Sharing keys and values: MQA and GQA|MQA và GQA]]). Giảm từ 32 xuống 8 KV head làm cache nhỏ đi 4 lần mà chất lượng giảm rất ít, nên GQA giờ đã thành tiêu chuẩn. Multi-head latent attention (dùng trong các mô hình của DeepSeek) còn đi xa hơn: nó chỉ lưu một vector ẩn (latent) đã nén cho mỗi token, rồi dựng lại key và value từ đó.
 - **Ít byte hơn ($$b$$).** [[Quantization|Lượng tử hóa]] cache xuống int8 hoặc fp8 làm nó nhỏ đi một nửa, int4 còn một phần tư. Key thường có những kênh chứa giá trị ngoại lai (outlier), nên ở đây, cũng như với trọng số, dùng hệ số tỉ lệ (scale) riêng cho từng kênh hay từng nhóm là rất quan trọng.
-- **Ít token hơn ($$t$$).** Sliding-window attention cho mỗi token chỉ nhìn vào $$W$$ token gần nhất, nên cache ngừng lớn lên khi đạt $$W$$ mỗi lớp; một số mô hình xen kẽ lớp dùng cửa sổ với lớp dùng attention đầy đủ. Các cách loại bỏ (eviction) bỏ đi những token được xem là không quan trọng, chấp nhận chút rủi ro về chất lượng.
+- **Ít token hơn ($$t$$).** Sliding-window attention cho mỗi token chỉ nhìn vào $$W$$ token gần nhất, nên cache ngừng lớn lên khi đạt $$W$$ mỗi lớp; một số mô hình xen kẽ lớp dùng cửa sổ với lớp dùng attention đầy đủ. Các chính sách eviction (loại token khỏi cache) bỏ đi những token được xem là không quan trọng, chấp nhận chút rủi ro về chất lượng.
 - **Ít lớp có cache riêng hơn.** Một số kiến trúc cho các lớp liền kề dùng chung key và value của một lớp.
 
 Hình 2 minh họa cách đầu tiên: bao nhiêu query dùng chung một head key và value.
@@ -195,7 +195,7 @@ Một cache lớn dần từng token một rất khó cấp phát. Một server 
 
 **PagedAttention** của vLLM mượn ý tưởng bộ nhớ ảo của hệ điều hành: cache được lưu thành các khối có kích thước cố định (mặc định 16 token), mỗi chuỗi có một bảng khối ánh xạ vị trí logic sang khối vật lý, và kernel attention đi theo bảng đó. Một chuỗi chỉ lấy khối mới khi khối cuối của nó đã đầy, nên phần lãng phí luôn dưới một khối cho mỗi chuỗi. Các khối còn có thể **dùng chung**: những request có cùng system prompt, hay nhiều mẫu sinh từ cùng một prompt, trỏ đến cùng các khối vật lý cho phần prefix chung, và chỉ sao chép một khối khi chúng bắt đầu khác nhau. **Prefix caching** giữ lại những khối như vậy giữa các request, để prompt lặp lại khỏi phải prefill lần nữa.
 
-Khi ngay cả bộ nhớ GPU phân trang cũng cạn, server hoặc tạm dừng (preempt) một request (bỏ cache của nó rồi tính lại sau, hoặc chuyển các khối của nó sang bộ nhớ của máy chủ), hoặc từ chối nhận thêm việc. Việc lập lịch đó là chủ đề của bài [[Inference Serving]].
+Khi ngay cả bộ nhớ GPU phân trang cũng cạn, server hoặc tạm dừng (preempt) một request (bỏ cache của nó rồi tính lại sau, hoặc chuyển các khối của nó sang bộ nhớ CPU (host)), hoặc từ chối nhận thêm việc. Việc lập lịch đó là chủ đề của bài [[Inference Serving]].
 
 ## Tìm hiểu thêm {#learn-more}
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): kích thước KV cache, prefill so với decode, và khi nào decode bị giới hạn bởi bộ nhớ hay bởi tính toán.

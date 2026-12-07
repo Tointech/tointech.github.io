@@ -17,7 +17,7 @@ aliases: [Scaling Laws, Pretraining, Chinchilla]
 Với một ngân sách tính toán cố định, bạn phải đánh đổi: mô hình lớn hơn học được nhiều hơn trên mỗi token nhưng được thấy ít token hơn; mô hình nhỏ hơn thấy nhiều token hơn nhưng sớm bão hòa. Quá lớn thì bạn phải dừng khi mô hình vẫn còn được huấn luyện chưa đủ; quá nhỏ thì thêm dữ liệu cũng chẳng giúp được gì. Scaling law cho bạn biết điểm cân bằng nằm ở đâu, và điều bất ngờ là các đường cong *đều đặn* đến mức nào: chúng là những đường thẳng trên đồ thị log-log, trải dài qua nhiều bậc độ lớn.
 
 ## Đếm lượng tính toán: C ≈ 6ND từ đâu ra {#counting-compute-where-c--6nd-comes-from}
-Huấn luyện một Transformer dày đặc (dense) có $$N$$ tham số trên $$D$$ token tốn khoảng
+Huấn luyện một dense Transformer (mọi tham số đều được dùng cho mỗi token) có $$N$$ tham số trên $$D$$ token tốn khoảng
 
 $$
 C \approx 6 N D \ \text{FLOPs}.
@@ -25,9 +25,9 @@ $$
 
 Gần như mọi tham số đều nằm trong các ma trận trọng số, và gần như mọi phép tính đều là nhân ma trận. Hãy đếm cho một lớp tuyến tính $$y = x W$$ với $$W \in \mathbb{R}^{m \times n}$$, tức có $$mn$$ tham số, áp dụng cho một token $$x \in \mathbb{R}^{m}$$:
 
-- **Lan truyền xuôi:** mỗi đầu ra là tổng của $$m$$ tích, nên có $$mn$$ phép nhân và $$mn$$ phép cộng: $$2mn$$ FLOP, tức **2 FLOP cho mỗi tham số**.
-- **Lan truyền ngược, gradient theo đầu vào:** $$\partial L / \partial x = (\partial L / \partial y)\, W^\top$$, thêm một phép nhân ma trận cùng kích thước: 2 FLOP cho mỗi tham số. Đây là thứ giúp gradient chảy về các lớp phía trước ([[Backpropagation]]).
-- **Lan truyền ngược, gradient theo trọng số:** $$\partial L / \partial W = x^\top (\partial L / \partial y)$$, một tích ngoài cùng kích thước: thêm 2 FLOP cho mỗi tham số.
+- **Forward pass:** mỗi đầu ra là tổng của $$m$$ tích, nên có $$mn$$ phép nhân và $$mn$$ phép cộng: $$2mn$$ FLOP, tức **2 FLOP cho mỗi tham số**.
+- **Backward pass, gradient theo đầu vào:** $$\partial L / \partial x = (\partial L / \partial y)\, W^\top$$, thêm một phép nhân ma trận cùng kích thước: 2 FLOP cho mỗi tham số. Đây là thứ giúp gradient chảy về các lớp phía trước ([[Backpropagation]]).
+- **Backward pass, gradient theo trọng số:** $$\partial L / \partial W = x^\top (\partial L / \partial y)$$, một tích ngoài cùng kích thước: thêm 2 FLOP cho mỗi tham số.
 
 Tổng cộng $$2 + 2 + 2 = 6$$ FLOP cho mỗi tham số trên mỗi token; nhân với $$N$$ tham số và $$D$$ token. Có hai thứ bị bỏ qua: các điểm attention $$QK^\top$$ và tích của chúng với $$V$$ không có tham số, và chúng nhỏ trừ khi ngữ cảnh rất dài; còn bước cập nhật của optimizer tốn vài FLOP cho mỗi tham số trên mỗi *bước*, không phải trên mỗi token, nên không đáng kể. Xem cách đếm đầy đủ trong [[FLOPs and Memory of a Transformer]].
 
@@ -115,7 +115,7 @@ $$
 N = \sqrt{10^{21} / 120} = 2.9 \times 10^{9}, \qquad D = 20N = 5.8 \times 10^{10} .
 $$
 
-Tức là một mô hình 2.9B trên 58B token. Cực tiểu hóa bằng số hàm $$L$$ đã khớp dọc theo $$6ND = 10^{21}$$ cho 2.8B tham số và 60B token (22 token mỗi tham số), với loss dự đoán là 2.31 nat mỗi token. Tại điểm tối ưu, hai khoản phạt là 0.249 (mô hình) và 0.237 (dữ liệu), và đúng là $$0.348 \times 0.249 = 0.366 \times 0.237 = 0.087$$.
+Tức là một mô hình 2.9B trên 58B token. Cực tiểu hóa bằng phương pháp số hàm $$L$$ đã khớp dọc theo $$6ND = 10^{21}$$ cho 2.8B tham số và 60B token (22 token mỗi tham số), với loss dự đoán là 2.31 nat mỗi token. Tại điểm tối ưu, hai khoản phạt là 0.249 (mô hình) và 0.237 (dữ liệu), và đúng là $$0.348 \times 0.249 = 0.366 \times 0.237 = 0.087$$.
 
 **Đáy phẳng đến mức nào?** Với cùng ngân sách, một mô hình nhỏ hơn hoặc lớn hơn mức tối ưu 2× chỉ mất 0.015 nat; lệch 4× mất 0.06; lệch 10× mất 0.17. Chọn gần đúng là quan trọng, còn chọn chính xác tuyệt đối thì không.
 
@@ -154,7 +154,7 @@ Hai khuyến nghị khác nhau rất xa. Hình 3 cho thấy mỗi bên sẽ tiê
 Vì sao lại khác nhau? Chủ yếu là do lịch learning rate (learning-rate schedule). Lịch cosine giảm learning rate về gần 0 tại một bước cuối đã định trước, và loss giảm mạnh trong giai đoạn cuối đó. Kaplan dùng một độ dài lịch chung cho mọi lần chạy, nên các mô hình được huấn luyện trên ít token hơn đã bị đánh giá khi mới ở giữa lịch, trước khi learning rate kịp giảm, và trông tệ hơn thực tế. Điều đó làm bản khớp lệch về phía "nhiều tham số hơn, ít token hơn". Chinchilla thì chỉnh lịch của mỗi lần chạy cho khớp với số token của nó. Các phân tích lại về sau còn chỉ ra hai nguyên nhân khác: chỉ đếm tham số không thuộc embedding, và khớp chủ yếu trên các mô hình nhỏ.
 
 ## Chinchilla và Gopher {#chinchilla-versus-gopher}
-Để kiểm chứng quy tắc 20:1, DeepMind huấn luyện Chinchilla, 70B tham số trên 1.4T token, với cùng lượng tính toán như Gopher 280B tham số của họ (huấn luyện trên 300B token), và Chinchilla tốt hơn trên gần như mọi benchmark. Nhiều mô hình lớn trước đó đã bị huấn luyện thiếu rất nhiều.
+Để kiểm chứng quy tắc 20:1, DeepMind huấn luyện Chinchilla, 70B tham số trên 1.4T token, với cùng lượng tính toán như Gopher 280B tham số của họ (huấn luyện trên 300B token), và Chinchilla tốt hơn trên gần như mọi benchmark. Nhiều mô hình lớn trước đó đã được huấn luyện trên quá ít token (undertrained).
 
 Thay cả hai vào quy luật đã khớp: Chinchilla (70B, 1.4T token, $$C \approx 5.9 \times 10^{23}$$) có $$L = 1.976$$; Gopher (280B, 300B token, $$C \approx 5.0 \times 10^{23}$$) có $$L = 2.001$$. Số tham số ít hơn bốn lần, loss lại thấp hơn, và về sau chạy rẻ hơn 4×.
 
@@ -169,10 +169,10 @@ Một A100 cho khoảng 312 TFLOP/s ở bf16 lúc đạt đỉnh; với mức t�
 
 [[FLOPs and Memory of a Transformer]] tinh chỉnh cách đếm này và bổ sung lượng bộ nhớ một lần chạy cần; [[Data Parallelism]] và [[Mixed Precision]] là cách bạn thực sự tiêu $$10^{21}$$+ FLOP trên một cụm máy.
 
-## Huấn luyện quá mức để suy luận rẻ hơn {#over-training-for-cheaper-inference}
+## Over-training để inference rẻ hơn {#over-training-for-cheaper-inference}
 Chinchilla cực tiểu hóa lượng tính toán khi *huấn luyện* để đạt một mức loss cho trước. Nhưng một mô hình khi triển khai còn phải trả chi phí cho mỗi token nó sinh ra, và mô hình nhỏ hơn thì rẻ hơn trên mỗi token. Huấn luyện một mô hình 7B trên 15T token (khoảng 2,100 token mỗi tham số) tốn $$C = 6.3 \times 10^{23}$$, bằng ngân sách của Chinchilla. Mô hình tối ưu về tính toán cho ngân sách đó (khoảng 76B trên 1.4T token) đạt $$L = 1.974$$; mô hình 7B đạt 2.032, chỉ kém 0.06 nat, nhưng mỗi token sinh ra lại rẻ hơn khoảng 10×. Vì một mô hình đã triển khai phục vụ nhiều token hơn rất nhiều so với lượng token nó được huấn luyện, các mô hình mở hiện đại (ví dụ Llama 3 8B trên hơn 15T token) được cố ý huấn luyện vượt xa mốc 20:1.
 
-Nói gọn, tối ưu về tính toán không có nghĩa là tối ưu cho triển khai: khi chi phí suy luận chiếm phần lớn, một mô hình nhỏ hơn được huấn luyện lâu hơn sẽ tốt hơn.
+Nói gọn, tối ưu về tính toán không có nghĩa là tối ưu cho triển khai: khi chi phí inference chiếm phần lớn, một mô hình nhỏ hơn được huấn luyện lâu hơn sẽ tốt hơn.
 
 ## Những gì scaling law không cho bạn biết {#what-scaling-laws-do-not-tell-you}
 Các quy luật này đúng với một kiến trúc cố định, một hỗn hợp dữ liệu cố định và các siêu tham số đã được tinh chỉnh tốt; thay đổi bất kỳ yếu tố nào (hoặc hết dữ liệu mới và phải lặp lại nhiều epoch) đều làm dịch chuyển các đường cong, nên ngoại suy quá xa phạm vi đã khớp là rủi ro.
@@ -187,11 +187,11 @@ Ngay cả trong phạm vi đã khớp, các hằng số vẫn không chắc ch�
 
 "Token" trong $$D$$ phụ thuộc vào [[Tokenization|tokenizer]], nên số token của các mô hình khác nhau không so sánh trực tiếp được với nhau.
 
-Cuối cùng, scaling law dự đoán *loss*, không phải khả năng. [[In-Context Learning|Học trong ngữ cảnh]] và các kỹ năng khác xuất hiện khi loss pretraining giảm xuống, nhưng thời điểm một kỹ năng cụ thể nào đó xuất hiện thì khó dự đoán hơn nhiều so với chính loss.
+Cuối cùng, scaling law dự đoán *loss*, không phải khả năng. [[In-Context Learning|In-context learning]] và các kỹ năng khác xuất hiện khi loss pretraining giảm xuống, nhưng thời điểm một kỹ năng cụ thể nào đó xuất hiện thì khó dự đoán hơn nhiều so với chính loss.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Kaplan et al., Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361): các đồ thị quy luật lũy thừa và quy tắc phân bổ tính toán ban đầu.
 - [Hoffmann et al., Training Compute-Optimal Large Language Models (Chinchilla)](https://arxiv.org/abs/2203.15556): ba cách ước lượng, các đường cong iso-FLOP và phép so sánh 70B với 280B.
 - [Besiroglu et al., Chinchilla Scaling: A replication attempt](https://arxiv.org/abs/2404.10102): các hằng số khớp lại được dùng ở trên, và vì sao các hằng số gốc mâu thuẫn với quy tắc 20:1.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng và bài tập về scaling law.
-- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chuyển số FLOP thành thời gian chạy thực tế trên các bộ tăng tốc thật.
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chuyển số FLOP thành thời gian chạy thực tế trên các accelerator (bộ tăng tốc) thật.

@@ -18,9 +18,9 @@ Một GPU không chỉ có một tốc độ. Một bước huấn luyện trộ
 
 1. **Có vừa không?** Dung lượng bộ nhớ, tức VRAM.
 2. **Phép nhân ma trận (matmul) nhanh tới đâu?** Thông lượng của Tensor Core ở độ chính xác bạn dùng (bf16, fp8, ...).
-3. **Bộ nhớ nhanh tới đâu?** Băng thông, thứ quyết định tốc độ của việc decode, chuẩn hóa (normalization), attention khi không được fuse, và các batch nhỏ.
-4. **Nhiều card nói chuyện với nhau nhanh tới đâu?** Interconnect, thứ quyết định tốc độ huấn luyện nhiều GPU ([[NVLink, PCIe and Interconnects]]).
-5. **Phần mềm có chạy tốt trên đó không?** CUDA, cuDNN, NCCL và các library kernel như [[FlashAttention]] được tối ưu trước tiên cho các chip datacenter mới nhất của NVIDIA.
+3. **Bộ nhớ nhanh tới đâu?** Băng thông, thứ quyết định tốc độ của việc decode, chuẩn hóa (normalization), attention khi không được gộp kernel, và các batch nhỏ.
+4. **Các card trao đổi dữ liệu với nhau nhanh tới đâu?** Interconnect, thứ quyết định tốc độ huấn luyện nhiều GPU ([[NVLink, PCIe and Interconnects]]).
+5. **Phần mềm có chạy tốt trên đó không?** CUDA, cuDNN, NCCL và các thư viện kernel như [[FlashAttention]] được tối ưu trước tiên cho các chip datacenter mới nhất của NVIDIA.
 
 Phần còn lại của bài đi lần lượt qua từng câu hỏi, rồi tính ra những con số cụ thể cho các card thật.
 
@@ -39,7 +39,7 @@ Khi huấn luyện [[Mixed-Precision Training|mixed precision]] với Adam, mộ
 
 - trọng số bf16: 2 byte;
 - gradient bf16: 2 byte;
-- bản trọng số gốc (master weights) fp32: 4 byte;
+- trọng số chính (master weights) fp32: 4 byte;
 - moment bậc một và bậc hai của Adam ở fp32: 4 + 4 byte.
 
 Tổng cộng:
@@ -51,7 +51,7 @@ $$
 nên một mô hình 7B cần $$7 \times 10^9 \times 16 = 112$$ GB, chưa tính bất cứ thứ gì khác. Cộng thêm vào đó là
 
 - **activation** được lưu lại cho lượt lan truyền ngược (backward pass), tăng theo tích của batch size và độ dài chuỗi (với Transformer, xem [[FLOPs and Memory of a Transformer]]); với batch lớn hoặc chuỗi dài, đây thường là khoản lớn nhất;
-- **CUDA context**: vài trăm MB cho mỗi tiến trình, dành cho driver, kernel và các library, bị chiếm ngay khi tiến trình chạm vào GPU;
+- **CUDA context**: vài trăm MB cho mỗi tiến trình, dành cho driver, kernel và các thư viện, bị chiếm ngay khi tiến trình chạm vào GPU;
 - **cache của bộ cấp phát (allocator)**: PyTorch giữ lại các khối nhớ đã giải phóng để dùng lại, thay vì trả về cho driver, nên `nvidia-smi` hiển thị lượng bộ nhớ đang dùng nhiều hơn con số `torch.cuda.memory_allocated()` báo; `torch.cuda.memory_reserved()` cho tổng lượng đang được giữ trong cache. Hiện tượng phân mảnh (fragmentation) cũng có thể khiến bộ nhớ trống bị vỡ thành những mảnh quá nhỏ để chứa một tensor lớn.
 
 ### Thứ gì chiếm VRAM khi suy luận {#what-fills-it-during-inference}
@@ -81,7 +81,7 @@ Gần như toàn bộ FLOP trên một GPU hiện đại đến từ [[How a GPU
 - **fp32 không dùng Tensor Core** là mức nền chậm: một A100 đạt khoảng 19.5 TFLOP/s trên các core thông thường, so với 312 khi dùng bf16.
 - **TF32** (từ Ampere trở đi) giữ phần mũ 8 bit của fp32 nhưng chỉ còn 10 bit phần định trị (mantissa), nhờ đó code fp32 dùng được Tensor Core với tốc độ bằng một nửa bf16 (khoảng 156 TFLOP/s dense trên A100). PyTorch dùng nó cho các phép matmul fp32 sau khi gọi `torch.set_float32_matmul_precision("high")`.
 - **bf16 / fp16** (bf16 từ Ampere trở đi): độ chính xác tiêu chuẩn để huấn luyện, chạy với tốc độ đầy đủ của Tensor Core. [[Floating-Point Numbers|bf16]] có cùng khoảng giá trị với fp32, nên không cần loss scaling.
-- **fp8** (từ Hopper trở đi, có cả trên các card phổ thông Ada): tốc độ gấp đôi bf16. Có hai định dạng, E4M3 cho trọng số và activation, E5M2 cho gradient, cùng các hệ số co giãn (scale factor) cho từng tensor do library Transformer Engine của NVIDIA quản lý.
+- **fp8** (từ Hopper trở đi, có cả trên các card phổ thông Ada): tốc độ gấp đôi bf16. Có hai định dạng, E4M3 cho trọng số và activation, E5M2 cho gradient, cùng các hệ số co giãn (scale factor) cho từng tensor do thư viện Transformer Engine của NVIDIA quản lý.
 - **fp6 / fp4** (từ Blackwell trở đi): chủ yếu cho suy luận, tốc độ lại cao hơn nữa.
 
 Một độ chính xác chỉ có ích nếu code của bạn thực sự dùng nó. Một mô hình huấn luyện bằng fp32 thuần trên H100 mà không bật TF32 sẽ chạy trên đường fp32 chậm và lãng phí phần lớn con chip. Trên các card cũ hơn Ampere (V100, RTX 20xx) hoàn toàn không có bf16; ở đó fp16 cần loss scaling.
@@ -106,7 +106,7 @@ Kiểm tra một dòng: $$108 \times 1024 \times 2 \times 1.41 \times 10^9 \appr
 
 Ba điều cần lưu ý khi đọc bất kỳ bảng thông số nào:
 
-- **Dense và sparse.** Bảng của NVIDIA thường in một con số "with sparsity" gấp đôi con số dense: nó giả định thưa có cấu trúc 2:4 (cứ bốn trọng số thì có hai bằng 0), điều mà huấn luyện thông thường không dùng. Con số "624 TFLOP/s bf16" của A100 thực ra là 312 khi dense. Hãy luôn so sánh các con số dense.
+- **Dense và sparse.** Bảng của NVIDIA thường in một con số "with sparsity" gấp đôi con số dense: nó giả định dùng độ thưa có cấu trúc (structured sparsity) 2:4 (cứ bốn trọng số thì có hai bằng 0), điều mà huấn luyện thông thường không dùng. Con số "624 TFLOP/s bf16" của A100 thực ra là 312 khi dense. Hãy luôn so sánh các con số dense.
 - **Xung nhịp boost.** Con số đỉnh giả định xung nhịp boost cao nhất. Khi chạy tải liên tục, card có thể hạ xung khi chạm giới hạn công suất hoặc nhiệt độ, nhất là trong một máy trạm nóng.
 - **Không ai đạt được con số đỉnh.** Huấn luyện thực tế chỉ đạt một phần của nó, gọi là model FLOPs utilization ([[FLOPs and Memory of a Transformer#Utilization (MFU)|MFU]]), thường khoảng 30–50% với các lần chạy lớn đã được tinh chỉnh tốt.
 
@@ -121,7 +121,7 @@ $$
 
 và tốc độ FLOP hoàn toàn không xuất hiện.
 
-Tỉ số giữa hai tốc độ là **điểm gãy** (ridge point) của roofline, tức cường độ số học (arithmetic intensity, số FLOP trên mỗi byte) mà một kernel cần đạt để bị giới hạn bởi tính toán (compute-bound): khoảng 145 với A5000, 202 với A6000, 156 với A100 và 295 với H100. Điểm gãy cao của H100 nghĩa là khả năng tính toán tăng nhanh hơn băng thông, nên trên H100, phần lớn hơn của một khối lượng công việc điển hình bị giới hạn bởi bộ nhớ (memory-bound), và việc fuse kernel hay dùng batch lớn hơn càng quan trọng.
+Tỉ số giữa hai tốc độ là **điểm gãy** (ridge point) của roofline, tức cường độ số học (arithmetic intensity, số FLOP trên mỗi byte) mà một kernel cần đạt để bị giới hạn bởi tính toán (compute-bound): khoảng 145 với A5000, 202 với A6000, 156 với A100 và 295 với H100. Điểm gãy cao của H100 nghĩa là khả năng tính toán tăng nhanh hơn băng thông, nên trên H100, phần lớn hơn của một khối lượng công việc điển hình bị giới hạn bởi bộ nhớ (memory-bound), và việc gộp kernel (kernel fusion) hay dùng batch lớn hơn càng quan trọng.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a6000","op":"matvec","size":4096}'></div>
@@ -140,7 +140,7 @@ Card datacenter có hai dạng. Module **SXM** gắn trên một bo mạch nền
 ## Các thế hệ: Ampere, Hopper, Blackwell {#generations-ampere-hopper-blackwell}
 Mỗi thế hệ datacenter của NVIDIA, khoảng hai năm một lần, lại mang tới một hai tính năng mới làm thay đổi cách huấn luyện mô hình.
 
-- **Ampere (2020)**: A100 cùng dòng RTX 30 / RTX A. bf16 và TF32 trên Tensor Core (nhờ đó mixed precision không còn cần loss scaling), thưa có cấu trúc 2:4, MIG, NVLink 3 (tổng 600 GB/s mỗi A100).
+- **Ampere (2020)**: A100 cùng dòng RTX 30 / RTX A. bf16 và TF32 trên Tensor Core (nhờ đó mixed precision không còn cần loss scaling), độ thưa có cấu trúc 2:4, MIG, NVLink 3 (tổng 600 GB/s mỗi A100).
 - **Hopper (2022)**: H100 và H200. Tensor Core fp8 cùng Transformer Engine, tốc độ bf16 dense khoảng gấp 3 lần A100, HBM3, NVLink 4 (tổng 900 GB/s mỗi GPU), và phần cứng di chuyển dữ liệu bất đồng bộ mà các kernel như FlashAttention-3 tận dụng.
 - **Blackwell (2024–25)**: B200, GB200, B300. Tensor Core fp4 và fp6, hai die trong một package, HBM3e lớn hơn, NVLink 5 (khoảng 1.8 TB/s mỗi GPU), và miền NVLink ở quy mô cả tủ rack: một tủ GB200 NVL72 nối 72 GPU trong cùng một miền NVLink, trong khi một server HGX chỉ nối 8.
 
@@ -156,7 +156,7 @@ Những card bạn dễ gặp nhất, với các con số dense (tất cả đ�
 | A100 80GB SXM | datacenter, Ampere | 80 GB HBM2e | 2.0 TB/s | 312 TFLOP/s | 19.5 TFLOP/s | 400 W | NVLink 3 + NVSwitch, 8 GPU |
 | H100 SXM | datacenter, Hopper | 80 GB HBM3 | 3.35 TB/s | 989 TFLOP/s (fp8 ≈ 1979) | 67 TFLOP/s | 700 W | NVLink 4 + NVSwitch, 8 GPU |
 
-Từ A5000 lên H100, khả năng tính toán tăng khoảng 9 lần, còn băng thông tăng khoảng 4.4 lần. Bạn thấy được tỉ lệ nào là tùy vào khối lượng công việc của bạn, và hai ví dụ tiếp theo sẽ làm rõ điều đó. (A100 40GB có 1.6 TB/s; A100 80GB PCIe khoảng 1.9 TB/s.)
+Từ A5000 lên H100, khả năng tính toán tăng khoảng 9 lần, còn băng thông tăng khoảng 4.4 lần. Bạn được hưởng tỉ lệ nào là tùy vào loại công việc (workload) của bạn, và hai ví dụ tiếp theo sẽ làm rõ điều đó. (A100 40GB có 1.6 TB/s; A100 80GB PCIe khoảng 1.9 TB/s.)
 
 ### Decode một mô hình 7B: trần tốc độ token trên từng card {#decoding-a-7b-model-token-rate-ceiling-on-each-card}
 Một mô hình 7B ở bf16 có 14 GB trọng số. Với batch size 1, mỗi token phải đọc toàn bộ chỗ đó một lần:
@@ -192,7 +192,7 @@ Cùng phép tính đó cho từng card, giả định cùng MFU 40%:
 | A100 80GB | ≈ 11 ngày | ≈ 1.4 ngày |
 | H100 SXM | ≈ 3.5 ngày | ≈ 0.44 ngày |
 
-Ở đây tính toán chiếm ưu thế, nên các tỉ lệ đi theo cột bf16. Có hai điều cần nói thẳng: để đạt MFU 40% trên H100 cần các phép matmul lớn và kernel tốt (mô hình nhỏ hơn thường đạt thấp hơn), và việc "mở rộng lý tưởng" trên tám card máy trạm còn phụ thuộc vào PCIe ([[NVLink, PCIe and Interconnects]]). Với fp8, H100 còn có thể chạy nhanh hơn nữa.
+Ở đây tính toán chiếm ưu thế, nên các tỉ lệ đi theo cột bf16. Có hai điểm cần nói rõ: để đạt MFU 40% trên H100 cần các phép matmul lớn và kernel tốt (mô hình nhỏ hơn thường đạt thấp hơn), và việc "mở rộng lý tưởng" trên tám card máy trạm còn phụ thuộc vào PCIe ([[NVLink, PCIe and Interconnects]]). Với fp8, H100 còn có thể chạy nhanh hơn nữa.
 
 ## Có vừa không? 7B, 13B và 70B trên 24, 48 và 80 GB {#will-it-fit-7b-13b-and-70b-on-24-48-and-80-gb}
 Bảng dưới đây chỉ tính trọng số và trạng thái huấn luyện (số byte mỗi tham số lấy từ phần VRAM ở trên); activation, CUDA context và, khi suy luận, KV cache còn chiếm thêm, nên hãy chừa lại 10–30% dư địa.
@@ -211,7 +211,7 @@ Hình 1 cho thấy vì sao các dòng LoRA và QLoRA nhỏ hơn hẳn so với f
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/comparing-gpus-qlora-memory.png" alt="Ba cột, Full Finetuning, LoRA và QLoRA, mỗi cột có các hàng cho trạng thái optimizer (32 bit), adapter (16 bit) và mô hình nền. Full fine-tuning có một khối trạng thái optimizer lớn cập nhật trực tiếp một Transformer 16 bit. LoRA có ba khối trạng thái optimizer nhỏ cập nhật ba adapter nhỏ trên một Transformer 16 bit đã đóng băng. QLoRA có các khối nhỏ tương tự trên một Transformer 4 bit nhỏ hơn, với một mũi tên cong chuyển trạng thái optimizer qua lại với một ô CPU." width="640" loading="lazy">
-<figcaption>Hình 1. Bộ nhớ đi đâu trong ba cách fine-tune. Fine-tune toàn bộ giữ trạng thái optimizer 32 bit cho mọi trọng số của mô hình 16 bit. LoRA đóng băng mô hình nền và chỉ giữ trạng thái optimizer cho các adapter 16 bit nhỏ, nên trọng số nền (2 byte mỗi tham số) chiếm phần lớn. QLoRA thu nhỏ mô hình nền đã đóng băng xuống 4 bit (khoảng 0.5 byte mỗi tham số) và chuyển (page) trạng thái optimizer sang bộ nhớ CPU khi một đợt tăng vọt bộ nhớ lẽ ra sẽ gây lỗi hết bộ nhớ.
+<figcaption>Hình 1. Bộ nhớ đi đâu trong ba cách fine-tune. Fine-tune toàn bộ giữ trạng thái optimizer 32 bit cho mọi trọng số của mô hình 16 bit. LoRA đóng băng mô hình nền và chỉ giữ trạng thái optimizer cho các adapter 16 bit nhỏ, nên trọng số nền (2 byte mỗi tham số) chiếm phần lớn. QLoRA thu nhỏ mô hình nền đã đóng băng xuống 4 bit (khoảng 0.5 byte mỗi tham số) và chuyển (page) trạng thái optimizer sang bộ nhớ CPU khi bộ nhớ tăng vọt trong chốc lát và lẽ ra sẽ gây lỗi hết bộ nhớ.
 <span class="nb-credit">Nguồn: Dettmers và cộng sự (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a>, Hình 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -221,7 +221,7 @@ Danh sách sản phẩm thay đổi hằng năm; hãy xem trang của nhà sản
 - **NVIDIA H200**: chip H100 với 141 GB HBM3e, khoảng 4.8 TB/s. Khả năng tính toán giống H100, nên nó giúp ích cho các việc bị giới hạn bởi bộ nhớ (decode, ngữ cảnh dài) và cho phép đặt mô hình lớn hơn trên mỗi GPU.
 - **NVIDIA B200** (Blackwell): khoảng 180–192 GB HBM3e tùy hệ thống, khoảng 8 TB/s, NVLink 5 khoảng 1.8 TB/s mỗi GPU, và khoảng 2.25 PFLOP/s bf16 dense và 4.5 PFLOP/s fp8 dense (tất cả đều xấp xỉ). GB200 ghép hai chip này với một CPU NVIDIA Grace, và tủ NVL72 đặt 72 chip trong cùng một miền NVLink.
 - **NVIDIA B300** (Blackwell Ultra): 288 GB HBM3e mỗi GPU, nhắm đặc biệt tới suy luận mô hình lớn và các tác vụ suy luận nhiều bước (reasoning).
-- **AMD Instinct MI300X**: 192 GB HBM3 với khoảng 5.3 TB/s, trên giấy tờ cạnh tranh được với phần cứng tầm H100 và có nhiều bộ nhớ hơn; các bản mới hơn là MI325X và MI355X có 256 và 288 GB. Điều cần lưu ý là phần mềm: bộ ROCm của AMD chạy được PyTorch, nhưng các kernel CUDA tự viết, một số library và công cụ cho nhiều node cần được chuyển đổi hoặc còn tụt lại phía sau, nên hãy kiểm tra xem bộ phần mềm của bạn có chạy được không trước khi quyết định.
+- **AMD Instinct MI300X**: 192 GB HBM3 với khoảng 5.3 TB/s, trên giấy tờ cạnh tranh được với phần cứng tầm H100 và có nhiều bộ nhớ hơn; các bản mới hơn là MI325X và MI355X có 256 và 288 GB. Điều cần lưu ý là phần mềm: bộ ROCm của AMD chạy được PyTorch, nhưng các kernel CUDA tự viết, một số thư viện và công cụ cho nhiều node cần được chuyển đổi hoặc còn tụt lại phía sau, nên hãy kiểm tra xem bộ phần mềm của bạn có chạy được không trước khi quyết định.
 - **TPU của Google** (v5p, Trillium v6e, Ironwood): không phải GPU mà là các bộ tăng tốc ma trận, chỉ có trên Google Cloud, lập trình chủ yếu qua JAX (và PyTorch/XLA), được nối thành các pod lớn bằng interconnect riêng của Google. Một lựa chọn mạnh nếu code của bạn viết bằng JAX.
 
 NVIDIA đã công bố Rubin là thế hệ kế tiếp của Blackwell. Dù thứ gì ra đời tiếp theo, hãy so sánh nó trên cùng các trục: VRAM, băng thông, FLOP/s dense ở độ chính xác bạn dùng, interconnect, và phần mềm của bạn có chạy được trên đó không.
@@ -239,7 +239,7 @@ Hãy so chi phí trên mỗi kết quả, đừng so chi phí trên mỗi giờ:
 
 ## Tìm hiểu thêm {#learn-more}
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về roofline và về phần cứng (TPU và GPU), áp dụng cùng lối suy luận "đếm FLOP và đếm byte" cho cả một mô hình.
-- [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): các chế độ bị giới hạn bởi tính toán, bởi bộ nhớ và bởi chi phí phụ (overhead), lăng kính để đọc bất kỳ bảng thông số nào.
+- [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): các chế độ bị giới hạn bởi tính toán, bởi bộ nhớ và bởi chi phí phụ (overhead), cách nhìn giúp đọc hiểu bất kỳ bảng thông số nào.
 - [kipply, Transformer Inference Arithmetic](https://kipp.ly/transformer-inference-arithmetic/): ước lượng bộ nhớ và độ trễ khi decode trên những GPU cụ thể.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về GPU và về cách tính toán tài nguyên cho các lần huấn luyện.
 - [QLoRA paper (Dettmers et al.)](https://arxiv.org/abs/2305.14314): fine-tune một mô hình 65B trên một GPU 48 GB duy nhất.

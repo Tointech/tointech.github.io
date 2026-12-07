@@ -13,7 +13,7 @@ aliases: [Statistical Significance, Ablations, Random Seeds]
 
 ## Một lần chạy là một mẫu {#one-run-is-one-sample}
 
-Một lần huấn luyện là một thí nghiệm ngẫu nhiên. Random seed điều khiển việc khởi tạo trọng số, thứ tự các mini-batch, các phép augmentation, các mặt nạ dropout; và một số kernel GPU (phép cộng nguyên tử trong các phép rút gọn) không tất định ngay cả khi đã cố định seed. Thay đổi bất kỳ thứ nào trong số này, bạn sẽ có một mô hình khác với điểm kiểm tra khác.
+Một lần huấn luyện là một thí nghiệm ngẫu nhiên. Random seed điều khiển việc khởi tạo trọng số, thứ tự các mini-batch, các phép augmentation, các mặt nạ dropout; và một số kernel GPU (phép cộng atomic trong các phép rút gọn) không tất định ngay cả khi đã cố định seed. Thay đổi bất kỳ thứ nào trong số này, bạn sẽ có một mô hình khác với điểm kiểm tra khác.
 
 Giả sử phương pháp A đạt 85.1% và phương pháp B đạt 85.6%, mỗi phương pháp chạy một seed. Nếu độ lệch chuẩn giữa các seed của mỗi phương pháp là 0.4 điểm, khoảng cách 0.5 điểm này gần như chẳng nói lên điều gì: chỉ riêng hai lần chạy của A cũng thường chênh nhau chừng ấy. Điểm của một lần chạy chỉ là một lần rút từ một phân phối. Thứ bạn muốn so sánh là các phân phối, hoặc ít nhất là trung bình của chúng, và để làm vậy bạn cần nhiều lần rút cùng một thước đo độ phân tán của chúng.
 
@@ -170,7 +170,7 @@ $$
 z = \frac{n_{01} - n_{10}}{\sqrt{n_{01} + n_{10}}} = \frac{18}{\sqrt{62}} = 2.29
 $$
 
-độ lệch chuẩn (cũng chính là $$(40 - 31)/3.94$$), ứng với p hai phía khoảng 0.02 (kiểm định nhị thức chính xác cho 0.03). Một phép so sánh không ghép cặp giữa hai accuracy quanh 0.85, mỗi cái trên 1,000 ca, có sai số chuẩn của hiệu là $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$, nên $$z = 0.018/0.016 = 1.13$$ và p = 0.26. Cùng một dữ liệu, kết luận rất khác nhau, vì kiểm định không ghép cặp giả vờ như hai mô hình được chấm trên những ca khác nhau.
+độ lệch chuẩn (cũng chính là $$(40 - 31)/3.94$$), ứng với p hai phía khoảng 0.02 (kiểm định nhị thức chính xác cho 0.03). Một phép so sánh không ghép cặp giữa hai accuracy quanh 0.85, mỗi cái trên 1,000 ca, có sai số chuẩn của hiệu là $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$, nên $$z = 0.018/0.016 = 1.13$$ và p = 0.26. Cùng một dữ liệu, kết luận rất khác nhau, vì kiểm định không ghép cặp coi như hai mô hình được chấm trên những ca khác nhau.
 
 ## Bootstrap: thanh sai số cho mọi thước đo {#the-bootstrap-error-bars-for-any-metric}
 
@@ -223,7 +223,7 @@ $$
 P(\text{any false positive}) \le \sum_{j=1}^{m} P(\text{test } j \text{ false positive}) \le m \cdot \frac{\alpha}{m} = \alpha .
 $$
 
-Bất đẳng thức này đúng bất kể các phép kiểm định phụ thuộc nhau thế nào, và nó bảo thủ. Phiên bản giảm dần (step-down) của **Holm** luôn mạnh hơn mà vẫn giữ nguyên bảo đảm đó: sắp xếp các p-value $$p_{(1)} \le \dots \le p_{(m)}$$, so sánh $$p_{(j)}$$ với $$\alpha / (m - j + 1)$$, và bác bỏ cho đến phép đầu tiên không đạt. Khi cần sàng lọc rất nhiều giả thuyết và chấp nhận được một vài phát hiện sai, hãy kiểm soát **tỷ lệ phát hiện sai** (false discovery rate) bằng thủ tục Benjamini–Hochberg.
+Bất đẳng thức này đúng bất kể các phép kiểm định phụ thuộc nhau thế nào, nhưng khá bảo thủ (conservative). Phiên bản giảm dần (step-down) của **Holm** luôn mạnh hơn mà vẫn giữ nguyên bảo đảm đó: sắp xếp các p-value $$p_{(1)} \le \dots \le p_{(m)}$$, so sánh $$p_{(j)}$$ với $$\alpha / (m - j + 1)$$, và bác bỏ cho đến phép đầu tiên không đạt. Khi cần sàng lọc rất nhiều giả thuyết và chấp nhận được một vài phát hiện sai, hãy kiểm soát **tỷ lệ phát hiện sai** (false discovery rate) bằng thủ tục Benjamini–Hochberg.
 
 Một dạng âm thầm hơn của cùng vấn đề này là sự chọn lọc: chọn ra thiết lập siêu tham số, checkpoint hay prompt tốt nhất trong số rất nhiều lựa chọn rồi báo cáo điểm của nó. Con số đó bị chệch lên trên (hiện tượng "lời nguyền của người thắng cuộc" trong [[Train, Validation and Test Sets]]). Cách khắc phục là chọn trên dữ liệu validation, rồi báo cáo mô hình đã chọn, chỉ một lần, trên dữ liệu không hề tham gia vào việc lựa chọn.
 
@@ -261,7 +261,7 @@ Quy tắc thực hành:
 
 Một **ablation** (thí nghiệm loại bỏ) bỏ đi hoặc thay đổi một thành phần của phương pháp để đo đóng góp của nó. Ablation tốt trả lời một câu hỏi cụ thể, và các công cụ thống kê ở trên cũng áp dụng cho chúng.
 
-- **Mỗi hàng chỉ thay đổi một thứ, xuất phát từ phương pháp đầy đủ.** "Phương pháp đầy đủ bỏ đi thành phần X" cô lập X khi có mặt các thành phần khác. "Baseline cộng thêm X" đo riêng X. Hai cách này có thể cho kết quả khác nhau khi các thành phần tương tác với nhau; khi tương tác là khả dĩ, một thiết kế giai thừa nhỏ (factorial design: tất cả $$2^k$$ tổ hợp bật/tắt của $$k$$ thành phần, khả thi khi $$k \le 3$$) sẽ đo trực tiếp các tương tác đó.
+- **Mỗi hàng chỉ thay đổi một thứ, xuất phát từ phương pháp đầy đủ.** "Phương pháp đầy đủ bỏ đi thành phần X" cô lập X khi có mặt các thành phần khác. "Baseline cộng thêm X" đo riêng X. Hai cách này có thể cho kết quả khác nhau khi các thành phần tương tác với nhau; khi tương tác là khả dĩ, một thiết kế factorial nhỏ (factorial design: tất cả $$2^k$$ tổ hợp bật/tắt của $$k$$ thành phần, khả thi khi $$k \le 3$$) sẽ đo trực tiếp các tương tác đó.
 - **Tinh chỉnh lại những gì phụ thuộc vào thay đổi.** Bỏ một lớp chuẩn hóa hay một bộ chính quy hóa có thể làm thay đổi learning rate tốt nhất. Nếu bạn chỉ tinh chỉnh phương pháp đầy đủ, mọi ablation đều chạy ở điểm tối ưu của một cấu hình khác và trông tệ hơn thực tế. Hãy cho mỗi biến thể cùng một ngân sách tinh chỉnh, như [[Hyperparameter Tuning]] khuyến nghị cho các baseline.
 - **Giữ cố định lượng tính toán** khi thành phần đó làm thay đổi chi phí: một biến thể tốn thêm 30% FLOPs nên được so với một baseline huấn luyện lâu hơn 30%, hoặc cả hai nên được vẽ theo lượng tính toán.
 - **Dùng cùng seed và cùng cách chia dữ liệu cho mọi hàng**, để có thể so sánh các hàng theo cặp, và chạy đủ số seed cho những khác biệt mà bạn quan tâm.

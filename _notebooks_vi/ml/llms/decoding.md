@@ -124,7 +124,7 @@ $$
 \sum_{v \in S_p} p_v \ge p, \qquad \tilde p_v = \frac{p_v}{\sum_{u \in S_p} p_u} \ \text{ for } v \in S_p, \qquad \tilde p_v = 0 \ \text{ otherwise}.
 $$
 
-Tập này tự điều chỉnh: chỉ một hai token khi mô hình chắc chắn, hàng chục token khi nó phân vân (Hình 3). Các thiết lập phổ biến là $$T$$ từ 0.7 đến 1 cùng $$p$$ từ 0.9 đến 0.95. Các library thường áp dụng temperature trước, rồi đến top-k, rồi đến top-p.
+Tập này tự điều chỉnh: chỉ một hai token khi mô hình chắc chắn, hàng chục token khi nó phân vân (Hình 3). Các thiết lập phổ biến là $$T$$ từ 0.7 đến 1 cùng $$p$$ từ 0.9 đến 0.95. Các thư viện thường áp dụng temperature trước, rồi đến top-k, rồi đến top-p.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decoding-flat-vs-peaked-distribution.png" alt="Hai phân phối token tiếp theo. Bên trái, phẳng: sau 'She said, I never' các ứng viên thought, knew, had, saw, did, said, wanted, told, liked và nhiều từ khác đều có xác suất dưới 0.08. Bên phải, nhọn: sau 'I ate the pizza while it was still' token hot có xác suất khoảng 0.8, còn cooling, warm, on, heating và các token khác có xác suất rất nhỏ." width="680" loading="lazy">

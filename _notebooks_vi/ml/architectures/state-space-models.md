@@ -6,7 +6,7 @@ order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
 ---
-> **Vì sao quan trọng?** Một [[Transformer]] huấn luyện song song được, nhưng chi phí tăng theo bình phương độ dài chuỗi và nó phải giữ một [[KV Cache]] lớn dần theo từng token; một [[RNN]] mang một trạng thái có kích thước cố định, nhưng phải huấn luyện từng bước một. Mô hình không gian trạng thái (state-space model, SSM) là các mạng hồi quy có phép hồi quy *tuyến tính*, nhờ đó chúng huấn luyện song song được (dưới dạng một phép tích chập hoặc một phép quét song song) mà vẫn sinh văn bản với một trạng thái có kích thước không đổi. Mamba bổ sung động lực học phụ thuộc vào đầu vào (có "chọn lọc", selective), giúp SSM cạnh tranh được với attention trong xử lý ngôn ngữ, và nhiều mô hình ngữ cảnh dài gần đây là dạng lai giữa SSM và attention.
+> **Vì sao quan trọng?** Một [[Transformer]] huấn luyện song song được, nhưng chi phí tăng theo bình phương độ dài chuỗi và nó phải giữ một [[KV Cache]] lớn dần theo từng token; một [[RNN]] mang một trạng thái có kích thước cố định, nhưng phải huấn luyện từng bước một. State-space model (SSM, mô hình không gian trạng thái) là các RNN có phép hồi quy *tuyến tính*, nhờ đó chúng huấn luyện song song được (dưới dạng một phép tích chập hoặc một phép quét song song) mà vẫn sinh văn bản với một trạng thái có kích thước không đổi. Mamba làm cho cách trạng thái biến đổi phụ thuộc vào đầu vào (tính "chọn lọc", selective), giúp SSM cạnh tranh được với attention trong xử lý ngôn ngữ, và nhiều mô hình ngữ cảnh dài gần đây là dạng lai giữa SSM và attention.
 
 **Cần biết trước:** [[Recurrent Neural Networks]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Eigenvalues and Eigenvectors]] · [[Taylor Series]]<br>**Đọc tiếp:** [[Long Context]] · [[KV Cache]] · [[Language Models]] · [[Kernels and Compilers]]
 {: .nb-path}
@@ -14,10 +14,10 @@ aliases: [SSM, Mamba, Linear Recurrence]
 ## Một phép hồi quy huấn luyện song song được {#a-recurrence-that-trains-in-parallel}
 Bài [[Recurrent Neural Networks]] kết thúc bằng một sự đánh đổi. Một RNN cập nhật $$h_t = \tanh(W h_{t-1} + U x_t)$$: sinh văn bản thì rẻ (trạng thái kích thước cố định, khối lượng tính toán mỗi token không đổi), nhưng huấn luyện trên một chuỗi dài $$L$$ cần $$L$$ bước tuần tự, vì hàm tanh không cho phép tính $$h_t$$ trước $$h_{t-1}$$. Attention thì ngược lại: mọi vị trí huấn luyện cùng lúc, nhưng mỗi token được sinh ra phải đọc một cache chứa tất cả các token trước đó.
 
-Bỏ hàm phi tuyến khỏi phép hồi quy, và cả hai vấn đề đều thay đổi bản chất. Một phép hồi quy tuyến tính $$h_t = \bar{A} h_{t-1} + \bar{B} x_t$$ có thể trải ra thành một công thức tường minh, $$h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}$$, tức là một phép tích chập tính được cho mọi $$t$$ cùng lúc. Phần phi tuyến được chuyển sang chỗ khác: vào các lớp nằm giữa các phép hồi quy, và trong Mamba, vào cách $$\bar{A}$$ và $$\bar{B}$$ được chọn cho từng token. Mô hình không gian trạng thái (SSM) là họ mô hình này, và chúng bắt nguồn từ một công cụ lâu đời của lý thuyết điều khiển và xử lý tín hiệu.
+Nếu bỏ hàm phi tuyến khỏi phép hồi quy, cả hai vấn đề đều thay đổi hẳn. Một phép hồi quy tuyến tính $$h_t = \bar{A} h_{t-1} + \bar{B} x_t$$ có thể trải ra thành một công thức tường minh, $$h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}$$, tức là một phép tích chập tính được cho mọi $$t$$ cùng lúc. Phần phi tuyến được chuyển sang chỗ khác: vào các lớp nằm giữa các phép hồi quy, và trong Mamba, vào cách $$\bar{A}$$ và $$\bar{B}$$ được chọn cho từng token. State-space model (SSM) là họ mô hình này, và chúng bắt nguồn từ một công cụ lâu đời của lý thuyết điều khiển và xử lý tín hiệu.
 
 ## Không gian trạng thái thời gian liên tục {#continuous-time-state-spaces}
-Một **mô hình không gian trạng thái tuyến tính** ánh xạ một tín hiệu đầu vào $$x(t)$$ thành một tín hiệu đầu ra $$y(t)$$ thông qua một trạng thái ẩn $$h(t) \in \mathbb{R}^N$$:
+Một **state-space model tuyến tính** ánh xạ một tín hiệu đầu vào $$x(t)$$ thành một tín hiệu đầu ra $$y(t)$$ thông qua một trạng thái ẩn $$h(t) \in \mathbb{R}^N$$:
 
 $$
 h'(t) = A \, h(t) + B \, x(t), \qquad y(t) = C \, h(t),
@@ -25,12 +25,12 @@ $$
 
 với $$A \in \mathbb{R}^{N \times N}$$, $$B \in \mathbb{R}^{N \times 1}$$, $$C \in \mathbb{R}^{1 \times N}$$ (các mô hình thường thêm một kết nối tắt trực tiếp từ đầu vào đến đầu ra, ở đây bỏ qua). Trạng thái là bộ nhớ về lịch sử của đầu vào; $$A$$ cho biết bộ nhớ đó tự biến đổi thế nào, $$B$$ cho biết đầu vào ghi vào nó ra sao, $$C$$ cho biết đầu ra đọc nó ra sao.
 
-Trường hợp đơn giản nhất, $$N = 1$$ với $$a < 0$$, là một bộ tích phân rò rỉ (leaky integrator): $$h' = a h + b x$$. Khi không có đầu vào, trạng thái suy giảm theo $$e^{a t}$$, nên nó nhớ đầu vào trong một khoảng thời gian cỡ $$1 / \lvert a \rvert$$. Một trạng thái kích thước $$N$$, với các trị riêng (phức) khác nhau của $$A$$, chứa cả một dãy bộ nhớ như vậy với các thang thời gian và tần số dao động khác nhau. Đó là lý do các trị riêng của $$A$$ ([[Eigenvalues and Eigenvectors]]) quyết định mọi thứ: chúng phải có phần thực âm để bộ nhớ phai dần thay vì bùng nổ.
+Trường hợp đơn giản nhất, $$N = 1$$ với $$a < 0$$, là một bộ tích phân rò rỉ (leaky integrator): $$h' = a h + b x$$. Khi không có đầu vào, trạng thái suy giảm theo $$e^{a t}$$, nên nó nhớ đầu vào trong một khoảng thời gian cỡ $$1 / \lvert a \rvert$$. Một trạng thái kích thước $$N$$, với các trị riêng (phức) khác nhau của $$A$$, chứa cả một loạt bộ nhớ như vậy với các thang thời gian và tần số dao động khác nhau. Đó là lý do các trị riêng của $$A$$ ([[Eigenvalues and Eigenvectors]]) quyết định mọi thứ: chúng phải có phần thực âm để bộ nhớ phai dần thay vì bùng nổ.
 
 Trong một mạng sâu, mô hình được áp dụng riêng cho từng kênh trong $$D$$ kênh của vector ẩn (mỗi kênh có một đầu vào và một đầu ra vô hướng, mỗi kênh có trạng thái $$N$$ chiều riêng), và các kênh được trộn với nhau bởi các lớp tuyến tính thông thường nằm xen giữa, giống như các phép tích chập theo chiều sâu (depthwise) được trộn bởi các phép tích chập theo điểm (pointwise).
 
 ## Rời rạc hóa {#discretization}
-Token đến theo từng bước rời rạc, nên phương trình vi phân (ODE) phải được biến thành một phép hồi quy. Chọn một **bước nhảy** $$\Delta > 0$$ và giả sử đầu vào không đổi trong mỗi bước (gọi là **giữ bậc không**, zero-order hold). ODE có nghiệm chính xác
+Token đến theo từng bước rời rạc, nên phương trình vi phân (ODE) phải được biến thành một phép hồi quy. Chọn một **bước nhảy** $$\Delta > 0$$ và giả sử đầu vào không đổi trong mỗi bước (gọi là **zero-order hold**, giữ bậc không). ODE có nghiệm chính xác
 
 $$
 h(t + \Delta) = e^{A \Delta} h(t) + \int_0^{\Delta} e^{A (\Delta - s)} B \, x(t + s) \, ds .
@@ -50,9 +50,9 @@ $$
 
 với $$y_k = C h_k$$. (Các bản cài đặt thường đơn giản hóa ma trận đầu vào thành xấp xỉ bậc nhất $$\bar{B} \approx \Delta B$$, đúng là thứ mà chuỗi $$e^{\Delta A} - I = \Delta A + \tfrac12 (\Delta A)^2 + \dots$$ cho ra khi giữ đến bậc nhất; xem [[Taylor Series]].)
 
-**Sao không dùng Euler thông thường?** Bước Euler xuôi $$h_k = h_{k-1} + \Delta (A h_{k-1} + B x_k)$$ cho $$\bar{A} = I + \Delta A$$. Với $$a = -1$$ và $$\Delta = 3$$, giá trị này là $$-2$$, và phép hồi quy bùng nổ, dù ODE hoàn toàn ổn định. Giữ bậc không cho $$e^{-3} \approx 0.05$$: hễ các trị riêng của $$A$$ có phần thực âm thì các trị riêng của $$e^{\Delta A}$$ có mô-đun nhỏ hơn 1 với *mọi* $$\Delta > 0$$. Tính ổn định được bảo đảm ngay từ cách xây dựng.
+**Sao không dùng Euler thông thường?** Bước Euler xuôi $$h_k = h_{k-1} + \Delta (A h_{k-1} + B x_k)$$ cho $$\bar{A} = I + \Delta A$$. Với $$a = -1$$ và $$\Delta = 3$$, giá trị này là $$-2$$, và phép hồi quy bùng nổ, dù ODE hoàn toàn ổn định. Zero-order hold cho $$e^{-3} \approx 0.05$$: hễ các trị riêng của $$A$$ có phần thực âm thì các trị riêng của $$e^{\Delta A}$$ có mô-đun nhỏ hơn 1 với *mọi* $$\Delta > 0$$. Tính ổn định được bảo đảm ngay từ cách xây dựng.
 
-**$$\Delta$$ là một thang thời gian.** Với $$a = -1$$ và $$\Delta = 0.01$$, $$\bar{a} = e^{-0.01} = 0.990$$, nên ảnh hưởng của một đầu vào giảm một nửa sau mỗi $$\ln 2 / 0.01 \approx 69$$ bước. Với $$\Delta = 1$$, $$\bar{a} = 0.37$$ và bộ nhớ biến mất chỉ sau vài bước. Cùng một hệ liên tục, đọc ở độ phân giải mịn thì nhớ lâu; đọc thô thì quên nhanh. Mamba sẽ khai thác đúng cái núm điều chỉnh này.
+**$$\Delta$$ là một thang thời gian.** Với $$a = -1$$ và $$\Delta = 0.01$$, $$\bar{a} = e^{-0.01} = 0.990$$, nên ảnh hưởng của một đầu vào giảm một nửa sau mỗi $$\ln 2 / 0.01 \approx 69$$ bước. Với $$\Delta = 1$$, $$\bar{a} = 0.37$$ và bộ nhớ biến mất chỉ sau vài bước. Cùng một hệ liên tục: lấy mẫu dày thì nhớ lâu, lấy mẫu thưa thì quên nhanh. Mamba sẽ khai thác đúng cái núm điều chỉnh này.
 
 ## Hai cách nhìn một mô hình {#two-views-of-one-model}
 ### Cách nhìn hồi quy {#the-recurrent-view}
@@ -82,7 +82,7 @@ Một mô hình vô hướng với $$\bar{a} = 0.5$$, $$\bar{b} = 1$$, $$c = 1$$
 Cùng những con số đó, tính từng bước một hoặc tính tất cả cùng lúc.
 
 <figure class="nb-fig">
-<svg viewBox="0 0 560 280" width="560" role="img" aria-label="Kernel tích chập của một mô hình không gian trạng thái vô hướng, trọng số của đầu vào lùi j bước, với ba bước nhảy delta: delta nhỏ nhớ lâu, delta lớn quên nhanh">
+<svg viewBox="0 0 560 280" width="560" role="img" aria-label="Kernel tích chập của một SSM vô hướng, trọng số của đầu vào lùi j bước, với ba bước nhảy delta: delta nhỏ nhớ lâu, delta lớn quên nhanh">
 <line class="ax" x1="60" y1="230" x2="400" y2="230"/><line class="ax" x1="60" y1="30" x2="60" y2="230"/>
 <line class="grid" x1="60" y1="230.0" x2="400" y2="230.0"/><text class="ts" x="54" y="234.0" text-anchor="end">0</text>
 <line class="grid" x1="60" y1="130.0" x2="400" y2="130.0"/><text class="ts" x="54" y="134.0" text-anchor="end">0.5</text>
@@ -104,11 +104,11 @@ Cùng những con số đó, tính từng bước một hoặc tính tất cả 
 <figcaption>Hình 1. Kernel tích chập của một SSM vô hướng với a = −1, cho ba bước nhảy khác nhau. Cùng một hệ liên tục quên đi trên thang thời gian 1/Δ bước: Δ nhỏ lấy trung bình trên một cửa sổ dài, Δ lớn gần như chỉ giữ lại đầu vào mới nhất. Mamba cho Δ phụ thuộc vào đầu vào, nên mô hình tự chọn cho từng token xem nên ở chế độ nào.</figcaption>
 </figure>
 ## S4: làm cho bộ nhớ dài hoạt động {#s4-making-long-memory-work}
-Một SSM khởi tạo ngẫu nhiên là một mô hình tầm xa kém: kernel của nó hoặc tắt dần chỉ sau vài bước, hoặc (khi trị riêng gần đường tròn đơn vị) dao động không có cấu trúc. Tính $$K$$ một cách ngây thơ cũng tốn $$O(N^2 L)$$. Mô hình S4 (Gu, Goel và Ré, 2021) đã giải quyết cả hai vấn đề.
+Một SSM khởi tạo ngẫu nhiên nhớ xa rất kém: kernel của nó hoặc tắt dần chỉ sau vài bước, hoặc (khi trị riêng gần đường tròn đơn vị) dao động lộn xộn. Tính $$K$$ theo cách trực tiếp cũng tốn $$O(N^2 L)$$. Mô hình S4 (Gu, Goel và Ré, 2021) đã giải quyết cả hai vấn đề.
 
-**Một $$A$$ có cơ sở lý thuyết.** Lý thuyết HiPPO đặt câu hỏi: $$A$$ nào làm cho trạng thái $$h(t)$$ trở thành một bản tóm tắt nén tối ưu của toàn bộ lịch sử đầu vào? Với một lựa chọn độ đo tự nhiên, câu trả lời là một ma trận cụ thể, mà với nó $$h(t)$$ chứa các hệ số của phép xấp xỉ tốt nhất đầu vào trong quá khứ bằng các đa thức Legendre. Khởi tạo $$A$$ theo cách này cho một bộ nhớ suy giảm từ từ trên những khoảng rất dài, thay vì rơi theo hàm mũ với một tốc độ cố định.
+**Một $$A$$ có cơ sở lý thuyết.** Lý thuyết HiPPO đặt câu hỏi: $$A$$ nào làm cho trạng thái $$h(t)$$ trở thành một bản tóm tắt nén tối ưu của toàn bộ lịch sử đầu vào? Với một cách chọn độ đo (measure) tự nhiên, câu trả lời là một ma trận cụ thể, mà với nó $$h(t)$$ chứa các hệ số của phép xấp xỉ tốt nhất đầu vào trong quá khứ bằng các đa thức Legendre. Khởi tạo $$A$$ theo cách này cho một bộ nhớ suy giảm từ từ trên những khoảng rất dài, thay vì rơi theo hàm mũ với một tốc độ cố định.
 
-**Một $$A$$ có cấu trúc.** Ma trận đó không phải ma trận đường chéo, nhưng có thể viết thành một ma trận chuẩn tắc (normal) cộng một hiệu chỉnh hạng thấp, và S4 khai thác điều này để tính kernel nhanh. Các nghiên cứu sau (S4D và các mô hình liên quan) nhận thấy một $$A$$ **đường chéo** với phổ tương tự hoạt động gần như tốt bằng. Với $$\bar{A} = \mathrm{diag}(\bar{a}_1, \dots, \bar{a}_N)$$, kernel trở thành tổng của các cấp số nhân,
+**Một $$A$$ có cấu trúc.** Ma trận đó không phải ma trận đường chéo, nhưng có thể viết thành một ma trận chuẩn tắc (normal) cộng một hiệu chỉnh hạng thấp, và S4 khai thác điều này để tính kernel nhanh. Các nghiên cứu sau (S4D và các mô hình liên quan) nhận thấy một $$A$$ **đường chéo** với phổ tương tự cho kết quả gần như tốt bằng. Với $$\bar{A} = \mathrm{diag}(\bar{a}_1, \dots, \bar{a}_N)$$, kernel trở thành tổng của các cấp số nhân,
 
 $$
 K_j = \sum_{n=1}^{N} c_n \, \bar{b}_n \, \bar{a}_n^{\,j},
@@ -145,16 +145,16 @@ $$
 h_t = e^{\Delta_{t,d} A} \, h_{t-1} + \Delta_{t,d} \, B_t \, x_{t,d}, \qquad y_{t,d} = C_t^\top h_t .
 $$
 
-### Chọn lọc chính là đóng mở cổng {#selection-is-gating}
-Xét một trạng thái vô hướng với $$a = -1$$, $$b = 1$$ và số hạng đầu vào giữ bậc không chính xác, $$\bar{b} = (e^{-\Delta} - 1)/(-1) = 1 - e^{-\Delta}$$. Đặt $$z_t = 1 - e^{-\Delta_t}$$,
+### Tính chọn lọc chính là cơ chế cổng {#selection-is-gating}
+Xét một trạng thái vô hướng với $$a = -1$$, $$b = 1$$ và số hạng đầu vào zero-order hold chính xác, $$\bar{b} = (e^{-\Delta} - 1)/(-1) = 1 - e^{-\Delta}$$. Đặt $$z_t = 1 - e^{-\Delta_t}$$,
 
 $$
 h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .
 $$
 
-Đây đúng là cổng cập nhật (update gate) của GRU ([[Recurrent Neural Networks]]): một tổ hợp lồi của trạng thái cũ và đầu vào mới, với một cổng $$z_t \in (0, 1)$$ được tính từ đầu vào. $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại. $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào bổ sung thêm khả năng điều khiển dựa trên nội dung đối với những gì được ghi vào và những gì được đọc ra, hơi giống key và query. Hình 1 cho thấy ba chế độ của $$\Delta$$; tính chọn lọc cho phép mô hình chuyển qua lại giữa chúng theo từng token.
+Đây đúng là cổng cập nhật (update gate) của GRU ([[Recurrent Neural Networks]]): một tổ hợp lồi của trạng thái cũ và đầu vào mới, với một cổng $$z_t \in (0, 1)$$ được tính từ đầu vào. $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại. $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào cho mô hình thêm khả năng quyết định, dựa trên nội dung, cái gì được ghi vào và cái gì được đọc ra, hơi giống key và query. Hình 1 cho thấy ba chế độ của $$\Delta$$; tính chọn lọc cho phép mô hình chuyển qua lại giữa chúng theo từng token.
 
-Cái giá phải trả: giờ kernel thay đổi ở mỗi bước, nên cách nhìn tích chập không còn dùng được. Việc huấn luyện cần một cách khác để tính phép hồi quy một cách song song.
+Cái giá phải trả: giờ kernel thay đổi ở mỗi bước, nên cách nhìn tích chập không còn dùng được. Để huấn luyện, ta cần một cách khác để tính phép hồi quy song song.
 
 ## Phép quét song song {#the-parallel-scan}
 Với $$\bar{A}$$ đường chéo, phép hồi quy tách thành các phép hồi quy vô hướng độc lập có dạng
@@ -180,10 +180,10 @@ Phép hợp hàm có tính kết hợp, nên $$\bullet$$ có tính kết hợp, 
 **Lại ví dụ trên.** Với $$e_t = (0.5, x_t)$$ và $$x = (1, 0, 0, 2)$$: tầng thứ nhất cho $$e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)$$ và $$e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)$$; tầng thứ hai cho $$(0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)$$. Hai tầng thay vì bốn bước, và vẫn ra $$h_4 = 2.125$$.
 
 ### Tính đến phần cứng: giữ trạng thái trong SRAM {#hardware-aware-keep-the-state-in-sram}
-Trạng thái sau khi mở rộng rất lớn. Với $$L = 2048$$ token, $$D = 4096$$ kênh và $$N = 16$$ chiều trạng thái mỗi kênh, các trạng thái $$h_t$$ ở mọi vị trí chứa $$2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8$$ số, khoảng 537 MB ở fp32, cho mỗi lớp và mỗi chuỗi. Ghi chúng ra HBM rồi đọc lại sẽ khiến lớp này bị giới hạn bởi bộ nhớ (memory-bound) ([[Memory Hierarchy and Bandwidth]]). Kernel của Mamba nạp $$\Delta$$, $$A$$, $$B$$, $$C$$ và $$x$$ vào SRAM trên chip, rời rạc hóa và quét ngay tại đó, rồi chỉ ghi ra các đầu ra $$y$$ (kích thước $$L \times D$$); lượt lan truyền ngược tính lại các trạng thái thay vì lưu chúng. Đây cũng là ý tưởng của [[FlashAttention]]: kết quả trung gian lớn không bao giờ chạm tới bộ nhớ chính ([[Kernels and Compilers]]).
+Trạng thái sau khi mở rộng rất lớn. Với $$L = 2048$$ token, $$D = 4096$$ kênh và $$N = 16$$ chiều trạng thái mỗi kênh, các trạng thái $$h_t$$ ở mọi vị trí chứa $$2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8$$ số, khoảng 537 MB ở fp32, cho mỗi lớp và mỗi chuỗi. Ghi chúng ra HBM rồi đọc lại sẽ khiến lớp này bị giới hạn bởi bộ nhớ (memory-bound) ([[Memory Hierarchy and Bandwidth]]). Kernel của Mamba nạp $$\Delta$$, $$A$$, $$B$$, $$C$$ và $$x$$ vào SRAM trên chip, rời rạc hóa và quét ngay tại đó, rồi chỉ ghi ra các đầu ra $$y$$ (kích thước $$L \times D$$); backward pass tính lại các trạng thái thay vì lưu chúng. Đây cũng là ý tưởng của [[FlashAttention]]: kết quả trung gian lớn không bao giờ chạm tới bộ nhớ chính ([[Kernels and Compilers]]).
 
 ## Khối Mamba {#the-mamba-block}
-Một lớp Mamba thay thế cả attention lẫn MLP của một khối Transformer, và mạng là một chồng đồng nhất các lớp như vậy cùng với chuẩn hóa và [[Residual Connections]]. Với độ rộng mô hình $$d$$ và hệ số mở rộng $$E = 2$$:
+Một lớp Mamba thay thế cả attention lẫn MLP của một khối Transformer, và cả mạng chỉ gồm các lớp như vậy xếp chồng lên nhau, cùng với chuẩn hóa và [[Residual Connections]]. Với độ rộng mô hình $$d$$ và hệ số mở rộng $$E = 2$$:
 
 1. một phép chiếu tuyến tính từ $$d$$ ra hai nhánh, mỗi nhánh rộng $$E d$$;
 2. trên nhánh chính, một phép tích chập nhân quả ngắn (độ rộng 4) dọc theo chuỗi, một SiLU, rồi đến SSM có chọn lọc;
@@ -194,7 +194,7 @@ Hai phép chiếu chứa $$2 E d^2 + E d^2 = 6 d^2$$ tham số khi $$E = 2$$, n�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/state-space-models-mamba-block.svg" alt="Ba sơ đồ khối kèm chú giải. H3: ba phép chiếu tuyến tính, một phép tích chập, một phép nhân, một SSM, một phép nhân nữa và một phép chiếu đầu ra. Gated MLP: hai phép chiếu mở rộng, một phép đi qua hàm phi tuyến sigma, nhân với nhau, rồi một phép chiếu thu hẹp. Mamba: hai phép chiếu mở rộng; nhánh chính đi qua một phép tích chập, một hàm phi tuyến sigma và một SSM, được nhân với nhánh còn lại sau sigma riêng của nhánh đó, rồi được chiếu trở lại." width="680" loading="lazy">
-<figcaption>Hình 4. Khối Mamba (phải) là sự hợp nhất của khối H3 (trái), vốn đặt một SSM giữa một phép tích chập và các cổng nhân, với MLP có cổng của Transformer (giữa). Mamba giữ hai phép chiếu mở rộng của MLP có cổng, đặt phép tích chập, một SiLU (σ) và SSM có chọn lọc lên nhánh chính, rồi đóng mở nó bằng nhánh thứ hai trước khi chiếu trở lại: chính là các bước 1 đến 4 ở trên.
+<figcaption>Hình 4. Khối Mamba (phải) hợp nhất khối H3 (trái), vốn đặt một SSM giữa một phép tích chập và các cổng nhân, với gated MLP (MLP có cổng) của Transformer (giữa). Mamba giữ hai phép chiếu mở rộng của gated MLP, đặt phép tích chập, một SiLU (σ) và SSM có chọn lọc lên nhánh chính, rồi dùng nhánh thứ hai làm cổng cho nó trước khi chiếu trở lại: chính là các bước 1 đến 4 ở trên.
 <span class="nb-credit">Nguồn: Gu và Dao (2023), <a href="https://arxiv.org/abs/2312.00752">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -207,13 +207,13 @@ Tính cho mỗi lớp, với độ dài chuỗi $$L$$, độ rộng $$D$$ và k�
 | sinh văn bản, mỗi token | $$O(L D)$$ (đọc cache) | $$O(D N)$$ |
 | bộ nhớ mang theo giữa các token | KV cache, $$2 L D$$ giá trị | trạng thái, $$D N$$ giá trị |
 
-Với context 32K token và $$D = 4096$$ ở bf16, cache của một lớp attention (không dùng chung theo nhóm query) chiếm $$2 \cdot 32{,}768 \cdot 4096 \cdot 2$$ byte = 512 MiB cho mỗi chuỗi; một lớp Mamba với $$D = 8192$$ kênh bên trong và $$N = 16$$ chỉ mang $$8192 \cdot 16 \cdot 4$$ byte = 512 KiB ở fp32, ít hơn một nghìn lần, và không tăng theo độ dài context. Đó là sức hấp dẫn của nó cho [[Long Context]] và cho việc phục vụ mô hình với thông lượng cao ([[Inference Serving]]).
+Với ngữ cảnh 32K token và $$D = 4096$$ ở bf16, cache của một lớp attention (không dùng chung theo nhóm query) chiếm $$2 \cdot 32{,}768 \cdot 4096 \cdot 2$$ byte = 512 MiB cho mỗi chuỗi; một lớp Mamba với $$D = 8192$$ kênh bên trong và $$N = 16$$ chỉ mang $$8192 \cdot 16 \cdot 4$$ byte = 512 KiB ở fp32, ít hơn một nghìn lần, và không tăng theo độ dài ngữ cảnh. Đó là sức hấp dẫn của nó cho [[Long Context]] và cho việc phục vụ mô hình với thông lượng cao ([[Inference Serving]]).
 
 ### Điều mà một trạng thái cố định không làm được {#what-a-fixed-state-cannot-do}
-Cũng chính điều đó là điểm yếu. Mọi thứ mô hình biết về quá khứ phải nằm gọn trong $$D N$$ con số. Attention có thể truy xuất chính xác bất kỳ token nào trước đó từ cache; còn SSM phải quyết định ngay lúc token đi qua xem cần giữ lại gì. Những nhiệm vụ đòi hỏi nhớ lại chính xác một nội dung tùy ý ở phía trước (tra một số điện thoại trong một danh sách dài nằm trong ngữ cảnh, chép lại một đoạn văn dài, trả lời câu hỏi về một chi tiết trong một tài liệu dài) nghiêng về attention, và các mô hình ngôn ngữ thuần SSM thua các Transformer cùng cỡ trên những bài đánh giá nặng về truy hồi như vậy, ngay cả khi perplexity của chúng ngang nhau.
+Cũng chính điều đó là điểm yếu. Mọi thứ mô hình biết về quá khứ phải nằm gọn trong $$D N$$ con số. Attention có thể truy xuất chính xác bất kỳ token nào trước đó từ cache; còn SSM phải quyết định ngay lúc token đi qua xem cần giữ lại gì. Những nhiệm vụ đòi hỏi nhớ lại chính xác một nội dung tùy ý ở phía trước (tra một số điện thoại trong một danh sách dài nằm trong ngữ cảnh, chép lại một đoạn văn dài, trả lời câu hỏi về một chi tiết trong một tài liệu dài) thì attention có lợi thế, và các mô hình ngôn ngữ thuần SSM thua các Transformer cùng cỡ trên những bài đánh giá nặng về truy hồi như vậy, ngay cả khi perplexity của chúng ngang nhau.
 
 ## Mamba-2 và mối liên hệ với attention {#mamba-2-and-the-link-to-attention}
-Giới hạn ma trận trạng thái thành một số vô hướng nhân với ma trận đơn vị, $$\bar{A}_t = a_t I$$, như Mamba-2 (Dao và Gu, 2024) làm. Trải $$h_t = a_t h_{t-1} + B_t x_t$$ ra từ $$h_0 = 0$$ ta được
+Hãy giới hạn ma trận trạng thái thành một số vô hướng nhân với ma trận đơn vị, $$\bar{A}_t = a_t I$$, như cách Mamba-2 (Dao và Gu, 2024) làm. Trải $$h_t = a_t h_{t-1} + B_t x_t$$ ra từ $$h_0 = 0$$ ta được
 
 $$
 h_t = \sum_{j \le t} \Big( \prod_{k = j+1}^{t} a_k \Big) B_j \, x_j ,
@@ -225,12 +225,12 @@ $$
 y_t = \sum_{j \le t} \underbrace{\Big( \prod_{k = j+1}^{t} a_k \Big)}_{\text{decay } L_{tj}} \, \big( C_t^\top B_j \big) \, x_j .
 $$
 
-So sánh với [[Attention]] nhân quả, $$y_t = \sum_{j \le t} \alpha_{tj} v_j$$. Ở đây $$C_t$$ đóng vai query, $$B_j$$ đóng vai key, $$x_j$$ đóng vai value, và trọng số là tích vô hướng thuần túy $$C_t^\top B_j$$ nhân với một hệ số suy giảm $$L_{tj} \in (0, 1]$$, càng nhỏ khi $$j$$ càng nằm xa về trước, và không có softmax. Dưới dạng ma trận, $$y = (L \circ C B^\top) \, x$$, trong đó $$L$$ là một mặt nạ tam giác dưới chứa các hệ số suy giảm: một SSM có chọn lọc là một dạng **attention tuyến tính** (linear attention) với hệ số suy giảm nhân quả được học và phụ thuộc vào đầu vào. Khi mọi $$a_t = 1$$, nó chính xác là attention tuyến tính nhân quả.
+So sánh với [[Attention]] nhân quả, $$y_t = \sum_{j \le t} \alpha_{tj} v_j$$. Ở đây $$C_t$$ đóng vai query, $$B_j$$ đóng vai key, $$x_j$$ đóng vai value, và trọng số là tích vô hướng thuần túy $$C_t^\top B_j$$ nhân với một hệ số suy giảm $$L_{tj} \in (0, 1]$$, càng nhỏ khi $$j$$ càng nằm xa về trước, và không có softmax. Dưới dạng ma trận, $$y = (L \circ C B^\top) \, x$$, trong đó $$L$$ là một mask tam giác dưới chứa các hệ số suy giảm: một SSM có chọn lọc là một dạng **attention tuyến tính** (linear attention) với hệ số suy giảm nhân quả được học và phụ thuộc vào đầu vào. Khi mọi $$a_t = 1$$, nó chính xác là attention tuyến tính nhân quả.
 
 "Tính đối ngẫu" (duality) này có hai công dụng. Về mặt khái niệm, nó cho thấy SSM và attention là hai cách tính toán với cùng một loại ma trận: attention dựng ra toàn bộ ma trận $$L \times L$$ (bậc hai, truy hồi chính xác), còn SSM giữ một trạng thái chạy dọc theo chuỗi (tuyến tính, có nén). Về mặt thực hành, Mamba-2 tính lớp này theo từng khúc: bên trong một khúc, chẳng hạn 64 token, nó dùng dạng ma trận bậc hai, chạy trên Tensor Core dưới dạng các phép nhân ma trận, còn giữa các khúc thì truyền trạng thái theo kiểu hồi quy. Cách này nhanh hơn phép quét của Mamba vài lần và cho phép dùng một trạng thái $$N$$ lớn hơn nhiều.
 
 ## Mô hình lai {#hybrids}
-Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Tỉ lệ và vị trí đặt hợp lý vẫn đang được nghiên cứu; phát hiện nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất.
+Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Tỉ lệ và vị trí đặt hợp lý vẫn đang được nghiên cứu; điều được quan sát nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất.
 
 ## Tìm hiểu thêm {#learn-more}
 - Gu, Goel và Ré, [Efficiently Modeling Long Sequences with Structured State Spaces](https://arxiv.org/abs/2111.00396) (S4): khởi tạo HiPPO, cách nhìn tích chập và cách tính kernel có cấu trúc.

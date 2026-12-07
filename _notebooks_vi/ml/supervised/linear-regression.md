@@ -5,18 +5,18 @@ updated: 2026-12-06
 order: 1
 tags: [supervised, regression]
 ---
-> **Vì sao quan trọng?** Hồi quy tuyến tính là bài "hello world" của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách giải thích xác suất gọn gàng (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất khi nhìn ở đây trước.
+> **Vì sao quan trọng?** Linear regression (hồi quy tuyến tính) là bài "hello world" của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách hiểu theo xác suất rất gọn (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất ở đây.
 
 **Cần biết trước:** [[Matrices]] · [[Partial Derivatives and Gradients]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Gradient Descent]] · [[Regularization]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Đường thẳng gần các điểm nhất {#the-line-closest-to-the-points}
 
-Hãy vẽ một đường thẳng đi "gần nhất có thể" qua một đám điểm. Độ gần được đo theo phương thẳng đứng: với mỗi điểm, khoảng chênh giữa giá trị $$y$$ thực tế và giá trị mà đường thẳng dự đoán gọi là **phần dư** (residual). Phương pháp bình phương tối thiểu (least squares) chọn đường thẳng có tổng bình phương các phần dư nhỏ nhất, tức là theo đúng nghĩa đen, tổng diện tích các hình vuông trong Hình 1 là nhỏ nhất.
+Hãy vẽ một đường thẳng đi "gần nhất có thể" qua một đám điểm. Độ gần được đo theo phương thẳng đứng: với mỗi điểm, khoảng chênh giữa giá trị $$y$$ thực tế và giá trị mà đường thẳng dự đoán gọi là **phần dư** (residual). Phương pháp bình phương tối thiểu (least squares) chọn đường thẳng có tổng bình phương các phần dư nhỏ nhất, hiểu theo đúng nghĩa đen: tổng diện tích các hình vuông trong Hình 1 là nhỏ nhất.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div>
-<figcaption>Hình 1. Bình phương tối thiểu trên bốn điểm sẽ được tính tay ở phần dưới. Các nét đứt màu cam là phần dư, mỗi hình vuông xám có diện tích rᵢ²; đường thẳng khớp được ŷ = 0.9 + 1.4x làm tổng diện tích xám nhỏ nhất có thể (MSE 1.05). Thử xem: kéo một điểm và đường thẳng được khớp lại ngay lập tức; kéo điểm (2, 2) xuống thật xa và quan sát một điểm ngoại lai (outlier) làm nghiêng cả đường thẳng, vì hình vuông của nó lớn lên theo bình phương. Nhấp chuột để thêm điểm, nhấp đúp để xóa điểm, và tăng bậc để khớp một đa thức — đó vẫn là hồi quy tuyến tính, chỉ là trên các đặc trưng 1, x, x², …</figcaption>
+<figcaption>Hình 1. Bình phương tối thiểu trên bốn điểm sẽ được tính tay ở phần dưới. Các nét đứt màu cam là phần dư, mỗi hình vuông xám có diện tích rᵢ²; đường thẳng khớp được ŷ = 0.9 + 1.4x làm tổng diện tích xám nhỏ nhất có thể (MSE 1.05). Thử xem: kéo một điểm và đường thẳng được khớp lại ngay lập tức; kéo điểm (2, 2) xuống thật xa và quan sát một điểm ngoại lai (outlier) làm nghiêng cả đường thẳng, vì hình vuông của nó lớn lên theo bình phương. Nhấp chuột để thêm điểm, nhấp đúp để xóa điểm, và tăng bậc để khớp một đa thức — đó vẫn là linear regression, chỉ là trên các đặc trưng 1, x, x², …</figcaption>
 </figure>
 
 **Mô hình.** Với đặc trưng (feature) $$x \in \mathbb{R}^d$$ và tham số $$\theta$$,
@@ -37,7 +37,7 @@ $$
 
 ## Hệ phương trình chuẩn, từng bước một {#the-normal-equations-step-by-step}
 
-Ta cần tìm $$\theta$$ tại đó "cái bát" $$J$$ phẳng. Tạm bỏ hằng số $$\frac{1}{n}$$ (nó không làm dịch chuyển điểm cực tiểu) và khai triển bình phương độ dài:
+Ta cần tìm $$\theta$$ ở đáy "cái bát" $$J$$, nơi mặt bát phẳng. Tạm bỏ hằng số $$\frac{1}{n}$$ (nó không làm dịch chuyển điểm cực tiểu) và khai triển bình phương độ dài:
 
 $$
 \lVert X\theta - y \rVert^2 = (X\theta - y)^\top (X\theta - y)
@@ -63,21 +63,21 @@ $$
 X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.
 $$
 
-**Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất đúng khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, tức là khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$). Khi đó có vô số $$\theta$$ khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, và [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
+**Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất khi và chỉ khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, tức là khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$). Khi đó có vô số $$\theta$$ khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, và [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
 
 ## Góc nhìn hình học: chiếu lên không gian cột {#the-geometric-view-projection-onto-the-column-space}
 
 Hãy nhìn bài toán trong $$\mathbb{R}^n$$, mỗi trục ứng với một mẫu huấn luyện. Vector mục tiêu $$y$$ là một điểm trong không gian đó. Các dự đoán $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ là tổ hợp của các cột $$x^{(j)}$$ của $$X$$, nên dù chọn $$\theta$$ nào thì $$X\theta$$ cũng nằm trong **không gian cột** (column space) của $$X$$: một không gian con phẳng có số chiều $$d + 1$$ nằm trong $$\mathbb{R}^n$$. Thường thì $$y$$ không nằm trong đó (vì dữ liệu có nhiễu), nên không có $$\theta$$ nào khớp hoàn toàn.
 
-Bình phương tối thiểu đi tìm điểm của không gian con có [[Euclidean Distance|khoảng cách Euclid]] nhỏ nhất tới $$y$$. Điểm gần nhất của một mặt phẳng chính là chân đường vuông góc (Hình 1). Vì vậy phần dư $$y - X\hat\theta$$ phải vuông góc với mọi cột:
+Bình phương tối thiểu đi tìm điểm trong không gian con có [[Euclidean Distance|khoảng cách Euclid]] tới $$y$$ nhỏ nhất. Trên một mặt phẳng, điểm gần nhất chính là chân đường vuông góc hạ xuống mặt phẳng đó (Hình 2). Vì vậy phần dư $$y - X\hat\theta$$ phải vuông góc với mọi cột:
 
 $$
 X^\top (y - X\hat\theta) = 0.
 $$
 
-Đây lại chính là hệ phương trình chuẩn, nhưng giờ có thêm ý nghĩa: **tại nghiệm tối ưu, phần dư trực giao với mọi đặc trưng**. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, ta có thể đi dọc theo đặc trưng đó để làm nó nhỏ đi. Từ đây có ba hệ quả:
+Đây lại chính là hệ phương trình chuẩn, nhưng giờ có thêm ý nghĩa: **tại nghiệm tối ưu, phần dư trực giao với mọi đặc trưng**. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, ta vẫn có thể dịch dự đoán theo hướng của đặc trưng đó để phần dư nhỏ đi nữa. Từ đây có ba hệ quả:
 
-- Khi có hệ số chặn, một cột toàn số 1, nên $$\mathbf{1}^\top r = 0$$: tổng các phần dư bằng 0.
+- Khi có hệ số chặn, ma trận thiết kế có một cột toàn số 1, nên $$\mathbf{1}^\top r = 0$$: tổng các phần dư bằng 0.
 - Ánh xạ $$y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py$$ là một phép chiếu: $$P^2 = P$$ (chiếu hai lần cũng không thay đổi gì) và $$P^\top = P$$.
 - Định lý Pythagoras tách dữ liệu thành hai phần: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, là con số quen thuộc để đo độ khớp.
 
@@ -152,27 +152,27 @@ $$
 
 Chỉ số hạng đầu phụ thuộc vào $$\theta$$, và nó bằng âm của một hằng số dương nhân với tổng bình phương. Vì vậy [[Maximum Likelihood Estimation|ước lượng hợp lý cực đại]] cho $$\theta$$ chính xác là bình phương tối thiểu, bất kể $$\sigma$$ bằng bao nhiêu. Nếu cực đại hóa theo cả $$\sigma^2$$, ta được $$\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2$$, tức MSE trên tập huấn luyện. Mặt trái của điều này: loss bình phương là lựa chọn đúng khi nhiễu gần với phân phối Gauss, và là lựa chọn kém khi nhiễu có đuôi dày (heavy tails). Các điểm ngoại lai kéo đường thẳng rất mạnh vì sai số của chúng bị bình phương lên (thử kéo một điểm ra thật xa trong Hình 1); các loss bền vững (robust) trong bài [[Loss Functions]] hạn chế lực kéo này.
 
-Hình 3 chạy toàn bộ quy trình trên số liệu đo thực tế.
+Hình 3 áp dụng toàn bộ quy trình này lên số liệu đo thực tế.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy">
-<figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; mỗi kilogam khối lượng cơ thể đi kèm khoảng 20 mm chiều dài vây. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng mô hình nhiễu khiến loss bình phương là lựa chọn hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu của nghiệm dạng đóng; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
+<figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; cứ nặng thêm một kilogam thì vây dài thêm khoảng 20 mm. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng dạng nhiễu mà với nó, loss bình phương chính là lựa chọn theo ước lượng hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu mà nghiệm dạng đóng cho ra; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Nghiệm dạng đóng hay gradient descent? {#closed-form-or-gradient-descent}
 
-Tạo ma trận $$X^\top X$$ tốn khoảng $$n d^2$$ phép tính, và giải hệ $$d \times d$$ tốn khoảng $$d^3$$. Việc này diễn ra tức thì khi $$d$$ cỡ vài trăm, nhưng không còn như vậy với một triệu đặc trưng, hoặc khi dữ liệu không vừa bộ nhớ. Một bước [[Gradient Descent]] chỉ tốn khoảng $$nd$$ (hai phép nhân ma trận với vector), còn một bước trên [[Stochastic Gradient Descent|mini-batch]] thì rẻ hơn nhiều; vì $$J$$ lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ "thuôn dài" của cái bát, vốn do các trị riêng của $$X^\top X$$ quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.
+Tính ma trận $$X^\top X$$ tốn khoảng $$n d^2$$ phép tính, và giải hệ $$d \times d$$ tốn khoảng $$d^3$$. Với $$d$$ cỡ vài trăm thì việc này gần như tức thì, nhưng với một triệu đặc trưng thì không, hoặc khi dữ liệu không vừa bộ nhớ. Một bước [[Gradient Descent]] chỉ tốn khoảng $$nd$$ (hai phép nhân ma trận với vector), còn một bước trên [[Stochastic Gradient Descent|mini-batch]] thì rẻ hơn nhiều; vì $$J$$ lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ "thuôn dài" của cái bát, vốn do các trị riêng của $$X^\top X$$ quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.
 
-Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. Hồi quy [[Regularization|Ridge]] cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào loss, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
+Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. [[Regularization|Ridge]] regression cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào loss, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
 
 ## Viên gạch cho những mô hình lớn hơn {#a-building-block-for-bigger-models}
 
-Hồi quy tuyến tính liên tục xuất hiện trở lại bên trong các mô hình lớn hơn. [[Neural Networks|Mạng nơ-ron]] kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là hồi quy tuyến tính trên các đặc trưng được học ra. [[Principal Component Analysis]] cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn [[Logistic Regression]] giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.
+Linear regression xuất hiện trở lại nhiều lần bên trong các mô hình lớn hơn. [[Neural Networks|Mạng nơ-ron]] kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là linear regression trên các đặc trưng mà nó tự học ra. [[Principal Component Analysis]] cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn [[Logistic Regression]] giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [CS229 main lecture notes](https://cs229.stanford.edu/): Phần I, hồi quy tuyến tính (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).
+- [CS229 main lecture notes](https://cs229.stanford.edu/): Phần I, linear regression (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).
 - [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 3 "Linear Regression".
 - [Mathematics for Machine Learning](https://mml-book.github.io/), chương 9 "Linear Regression" (MLE, MAP và góc nhìn Bayes, kèm hình ảnh phép chiếu).
 - [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Regression", để xem cách cài đặt bằng SGD theo mini-batch.

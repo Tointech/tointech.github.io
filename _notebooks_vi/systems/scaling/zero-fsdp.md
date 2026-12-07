@@ -91,16 +91,16 @@ DDP hoàn toàn không vừa. ZeRO-1 vừa, còn khoảng 40 GB cho activation; 
 - **Stage 1 và 2**: một reduce-scatter gradient ($$\Psi$$) cộng một all-gather trọng số đã cập nhật ($$\Psi$$), tức $$2\Psi$$. Đúng bằng số byte của DDP, nên phần bộ nhớ tiết kiệm được là miễn phí.
 - **Stage 3**: một all-gather trọng số ở forward pass ($$\Psi$$), một lần nữa ở backward pass ($$\Psi$$), và một reduce-scatter gradient ($$\Psi$$), tức $$3\Psi$$. Không cần all-gather sau bước optimizer, vì forward pass tiếp theo đằng nào cũng gom trọng số.
 
-Vậy ZeRO-3 truyền số byte gấp **1.5 lần** DDP. Tệ hơn, các phép all-gather của nó nằm trên đường găng (critical path): một lớp không thể bắt đầu khi trọng số của nó chưa đến, trong khi all-reduce của DDP chỉ cần xong trước bước optimizer. Vì thế stage 3 gần như miễn phí hay chậm đến khổ sở là tùy vào việc có chồng lấp (overlap) được các phép gom đó với tính toán hay không.
+Vậy ZeRO-3 truyền số byte gấp **1.5 lần** DDP. Tệ hơn, các phép all-gather của nó nằm trên critical path (đường găng): một lớp không thể bắt đầu khi trọng số của nó chưa đến, trong khi all-reduce của DDP chỉ cần xong trước bước optimizer. Vì thế stage 3 gần như miễn phí hay chậm đến khổ sở là tùy vào việc có chồng lấp (overlap) được các phép gom đó với tính toán hay không.
 
 ## Lịch chạy của FSDP {#the-fsdp-schedule}
-FSDP gom các tham số của mô hình thành các **unit** (đơn vị bọc), thường mỗi khối Transformer là một unit, cộng một unit gốc chứa phần còn lại (embedding, lớp chuẩn hóa cuối và lớp output). Unit là đơn vị chia cho mọi việc: tham số của một unit được gom cùng nhau, dùng cùng nhau và giải phóng cùng nhau. Một bước huấn luyện chạy như sau:
+FSDP gom các tham số của mô hình thành các **unit** (đơn vị bọc), thường mỗi khối Transformer là một unit, cộng một unit gốc chứa phần còn lại (embedding, lớp chuẩn hóa cuối và lớp output). Mọi thao tác đều làm theo từng unit: tham số của một unit được gom cùng nhau, dùng cùng nhau và giải phóng cùng nhau. Một bước huấn luyện chạy như sau:
 
 1. **Forward, lần lượt từng unit**: all-gather trọng số của unit, chạy forward của nó, giải phóng trọng số đã gom (chỉ giữ lại mảnh cục bộ).
 2. **Backward, lần lượt từng unit theo thứ tự ngược**: all-gather lại trọng số của unit, chạy backward để có gradient đầy đủ của các tham số, reduce-scatter các gradient đó để mỗi GPU giữ gradient trung bình của mảnh của mình, rồi giải phóng trọng số đã gom và gradient đầy đủ.
 3. **Bước optimizer**: mỗi GPU cập nhật mảnh của mình bằng mảnh gradient và trạng thái Adam của chính nó. Không có giao tiếp.
 
-Nếu làm ngây thơ, mỗi phép all-gather sẽ làm GPU đứng chờ. Thay vào đó, FSDP **lấy trước (prefetch)**: trong khi unit $$i$$ đang tính, phép all-gather cho unit $$i+1$$ (ở forward pass) hoặc unit $$i-1$$ (ở backward pass) đã chạy trên một CUDA stream riêng. Ở backward pass, all-gather của unit kế tiếp thường được phát lệnh trước reduce-scatter của unit hiện tại, để trọng số cần dùng tiếp theo không bị kẹt phía sau luồng gradient.
+Nếu làm theo cách đơn giản nhất, mỗi phép all-gather sẽ bắt GPU đứng chờ. Thay vào đó, FSDP **lấy trước (prefetch)**: trong khi unit $$i$$ đang tính, phép all-gather cho unit $$i+1$$ (ở forward pass) hoặc unit $$i-1$$ (ở backward pass) đã chạy trên một CUDA stream riêng. Ở backward pass, all-gather của unit kế tiếp thường được phát lệnh trước reduce-scatter của unit hiện tại, để trọng số cần dùng tiếp theo không bị kẹt phía sau luồng gradient.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 190" width="620" role="img" aria-label="Lịch FSDP cho bốn unit: các all-gather được lấy trước trên stream giao tiếp, chồng lấp với tính toán forward và backward; reduce-scatter chạy sau mỗi backward">
@@ -216,7 +216,7 @@ Kích thước unit không ảnh hưởng đến điều kiện chồng lấp, n
 API này có hai thế hệ. Wrapper `FullyShardedDataParallel` ban đầu làm phẳng mọi tham số của một unit thành một `FlatParameter` liền mạch và chia đều buffer đó, nên mỗi lần gom chỉ là một phép collective lớn duy nhất. `fully_shard` mới hơn (thường gọi là FSDP2) chia nhỏ từng tham số riêng rẽ theo chiều thứ nhất của nó, dưới dạng tensor phân tán (DTensor). Cách này giúp xử lý riêng từng tham số dễ hơn, chẳng hạn đóng băng một số trọng số, trộn nhiều dtype hay lưu checkpoint dạng chia mảnh. Cả hai đều chạy theo lịch ở trên.
 
 ### Các chiến lược chia nhỏ {#sharding-strategies}
-Cùng một bộ máy bao trọn cả họ chiến lược:
+Cùng một cơ chế cho ra cả một họ chiến lược:
 
 | chiến lược | hoạt động như | bộ nhớ mỗi GPU |
 |---|---|---|
@@ -240,13 +240,13 @@ FSDP thường giữ mỗi mảnh tham số ở fp32, ép kiểu sang bf16 *trư
 
 ### Những chỗ dễ hỏng {#things-that-break}
 - **Đụng vào tham số bên ngoài forward.** Giữa các unit, tham số chỉ là các mảnh. Code nào đọc trực tiếp một trọng số, ví dụ embedding đầu vào và đầu ra dùng chung trọng số (tied) nhưng nằm ở hai unit khác nhau, hay một phép chuẩn hóa tự viết tính trên một trọng số, phải chạy bên trong unit sở hữu trọng số đó hoặc gom nó về một cách tường minh.
-- **Checkpoint.** Một lệnh `state_dict()` ngây thơ sẽ gom toàn bộ mô hình về một GPU. Các lần chạy lớn lưu checkpoint *dạng chia mảnh*, mỗi rank ghi lát của riêng mình, và chia lại khi nạp nếu số GPU thay đổi.
+- **Checkpoint.** Gọi `state_dict()` theo cách đơn giản nhất sẽ gom toàn bộ mô hình về một GPU. Các lần chạy lớn lưu checkpoint *dạng chia mảnh*, mỗi rank ghi lát của riêng mình, và chia lại khi nạp nếu số GPU thay đổi.
 - **Gradient clipping.** Chuẩn (norm) toàn cục của gradient cần tổng bình phương trên mọi mảnh, nên đó là một phép all-reduce trên một con số cho mỗi GPU. Nếu clip từng mảnh cục bộ, mỗi rank sẽ có một bước cập nhật khác nhau.
 
 ## Offload sang CPU và NVMe {#cpu-and-nvme-offload}
-Khi ngay cả $$16N/p$$ vẫn quá nhiều, hoặc khi có ít GPU, ZeRO-Offload chuyển trạng thái optimizer và bước optimizer sang CPU. Ở mỗi bước, các GPU gửi mảnh gradient của mình xuống bộ nhớ của máy chủ (host) qua PCIe, CPU chạy Adam trên trạng thái fp32, rồi trọng số bf16 đã cập nhật được gửi ngược lên. Khi đó GPU chỉ giữ trọng số bf16 (có chia nhỏ hay không) và activation.
+Khi ngay cả $$16N/p$$ vẫn quá nhiều, hoặc khi có ít GPU, ZeRO-Offload chuyển trạng thái optimizer và bước optimizer sang CPU. Ở mỗi bước, các GPU gửi mảnh gradient của mình xuống bộ nhớ CPU (host) qua PCIe, CPU chạy Adam trên trạng thái fp32, rồi trọng số bf16 đã cập nhật được gửi ngược lên. Khi đó GPU chỉ giữ trọng số bf16 (có chia nhỏ hay không) và activation.
 
-Có kham nổi hay không lại là câu hỏi về băng thông. Với mô hình 7B dùng ZeRO-3 trên 8 GPU, mảnh gradient của mỗi GPU là $$2N / 8 = 1.75$$ GB. Với khoảng 32 GB/s qua PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]), chiều xuống mất khoảng 55 ms và chiều lên cũng vậy, trong khi một bước kéo dài vài giây khi mỗi GPU xử lý vài chuỗi 4096 token: hoàn toàn chấp nhận được, nhất là khi việc truyền chồng lấp với backward pass. Bản thân bước Adam trên CPU bị giới hạn bởi băng thông bộ nhớ của host, vì nó phải đọc và ghi 12 byte trạng thái cho mỗi tham số. Với một GPU và không chia nhỏ, mỗi chiều phải truyền trọn 14 GB, khoảng 0.45 giây mỗi chiều, và phép cập nhật trên CPU với 84 GB trạng thái chiếm phần lớn thời gian. Vì vậy offload là công cụ để fine-tuning một mô hình lớn trên máy nhỏ, không phải cho các cụm máy lớn. ZeRO-Infinity mở rộng cùng ý tưởng đó sang ổ SSD NVMe, cho những mô hình mà trạng thái không vừa cả bộ nhớ host.
+Chi phí này có chấp nhận được không lại là câu hỏi về băng thông. Với mô hình 7B dùng ZeRO-3 trên 8 GPU, mảnh gradient của mỗi GPU là $$2N / 8 = 1.75$$ GB. Với khoảng 32 GB/s qua PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]), chiều xuống mất khoảng 55 ms và chiều lên cũng vậy, trong khi một bước kéo dài vài giây khi mỗi GPU xử lý vài chuỗi 4096 token: hoàn toàn chấp nhận được, nhất là khi việc truyền chồng lấp với backward pass. Bản thân bước Adam trên CPU bị giới hạn bởi băng thông bộ nhớ của host, vì nó phải đọc và ghi 12 byte trạng thái cho mỗi tham số. Với một GPU và không chia nhỏ, mỗi chiều phải truyền trọn 14 GB, khoảng 0.45 giây mỗi chiều, và phép cập nhật trên CPU với 84 GB trạng thái chiếm phần lớn thời gian. Vì vậy offload là công cụ để fine-tune một mô hình lớn trên máy nhỏ, chứ không dành cho các cụm máy lớn. ZeRO-Infinity mở rộng cùng ý tưởng đó sang ổ SSD NVMe, cho những mô hình mà trạng thái không vừa cả bộ nhớ host.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/zero-fsdp-offload-dataflow.png" alt="Trái: đồ thị luồng dữ liệu của một bước huấn luyện với các nút FWD, BWD, param update và float2half, và các nút dữ liệu cho activation, tham số và gradient 16-bit cùng tham số, momentum và variance 32-bit, với các cạnh ghi 2M, 4M và 12M. Phải: cùng đồ thị đó chia thành phần GPU chứa siêu nút FWD-BWD và phần CPU chứa siêu nút update cùng trạng thái 32-bit, nối với nhau bằng một cạnh gradient 2M đi xuống và một cạnh tham số 2M đi lên." width="640" loading="lazy">
@@ -254,16 +254,16 @@ Có kham nổi hay không lại là câu hỏi về băng thông. Với mô hìn
 <span class="nb-credit">Nguồn: Ren et al. (2021), <a href="https://arxiv.org/abs/2101.06840">ZeRO-Offload: Democratizing Billion-Scale Model Training</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Khi nào cần thêm song song tensor {#when-to-add-tensor-parallelism}
+## Khi nào cần thêm tensor parallelism {#when-to-add-tensor-parallelism}
 Chỉ riêng FSDP đã đưa hầu hết các lần chạy đi được rất xa. Đến một lúc, ba điều sẽ buộc ta thêm một chiều song song thứ hai ([[Tensor and Pipeline Parallelism]]):
 
-**Batch toàn cục.** Điều kiện chồng lấp đòi $$b \gtrsim 6{,}000$$ token mỗi GPU khi đi qua nhiều node. Trên 4096 GPU, đó là khoảng 25 triệu token mỗi bước, vượt quá mức batch size mà ở đó thêm dữ liệu mỗi bước vẫn còn giúp huấn luyện nhanh hơn. Song song tensor bậc $$t$$ giải quyết chuyện này. Mỗi rank FSDP giờ chỉ giữ một lát $$1/t$$ của mỗi ma trận, nên nó gom $$\Psi/t$$ byte cho mỗi unit và làm $$1/t$$ số FLOPs. Tỉ số giữa hai thứ, và do đó ngưỡng của $$b$$, không đổi. Nhưng giờ $$b$$ đếm số token cho mỗi *nhóm* $$t$$ GPU dùng chung một micro-batch, nên batch toàn cục là $$b \cdot p / t$$: nhỏ hơn $$t$$ lần với cùng số GPU.
+**Batch toàn cục.** Điều kiện chồng lấp đòi $$b \gtrsim 6{,}000$$ token mỗi GPU khi đi qua nhiều node. Trên 4096 GPU, đó là khoảng 25 triệu token mỗi bước, vượt quá mức batch size mà ở đó thêm dữ liệu mỗi bước vẫn còn giúp huấn luyện nhanh hơn. Tensor parallelism bậc $$t$$ giải quyết chuyện này. Mỗi rank FSDP giờ chỉ giữ một lát $$1/t$$ của mỗi ma trận, nên nó gom $$\Psi/t$$ byte cho mỗi unit và làm $$1/t$$ số FLOPs. Tỉ số giữa hai thứ, và do đó ngưỡng của $$b$$, không đổi. Nhưng giờ $$b$$ đếm số token cho mỗi *nhóm* $$t$$ GPU dùng chung một micro-batch, nên batch toàn cục là $$b \cdot p / t$$: nhỏ hơn $$t$$ lần với cùng số GPU.
 
-**Activation.** FSDP chia nhỏ trạng thái, không chia nhỏ activation. Mọi GPU đều lưu activation của micro-batch của mình cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B nếu không tính lại. Song song tensor (kèm song song chuỗi) chia phần lớn số đó cho $$t$$; checkpointing thì đổi chúng lấy tính toán.
+**Activation.** FSDP chia nhỏ trạng thái, không chia nhỏ activation. Mọi GPU đều lưu activation của micro-batch của mình cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B nếu không tính lại. Tensor parallelism (kèm sequence parallelism) chia phần lớn số đó cho $$t$$; checkpointing thì đổi chúng lấy tính toán.
 
 **Một lớp phải vừa bộ nhớ và chạy đủ nhanh.** FSDP gom cả một unit về mọi GPU và chạy nó ở đó. Với mô hình 70B có 80 lớp, một khối có khoảng 0.9 tỉ tham số, tức 1.75 GB khi gom ở bf16: vẫn ổn. Nhưng lượng tính toán của mỗi lớp trên mỗi GPU không giảm khi thêm GPU, nên đến một lúc, cách duy nhất để mỗi bước nhanh hơn là chia nhỏ chính các lớp.
 
-Vì vậy công thức phổ biến cho các mô hình dày (dense) lớn là 2D: song song tensor bậc 8 bên trong mỗi server, nơi các phép all-reduce ở từng lớp của nó chạy qua NVLink, và FSDP (hoặc ZeRO-1, kèm song song pipeline) giữa các server. Ví dụ, một mô hình 70B trên 64 GPU chỉ dùng FSDP có $$16 \cdot 70 / 64 = 17.5$$ GB trạng thái mỗi GPU, vừa bộ nhớ, nhưng cần khoảng hai chuỗi mỗi GPU, tức 128 chuỗi mỗi bước, để che các phép gom giữa các node; với $$t = 8$$, cùng điều kiện đó chỉ cần 16 chuỗi mỗi bước.
+Vì vậy công thức phổ biến cho các mô hình dày (dense) lớn là 2D: tensor parallelism bậc 8 bên trong mỗi server, nơi các phép all-reduce ở từng lớp của nó chạy qua NVLink, và FSDP (hoặc ZeRO-1, kèm pipeline parallelism) giữa các server. Ví dụ, một mô hình 70B trên 64 GPU chỉ dùng FSDP có $$16 \cdot 70 / 64 = 17.5$$ GB trạng thái mỗi GPU, vừa bộ nhớ, nhưng cần khoảng hai chuỗi mỗi GPU, tức 128 chuỗi mỗi bước, để che các phép gom giữa các node; với $$t = 8$$, cùng điều kiện đó chỉ cần 16 chuỗi mỗi bước.
 
 ## Tìm hiểu thêm {#learn-more}
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): phân tích bộ nhớ, ba stage ($$P_{os}$$, $$P_{os+g}$$, $$P_{os+g+p}$$) và phân tích giao tiếp của chúng.

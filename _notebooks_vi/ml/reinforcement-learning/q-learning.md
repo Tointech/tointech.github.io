@@ -11,9 +11,9 @@ tags: [reinforcement-learning]
 {: .nb-path}
 
 ## Học từ các bước chuyển thay vì từ mô hình {#learning-from-transitions-instead-of-a-model}
-[[Markov Decision Processes|Lặp giá trị]] tìm các giá trị hành động tối ưu $$Q^*$$ bằng cách quét qua mọi trạng thái, với các xác suất chuyển $$P(s' \mid s, a)$$ có sẵn trong tay. Một robot hay một agent chơi game không có cả hai thứ đó: nó chỉ có thể thử một hành động và xem chuyện gì xảy ra. Mỗi trải nghiệm là một **bước chuyển (transition)** $$(s, a, r, s')$$: ở trạng thái $$s$$, tôi đã làm $$a$$, nhận phần thưởng $$r$$, và rơi vào $$s'$$.
+[[Markov Decision Processes|Value iteration]] tìm các giá trị hành động tối ưu $$Q^*$$ bằng cách quét qua mọi trạng thái, với các xác suất chuyển $$P(s' \mid s, a)$$ có sẵn trong tay. Một robot hay một agent chơi game không có cả hai thứ đó: nó chỉ có thể thử một hành động và xem chuyện gì xảy ra. Mỗi trải nghiệm là một **bước chuyển (transition)** $$(s, a, r, s')$$: ở trạng thái $$s$$, tôi đã làm $$a$$, nhận phần thưởng $$r$$, và rơi vào $$s'$$.
 
-Câu hỏi của bài này: liệu ta có thể đến được $$Q^*$$ chỉ từ một dòng các bước chuyển như vậy không? Q-learning trả lời là có, với một phép cập nhật chỉ một dòng, miễn là mọi hành động vẫn tiếp tục được thử ở mọi trạng thái.
+Câu hỏi của bài này: liệu ta có thể tìm ra $$Q^*$$ chỉ từ một chuỗi các bước chuyển như vậy không? Q-learning trả lời là có, với một phép cập nhật chỉ một dòng, miễn là mọi hành động vẫn tiếp tục được thử ở mọi trạng thái.
 
 ## Từ phương trình Bellman đến một mẫu {#from-the-bellman-equation-to-a-sample}
 Bắt đầu từ phương trình tối ưu Bellman cho $$Q^*$$, viết dưới dạng kỳ vọng theo trạng thái kế tiếp:
@@ -22,7 +22,7 @@ $$
 Q^*(s, a) = \mathbb{E}_{s' \sim P(\cdot \mid s, a)} \Big[ r + \gamma \max_{a'} Q^*(s', a') \Big] .
 $$
 
-Vế phải là một trung bình mà ta không tính được (vì không biết $$P$$), nhưng mỗi bước chuyển $$(s, a, r, s')$$ cho ta một *mẫu* của đại lượng trong ngoặc. Mà ước lượng một trung bình từ từng mẫu một thì rất dễ.
+Vế phải là một trung bình mà ta không tính được (vì không biết $$P$$), nhưng mỗi bước chuyển $$(s, a, r, s')$$ cho ta một *mẫu* của đại lượng trong ngoặc. Mà ước lượng một trung bình bằng cách nhận từng mẫu một thì rất dễ.
 
 ### Trung bình chạy {#running-averages}
 Giả sử ta nhận lần lượt các số $$x_1, x_2, \dots$$ và muốn tính trung bình của chúng. Trung bình của $$n$$ số đầu có thể cập nhật từ trung bình của $$n - 1$$ số đầu:
@@ -31,7 +31,7 @@ $$
 \mu_n = \frac{1}{n} \sum_{i=1}^n x_i = \frac{1}{n} \big( (n-1)\, \mu_{n-1} + x_n \big) = \mu_{n-1} + \frac{1}{n} \big( x_n - \mu_{n-1} \big) .
 $$
 
-Nói bằng lời: dịch ước lượng một phần quãng đường về phía mẫu mới. Thay $$1/n$$ bằng một bước $$\alpha$$, bạn được khuôn mẫu chung của **xấp xỉ ngẫu nhiên (stochastic approximation)**, cũng chính là khuôn mẫu của [[Stochastic Gradient Descent|SGD]]:
+Nói bằng lời: dịch ước lượng một phần quãng đường về phía mẫu mới. Thay $$1/n$$ bằng một bước cập nhật $$\alpha$$, bạn được khuôn mẫu chung của **xấp xỉ ngẫu nhiên (stochastic approximation)**, cũng chính là khuôn mẫu của [[Stochastic Gradient Descent|SGD]]:
 
 $$
 \text{estimate} \leftarrow \text{estimate} + \alpha\, \big( \text{sample} - \text{estimate} \big) .
@@ -39,8 +39,8 @@ $$
 
 (Tức là: ước lượng ← ước lượng + α (mẫu − ước lượng).)
 
-### Học sai phân thời gian (temporal-difference) {#temporal-difference-learning}
-Áp dụng điều này cho các giá trị. Để ước lượng $$V^\pi$$ trong khi đi theo $$\pi$$, "mẫu" của $$V^\pi(s)$$ có thể là toàn bộ return $$G_t$$ quan sát được cho đến khi episode kết thúc (target **Monte Carlo**), hoặc có thể là một phần thưởng thật cộng với dự đoán hiện tại của ta cho phần còn lại, $$r + \gamma V(s')$$ (target **sai phân thời gian**, temporal-difference hay TD):
+### Temporal-difference learning {#temporal-difference-learning}
+Áp dụng điều này cho các giá trị. Để ước lượng $$V^\pi$$ trong khi đi theo $$\pi$$, "mẫu" của $$V^\pi(s)$$ có thể là toàn bộ return $$G_t$$ quan sát được cho đến khi episode kết thúc (target **Monte Carlo**), hoặc có thể là một phần thưởng thật cộng với dự đoán hiện tại của ta cho phần còn lại, $$r + \gamma V(s')$$ (target **temporal-difference**, viết tắt TD, tức sai phân thời gian):
 
 $$
 V(s) \leftarrow V(s) + \alpha \big[ r + \gamma V(s') - V(s) \big] .
@@ -49,13 +49,13 @@ $$
 Phần trong ngoặc là **TD error** $$\delta$$: bước vừa rồi diễn ra tốt hơn hay tệ hơn dự kiến bao nhiêu. Việc dùng chính ước lượng của mình bên trong target được gọi là **bootstrapping**. Cách này vừa có giá phải trả vừa có lợi. Target bị chệch khi $$V$$ còn sai, nhưng nó chỉ phụ thuộc vào một bước chuyển ngẫu nhiên thay vì cả một tương lai ngẫu nhiên, nên [[Variance|phương sai]] của nó thấp hơn nhiều; và agent có thể học sau mỗi bước thay vì phải đợi episode kết thúc.
 
 ## Phép cập nhật Q-learning {#the-q-learning-update}
-Q-learning (Watkins, 1989) là học TD áp dụng cho phương trình *tối ưu* Bellman. Sau mỗi bước chuyển $$(s, a, r, s')$$:
+Q-learning (Watkins, 1989) là TD learning áp dụng cho phương trình *tối ưu* Bellman. Sau mỗi bước chuyển $$(s, a, r, s')$$:
 
 $$
 Q(s,a) \leftarrow Q(s,a) + \alpha \Big[ \underbrace{r + \gamma \max_{a'} Q(s', a')}_{\text{TD target}} - Q(s,a) \Big] .
 $$
 
-Nếu $$s'$$ là trạng thái kết thúc, target chỉ là $$r$$. Ở đây $$\alpha \in (0, 1]$$ là learning rate và $$\gamma$$ là hệ số chiết khấu. Khác biệt duy nhất so với TD cho $$V$$ là phép $$\max_{a'}$$: target hỏi "giá trị của $$s'$$ là bao nhiêu nếu từ đó trở đi tôi hành động *tối ưu*?", bất kể agent thực sự sẽ làm gì tiếp theo.
+Nếu $$s'$$ là trạng thái kết thúc, target chỉ là $$r$$. Ở đây $$\alpha \in (0, 1]$$ là learning rate và $$\gamma$$ là hệ số chiết khấu. Khác biệt duy nhất so với TD learning cho $$V$$ là phép $$\max_{a'}$$: target hỏi "giá trị của $$s'$$ là bao nhiêu nếu từ đó trở đi tôi hành động *tối ưu*?", bất kể agent thực sự sẽ làm gì tiếp theo.
 
 Q-learning dạng bảng chắc chắn hội tụ (Watkins và Dayan, 1992) nếu thỏa hai điều kiện:
 
@@ -220,7 +220,7 @@ $$
 Q(s,a) \leftarrow Q(s,a) + \alpha \big[ r + \gamma\, Q(s', a') - Q(s,a) \big], \qquad a' \sim \varepsilon\text{-greedy}(Q(s', \cdot)) .
 $$
 
-Do đó SARSA học giá trị của chính policy ε-greedy, tính cả những sai lầm do khám phá. Sự khác biệt lộ rõ bên một vách đá: trong ví dụ đi dọc vách đá (cliff walking) của Sutton và Barto, Q-learning học được đường ngắn nhất chạy sát mép (tối ưu nếu bạn không bao giờ trượt chân) và liên tục rơi xuống trong lúc huấn luyện vì các hành động ngẫu nhiên, còn SARSA học được một đường an toàn hơn cách mép một hàng, tốt hơn *khi biết rằng* nó vẫn đang khám phá. Không cách nào sai cả; chúng trả lời những câu hỏi khác nhau.
+Do đó SARSA học giá trị của chính policy ε-greedy, tính cả những sai lầm do khám phá. Sự khác biệt lộ rõ bên một vách đá: trong ví dụ đi dọc vách đá (cliff walking) của Sutton và Barto, Q-learning học được đường ngắn nhất chạy sát mép (tối ưu nếu bạn không bao giờ trượt chân) và liên tục rơi xuống trong lúc huấn luyện vì các hành động ngẫu nhiên, còn SARSA học được một đường an toàn hơn cách mép một hàng, tốt hơn *khi tính đến việc* nó vẫn đang khám phá. Không cách nào sai cả; chúng trả lời những câu hỏi khác nhau.
 
 Hình 2 chạy lại thí nghiệm đó: cả hai thuật toán với cùng bước cập nhật và cùng hành vi ε-greedy, lặp lại nhiều lần.
 
@@ -239,7 +239,7 @@ $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
 $$
 
-Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng và gradient descent thông thường, bước gradient này đúng bằng phép cập nhật dạng bảng ở trên. DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một mạng tích chập trên chồng bốn khung hình gần nhất. Các phiên bản ngây thơ thì phân kỳ; hai cơ chế ổn định sau đây đã giúp nó hoạt động:
+Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng và gradient descent thông thường, bước gradient này đúng bằng phép cập nhật dạng bảng ở trên. DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một CNN trên chồng bốn khung hình gần nhất. Các phiên bản làm đơn giản thì phân kỳ; hai cơ chế ổn định sau đây đã giúp nó hoạt động:
 
 - **Experience replay (phát lại kinh nghiệm).** Lưu các bước chuyển vào một bộ đệm $$\mathcal{D}$$ chứa khoảng một triệu bước gần nhất và huấn luyện trên các mini-batch ngẫu nhiên lấy từ đó. Các khung hình liên tiếp tương quan rất mạnh, phá vỡ giả định i.i.d. đằng sau SGD; lấy mẫu ngẫu nhiên giúp khử tương quan, và mỗi bước chuyển được dùng lại nhiều lần. Replay chỉ khả thi vì Q-learning là off-policy: các bước chuyển cũ đến từ một policy cũ hơn, và target dùng max không quan tâm điều đó.
 - **Target network (mạng mục tiêu).** Target dùng một bản sao đóng băng $$\theta^-$$ của trọng số, được làm mới sau mỗi vài nghìn bước (hoặc cho tiến chậm dần về $$\theta$$ bằng trung bình trượt). Không có nó, mỗi bước cập nhật lại làm dịch chuyển chính cái nhãn mà nó đang đuổi theo, vì target và dự đoán dùng chung trọng số, và sai số có thể tự khuếch đại chính nó.

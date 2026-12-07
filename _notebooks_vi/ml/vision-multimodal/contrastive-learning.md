@@ -7,13 +7,13 @@ tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
 parents: [Loss Functions]
 ---
-> **Vì sao quan trọng?** Nhãn rất đắt (một chuyên gia có thể mất vài phút cho mỗi ảnh), còn ảnh chưa gán nhãn thì gần như miễn phí. Học tương phản (contrastive learning) huấn luyện một encoder mà không cần nhãn nào: làm cho hai view của cùng một ảnh nằm gần nhau trong không gian embedding, còn view của các ảnh khác nhau thì nằm xa nhau. Loss đứng sau nó, InfoNCE, thực chất chỉ là softmax cross-entropy trên các độ tương đồng, và chính loss này huấn luyện [[CLIP]], các dense retriever và nhiều encoder ảnh tự giám sát.
+> **Vì sao quan trọng?** Nhãn rất đắt (một chuyên gia có thể mất vài phút cho mỗi ảnh), còn ảnh chưa gán nhãn thì gần như miễn phí. Contrastive learning (học tương phản) huấn luyện một encoder mà không cần nhãn nào: làm cho hai view của cùng một ảnh nằm gần nhau trong không gian embedding, còn view của các ảnh khác nhau thì nằm xa nhau. Loss đứng sau nó, InfoNCE, thực chất chỉ là softmax cross-entropy trên các độ tương đồng, và chính loss này huấn luyện [[CLIP]], các dense retriever và nhiều encoder ảnh self-supervised.
 
 **Cần biết trước:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Đọc tiếp:** [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
 
 ## Tìm cặp: mẫu dương và mẫu âm {#find-the-partner-positives-and-negatives}
-Hãy đưa cho ai đó xem hai bức ảnh: một con chó được cắt sát, và cũng con chó đó nhưng chụp xa hơn, màu sắc bị lệch đi. Họ nói ngay "cùng một con chó", vì họ bỏ qua cách cắt và màu sắc, chỉ nhìn vào điều quan trọng. Học tương phản biến việc này thành một trò chơi cho mạng nơ-ron: trong một batch gồm các ảnh đã qua biến đổi tăng cường (augmentation), **với mỗi view, hãy tìm ra view cùng cặp với nó trong số tất cả các view còn lại**. Muốn thắng, encoder phải giữ lại những gì vẫn còn sau augmentation (hình dạng, kết cấu bề mặt, danh tính của vật thể) và bỏ đi những gì không còn (vị trí cắt chính xác, ám màu).
+Hãy đưa cho ai đó xem hai bức ảnh: một con chó được cắt sát, và cũng con chó đó nhưng chụp xa hơn, màu sắc bị lệch đi. Họ nói ngay "cùng một con chó", vì họ bỏ qua cách cắt và màu sắc, chỉ nhìn vào điều quan trọng. Contrastive learning biến việc này thành một trò chơi cho mạng nơ-ron: trong một batch gồm các ảnh đã qua augmentation (các phép biến đổi ngẫu nhiên như cắt, đổi màu), **với mỗi view, hãy tìm ra view cùng cặp với nó trong số tất cả các view còn lại**. Muốn thắng, encoder phải giữ lại những gì vẫn còn sau augmentation (hình dạng, kết cấu bề mặt, vật đó là gì) và bỏ đi những gì không còn (vị trí cắt chính xác, ám màu).
 
 View cùng cặp đó là **mẫu dương (positive)**; mọi ảnh khác trong batch là **mẫu âm (negative)**. Nếu chỉ kéo các mẫu dương lại gần nhau, mọi thứ sẽ sụp về một điểm duy nhất; chính các mẫu âm giữ cho không gian embedding được trải rộng ra.
 
@@ -51,7 +51,7 @@ $$
 ## Nhiệt độ {#temperature}
 Cosine nằm trong $$[-1, 1]$$, nên logit nằm trong $$[-1/\tau, 1/\tau]$$. Với $$\tau = 1$$, softmax không bao giờ tự tin được; $$\tau$$ nhỏ làm softmax nhọn hơn và dồn gradient vào các mẫu âm khó nhất. Nhưng nhỏ quá thì huấn luyện mất ổn định và tách quá mức cả những ảnh thật sự giống nhau. SimCLR thấy các giá trị khoảng 0.1 đến 0.5 cho kết quả tốt; [[CLIP]] thì học luôn $$\tau$$.
 
-Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss từng hàng là $$(0.001, 0.025, 0.128)$$, trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp. Với $$\tau = 1$$, trung bình là 0.776 và ngay cả hàng chó dễ dàng vẫn giữ loss 0.666.
+Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss từng hàng là $$(0.001, 0.025, 0.128)$$, trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp. Với $$\tau = 1$$, trung bình là 0.776 và ngay cả hàng chó vốn dễ vẫn còn loss 0.666.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
@@ -70,7 +70,7 @@ Có hai lý do, cả hai đều kiểm tra được bằng con số. Thứ nhấ
 <span class="nb-credit">Nguồn: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption>
 </figure>
 
-Một hệ quả: đừng so sánh loss giữa các kích thước batch hay các nhiệt độ khác nhau. Mức ngẫu nhiên $$\log(K+1)$$ thay đổi theo $$K$$; hãy so sánh độ chính xác của linear probe thay vào đó.
+Một hệ quả: đừng so sánh loss giữa các kích thước batch hay các nhiệt độ khác nhau. Mức ngẫu nhiên $$\log(K+1)$$ thay đổi theo $$K$$; thay vào đó, hãy so sánh độ chính xác của linear probe.
 
 Khi huấn luyện batch lớn trên nhiều GPU, ta phải gom embedding từ mọi thiết bị để mỗi anchor thấy được tất cả các mẫu âm ([[Collective Communication]]).
 
@@ -110,7 +110,7 @@ $$
 <figcaption>Hình 2. Công thức của SimCLR. Hai phép augmentation ngẫu nhiên của cùng một ảnh đi qua cùng một encoder f và cùng một projection head g; loss kéo hai đầu ra lại gần nhau và đẩy chúng ra xa mọi view khác trong batch. Sau khi huấn luyện, g bị bỏ đi và h = f(x) là biểu diễn được dùng.</figcaption>
 </figure>
 
-**Điều gì làm SimCLR hiệu quả.** (1) Augmentation mạnh: cắt ngẫu nhiên rồi đổi kích thước kèm lật ảnh, làm nhiễu màu (colour jitter), chuyển ngẫu nhiên sang ảnh xám, làm mờ Gauss; cặp quyết định là *cắt cộng với làm méo màu*, vì nếu không làm méo màu thì chỉ cần so histogram màu là đã ghép được các view. (2) Projection head phi tuyến: loss được áp lên $$z$$, nhưng $$h$$ (trước head) mới là biểu diễn tốt hơn cho các tác vụ phía sau, nên head bị bỏ đi. (3) Nhiều mẫu âm: batch hàng nghìn ảnh (tới 8192 trong bài báo). Chất lượng được đo bằng một **linear probe**: đóng băng $$f$$, chỉ huấn luyện một bộ phân loại tuyến tính đặt bên trên.
+**Điều gì làm SimCLR hiệu quả.** (1) Augmentation mạnh: cắt ngẫu nhiên rồi đổi kích thước kèm lật ảnh, làm nhiễu màu (colour jitter), chuyển ngẫu nhiên sang ảnh xám, làm mờ Gauss; cặp quan trọng nhất là *cắt cộng với làm méo màu*, vì nếu không làm méo màu thì chỉ cần so histogram màu là đã ghép được các view. (2) Projection head phi tuyến: loss được áp lên $$z$$, nhưng $$h$$ (trước head) mới là biểu diễn tốt hơn cho các tác vụ phía sau, nên head bị bỏ đi. (3) Nhiều mẫu âm: batch hàng nghìn ảnh (tới 8192 trong bài báo). Chất lượng được đo bằng một **linear probe**: đóng băng $$f$$, chỉ huấn luyện một bộ phân loại tuyến tính đặt bên trên.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Mười phiên bản của một bức ảnh chú chó trên bãi cỏ: (a) ảnh gốc, (b) cắt và đổi kích thước, (c) cắt, đổi kích thước và lật, (d) bỏ màu thành ảnh xám, (e) nhiễu màu, (f) xoay, (g) cutout bằng một ô vuông xám, (h) nhiễu Gauss, (i) làm mờ Gauss, (j) lọc cạnh Sobel." width="640" loading="lazy">
@@ -124,8 +124,8 @@ Vậy đừng dùng đầu ra của projection cho các tác vụ phía sau: $$z
 - **Mẫu âm giả (false negative).** Hai ảnh khác nhau của cùng một lớp (hoặc hai khung hình gần như giống hệt nhau trong một video) vẫn bị coi là mẫu âm và bị đẩy ra xa nhau; điều này hay gặp ở dữ liệu có nhiều mẫu trông na ná nhau, như khung hình video, ảnh vệ tinh hay ảnh y khoa.
 - **Lối tắt (shortcut).** Nếu có một dấu hiệu rẻ tiền đủ để nhận ra view cùng cặp (histogram màu, watermark của máy ảnh, thống kê batch norm bị rò rỉ trong cùng một thiết bị), mạng sẽ học dấu hiệu đó thay vì nội dung. Vì lý do này, SimCLR dùng làm méo màu và batch norm được đồng bộ giữa các thiết bị.
 
-## Xa hơn SimCLR: hàng đợi và mạng thầy {#beyond-simclr-queues-and-teachers}
-Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm: MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ; BYOL và DINO bỏ hẳn mẫu âm và tránh sụp đổ nhờ một mạng thầy (teacher network).
+## Ngoài SimCLR: hàng đợi và mạng teacher {#beyond-simclr-queues-and-teachers}
+Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm: MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ; BYOL và DINO bỏ hẳn mẫu âm và tránh sụp đổ nhờ một mạng teacher (mạng thầy).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Sơ đồ: x-query đi qua một encoder để thành q; các key x0, x1, x2 và nhiều key khác đi qua một momentum encoder để thành k0, k1, k2 được giữ trong một hàng đợi; q và các key gặp nhau ở một phép tính độ tương đồng đưa vào contrastive loss, chỉ có mũi tên gradient ở phía query." width="320" loading="lazy">
@@ -133,14 +133,14 @@ Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi các
 <span class="nb-credit">Nguồn: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
-## Encoder tương phản trong các chương sau {#contrastive-encoders-in-later-chapters}
+## Encoder contrastive ở các bài sau {#contrastive-encoders-in-later-chapters}
 - [[CLIP]] là InfoNCE trong đó hai "view" là một bức ảnh và chú thích của nó, áp dụng theo cả hai chiều.
-- [[Vision-Language Models]] thường bắt đầu từ một encoder ảnh được huấn luyện bằng học tương phản.
-- [[Multiple Instance Learning]] cần một embedding cho mỗi instance; khi các instance là các mảnh (patch) của những ảnh rất lớn, các encoder tự giám sát được huấn luyện trên hàng triệu patch chưa gán nhãn cùng lĩnh vực (bằng học tương phản hoặc thầy–trò) thường cho kết quả tốt hơn đặc trưng ImageNet.
+- [[Vision-Language Models]] thường bắt đầu từ một encoder ảnh được huấn luyện bằng contrastive learning.
+- [[Multiple Instance Learning]] cần một embedding cho mỗi instance; khi các instance là các mảnh (patch) của những ảnh rất lớn, các encoder self-supervised được huấn luyện trên hàng triệu patch chưa gán nhãn cùng lĩnh vực (bằng contrastive learning hoặc teacher–student) thường cho kết quả tốt hơn đặc trưng ImageNet.
 - Các retriever trong [[Retrieval-Augmented Generation]] được huấn luyện theo cùng cách: một câu hỏi và đoạn văn liên quan là cặp dương, các đoạn văn khác trong batch là mẫu âm.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Hình 2 và Mục 2.1 trình bày khung phương pháp và NT-Xent; các thí nghiệm ablation về augmentation và projection head là phần hay nhất.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài "Contrastive Representation Learning" tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).
-- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít mẫu có nhãn (học tự giám sát và học tương phản).
-- [CS231n](https://cs231n.github.io/): bài giảng về học tự giám sát (pretext task, các phương pháp tương phản).
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít mẫu có nhãn (self-supervised learning và contrastive learning).
+- [CS231n](https://cs231n.github.io/): bài giảng về self-supervised learning (pretext task, các phương pháp contrastive).

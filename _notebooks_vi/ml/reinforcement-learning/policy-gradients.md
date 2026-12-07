@@ -77,7 +77,7 @@ $$
 3. Cập nhật $$\theta \leftarrow \theta + \eta \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t$$, lấy trung bình trên các episode.
 4. Bỏ các episode này đi (chúng được lấy mẫu từ policy cũ) rồi lặp lại.
 
-Hãy đặt phép cập nhật này cạnh [[Maximum Likelihood Estimation|ước lượng hợp lý cực đại]]. Nếu có sẵn hành động của chuyên gia, behaviour cloning (học bắt chước) sẽ đi lên theo $$\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, tức gradient của log-likelihood của các hành động chuyên gia. REINFORCE đi lên theo đúng đại lượng đó, nhưng cho các hành động *của chính agent*, **có trọng số theo việc mọi chuyện diễn ra tốt đến đâu sau đó**. Hành động theo sau là return cao sẽ trở nên dễ được chọn hơn; với trọng số âm, hành động trở nên khó được chọn hơn. Đó là học có giám sát trên nhãn do chính mô hình tự sinh ra, với trọng số loss phụ thuộc vào phần thưởng.
+Hãy so sánh phép cập nhật này với [[Maximum Likelihood Estimation|ước lượng hợp lý cực đại]]. Nếu có sẵn hành động của chuyên gia, behaviour cloning (học bắt chước) sẽ đi lên theo $$\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, tức gradient của log-likelihood của các hành động chuyên gia. REINFORCE đi lên theo đúng đại lượng đó, nhưng cho các hành động *của chính agent*, **có trọng số theo việc mọi chuyện diễn ra tốt đến đâu sau đó**. Hành động nào dẫn tới return cao sẽ dễ được chọn hơn; hành động có trọng số âm thì khó được chọn hơn. Nói cách khác, đây là học có giám sát trên nhãn do chính mô hình tự sinh ra, với trọng số loss phụ thuộc vào phần thưởng.
 
 ## Tính tay: bandit ba tay {#a-three-armed-bandit-by-hand}
 Ví dụ nhỏ nhất có một trạng thái và ba hành động với phần thưởng cố định $$r = (1, 2, 4)$$, mỗi episode chỉ gồm một bước. Policy là một softmax trên các logit $$\theta \in \mathbb{R}^3$$, $$\pi_\theta(a) = e^{\theta_a} / \sum_b e^{\theta_b}$$, bắt đầu từ $$\theta = 0$$, tức là $$\pi = (1/3, 1/3, 1/3)$$.
@@ -186,10 +186,10 @@ $$
 \hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
 $$
 
-chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng có trọng số giảm theo hàm mũ của các TD error, điều khiển bởi tham số $$\lambda \in [0, 1]$$. Nút vặn bias–variance này cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
+chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng có trọng số giảm theo hàm mũ của các TD error, điều khiển bởi tham số $$\lambda \in [0, 1]$$. Sự đánh đổi bias–variance mà tham số này điều chỉnh cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
 
 ## Vì sao bước lớn làm hỏng policy {#why-big-steps-break-the-policy}
-Học có giám sát chịu được một bước tồi thỉnh thoảng xảy ra: dữ liệu vẫn vậy, và gradient tiếp theo sẽ sửa lại. Trong RL, policy *tự sinh ra* dữ liệu của chính nó. Lấy bài toán bandit, một mẫu duy nhất là $$a_1$$ (phần thưởng 1, không có baseline) và một bước lớn $$\eta = 10$$. Các logit trở thành $$(6.67, -3.33, -3.33)$$ và $$\pi(a_1) = 0.9999$$. Từ đó trở đi agent gần như không bao giờ thử $$a_3$$, nên gần như không bao giờ có được bằng chứng để đảo ngược bước đó. Chỉ một bước xui xẻo đã làm policy sụp đổ.
+Trong học có giám sát, thỉnh thoảng có một bước tồi cũng không sao: dữ liệu vẫn vậy, và gradient tiếp theo sẽ sửa lại. Trong RL, policy *tự sinh ra* dữ liệu của chính nó. Lấy bài toán bandit, một mẫu duy nhất là $$a_1$$ (phần thưởng 1, không có baseline) và một bước lớn $$\eta = 10$$. Các logit trở thành $$(6.67, -3.33, -3.33)$$ và $$\pi(a_1) = 0.9999$$. Từ đó trở đi agent gần như không bao giờ thử $$a_3$$, nên gần như không bao giờ có được bằng chứng để đảo ngược bước đó. Chỉ một bước xui xẻo đã làm policy sụp đổ.
 
 Vấn đề sâu xa hơn là khoảng cách trong không gian tham số không phải thước đo tốt cho mức thay đổi của hành vi. Các phương pháp **trust region** (vùng tin cậy) giới hạn mức thay đổi của chính *phân phối*, đo bằng [[KL Divergence]] giữa policy cũ và mới. TRPO làm việc này bằng một ràng buộc KL cứng và bộ máy bậc hai; PPO đạt được phần lớn lợi ích đó chỉ với một mẹo bậc một.
 
@@ -200,7 +200,7 @@ $$
 \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)} .
 $$
 
-Hàm thay thế (surrogate) $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ là importance sampling: nó ước lượng policy mới sẽ làm tốt đến đâu bằng các hành động mà policy cũ đã chọn. Tại $$\theta = \theta_{\text{old}}$$, gradient của nó đúng bằng policy gradient, vì $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ và tại đó $$\rho_t = 1$$. Đi xa hơn, không có gì ngăn tỉ số này bùng nổ. **PPO** (Schulman và cộng sự, 2017) cắt (clip) nó lại:
+Hàm thay thế (surrogate) $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ là importance sampling: nó ước lượng policy mới sẽ làm tốt đến đâu bằng các hành động mà policy cũ đã chọn. Tại $$\theta = \theta_{\text{old}}$$, gradient của nó đúng bằng policy gradient, vì $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ và tại đó $$\rho_t = 1$$. Nhưng khi đi xa khỏi điểm đó, không có gì ngăn tỉ số này tăng vọt. **PPO** (Schulman và cộng sự, 2017) cắt (clip) nó lại:
 
 $$
 L^{\text{CLIP}}(\theta) = \mathbb{E}_t \Big[ \min\big( \rho_t(\theta)\, \hat A_t,\ \operatorname{clip}(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_t \big) \Big] ,
@@ -212,7 +212,7 @@ với $$\epsilon$$ thường bằng 0.2. Hãy đọc từng trường hợp, v�
 - $$\hat A = -1$$, tỉ số $$\rho = 0.7$$: $$\min(-0.7,\ 0.8 \cdot (-1)) = -0.8$$, lại bị clip: hành động tồi đã bị đẩy xuống đủ rồi.
 - $$\hat A = -1$$, tỉ số $$\rho = 1.3$$: $$\min(-1.3,\ -1.2) = -1.3$$, *không* bị clip: bước cập nhật đã làm một hành động tồi dễ được chọn hơn, và gradient đầy đủ sẽ kéo nó về lại.
 
-Phép min biến hàm mục tiêu thành một cận bi quan: phần cải thiện bị giới hạn, còn phần tệ đi thì không. Một cách thay thế (hoặc bổ sung) là trừ một hình phạt KL $$\beta\, \mathrm{KL}(\pi_{\text{old}} \,\Vert\, \pi_\theta)$$ khỏi hàm thay thế. Các phương pháp kiểu PPO cũng cộng thêm loss hồi quy của critic, và thường thêm một phần thưởng entropy để ngăn policy sụp đổ quá sớm.
+Phép min biến hàm mục tiêu thành một cận dưới bi quan: phần cải thiện bị chặn lại, còn phần tệ đi thì không. Một cách thay thế (hoặc bổ sung) là trừ một hình phạt KL $$\beta\, \mathrm{KL}(\pi_{\text{old}} \,\Vert\, \pi_\theta)$$ khỏi hàm thay thế. Các phương pháp kiểu PPO cũng cộng thêm loss hồi quy của critic, và thường thêm một phần thưởng entropy để ngăn policy sụp đổ quá sớm.
 
 ## Policy gradient cho mô hình ngôn ngữ {#policy-gradients-for-language-models}
 Một mô hình ngôn ngữ vốn đã là một policy: trạng thái là prompt cộng với các token đã viết, hành động là token tiếp theo, và $$\pi_\theta(a \mid s)$$ là [[Softmax|softmax]] cho token tiếp theo của mô hình. Xác suất của cả một câu trả lời $$y$$ cho prompt $$x$$ là tích theo từng token, nên
@@ -223,7 +223,7 @@ $$
 
 Vì vậy, REINFORCE trên cả một câu trả lời chính là gradient [[Language Models|dự đoán token tiếp theo]] thông thường trên mẫu do mô hình tự sinh, được nhân với phần thưởng (đã trừ baseline) của câu trả lời đó.
 
-Trong [[RLHF and DPO|RLHF]], phần thưởng đến từ một reward model được huấn luyện trên sở thích của con người, và chỉ xuất hiện ở cuối câu trả lời. PPO là bộ tối ưu kinh điển: một value head đóng vai critic, và một hình phạt theo từng token $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ giữ policy ở gần điểm xuất phát đã huấn luyện có giám sát $$\pi_{\text{ref}}$$, nhờ đó hạn chế reward hacking (lách luật để ăn điểm thưởng). Đó chính là sợi dây KL ở phần trust region, nhưng giờ được neo vào một mốc tham chiếu cố định thay vì vào bước lặp trước đó.
+Trong [[RLHF and DPO|RLHF]], phần thưởng đến từ một reward model được huấn luyện trên sở thích của con người, và chỉ xuất hiện ở cuối câu trả lời. PPO là thuật toán tối ưu kinh điển ở đây: một value head đóng vai critic, và một hình phạt theo từng token $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ giữ policy ở gần điểm xuất phát đã huấn luyện có giám sát $$\pi_{\text{ref}}$$, nhờ đó hạn chế reward hacking (lách luật để ăn điểm thưởng). Đó chính là ràng buộc KL ở phần trust region, nhưng giờ được neo vào một mốc tham chiếu cố định thay vì vào bước lặp trước đó.
 
 **GRPO** (group relative policy optimization, được giới thiệu cùng DeepSeekMath) bỏ hẳn critic. Với mỗi prompt, nó lấy mẫu một nhóm $$G$$ câu trả lời, chấm điểm chúng, rồi dùng phần thưởng đã chuẩn hóa trong nhóm làm advantage cho mọi token,
 

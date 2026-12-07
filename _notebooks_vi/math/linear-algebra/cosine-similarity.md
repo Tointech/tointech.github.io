@@ -6,14 +6,14 @@ order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
-> **Vì sao quan trọng?** Khi vector mã hóa *ý nghĩa* (văn bản, embedding của câu, đặc trưng của ảnh), hướng của vector mang tín hiệu, còn độ dài phần lớn là nhiễu (độ dài văn bản, tần suất từ). Độ tương đồng cosine (cosine similarity) chỉ so sánh hướng, vì vậy nó là điểm số mặc định cho tìm kiếm ngữ nghĩa (semantic search), truy xuất (retrieval) và học tương phản (contrastive learning).
+> **Vì sao quan trọng?** Khi vector mã hóa *ý nghĩa* (văn bản, embedding của câu, đặc trưng của ảnh), hướng của vector mang tín hiệu, còn độ dài phần lớn là nhiễu (độ dài văn bản, tần suất từ). Độ tương đồng cosine (cosine similarity) chỉ so sánh hướng, vì vậy nó là điểm số mặc định cho tìm kiếm ngữ nghĩa (semantic search), truy xuất (retrieval) và contrastive learning.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Đọc tiếp:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
 ## Hướng, không phải độ dài {#direction-not-length}
 
-Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ dài ngắn rất khác nhau nhưng gần như cùng hướng; cosine coi chúng gần như giống hệt nhau, còn khoảng cách Euclid lại coi chúng cách xa nhau.
+Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ với độ dài rất khác nhau nhưng gần như cùng hướng; theo cosine hai bài gần như giống hệt nhau, còn theo khoảng cách Euclid chúng lại cách xa nhau.
 
 Điểm số là cosine của góc giữa hai mũi tên: $$1$$ khi cùng hướng, $$0$$ khi vuông góc (không liên quan), $$-1$$ khi ngược hướng.
 
@@ -73,13 +73,13 @@ $$
 
 A so với C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, nên $$\cos(A, C) = 1/2 = 0.5$$.
 
-Khoảng cách Euclid lại nói điều ngược lại: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ nhưng $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Cosine xếp bài báo dài cạnh ghi chú ngắn (đúng chủ đề); khoảng cách Euclid lại xếp ghi chú về mèo cạnh nó (độ dài tương tự).
+Khoảng cách Euclid lại nói điều ngược lại: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ nhưng $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Theo cosine, bài báo dài gần ghi chú ngắn nhất (đúng chủ đề); theo khoảng cách Euclid, ghi chú về mèo mới là gần nhất (độ dài tương tự).
 
-Điều tương tự xảy ra với văn bản thật (Hình 2). Cắt lời thoại của chín nhân vật Shakespeare, mỗi người thuộc một vở kịch khác nhau, thành các đoạn trích có độ dài ngẫu nhiên. Biến mỗi đoạn thành một vector đếm từ, rồi xem đoạn nào gần đoạn nào nhất.
+Điều tương tự xảy ra với văn bản thật (Hình 2). Ta cắt lời thoại của chín nhân vật Shakespeare, mỗi người thuộc một vở kịch khác nhau, thành các đoạn trích có độ dài ngẫu nhiên, biến mỗi đoạn thành một vector đếm từ, rồi xem đoạn nào gần đoạn nào nhất.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Ba ô hình. a: biểu đồ điểm log–log giữa độ dài mỗi đoạn trích và độ dài láng giềng gần nhất của nó; các láng giềng Euclid màu cam nằm dưới đường chéo, nhiều điểm ở độ dài tối thiểu 20 từ, còn các láng giềng cosine màu xanh dương phần lớn nằm ở phía trên, 400 đến 600 từ, bất kể đoạn truy vấn dài bao nhiêu. b: với một đoạn trích 174 từ của Romeo, độ tương đồng cosine với mọi đoạn khác theo độ dài của đoạn đó; độ tương đồng tăng theo độ dài; láng giềng gần nhất theo Euclid (vòng cam) là một đoạn 45 từ của nhân vật khác với cosine 0.41, láng giềng gần nhất theo cosine (vòng xanh dương) là một đoạn 481 từ của Romeo với cosine 0.56. c: các cột cho biết tần suất láng giềng gần nhất thuộc cùng một nhân vật: 29% với khoảng cách Euclid trên số đếm thô, 43% với cosine, 43% với khoảng cách Euclid trên vector độ dài đơn vị, so với đường nét đứt mức ngẫu nhiên 12%." loading="lazy">
-<figcaption>Hình 2. Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó (trung vị 58 từ so với 121), thường là một trong những đoạn ngắn nhất, vì một vector đếm ngắn nằm gần gốc tọa độ nên gần mọi thứ. Láng giềng theo cosine thì không quan tâm đến độ dài của đoạn truy vấn. (b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: trên số đếm thô, đoạn càng dài càng chia sẻ nhiều từ thông dụng với mọi đoạn khác, nên láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp. (c) Đo bằng việc đoạn gần nhất có thuộc cùng nhân vật hay không, cosine đạt 43% so với 29% của khoảng cách Euclid (ngẫu nhiên: 12%). Khoảng cách Euclid giữa các vector độ dài đơn vị chọn ra đúng những láng giềng giống hệt cosine, đúng như đẳng thức ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) đòi hỏi.
+<figcaption>Hình 2. Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó (trung vị 58 từ so với 121), thường là một trong những đoạn ngắn nhất, vì một vector đếm ngắn nằm gần gốc tọa độ nên gần mọi thứ. Còn láng giềng theo cosine thì không phụ thuộc vào độ dài của đoạn truy vấn. (b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: trên số đếm thô, đoạn càng dài càng chia sẻ nhiều từ thông dụng với mọi đoạn khác, nên láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp. (c) Nếu đo bằng tỉ lệ đoạn gần nhất thuộc cùng một nhân vật, cosine đạt 43% so với 29% của khoảng cách Euclid (ngẫu nhiên: 12%). Khoảng cách Euclid giữa các vector độ dài đơn vị chọn ra đúng những láng giềng như cosine, đúng như đẳng thức ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) đòi hỏi.
 <span class="nb-credit">Dữ liệu: các vở kịch của Shakespeare (phạm vi công cộng), theo bản tổng hợp tiny-shakespeare của Karpathy (char-rnn, giấy phép MIT). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -94,18 +94,18 @@ Các tính chất chính:
 
 Kiểm tra mối liên hệ trên ví dụ: $$2 - 2(0.5) = 1$$, và đúng là $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ có bình phương độ dài bằng $$1$$.
 
-Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác định với vector không; trong code hãy cộng một $$\epsilon$$ nhỏ vào mẫu số. Và nếu độ lớn mang thông tin (điểm đánh giá, cường độ), cosine sẽ vứt bỏ nó; khi đó hãy cân nhắc dùng tích vô hướng thô hoặc khoảng cách Euclid.
+Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác định với vector không; trong code hãy cộng một $$\epsilon$$ nhỏ vào mẫu số. Và nếu độ lớn mang thông tin (điểm đánh giá, cường độ), cosine sẽ làm mất thông tin đó; khi ấy hãy cân nhắc dùng thẳng tích vô hướng hoặc khoảng cách Euclid.
 
-## Cosine được dùng ở đâu: truy xuất, attention, học tương phản {#where-cosine-is-used-retrieval-attention-contrastive-learning}
+## Cosine được dùng ở đâu: truy xuất, attention, contrastive learning {#where-cosine-is-used-retrieval-attention-contrastive-learning}
 
 - [[Embeddings]]: tìm kiếm láng giềng gần nhất trên embedding của từ, câu và ảnh thường xếp hạng theo cosine.
-- [[Attention]] chấm điểm một query với các key bằng tích vô hướng; nếu query và key đã được chuẩn hóa thì đó chính là cosine (nhân với một hệ số nhiệt độ).
+- [[Attention]] chấm điểm một query với các key bằng tích vô hướng; nếu query và key đã được chuẩn hóa thì đó chính là cosine (nhân với một hệ số gọi là nhiệt độ, temperature).
 - [[k-Nearest Neighbors]] trên văn bản hoặc embedding thường dùng cosine thay cho khoảng cách Euclid.
 - [[Contrastive Learning]] (ví dụ quá trình huấn luyện ảnh-văn bản của [[CLIP]]) đẩy độ tương đồng cosine lên cho các cặp khớp nhau và xuống cho các cặp còn lại.
 - [[Retrieval-Augmented Generation]] xếp hạng các đoạn tài liệu theo độ tương đồng cosine với embedding của câu hỏi, rồi đưa những đoạn tốt nhất cho mô hình ngôn ngữ.
-- Các vector trọng số trong [[Neural Networks]] đôi khi được so sánh bằng cosine để xem hai nơ-ron có học cùng một đặc trưng hay không.
+- Các vector trọng số trong [[Neural Networks]] đôi khi được so sánh bằng cosine để xem hai nơ-ron có học được cùng một đặc trưng hay không.
 
-Các embedding cùng chứa một thành phần chung lớn sẽ trông giống nhau; hãy trừ đi giá trị trung bình trước ("căn giữa", centering) để cosine phân biệt tốt hơn.
+Nếu mọi embedding đều chứa chung một thành phần lớn, chúng sẽ trông giống nhau; hãy trừ đi vector trung bình trước ("căn giữa", centering) để cosine phân biệt tốt hơn.
 
 ## Tìm hiểu thêm {#learn-more}
 

@@ -6,7 +6,7 @@ order: 3
 tags: [scaling, distributed]
 aliases: [DDP]
 ---
-> **Vì sao quan trọng?** Cách đơn giản nhất để huấn luyện trên nhiều GPU là đưa cho mỗi GPU một bản sao mô hình và một phần khác nhau của batch, rồi lấy trung bình các gradient. Song song dữ liệu (data parallelism) là cách gần như mọi lần huấn luyện lớn đạt được thông lượng, và dạng chia nhỏ (shard) của nó (ZeRO / FSDP) là cách huấn luyện được một mô hình có trạng thái huấn luyện 16 byte mỗi tham số vượt quá sức chứa một GPU, mà không phải sửa một dòng code mô hình nào.
+> **Vì sao quan trọng?** Cách đơn giản nhất để huấn luyện trên nhiều GPU là đưa cho mỗi GPU một bản sao mô hình và một phần khác nhau của batch, rồi lấy trung bình các gradient. Song song dữ liệu (data parallelism) là cách gần như mọi lần huấn luyện lớn đạt được thông lượng, còn dạng chia nhỏ (shard) của nó (ZeRO / FSDP) giúp huấn luyện được cả những mô hình mà trạng thái huấn luyện (16 byte mỗi tham số) không vừa một GPU, mà không phải sửa một dòng code mô hình nào.
 
 **Cần biết trước:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Đọc tiếp:** [[ZeRO and FSDP]] · [[Activation Checkpointing]] · [[Model Parallelism]] · [[Collective Communication]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
@@ -50,7 +50,7 @@ Hai chi tiết sẽ phá vỡ đẳng thức này nếu bạn không cẩn thậ
 
 ## Một bước huấn luyện DDP {#one-ddp-training-step}
 1. **Bắt đầu giống hệt nhau.** Khi khởi động, rank 0 broadcast trọng số ban đầu của nó để mọi bản sao bắt đầu với cùng một $$\theta$$.
-2. **Lan truyền xuôi và ngược** trên mảnh batch cục bộ, độc lập trên từng GPU.
+2. **Forward pass và backward pass** trên mảnh batch cục bộ, độc lập trên từng GPU.
 3. **All-reduce** các gradient: sau bước này, GPU nào cũng giữ $$\frac{1}{p} \sum_k \nabla L_k$$.
 4. **Bước optimizer** trên mọi GPU với cùng một gradient. Các bản sao luôn giống hệt nhau mà không cần gửi lại trọng số lần nào nữa.
 
@@ -73,16 +73,16 @@ $$
 
 Qua NVLink bên trong một server A100 (khoảng 300 GB/s mỗi chiều cho mỗi GPU), việc này tốn ít nhất khoảng 80 ms. So với phần tính toán: nếu mỗi GPU xử lý 4 chuỗi 4096 token, một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU, khoảng 5.5 s ở 40% của 312 TFLOP/s. Giao tiếp chỉ chiếm khoảng 1.5% thời gian của bước, kể cả khi không chồng lấp gì. Giữa các server, đường truyền chậm hơn khoảng mười lần, và đó là lúc mẹo tiếp theo phát huy tác dụng.
 
-### Chồng lấp giao tiếp với lượt lan truyền ngược {#overlapping-communication-with-the-backward-pass}
-Lượt lan truyền ngược tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi lượt ngược vẫn tiếp tục tính các lớp phía trước. Bucket cân bằng giữa hai loại chi phí: all-reduce cho từng tensor sẽ phải trả độ trễ cố định của một phép tập thể hàng nghìn lần, còn một all-reduce cho tất cả thì chỉ bắt đầu được sau khi lượt ngược kết thúc.
+### Chồng lấp giao tiếp với backward pass {#overlapping-communication-with-the-backward-pass}
+Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi backward pass vẫn tiếp tục tính các lớp phía trước. Bucket là thế cân bằng giữa hai loại chi phí: all-reduce cho từng tensor sẽ phải trả độ trễ cố định của một phép tập thể hàng nghìn lần, còn một all-reduce cho tất cả thì chỉ bắt đầu được sau khi backward pass kết thúc.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Hai dòng thời gian của một bước huấn luyện cho một mô hình ba lớp. Trên: phần tính toán của GPU chạy forward 0, 1, 2 và backward 2, 1, 0, còn một hàng giao tiếp bên dưới có nhiều khối all-reduce nhỏ, mỗi khối cho một tensor gradient, bắt đầu trong lượt ngược và tiếp tục sau đó. Dưới: cùng phần tính toán đó, nhưng chỉ có ba khối all-reduce lớn hơn, mỗi khối cho một bucket theo lớp, mỗi khối bắt đầu ngay khi lượt ngược của lớp đó kết thúc và khối cuối cùng kết thúc ngay sau lượt ngược." width="640" loading="lazy">
-<figcaption>Hình 1. Chồng lấp all-reduce (tím) với lượt lan truyền ngược (cam) cho một mô hình ba lớp. Trên: mỗi tensor gradient có một all-reduce, bắt đầu ngay khi tensor đó sẵn sàng, nên phần lớn giao tiếp đã được giấu sau lượt ngược, nhưng có quá nhiều phép tập thể nhỏ, mỗi phép đều phải trả độ trễ cố định. Dưới: bucket gom gradient thành một all-reduce cho mỗi lớp, ít thông điệp hơn và lớn hơn, nên giao tiếp xong sớm hơn và bước optimizer có thể bắt đầu sớm hơn.
+<img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Hai dòng thời gian của một bước huấn luyện cho một mô hình ba lớp. Trên: phần tính toán của GPU chạy forward 0, 1, 2 và backward 2, 1, 0, còn một hàng giao tiếp bên dưới có nhiều khối all-reduce nhỏ, mỗi khối cho một tensor gradient, bắt đầu trong backward pass và tiếp tục sau đó. Dưới: cùng phần tính toán đó, nhưng chỉ có ba khối all-reduce lớn hơn, mỗi khối cho một bucket theo lớp, mỗi khối bắt đầu ngay khi backward pass của lớp đó kết thúc và khối cuối cùng kết thúc ngay sau backward pass." width="640" loading="lazy">
+<figcaption>Hình 1. Chồng lấp all-reduce (tím) với backward pass (cam) cho một mô hình ba lớp. Trên: mỗi tensor gradient có một all-reduce, bắt đầu ngay khi tensor đó sẵn sàng, nên phần lớn giao tiếp đã được giấu sau backward pass, nhưng có quá nhiều phép tập thể nhỏ, mỗi phép đều phải trả độ trễ cố định. Dưới: bucket gom gradient thành một all-reduce cho mỗi lớp, ít thông điệp hơn và lớn hơn, nên giao tiếp xong sớm hơn và bước optimizer có thể bắt đầu sớm hơn.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Data Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-Khi mỗi bước có đủ tính toán, mọi giao tiếp trừ bucket cuối cùng đều được giấu sau lượt ngược. **Gradient accumulation** (cộng dồn gradient) giúp theo cùng hướng: chạy vài micro-batch, cộng dồn gradient của chúng tại chỗ (trong PyTorch, bên trong `no_sync()`), rồi all-reduce một lần. Tính toán mỗi bước tăng lên, còn giao tiếp thì không.
+Khi mỗi bước có đủ tính toán, mọi giao tiếp trừ bucket cuối cùng đều được giấu sau backward pass. **Gradient accumulation** (cộng dồn gradient) giúp theo cùng hướng: chạy vài micro-batch, cộng dồn gradient của chúng tại chỗ (trong PyTorch, bên trong `no_sync()`), rồi all-reduce một lần. Tính toán mỗi bước tăng lên, còn giao tiếp thì không.
 
 ## Bộ nhớ đi đâu {#where-the-memory-goes}
 Song song dữ liệu chia *tính toán*, nhưng không chia *bộ nhớ*: GPU nào cũng giữ toàn bộ mô hình. Với [[Momentum and Adam|Adam]] và [[Mixed-Precision Training|mixed precision]], đó là 16 byte mỗi tham số ([[FLOPs and Memory of a Transformer#Bytes per parameter|số byte mỗi tham số]]):
@@ -143,7 +143,7 @@ Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi 
 <polygon class="f2" points="481,74 476,70 476,78"/>
 <path class="c2 dash" d="M598,121 L598,128 L42,128 L42,121"/>
 <polygon class="f2" points="42,120 38,126 46,126"/>
-<text class="ts tc" x="320" y="142">ring all-reduce gradient G sau mỗi lượt lan truyền ngược</text>
+<text class="ts tc" x="320" y="142">ring all-reduce gradient G sau mỗi backward pass</text>
 <text class="tb" x="10" y="165">ZeRO-3 / FSDP: mỗi GPU chỉ giữ một phần tư mỗi loại</text>
 <rect class="ax" x="10" y="175" width="147" height="92" rx="5"/>
 <text class="ts" x="16" y="190">GPU 0 · mảnh dữ liệu 0</text>
@@ -201,10 +201,10 @@ Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi 
 - **Stage 2** chia nhỏ thêm cả gradient, vẫn không tốn thêm giao tiếp: $$2N + 14N/p$$.
 - **Stage 3** chia nhỏ thêm cả trọng số, gom trọng số của mỗi lớp ngay trước khi lớp đó chạy: $$16N/p$$, với lượng giao tiếp khoảng 1.5 lần DDP. **FSDP** của PyTorch cài đặt stage này.
 
-Với mô hình 7B trên 8 GPU, mỗi GPU cần 38.5 GB (stage 1), 26.25 GB (stage 2) và 14 GB (stage 3), thay vì 112 GB. Bài [[ZeRO and FSDP]] suy ra các con số này, chi phí giao tiếp, lịch chạy theo từng lớp của FSDP có nạp trước (prefetch), offload sang CPU, và khi nào nên kết hợp chia nhỏ với song song tensor.
+Với mô hình 7B trên 8 GPU, mỗi GPU cần 38.5 GB (stage 1), 26.25 GB (stage 2) và 14 GB (stage 3), thay vì 112 GB. Bài [[ZeRO and FSDP]] suy ra các con số này, chi phí giao tiếp, lịch chạy theo từng lớp của FSDP có nạp trước (prefetch), offload sang CPU, và khi nào nên kết hợp chia nhỏ với tensor parallelism.
 
 ## Giới hạn của song song dữ liệu {#the-limits-of-data-parallelism}
-**Activation không được chia nhỏ.** Mỗi GPU chạy toàn bộ mô hình trên micro-batch của riêng nó, nên nó lưu activation của micro-batch đó cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]). ZeRO không giảm được phần này. Công cụ ở đây là micro-batch nhỏ hơn kết hợp gradient accumulation, và **activation checkpointing**: chỉ lưu đầu vào của mỗi lớp và tính lại phần còn lại trong lượt ngược, với giá khoảng một lượt xuôi thêm (tăng khoảng một phần ba tính toán).
+**Activation không được chia nhỏ.** Mỗi GPU chạy toàn bộ mô hình trên micro-batch của riêng nó, nên nó lưu activation của micro-batch đó cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]). ZeRO không giảm được phần này. Công cụ ở đây là micro-batch nhỏ hơn kết hợp gradient accumulation, và **activation checkpointing**: chỉ lưu đầu vào của mỗi lớp và tính lại phần còn lại trong backward pass, với giá khoảng thêm một forward pass (tăng khoảng một phần ba tính toán).
 
 **Batch toàn cục tăng theo $$p$$.** Batch cho mỗi bước optimizer là
 

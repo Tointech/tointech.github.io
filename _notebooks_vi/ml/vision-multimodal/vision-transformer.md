@@ -14,7 +14,7 @@ aliases: [ViT]
 ## Bức ảnh như một câu văn ghép từ các patch {#an-image-as-a-sentence-of-patches}
 Transformer nhận vào một chuỗi vector. Với một câu văn thì dễ: mỗi token một vector. Còn một bức ảnh là một lưới pixel, và nếu mỗi pixel là một token thì quá nhiều: ảnh 224×224 có 50,176 pixel, mà chi phí attention lại tăng theo bình phương độ dài chuỗi.
 
-Mẹo của ViT là **lát** bức ảnh như ghép tranh mosaic. Cắt ảnh thành các ô vuông 16×16, duỗi mỗi ô thành một vector dài, rồi ánh xạ tuyến tính vector đó sang độ rộng của mô hình. Một ảnh 224×224 trở thành một "câu" gồm (224/16)² = 196 "từ hình ảnh". Cộng vào mỗi từ một vector vị trí học được để mô hình biết patch đó đến từ đâu, đặt thêm ở đầu một token học được ([CLS]) mà trạng thái cuối cùng của nó tóm tắt cả bức ảnh, rồi chạy một Transformer encoder tiêu chuẩn. Toàn bộ mô hình chỉ có vậy.
+Mẹo của ViT là **chia** bức ảnh thành các ô như tranh ghép mosaic. Cắt ảnh thành các ô vuông 16×16, duỗi mỗi ô thành một vector dài, rồi ánh xạ tuyến tính vector đó sang độ rộng của mô hình. Một ảnh 224×224 trở thành một "câu" gồm (224/16)² = 196 "từ hình ảnh". Cộng vào mỗi từ một vector vị trí học được để mô hình biết patch đó đến từ đâu, đặt thêm ở đầu một token học được ([CLS]) mà trạng thái cuối cùng của nó tóm tắt cả bức ảnh, rồi chạy một Transformer encoder tiêu chuẩn. Toàn bộ mô hình chỉ có vậy.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 230" width="620" role="img" aria-label="Pipeline của ViT: ảnh được cắt thành 9 patch, mỗi patch được chiếu thành một token, token CLS được đặt ở đầu, cộng thêm position embedding, đi qua Transformer encoder, head đặt trên đầu ra CLS">
@@ -110,8 +110,8 @@ Cụ thể, với ViT-B/16 ở độ phân giải 224×224:
 4. Điểm attention cho mỗi head ở mỗi lớp: $$197^2 \approx 38{,}800$$ phần tử.
 5. Nếu dùng patch kích thước 8: $$28^2 = 784$$ token, chi phí attention gấp $$(784/196)^2 = 16$$ lần. Patch kích thước 32: 49 token, chỉ còn 1/16 chi phí.
 
-## Chi phí: kích thước patch là núm vặn tính toán {#cost-patch-size-is-the-compute-knob}
-Self-attention trên $$N$$ token tốn $$O(N^2 D)$$ cho mỗi lớp, và $$N$$ tỉ lệ với $$1/P^2$$, nên **giảm kích thước patch đi một nửa thì chi phí attention tăng 16 lần**. Các MLP và phép chiếu tốn $$O(N D^2)$$, nên chỉ tăng 4 lần. Đó là lý do kích thước patch, chứ không phải số tham số, mới là núm vặn chính điều chỉnh lượng tính toán của một ViT.
+## Chi phí: kích thước patch quyết định lượng tính toán {#cost-patch-size-is-the-compute-knob}
+Self-attention trên $$N$$ token tốn $$O(N^2 D)$$ cho mỗi lớp, và $$N$$ tỉ lệ với $$1/P^2$$, nên **giảm kích thước patch đi một nửa thì chi phí attention tăng 16 lần**. Các MLP và phép chiếu tốn $$O(N D^2)$$, nên chỉ tăng 4 lần. Đó là lý do kích thước patch, chứ không phải số tham số, mới là yếu tố chính quyết định lượng tính toán của một ViT.
 
 Vậy kích thước patch không phải chi tiết nhỏ: ViT-B/16 và ViT-B/8 có số tham số gần như bằng nhau, nhưng chi phí attention chênh nhau 16 lần.
 
@@ -129,16 +129,16 @@ Mô hình thường được pretrain ở 224×224 rồi fine-tune ở độ ph�
 <span class="nb-credit">Nguồn: Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 7 (centre).</span></figcaption>
 </figure>
 
-Bỏ qua bước này sẽ âm thầm làm hỏng một mô hình đã pretrain (hoặc làm nó crash vì không khớp shape).
+Bỏ qua bước này sẽ âm thầm làm hỏng một mô hình đã pretrain (hoặc làm chương trình crash vì không khớp kích thước tensor).
 
-Tiền xử lý cũng cần cẩn thận như vậy: mỗi checkpoint chờ đợi cách resize, crop và chuẩn hóa riêng của nó; đưa vào pixel thô trong khoảng [0, 255] hoặc dùng sai mean/std sẽ lặng lẽ làm xấu đặc trưng.
+Tiền xử lý cũng cần cẩn thận như vậy: mỗi checkpoint cần đúng cách resize, crop và chuẩn hóa đã dùng khi huấn luyện nó; đưa vào pixel thô trong khoảng [0, 255] hoặc dùng sai mean/std sẽ lặng lẽ làm xấu đặc trưng.
 
 ## Inductive bias: vì sao ViT cần nhiều dữ liệu hơn {#inductive-bias-why-vits-need-more-data}
 Ngược lại, một CNN cài sẵn hai giả định mạnh (gọi là *thiên kiến quy nạp*, inductive bias): **tính cục bộ (locality)**, tức một bộ lọc chỉ nhìn một vùng lân cận nhỏ, và **tính đẳng biến với phép tịnh tiến (translation equivariance)**, tức cùng một bộ lọc được dùng ở mọi nơi. ViT gần như không có giả định nào: ngay từ lớp 1, mọi patch đều có thể attend vào mọi patch khác, và bố cục 2 chiều chỉ được gợi ý qua các position embedding học được. Chính sự linh hoạt này khiến ViT cần nhiều dữ liệu hơn.
 
-Hãy coi inductive bias là kiến thức mà kiến trúc có được miễn phí. Một bộ lọc CNN học được cách phát hiện một cạnh ở góc trên bên trái thì cũng phát hiện được cạnh đó ở mọi nơi, vì cùng một bộ trọng số trượt khắp bức ảnh; một ví dụ dạy được cho mọi vị trí. Còn ViT phải tự khám phá từ các ví dụ rằng các pixel gần nhau quan trọng hơn các pixel xa nhau, và rằng một con mèo ở góc ảnh vẫn là con mèo. Lớp giả thuyết của nó lớn hơn, nên (như trong [[Bias-Variance Tradeoff]]) nó có độ chệch thấp hơn nhưng phương sai cao hơn, và cần nhiều dữ liệu hơn để xác định đúng hàm cần học. Bài báo cho thấy với đủ dữ liệu, ViT thật sự học được các tiên nghiệm này: position embedding học được cuối cùng mã hóa hàng và cột (các patch gần nhau có embedding giống nhau), và ở các lớp đầu, một số head chỉ attend cục bộ, giống như phép tích chập, trong khi các head khác đã attend khắp cả bức ảnh.
+Hãy coi inductive bias là kiến thức mà kiến trúc có được miễn phí. Một bộ lọc CNN học được cách phát hiện một cạnh ở góc trên bên trái thì cũng phát hiện được cạnh đó ở mọi nơi, vì cùng một bộ trọng số trượt khắp bức ảnh; một ví dụ dạy được cho mọi vị trí. Còn ViT phải tự khám phá từ các ví dụ rằng các pixel gần nhau quan trọng hơn các pixel xa nhau, và rằng một con mèo ở góc ảnh vẫn là con mèo. Tập giả thuyết (hypothesis class) của nó lớn hơn, nên (như trong [[Bias-Variance Tradeoff]]) nó có độ chệch thấp hơn nhưng phương sai cao hơn, và cần nhiều dữ liệu hơn để xác định đúng hàm cần học. Bài báo cho thấy với đủ dữ liệu, ViT thật sự tự học được các giả định này: position embedding học được cuối cùng mã hóa hàng và cột (các patch gần nhau có embedding giống nhau), và ở các lớp đầu, một số head chỉ attend cục bộ, giống như phép tích chập, trong khi các head khác đã attend khắp cả bức ảnh.
 
-Trong bài báo gốc, khi chỉ huấn luyện trên ImageNet (1.3M ảnh), ViT thua các ResNet tương đương; khi được pretrain trên hàng trăm triệu ảnh, nó vượt lên. Các công trình về sau đã thu hẹp phần lớn khoảng cách trên dữ liệu nhỏ nhờ augmentation và chính quy hóa (regularization) mạnh, hoặc nhờ pretrain tự giám sát ([[Contrastive Learning]]).
+Trong bài báo gốc, khi chỉ huấn luyện trên ImageNet (1.3M ảnh), ViT thua các ResNet tương đương; khi được pretrain trên hàng trăm triệu ảnh, nó vượt lên. Các công trình về sau đã thu hẹp phần lớn khoảng cách trên dữ liệu nhỏ nhờ augmentation và chính quy hóa (regularization) mạnh, hoặc nhờ pretrain self-supervised ([[Contrastive Learning]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-transformer-data-scaling.svg" alt="Biểu đồ phân tán độ chính xác top-1 trên ImageNet (70 đến 90 phần trăm) theo tập dữ liệu pretrain: ImageNet, ImageNet-21k và JFT-300M. Một dải xám thể hiện khoảng của các BiT ResNet, từ khoảng 77 đến 81 trên ImageNet lên khoảng 79 đến 88 trên JFT-300M. Các mô hình ViT ở năm kích thước là các hình tròn: trên ImageNet hầu hết nằm dưới dải, trên ImageNet-21k các mô hình lớn nhất chạm đỉnh dải, và trên JFT-300M ViT-H/14 nằm phía trên dải ở khoảng 88." width="480" loading="lazy">
@@ -146,12 +146,12 @@ Trong bài báo gốc, khi chỉ huấn luyện trên ImageNet (1.3M ảnh), ViT
 <span class="nb-credit">Nguồn: Dosovitskiy et al. (2020), <a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a>, Fig. 3.</span></figcaption>
 </figure>
 
-Quy tắc thực tế: với tập dữ liệu nhỏ, đừng huấn luyện ViT từ đầu. Không có các tiên nghiệm của CNN, nó sẽ overfitting; hãy bắt đầu từ một checkpoint đã pretrain, hoặc dùng CNN.
+Quy tắc thực tế: với tập dữ liệu nhỏ, đừng huấn luyện ViT từ đầu. Không có các giả định sẵn có như CNN, nó sẽ bị overfitting; hãy bắt đầu từ một checkpoint đã pretrain, hoặc dùng CNN.
 
-## ViT làm backbone cho các chương sau {#the-vit-as-a-backbone-for-later-chapters}
+## ViT làm backbone cho các bài sau {#the-vit-as-a-backbone-for-later-chapters}
 - [[CLIP]] dùng một ViT (ví dụ ViT-B/32, ViT-L/14) làm nhánh xử lý ảnh; đầu ra [CLS] (hoặc đầu ra đã pooling) chính là embedding của ảnh.
 - [[Vision-Language Models]] giữ *toàn bộ* đầu ra của các patch, chiếu chúng, rồi đưa vào một mô hình ngôn ngữ dưới dạng "visual token"; số token tính ở trên chính là ngân sách ngữ cảnh của chúng.
-- [[Contrastive Learning]] và các phương pháp tự giám sát khác pretrain ViT mà không cần nhãn; các foundation model chuyên ngành (cho ảnh vệ tinh, ảnh y khoa và các loại ảnh khác) thường là ViT được pretrain theo cách này trên hàng triệu ảnh chưa gán nhãn.
+- [[Contrastive Learning]] và các phương pháp self-supervised khác pretrain ViT mà không cần nhãn; các foundation model chuyên ngành (cho ảnh vệ tinh, ảnh y khoa và các loại ảnh khác) thường là ViT được pretrain theo cách này trên hàng triệu ảnh chưa gán nhãn.
 - [[Multiple Instance Learning]] có thể chạy một ViT trên từng ô 224×224 của một ảnh gigapixel rồi tổng hợp embedding của các ô, vì toàn bộ bức ảnh sẽ là hàng triệu token.
 - [[FLOPs and Memory of a Transformer]] và [[FlashAttention]] áp dụng nguyên vẹn: ViT chỉ là một Transformer với chuỗi ngắn, độ dài cố định.
 

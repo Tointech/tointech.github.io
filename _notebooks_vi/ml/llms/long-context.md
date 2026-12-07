@@ -52,7 +52,7 @@ Trong lúc sinh, mỗi lớp giữ một key và một value cho mỗi token ở
 <figcaption>Thử xem: một mô hình 8B dùng grouped-query attention đọc một tài liệu 128K token cần 16 GiB cache. Bấm vào cấu hình mẫu Llama-2-7B (32 KV head) thì con số thành 64 GiB cho một yêu cầu; tăng batch lên 4 thì không một GPU 80 GB nào chứa nổi.</figcaption>
 </figure>
 
-Vì vậy, ngữ cảnh dài đẩy các kiến trúc về phía ít KV head hơn, cache được lượng tử hóa và các lớp dùng cửa sổ, đồng thời đẩy các hệ thống phục vụ mô hình về phía [[Inference Serving|bộ nhớ phân trang và chia batch cẩn thận]]. Khi một chuỗi dài đến mức không vừa một GPU ngay cả lúc huấn luyện, **song song ngữ cảnh** (context parallelism) chia chuỗi ra nhiều GPU: mỗi GPU giữ một khối query, còn các khối key và value được chuyền vòng quanh theo hình vòng tròn để mọi khối query cuối cùng đều gặp mọi khối key (ring attention), với cùng cách tính softmax trực tuyến (online softmax) mà FlashAttention dùng bên trong một GPU.
+Vì vậy, ngữ cảnh dài đẩy các kiến trúc về phía ít KV head hơn, cache được lượng tử hóa và các lớp attention theo cửa sổ, đồng thời đẩy các hệ thống phục vụ mô hình về phía [[Inference Serving|bộ nhớ phân trang và chia batch cẩn thận]]. Khi một chuỗi dài đến mức không vừa một GPU ngay cả lúc huấn luyện, **context parallelism** (song song theo ngữ cảnh) chia chuỗi ra nhiều GPU: mỗi GPU giữ một khối query, còn các khối key và value được chuyền lần lượt quanh một vòng GPU để mọi khối query cuối cùng đều gặp mọi khối key (ring attention), với cùng cách tính online softmax mà FlashAttention dùng bên trong một GPU.
 
 ### Vì sao mô hình được pretrain trên chuỗi ngắn {#why-models-are-pretrained-short}
 Vì chi phí attention cho mỗi token tăng theo $$n$$, và tài liệu dài chỉ chiếm một phần nhỏ trong văn bản trên web, các mô hình chủ yếu được pretrain ở độ dài vài nghìn token, rồi mới được mở rộng ngữ cảnh trong một giai đoạn cuối ngắn: tiếp tục pretraining trên các tài liệu dài (sách, kho code, bài báo dài), thường qua vài bước tăng dần độ dài, trộn lẫn với dữ liệu ngắn thông thường để kỹ năng xử lý ngữ cảnh ngắn không bị giảm sút. Ví dụ, Llama 3.1 được pretrain ở 8K và được mở rộng lên 128K ở giai đoạn cuối của pretraining. Giai đoạn mở rộng này rẻ so với pretraining, nhưng chỉ hiệu quả nếu cách mã hóa vị trí có thể "kéo giãn" được. Đó là vấn đề tiếp theo.
@@ -93,7 +93,7 @@ Như vậy các cặp từ 46 đến 63, tức 18 trong 64 cặp, chưa bao gi�
 ## Kéo giãn các phép quay {#stretching-the-rotations}
 Gọi $$s = L'/L$$ là hệ số mở rộng, chẳng hạn $$s = 8$$ để đi từ 4K lên 32K.
 
-### Nội suy vị trí {#position-interpolation}
+### Position interpolation {#position-interpolation}
 Ý tưởng đơn giản nhất (Chen và cộng sự, 2023) là chia mọi vị trí cho $$s$$ trước khi quay,
 
 $$
@@ -106,12 +106,12 @@ Hình 1 cho thấy vì sao nén lại an toàn hơn kéo dài ra. Điểm attent
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-interpolation-vs-extrapolation.png" alt="Ba ô hình theo hiệu vị trí s. Trái: các điểm đích ngẫu nhiên trong khoảng -3 đến 3 với s từ 0 đến 2048, cùng một đường điểm attention được khớp màu đỏ nằm trong khoảng -1 đến 1. Giữa, Effect of Extrapolation: cùng đường đã khớp đó gần như phẳng quanh 0 cho đến s = 2048 rồi vọt lên khoảng 9000 trong đoạn từ 3000 đến 4000. Phải, Effect of Interpolation: đường cong trong đoạn s = 25 đến 75 với các vạch dọc tại mọi số nguyên, nằm trong khoảng -0.2 đến 0.3 và trơn giữa các vạch." width="680" loading="lazy">
-<figcaption>Hình 1. Một điểm attention được viết thành tổng các hình sin RoPE (kích thước head 128) và được khớp với các giá trị ngẫu nhiên tại khoảng cách từ 0 đến 2048 (trái). Ra ngoài phạm vi đã huấn luyện, hàm đã khớp bùng nổ lên tới hàng nghìn (giữa); đó chính là điều xảy ra khi bắt một mô hình attend qua những khoảng cách chưa từng gặp. Tại các vị trí lẻ nằm giữa các số nguyên đã huấn luyện, cũng là tất cả những gì nội suy vị trí đòi hỏi, hàm vẫn nhỏ và trơn (phải).
+<figcaption>Hình 1. Một điểm attention được viết thành tổng các hình sin RoPE (kích thước head 128) và được khớp với các giá trị ngẫu nhiên tại khoảng cách từ 0 đến 2048 (trái). Ra ngoài phạm vi đã huấn luyện, hàm đã khớp bùng nổ lên tới hàng nghìn (giữa); đó chính là điều xảy ra khi bắt một mô hình attend qua những khoảng cách chưa từng gặp. Tại các vị trí lẻ nằm giữa các số nguyên đã huấn luyện, cũng là tất cả những gì position interpolation đòi hỏi, hàm vẫn nhỏ và trơn (phải).
 <span class="nb-credit">Nguồn: Chen và cộng sự (2023), <a href="https://arxiv.org/abs/2306.15595">Extending Context Window of Large Language Models via Positional Interpolation</a>, Hình 2. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Tăng cơ số (NTK-aware scaling) {#raising-the-base-ntk-aware-scaling}
-Các cặp nhanh vốn không cần giúp đỡ: chúng đã gặp mọi góc ngay ở khoảng cách ngắn. Một kế hoạch tốt hơn là chỉ làm chậm các cặp chậm. Đổi cơ số từ $$b$$ thành $$b'$$ làm đúng điều đó, vì $$\omega_i = b^{-2i/d}$$ phụ thuộc vào $$b$$ mạnh hơn khi $$i$$ lớn. Hãy chọn $$b'$$ sao cho cặp chậm nhất, $$i = d/2 - 1$$, bị làm chậm đủ hệ số $$s$$:
+Các cặp nhanh vốn không cần giúp đỡ: chúng đã gặp mọi góc ngay ở khoảng cách ngắn. Cách tốt hơn là chỉ làm chậm các cặp chậm. Đổi cơ số từ $$b$$ thành $$b'$$ làm đúng điều đó, vì $$\omega_i = b^{-2i/d}$$ phụ thuộc vào $$b$$ mạnh hơn khi $$i$$ lớn. Hãy chọn $$b'$$ sao cho cặp chậm nhất, $$i = d/2 - 1$$, bị làm chậm đủ hệ số $$s$$:
 
 $$
 b'^{-(d-2)/d} = \frac{1}{s}\, b^{-(d-2)/d}
@@ -134,13 +134,13 @@ $$
 bằng 1 với cặp nhanh nhất, $$1/s$$ với cặp chậm nhất, và thay đổi theo cấp số nhân ở giữa. Với $$d = 128$$ và $$s = 8$$, cơ số tăng từ 10,000 lên khoảng 82,700. Mẹo này, được đề xuất không chính thức vào năm 2023 dưới tên "NTK-aware" scaling, đã chạy khá ổn mà không cần fine-tuning, và còn tốt hơn nếu có fine-tuning. Ngày nay tăng cơ số là chuyện thường làm, kể cả khi không nhắm tới một độ dài mở rộng cụ thể nào: Code Llama dùng cơ số 1,000,000 khi fine-tune cho ngữ cảnh dài, còn Llama 3 huấn luyện với 500,000 ngay từ đầu.
 
 ### YaRN: quyết định theo từng cặp {#yarn-decide-pair-by-pair}
-YaRN (Peng và cộng sự, 2023) đưa ra quyết định một cách tường minh. Với mỗi cặp, đếm số vòng nó quay được trong độ dài huấn luyện, $$r_i = L/\lambda_i$$:
+YaRN (Peng và cộng sự, 2023) quyết định riêng cho từng cặp một cách rõ ràng. Với mỗi cặp, đếm số vòng nó quay được trong độ dài huấn luyện, $$r_i = L/\lambda_i$$:
 
 - $$r_i$$ lớn (nhiều vòng, $$r_i > \beta$$): cặp này đã gặp mọi góc; để nguyên.
 - $$r_i$$ nhỏ (chưa tới một vòng, $$r_i < \alpha$$): nội suy hoàn toàn, $$\omega_i \to \omega_i/s$$.
 - ở giữa: pha trộn tuyến tính giữa hai cách trên.
 
-Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32$$, ở $$L = 4096$$ thì 18 cặp quay chưa tới một vòng được nội suy hoàn toàn, 21 cặp nhanh nhất được giữ nguyên, và 25 cặp ở giữa được pha trộn. YaRN cũng làm attention sắc nét hơn một chút: trong bài báo, cả query và key đều được nhân với $$0.1 \ln s + 1$$, ở $$s = 8$$ là $$1.21$$, nên các logit tăng lên $$1.21^2 \approx 1.46$$ lần. Lý do là ngữ cảnh dài hơn khiến softmax trải ra trên nhiều key hơn và bị dẹt đi, và hệ số này khôi phục lại độ sắc nét. Cách scaling RoPE của Llama 3.1 cũng là một sơ đồ phụ thuộc tần số thuộc loại này.
+Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32$$, ở $$L = 4096$$ thì 18 cặp quay chưa tới một vòng được nội suy hoàn toàn, 21 cặp nhanh nhất được giữ nguyên, và 25 cặp ở giữa được pha trộn. YaRN cũng làm attention sắc nét hơn một chút: trong bài báo, cả query và key đều được nhân với $$0.1 \ln s + 1$$, ở $$s = 8$$ là $$1.21$$, nên các logit tăng lên $$1.21^2 \approx 1.46$$ lần. Lý do là ngữ cảnh dài hơn khiến softmax trải ra trên nhiều key hơn và bị dẹt đi, và hệ số này khôi phục lại độ sắc nét. Cách scaling RoPE của Llama 3.1 cũng là một cách làm phụ thuộc tần số thuộc loại này.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Hệ số co tần số của từng cặp với nội suy vị trí, NTK-aware scaling và YaRN khi mở rộng một mô hình RoPE 4K lên tám lần">
@@ -167,13 +167,13 @@ Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32
 <path class="c1 thick" d="M60.0,40.0 L66.5,42.9 L73.0,45.7 L79.5,48.6 L86.0,51.4 L92.5,54.3 L99.0,57.1 L105.6,60.0 L112.1,62.9 L118.6,65.7 L125.1,68.6 L131.6,71.4 L138.1,74.3 L144.6,77.1 L151.1,80.0 L157.6,82.9 L164.1,85.7 L170.6,88.6 L177.1,91.4 L183.7,94.3 L190.2,97.1 L196.7,100.0 L203.2,102.9 L209.7,105.7 L216.2,108.6 L222.7,111.4 L229.2,114.3 L235.7,117.1 L242.2,120.0 L248.7,122.9 L255.2,125.7 L261.7,128.6 L268.3,131.4 L274.8,134.3 L281.3,137.1 L287.8,140.0 L294.3,142.9 L300.8,145.7 L307.3,148.6 L313.8,151.4 L320.3,154.3 L326.8,157.1 L333.3,160.0 L339.8,162.9 L346.3,165.7 L352.9,168.6 L359.4,171.4 L365.9,174.3 L372.4,177.1 L378.9,180.0 L385.4,182.9 L391.9,185.7 L398.4,188.6 L404.9,191.4 L411.4,194.3 L417.9,197.1 L424.4,200.0 L431.0,202.9 L437.5,205.7 L444.0,208.6 L450.5,211.4 L457.0,214.3 L463.5,217.1 L470.0,220.0"/>
 <path class="c3 thick" d="M60.0,40.0 L66.5,40.0 L73.0,40.0 L79.5,40.0 L86.0,40.0 L92.5,40.0 L99.0,40.0 L105.6,40.0 L112.1,40.0 L118.6,40.0 L125.1,40.0 L131.6,40.0 L138.1,40.0 L144.6,40.0 L151.1,40.0 L157.6,40.0 L164.1,40.0 L170.6,40.0 L177.1,40.0 L183.7,40.0 L190.2,40.0 L196.7,40.6 L203.2,51.8 L209.7,62.8 L216.2,73.6 L222.7,84.1 L229.2,94.4 L235.7,104.5 L242.2,114.3 L248.7,123.7 L255.2,132.8 L261.7,141.6 L268.3,149.9 L274.8,157.9 L281.3,165.4 L287.8,172.5 L294.3,179.2 L300.8,185.4 L307.3,191.2 L313.8,196.5 L320.3,201.4 L326.8,205.9 L333.3,209.9 L339.8,213.6 L346.3,216.9 L352.9,219.9 L359.4,220.0 L365.9,220.0 L372.4,220.0 L378.9,220.0 L385.4,220.0 L391.9,220.0 L398.4,220.0 L404.9,220.0 L411.4,220.0 L417.9,220.0 L424.4,220.0 L431.0,220.0 L437.5,220.0 L444.0,220.0 L450.5,220.0 L457.0,220.0 L463.5,220.0 L470.0,220.0"/>
 <line class="c2 thick" x1="80" y1="164" x2="102" y2="164"/>
-<text class="ts" x="108" y="168">nội suy vị trí</text>
+<text class="ts" x="108" y="168">position interpolation</text>
 <line class="c1 thick" x1="80" y1="181" x2="102" y2="181"/>
 <text class="ts" x="108" y="185">NTK-aware (tăng cơ số)</text>
 <line class="c3 thick" x1="80" y1="198" x2="102" y2="198"/>
 <text class="ts" x="108" y="202">YaRN (theo từng phần)</text>
 </svg>
-<figcaption>Hình 2. Mỗi cặp RoPE bị làm chậm bao nhiêu khi một mô hình huấn luyện ở 4K (kích thước head 128, cơ số 10,000) được mở rộng 8× lên 32K. Nội suy vị trí (cam) làm chậm mọi cặp 8 lần. NTK-aware scaling (xanh dương) giữ nguyên cặp nhanh nhất và làm chậm cặp chậm nhất 8 lần, thay đổi theo cấp số nhân ở giữa. YaRN (xanh lá) giữ nguyên mọi cặp quay hơn 32 vòng trong 4K, nội suy hoàn toàn 18 cặp quay chưa tới một vòng (vùng tô nền) và pha trộn phần còn lại.</figcaption>
+<figcaption>Hình 2. Mỗi cặp RoPE bị làm chậm bao nhiêu khi một mô hình huấn luyện ở 4K (kích thước head 128, cơ số 10,000) được mở rộng 8× lên 32K. Position interpolation (cam) làm chậm mọi cặp 8 lần. NTK-aware scaling (xanh dương) giữ nguyên cặp nhanh nhất và làm chậm cặp chậm nhất 8 lần, thay đổi theo cấp số nhân ở giữa. YaRN (xanh lá) giữ nguyên mọi cặp quay hơn 32 vòng trong 4K, nội suy hoàn toàn 18 cặp quay chưa tới một vòng (vùng tô nền) và pha trộn phần còn lại.</figcaption>
 </figure>
 
 **Fine-tuning vẫn còn vai trò gì.** Cả ba phương pháp đều thay đổi các góc mà mô hình nhìn thấy, trong khi các attention head đã được tinh chỉnh theo các góc cũ, nên một giai đoạn huấn luyện tiếp ngắn trên tài liệu dài vẫn là bước tiêu chuẩn. Các phương pháp khác nhau ở chỗ chúng làm xáo trộn mô hình nhiều hay ít trước giai đoạn đó, và cần ít dữ liệu đến mức nào sau đó. ALiBi, phương pháp thay vector vị trí bằng một mức phạt theo khoảng cách cộng vào điểm số ([[Positional Encoding#Long contexts|xem Mã hóa vị trí]]), được thiết kế để ngoại suy mà không cần những bước này, nhưng phần lớn các mô hình mở lớn dùng RoPE với một trong các cách scaling ở trên.
@@ -182,7 +182,7 @@ Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32
 Hướng còn lại tấn công thẳng vào chi phí bậc hai: cho mỗi query chỉ nhìn một phần các key.
 
 ### Cửa sổ trượt {#sliding-windows}
-Trong **attention cửa sổ trượt** (sliding-window attention), query ở vị trí $$t$$ chỉ attend tới $$W$$ vị trí gần nhất, $$t - W + 1, \dots, t$$. Chi phí mỗi token là $$O(W d)$$ thay vì $$O(n d)$$, nên tổng chi phí tuyến tính theo $$n$$, và KV cache ngừng tăng khi đạt $$W$$ token mỗi lớp.
+Trong **sliding-window attention** (attention cửa sổ trượt), query ở vị trí $$t$$ chỉ attend tới $$W$$ vị trí gần nhất, $$t - W + 1, \dots, t$$. Chi phí mỗi token là $$O(W d)$$ thay vì $$O(n d)$$, nên tổng chi phí tuyến tính theo $$n$$, và KV cache ngừng tăng khi đạt $$W$$ token mỗi lớp.
 
 Thông tin vẫn đi xa hơn $$W$$ được, nhờ độ sâu. Lớp 1 cho vị trí $$t$$ nhìn tới $$t - W + 1$$; lớp 2 cho nó nhìn thấy những gì *vị trí đó* đã thấy ở lớp 1, tức lùi xa tới $$2(W - 1)$$; sau $$\ell$$ lớp, vùng tiếp nhận (receptive field) vào khoảng $$\ell\, W$$ token, giống hệt cách các lớp tích chập xếp chồng mở rộng vùng tiếp nhận của chúng ([[Convolutional Neural Networks]]). Mistral 7B dùng $$W = 4096$$ với 32 lớp, cho tầm nhìn lý thuyết khoảng $$32 \times 4096 = 131{,}072$$ token. Chữ "lý thuyết" ở đây rất quan trọng: thông tin phải nhảy qua nhiều lớp sẽ bị nén vào residual stream ở mỗi bước nhảy, và trong thực tế, khả năng truy xuất chính xác thông tin nằm xa ngoài cửa sổ là rất yếu.
 
@@ -284,22 +284,22 @@ Longformer (Beltagy và cộng sự, 2020) kết hợp một cửa sổ cục b�
 <figcaption>Hình 3. Mỗi query (hàng) được phép attend tới những key (cột) nào, với 12 token. Attention nhân quả đầy đủ tính 78 điểm số và tăng theo n²/2. Cửa sổ 4 tính nhiều nhất 4 điểm số mỗi hàng (ở đây là 42) và tăng theo nW. Cửa sổ 3 cộng token đầu tiên, tức mẫu attention sink, cũng tính 42 điểm số, nhưng mọi query đều giữ được một đường nối trực tiếp tới đầu chuỗi.</figcaption>
 </figure>
 
-Đi xa hơn nữa thì bỏ hẳn softmax attention: linear attention và [[State-Space Models]] giữ một trạng thái có kích thước cố định thay vì một cache lớn dần, nên mỗi token mới tốn chi phí như nhau dù ngữ cảnh dài đến đâu. Điểm yếu của chúng là mặt trái của điểm mạnh đó: một trạng thái cố định buộc phải nén quá khứ, nên rất khó nhớ lại chính xác một token bất kỳ ở phía trước. Các mô hình lai, trộn vài lớp attention đầy đủ vào một chồng lớp chủ yếu là hồi quy hoặc dùng cửa sổ, là một cách dung hòa phổ biến.
+Đi xa hơn nữa thì bỏ hẳn softmax attention: linear attention và [[State-Space Models]] giữ một trạng thái có kích thước cố định thay vì một cache lớn dần, nên mỗi token mới tốn chi phí như nhau dù ngữ cảnh dài đến đâu. Điểm yếu của chúng là mặt trái của điểm mạnh đó: một trạng thái cố định buộc phải nén quá khứ, nên rất khó nhớ lại chính xác một token bất kỳ ở phía trước. Các mô hình lai, trộn vài lớp attention đầy đủ vào một chồng lớp chủ yếu là lớp hồi quy (recurrent) hoặc attention theo cửa sổ, là một cách dung hòa phổ biến.
 
 ## Mô hình có dùng ngữ cảnh của nó không? {#does-the-model-use-its-context}
 Một mô hình chạy được ở 128K token mà không báo lỗi chưa chắc đã dùng được 128K token thông tin. Độ dài ngữ cảnh được quảng cáo là một thuộc tính của code; còn **ngữ cảnh hiệu dụng** (effective context) thì phải đo mới biết.
 
-### Mò kim đáy bể {#needle-in-a-haystack}
+### Needle in a haystack (mò kim đáy bể) {#needle-in-a-haystack}
 Phép thử đơn giản nhất giấu một dữ kiện (cây "kim", chẳng hạn "The secret code is 7341") ở một độ sâu được chọn bên trong một văn bản dài không liên quan ("đống cỏ khô"), rồi hỏi lại dữ kiện đó. Thay đổi tổng độ dài và độ sâu sẽ cho một lưới các giá trị accuracy, thường được vẽ thành heatmap. Các mô hình yếu thất bại trong một dải độ sâu hoặc khi vượt quá một độ dài nào đó. Các mô hình mạnh ngày nay đạt gần 100% ở phiên bản cơ bản, điều đó cho thấy truy xuất thuần túy một chuỗi ký tự đặc biệt là trường hợp dễ: cây kim khác hẳn những gì xung quanh nó, và chỉ một attention head cũng tìm ra nó theo nội dung.
 
 Các bài kiểm tra khó hơn (RULER, Hsieh và cộng sự, 2024, là một bộ được dùng rộng rãi) thêm vào nhiều cây kim, các yếu tố gây nhiễu trông giống cây kim, việc theo dõi biến xuyên suốt tài liệu (x = 5, rồi y = x, rồi ...), và tổng hợp (đếm hoặc liệt kê những từ xuất hiện nhiều nhất). Trên các bài này, accuracy thường giảm từ rất sớm, trước khi chạm tới độ dài được quảng cáo, nên ngữ cảnh thực sự hữu ích của nhiều mô hình chỉ là một phần nhỏ của con số ghi trên model card. Đánh giá cẩn thận những tuyên bố như vậy là một phần của [[Evaluating LLMs]].
 
-### Lạc ở giữa {#lost-in-the-middle}
-Liu và cộng sự (2023) đưa cho mô hình một câu hỏi cùng 20 tài liệu đã truy xuất, trong đó chỉ đúng một tài liệu chứa câu trả lời, rồi dời tài liệu đó từ vị trí đầu tiên đến vị trí cuối cùng. Accuracy có **hình chữ U**: cao nhất khi tài liệu liên quan nằm đầu hoặc cuối, kém hẳn khi nằm ở giữa, đôi khi còn tệ hơn cả khi không đưa tài liệu nào cho mô hình. Có hai nguyên nhân hợp lý: dữ liệu huấn luyện đặt nội dung quan trọng ở đầu (tiêu đề, chỉ dẫn) và ở cuối (đoạn văn đang được viết tiếp), và việc attention giảm dần chậm theo khoảng cách của RoPE ưu ái các token gần.
+### Lost in the middle (lạc ở giữa) {#lost-in-the-middle}
+Liu và cộng sự (2023) đưa cho mô hình một câu hỏi cùng 20 tài liệu đã truy xuất, trong đó chỉ đúng một tài liệu chứa câu trả lời, rồi dời tài liệu đó từ vị trí đầu tiên đến vị trí cuối cùng. Accuracy có **hình chữ U**: cao nhất khi tài liệu liên quan nằm đầu hoặc cuối, kém hẳn khi nằm ở giữa, đôi khi còn tệ hơn cả khi không đưa tài liệu nào cho mô hình. Có hai nguyên nhân hợp lý: dữ liệu huấn luyện đặt nội dung quan trọng ở đầu (tiêu đề, chỉ dẫn) và ở cuối (đoạn văn đang được viết tiếp), và attention với RoPE giảm nhẹ dần theo khoảng cách nên ưu ái các token ở gần.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-lost-in-the-middle.svg" alt="Accuracy theo vị trí của tài liệu chứa câu trả lời, từ thứ 1 đến thứ 20, cho gpt-3.5-turbo-0613 với 20 tài liệu đã truy xuất (khoảng 4K token). Accuracy khoảng 76% ở vị trí 1, giảm xuống khoảng 54% quanh vị trí 10, rồi tăng lên khoảng 63% ở vị trí 20. Một đường ngang màu đỏ đánh dấu accuracy khi không có tài liệu (closed-book), khoảng 56%." width="420" loading="lazy">
-<figcaption>Hình 4. Lạc ở giữa: accuracy hỏi–đáp của một mô hình chat khi được cho 20 tài liệu đã truy xuất, khi tài liệu chứa câu trả lời được dời từ vị trí đầu tiên đến vị trí cuối cùng. Hình chữ U là hiệu ứng đầu (primacy) và hiệu ứng cuối (recency). Ở các vị trí giữa, accuracy rơi xuống dưới đường đỏ, tức điểm số khi không có tài liệu nào.
+<figcaption>Hình 4. Lost in the middle: accuracy hỏi–đáp của một mô hình chat khi được cho 20 tài liệu đã truy xuất, khi tài liệu chứa câu trả lời được dời từ vị trí đầu tiên đến vị trí cuối cùng. Hình chữ U là hiệu ứng đầu (primacy) và hiệu ứng cuối (recency). Ở các vị trí giữa, accuracy rơi xuống dưới đường đỏ, tức điểm số khi không có tài liệu nào.
 <span class="nb-credit">Nguồn: Liu và cộng sự (2023), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>, Hình 1.</span></figcaption>
 </figure>
 
@@ -314,8 +314,8 @@ Hai cách này bổ sung cho nhau nhiều hơn là cạnh tranh. Truy xuất m�
 
 ## Tìm hiểu thêm {#learn-more}
 - [Su et al., RoFormer](https://arxiv.org/abs/2104.09864): bài báo về RoPE, gồm cách suy ra phép quay và lập luận về sự suy giảm theo khoảng cách xa.
-- [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595): nội suy vị trí, và vì sao ngoại suy RoPE thất bại.
-- [Peng et al., YaRN](https://arxiv.org/abs/2309.00071): nội suy theo từng phần và nhiệt độ attention, kèm phần tổng quan rõ ràng về NTK-aware scaling.
+- [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595): position interpolation, và vì sao ngoại suy RoPE thất bại.
+- [Peng et al., YaRN](https://arxiv.org/abs/2309.00071): nội suy theo từng phần (by-parts) và attention temperature, kèm phần tổng quan rõ ràng về NTK-aware scaling.
 - [Liu et al., Lost in the Middle](https://arxiv.org/abs/2307.03172): các đường cong accuracy hình chữ U cho hỏi–đáp nhiều tài liệu và truy xuất key-value.
 - [Beltagy et al., Longformer](https://arxiv.org/abs/2004.05150): cửa sổ trượt có giãn cách (dilation) và token toàn cục.
-- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về song song ngữ cảnh và ring attention để huấn luyện trên các chuỗi rất dài.
+- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về context parallelism và ring attention để huấn luyện trên các chuỗi rất dài.

@@ -187,7 +187,7 @@ python -u train.py --config configs/vit.yaml 2>&1 | tee -a logs/vit-$(date +%Y%m
 
 Hãy đọc từng phần:
 
-- `2>&1` gửi output lỗi (stderr, nơi Python ghi traceback và nhiều library ghi cảnh báo) vào cùng luồng với output bình thường, nhờ vậy thông báo lỗi khi crash cũng nằm trong log. Xem [[Pipes and Text Processing]] để hiểu về file descriptor và chuyển hướng (redirection).
+- `2>&1` gửi output lỗi (stderr, nơi Python ghi traceback và nhiều thư viện ghi cảnh báo) vào cùng luồng với output bình thường, nhờ vậy thông báo lỗi khi crash cũng nằm trong log. Xem [[Pipes and Text Processing]] để hiểu về file descriptor và chuyển hướng (redirection).
 - `tee -a` ghi nối vào cuối file và vẫn in ra pane, nên bạn có thể theo dõi trực tiếp.
 - `-u` tắt bộ đệm của Python. Khi stdout là một pipe chứ không phải terminal, Python gom output vào một bộ đệm 8 KB rồi ghi theo từng cục, nên nếu không có `-u`, log sẽ chậm hơn thực tế vài phút, và những dòng cuối trước khi crash có thể bị mất. Đặt `export PYTHONUNBUFFERED=1` cũng có tác dụng tương tự.
 - `$(date ...)` chèn thời điểm chạy vào tên file để các lần chạy không ghi đè lên nhau.

@@ -14,7 +14,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 ## Trò chơi đoán chữ {#the-guessing-game}
 Hãy che phần cuối của một câu và đoán từ tiếp theo: "the cat sat on the ..." (con mèo ngồi trên ...). Bạn sẽ không khẳng định chắc chắn một từ duy nhất; bạn sẽ chia niềm tin của mình cho *mat* (tấm thảm), *floor* (sàn nhà), *sofa*, ... Một mô hình ngôn ngữ làm đúng như vậy, tại mọi vị trí trong mọi tài liệu nó đọc, và nó được chấm điểm dựa trên lượng xác suất nó đã dành cho từ thực sự xuất hiện tiếp theo.
 
-Mẹo khiến chừng đó là đủ: xác suất của cả một đoạn văn bản tách được thành tích của những lần đoán từ kế tiếp này. Vì vậy, một mô hình chơi giỏi trò đoán chữ tự động trở thành một mô hình của văn bản, và nó có thể *viết* văn bản bằng cách tự chơi trò này với chính mình, mỗi lần một token.
+Vì sao chỉ chừng đó là đủ? Vì xác suất của cả một đoạn văn bản tách được thành tích của những lần đoán từ kế tiếp này. Vì vậy, một mô hình chơi giỏi trò đoán chữ tự động trở thành một mô hình của văn bản, và nó có thể *viết* văn bản bằng cách tự chơi trò này với chính mình, mỗi lần một token.
 
 ## Văn bản là một chuỗi các dự đoán token kế tiếp {#text-as-a-chain-of-next-token-predictions}
 Văn bản là một dãy token $$x_1, \dots, x_T$$ lấy từ một bộ từ vựng kích thước $$V$$ (xem [[Tokenization]]). Theo **quy tắc chuỗi của xác suất**, mọi phân phối đồng thời đều viết được chính xác dưới dạng
@@ -34,7 +34,7 @@ $$
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["mat","floor","sofa","roof"],"logits":[2.5,1.6,1.2,-0.5],"temperature":1}'></div>
-<figcaption>Thử xem: bước cuối cùng của một mô hình ngôn ngữ với tiền tố “the cat sat on the”, thu gọn còn bốn token ứng viên. Mạng chỉ xuất ra các logit; softmax biến chúng thành một phân phối. Nếu token kế tiếp đúng là “mat”, loss huấn luyện tại vị trí này là −log p(mat): tăng logit của nó thì loss giảm, nhưng chỉ bằng cách lấy bớt xác suất của các token khác. (Hãy giữ T = 1 ở đây; nhiệt độ là chuyện của bước giải mã.)</figcaption>
+<figcaption>Thử xem: bước cuối cùng của một mô hình ngôn ngữ với tiền tố “the cat sat on the”, thu gọn còn bốn token ứng viên. Mạng chỉ xuất ra các logit; softmax biến chúng thành một phân phối. Nếu token kế tiếp đúng là “mat”, loss huấn luyện tại vị trí này là −log p(mat): tăng logit của nó thì loss giảm, nhưng chỉ bằng cách lấy bớt xác suất của các token khác. (Hãy giữ T = 1 ở đây; temperature là chuyện của bước giải mã.)</figcaption>
 </figure>
 
 **Gradient làm gì.** Đặt $$z = W_{\text{out}} h_t$$ là các logit và $$\ell_t = -\log p_\theta(x_t \mid x_{<t})$$ là loss tại một vị trí. Softmax và cross-entropy kết hợp lại cho gradient đơn giản nhất có thể (xem cách tính trong [[Softmax]]):
@@ -67,7 +67,7 @@ $$
 Số hạng thứ nhất, entropy của chính văn bản, không phụ thuộc vào $$\theta$$. Số hạng thứ hai, [[KL Divergence]], luôn lớn hơn hoặc bằng 0 và chỉ bằng 0 khi $$p_\theta = p^*$$. Vì vậy cực tiểu hóa loss (ước lượng hợp lý cực đại) cũng chính là cực tiểu hóa KL divergence so với phân phối thật, và loss tốt nhất có thể đạt được là entropy của ngôn ngữ chứ không phải 0: câu "the cat sat on the ..." thực sự có nhiều cách viết tiếp hợp lý. Đây cũng là lý do một giá trị loss đứng riêng lẻ nói lên rất ít: bạn thấy entropy cộng với khoảng cách, và không biết bao nhiêu trong đó là khoảng cách.
 
 ## Teacher forcing: mọi vị trí trong một lượt {#teacher-forcing-every-position-in-one-pass}
-Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một vị trí (thêm một token bắt đầu), còn đích là chính chuỗi đó (Hình 1). Vì mặt nạ nhân quả (causal mask) ngăn vị trí $$t$$ nhìn thấy các token sau $$t$$, cả $$T$$ dự đoán được tính trong *một* lượt lan truyền xuôi song song, và luôn dựa trên tiền tố thật chứ không dựa trên những gì mô hình tự đoán ra.
+Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một vị trí (thêm một token bắt đầu), còn đích là chính chuỗi đó (Hình 1). Vì mặt nạ nhân quả (causal mask) ngăn vị trí $$t$$ nhìn thấy các token sau $$t$$, cả $$T$$ dự đoán được tính trong *một* forward pass song song, và luôn dựa trên tiền tố thật chứ không dựa trên những gì mô hình tự đoán ra.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 270" width="600" role="img" aria-label="Câu the cat sat on the mat được trải ra thành sáu dự đoán token kế tiếp: đầu vào dịch sang phải một vị trí, các token đích ở trên cùng kèm xác suất mô hình gán cho từng token">
@@ -114,7 +114,7 @@ Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một
 </svg><figcaption>Hình 1. Một chuỗi huấn luyện cho ta sáu bài toán dự đoán cùng lúc. Đầu vào là các token đích dịch sang phải một vị trí; mặt nạ nhân quả khiến mỗi vị trí chỉ nhìn thấy tiền tố của nó. Các cột màu cam là loss của từng token, −log p; trung bình của chúng là loss huấn luyện.</figcaption>
 </figure>
 
-Cách thiết lập này dẫn đến hai hệ quả. Thứ nhất, phải dịch cho đúng: logit tại vị trí $$t$$ dự đoán token $$t+1$$; nếu quên dịch, bạn sẽ huấn luyện ra một mô hình chỉ biết chép lại đầu vào và đạt loss gần bằng 0. Thứ hai, loss huấn luyện thấp không đảm bảo mô hình sinh văn bản tốt: mô hình chỉ được huấn luyện trên các tiền tố thật, nhưng khi sinh văn bản nó lại dựa trên chính những lựa chọn trước đó *của nó*, nên lỗi có thể tích tụ dần (sự lệch pha này gọi là *exposure bias*). Ngoài ra, chuỗi có xác suất cao nhất thường nhạt nhẽo và lặp đi lặp lại.
+Cách thiết lập này dẫn đến hai hệ quả. Thứ nhất, phải dịch cho đúng: logit tại vị trí $$t$$ dự đoán token $$t+1$$; nếu quên dịch, bạn sẽ huấn luyện ra một mô hình chỉ biết chép lại đầu vào và đạt loss gần bằng 0. Thứ hai, loss huấn luyện thấp không đảm bảo mô hình sinh văn bản tốt: mô hình chỉ được huấn luyện trên các tiền tố thật, nhưng khi sinh văn bản nó lại dựa trên chính những lựa chọn trước đó *của nó*, nên lỗi có thể tích tụ dần (sự lệch này gọi là *exposure bias*). Ngoài ra, chuỗi có xác suất cao nhất thường nhạt nhẽo và lặp đi lặp lại.
 
 ## Perplexity: loss dưới dạng số lựa chọn {#perplexity-the-loss-as-a-number-of-choices}
 **Perplexity** (độ bối rối) là hàm mũ của loss. Vì sao lại chọn đúng phép biến đổi này? Hãy theo dõi các bước biến đổi đại số, với $$p_t = p_\theta(x_t \mid x_{<t})$$:
@@ -160,7 +160,7 @@ Hãy chấm điểm câu "the cat sat on the mat" (sáu token) theo một mô h�
 3. **Loss** (trung bình mỗi token): $$7.082 / 6 = 1.180$$ nat.
 4. **Perplexity**: $$e^{1.180} = 3.26$$. Kiểm tra lại: trung bình nhân của sáu xác suất là $$0.00084^{1/6} = 0.307 = 1/3.26$$.
 
-Như vậy trên câu này, mô hình phân vân cỡ như chọn công bằng giữa 3.26 token, tốt hơn rất nhiều so với 50,257 token của một lần đoán đều. Hãy để ý những token nào tốn nhiều nhất: "cat" sau "the" (có rất nhiều danh từ có thể đứng đó) và token đầu tiên, trong khi "the" sau "sat on" thì rẻ. Hư từ thì dễ đoán; thực từ mới mang thông tin.
+Như vậy trên câu này, mô hình phân vân cỡ như chọn ngẫu nhiên đều giữa 3.26 token, tốt hơn rất nhiều so với 50,257 token của một lần đoán đều. Hãy để ý những token nào tốn nhiều nhất: "cat" sau "the" (có rất nhiều danh từ có thể đứng đó) và token đầu tiên, trong khi "the" sau "sat on" thì rẻ. Hư từ thì dễ đoán; thực từ mới mang thông tin.
 
 Ta có thể đo những đại lượng này trên một mô hình thật. Hình 2 dùng loại mô hình ngôn ngữ lâu đời nhất: đếm xem mỗi ký tự theo sau mỗi ngữ cảnh gồm $$n - 1$$ ký tự bao nhiêu lần trong một triệu ký tự văn Shakespeare, rồi dự đoán dựa trên số đếm đó.
 
@@ -171,13 +171,13 @@ Ta có thể đo những đại lượng này trên một mô hình thật. Hìn
 </figure>
 
 ## Sinh văn bản, mỗi lần một token {#generating-text-one-token-at-a-time}
-Để viết văn bản (*sinh tự hồi quy*, autoregressive generation), ta lấy mẫu từ chính các dự đoán của mô hình rồi đưa chúng trở lại làm đầu vào:
+Để viết văn bản (*autoregressive generation*, sinh tự hồi quy), ta lấy mẫu từ chính các dự đoán của mô hình rồi đưa chúng trở lại làm đầu vào:
 
 1. bắt đầu với một prompt $$x_{1:t}$$;
-2. tính $$p_\theta(\cdot \mid x_{1:t})$$ và chọn một token $$x_{t+1}$$ từ đó (chọn tham lam hoặc lấy mẫu, xem [[Decoding and Sampling]]);
+2. tính $$p_\theta(\cdot \mid x_{1:t})$$ và chọn một token $$x_{t+1}$$ từ đó (greedy hoặc lấy mẫu, xem [[Decoding and Sampling]]);
 3. nối token đó vào và lặp lại cho đến khi gặp token kết thúc văn bản hoặc chạm giới hạn độ dài.
 
-Huấn luyện chạy song song trên mọi vị trí; còn sinh văn bản thì về bản chất là tuần tự, mỗi token mới cần một lượt lan truyền xuôi. Lưu lại key và value của tiền tố ([[KV Cache]]) giúp mỗi bước trở nên rẻ.
+Huấn luyện chạy song song trên mọi vị trí; còn sinh văn bản thì về bản chất là tuần tự, mỗi token mới cần một forward pass. Lưu lại key và value của tiền tố ([[KV Cache]]) giúp mỗi bước trở nên rẻ.
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): các bài giảng về mô hình ngôn ngữ (n-gram, mô hình ngôn ngữ RNN, perplexity) và về Transformer.

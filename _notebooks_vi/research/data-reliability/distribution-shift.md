@@ -53,9 +53,9 @@ $$
 = \mathbb{E}_{(x, y) \sim p}\big[w(x)\, \ell(f(x), y)\big], \qquad w(x) = \frac{q(x)}{p(x)}.
 $$
 
-Dòng thứ hai dùng giả định covariate shift để thay $$q(y \mid x)$$ bằng $$p(y \mid x)$$. Vậy gán cho mỗi mẫu huấn luyện một **trọng số quan trọng (importance weight)** $$w(x)$$ sẽ cho một ước lượng không chệch của rủi ro lúc triển khai, và cực tiểu hóa loss huấn luyện có trọng số chính là nhắm tới phân phối triển khai. Đây cũng là mẹo importance sampling trong [[Sampling and Monte Carlo|Monte Carlo]], và nó cần $$p(x) > 0$$ ở mọi nơi mà $$q(x) > 0$$: không cách đánh lại trọng số nào dạy được mô hình về những đầu vào nó chưa từng thấy.
+Dòng thứ hai dùng giả định covariate shift để thay $$q(y \mid x)$$ bằng $$p(y \mid x)$$. Vậy gán cho mỗi mẫu huấn luyện một **importance weight** (trọng số quan trọng) $$w(x)$$ sẽ cho một ước lượng không chệch của rủi ro lúc triển khai, và cực tiểu hóa loss huấn luyện có trọng số chính là nhắm tới phân phối triển khai. Đây cũng là mẹo importance sampling trong [[Sampling and Monte Carlo|Monte Carlo]], và nó cần $$p(x) > 0$$ ở mọi nơi mà $$q(x) > 0$$: không cách đánh lại trọng số nào dạy được mô hình về những đầu vào nó chưa từng thấy.
 
-### Trọng số làm hao mẫu {#weights-cost-samples}
+### Trọng số làm giảm số mẫu hiệu dụng {#weights-cost-samples}
 
 Đánh trọng số cho ước lượng không chệch nhưng phương sai có thể cực lớn. Một thước đo chuẩn là **cỡ mẫu hiệu dụng (effective sample size)** của $$n$$ mẫu có trọng số,
 
@@ -136,7 +136,7 @@ $$
 0.7\, \pi = 0.14 \quad\Longrightarrow\quad \pi = 0.2 .
 $$
 
-Ước lượng ngây thơ, "gắn cờ 24% nên có 24% dương tính", bị sai vì dương tính giả và các ca bỏ sót không triệt tiêu nhau. Với miền nguồn có tỉ lệ dương tính 50%, trọng số ở miền đích là $$0.2 / 0.5 = 0.4$$ cho lớp dương và $$0.8 / 0.5 = 1.6$$ cho lớp âm.
+Ước lượng đơn giản, "gắn cờ 24% nên có 24% dương tính", bị sai vì dương tính giả và các ca bỏ sót không triệt tiêu nhau. Với miền nguồn có tỉ lệ dương tính 50%, trọng số ở miền đích là $$0.2 / 0.5 = 0.4$$ cho lớp dương và $$0.8 / 0.5 = 1.6$$ cho lớp âm.
 
 ## Phát hiện dịch chuyển {#detecting-shift}
 
@@ -152,21 +152,21 @@ Dịch chuyển phát hiện được không phải lúc nào cũng có hại: m
 
 Các công cụ khác nhau tùy theo những gì bạn có từ miền đích.
 
-### Thích nghi miền: có dữ liệu đích chưa gán nhãn lúc huấn luyện {#domain-adaptation-unlabelled-target-data-at-training-time}
+### Domain adaptation: có dữ liệu đích chưa gán nhãn lúc huấn luyện {#domain-adaptation-unlabelled-target-data-at-training-time}
 
 Nếu có sẵn đầu vào đích chưa gán nhãn trong lúc huấn luyện, bạn có thể đẩy mô hình dùng những đặc trưng trông giống nhau ở cả hai miền. **Domain-adversarial training** (DANN, Ganin và Lempitsky) đặt thêm một bộ phân loại miền lên trên bộ trích xuất đặc trưng, với một lớp *đảo ngược gradient (gradient reversal)* ở giữa: head phân loại miền học cách phân biệt các miền, trong khi gradient bị đảo ngược huấn luyện các đặc trưng sao cho việc phân biệt đó trở nên bất khả. Head của nhiệm vụ chính vẫn được huấn luyện trên dữ liệu nguồn có nhãn như thường lệ. Căn chỉnh đặc trưng có ích khi dịch chuyển hoàn toàn nằm ở vẻ ngoài; nó có thể gây hại dưới label shift, vì ép phân phối đặc trưng khớp nhau cũng ép luôn tỉ lệ các lớp khớp nhau.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distribution-shift-gradient-reversal.png" alt="Sơ đồ mạng. Đầu vào x đi qua một bộ trích xuất đặc trưng G_f màu xanh lá để thành đặc trưng f, đặc trưng này đi vào hai head: một bộ dự đoán nhãn G_y màu xanh dương kết thúc ở nhãn lớp y và loss L_y, và, qua một lớp đảo ngược gradient, một bộ phân loại miền G_d màu hồng kết thúc ở nhãn miền d và loss L_d. Các mũi tên ngược cho thấy gradient của L_y đến bộ trích xuất đặc trưng nguyên vẹn, còn gradient của L_d đến đó sau khi nhân với trừ lambda." width="640" loading="lazy">
-<figcaption>Hình 2. Domain-adversarial training. Bộ trích xuất đặc trưng (xanh lá) cấp dữ liệu cho một bộ dự đoán nhãn (xanh dương) và một bộ phân loại miền (hồng). Ở lượt lan truyền ngược, loss của nhãn huấn luyện các đặc trưng như bình thường, còn loss của miền đi qua lớp đảo ngược gradient và bị nhân với −λ: head miền ngày càng giỏi phân biệt các miền, còn các đặc trưng bị đẩy để khiến việc đó trở nên bất khả.
+<figcaption>Hình 2. Domain-adversarial training. Bộ trích xuất đặc trưng (xanh lá) cấp dữ liệu cho một bộ dự đoán nhãn (xanh dương) và một bộ phân loại miền (hồng). Ở lượt backpropagation, loss của nhãn huấn luyện các đặc trưng như bình thường, còn loss của miền đi qua lớp đảo ngược gradient và bị nhân với −λ: head miền ngày càng giỏi phân biệt các miền, còn các đặc trưng bị đẩy để khiến việc đó trở nên bất khả.
 <span class="nb-credit">Nguồn: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### Tổng quát hóa miền: không có dữ liệu đích {#domain-generalization-no-target-data}
+### Domain generalization: không có dữ liệu đích {#domain-generalization-no-target-data}
 
-Thường thì bạn phải đưa mô hình tới những địa điểm, thiết bị hay người dùng mà bạn chưa từng thấy. Các phương pháp **tổng quát hóa miền (domain generalization)** huấn luyện trên nhiều miền nguồn và hy vọng phủ được miền tiếp theo. Nhiều thuật toán chuyên biệt đã được đề xuất, nhưng một benchmark cẩn thận (Gulrajani và Lopez-Paz, "In Search of Lost Domain Generalization") thấy rằng cực tiểu hóa rủi ro thực nghiệm (empirical risk minimization, ERM) thông thường trên các nguồn gộp chung, với augmentation mạnh và cách chọn mô hình công bằng, ngang ngửa với phần lớn chúng. Những đòn bẩy đáng tin cậy đều là những thứ nhàm chán: nhiều địa điểm huấn luyện đa dạng hơn, augmentation mô phỏng đúng sự biến thiên dự kiến, và các đặc trưng đã pretrain vốn đã thấy sự biến thiên đó.
+Thường thì bạn phải đưa mô hình tới những địa điểm, thiết bị hay người dùng mà bạn chưa từng thấy. Các phương pháp **domain generalization** (tổng quát hóa miền) huấn luyện trên nhiều miền nguồn và hy vọng phủ được miền tiếp theo. Nhiều thuật toán chuyên biệt đã được đề xuất, nhưng một benchmark cẩn thận (Gulrajani và Lopez-Paz, "In Search of Lost Domain Generalization") thấy rằng empirical risk minimization (ERM, cực tiểu hóa rủi ro thực nghiệm) thông thường trên các nguồn gộp chung, với augmentation mạnh và cách chọn mô hình công bằng, ngang ngửa với phần lớn chúng. Những cách thật sự đáng tin cậy đều rất bình thường: nhiều địa điểm huấn luyện đa dạng hơn, augmentation mô phỏng đúng sự biến thiên dự kiến, và các đặc trưng đã pretrain vốn đã thấy sự biến thiên đó.
 
-### Thích nghi lúc test {#test-time-adaptation}
+### Test-time adaptation {#test-time-adaptation}
 
 Lựa chọn thứ ba là thích nghi mô hình ngay trên batch dữ liệu triển khai, không cần nhãn. Dạng đơn giản nhất là tính lại các thống kê [[Initialization and Normalization|batch normalization]] trên dữ liệu đích, để các đặc trưng được căn giữa lại cho miền mới. **TENT** (Wang và cộng sự, 2021) đi xa hơn: chỉ cập nhật các tham số scale và shift của lớp chuẩn hóa để cực tiểu hóa entropy của các dự đoán trên batch đích. Cả hai đều rẻ; cả hai đều có thể thất bại âm thầm khi batch nhỏ hoặc chỉ chứa một lớp, nên chúng cũng cần được theo dõi như mọi thứ khác.
 
@@ -188,7 +188,7 @@ Cách thứ nhất là loại bỏ phong cách trước khi mô hình nhìn th�
 
 ### Augmentation trong lúc huấn luyện {#augment-during-training}
 
-Cách còn lại là làm cho mô hình không nhạy cảm, thay vì làm cho đầu vào đồng nhất. **Augmentation** áp dụng các thay đổi phong cách ngẫu nhiên trong lúc huấn luyện để mô hình không bao giờ học cách dựa vào chúng: làm nhiễu màu (sắc độ, độ bão hòa, độ sáng, độ tương phản), làm mờ, thêm nhiễu và nén JPEG cho dịch chuyển do máy ảnh; thêm nhiễu, độ vang, và thay đổi tốc độ hay cao độ cho âm thanh. Các nhiễu loạn này nên phủ được sự biến thiên dự kiến khi triển khai, và không được làm thay đổi nhãn (một phép đổi màu biến quả chín thành quả xanh không phải là augmentation vô hại). Nhìn theo góc độ importance weighting, augmentation nới rộng $$p(x)$$ để nó phủ được nhiều phần hơn của $$q(x)$$. Ngày nay, đòn bẩy mạnh nhất thường là một backbone được pretrain bằng [[Self-Supervised Learning|học tự giám sát]] trên dữ liệu rất lớn và đa dạng: nó đã thấy nhiều phong cách, đó là một lý do khiến các đặc trưng như vậy chuyển giao tốt hơn đặc trưng được huấn luyện trên một tập dữ liệu hẹp duy nhất.
+Cách còn lại là làm cho mô hình không nhạy cảm, thay vì làm cho đầu vào đồng nhất. **Augmentation** áp dụng các thay đổi phong cách ngẫu nhiên trong lúc huấn luyện để mô hình không bao giờ học cách dựa vào chúng: làm nhiễu màu (sắc độ, độ bão hòa, độ sáng, độ tương phản), làm mờ, thêm nhiễu và nén JPEG cho dịch chuyển do máy ảnh; thêm nhiễu, độ vang, và thay đổi tốc độ hay cao độ cho âm thanh. Các nhiễu loạn này nên phủ được sự biến thiên dự kiến khi triển khai, và không được làm thay đổi nhãn (một phép đổi màu biến quả chín thành quả xanh không phải là augmentation vô hại). Nhìn theo góc độ importance weighting, augmentation nới rộng $$p(x)$$ để nó phủ được nhiều phần hơn của $$q(x)$$. Ngày nay, cách hiệu quả nhất thường là một backbone được pretrain bằng [[Self-Supervised Learning|self-supervised learning]] trên dữ liệu rất lớn và đa dạng: nó đã thấy nhiều phong cách, đó là một lý do khiến các đặc trưng như vậy chuyển giao tốt hơn đặc trưng được huấn luyện trên một tập dữ liệu hẹp duy nhất.
 
 ## Đánh giá qua nhiều địa điểm {#evaluating-across-sites}
 
@@ -196,7 +196,7 @@ Câu hỏi trung thực là mô hình sẽ làm tốt đến đâu ở một đ�
 
 - **Giữ riêng cả một địa điểm.** Cross-validation kiểu leave-one-site-out: huấn luyện trên mọi địa điểm trừ một, test trên địa điểm đó, rồi lặp lại. Báo cáo metric của từng địa điểm, không chỉ giá trị trung bình, và cả địa điểm tệ nhất.
 - **Kiểm định bên ngoài (external validation).** Test một lần trên dữ liệu từ một nguồn (một địa điểm, thiết bị, tổ chức hay một khoảng thời gian về sau) không hề đóng góp gì vào việc huấn luyện hay chọn mô hình. Khoảng cách giữa hiệu năng nội bộ và hiệu năng bên ngoài là con số mà người phản biện quan tâm nhất.
-- **Kiểm tra sự gây nhiễu giữa địa điểm và nhãn.** Nếu tỉ lệ nhãn khác nhau nhiều giữa các địa điểm, mô hình có thể học ra địa điểm; hãy so sánh AUC theo từng địa điểm và kiểm tra xem có dự đoán được địa điểm từ các đặc trưng của mô hình không ([[Data Quality]], phần về lối tắt).
+- **Kiểm tra xem địa điểm có bị lẫn (confounding) với nhãn không.** Nếu tỉ lệ nhãn khác nhau nhiều giữa các địa điểm, mô hình có thể học ra địa điểm; hãy so sánh AUC theo từng địa điểm và kiểm tra xem có dự đoán được địa điểm từ các đặc trưng của mô hình không ([[Data Quality]], phần về lối tắt).
 - **Kiểm tra lại hiệu chuẩn và ngưỡng cho từng địa điểm.** Dưới dịch chuyển, accuracy thường giảm từ từ trong khi hiệu chuẩn giảm rất tệ, và một ngưỡng được tinh chỉnh ở một địa điểm sẽ cho độ nhạy khác ở địa điểm khác ([[Calibration and Uncertainty]]).
 
 Benchmark **WILDS** tập hợp các dịch chuyển thực tế kiểu này, với các miền như vị trí đặt bẫy ảnh, bệnh viện, vùng ảnh vệ tinh và năm; trên phần lớn các tập dữ liệu của nó, hiệu năng ngoài phân phối (out-of-distribution) của cách huấn luyện tiêu chuẩn thấp hơn hẳn hiệu năng trong phân phối (in-distribution).

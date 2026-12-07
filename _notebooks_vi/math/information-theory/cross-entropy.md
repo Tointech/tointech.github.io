@@ -7,13 +7,13 @@ tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
 parents: [Loss Functions]
 ---
-> **Vì sao quan trọng?** Cross-entropy là hàm mất mát *chủ đạo* cho bài toán phân loại và mô hình ngôn ngữ: nó chấm điểm mức độ khớp giữa phân phối dự đoán và phân phối thật. KL divergence là "khoảng cách" giữa các phân phối ẩn bên trong nó, và nó xuất hiện lại trong VAE, chưng cất tri thức (knowledge distillation), số hạng phạt của RLHF và suy luận biến phân (variational inference).
+> **Vì sao quan trọng?** Cross-entropy là hàm mất mát *chủ đạo* cho bài toán phân loại và mô hình ngôn ngữ: nó chấm điểm mức độ khớp giữa phân phối dự đoán và phân phối thật. KL divergence là "khoảng cách" giữa các phân phối ẩn bên trong nó, và nó xuất hiện lại trong VAE, knowledge distillation, số hạng phạt của RLHF và variational inference (suy luận biến phân).
 
 **Cần biết trước:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Đọc tiếp:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Độ bất ngờ khi tin sai {#surprise-under-the-wrong-belief}
-Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc code của mình) cho $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$ — tin sai luôn khiến bạn phải chịu thêm bất ngờ.
+Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$ — tin sai luôn khiến bạn phải chịu thêm bất ngờ.
 
 Phần chi phí thêm đó là **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. Nó chỉ bằng 0 khi $$q = p$$.
 
@@ -31,7 +31,7 @@ $$
 
 - $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$, dấu bằng xảy ra khi và chỉ khi $$p = q$$ (bất đẳng thức Gibbs, chứng minh bên dưới).
 - **Không đối xứng:** nói chung $$\mathrm{KL}(p \,\Vert\, q) \ne \mathrm{KL}(q \,\Vert\, p)$$, nên nó không phải là một khoảng cách thật sự.
-- Nếu $$q(x) = 0$$ ở chỗ $$p(x) > 0$$, KL bằng vô cùng: một mô hình không bao giờ được coi một kết quả có thể xảy ra là bất khả.
+- Nếu $$q(x) = 0$$ ở chỗ $$p(x) > 0$$, KL bằng vô cùng: một mô hình không bao giờ được coi một kết quả có thể xảy ra là không thể xảy ra.
 - Vì $$H(p)$$ không phụ thuộc vào mô hình, **cực tiểu hóa cross-entropy theo $$q$$ = cực tiểu hóa KL tới $$p$$**.
 
 ### Tính tay với ba kết quả {#three-outcomes-by-hand}
@@ -71,7 +71,7 @@ $$
 H(p, q) = -\log q(y),
 $$
 
-tức là âm log của xác suất mà mô hình gán cho đáp án đúng — chính là NLL trong [[Maximum Likelihood Estimation]]. Với hai lớp và dự đoán $$\hat y = q(1)$$, đây là **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Vì một $$p$$ one-hot có $$H(p) = 0$$, ở đây cross-entropy và KL là cùng một con số.
+tức là âm log của xác suất mà mô hình gán cho đáp án đúng — chính là NLL (negative log-likelihood) trong [[Maximum Likelihood Estimation]]. Với hai lớp và dự đoán $$\hat y = q(1)$$, đây là **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Vì một $$p$$ one-hot có $$H(p) = 0$$, ở đây cross-entropy và KL là cùng một con số.
 
 Tính bằng nat, khi lớp đúng là "mèo":
 
@@ -87,12 +87,12 @@ Hình 1 cho thấy cả hai hiệu ứng trên một bộ phân loại thật, c
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Ba ô hình. a: histogram, trên trục log, của loss cross-entropy cho từng chữ số trong 1497 chữ số viết tay được giữ lại để kiểm tra; phần lớn chữ số đoán đúng có loss từ 0.0001 đến 0.1 nat, còn 83 chữ số bị phân loại sai, màu đỏ, nằm ở đầu bên phải, từ khoảng 0.7 đến 11 nat, một phần ba trong số đó vượt quá đường nét đứt tại ln 10. b: theo số bước gradient descent trên trục log, cross-entropy trên tập huấn luyện giảm gần về 0, cross-entropy trên tập test giảm tới cực tiểu gần 0.19 (có đánh dấu) rồi tăng nhẹ, còn tỉ lệ lỗi trên tập test đi ngang gần 0.06. c: histogram chiều dài cánh hoa của 150 bông iris với hai cụm tách rời, gần 1.5 cm và từ 4 đến 6 cm; một Gaussian rộng màu xanh dương khớp bằng KL xuôi trải qua cả hai cụm và khoảng trống ở giữa, còn một Gaussian hẹp màu cam khớp bằng KL ngược chỉ nằm trên cụm lớn hơn." loading="lazy">
-<figcaption>Hình 1. Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng tốn rất ít. 83 lỗi sai (5.5% số chữ số) gánh 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat. (b) Không có chính quy hóa, loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này giúp loss ở các câu trả lời đúng nhưng làm hại loss ở các câu sai. (c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.83 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 với đường xanh và 1.58 nat với đường cam.
+<figcaption>Hình 1. Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng chỉ đóng góp rất ít loss. 83 lỗi sai (5.5% số chữ số) chiếm tới 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat. (b) Không dùng chính quy hóa (regularization), loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này làm giảm loss ở các câu trả lời đúng nhưng làm tăng loss ở các câu sai. (c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.83 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 với đường xanh và 1.58 nat với đường cam.
 <span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak) và Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ### Cực tiểu hóa cross-entropy chính là ước lượng hợp lý cực đại {#minimizing-cross-entropy-is-maximum-likelihood}
-Mối liên hệ với MLE đúng cho mọi dữ liệu, không chỉ cho nhãn one-hot. Lấy các mẫu $$x_1, \dots, x_n$$ và **phân phối thực nghiệm** (empirical distribution) của chúng $$\hat p(x) = (\text{number of times } x \text{ appears}) / n$$. Gom NLL trung bình của một mô hình $$q$$ theo các giá trị khác nhau của $$x$$:
+Mối liên hệ với MLE đúng cho mọi dữ liệu, không chỉ cho nhãn one-hot. Lấy các mẫu $$x_1, \dots, x_n$$ và **phân phối thực nghiệm** (empirical distribution) của chúng $$\hat p(x) = (\text{number of times } x \text{ appears}) / n$$. Nhóm các số hạng trong NLL trung bình của một mô hình $$q$$ theo từng giá trị khác nhau của $$x$$:
 
 $$
 -\frac1n \sum_{i=1}^n \log q(x_i) = -\sum_x \frac{\text{count}(x)}{n} \log q(x) = -\sum_x \hat p(x) \log q(x) = H(\hat p, q) .
@@ -106,7 +106,7 @@ $$
 
 Ước lượng hợp lý cực đại tìm ra mô hình gần dữ liệu nhất theo KL, và khi $$n$$ tăng, $$\hat p$$ tiến về phân phối thật. Kiểm tra với đồng xu trong [[Maximum Likelihood and MAP Estimation]]: 7 lần ngửa trong 10 lần tung cho $$\hat p = (0.7, 0.3)$$, nên $$H(\hat p, q_\theta) = -0.7 \ln \theta - 0.3 \ln(1 - \theta)$$, chính là log-likelihood chia cho $$-10$$. Nó nhỏ nhất tại $$\theta = 0.7$$, nơi $$q_\theta = \hat p$$ và KL bằng 0. Với một bộ phân loại, lập luận tương tự áp dụng cho từng đầu vào: loss là trung bình của $$H\big(p(\cdot \mid \mathbf{x}), q(\cdot \mid \mathbf{x})\big)$$ trên các đầu vào huấn luyện.
 
-### Nhãn mềm: label smoothing và chưng cất {#soft-targets-label-smoothing-and-distillation}
+### Nhãn mềm: label smoothing và distillation {#soft-targets-label-smoothing-and-distillation}
 Không có gì bắt buộc nhãn đích $$p$$ phải là one-hot.
 
 **Label smoothing** (làm mượt nhãn) trộn nhãn one-hot với phân phối đều $$u$$ trên $$K$$ lớp: $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. Vì tổng tuyến tính theo $$p$$, loss tách thành hai cross-entropy:
@@ -117,10 +117,10 @@ $$
 
 Số hạng thứ hai tăng lên khi $$q$$ gần như không đặt xác suất nào vào một lớp nào đó, nên nó ngăn mô hình đẩy xác suất của lớp đúng lên tận 1 (và đẩy logit của nó ra vô cùng). Loss đạt cực tiểu tại $$q = p_\varepsilon$$: với $$\varepsilon = 0.1$$ và $$K = 10$$, nhãn đích là $$0.91$$ cho lớp đúng và $$0.01$$ cho mỗi lớp còn lại. Transformer nguyên bản được huấn luyện với $$\varepsilon = 0.1$$.
 
-**Chưng cất tri thức** (knowledge distillation) dùng phân phối dự đoán của một mô hình thầy (teacher) lớn làm nhãn đích cho một mô hình trò (student) nhỏ hơn: mô hình trò cực tiểu hóa $$H(p_{\text{teacher}}, q_{\text{student}})$$, và nhờ đó còn học được những đáp án sai nào là "gần đúng".
+**Knowledge distillation** (chưng cất tri thức) dùng phân phối dự đoán của một mô hình teacher (thầy) lớn làm nhãn đích cho một mô hình student (trò) nhỏ hơn: mô hình student cực tiểu hóa $$H(p_{\text{teacher}}, q_{\text{student}})$$, và nhờ đó còn học được những đáp án sai nào là "gần đúng".
 
 ## KL xuôi và KL ngược {#forward-and-reverse-kl}
-Vì KL không đối xứng, thứ tự của hai đối số là một quyết định khi mô hình hóa.
+Vì KL không đối xứng, chọn thứ tự cho hai đối số là một quyết định mô hình hóa thực sự.
 
 **Hai đồng xu.** Với $$p = (0.5, 0.5)$$ và $$q = (0.9, 0.1)$$:
 $$\mathrm{KL}(p \,\Vert\, q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx -0.424 + 1.161 = 0.737$$ bit, nhưng
@@ -128,8 +128,8 @@ $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.2
 
 Hãy để ý trung bình được lấy theo phân phối nào.
 
-- **KL xuôi (forward KL), $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, lấy trung bình theo *dữ liệu*. Ở bất kỳ chỗ nào $$p$$ có xác suất mà $$q$$ lại nhỏ, $$\log(p/q)$$ sẽ lớn. Vì vậy $$q$$ buộc phải phủ mọi thứ mà $$p$$ có thể sinh ra ("phủ khối xác suất", mass-covering), kể cả khi phải đặt xác suất vào khoảng giữa. Ước lượng hợp lý cực đại cực tiểu hóa theo chiều này.
-- **KL ngược (reverse KL), $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, lấy trung bình theo *mô hình*. Chỉ những chỗ $$q$$ đặt xác suất mới bị kiểm tra; bỏ qua một phần của $$p$$ thì tốn ít, nhưng đặt xác suất vào chỗ $$p$$ rất nhỏ thì bị phạt. Vì vậy $$q$$ có xu hướng bám chặt vào một mode ("tìm mode", mode-seeking). Suy luận biến phân và VAE dùng chiều này, vì kỳ vọng theo $$q$$ là thứ ta lấy mẫu được; số hạng phạt KL trong RLHF, $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$, cũng được lấy theo chính policy đang được huấn luyện.
+- **KL xuôi (forward KL), $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, lấy trung bình theo *dữ liệu*. Ở bất kỳ chỗ nào $$p$$ có xác suất mà $$q$$ lại nhỏ, $$\log(p/q)$$ sẽ lớn. Vì vậy $$q$$ buộc phải phủ mọi thứ mà $$p$$ có thể sinh ra ("phủ khối xác suất", mass-covering), kể cả khi phải đặt xác suất vào khoảng giữa. Ước lượng hợp lý cực đại cực tiểu hóa KL theo chiều này.
+- **KL ngược (reverse KL), $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, lấy trung bình theo *mô hình*. Chỉ những chỗ $$q$$ đặt xác suất mới bị kiểm tra; bỏ qua một phần của $$p$$ thì tốn ít, nhưng đặt xác suất vào chỗ $$p$$ rất nhỏ thì bị phạt. Vì vậy $$q$$ có xu hướng bám chặt vào một mode ("tìm mode", mode-seeking). Variational inference và VAE dùng chiều này, vì kỳ vọng theo $$q$$ là thứ ta lấy mẫu được; số hạng phạt KL trong RLHF, $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$, cũng được lấy theo chính policy đang được huấn luyện.
 
 **Một ví dụ hai mode, tính bằng nat.** Cho $$p = (0.49, 0.02, 0.49)$$: hai mode A và C với một khoảng trống ở B. So sánh một $$q$$ bám vào A, $$(0.96, 0.02, 0.02)$$, với một $$q$$ trải rộng, $$(0.3, 0.4, 0.3)$$:
 
@@ -144,13 +144,13 @@ KL xuôi ưa $$q$$ trải rộng (nó phủ cả hai mode, với cái giá là c
 </figure>
 
 ## Cross-entropy và KL trong cả notebook {#cross-entropy-and-kl-across-the-book}
-- [[Logistic Regression]] cực tiểu hóa binary cross-entropy; hồi quy [[Softmax]] và mọi bộ phân loại dùng mạng nơ-ron cực tiểu hóa categorical cross-entropy.
+- [[Logistic Regression]] cực tiểu hóa binary cross-entropy; [[Softmax]] regression và mọi bộ phân loại dùng mạng nơ-ron cực tiểu hóa categorical cross-entropy.
 - [[Language Models]] cực tiểu hóa cross-entropy của token tiếp theo; perplexity bằng $$e^{H}$$ với $$H$$ tính bằng nat.
 - [[Autoencoders and VAEs]]: loss của VAE có một số hạng KL $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ kéo encoder về phía phân phối tiên nghiệm (prior).
-- [[Numerical Stability]]: tính $$-\log \mathrm{softmax}$$ trực tiếp từ logit bằng thủ thuật log-sum-exp tránh được $$\log 0$$ và tràn số — hãy dùng hàm gộp `cross_entropy(logits, y)`, đừng bao giờ dùng `log(softmax(logits))`. Đó là lý do `F.cross_entropy` của PyTorch nhận logit chứ không nhận xác suất: nó tự áp dụng log-softmax.
+- [[Numerical Stability]]: tính $$-\log \mathrm{softmax}$$ trực tiếp từ logit bằng log-sum-exp trick tránh được $$\log 0$$ và tràn số (overflow) — hãy dùng hàm gộp `cross_entropy(logits, y)`, đừng bao giờ dùng `log(softmax(logits))`. Đó là lý do `F.cross_entropy` của PyTorch nhận logit chứ không nhận xác suất: nó tự áp dụng log-softmax.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.13 (Information Theory), về KL divergence và cross-entropy; chương 5, mục 5.5 về mối liên hệ với ước lượng hợp lý cực đại.
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), các mục về entropy tương đối (KL divergence).
-- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính về hồi quy logistic và hồi quy softmax (mô hình tuyến tính tổng quát), nơi loss cross-entropy được suy ra từ ước lượng hợp lý cực đại.
-- [Dive into Deep Learning](https://d2l.ai/): chương về mạng nơ-ron tuyến tính cho bài toán phân loại, mục hồi quy softmax và phần kiến thức cơ bản về lý thuyết thông tin.
+- [CS229](https://cs229.stanford.edu/): tài liệu bài giảng chính về logistic regression và softmax regression (generalized linear models), nơi loss cross-entropy được suy ra từ ước lượng hợp lý cực đại.
+- [Dive into Deep Learning](https://d2l.ai/): chương về mạng nơ-ron tuyến tính cho bài toán phân loại, mục softmax regression và phần kiến thức cơ bản về lý thuyết thông tin.

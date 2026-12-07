@@ -6,7 +6,7 @@ order: 4
 tags: [hardware, compilers]
 aliases: [Triton, torch.compile, Kernel Fusion, CUDA Kernels]
 ---
-> **Vì sao quan trọng?** Một dòng PyTorch như `y = torch.softmax(x, -1)` sẽ trở thành một hay nhiều *kernel*, tức các chương trình chạy trên GPU. Cách chia các kernel đó quyết định mô hình chạy ở 5% hay 60% hiệu năng đỉnh của phần cứng: quá nhiều kernel nhỏ thì GPU phải chờ CPU, quá nhiều kernel theo phần tử chạy riêng rẽ thì GPU phải chờ bộ nhớ. Gộp kernel (fusion), Triton và `torch.compile` là những công cụ sửa được điều này mà không cần viết CUDA bằng tay, và chúng đứng sau phần lớn tốc độ của các hệ thống huấn luyện và phục vụ mô hình hiện đại.
+> **Vì sao quan trọng?** Một dòng PyTorch như `y = torch.softmax(x, -1)` sẽ trở thành một hay nhiều *kernel*, tức các chương trình chạy trên GPU. Cách chia các kernel đó quyết định mô hình chạy ở 5% hay 60% hiệu năng đỉnh của phần cứng: quá nhiều kernel nhỏ thì GPU phải chờ CPU, quá nhiều kernel theo phần tử chạy riêng rẽ thì GPU phải chờ bộ nhớ. Gộp kernel (kernel fusion), Triton và `torch.compile` là những công cụ sửa được điều này mà không cần viết CUDA bằng tay, và chúng đứng sau phần lớn tốc độ của các hệ thống huấn luyện và phục vụ mô hình hiện đại.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]]<br>**Đọc tiếp:** [[Activation Checkpointing]] · [[FlashAttention]] · [[Inference Serving]]
 {: .nb-path}
@@ -42,7 +42,7 @@ $$
 T_{\text{GELU}} \approx \frac{4 \times 2^{20} \text{ bytes}}{2.0 \times 10^{12} \text{ bytes/s}} \approx 2.1\ \mu\text{s} .
 $$
 
-GPU chạy xong kernel nhanh gấp năm lần thời gian CPU cần để khởi chạy kernel tiếp theo, nên nó ngồi không khoảng 80% thời gian. Quy tắc nhẩm: khi một kernel điển hình chạy trên GPU mất ít thời gian hơn việc khởi chạy nó trên CPU, bạn đang overhead-bound, và không kernel nhanh hơn nào giúp được. Đó là lý do các mô hình nhỏ, batch nhỏ và việc decode từng token thường bị Python giới hạn, chứ không phải GPU.
+GPU chạy xong kernel nhanh gấp năm lần thời gian CPU cần để khởi chạy kernel tiếp theo, nên GPU để không (idle) khoảng 80% thời gian. Quy tắc nhẩm: khi một kernel điển hình chạy trên GPU mất ít thời gian hơn việc khởi chạy nó trên CPU, bạn đang overhead-bound, và không kernel nhanh hơn nào giúp được. Đó là lý do các mô hình nhỏ, batch nhỏ và việc decode từng token thường bị Python giới hạn, chứ không phải GPU.
 
 ## Gộp kernel: một chuyến qua bộ nhớ thay vì nhiều chuyến {#fusion-one-trip-through-memory-instead-of-many}
 Các phép toán theo phần tử và phép rút gọn có cường độ số học thấp hơn rất nhiều so với điểm gãy khoảng 156 FLOP mỗi byte của A100, nên thời gian của chúng chính là thời gian di chuyển byte. Gộp một chuỗi các phép đó vào một kernel giúp giữ các giá trị trung gian trong register hoặc shared memory, và chỉ ghi ra kết quả cuối cùng.
@@ -119,7 +119,7 @@ tức một phần tư lưu lượng, nên nhanh hơn khoảng 4 lần với cù
 <figcaption>Hình 2. Lưu lượng HBM của softmax theo hàng trên M phần tử bf16. Năm kernel eager, mỗi kernel đọc và ghi toàn bộ tensor (tổng cộng 16M byte); một kernel gộp chỉ đọc x một lần và ghi y một lần (4M byte).</figcaption>
 </figure>
 
-Khi một hàng quá dài để vừa SRAM, kernel gộp vẫn có thể chỉ đi qua dữ liệu một lượt nhờ mẹo online softmax: giữ một giá trị lớn nhất chạy (running max) và một tổng chạy được co giãn lại mỗi khi max thay đổi. Đó chính là bước giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
+Khi một hàng quá dài để vừa SRAM, kernel gộp vẫn có thể chỉ đi qua dữ liệu một lượt nhờ mẹo online softmax: giữ một giá trị max tạm thời (running max) và một tổng tạm thời, tổng này được điều chỉnh lại theo tỉ lệ mỗi khi max thay đổi. Đó chính là bước giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
 
 ### Gộp vào phần epilogue của phép nhân ma trận {#fusing-into-a-matmuls-epilogue}
 Phép nhân ma trận là compute-bound, nhưng *đầu ra* của nó vẫn phải đi qua HBM, và một phép toán theo phần tử ngay sau đó lại đọc đầu ra này lên. Xét lớp MLP đầu tiên của một mô hình cỡ 7B, $$m = 8192$$ token, $$d = 4096$$, ma trận trọng số $$d \times 4d$$, rồi đến bias và GELU. Ở chế độ eager, phép cộng bias đọc và ghi toàn bộ đầu ra $$m \times 4d$$, và GELU cũng vậy:
@@ -171,7 +171,7 @@ def softmax_kernel(y_ptr, x_ptr, n_cols, row_stride, BLOCK: tl.constexpr):
 Trong đó không có chỗ nào nhắc đến thread hay warp. Trình biên dịch chia vector rộng `BLOCK` cho các thread của chương trình, làm cho các lệnh đọc được coalesced, và cài đặt `tl.max` cùng `tl.sum` thành các phép rút gọn qua những thread đó. Các làn bị mask che đi sẽ nạp `-inf`, mà hàm mũ biến thành 0, nên phần đệm không làm thay đổi tổng.
 
 ### Nhân ma trận chia tile chỉ trong vài dòng {#a-tiled-matmul-in-a-few-lines}
-[[How a GPU Works#Tiling: how a matmul reuses data|Phép nhân ma trận chia tile]] là nơi mô hình block tỏa sáng. Mỗi chương trình tính một tile $$B_M \times B_N$$ của $$C = AB$$ và đi dọc theo $$K$$ theo từng bước $$B_K$$ (bản phác thảo này bỏ qua mask, nên giả định các kích thước chia hết):
+[[How a GPU Works#Tiling: how a matmul reuses data|Phép nhân ma trận chia tile]] là nơi mô hình lập trình theo block phát huy rõ nhất. Mỗi chương trình tính một tile $$B_M \times B_N$$ của $$C = AB$$ và đi dọc theo $$K$$ theo từng bước $$B_K$$ (bản phác thảo này bỏ qua mask, nên giả định các kích thước chia hết):
 
 ```python
 @triton.jit
@@ -201,26 +201,26 @@ $$
 đúng bằng cường độ của kernel CUDA chia tile bằng tay trong [[How a GPU Works]], vì đây là cùng một thuật toán. Điều Triton thêm vào là: `tl.dot` được ánh xạ thành các lệnh Tensor Core, trình biên dịch tự xếp việc nạp lát $$B_K$$ tiếp theo chạy song song (pipeline) với `tl.dot` hiện tại, và dòng chú thích epilogue ở trên chính là chỗ đặt bias hay GELU được gộp vào.
 
 ### Tự động dò cấu hình (autotuning) {#autotuning}
-Giá trị tốt nhất của $$B_M, B_N, B_K$$, số warp mỗi chương trình và độ sâu pipeline đều tùy thuộc vào GPU và kích thước dữ liệu: tile lớn hơn nghĩa là dùng lại nhiều hơn nhưng có ít chương trình hơn để chia cho các SM, và tile phải vừa register lẫn shared memory. Decorator `@triton.autotune` của Triton nhận một danh sách cấu hình, đo thời gian từng cấu hình ở lần gọi đầu tiên với một kích thước cho trước, rồi lưu lại cấu hình thắng cuộc. Các bài hướng dẫn của Triton còn sắp xếp lại thứ tự các chương trình để những chương trình chạy cùng lúc dùng chung các hàng của $$A$$ và các cột của $$B$$ trong cache L2, nhờ đó tiết kiệm thêm lưu lượng HBM với các phép nhân ma trận lớn.
+Giá trị tốt nhất của $$B_M, B_N, B_K$$, số warp mỗi chương trình và độ sâu pipeline đều tùy thuộc vào GPU và kích thước dữ liệu: tile lớn hơn nghĩa là dùng lại nhiều hơn nhưng có ít chương trình hơn để chia cho các SM, và tile phải vừa register lẫn shared memory. Decorator `@triton.autotune` của Triton nhận một danh sách cấu hình, đo thời gian từng cấu hình ở lần gọi đầu tiên với một kích thước cho trước, rồi lưu lại cấu hình nhanh nhất. Các bài hướng dẫn của Triton còn sắp xếp lại thứ tự các chương trình để những chương trình chạy cùng lúc dùng chung các hàng của $$A$$ và các cột của $$B$$ trong cache L2, nhờ đó tiết kiệm thêm lưu lượng HBM với các phép nhân ma trận lớn.
 
 Với phép nhân ma trận, một kernel Triton được tinh chỉnh tốt thường gần bằng cuBLAS. Giá trị thật của Triton nằm ở mọi thứ xung quanh: chuẩn hóa đã gộp, các biến thể attention đã gộp, phép nhân ma trận lượng tử hóa với bước giải lượng tử nằm trong prologue, optimizer tự viết. Đó là những kernel không thư viện nào có sẵn, được viết bằng vài chục dòng Python thay vì hàng trăm dòng CUDA.
 
 ## Trình biên dịch: torch.compile {#compilers-torchcompile}
-Viết kernel bằng tay cho từng mô hình là cách làm không mở rộng được. Một **trình biên dịch** (compiler) nhìn vào toàn bộ phép tính, tìm các nhóm có thể gộp, và tự sinh ra kernel. `torch.compile(model)` trong PyTorch 2 làm việc này qua ba giai đoạn.
+Viết kernel bằng tay cho từng mô hình là cách làm không scale được. Một **trình biên dịch** (compiler) nhìn vào toàn bộ phép tính, tìm các nhóm có thể gộp, và tự sinh ra kernel. `torch.compile(model)` trong PyTorch 2 làm việc này qua ba giai đoạn.
 
 ### Thu đồ thị: TorchDynamo {#graph-capture-torchdynamo}
-Để tối ưu xuyên qua nhiều toán tử, trình biên dịch trước hết cần một *đồ thị* (graph) của chúng, mà PyTorch eager thì không có: nó chỉ chạy Python. **TorchDynamo** móc vào cơ chế thực thi frame của CPython (API PEP 523). Khi một hàm đã biên dịch được gọi, nó đọc bytecode của hàm, chạy hàm một cách hình thức (symbolic), và ghi mọi phép toán tensor vào một đồ thị FX. Trong khi đó, phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc trace và biến mất khỏi đồ thị.
+Để tối ưu xuyên qua nhiều toán tử, trình biên dịch trước hết cần một *đồ thị* (graph) của chúng, mà PyTorch eager thì không có: nó chỉ chạy Python. **TorchDynamo** can thiệp (hook) vào cơ chế thực thi frame của CPython (API PEP 523). Khi một hàm đã biên dịch được gọi, nó đọc bytecode của hàm, thực thi hàm ở dạng ký hiệu (symbolic), và ghi mọi phép toán tensor vào một đồ thị FX. Trong khi đó, phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc trace và biến mất khỏi đồ thị.
 
 Có hai cơ chế giúp cách làm này an toàn:
 
-- **Guard (điều kiện canh).** Đồ thị chỉ đúng với những gì đã được giả định khi trace: kiểu dữ liệu của tensor, thiết bị, kích thước (hoặc chiều nào là động), giá trị của các cờ Python mà nó đã rẽ nhánh theo. Dynamo ghi lại những điều này thành guard và kiểm tra chúng ở mỗi lần gọi. Nếu một guard thất bại, chẳng hạn khi gặp độ dài chuỗi mới, nó sẽ trace và biên dịch lại. Biên dịch lại quá thường xuyên là một bug hiệu năng phổ biến; đánh dấu các chiều là động sẽ tránh được nó.
+- **Guard (điều kiện kiểm tra).** Đồ thị chỉ đúng với những gì đã được giả định khi trace: kiểu dữ liệu của tensor, thiết bị, kích thước (hoặc chiều nào là động), giá trị của các cờ Python mà nó đã rẽ nhánh theo. Dynamo ghi lại những điều này thành guard và kiểm tra chúng ở mỗi lần gọi. Nếu một guard thất bại, chẳng hạn khi gặp độ dài chuỗi mới, nó sẽ trace và biên dịch lại. Biên dịch lại quá thường xuyên là một bug hiệu năng phổ biến; đánh dấu các chiều là động sẽ tránh được nó.
 - **Graph break (đứt đồ thị).** Đoạn code mà Dynamo không trace được, chẳng hạn rẽ nhánh theo *giá trị* của một tensor (`if loss.item() > 0:`), một lệnh print, hay một lời gọi vào thư viện không được hỗ trợ, sẽ kết thúc đồ thị hiện tại. Đoạn code đó chạy bằng Python thông thường và một đồ thị mới bắt đầu sau nó. Chương trình vẫn đúng, nhưng gộp kernel không vượt qua được chỗ đứt, nên mô hình có nhiều graph break sẽ tăng tốc rất ít. `torch._dynamo.explain` và log biên dịch liệt kê các chỗ đứt này.
 
 ### Lượt backward: AOTAutograd {#the-backward-pass-aotautograd}
 Khi huấn luyện, lượt backward cũng phải được biên dịch. **AOTAutograd** trace trước phần backward của autograd ứng với đồ thị forward đã thu, tạo ra một đồ thị chung cho cả forward và backward. Sau đó một bộ phân hoạch (*partitioner*) tách nó thành một đồ thị forward và một đồ thị backward, và quyết định giá trị trung gian nào lượt forward phải lưu lại. Nó coi đây là một bài toán lát cắt cực tiểu (min-cut): lưu một tensor thì tốn bộ nhớ, tính lại nó ở lượt backward thì tốn FLOP, và các kết quả pointwise rẻ thường được tính lại ngay trong các kernel backward đã gộp thay vì được lưu. Đây chính là [[Activation Checkpointing]] được làm tự động, ở mức chi tiết từng toán tử.
 
 ### Sinh code: TorchInductor {#code-generation-torchinductor}
-**TorchInductor** hạ (lower) các đồ thị xuống thành kernel. Nó nhóm các phép pointwise và các phép rút gọn thành kernel gộp, rồi xuất chúng ra dưới dạng code Triton trên GPU (và C++ với OpenMP trên CPU). Phép nhân ma trận và tích chập thường được giao cho cuBLAS hoặc cuDNN, còn các phép pointwise đứng trước và sau chúng có thể được gộp vào các kernel lân cận. Trong thực tế có hai chế độ đáng chú ý:
+**TorchInductor** chuyển (lower) các đồ thị xuống thành kernel. Nó nhóm các phép pointwise và các phép rút gọn thành kernel gộp, rồi xuất chúng ra dưới dạng code Triton trên GPU (và C++ với OpenMP trên CPU). Phép nhân ma trận và tích chập thường được giao cho cuBLAS hoặc cuDNN, còn các phép pointwise đứng trước và sau chúng có thể được gộp vào các kernel lân cận. Trong thực tế có hai chế độ đáng chú ý:
 
 - `mode="max-autotune"` còn đo hiệu năng các khuôn mẫu (template) nhân ma trận của Triton so với kernel của thư viện, rồi chọn cái nhanh nhất cho từng kích thước; chế độ này biên dịch lâu hơn;
 - `mode="reduce-overhead"` bọc code đã biên dịch trong **CUDA graph** (xem bên dưới) để cắt giảm chi phí khởi chạy.
@@ -332,7 +332,7 @@ Cái giá phải trả là sự cứng nhắc. Một graph phát lại đúng y 
 ### Tính tay bước decode: có bị overhead-bound không? {#decoding-by-hand-is-it-overhead-bound}
 Xét việc decode với batch 1 cho mô hình 7B ở bf16 trên A100 80GB. Mỗi bước phải đọc toàn bộ 14 GB trọng số, nên thời gian GPU tối thiểu là $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms ([[KV Cache]]). Giả sử mỗi lớp có khoảng 15 kernel, tức 480 kernel cho 32 lớp. Khi đó trung bình mỗi kernel chạy khoảng $$7 \text{ ms} / 480 \approx 15\ \mu\text{s}$$ trên GPU, nên với 10 µs mỗi lần khởi chạy, CPU vẫn theo kịp, nhưng chỉ vừa sát.
 
-Giờ xét một mô hình 1B với 16 lớp. Trọng số là 2 GB, mỗi bước tốn ít nhất 1 ms, và 240 kernel trung bình mỗi cái chạy khoảng 4 µs. CPU không thể khởi chạy 240 kernel trong 1 ms với 10 µs mỗi kernel; nó cần 2.4 ms, nên bước decode tốn ít nhất chừng đó và GPU ngồi không hơn một nửa thời gian. CUDA graph đưa bước này về lại khoảng 1 ms do băng thông quyết định. Mô hình càng nhỏ thì *càng* overhead-bound, chứ không phải ngược lại, và đó là lý do các hệ thống phục vụ mô hình ưu tiên biên dịch và thu graph cho chúng trước tiên.
+Giờ xét một mô hình 1B với 16 lớp. Trọng số là 2 GB, mỗi bước tốn ít nhất 1 ms, và 240 kernel trung bình mỗi cái chạy khoảng 4 µs. CPU không thể khởi chạy 240 kernel trong 1 ms với 10 µs mỗi kernel; nó cần 2.4 ms, nên bước decode tốn ít nhất chừng đó và GPU để không hơn một nửa thời gian. CUDA graph đưa bước này về lại khoảng 1 ms do băng thông quyết định. Mô hình càng nhỏ thì *càng* overhead-bound, chứ không phải ngược lại, và đó là lý do các hệ thống phục vụ mô hình ưu tiên biên dịch và thu graph cho chúng trước tiên.
 
 ## Bắt đầu từ đâu trong thực tế {#where-to-start-in-practice}
 1. **Profile trước khi tối ưu.** `torch.profiler` (hoặc Nsight Systems) cho thấy dòng thời gian của các lần khởi chạy trên CPU và các kernel trên GPU. Khoảng trống giữa các kernel ở hàng GPU nghĩa là có chi phí phụ; nhiều kernel theo phần tử ngắn nghĩa là thiếu gộp kernel; một phép nhân ma trận đạt thấp hơn hẳn số TFLOP/s mong đợi nghĩa là kích thước không tốt (các chiều không phải bội của khoảng 64) hoặc dùng sai độ chính xác.

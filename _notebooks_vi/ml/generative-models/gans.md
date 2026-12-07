@@ -6,18 +6,18 @@ order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
 ---
-> **Vì sao quan trọng?** GAN học cách sinh dữ liệu mà không cần viết ra hàm likelihood: một generator cố đánh lừa một discriminator, còn discriminator cố không bị lừa. Trò chơi hai người này đã tạo ra những khuôn mặt nhân tạo giống ảnh chụp thật đầu tiên, và loss đối kháng đến nay vẫn được dùng để làm nét ảnh trong các autoencoder cho ảnh, mô hình siêu phân giải (super-resolution) và các mô hình sinh nhanh chỉ cần vài bước. Những khó khăn khi huấn luyện GAN cũng là bài học giải thích vì sao lĩnh vực này chuyển sang [[Diffusion Models]].
+> **Vì sao quan trọng?** GAN học cách sinh dữ liệu mà không cần viết ra hàm likelihood: một generator cố đánh lừa một discriminator, còn discriminator cố không bị lừa. Trò chơi hai người này đã tạo ra những khuôn mặt nhân tạo giống ảnh chụp thật đầu tiên, và adversarial loss (loss đối kháng) đến nay vẫn được dùng để làm nét ảnh trong các autoencoder cho ảnh, mô hình super-resolution (siêu phân giải) và các mô hình sinh nhanh chỉ cần vài bước. Những khó khăn khi huấn luyện GAN cũng là bài học giải thích vì sao lĩnh vực này chuyển sang [[Diffusion Models]].
 
 **Cần biết trước:** [[Neural Networks]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Autoencoders and VAEs]]<br>**Đọc tiếp:** [[Diffusion Models]]
 {: .nb-path}
 
 ## Kẻ làm giả và thám tử {#a-forger-and-a-detective}
-Một [[VAE]] sinh ra ảnh nhòe vì tín hiệu huấn luyện của nó là likelihood tính theo từng điểm ảnh: khi có nhiều ảnh sắc nét cùng hợp lý, trung bình của chúng lại được điểm cao nhất. Vậy nếu thay vì một công thức cố định, tín hiệu huấn luyện đến từ một *người chấm điểm được học* (learned critic), chuyên phán xem một bức ảnh trông có thật hay không, thì sao? Đó là ý tưởng của mạng đối nghịch tạo sinh (generative adversarial network, Goodfellow và cộng sự, 2014).
+Một [[VAE]] sinh ra ảnh nhòe vì tín hiệu huấn luyện của nó là likelihood tính theo từng điểm ảnh: khi có nhiều ảnh sắc nét cùng hợp lý, trung bình của chúng lại được điểm cao nhất. Vậy nếu tín hiệu huấn luyện không đến từ một công thức cố định mà từ một *bộ chấm điểm được học* (learned critic), chuyên đánh giá xem một bức ảnh trông có thật hay không, thì sao? Đó là ý tưởng của **Generative Adversarial Network** (GAN, Goodfellow và cộng sự, 2014).
 
 Hai mạng nơ-ron đấu với nhau:
 
-- **Bộ sinh (generator)** $$G_\theta$$ ánh xạ một vector nhiễu $$z \sim p(z) = \mathcal{N}(0, I)$$ thành một mẫu $$G_\theta(z)$$, chẳng hạn một bức ảnh. Các mẫu của nó tạo thành một phân phối $$p_g$$: ta lấy mẫu được từ phân phối này nhưng không bao giờ tính mật độ của nó.
-- **Bộ phân biệt (discriminator)** $$D_\psi$$ ánh xạ một mẫu $$x$$ thành một số $$D_\psi(x) \in (0, 1)$$, là ước lượng của nó về xác suất $$x$$ là dữ liệu thật. Đây là một bộ phân loại nhị phân: một mạng nơ-ron kết thúc bằng hàm [[Sigmoid|sigmoid]], y hệt [[Logistic Regression]] trên các đặc trưng được học.
+- **Generator** $$G_\theta$$ ánh xạ một vector nhiễu $$z \sim p(z) = \mathcal{N}(0, I)$$ thành một mẫu $$G_\theta(z)$$, chẳng hạn một bức ảnh. Các mẫu của nó tạo thành một phân phối $$p_g$$: ta lấy mẫu được từ phân phối này nhưng không bao giờ tính mật độ của nó.
+- **Discriminator** $$D_\psi$$ ánh xạ một mẫu $$x$$ thành một số $$D_\psi(x) \in (0, 1)$$, là ước lượng của nó về xác suất $$x$$ là dữ liệu thật. Đây là một bộ phân loại nhị phân: một mạng nơ-ron kết thúc bằng hàm [[Sigmoid|sigmoid]], y hệt [[Logistic Regression]] trên các đặc trưng được học.
 
 Discriminator được huấn luyện để phân biệt dữ liệu thật với mẫu sinh ra; generator được huấn luyện để làm discriminator đoán sai. Giống như kẻ làm giả và thám tử cùng giúp nhau giỏi lên, người ta hy vọng trò chơi kết thúc khi đồ giả không còn phân biệt được với đồ thật.
 
@@ -34,7 +34,7 @@ $$
 \min_G \, \max_D \; V(D, G) .
 $$
 
-Trong thực tế, hai mạng được huấn luyện bằng các bước gradient xen kẽ trên mini-batch: một (hoặc vài) bước tăng theo gradient cho $$\psi$$ với các mẫu thật và giả, rồi một bước giảm cho $$\theta$$, lan truyền ngược qua $$D$$ vào $$G$$. Generator không bao giờ nhìn thấy một ảnh thật nào; mọi thứ nó học được về dữ liệu đều đến qua gradient của discriminator $$\nabla_x D(x)$$, cho biết phải sửa một mẫu thế nào để nó trông thật hơn.
+Trong thực tế, hai mạng được huấn luyện bằng các bước gradient xen kẽ trên mini-batch: một (hoặc vài) bước tăng theo gradient cho $$\psi$$ với các mẫu thật và giả, rồi một bước giảm cho $$\theta$$, với backpropagation đi qua $$D$$ vào $$G$$. Generator không bao giờ nhìn thấy một ảnh thật nào; mọi thứ nó học được về dữ liệu đều đến qua gradient của discriminator $$\nabla_x D(x)$$, cho biết phải sửa một mẫu thế nào để nó trông thật hơn.
 
 ## Trò chơi này tối ưu cái gì {#what-the-game-optimizes}
 Để thấy trò chơi đạt được gì, ta giải chính xác bài toán cực đại hóa bên trong, với $$G$$ cố định và một discriminator có thể là bất kỳ hàm nào.
@@ -79,7 +79,7 @@ $$
 = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
 $$
 
-**Độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence)** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$ là một họ hàng đối xứng và bị chặn của [[KL Divergence]]: nó nằm giữa 0 và $$\log 2$$, và chỉ bằng 0 khi $$p = q$$. Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi bước, generator sẽ cực tiểu hóa JSD tới dữ liệu, và điểm tối ưu toàn cục duy nhất là $$p_g = p_{\text{data}}$$, khi đó $$D^* = 1/2$$ ở mọi nơi và $$V = -\log 4$$. Hình 1 minh họa điều này trong một chiều.
+**Độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence)** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$ là một biến thể đối xứng và bị chặn của [[KL Divergence]]: nó nằm giữa 0 và $$\log 2$$, và chỉ bằng 0 khi $$p = q$$. Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi bước, generator sẽ cực tiểu hóa JSD tới dữ liệu, và điểm tối ưu toàn cục duy nhất là $$p_g = p_{\text{data}}$$, khi đó $$D^* = 1/2$$ ở mọi nơi và $$V = -\log 4$$. Hình 1 minh họa điều này trong một chiều.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Hai ô: ở đầu quá trình huấn luyện, mật độ sinh ra còn xa mật độ dữ liệu và discriminator tối ưu gần 0 hoặc 1; ở cuối quá trình huấn luyện, hai mật độ gần khớp nhau và discriminator gần bằng một nửa">
@@ -127,12 +127,12 @@ $$
 L_G = -\mathbb{E}_{z} \big[ \log D(G(z)) \big] .
 $$
 
-Đây cũng là kiểu triệt tiêu giống trong [[Logistic Regression]]: log của hàm sigmoid có gradient không biến mất khi dự đoán sai một cách tự tin.
+Đây cũng chính là phép triệt tiêu đã gặp trong [[Logistic Regression]]: log của hàm sigmoid có gradient không biến mất khi dự đoán sai một cách tự tin.
 
 ## Vì sao GAN khó huấn luyện {#why-gans-are-hard-to-train}
-Phần chứng minh ở trên giả sử discriminator tối ưu và generator di chuyển trong không gian của mọi phân phối. Huấn luyện thật thì xen kẽ những bước nhỏ trên hai mạng hữu hạn, và kéo theo ba vấn đề.
+Phần chứng minh ở trên giả sử discriminator tối ưu và generator di chuyển trong không gian của mọi phân phối. Huấn luyện thật thì xen kẽ những bước nhỏ trên hai mạng hữu hạn, và gặp phải ba vấn đề.
 
-**Giá (support) rời nhau.** Ảnh tự nhiên chỉ chiếm một tập mỏng, ít chiều trong không gian điểm ảnh, và đầu ra của generator cũng vậy (chúng là một vector nhiễu $$k$$ chiều được đẩy qua một mạng nơ-ron). Hai tập như thế thường gần như không chồng lên nhau. Khi đó discriminator có thể tách chúng gần như hoàn hảo, JSD nằm ở giá trị cực đại $$\log 2$$ bất kể hai tập gần nhau đến đâu, và gradient của nó chẳng cho generator biết phải đi hướng nào. Trong thực tế, phải ngăn không cho discriminator thắng quá dễ dàng.
+**Support (giá) rời nhau.** Ảnh tự nhiên chỉ chiếm một tập mỏng, ít chiều trong không gian điểm ảnh, và đầu ra của generator cũng vậy (chúng là một vector nhiễu $$k$$ chiều được đẩy qua một mạng nơ-ron). Hai tập như thế thường gần như không chồng lên nhau. Khi đó discriminator có thể tách chúng gần như hoàn hảo, JSD nằm ở giá trị cực đại $$\log 2$$ bất kể hai tập gần nhau đến đâu, và gradient của nó chẳng cho generator biết phải đi hướng nào. Trong thực tế, phải ngăn không cho discriminator thắng quá dễ dàng.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Đồ thị đường, thang log từ 10 mũ trừ 8 đến 10, biểu diễn gradient của loss generator theo số vòng lặp huấn luyện discriminator từ 0 đến 4000, cho các generator đã huấn luyện 1, 10 và 25 epoch. Cả ba đường đều bắt đầu gần đỉnh và giảm đi nhiều bậc độ lớn; đường 25 epoch giảm nhanh nhất và kết thúc thấp nhất." width="420" loading="lazy">
@@ -140,11 +140,11 @@ Phần chứng minh ở trên giả sử discriminator tối ưu và generator d
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.7, phỏng theo Arjovsky và Bottou (2017), <a href="https://arxiv.org/abs/1701.04862">Towards Principled Methods for Training Generative Adversarial Networks</a>; CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Sụp đổ mode (mode collapse).** Generator được thưởng khi tạo ra mẫu đánh lừa được discriminator *hiện tại*, chứ không phải khi phủ hết dữ liệu. Nó có thể tìm ra vài đầu ra hiệu quả rồi chỉ sinh đúng những thứ đó: một khuôn mặt, một chữ số, một kiểu vân. Discriminator sau đó học cách loại bỏ chúng, generator nhảy sang một mode khác, và hai bên có thể đuổi nhau vòng quanh thay vì hội tụ. Trong phần lớn các trường hợp thất bại thực tế, sụp đổ chỉ là một phần: độ đa dạng giảm đi, chứ không phải chỉ còn đúng một đầu ra.
+**Mode collapse (sụp đổ mode).** Generator được thưởng khi tạo ra mẫu đánh lừa được discriminator *hiện tại*, chứ không phải khi phủ hết dữ liệu. Nó có thể tìm ra vài đầu ra hiệu quả rồi chỉ sinh đúng những thứ đó: một khuôn mặt, một chữ số, một kiểu vân. Discriminator sau đó học cách loại bỏ chúng, generator nhảy sang một mode khác, và hai bên có thể đuổi nhau vòng quanh thay vì hội tụ. Trong phần lớn các trường hợp thực tế, collapse chỉ xảy ra một phần: độ đa dạng giảm đi, chứ không đến mức chỉ còn đúng một đầu ra.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-mode-collapse.jpg" alt="Hai hàng, mỗi hàng tám ảnh nhỏ, mờ, do mô hình sinh ra, chụp các căn phòng trong nhà. Vài ảnh gần như là bản sao của cùng một cảnh màu nhạt có một khối màu vàng ở bên phải và các dải màu ở phía dưới." width="640" loading="lazy">
-<figcaption>Hình 3. Sụp đổ mode trong thực tế: các mẫu từ một GAN có generator gồm các lớp kết nối đầy đủ, huấn luyện trên ảnh phòng ngủ của LSUN. Chất lượng thấp, và vài mẫu gần như là bản sao của cùng một cảnh (màu nhạt, có một khối vàng), nên generator chỉ phủ được vài mode của dữ liệu.
+<figcaption>Hình 3. Mode collapse trong thực tế: các mẫu từ một GAN có generator gồm các lớp kết nối đầy đủ, huấn luyện trên ảnh phòng ngủ của LSUN. Chất lượng thấp, và vài mẫu gần như là bản sao của cùng một cảnh (màu nhạt, có một khối vàng), nên generator chỉ phủ được vài mode của dữ liệu.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.5, phỏng theo Arjovsky, Chintala và Bottou (2017), <a href="https://arxiv.org/abs/1701.07875">Wasserstein GAN</a>; CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
@@ -152,8 +152,8 @@ Phần chứng minh ở trên giả sử discriminator tối ưu và generator d
 
 ## Những cải tiến giúp GAN hoạt động {#fixes-that-made-gans-work}
 - **Wasserstein GAN.** Thay JSD bằng khoảng cách Wasserstein (earth mover's distance, Hình 4), đo lượng khối lượng phải dời đi xa đến đâu để biến $$p_g$$ thành $$p_{\text{data}}$$. Khoảng cách này giảm dần một cách trơn tru khi tập sinh ra tiến lại gần dữ liệu, kể cả khi chúng không chồng lên nhau, nên nó cho gradient hữu ích ở những chỗ JSD phẳng lì. Dạng đối ngẫu của nó dùng một *critic* (một điểm số không bị chặn, không có sigmoid) bắt buộc phải 1-Lipschitz; phiên bản đầu đảm bảo điều này bằng cách cắt (clip) trọng số, phiên bản sau dùng một số hạng phạt trên chuẩn gradient của critic.
-- **Chuẩn hóa phổ (spectral normalization).** Chia mỗi ma trận trọng số của discriminator cho giá trị kỳ dị lớn nhất của nó (ước lượng rẻ bằng phương pháp lặp lũy thừa). Khi đó mỗi lớp tuyến tính có hằng số Lipschitz bằng 1, và với các hàm kích hoạt 1-Lipschitz như ReLU thì cả discriminator cũng vậy, giúp gradient của nó luôn được kiểm soát tốt.
-- **Kiến trúc và điều kiện hóa.** GAN tích chập (DCGAN, Hình 5) đặt ra những lựa chọn kiến trúc mặc định ổn định; StyleGAN đưa latent vào ở mọi độ phân giải của generator và tạo ra những khuôn mặt giống ảnh thật đã làm GAN nổi tiếng. GAN có điều kiện (conditional GAN) đưa một nhãn hoặc một ảnh đầu vào cho cả hai mạng (chuyển ảnh sang ảnh, siêu phân giải).
+- **Spectral normalization** (chuẩn hóa phổ). Chia mỗi ma trận trọng số của discriminator cho giá trị kỳ dị lớn nhất của nó (ước lượng rẻ bằng power iteration, tức phương pháp lặp lũy thừa). Khi đó mỗi lớp tuyến tính có hằng số Lipschitz bằng 1, và với các hàm kích hoạt 1-Lipschitz như ReLU thì cả discriminator cũng vậy, giúp gradient của nó luôn được kiểm soát tốt.
+- **Kiến trúc và conditioning.** GAN tích chập (DCGAN, Hình 5) đặt ra những lựa chọn kiến trúc mặc định ổn định; StyleGAN đưa latent vào ở mọi độ phân giải của generator và tạo ra những khuôn mặt giống ảnh thật đã làm GAN nổi tiếng. Conditional GAN (GAN có điều kiện) đưa thêm một nhãn hoặc một ảnh đầu vào cho cả hai mạng (chuyển ảnh sang ảnh, super-resolution).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-wasserstein-distance.png" alt="Bốn ô. (a) Một biểu đồ tần suất Pr(x = i) trên mười cột. (b) Một biểu đồ tần suất thứ hai q(x = j). (c) Một ma trận kế hoạch vận chuyển P cỡ 10 nhân 10 vẽ giữa hai biểu đồ, phần lớn khối lượng nằm gần đường chéo và một ô được tô nổi tại i = 5, j = 4. (d) Một ma trận khoảng cách |i − j| cỡ 10 nhân 10, tối trên đường chéo và sáng ở các góc, kèm công thức: khoảng cách Wasserstein bằng tổng của P nhân |i − j|." width="640" loading="lazy">
@@ -168,9 +168,9 @@ Phần chứng minh ở trên giả sử discriminator tối ưu và generator d
 </figure>
 
 ## Huấn luyện đối kháng ngày nay nằm ở đâu {#where-adversarial-training-lives-today}
-Với bài toán sinh ảnh tổng quát, [[Diffusion Models]] phần lớn đã thay thế GAN: chúng huấn luyện bằng một loss hồi quy ổn định, phủ phân phối dữ liệu tốt hơn và mở rộng quy mô dễ dự đoán hơn. Ý tưởng đối kháng vẫn sống tiếp như một thành phần. Các autoencoder của latent diffusion được huấn luyện với loss đối kháng để ảnh giải mã ra được sắc nét ([[Autoencoders and VAEs]]); các mô hình siêu phân giải và vocoder âm thanh dùng discriminator vì cùng lý do đó; và một số phương pháp chưng cất (distill) một mô hình khuếch tán nhiều bước thành một mô hình sinh một hoặc vài bước nhờ loss đối kháng. Bài học cũng còn nguyên giá trị: một critic được học có thể mang lại tín hiệu huấn luyện mà một hàm likelihood cố định không làm được.
+Với bài toán sinh ảnh tổng quát, [[Diffusion Models]] phần lớn đã thay thế GAN: chúng huấn luyện bằng một loss hồi quy ổn định, phủ phân phối dữ liệu tốt hơn và mở rộng quy mô dễ dự đoán hơn. Ý tưởng đối kháng vẫn tồn tại như một thành phần trong các hệ khác. Các autoencoder của latent diffusion được huấn luyện với adversarial loss để ảnh giải mã ra được sắc nét ([[Autoencoders and VAEs]]); các mô hình super-resolution và vocoder âm thanh dùng discriminator vì cùng lý do đó; và một số phương pháp distill một diffusion model nhiều bước thành một generator chỉ cần một hoặc vài bước, nhờ adversarial loss. Bài học rút ra cũng vẫn đúng: một critic được học có thể mang lại tín hiệu huấn luyện mà một hàm likelihood cố định không làm được.
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): ghi chép về mạng đối nghịch tạo sinh.
+- [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): ghi chép về generative adversarial network.
 - [Lilian Weng, "From GAN to WGAN"](https://lilianweng.github.io/posts/2017-08-20-gan/): góc nhìn độ phân kỳ JS, các vấn đề khi huấn luyện và cách khắc phục bằng Wasserstein.
-- [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): chương về mạng đối nghịch tạo sinh, với các hình minh họa rõ ràng.
+- [Understanding Deep Learning (Prince)](https://udlbook.github.io/udlbook/): chương về GAN, với các hình minh họa rõ ràng.

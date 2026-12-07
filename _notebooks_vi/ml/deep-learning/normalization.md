@@ -59,9 +59,9 @@ Hãy dựng một mạng ReLU rộng 512, sâu 10 lớp, điền trọng số b�
 
 Với thang đo nhỏ, mỗi lớp làm phương sai giảm một nửa: đến lớp 10, mọi giá trị dồn vào một gai nhọn tại 0 (độ lệch chuẩn 0.03). Với thang đo lớn, mỗi lớp làm phương sai tăng gấp đôi: đến lớp 10, độ lệch chuẩn khoảng 38 và gần như mọi giá trị đều nằm ngoài biểu đồ. Chỉ thang đo ở giữa giữ được phân phối như nhau ở mọi độ sâu.
 
-Gradient cũng hành xử y như vậy, vì lượt lan truyền ngược nhân với chính các ma trận trọng số đó (đã chuyển vị). Một mạng có activation biến mất thì gradient ở các lớp đầu cũng biến mất, còn một mạng có activation bùng nổ sẽ sinh ra inf và NaN. Cả hai đều không huấn luyện được. Phần còn lại của bài nói về hai công cụ ngăn chuyện này: chọn thang đo trọng số lúc bắt đầu (**khởi tạo**, initialization) và chuẩn hóa lại activation trong lúc huấn luyện (**chuẩn hóa**, normalization).
+Gradient cũng chịu cảnh y như vậy, vì lượt ngược (backward pass) nhân với chính các ma trận trọng số đó (đã chuyển vị). Một mạng có activation biến mất thì gradient ở các lớp đầu cũng biến mất, còn một mạng có activation bùng nổ sẽ sinh ra inf và NaN. Cả hai đều không huấn luyện được. Phần còn lại của bài nói về hai công cụ ngăn chặn chuyện này: chọn thang đo trọng số lúc bắt đầu (**khởi tạo**, initialization) và chuẩn hóa lại activation trong lúc huấn luyện (**chuẩn hóa**, normalization).
 
-Hình 2 vẽ cả hai lượt cho một mạng sâu hơn và hẹp hơn (50 lớp, mỗi lớp 100 nơ-ron ReLU, phương sai trọng số $$\sigma^2$$ cố định từ trước). Phương sai ở lượt xuôi thay đổi cùng một hệ số ở mọi lớp, nên trên thang log nó đi theo một đường thẳng. Lượt ngược sau đó tiếp nối xu hướng ấy theo cùng chiều: gradient đến được các lớp đầu lệch đi hàng chục bậc độ lớn, trừ khi $$\sigma^2 = 2/100 = 0.02$$, đúng giá trị của khởi tạo He.
+Hình 2 vẽ cả hai lượt cho một mạng sâu hơn và hẹp hơn (50 lớp, mỗi lớp 100 nơ-ron ReLU, phương sai trọng số $$\sigma^2$$ cố định từ trước). Phương sai ở lượt xuôi (forward pass) thay đổi cùng một hệ số ở mọi lớp, nên trên thang log nó đi theo một đường thẳng. Lượt ngược sau đó tiếp nối xu hướng ấy theo cùng chiều: gradient đến được các lớp đầu lệch đi hàng chục bậc độ lớn, trừ khi $$\sigma^2 = 2/100 = 0.02$$, đúng giá trị của khởi tạo He.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-variance-forward-backward.png" alt="Hai đồ thị với trục đứng thang log từ 10 mũ trừ 100 đến 10 mũ 100, trục ngang là lớp từ 0 đến 50. Trái, lượt xuôi: phương sai của các nơ-ron ẩn là các mũi tên thẳng từ lớp 0 đến 50 với phương sai trọng số 1.0, 0.1, 0.02, 0.01 và 0.001; phương sai lớn thì đi lên, nhỏ thì đi xuống, 0.02 nằm ngang. Phải, lượt ngược: phương sai gradient là các mũi tên chạy từ lớp 50 về lớp 0, mỗi mũi tên tiếp nối xu hướng của đường lượt xuôi tương ứng, và 0.02 vẫn nằm ngang." width="620" loading="lazy">
@@ -90,10 +90,10 @@ $$
 
 Đây là dòng mấu chốt. Phương sai đầu ra bằng số đầu vào (fan-in) $$n$$, nhân phương sai trọng số, nhân bình phương trung bình của đầu vào. Hàm kích hoạt quyết định thừa số cuối:
 
-- **tanh quanh 0** hành xử như hàm đồng nhất, nên $$\mathbb{E}[h^2] \approx \mathrm{Var}(z_{\text{prev}})$$ và hệ số mỗi lớp là $$n \sigma_w^2$$.
+- **tanh**: gần 0 nó gần như là hàm đồng nhất, nên $$\mathbb{E}[h^2] \approx \mathrm{Var}(z_{\text{prev}})$$ và hệ số mỗi lớp là $$n \sigma_w^2$$.
 - **ReLU** đưa nửa âm của một đầu vào đối xứng về 0, giữ lại một nửa mô-men bậc hai của nó: $$\mathbb{E}[h^2] = \tfrac12 \mathrm{Var}(z_{\text{prev}})$$, và hệ số là $$n \sigma_w^2 / 2$$.
 
-Sau $$L$$ lớp, phương sai được nhân với hệ số đó mũ $$L$$. Với ReLU và $$\sigma_w^2 = 1/n$$, hệ số là $$1/2$$, nên độ lệch chuẩn co lại $$\sqrt{1/2} \approx 0.707$$ lần mỗi lớp, còn khoảng $$0.707^9 \approx 0.044$$ giá trị ở lớp 1 sau chín lớp nữa (mô phỏng trong Hình 1 cho 0.034). Với $$\sigma_w^2 = 4/n$$, hệ số là 2 và độ lệch chuẩn tăng $$1.414$$ lần mỗi lớp.
+Sau $$L$$ lớp, phương sai được nhân với hệ số đó mũ $$L$$. Với ReLU và $$\sigma_w^2 = 1/n$$, hệ số là $$1/2$$, nên mỗi lớp nhân độ lệch chuẩn với $$\sqrt{1/2} \approx 0.707$$; sau chín lớp nữa nó chỉ còn khoảng $$0.707^9 \approx 0.044$$ lần giá trị ở lớp 1 (mô phỏng trong Hình 1 cho 0.034). Với $$\sigma_w^2 = 4/n$$, hệ số là 2 và độ lệch chuẩn tăng $$1.414$$ lần mỗi lớp.
 
 ## Khởi tạo Xavier và He {#xavier-and-he-initialization}
 Đặt hệ số đúng bằng 1, ta được hai cách khởi tạo chuẩn:
@@ -102,20 +102,20 @@ $$
 \text{Xavier/Glorot (tanh):} \quad \sigma_w^2 = \frac{1}{n_{\text{in}}}, \qquad \text{He/Kaiming (ReLU):} \quad \sigma_w^2 = \frac{2}{n_{\text{in}}} .
 $$
 
-Lượt **ngược** cho thêm một điều kiện thứ hai. Gradient theo $$h$$ là $$W^\top g$$, với $$g = \partial L / \partial z$$; mỗi phần tử của nó là một tổng trên $$n_{\text{out}}$$ đầu ra, nên cùng phép tính đó cho hệ số $$n_{\text{out}} \sigma_w^2$$ (nhân thêm $$\tfrac12$$ với ReLU, vì độ dốc của nó bằng 0 một nửa thời gian). Muốn lượt xuôi ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{in}}$$, muốn lượt ngược ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot và Bengio dung hòa bằng trung bình điều hòa, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, và đó là ý nghĩa của "khởi tạo Xavier" trong hầu hết các library. He và cộng sự chỉ ra rằng với ReLU, trong thực tế chỉ cần một trong hai điều kiện là đủ, vì trong một mạng điển hình $$n_{\text{in}}$$ và $$n_{\text{out}}$$ xấp xỉ nhau, và độ lệch chỉ là một hệ số hằng chứ không phải một hệ số cho mỗi lớp.
+Lượt **ngược** cho thêm một điều kiện thứ hai. Gradient theo $$h$$ là $$W^\top g$$, với $$g = \partial L / \partial z$$; mỗi phần tử của nó là một tổng trên $$n_{\text{out}}$$ đầu ra, nên cùng phép tính đó cho hệ số $$n_{\text{out}} \sigma_w^2$$ (nhân thêm $$\tfrac12$$ với ReLU, vì độ dốc của nó bằng 0 một nửa thời gian). Muốn lượt xuôi ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{in}}$$, muốn lượt ngược ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot và Bengio dung hòa bằng trung bình điều hòa, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, và đó là ý nghĩa của "khởi tạo Xavier" trong hầu hết các thư viện. He và cộng sự chỉ ra rằng với ReLU, trong thực tế chỉ cần một trong hai điều kiện là đủ, vì trong một mạng điển hình $$n_{\text{in}}$$ và $$n_{\text{out}}$$ xấp xỉ nhau, nên phần chênh lệch chỉ là một hằng số nhân chung, chứ không bị nhân lên qua từng lớp.
 
 Hai điểm thực hành:
 
 - **Phân phối đều hay Gauss không quan trọng**, chỉ phương sai là quan trọng. Phân phối đều trên $$[-a, a]$$ có phương sai $$a^2/3$$, nên He-uniform dùng $$a = \sqrt{6 / n_{\text{in}}}$$.
 - **Với phép tích chập**, fan-in là $$k^2 C_{\text{in}}$$, tức số trọng số mà mỗi đầu ra đọc vào ([[CNN]]).
 
-**Bias** bắt đầu từ 0. **Trọng số bằng 0** thì không được: mọi nơ-ron trong một lớp sẽ tính cùng một hàm và nhận cùng một gradient, nên chúng sẽ giống hệt nhau mãi mãi. Khởi tạo ngẫu nhiên là thứ phá vỡ sự đối xứng này, còn thang đo là thứ làm cho mạng huấn luyện được.
+**Bias** bắt đầu từ 0. **Trọng số bằng 0** thì không được: mọi nơ-ron trong một lớp sẽ tính cùng một hàm và nhận cùng một gradient, nên chúng sẽ giống hệt nhau mãi mãi. Khởi tạo ngẫu nhiên phá vỡ sự đối xứng này, còn thang đo phù hợp giúp mạng huấn luyện được.
 
 ### Khởi tạo trong Transformer {#initialization-in-transformers}
-Các mô hình ngôn ngữ lớn thường dùng một độ lệch chuẩn nhỏ cố định (GPT-2 dùng 0.02) thay vì một công thức theo fan-in, và dựa vào các lớp chuẩn hóa để giữ thang đo của những gì mỗi lớp con đọc vào. Chúng thêm một mẹo phụ thuộc độ sâu. Trong một mạng [[Residual Connections|residual]], luồng chính là tổng đầu ra của cả $$N$$ khối residual, nên lúc khởi tạo phương sai của nó tăng theo $$N$$. Vì vậy GPT-2 nhân trọng số của phép chiếu đầu ra trong mỗi khối với $$1/\sqrt{N}$$, giữ cho phương sai của tổng không phụ thuộc độ sâu. Một mẹo tương tự cho ResNet đặt hệ số thang đo cuối cùng $$\gamma$$ của mỗi nhánh residual bằng 0, để mọi khối khởi đầu như hàm đồng nhất.
+Các mô hình ngôn ngữ lớn thường dùng một độ lệch chuẩn nhỏ cố định (GPT-2 dùng 0.02) thay vì một công thức theo fan-in, và dựa vào các lớp chuẩn hóa để giữ thang đo của những gì mỗi lớp con đọc vào. Chúng thêm một mẹo phụ thuộc độ sâu. Trong một mạng [[Residual Connections|residual]], luồng residual (residual stream) là tổng đầu ra của cả $$N$$ khối residual, nên lúc khởi tạo phương sai của nó tăng theo $$N$$. Vì vậy GPT-2 nhân trọng số của phép chiếu đầu ra trong mỗi khối với $$1/\sqrt{N}$$, giữ cho phương sai của tổng không phụ thuộc độ sâu. Một mẹo tương tự cho ResNet là đặt hệ số thang đo cuối cùng $$\gamma$$ của mỗi nhánh residual bằng 0, để mọi khối khởi đầu như hàm đồng nhất.
 
 ## Batch normalization {#batch-normalization}
-Khởi tạo chỉ kiểm soát được bước 0. Khi trọng số thay đổi, thang đo của đầu vào mỗi lớp trôi đi, và mỗi lớp phải liên tục thích nghi với một phân phối đầu vào đang dịch chuyển. **Batch normalization** (Ioffe và Szegedy, 2015) chuẩn hóa lại activation ở mọi bước.
+Khởi tạo chỉ kiểm soát được bước 0. Khi trọng số thay đổi, thang đo của đầu vào mỗi lớp cũng trôi dần, và mỗi lớp phải liên tục thích nghi với một phân phối đầu vào đang thay đổi. **Batch normalization** (Ioffe và Szegedy, 2015) chuẩn hóa lại activation ở mọi bước.
 
 Với một đặc trưng (một nơ-ron ẩn, hoặc một kênh của phép tích chập), lấy các giá trị $$x_1, \dots, x_B$$ của nó trên $$B$$ ví dụ trong mini-batch (với tích chập thì lấy trên cả mọi vị trí không gian). Khi đó
 
@@ -127,17 +127,17 @@ $$
 \hat{x}_b = \frac{x_b - \mu}{\sqrt{\sigma^2 + \epsilon}}, \qquad y_b = \gamma \, \hat{x}_b + \beta .
 $$
 
-Ở đây $$\epsilon$$ (khoảng $$10^{-5}$$) để tránh chia cho 0, còn $$\gamma$$, $$\beta$$ được học riêng cho từng đặc trưng. Chúng có vai trò thật sự: chẳng hạn, ép mọi đặc trưng về kỳ vọng 0 và phương sai 1 sẽ giữ một hàm sigmoid phía sau luôn ở vùng giữa gần tuyến tính của nó. Với $$\gamma = \sigma$$ và $$\beta = \mu$$, lớp này có thể hoàn tác hoàn toàn việc chuẩn hóa, nên nó không mất gì về khả năng biểu diễn; điều thay đổi là giờ thang đo được điều khiển bởi hai tham số, thay vì bởi tác động chung của tất cả các lớp trước đó.
+Ở đây $$\epsilon$$ (khoảng $$10^{-5}$$) để tránh chia cho 0, còn $$\gamma$$, $$\beta$$ được học riêng cho từng đặc trưng. Chúng thật sự cần thiết: chẳng hạn, nếu ép mọi đặc trưng về kỳ vọng 0 và phương sai 1 thì một hàm sigmoid phía sau sẽ luôn bị giữ ở vùng giữa, gần như tuyến tính. Với $$\gamma = \sigma$$ và $$\beta = \mu$$, lớp này có thể hoàn tác hoàn toàn việc chuẩn hóa, nên nó không mất gì về khả năng biểu diễn; điều thay đổi là giờ thang đo do hai tham số quyết định, thay vì do tác động chung của tất cả các lớp trước đó.
 
 **Tính tay.** Một đặc trưng nhận các giá trị $$(2, 4, 6, 8)$$ trên một batch gồm 4 ví dụ. Kỳ vọng $$\mu = 5$$. Phương sai $$\sigma^2 = (9 + 1 + 1 + 9)/4 = 5$$, nên $$\sigma = 2.236$$. Sau chuẩn hóa: $$\hat{x} = (-1.342, -0.447, 0.447, 1.342)$$. Với $$\gamma = 2$$, $$\beta = 1$$, đầu ra là $$(-1.683, 0.106, 1.894, 3.683)$$: trung bình 1, độ lệch chuẩn 2, đúng như lớp đã chọn.
 
 ### Lúc huấn luyện và lúc đánh giá {#training-versus-evaluation}
-Lúc kiểm tra, có thể chỉ có một ví dụ duy nhất, và dự đoán cho nó không nên phụ thuộc vào những gì khác có trong batch. Vì vậy trong lúc huấn luyện, BatchNorm lưu **trung bình trượt** (running average) của $$\mu$$ và $$\sigma^2$$ (trong PyTorch, $$\text{running} \leftarrow 0.9 \cdot \text{running} + 0.1 \cdot \text{batch}$$) và dùng chúng, ở dạng cố định, khi đánh giá. Do đó lớp này hành xử khác nhau ở hai chế độ, và quên chuyển mô hình sang chế độ eval là một bug kinh điển: dự đoán thay đổi theo batch.
+Lúc test, có thể chỉ có một ví dụ duy nhất, và dự đoán cho nó không nên phụ thuộc vào những gì khác có trong batch. Vì vậy trong lúc huấn luyện, BatchNorm lưu **trung bình trượt** (running average) của $$\mu$$ và $$\sigma^2$$ (trong PyTorch, $$\text{running} \leftarrow 0.9 \cdot \text{running} + 0.1 \cdot \text{batch}$$) và dùng chúng, ở dạng cố định, khi đánh giá. Do đó lớp này chạy khác nhau ở hai chế độ, và quên chuyển mô hình sang chế độ eval là một bug kinh điển: dự đoán thay đổi theo batch.
 
-Sự phụ thuộc vào batch còn gây ra các vấn đề khác. Với batch nhỏ (2 đến 8 ảnh, chuyện thường gặp trong phát hiện vật thể, phân đoạn ảnh và các bài toán ảnh độ phân giải cao), thống kê của batch bị nhiễu và độ chính xác giảm. Đầu ra của mỗi ví dụ phụ thuộc vào các ví dụ khác trong cùng batch, điều này làm rò rỉ thông tin trong một số thiết lập (chẳng hạn học tương phản, contrastive learning) và làm phức tạp việc huấn luyện trên nhiều GPU, nơi mỗi thiết bị chỉ thấy một phần batch trừ khi thống kê được đồng bộ. Còn với các chuỗi có độ dài khác nhau, không rõ nên lấy trung bình trên cái gì.
+Sự phụ thuộc vào batch còn gây ra các vấn đề khác. Với batch nhỏ (2 đến 8 ảnh, chuyện thường gặp trong phát hiện vật thể, phân đoạn ảnh và các bài toán ảnh độ phân giải cao), thống kê của batch bị nhiễu và độ chính xác giảm. Đầu ra của mỗi ví dụ phụ thuộc vào các ví dụ khác trong cùng batch, điều này làm rò rỉ thông tin trong một số thiết lập (chẳng hạn contrastive learning) và làm phức tạp việc huấn luyện trên nhiều GPU, nơi mỗi thiết bị chỉ thấy một phần batch trừ khi thống kê được đồng bộ. Còn với các chuỗi có độ dài khác nhau, không rõ nên lấy trung bình trên cái gì.
 
 ### Vì sao nó có ích {#why-it-helps}
-Động lực ban đầu là giảm "dịch chuyển hiệp biến nội tại" (internal covariate shift), tức sự trôi dạt của phân phối đầu vào ở mỗi lớp. Các thí nghiệm sau này đặt nghi vấn liệu đó có phải cơ chế thật sự hay không; một cách giải thích khác được trích dẫn nhiều là BatchNorm làm mặt loss trơn hơn, nhờ đó learning rate lớn hơn vẫn ổn định. Có một tác dụng dễ chứng minh. Nhân các trọng số đi vào một lớp BatchNorm với một số $$a > 0$$ bất kỳ không thay đổi gì cả:
+Động lực ban đầu là giảm "internal covariate shift" (dịch chuyển hiệp biến nội tại), tức sự trôi dần của phân phối đầu vào ở mỗi lớp. Các thí nghiệm sau này đặt nghi vấn đó có phải là cơ chế thật sự hay không; một cách giải thích khác được trích dẫn nhiều là BatchNorm làm mặt loss trơn hơn, nhờ đó learning rate lớn hơn vẫn ổn định. Có một tác dụng chứng minh được dễ dàng. Nhân các trọng số đi vào một lớp BatchNorm với một số $$a > 0$$ bất kỳ không thay đổi gì cả:
 
 $$
 \mathrm{BN}(a W h) = \frac{a W h - a \mu}{a \sigma} = \mathrm{BN}(W h)
@@ -152,7 +152,7 @@ $$
 \mu = \frac{1}{d} \sum_{i=1}^{d} x_i, \qquad \sigma^2 = \frac{1}{d} \sum_{i=1}^{d} (x_i - \mu)^2, \qquad \mathrm{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta ,
 $$
 
-với $$\gamma, \beta \in \mathbb{R}^{d}$$ được học. Mỗi ví dụ được chuẩn hóa riêng, nên phép tính giống hệt nhau lúc huấn luyện và lúc đánh giá, chạy được với batch size 1, và xử lý độc lập từng vị trí của một chuỗi có độ dài thay đổi. Đó là lý do nó trở thành phép chuẩn hóa của [[RNN|mạng hồi quy]] và của [[Transformer]].
+với $$\gamma, \beta \in \mathbb{R}^{d}$$ được học. Mỗi ví dụ được chuẩn hóa riêng, nên phép tính giống hệt nhau lúc huấn luyện và lúc đánh giá, chạy được với batch size 1, và xử lý độc lập từng vị trí của một chuỗi có độ dài thay đổi. Đó là lý do nó trở thành phép chuẩn hóa chuẩn của [[RNN]] và [[Transformer]].
 
 **Tính tay.** $$x = (1, 2, 3, 6)$$, với $$\gamma = 1$$, $$\beta = 0$$ và $$\epsilon \approx 0$$:
 
@@ -161,7 +161,7 @@ với $$\gamma, \beta \in \mathbb{R}^{d}$$ được học. Mỗi ví dụ đư�
 3. Độ lệch chuẩn $$\sigma = \sqrt{3.5} = 1.871$$.
 4. Đầu ra: $$(-2, -1, 0, 3)/1.871 = (-1.069, -0.535, 0, 1.604)$$.
 
-Nhân $$x$$ với 10 thì đầu ra vẫn y nguyên: LayerNorm loại bỏ thang đo và độ dời của vector, chỉ giữ lại *hình dạng* của nó.
+Nhân $$x$$ với 10 thì đầu ra vẫn y nguyên: LayerNorm bỏ đi thang đo và độ dời của vector, chỉ giữ lại *hình dạng* của nó.
 
 ### RMSNorm {#rmsnorm}
 **RMSNorm** bỏ qua bước trừ trung bình và bước dịch chuyển:
@@ -170,7 +170,7 @@ $$
 \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
 $$
 
-Với $$x = (1, 2, 3, 6)$$: bình phương trung bình $$(1 + 4 + 9 + 36)/4 = 12.5$$, RMS $$3.536$$, đầu ra $$(0.283, 0.566, 0.849, 1.697)$$. Nó giữ nguyên trung bình (ở đây là dương) và chỉ cố định thang đo. Hóa ra việc đưa về tâm đóng góp không nhiều, và bỏ nó đi tiết kiệm được một phép rút gọn trên $$d$$ mỗi lần gọi. Llama và phần lớn các LLM hiện nay dùng RMSNorm.
+Với $$x = (1, 2, 3, 6)$$: bình phương trung bình $$(1 + 4 + 9 + 36)/4 = 12.5$$, RMS $$3.536$$, đầu ra $$(0.283, 0.566, 0.849, 1.697)$$. Nó giữ nguyên trung bình (ở đây là dương) và chỉ cố định thang đo. Hóa ra bước trừ trung bình không giúp được bao nhiêu, và bỏ nó đi tiết kiệm được một phép tính tổng (reduction) trên $$d$$ chiều mỗi lần gọi. Llama và phần lớn các LLM hiện nay dùng RMSNorm.
 
 ### Chuẩn hóa theo trục nào: tóm tắt {#which-axes-a-summary}
 Các biến thể chỉ khác nhau ở chỗ trung bình và phương sai được lấy trên những trục nào. Với activation có kích thước (batch $$B$$, kênh $$C$$, chiều cao, chiều rộng), hoặc (batch, token, đặc trưng) với dữ liệu chuỗi:
@@ -179,7 +179,7 @@ Các biến thể chỉ khác nhau ở chỗ trung bình và phương sai đư�
 |---|---|---|---|
 | BatchNorm | batch (và các vị trí không gian), cho từng kênh | có | CNN với batch lớn |
 | LayerNorm | mọi đặc trưng của một ví dụ (một token) | không | Transformer, RNN |
-| GroupNorm | các nhóm kênh (và không gian), cho từng ví dụ | không | CNN với batch nhỏ, U-Net trong mô hình khuếch tán |
+| GroupNorm | các nhóm kênh (và không gian), cho từng ví dụ | không | CNN với batch nhỏ, U-Net trong diffusion model |
 | RMSNorm | các đặc trưng của một token, không trừ trung bình | không | các LLM hiện đại |
 
 Hình 3 vẽ các lựa chọn này trên một tensor activation có trục batch, trục kênh và trục vị trí: các ô được tô màu là những ô được lấy trung bình chung với nhau để cho ra một giá trị trung bình và một phương sai.
@@ -191,16 +191,16 @@ Hình 3 vẽ các lựa chọn này trên một tensor activation có trục bat
 </figure>
 
 ## Gradient đi qua một lớp chuẩn hóa {#the-gradient-through-a-normalization-layer}
-Chuẩn hóa cũng thay đổi lượt lan truyền ngược, theo một cách đáng để xem qua một lần. Gọi $$\hat{x} = (x - \mu)/\sigma$$ trên $$d$$ tọa độ và $$g = \partial L / \partial \hat{x}$$ là gradient đi vào. Lấy đạo hàm qua cả $$\mu$$ và $$\sigma$$ (cả hai đều phụ thuộc vào mọi $$x_i$$) ta được
+Chuẩn hóa cũng thay đổi lượt ngược, theo một cách đáng xem qua một lần. Gọi $$\hat{x} = (x - \mu)/\sigma$$ trên $$d$$ tọa độ và $$g = \partial L / \partial \hat{x}$$ là gradient đi vào. Lấy đạo hàm qua cả $$\mu$$ và $$\sigma$$ (cả hai đều phụ thuộc vào mọi $$x_i$$) ta được
 
 $$
 \frac{\partial L}{\partial x} = \frac{1}{\sigma} \Big( g - \mathrm{mean}(g) \, \mathbf{1} - \mathrm{mean}(g \odot \hat{x}) \, \hat{x} \Big) .
 $$
 
-Hãy đọc từng số hạng. Thừa số $$1/\sigma$$ hoàn tác thang đo của đầu vào: một lớp có đầu vào lớn gấp 10 lần sẽ nhận gradient nhỏ đi 10 lần, đây là mặt lượt ngược của tính bất biến theo thang đo ở trên. Trừ đi $$\mathrm{mean}(g)$$ loại bỏ thành phần làm mọi tọa độ dịch chuyển cùng nhau, còn trừ đi số hạng $$\hat{x}$$ loại bỏ thành phần làm thay đổi thang đo của $$x$$; cả hai đều không thể thay đổi đầu ra, nên gradient không có thành phần nào theo các hướng đó. Các framework cài đặt đúng công thức này, và chính nó giữ cho thang đo của gradient ổn định khi đi ngược qua nhiều lớp đã chuẩn hóa.
+Hãy đọc từng số hạng. Thừa số $$1/\sigma$$ triệt tiêu thang đo của đầu vào: một lớp có đầu vào lớn gấp 10 lần sẽ nhận gradient nhỏ đi 10 lần; đây chính là tính bất biến theo thang đo ở trên, nhìn từ phía lượt ngược. Trừ đi $$\mathrm{mean}(g)$$ loại bỏ thành phần làm mọi tọa độ dịch chuyển cùng nhau, còn trừ đi số hạng $$\hat{x}$$ loại bỏ thành phần làm thay đổi thang đo của $$x$$; cả hai đều không thể làm thay đổi đầu ra, nên gradient không có thành phần nào theo các hướng đó. Các framework cài đặt đúng công thức này, và chính nó giữ cho thang đo của gradient ổn định khi đi ngược qua nhiều lớp đã chuẩn hóa.
 
 ## Đặt lớp chuẩn hóa ở đâu {#where-the-normalization-goes}
-Trong một khối CNN, thứ tự thường gặp là tích chập, BatchNorm, ReLU. Trong Transformer, thiết kế ban đầu chuẩn hóa *sau* khi cộng residual (post-norm); gần như mọi mô hình từ GPT-2 trở đi chỉ chuẩn hóa đầu vào của mỗi lớp con (pre-norm), giúp đường residual không bị chuẩn hóa chen vào và làm các chồng lớp sâu ổn định. Sự khác biệt này chỉ có ý nghĩa khi xét cùng với [[Residual Connections]], và bài [[Transformer]] so sánh hai cách này.
+Trong một khối CNN, thứ tự thường gặp là tích chập, BatchNorm, ReLU. Trong Transformer, thiết kế ban đầu chuẩn hóa *sau* khi cộng residual (post-norm); gần như mọi mô hình từ GPT-2 trở đi chỉ chuẩn hóa đầu vào của mỗi lớp con (pre-norm), để đường residual không bị phép chuẩn hóa nào chen vào, nhờ đó các mạng rất sâu huấn luyện ổn định. Sự khác biệt này chỉ có ý nghĩa khi xét cùng với [[Residual Connections]], và bài [[Transformer]] so sánh hai cách này.
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 2: Setting up the Data and the Loss", các phần về khởi tạo trọng số và batch normalization.

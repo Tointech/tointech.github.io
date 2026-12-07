@@ -98,11 +98,11 @@ $$
 
 ### Đọc ECE cho cẩn thận {#reading-ece-with-care}
 
-ECE là một ước lượng, và là một ước lượng có độ chệch. Khi mỗi bin có ít mẫu, $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ vẫn dương ngay cả với một mô hình được hiệu chuẩn hoàn hảo, vì nhiễu lấy mẫu trong $$\mathrm{acc}_b$$ không bao giờ triệt tiêu về không khi nằm trong dấu giá trị tuyệt đối. Giá trị của nó còn phụ thuộc vào số lượng và vị trí các bin, và các bin cùng khối lượng (mỗi bin chứa cùng số dự đoán) thường cho con số khác với các bin cùng độ rộng. ECE bỏ qua mọi thứ ngoài nhãn cao nhất. Vì vậy hãy báo cáo chính biểu đồ độ tin cậy, số bin, và kèm theo một quy tắc chấm điểm chuẩn tắc (proper scoring rule): **negative log-likelihood** hoặc **Brier score**, những đại lượng đạt cực tiểu kỳ vọng tại đúng các xác suất thật, nên thưởng cho cả hiệu chuẩn lẫn độ sắc nét cùng một lúc ([[Evaluation Metrics]]). Và chỉ so sánh ECE giữa các mô hình được đánh giá trên cùng một tập test với cùng cách chia bin.
+ECE là một ước lượng, và là một ước lượng có độ chệch. Khi mỗi bin có ít mẫu, $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ vẫn dương ngay cả với một mô hình được hiệu chuẩn hoàn hảo, vì nhiễu lấy mẫu trong $$\mathrm{acc}_b$$ không bao giờ triệt tiêu về không khi nằm trong dấu giá trị tuyệt đối. Giá trị của nó còn phụ thuộc vào số lượng và vị trí các bin, và các bin cùng khối lượng (mỗi bin chứa cùng số dự đoán) thường cho con số khác với các bin cùng độ rộng. ECE bỏ qua mọi thứ ngoài nhãn cao nhất. Vì vậy hãy báo cáo chính biểu đồ độ tin cậy, số bin, và kèm theo một quy tắc chấm điểm chuẩn tắc (proper scoring rule): **negative log-likelihood** hoặc **Brier score**, những đại lượng đạt cực tiểu kỳ vọng tại đúng các xác suất thật, nên thưởng cho cả hiệu chuẩn lẫn độ sắc nét (sharpness) cùng một lúc ([[Evaluation Metrics]]). Và chỉ so sánh ECE giữa các mô hình được đánh giá trên cùng một tập test với cùng cách chia bin.
 
 ## Vì sao các mạng hiện đại quá tự tin {#why-modern-networks-are-overconfident}
 
-Guo và cộng sự (2017) chỉ ra rằng các mạng sâu thời ResNet được hiệu chuẩn tệ hơn nhiều so với các mạng cũ, nhỏ hơn và có accuracy thấp hơn, và hầu như luôn lệch về phía quá tự tin. Cơ chế này bắt nguồn từ cross-entropy loss. Khi một mẫu huấn luyện đã được phân loại đúng, loss $$-\log \hat p_y$$ của nó vẫn có thể giảm tiếp bằng cách đẩy $$\hat p_y$$ lại gần 1 hơn, mà theo [[Softmax]] thì điều đó có nghĩa là nới rộng khoảng cách giữa các logit. Không gì ngăn việc này ngoài chính quy hóa (regularization), nên khi đủ năng lực và huấn luyện đủ lâu, mạng sẽ kéo NLL trên tập huấn luyện về gần không bằng cách thổi phồng logit. Accuracy trên tập validation có thể tiếp tục tăng trong khi NLL trên tập validation lại xấu đi: mô hình xếp hạng tốt hơn nhưng phát biểu thứ hạng của mình với quá nhiều chắc chắn. Guo và cộng sự nhận thấy mạng sâu hơn và rộng hơn, batch normalization và weight decay ít hơn đều làm hiệu chuẩn tệ đi.
+Guo và cộng sự (2017) chỉ ra rằng các mạng sâu thời ResNet được hiệu chuẩn tệ hơn nhiều so với các mạng cũ, nhỏ hơn và có accuracy thấp hơn, và hầu như luôn lệch về phía quá tự tin. Cơ chế này bắt nguồn từ cross-entropy loss. Khi một mẫu huấn luyện đã được phân loại đúng, loss $$-\log \hat p_y$$ của nó vẫn có thể giảm tiếp bằng cách đẩy $$\hat p_y$$ lại gần 1 hơn, mà theo [[Softmax]] thì điều đó có nghĩa là nới rộng khoảng cách giữa các logit. Không gì ngăn việc này ngoài chính quy hóa (regularization), nên khi đủ năng lực và huấn luyện đủ lâu, mạng sẽ kéo NLL trên tập huấn luyện về gần không bằng cách thổi phồng logit. Accuracy trên tập validation có thể tiếp tục tăng trong khi NLL trên tập validation lại xấu đi: mô hình xếp hạng tốt hơn nhưng lại quá chắc chắn về thứ hạng đó. Guo và cộng sự nhận thấy mạng sâu hơn và rộng hơn, batch normalization và weight decay ít hơn đều làm hiệu chuẩn tệ đi.
 
 Hình 2 cho thấy hiệu ứng này trong dữ liệu của họ.
 
@@ -172,8 +172,8 @@ Tất cả các phương pháp này đều được khớp trên một phân ph�
 
 Hiệu chuẩn hỏi xem các con số độ tự tin có trung thực khi tính trung bình hay không. Một câu hỏi khác là *vì sao* mô hình không chắc chắn trên một đầu vào cụ thể. Có hai nguồn đáng tách riêng.
 
-- **Độ bất định ngẫu nhiên (aleatoric uncertainty)** là nhiễu nằm ngay trong dữ liệu: một ca ranh giới mà các chuyên gia còn bất đồng, một bức ảnh bị mờ. Thêm dữ liệu huấn luyện cũng không loại bỏ được nó.
-- **Độ bất định nhận thức (epistemic uncertainty)** là sự thiếu hiểu biết của mô hình: đầu vào khác hẳn mọi thứ trong tập huấn luyện (một máy ảnh mới, một phân lớp hiếm gặp), nên có nhiều bộ tham số khớp dữ liệu huấn luyện tốt như nhau nhưng lại bất đồng ở đây. Thêm dữ liệu thuộc loại này sẽ làm nó giảm.
+- **Aleatoric uncertainty** (độ bất định ngẫu nhiên) là nhiễu nằm ngay trong dữ liệu: một ca ranh giới mà các chuyên gia còn bất đồng, một bức ảnh bị mờ. Thêm dữ liệu huấn luyện cũng không loại bỏ được nó.
+- **Epistemic uncertainty** (độ bất định nhận thức) là sự thiếu hiểu biết của mô hình: đầu vào khác hẳn mọi thứ trong tập huấn luyện (một máy ảnh mới, một phân lớp hiếm gặp), nên có nhiều bộ tham số khớp dữ liệu huấn luyện tốt như nhau nhưng lại bất đồng ở đây. Thêm dữ liệu thuộc loại này sẽ làm nó giảm.
 
 Sự phân biệt này quyết định việc cần làm: ca aleatoric có thể cần ý kiến của chuyên gia thứ hai, còn ca epistemic cần thêm dữ liệu hoặc nên được gắn cờ là nằm ngoài phân phối (out of distribution).
 
@@ -203,7 +203,7 @@ Số hạng thứ nhất là mức bất định trung bình của từng thành
 
 Cả hai đều cho ra các dự đoán thành viên cần thiết cho phép phân rã ở trên. Các điểm số rẻ hơn từ một mô hình đơn lẻ, như xác suất softmax lớn nhất hay entropy của $$\hat p$$, là baseline tốt để gắn cờ lỗi nhưng không tách được hai loại độ bất định.
 
-Hình 3 cho thấy sự bất đồng giữa các thành viên trông ra sao trong một bài toán hồi quy, nơi độ bất định epistemic dễ thấy: bên trong miền dữ liệu huấn luyện, các thành viên đồng ý với nhau; bên ngoài, chúng xòe ra.
+Hình 3 cho thấy sự bất đồng giữa các thành viên trông ra sao trong một bài toán hồi quy, nơi độ bất định epistemic dễ thấy: bên trong miền dữ liệu huấn luyện, các thành viên đồng ý với nhau; bên ngoài, chúng tản ra.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-mc-dropout-extrapolation.png" alt="Hai đồ thị đường xếp chồng của một chuỗi thời gian đã chuẩn hóa, x từ khoảng -1.7 đến 3.7, với một đường thẳng đứng nét đứt màu xanh ở x khoảng 1.7 đánh dấu nơi dữ liệu huấn luyện kết thúc. Ở cả hai, chuỗi quan sát màu đỏ và dự đoán màu xanh của mô hình dao động cùng nhau ở bên trái đường này. Trên (a): ở bên phải, dự đoán của một mạng đơn lẻ tiếp tục thành một đường phẳng không có dải bất định, cho tới một điểm x-star được đánh dấu bằng đường nét đứt màu đỏ. Dưới (b): ở bên phải, giá trị trung bình dự đoán tăng chậm trong khi các dải tô màu xanh mở rộng đều, đạt từ khoảng -20 đến 20 ở mép phải." width="640" loading="lazy">
@@ -254,7 +254,7 @@ Các điểm trùng nhau chỉ làm sự kiện này dễ xảy ra hơn, nên c�
 
 ### Điều mà bảo đảm không nói tới {#what-the-guarantee-does-not-say}
 
-Bảo đảm này là **biên (marginal)**: tính trung bình trên các đầu vào ngẫu nhiên và trên cách rút tập hiệu chuẩn. Nó không hứa độ phủ 90% cho từng nhóm con, từng cơ sở hay từng đầu vào khó; độ phủ có thể là 99% trên các ca dễ và 60% trên một phân lớp hiếm. Hiệu chuẩn riêng trong từng nhóm (một $$\hat q$$ cho mỗi lớp hoặc mỗi cơ sở) khôi phục độ phủ trong từng nhóm, đổi lại cần nhiều dữ liệu hiệu chuẩn hơn. Cách chọn điểm số cũng quan trọng: điểm số đơn giản ở trên có xu hướng cho tập nhỏ với đầu vào dễ và phủ thiếu với đầu vào khó; **adaptive prediction sets** dùng khối xác suất tích lũy của các lớp đã sắp xếp và cho ra những tập thích ứng tốt hơn với độ khó của đầu vào. Quan trọng nhất, tính khả hoán bị phá vỡ dưới [[Distribution Shift]]: một $$\hat q$$ được hiệu chuẩn ở một cơ sở không mang bảo đảm nào ở cơ sở khác. Hiệu chuẩn lại, chỉ cần với một mẫu có nhãn khiêm tốn từ cơ sở mới, sẽ khôi phục bảo đảm, và đã có các phiên bản có trọng số cho trường hợp covariate shift đã biết.
+Đây là bảo đảm **biên (marginal)**: tính trung bình trên các đầu vào ngẫu nhiên và trên cách rút tập hiệu chuẩn. Nó không hứa độ phủ 90% cho từng nhóm con, từng cơ sở hay từng đầu vào khó; độ phủ có thể là 99% trên các ca dễ và 60% trên một phân lớp hiếm. Hiệu chuẩn riêng trong từng nhóm (một $$\hat q$$ cho mỗi lớp hoặc mỗi cơ sở) khôi phục độ phủ trong từng nhóm, đổi lại cần nhiều dữ liệu hiệu chuẩn hơn. Cách chọn điểm số cũng quan trọng: điểm số đơn giản ở trên có xu hướng cho tập nhỏ với đầu vào dễ và phủ thiếu với đầu vào khó; **adaptive prediction sets** dùng tổng xác suất tích lũy của các lớp đã sắp xếp và cho ra những tập thích ứng tốt hơn với độ khó của đầu vào. Quan trọng nhất, tính khả hoán bị phá vỡ dưới [[Distribution Shift]]: một $$\hat q$$ được hiệu chuẩn ở một cơ sở không mang bảo đảm nào ở cơ sở khác. Hiệu chuẩn lại với một lượng nhỏ mẫu có nhãn từ cơ sở mới là đủ để khôi phục bảo đảm, và đã có các phiên bản có trọng số cho trường hợp covariate shift đã biết.
 
 ## Dự đoán có chọn lọc: biết khi nào nên từ chối trả lời {#selective-prediction-knowing-when-to-abstain}
 
@@ -263,7 +263,7 @@ Trong các ứng dụng có rủi ro cao (sàng lọc y khoa, kiểm duyệt n�
 - **độ phủ (coverage)**, tỉ lệ đầu vào mà mô hình trả lời;
 - **rủi ro có chọn lọc (selective risk)**, tỉ lệ lỗi trên các đầu vào mà mô hình trả lời.
 
-Quét $$\tau$$ sẽ vẽ ra một **đường cong rủi ro–độ phủ (risk-coverage curve)**; diện tích dưới nó (AURC) tóm tắt điểm tự tin xếp các lỗi xuống cuối tốt đến đâu. Ví dụ: một mô hình có accuracy tổng thể 90%, nhưng 20% ca kém tự tin nhất chỉ đúng 60%. Từ chối trả lời 20% ca đó, ta còn lại 80% số ca với accuracy
+Quét $$\tau$$ sẽ vẽ ra một **đường cong rủi ro–độ phủ (risk-coverage curve)**; diện tích dưới nó (AURC) cho biết điểm tự tin đẩy các lỗi xuống cuối danh sách tốt đến mức nào. Ví dụ: một mô hình có accuracy tổng thể 90%, nhưng 20% ca kém tự tin nhất chỉ đúng 60%. Từ chối trả lời 20% ca đó, ta còn lại 80% số ca với accuracy
 
 $$
 \frac{0.90 - 0.2 \cdot 0.60}{0.8} = \frac{0.78}{0.8} = 0.975 .

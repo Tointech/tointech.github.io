@@ -5,15 +5,15 @@ updated: 2026-12-07
 order: 4
 tags: [deep-learning, nlp]
 ---
-> **Vì sao quan trọng?** Nghĩa của một từ phụ thuộc vào các từ khác, có khi ở rất xa: trong câu "the animal didn't cross the street because it was too tired" (con vật không băng qua đường vì nó quá mệt), *it* chỉ *animal*. Attention cho phép mỗi token nhìn thẳng vào mọi token khác và lấy thông tin từ những token liên quan, với trọng số học được từ dữ liệu. Nó đã thay thế cơ chế nhớ từng bước của [[RNN|mạng hồi quy]] và là phép toán cốt lõi của [[Transformer]].
+> **Vì sao quan trọng?** Nghĩa của một từ phụ thuộc vào các từ khác, có khi ở rất xa: trong câu "the animal didn't cross the street because it was too tired" (con vật không băng qua đường vì nó quá mệt), *it* chỉ *animal*. Attention cho phép mỗi token nhìn thẳng vào mọi token khác và lấy thông tin từ những token liên quan, với trọng số học được từ dữ liệu. Nó đã thay thế cách nhớ từng bước của [[RNN]] và là phép toán cốt lõi của [[Transformer]].
 
 **Cần biết trước:** [[Dot Product]] · [[Matrices]] · [[Softmax]] · [[Embeddings]] · [[RNN]]<br>**Đọc tiếp:** [[Positional Encoding]] · [[Transformer]] · [[Language Models]] · [[KV Cache]] · [[Interpretability]]
 {: .nb-path}
 
 ## Tra từ điển "mềm" {#a-soft-dictionary-lookup}
-Hãy hình dung attention như một phép **tra từ điển mềm**. Mỗi token công bố một **key** ("tôi chứa gì") và một **value** ("tôi sẽ trao gì nếu bạn chọn tôi"). Token nào cần thông tin thì gửi đi một **query** ("tôi đang tìm gì"). Query được so với từng key bằng tích vô hướng (dot product); khớp càng tốt thì điểm càng cao. Một cuốn từ điển thật chỉ trả về mục khớp nhất. Attention thì khác: nó lấy *trung bình* có trọng số của tất cả các value, với trọng số là [[Softmax]] của các điểm.
+Hãy hình dung attention như một phép **tra từ điển mềm**. Mỗi token đưa ra một **key** ("tôi chứa gì") và một **value** ("tôi sẽ trao gì nếu bạn chọn tôi"). Token nào cần thông tin thì gửi đi một **query** ("tôi đang tìm gì"). Query được so với từng key bằng tích vô hướng (dot product); khớp càng tốt thì điểm càng cao. Một cuốn từ điển thật chỉ trả về mục khớp nhất. Attention thì khác: nó lấy *trung bình* có trọng số của tất cả các value, với trọng số là [[Softmax]] của các điểm.
 
-Vì vậy, biểu diễn mới của *it* chủ yếu là value của *animal*, cộng thêm một chút của mọi token khác. Trọng số là hàm trơn theo query và key, nên toàn bộ phép tính khả vi và mạng có thể tự học xem cần tìm gì.
+Vì vậy, biểu diễn mới của *it* chủ yếu là value của *animal*, cộng thêm một chút của mọi token khác. Trọng số là hàm trơn theo query và key, nên cả phép tính đều khả vi và mạng có thể tự học xem cần tìm gì.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Minh họa attention cho câu 'The animal didn't cross the street because it was too tired', tách thành các mảnh từ và liệt kê hai lần. Các đường nối token 'it' ở cột bên phải với mọi token ở cột bên trái; màu đậm nhất ở 'The' và 'animal', nhạt hơn ở các token còn lại." width="400" loading="lazy">
@@ -126,9 +126,9 @@ Cách ổn định này cho cùng một hàng với "sat": trừ đi giá trị 
 ## Vì sao phải tách query, key và value {#why-separate-queries-keys-and-values}
 Sao không so sánh trực tiếp các vector token, với điểm $$x_i^\top x_j$$ và đầu ra $$\sum_j \alpha_{ij} x_j$$? Có ba vấn đề.
 
-- **Điểm sẽ đối xứng.** $$x_i^\top x_j = x_j^\top x_i$$, nên "động từ tìm chủ ngữ của nó" sẽ mạnh đúng bằng "chủ ngữ tìm động từ của nó". Trong khi đó, quan hệ trong ngôn ngữ có chiều.
-- **Mỗi token chủ yếu sẽ chỉ thấy chính nó.** Theo bất đẳng thức Cauchy–Schwarz, $$x_i^\top x_j \le \lVert x_i \rVert \lVert x_j \rVert$$; nếu các vector có chuẩn (norm) gần bằng nhau thì điểm lớn nhất ở hàng $$i$$ là $$x_i^\top x_i$$.
-- **Một vector phải làm ba việc:** mô tả token đang tìm gì, token có thể được so khớp theo tiêu chí gì, và token trao đi thông tin gì.
+- **Điểm sẽ đối xứng.** $$x_i^\top x_j = x_j^\top x_i$$, nên "động từ tìm chủ ngữ của nó" sẽ mạnh đúng bằng "chủ ngữ tìm động từ của nó". Trong khi đó, quan hệ trong ngôn ngữ có hướng.
+- **Mỗi token sẽ chủ yếu nhìn vào chính nó.** Theo bất đẳng thức Cauchy–Schwarz, $$x_i^\top x_j \le \lVert x_i \rVert \lVert x_j \rVert$$; nếu các vector có chuẩn (norm) gần bằng nhau thì điểm lớn nhất ở hàng $$i$$ là $$x_i^\top x_i$$.
+- **Một vector phải làm ba việc:** mô tả token đang tìm gì, token được so khớp theo tiêu chí gì, và token trao đi thông tin gì.
 
 Khi có các phép chiếu, điểm trở thành
 
@@ -136,10 +136,10 @@ $$
 q_i^\top k_j = x_i^\top \, W_Q W_K^\top \, x_j ,
 $$
 
-tức một dạng song tuyến tính học được, với ma trận $$W_Q W_K^\top$$ (kích thước $$d \times d$$, hạng không quá $$d_k$$). Dạng này không cần đối xứng, và có thể bỏ qua phần lớn đặc trưng: chẳng hạn một head có thể so khớp các token chỉ dựa trên những đặc trưng kiểu "là danh từ". Sau đó, phép chiếu value $$W_V$$ quyết định thông tin nào được *gửi đi*, và thông tin đó có thể khác với thứ đã được dùng để *so khớp*. Vì hạng không quá $$d_k$$, mỗi head so sánh các token trong một không gian con nhỏ $$d_k$$ chiều; nhờ vậy mới có thể dùng nhiều head rẻ (xem bên dưới).
+tức một dạng song tuyến tính học được, với ma trận $$W_Q W_K^\top$$ (kích thước $$d \times d$$, hạng không quá $$d_k$$). Dạng này không cần đối xứng, và có thể bỏ qua phần lớn đặc trưng: chẳng hạn một head có thể so khớp các token chỉ dựa trên những đặc trưng kiểu "là danh từ". Sau đó, phép chiếu value $$W_V$$ quyết định thông tin nào được *gửi đi*, và thông tin đó có thể khác với thứ đã được dùng để *so khớp*. Vì hạng không quá $$d_k$$, mỗi head so sánh các token trong một không gian con nhỏ $$d_k$$ chiều; nhờ vậy mới dùng được nhiều head nhỏ và rẻ (xem bên dưới).
 
 ## Vì sao chia cho √d_k {#why-divide-by-d_k}
-Xét một điểm trước khi chia tỉ lệ, lúc khởi tạo. Giả sử các thành phần $$q_1, \dots, q_{d_k}$$ và $$k_1, \dots, k_{d_k}$$ độc lập, có kỳ vọng 0 và phương sai 1 (đầu vào đã chuẩn hóa và trọng số được khởi tạo đúng tỉ lệ thì điều này gần đúng). Điểm là tổng của $$d_k$$ tích:
+Xét một điểm trước khi chia tỉ lệ, lúc khởi tạo. Giả sử các thành phần $$q_1, \dots, q_{d_k}$$ và $$k_1, \dots, k_{d_k}$$ độc lập, có kỳ vọng 0 và phương sai 1 (điều này gần đúng khi đầu vào đã được chuẩn hóa và trọng số được khởi tạo đúng thang đo). Điểm là tổng của $$d_k$$ tích:
 
 $$
 q^\top k = \sum_{m=1}^{d_k} q_m k_m .
@@ -159,13 +159,13 @@ $$
 
 Chia cho $$\sqrt{d_k}$$ cho ta $$\mathrm{Var}(q^\top k / \sqrt{d_k}) = d_k / d_k = 1$$, bất kể kích thước head là bao nhiêu.
 
-**Nếu không chia thì sao.** Với $$d_k = 64$$, điểm thô có độ lệch chuẩn là 8. Khi đó hai key cách nhau một độ lệch chuẩn sẽ có trọng số chênh nhau $$e^8 \approx 2981$$ lần, nên softmax gần như one-hot: với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia, so với 0.32 nếu có chia (theo một mô phỏng nhanh). Một softmax gần one-hot cũng ngừng học. Đạo hàm của nó là
+**Nếu không chia thì sao.** Với $$d_k = 64$$, điểm thô có độ lệch chuẩn là 8. Khi đó hai key cách nhau một độ lệch chuẩn sẽ có trọng số chênh nhau $$e^8 \approx 2981$$ lần, nên softmax gần như one-hot: với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia, so với 0.32 nếu có chia (theo một mô phỏng nhanh). Softmax gần one-hot còn làm việc học dừng lại. Đạo hàm của nó là
 
 $$
 \frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) ,
 $$
 
-và khi một $$\alpha$$ gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho $$\sqrt{d_k}$$ cũng giống như chạy softmax ở nhiệt độ $$\sqrt{d_k}$$, được chọn sao cho nhiệt độ tăng theo độ trải của các điểm.
+và khi một $$\alpha$$ gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho $$\sqrt{d_k}$$ cũng giống như chạy softmax ở nhiệt độ (temperature) $$\sqrt{d_k}$$, được chọn sao cho nhiệt độ tăng theo độ trải rộng của các điểm.
 
 ## Causal mask {#causal-masking}
 Trong mô hình ngôn ngữ, token $$i$$ không được nhìn thấy các token tương lai. *Causal mask* (mặt nạ nhân quả) đặt $$s_{ij} = -\infty$$ với $$j > i$$ trước softmax. Nhờ vậy các trọng số đó bằng đúng 0, và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được. Hãy che *điểm*, không che trọng số: nếu gán trọng số bằng 0 sau softmax thì tổng mỗi hàng sẽ không còn bằng 1.
@@ -197,7 +197,7 @@ Bài báo Transformer gốc vẽ cùng phép tính này thành hai phần (Hình
 <span class="nb-credit">Nguồn: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 2.</span></figcaption>
 </figure>
 
-**Các head học được gì.** Nghiên cứu trên các mô hình đã huấn luyện tìm thấy những mẫu dễ nhận ra: head nhìn vào *token ngay trước*; head nối các từ có quan hệ cú pháp (động từ với tân ngữ, mạo từ với danh từ); head đồng tham chiếu ("it" → "animal"); và *induction head*, loại head tìm lần xuất hiện trước đó của token hiện tại rồi chép lại token đi sau nó (… A B … A → đoán B), một cơ chế đứng sau [[In-Context Learning]]. Nhiều head không "sạch sẽ" như vậy, và thường có thể bỏ đi một phần đáng kể số head sau khi huấn luyện mà chất lượng giảm không nhiều. Dù vậy, hãy thận trọng với những câu chuyện kiểu này: một bản đồ attention chỉ cho biết thông tin được trộn từ đâu trong một lớp, chứ không giải thích vì sao mô hình đưa ra dự đoán đó.
+**Các head học được gì.** Nghiên cứu trên các mô hình đã huấn luyện tìm thấy những mẫu dễ nhận ra: head nhìn vào *token ngay trước*; head nối các từ có quan hệ cú pháp (động từ với tân ngữ, mạo từ với danh từ); head xử lý đồng tham chiếu (coreference: "it" → "animal"); và *induction head*, loại head tìm lần xuất hiện trước đó của token hiện tại rồi chép lại token đi sau nó (… A B … A → đoán B), một cơ chế đứng sau [[In-Context Learning]]. Nhiều head không rõ ràng được như vậy, và thường có thể bỏ đi một phần đáng kể số head sau khi huấn luyện mà chất lượng giảm không nhiều. Dù vậy, hãy thận trọng với những câu chuyện kiểu này: một bản đồ attention chỉ cho biết thông tin được trộn từ đâu trong một lớp, chứ không giải thích vì sao mô hình đưa ra dự đoán đó.
 
 ## Cross-attention {#cross-attention}
 Không có gì bắt buộc query và key phải đến từ cùng một chuỗi. Trong **cross-attention**, query đến từ chuỗi đang được tạo, $$X \in \mathbb{R}^{n \times d}$$, còn key và value đến từ một chuỗi khác, $$Z \in \mathbb{R}^{m \times d}$$:
@@ -206,11 +206,11 @@ $$
 Q = X W_Q, \qquad K = Z W_K, \qquad V = Z W_V, \qquad \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) \in \mathbb{R}^{n \times m} .
 $$
 
-Mỗi token trong $$n$$ token đọc từ $$m$$ token nguồn; không cần causal mask vì chuỗi nguồn đã biết trọn vẹn. Self-attention là trường hợp đặc biệt $$Z = X$$. Cross-attention là cách decoder của mô hình dịch đọc câu nguồn đã được mã hóa ([[Transformer]], kiến trúc encoder–decoder), là cách prompt văn bản điều khiển [[Diffusion Models]] (đặc trưng ảnh làm query trên các token văn bản), và là cách một số [[Vision-Language Models]] cho token văn bản đọc đặc trưng ảnh.
+Mỗi token trong $$n$$ token đọc từ $$m$$ token nguồn; không cần causal mask vì chuỗi nguồn đã biết trọn vẹn. Self-attention là trường hợp đặc biệt $$Z = X$$. Cross-attention là cách decoder của mô hình dịch đọc câu nguồn đã qua encoder ([[Transformer]], kiến trúc encoder–decoder), là cách prompt văn bản điều khiển [[Diffusion Models]] (đặc trưng ảnh làm query trên các token văn bản), và là cách một số [[Vision-Language Models]] cho token văn bản đọc đặc trưng ảnh.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Ma trận thang xám, phía trên là các từ tiếng Anh 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;', bên cạnh là các từ tiếng Pháp 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;'. Các ô sáng chủ yếu nằm dọc đường chéo, trừ một khối nơi 'zone économique européenne' nối với 'European Economic Area' theo thứ tự ngược lại." width="420" loading="lazy">
-<figcaption>Hình 5. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Mô hình không hề được dạy sự gióng hàng này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng điểm cộng tính chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.)
+<figcaption>Hình 5. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Không ai dạy mô hình cách gióng hàng (alignment) này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng additive attention (điểm tính bằng phép cộng) chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.)
 <span class="nb-credit">Nguồn: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
@@ -227,7 +227,7 @@ trong đó $$h_{kv}$$ là số head key/value. Ở mỗi bước sinh, toàn b�
 - **Multi-query attention (MQA):** cả $$h$$ head query dùng chung *một* head key và một head value, $$h_{kv} = 1$$. Cache nhỏ đi $$h$$ lần, đổi lại chất lượng giảm đôi chút.
 - **Grouped-query attention (GQA):** các head query được chia thành $$g$$ nhóm, mỗi nhóm dùng chung một head key/value, $$h_{kv} = g$$. Đây là phương án nằm giữa hai cách trên ($$g = h$$ là MHA, $$g = 1$$ là MQA) và giữ chất lượng gần với MHA.
 
-Mỗi head query vẫn tự tính điểm và trọng số của riêng nó; nó chỉ đọc key và value dùng chung thông qua query của mình. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ byte (320 KB) cho mỗi token, tức 1.25 GB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GB mỗi chuỗi. GQA cũng thu nhỏ $$W_K$$ và $$W_V$$ xuống còn $$d \times g d_k$$.
+Mỗi head query vẫn tự tính điểm và trọng số của riêng nó bằng query của mình; nó chỉ dùng chung key và value với các head khác trong nhóm. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn $$2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$$ byte (320 KB) cho mỗi token, tức 1.25 GB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GB mỗi chuỗi. GQA cũng thu nhỏ $$W_K$$ và $$W_V$$ xuống còn $$d \times g d_k$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":80,"kv_heads":8,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div>

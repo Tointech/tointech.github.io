@@ -6,7 +6,7 @@ order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
 ---
-> **Vì sao quan trọng?** Các mô hình tuyến tính như [[Logistic Regression]] chỉ có thể vẽ ranh giới quyết định thẳng trên những đặc trưng mà bạn đưa cho chúng. Một mạng nơ-ron xếp chồng các ánh xạ tuyến tính, xen giữa là những hàm phi tuyến đơn giản, nhờ đó nó *tự học lấy đặc trưng* từ dữ liệu. Chỉ một ý tưởng này, được huấn luyện bằng [[Gradient Descent]], là nền tảng của các mô hình ảnh, mô hình giọng nói và mô hình ngôn ngữ lớn.
+> **Vì sao quan trọng?** Các mô hình tuyến tính như [[Logistic Regression]] chỉ vẽ được ranh giới quyết định thẳng trên những đặc trưng bạn đưa cho chúng. Một mạng nơ-ron xếp chồng các ánh xạ tuyến tính, xen giữa là những hàm phi tuyến đơn giản, nhờ đó nó *tự học lấy đặc trưng* từ dữ liệu. Chỉ một ý tưởng này, huấn luyện bằng [[Gradient Descent]], là nền tảng của các mô hình ảnh, mô hình giọng nói và mô hình ngôn ngữ lớn.
 
 **Cần biết trước:** [[Matrices]] · [[Logistic Regression]] · [[Softmax]] · [[Loss Functions]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
@@ -14,11 +14,11 @@ aliases: [MLP, Multilayer Perceptron]
 ## Nơ-ron, lớp và đặc trưng tự học {#neurons-layers-and-learned-features}
 Một **nơ-ron** đơn lẻ là một mô hình tuyến tính tí hon: lấy tổng có trọng số của các đầu vào, cộng thêm bias, rồi cho kết quả đi qua một hàm phi tuyến (chẳng hạn đặt các giá trị âm về 0). Nó trả lời một câu hỏi đơn giản về đầu vào, kiểu như "bên trái có sáng hơn bên phải không?".
 
-Một **lớp** (layer) gồm nhiều nơ-ron cùng nhìn vào một đầu vào song song với nhau, mỗi nơ-ron hỏi một câu hỏi khác. Một **perceptron nhiều lớp** (multilayer perceptron, MLP) dùng câu trả lời của lớp này làm đầu vào cho lớp tiếp theo, nên các lớp sau đặt câu hỏi về câu trả lời của những câu hỏi trước đó. Không ai thiết kế các câu hỏi này: trọng số được gradient descent tinh chỉnh để loss nhỏ đi, và các đặc trưng hữu ích tự xuất hiện.
+Một **lớp** (layer) gồm nhiều nơ-ron cùng nhìn song song vào một đầu vào, mỗi nơ-ron hỏi một câu khác nhau. Một **multilayer perceptron** (MLP, perceptron nhiều lớp) dùng câu trả lời của lớp này làm đầu vào cho lớp tiếp theo, nên các lớp sau đặt câu hỏi về câu trả lời của các lớp trước. Không ai thiết kế các câu hỏi này: gradient descent chỉnh dần trọng số để loss nhỏ đi, và các đặc trưng hữu ích tự xuất hiện.
 
-Hàm phi tuyến giữa các lớp là thứ không thể thiếu, còn độ sâu là thứ giúp các đặc trưng được tái sử dụng; cả hai điều này được giải thích ở phần dưới.
+Hàm phi tuyến giữa các lớp là thứ không thể thiếu, còn độ sâu giúp các đặc trưng được dùng lại; cả hai điều này được giải thích ở phần dưới.
 
-## Perceptron nhiều lớp {#the-multilayer-perceptron}
+## Multilayer perceptron {#the-multilayer-perceptron}
 Một MLP hai lớp với đầu vào $$x \in \mathbb{R}^{d}$$, chiều ẩn $$m$$ và $$k$$ đầu ra tính
 
 $$
@@ -28,12 +28,12 @@ $$
 - $$W^{(1)} \in \mathbb{R}^{m \times d}$$, $$b^{(1)} \in \mathbb{R}^{m}$$: trọng số và bias của lớp thứ nhất; hàng $$j$$ của $$W^{(1)}$$ chứa trọng số của nơ-ron ẩn thứ $$j$$.
 - $$\phi$$: một [[Activation Functions|hàm kích hoạt]] áp dụng theo từng phần tử, thường gặp nhất là [[ReLU]] $$\phi(z) = \max(0, z)$$.
 - $$h \in \mathbb{R}^{m}$$: biểu diễn ẩn (chính là các đặc trưng học được).
-- $$W^{(2)} \in \mathbb{R}^{k \times m}$$, $$b^{(2)} \in \mathbb{R}^{k}$$: lớp đầu ra, thực chất chỉ là một mô hình tuyến tính đặt lên trên $$h$$.
+- $$W^{(2)} \in \mathbb{R}^{k \times m}$$, $$b^{(2)} \in \mathbb{R}^{k}$$: lớp đầu ra, thực chất chỉ là một mô hình tuyến tính áp lên $$h$$.
 
-Mạng sâu hơn lặp lại khuôn mẫu $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. Lớp cuối được chọn cho hợp với bài toán: giữ nguyên đầu ra cho bài toán hồi quy với loss bình phương, sigmoid cho phân loại nhị phân, [[Softmax]] kèm cross-entropy cho $$k$$ lớp. Trong code, một batch đầu vào được xếp thành ma trận $$X$$ (mỗi hàng là một ví dụ), và mỗi lớp là một phép nhân ma trận, $$H = \phi(X W^{(1)\top} + b^{(1)})$$; đó là lý do GPU làm việc này giỏi đến vậy.
+Mạng sâu hơn lặp lại cùng một dạng $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. Lớp cuối được chọn cho hợp với bài toán: để nguyên đầu ra (không có hàm kích hoạt) cho bài toán hồi quy với loss bình phương, sigmoid cho phân loại nhị phân, [[Softmax]] kèm cross-entropy cho $$k$$ lớp. Trong code, một batch đầu vào được xếp thành ma trận $$X$$ (mỗi hàng là một ví dụ), và mỗi lớp là một phép nhân ma trận, $$H = \phi(X W^{(1)\top} + b^{(1)})$$; đó là lý do GPU làm việc này giỏi đến vậy.
 
 ## XOR: một lớp ẩn mang lại điều gì {#xor-what-one-hidden-layer-buys}
-**Mô hình tuyến tính không làm được XOR.** Giả sử một điểm số tuyến tính $$s = w_1 x_1 + w_2 x_2 + b$$ tách được XOR với ngưỡng $$\tfrac12$$: ta cần $$s(1,0) > \tfrac12$$ và $$s(0,1) > \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b > 1$$; và cần $$s(0,0) < \tfrac12$$ và $$s(1,1) < \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b < 1$$. Mâu thuẫn.
+**Mô hình tuyến tính không làm được XOR.** Giả sử một hàm điểm tuyến tính $$s = w_1 x_1 + w_2 x_2 + b$$ tách được XOR với ngưỡng $$\tfrac12$$: ta cần $$s(1,0) > \tfrac12$$ và $$s(0,1) > \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b > 1$$; và cần $$s(0,0) < \tfrac12$$ và $$s(1,1) < \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b < 1$$. Mâu thuẫn.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 244" width="520" role="img" aria-label="Một mạng hai lớp gồm hai đầu vào, hai nơ-ron ẩn ReLU và một đầu ra, trọng số ghi trên các cạnh, tính được XOR">
@@ -53,7 +53,7 @@ Mạng sâu hơn lặp lại khuôn mẫu $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\el
 <figcaption>Hình 1. Một mạng 2-2-1 tính XOR. Mỗi nơ-ron ẩn là ReLU của một tổng có trọng số; các số trên cạnh là trọng số. h₁ = ReLU(x₁ + x₂) đếm số chữ số 1, h₂ = ReLU(x₁ + x₂ − 1) chỉ bật khi cả hai đầu vào bằng 1, và ŷ = h₁ − 2h₂ trừ bỏ đúng trường hợp đó.</figcaption>
 </figure>
 
-**Một lớp ẩn là đủ để giải quyết.** Dùng các trọng số trong Hình 1:
+**Thêm một lớp ẩn là đủ.** Dùng các trọng số trong Hình 1:
 
 $$
 W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \quad b^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix}, \quad W^{(2)} = \begin{pmatrix} 1 & -2 \end{pmatrix}, \quad b^{(2)} = 0 .
@@ -66,18 +66,18 @@ $$
 | (1, 0) | (1, 0) | (1, 0) | 1 | 1 |
 | (1, 1) | (2, 1) | (2, 1) | 2 − 2 = 0 | 0 |
 
-Trong không gian ẩn, bốn đầu vào chỉ còn ứng với ba điểm, $$(0,0)$$, $$(1,0)$$ và $$(2,1)$$, và hai đầu vào có XOR=1 rơi vào cùng một điểm. Giờ thì một đường thẳng đã tách được hai lớp: "học đặc trưng" có nghĩa là như vậy.
+Trong không gian ẩn, bốn đầu vào chỉ còn ứng với ba điểm, $$(0,0)$$, $$(1,0)$$ và $$(2,1)$$, và hai đầu vào có XOR=1 rơi vào cùng một điểm. Giờ thì một đường thẳng đã tách được hai lớp: "học đặc trưng" chính là như vậy.
 
 **Bỏ ReLU đi thì lại hỏng.** Không có $$\phi$$, hai lớp gộp lại thành $$W = W^{(2)} W^{(1)} = (1 - 2,\ 1 - 2) = (-1, -1)$$ và $$b = W^{(2)} b^{(1)} = 1 \cdot 0 + (-2) \cdot (-1) = 2$$, nên $$\hat y = 2 - x_1 - x_2$$. Trên bốn đầu vào, ta được 2, 1, 1, 0: một mặt phẳng, và không có ngưỡng nào trên một mặt phẳng tính được XOR. Chính ReLU cho phép $$h_2$$ đứng yên ở 0 với ba đầu vào và chỉ bật lên với $$(1, 1)$$.
 
 ## Vì sao không thể thiếu hàm phi tuyến {#why-the-nonlinearity-is-essential}
-Việc XOR bị gộp lại như vậy không phải ngẫu nhiên. Bỏ $$\phi$$ khỏi một mạng bất kỳ, hai lớp tuyến tính sẽ tính
+Chuyện mạng XOR ở trên sụp về một hàm tuyến tính không phải ngẫu nhiên. Bỏ $$\phi$$ khỏi một mạng bất kỳ, hai lớp tuyến tính sẽ tính
 
 $$
 W^{(2)}\big(W^{(1)} x + b^{(1)}\big) + b^{(2)} = \underbrace{W^{(2)} W^{(1)}}_{W} \, x + \underbrace{W^{(2)} b^{(1)} + b^{(2)}}_{b} ,
 $$
 
-tức là chỉ một lớp tuyến tính với trọng số $$W$$ và bias $$b$$. Bằng quy nạp, chồng bao nhiêu lớp tuyến tính đi nữa thì vẫn chỉ là một ánh xạ tuyến tính. Độ sâu mà không có phi tuyến thì chẳng được gì, thậm chí còn có thể thiệt: $$W = W^{(2)} W^{(1)}$$ có hạng không vượt quá chiều ẩn hẹp nhất, nên một lớp giữa mỏng chỉ *giới hạn* thêm ánh xạ.
+tức là chỉ một lớp tuyến tính với trọng số $$W$$ và bias $$b$$. Bằng quy nạp, chồng bao nhiêu lớp tuyến tính đi nữa thì vẫn chỉ là một ánh xạ tuyến tính. Độ sâu mà không có phi tuyến thì chẳng được gì, thậm chí còn có thể thiệt: $$W = W^{(2)} W^{(1)}$$ có hạng không vượt quá chiều ẩn hẹp nhất, nên một lớp giữa hẹp chỉ *hạn chế* thêm ánh xạ.
 
 Với ReLU, mỗi nơ-ron ẩn chia không gian đầu vào bằng một siêu phẳng ($$w_j^\top x + b_j = 0$$) và là tuyến tính ở mỗi phía. Vì vậy toàn bộ mạng là **tuyến tính từng khúc**: các siêu phẳng cắt không gian đầu vào thành các vùng, và bên trong mỗi vùng, mạng là một hàm tuyến tính bình thường. Học nghĩa là đặt các đường cắt và chọn các độ dốc.
 
@@ -92,7 +92,7 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 ## Rộng hay sâu {#width-versus-depth}
 *Định lý xấp xỉ vạn năng* (universal approximation theorem) nói rằng một lớp ẩn với đủ nhiều nơ-ron có thể xấp xỉ mọi hàm liên tục trên một miền bị chặn với độ chính xác tùy ý. Định lý không nói gì về việc cần bao nhiêu nơ-ron, hay SGD có tìm ra được các trọng số đó hay không.
 
-Độ sâu quan trọng vì phép hợp *nhân* số khúc lên, còn độ rộng chỉ *cộng* thêm. Với đầu vào vô hướng, một lớp ẩn gồm $$m$$ ReLU có nhiều nhất $$m$$ điểm gãy, tức nhiều nhất $$m + 1$$ khúc tuyến tính. Giờ hãy lấy hàm "lều" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, đi lên từ 0 đến 1 trên $$[0, \tfrac12]$$ rồi đi xuống trở lại trên $$[\tfrac12, 1]$$. Nó ánh xạ $$[0, 1]$$ lên chính nó hai lần, nên đưa đầu ra của nó vào một bản sao khác của $$g$$ sẽ làm số răng cưa tăng gấp đôi:
+Độ sâu quan trọng vì phép hợp hàm *nhân* số khúc lên, còn độ rộng chỉ *cộng* thêm. Với đầu vào vô hướng, một lớp ẩn gồm $$m$$ ReLU có nhiều nhất $$m$$ điểm gãy, tức nhiều nhất $$m + 1$$ khúc tuyến tính. Giờ hãy lấy hàm "lều" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, đi lên từ 0 đến 1 trên $$[0, \tfrac12]$$ rồi đi xuống trở lại trên $$[\tfrac12, 1]$$. Nó phủ $$[0, 1]$$ lên chính nó hai lần, nên đưa đầu ra của nó vào thêm một bản sao của $$g$$ sẽ làm số răng cưa tăng gấp đôi:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 190" width="560" role="img" aria-label="Hàm lều g và các hàm hợp g của g, g của g của g trên khoảng 0 đến 1, với 2, 4 và 8 khúc tuyến tính">
@@ -113,9 +113,9 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 <figcaption>Hình 3. Độ sâu thì nhân, độ rộng thì cộng. Hàm lều g(x) = 2·ReLU(x) − 4·ReLU(x − ½) gập [0, 1] lên chính nó. Hợp nó k lần chỉ tốn 2k nơ-ron ReLU nhưng cho 2ᵏ khúc tuyến tính; một lớp ẩn duy nhất cần ít nhất 2ᵏ − 1 nơ-ron cho cùng hàm đó, vì mỗi nơ-ron chỉ thêm được nhiều nhất một điểm gãy.</figcaption>
 </figure>
 
-Vậy $$k$$ lớp, mỗi lớp 2 nơ-ron, tạo ra $$2^k$$ khúc, trong khi một lớp ẩn duy nhất cần ít nhất $$2^k - 1$$ nơ-ron cho cùng hàm đó. Với $$k = 20$$, đó là 40 nơ-ron so với khoảng một triệu. Dữ liệu thật không phải hàm răng cưa, nhưng bài học vẫn đúng: mạng sâu hơn xây dựng các hàm phức tạp bằng cách tái sử dụng các đặc trưng trung gian (cạnh → kết cấu → bộ phận → vật thể trong một mô hình ảnh), và trong thực tế chúng đạt cùng độ chính xác với ít tham số hơn nhiều so với các mạng rộng mà nông.
+Vậy $$k$$ lớp, mỗi lớp 2 nơ-ron, tạo ra $$2^k$$ khúc, trong khi một lớp ẩn duy nhất cần ít nhất $$2^k - 1$$ nơ-ron cho cùng hàm đó. Với $$k = 20$$, đó là 40 nơ-ron so với khoảng một triệu. Dữ liệu thật không phải hàm răng cưa, nhưng bài học vẫn đúng: mạng sâu hơn dựng nên các hàm phức tạp bằng cách dùng lại các đặc trưng trung gian (cạnh → kết cấu → bộ phận → vật thể trong một mô hình ảnh), và trong thực tế chúng đạt cùng độ chính xác với ít tham số hơn nhiều so với các mạng rộng mà nông.
 
-Lập luận đếm này mở rộng được cho mạng tổng quát. Hình 4 vẽ số vùng tuyến tính lớn nhất có thể có theo số tham số, cho các mạng có độ sâu K = 1 đến 5: với cùng một ngân sách tham số, mỗi lớp thêm vào nâng giới hạn trên lên nhiều bậc độ lớn, và với 10 đầu vào thì khoảng cách lớn đến mức khó tưởng tượng.
+Lập luận đếm này mở rộng được cho các mạng tổng quát. Hình 4 vẽ số vùng tuyến tính lớn nhất có thể có theo số tham số, cho các mạng có độ sâu K = 1 đến 5: với cùng một ngân sách tham số, mỗi lớp thêm vào nâng giới hạn trên lên nhiều bậc độ lớn, và với 10 đầu vào thì khoảng cách lớn đến mức khó tưởng tượng.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/neural-networks-linear-regions-depth.png" alt="Hai đồ thị thang log của số vùng tuyến tính lớn nhất theo số tham số, mỗi độ sâu K = 1 đến 5 một đường. Trái: số chiều đầu vào 1, tham số đến 1000, số vùng đến 10 mũ 6. Phải: số chiều đầu vào 10, tham số đến 20000, số vùng đến 10 mũ 200. Ở cả hai, mạng sâu hơn nằm cao hơn hẳn mạng nông hơn." width="640" loading="lazy">
@@ -124,7 +124,7 @@ Lập luận đếm này mở rộng được cho mạng tổng quát. Hình 4 v
 </figure>
 
 ## Khởi tạo: vì sao thang đo của trọng số lại quan trọng {#initialisation-why-the-scale-of-the-weights-matters}
-Trước khi huấn luyện, trọng số là ngẫu nhiên. Thang đo của chúng quyết định tín hiệu có sống sót qua nhiều lớp hay không. Xét một lớp $$z = W h$$ có các trọng số $$W_{ij}$$ độc lập, kỳ vọng 0 và phương sai $$\sigma^2$$, đồng thời độc lập với đầu vào $$h \in \mathbb{R}^{n}$$. Một tọa độ đầu ra là tổng của $$n$$ số hạng:
+Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Xét một lớp $$z = W h$$ có các trọng số $$W_{ij}$$ độc lập, kỳ vọng 0 và phương sai $$\sigma^2$$, đồng thời độc lập với đầu vào $$h \in \mathbb{R}^{n}$$. Một tọa độ đầu ra là tổng của $$n$$ số hạng:
 
 $$
 z_i = \sum_{j=1}^{n} W_{ij} h_j .
@@ -155,21 +155,21 @@ Sau $$L$$ lớp, hệ số này là $$(n\sigma^2/2)^L$$: một cấp số nhân,
 - $$\sigma = 1$$: hệ số 256 mỗi lớp; các giá trị tràn số float32.
 - $$\sigma^2 = 2/n$$: hệ số đúng bằng 1; bình phương trung bình giữ gần giá trị ban đầu ở mọi độ sâu.
 
-Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, mặc định cho các mạng ReLU. Chạy ngược cùng lập luận đó (gradient đi qua $$W^\top$$, một tổng trên $$n_{\text{out}}$$ đầu ra) cho điều kiện $$n_{\text{out}} \sigma^2 / 2 = 1$$ đối với gradient. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cùng cách lập luận cho các hàm kích hoạt kiểu tanh (không có hệ số ½), dung hòa giữa điều kiện của lượt xuôi và lượt ngược. Khởi tạo tốt chỉ giải quyết phần bắt đầu huấn luyện; các [[Initialization and Normalization|lớp chuẩn hóa]] và [[Residual Connections|kết nối tắt]] giữ cho activation có thang đo hợp lý suốt quá trình, còn [[Backpropagation]] cho thấy cùng hiệu ứng cấp số nhân đó trên gradient.
+Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, mặc định cho các mạng ReLU. Áp dụng cùng lập luận đó theo chiều ngược (gradient đi qua $$W^\top$$, một tổng trên $$n_{\text{out}}$$ đầu ra) ta được điều kiện $$n_{\text{out}} \sigma^2 / 2 = 1$$ cho gradient. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cùng cách lập luận cho các hàm kích hoạt kiểu tanh (không có hệ số ½), dung hòa giữa điều kiện của forward pass và backward pass. Khởi tạo tốt chỉ lo được lúc bắt đầu huấn luyện; các [[Initialization and Normalization|lớp chuẩn hóa]] và [[Residual Connections|kết nối tắt]] giữ cho activation có thang đo hợp lý suốt quá trình, còn [[Backpropagation]] cho thấy cùng hiệu ứng cấp số nhân đó trên gradient.
 
 ## Huấn luyện, và mạng lớn đến đâu {#training-it-and-how-big-it-gets}
-Chọn một loss, rồi cực tiểu hóa nó trên mọi trọng số bằng [[SGD]]. Gradient theo từng trọng số ở từng lớp được tính bằng [[Backpropagation]]. Một cái bẫy: phần lớn các hàm loss cross-entropy trong library đều nhận điểm số thô (logit) và tự áp dụng sigmoid hoặc softmax bên trong, nên đừng tự thêm một lần nữa.
+Chọn một loss, rồi cực tiểu hóa nó trên mọi trọng số bằng [[SGD]]. Gradient theo từng trọng số ở từng lớp được tính bằng [[Backpropagation]]. Một cái bẫy: phần lớn các hàm loss cross-entropy trong các thư viện đều nhận điểm thô (logit) và tự áp dụng sigmoid hoặc softmax bên trong, nên đừng tự thêm một lần nữa.
 
 **Đếm tham số.** Một MLP cho chữ số MNIST với 784 đầu vào, 128 nơ-ron ẩn và 10 đầu ra có $$784 \cdot 128 + 128 = 100{,}480$$ tham số ở lớp thứ nhất và $$128 \cdot 10 + 10 = 1{,}290$$ ở lớp thứ hai: tổng cộng 101,770. Gần như tất cả nằm trong ma trận trọng số lớn đầu tiên.
 
-**Xem một mạng học.** Với XOR, chọn trọng số bằng tay là được; trong thực tế, gradient descent tìm ra chúng. Dưới đây, một mạng nhỏ tự học đặc trưng của nó trên ba tập dữ liệu đơn giản.
+**Xem một mạng học.** Với XOR, chọn trọng số bằng tay là được; trong thực tế, gradient descent sẽ tìm ra chúng. Dưới đây, một mạng nhỏ tự học đặc trưng của nó trên ba tập dữ liệu đơn giản.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="neural-net" data-config='{"data":"circles","hidden":4,"activation":"tanh","lr":0.5}'></div>
-<figcaption>Thử xem: một mạng 2 → m → 1 được huấn luyện trực tiếp bằng gradient descent trên loss cross-entropy. Bấm nút **Huấn luyện** và xem các vùng quyết định uốn quanh dữ liệu. Sau đó đặt m = 2 với dữ liệu hình tròn (mạng không thể bao quanh phần tâm), chuyển sang ReLU (ranh giới trở thành tuyến tính từng khúc), hoặc tăng learning rate cho đến khi huấn luyện mất ổn định.</figcaption>
+<figcaption>Thử xem: một mạng 2 → m → 1 được huấn luyện trực tiếp bằng gradient descent trên loss cross-entropy. Bấm nút **Huấn luyện** và xem các vùng quyết định uốn quanh dữ liệu. Sau đó đặt m = 2 với dữ liệu hình tròn (mạng không thể khoanh vùng được phần tâm), chuyển sang ReLU (ranh giới trở thành tuyến tính từng khúc), hoặc tăng learning rate cho đến khi huấn luyện mất ổn định.</figcaption>
 </figure>
 
-Cùng một khối cơ bản này xuất hiện lại ở khắp nơi: [[CNN|mạng tích chập]] và [[RNN|mạng hồi quy]] là các MLP có trọng số dùng chung theo không gian hoặc thời gian, và mỗi khối [[Transformer]] đều chứa một MLP áp dụng riêng cho từng token, chiếm khoảng hai phần ba số tham số của khối.
+Cùng một khối cơ bản này xuất hiện lại ở khắp nơi: [[CNN]] và [[RNN]] là các MLP có trọng số dùng chung theo không gian hoặc thời gian, và mỗi khối [[Transformer]] đều chứa một MLP áp dụng riêng cho từng token, chiếm khoảng hai phần ba số tham số của khối.
 
 ## Tìm hiểu thêm {#learn-more}
 - [CS231n course notes](https://cs231n.github.io/): "Neural Networks Part 1: Setting up the Architecture" (nơ-ron, lớp, khả năng biểu diễn).

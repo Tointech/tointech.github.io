@@ -6,7 +6,7 @@ order: 7
 tags: [linear-algebra]
 aliases: [SVD]
 ---
-> **Vì sao quan trọng?** Mọi ma trận, kể cả ma trận chữ nhật, đều là một phép xoay, một phép kéo dãn dọc theo các trục vuông góc, rồi thêm một phép xoay nữa. SVD tìm ra các trục đó và các hệ số kéo dãn đó. Chỉ một sự thật ấy thôi đã cho ta: hạng của ma trận theo cách đáng tin cậy về mặt số học, xấp xỉ hạng thấp tốt nhất (nén dữ liệu, các cách phân tích kiểu LoRA), ma trận giả nghịch đảo dùng trong bình phương tối thiểu, và PCA.
+> **Vì sao quan trọng?** Mọi ma trận, kể cả ma trận chữ nhật, đều là một phép xoay, một phép kéo giãn dọc theo các trục vuông góc, rồi thêm một phép xoay nữa. SVD tìm ra các trục đó và các hệ số kéo giãn đó. Chỉ riêng điều này đã cho ta: một cách đo hạng đáng tin cậy về mặt số học, xấp xỉ hạng thấp tốt nhất (nén dữ liệu, các phép phân tích kiểu LoRA), ma trận giả nghịch đảo dùng trong bình phương tối thiểu, và PCA.
 
 **Cần biết trước:** [[Eigenvalues and Eigenvectors]] · [[Span, Basis and Rank]]<br>**Đọc tiếp:** [[PCA]] · [[Linear Regression]] · [[Embeddings]]
 {: .nb-path}
@@ -25,7 +25,7 @@ $$
 A\mathbf{v}_1 = \sigma_1 \mathbf{u}_1, \qquad A\mathbf{v}_2 = \sigma_2 \mathbf{u}_2 .
 $$
 
-SVD chỉ nói có vậy. Hãy so với [[Eigenvalues and Eigenvectors|vector riêng]], vốn đòi hỏi những hướng giữ nguyên ($$A\mathbf{v} = \lambda \mathbf{v}$$): các hướng đó không nhất thiết vuông góc, không nhất thiết là số thực, và chỉ có ở ma trận vuông. Ở đây ta cho phép hướng đầu ra $$\mathbf{u}$$ khác hướng đầu vào $$\mathbf{v}$$, và đổi lại ta luôn có các trục vuông góc, với mọi ma trận.
+SVD chỉ nói đúng điều đó. Hãy so với [[Eigenvalues and Eigenvectors|vector riêng]], vốn đòi hỏi hướng không đổi ($$A\mathbf{v} = \lambda \mathbf{v}$$): các hướng đó không nhất thiết vuông góc, không nhất thiết là số thực, và chỉ có ở ma trận vuông. Ở đây ta cho phép hướng đầu ra $$\mathbf{u}$$ khác hướng đầu vào $$\mathbf{v}$$, và đổi lại ta luôn có các trục vuông góc, với mọi ma trận.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 345" width="560" role="img" aria-label="Ma trận [[3,0],[4,5]] biến đường tròn đơn vị thành một elip; các vector kỳ dị phải v1, v2 được đưa tới các trục của elip là sigma1 u1 và sigma2 u2">
@@ -49,12 +49,12 @@ SVD chỉ nói có vậy. Hãy so với [[Eigenvalues and Eigenvectors|vector ri
 <text class="t" x="424.5" y="215.5">σ₂u₂ (σ₂ ≈ 2.24)</text>
 <text class="tb tc" x="405" y="338">ảnh của nó qua A</text>
 </svg>
-<figcaption>Hình 1. A = [[3, 0], [4, 5]] biến đường tròn đơn vị (bên trái) thành một elip (bên phải, vẽ ở tỉ lệ một phần ba). Hai đầu vào vuông góc v₁ = (1, 1)/√2 và v₂ = (1, −1)/√2 rơi đúng vào hai trục của elip, và hai trục này cũng vuông góc: A kéo dãn v₁ với hệ số σ₁ = √45 ≈ 6.71 và v₂ với hệ số σ₂ = √5 ≈ 2.24. Không có cặp đầu vào vuông góc nào khác vẫn giữ được tính vuông góc sau khi biến đổi.</figcaption>
+<figcaption>Hình 1. A = [[3, 0], [4, 5]] biến đường tròn đơn vị (bên trái) thành một elip (bên phải, vẽ ở tỉ lệ một phần ba). Hai đầu vào vuông góc v₁ = (1, 1)/√2 và v₂ = (1, −1)/√2 rơi đúng vào hai trục của elip, và hai trục này cũng vuông góc: A kéo giãn v₁ với hệ số σ₁ = √45 ≈ 6.71 và v₂ với hệ số σ₂ = √5 ≈ 2.24. Không có cặp đầu vào vuông góc nào khác vẫn giữ được tính vuông góc sau khi biến đổi.</figcaption>
 </figure>
 
 ## Phép phân tích {#the-decomposition}
 
-Xếp các hướng đầu vào thành các cột của $$V$$, các hướng đầu ra thành các cột của $$U$$, và các hệ số kéo dãn lên đường chéo của $$\Sigma$$. Các hệ thức $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$ trở thành $$AV = U\Sigma$$, và vì các cột của $$V$$ trực chuẩn nên $$V^{-1} = V^\top$$:
+Xếp các hướng đầu vào thành các cột của $$V$$, các hướng đầu ra thành các cột của $$U$$, và các hệ số kéo giãn lên đường chéo của $$\Sigma$$. Các hệ thức $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$ trở thành $$AV = U\Sigma$$, và vì các cột của $$V$$ trực chuẩn nên $$V^{-1} = V^\top$$:
 
 $$
 A = U \Sigma V^\top .
@@ -66,9 +66,9 @@ Với ma trận $$A$$ cỡ $$m \times n$$:
 - $$U$$ có cỡ $$m \times m$$ và trực giao; các cột $$\mathbf{u}_i$$ của nó là các **vector kỳ dị trái** (left singular vectors), tạo thành một cơ sở trực chuẩn của không gian đầu ra.
 - $$\Sigma$$ có cỡ $$m \times n$$, mọi phần tử đều bằng 0 trừ các **giá trị kỳ dị** (singular values) $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$ nằm trên đường chéo.
 
-Hãy đọc $$A\mathbf{x} = U\big(\Sigma (V^\top \mathbf{x})\big)$$ từ phải sang trái. $$V^\top$$ xoay (hoặc lấy đối xứng) $$\mathbf{x}$$ sao cho các $$\mathbf{v}_i$$ thẳng hàng với các trục tọa độ. $$\Sigma$$ kéo dãn trục thứ $$i$$ với hệ số $$\sigma_i$$, đồng thời bỏ bớt hoặc thêm chiều khi $$m \neq n$$. $$U$$ xoay kết quả về đúng vị trí. Xoay, kéo dãn, xoay.
+Hãy đọc $$A\mathbf{x} = U\big(\Sigma (V^\top \mathbf{x})\big)$$ từ phải sang trái. $$V^\top$$ xoay (hoặc lấy đối xứng) $$\mathbf{x}$$ sao cho các $$\mathbf{v}_i$$ thẳng hàng với các trục tọa độ. $$\Sigma$$ kéo giãn trục thứ $$i$$ với hệ số $$\sigma_i$$, đồng thời bỏ bớt hoặc thêm chiều khi $$m \neq n$$. $$U$$ xoay kết quả về đúng vị trí. Xoay, kéo giãn, xoay.
 
-Nhân tích này ra, ta được dạng mà hầu hết các ứng dụng sử dụng: một tổng các mảnh hạng một, xếp theo mức độ quan trọng:
+Khai triển tích này, ta được dạng mà hầu hết các ứng dụng sử dụng: một tổng các mảnh hạng một, xếp theo mức độ quan trọng:
 
 $$
 A = \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top ,
@@ -94,7 +94,7 @@ $$
 \mathbf{u}_i^\top \mathbf{u}_j = \frac{\mathbf{v}_i^\top A^\top A\, \mathbf{v}_j}{\sigma_i \sigma_j} = \frac{\lambda_j\, \mathbf{v}_i^\top \mathbf{v}_j}{\sigma_i \sigma_j} = 0 \quad \text{for } i \neq j .
 $$
 
-4. Nếu $$r < m$$, bổ sung thêm vector bất kỳ để các $$\mathbf{u}_i$$ thành một cơ sở trực chuẩn của $$\mathbb{R}^m$$; các vector thêm vào sẽ bị nhân với 0.
+4. Nếu $$r < m$$, bổ sung thêm các vector tùy ý để các $$\mathbf{u}_i$$ thành một cơ sở trực chuẩn của $$\mathbb{R}^m$$; các vector thêm vào sẽ bị nhân với 0.
 
 Vậy **các giá trị kỳ dị là căn bậc hai của các trị riêng của $$A^\top A$$**, các vector kỳ dị phải là các vector riêng của nó, và (lập luận tương tự với $$AA^\top$$) các vector kỳ dị trái là các vector riêng của $$AA^\top$$. Với ma trận đối xứng có các trị riêng không âm, SVD và phân tích trị riêng trùng nhau; với ma trận đối xứng có trị riêng âm, $$\sigma_i = \lvert \lambda_i \rvert$$ và dấu được chuyển sang $$U$$.
 
@@ -107,7 +107,7 @@ Với $$A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$$:
 3. Các giá trị kỳ dị: $$\sigma_1 = \sqrt{45} \approx 6.708$$ và $$\sigma_2 = \sqrt5 \approx 2.236$$.
 4. $$A\mathbf{v}_1 = (3, 9)/\sqrt2$$; chia cho $$\sqrt{45}$$ để được $$\mathbf{u}_1 = (1, 3)/\sqrt{10}$$.
 5. $$A\mathbf{v}_2 = (3, -1)/\sqrt2$$; chia cho $$\sqrt5$$ để được $$\mathbf{u}_2 = (3, -1)/\sqrt{10}$$.
-6. Kiểm tra: $$\mathbf{u}_1^\top \mathbf{u}_2 = (3 - 3)/10 = 0$$ ✓. $$\sigma_1 \sigma_2 = \sqrt{225} = 15 = \det A$$ ✓, đúng như phải thế: phép xoay không làm thay đổi diện tích, nên hệ số co giãn diện tích chính là tích các hệ số kéo dãn.
+6. Kiểm tra: $$\mathbf{u}_1^\top \mathbf{u}_2 = (3 - 3)/10 = 0$$ ✓. $$\sigma_1 \sigma_2 = \sqrt{225} = 15 = \det A$$ ✓, đúng như mong đợi: phép xoay không làm thay đổi diện tích, nên hệ số co giãn diện tích chính là tích các hệ số kéo giãn.
 
 Vậy
 
@@ -115,21 +115,21 @@ $$
 A = \underbrace{\frac{1}{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}}_{U}\ \underbrace{\begin{bmatrix} \sqrt{45} & 0 \\ 0 & \sqrt5 \end{bmatrix}}_{\Sigma}\ \underbrace{\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}}_{V^\top} .
 $$
 
-Trong thực tế, không ai tính $$A^\top A$$ để tìm SVD (làm vậy sẽ bình phương số điều kiện, xem bên dưới); các library dùng những phương pháp lặp ổn định hơn. Cách chứng minh trên chỉ để giúp hiểu bản chất.
+Trong thực tế, không ai tính $$A^\top A$$ để tìm SVD (làm vậy sẽ bình phương số điều kiện, xem bên dưới); các thư viện dùng những phương pháp lặp ổn định hơn. Cách chứng minh trên chỉ để giúp hiểu bản chất.
 
 ## Các giá trị kỳ dị cho ta biết gì {#what-the-singular-values-tell-you}
 
 **Hạng.** $$A\mathbf{x} = \sum_i \sigma_i (\mathbf{v}_i^\top \mathbf{x})\, \mathbf{u}_i$$, nên mọi đầu ra đều nằm trong không gian sinh bởi các $$\mathbf{u}_i$$ có $$\sigma_i > 0$$. [[Rank|Hạng]] chính là số giá trị kỳ dị khác 0. SVD còn cho ngay cơ sở của các không gian con trong bài [[Span, Basis and Rank]]: $$\mathbf{u}_1, \dots, \mathbf{u}_r$$ sinh ra không gian cột, còn $$\mathbf{v}_{r+1}, \dots, \mathbf{v}_n$$ sinh ra không gian null (null space).
 
-**Hạng số học.** Với số dấu phẩy động (floating-point), một giá trị kỳ dị hiếm khi đúng bằng 0. Một ma trận có các giá trị kỳ dị $$(10, 3, 10^{-9})$$ có hạng 3 trên giấy, nhưng có hạng 2 với mọi mục đích thực tế. Đếm số giá trị kỳ dị lớn hơn một ngưỡng sai số là cách đáng tin cậy để đo hạng, và hình dạng của cả phổ (tốc độ $$\sigma_i$$ giảm dần) cho biết ma trận có thể nén được đến đâu.
+**Hạng số học.** Với số dấu phẩy động (floating-point), một giá trị kỳ dị hiếm khi đúng bằng 0. Một ma trận có các giá trị kỳ dị $$(10, 3, 10^{-9})$$ có hạng 3 trên giấy, nhưng trên thực tế có hạng 2. Đếm số giá trị kỳ dị lớn hơn một ngưỡng sai số là cách đáng tin cậy để đo hạng, và hình dạng của cả phổ (tốc độ $$\sigma_i$$ giảm dần) cho biết ma trận có thể nén được đến đâu.
 
-**Độ kéo dãn lớn nhất.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ là **chuẩn phổ** (spectral norm) $$\lVert A \rVert_2$$, tức mức khuếch đại lớn nhất mà một đầu vào có thể gặp phải. Trong ví dụ của ta, nó bằng 6.71, dù không phần tử nào vượt quá 5. Với một lớp tuyến tính, đây chính là hằng số Lipschitz của nó; đó là lý do người ta dùng chuẩn hóa phổ (spectral normalization: chia ma trận trọng số cho một ước lượng của $$\sigma_1$$) để giữ cho discriminator của [[Generative Adversarial Networks|GAN]] được trơn.
+**Độ kéo giãn lớn nhất.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ là **chuẩn phổ** (spectral norm) $$\lVert A \rVert_2$$, tức mức khuếch đại lớn nhất mà ma trận có thể áp lên một đầu vào. Trong ví dụ của ta, nó bằng 6.71, dù không phần tử nào vượt quá 5. Với một lớp tuyến tính, đây chính là hằng số Lipschitz của nó; đó là lý do người ta dùng **spectral normalization** (chuẩn hóa phổ: chia ma trận trọng số cho một ước lượng của $$\sigma_1$$) để giữ cho discriminator của [[Generative Adversarial Networks|GAN]] được trơn.
 
 **Số điều kiện.** Với ma trận vuông khả nghịch, số điều kiện (condition number) là $$\kappa = \sigma_1 / \sigma_n$$. Khi giải $$A\mathbf{x} = \mathbf{b}$$, sai số tương đối trong $$\mathbf{b}$$ có thể bị khuếch đại tới $$\kappa$$ lần. Vì các giá trị kỳ dị của $$A^\top A$$ là $$\sigma_i^2$$, việc tính $$A^\top A$$ sẽ bình phương số điều kiện: $$\kappa = 10^4$$ thành $$10^8$$, vượt quá khả năng phân giải của float32 (khoảng 7 chữ số có nghĩa).
 
 ## Xấp xỉ hạng thấp tốt nhất {#the-best-low-rank-approximation}
 
-Cắt tổng sau $$k$$ số hạng:
+Chỉ giữ $$k$$ số hạng đầu của tổng:
 
 $$
 A_k = \sum_{i=1}^{k} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top .
@@ -141,7 +141,7 @@ $$
 \lVert A - A_k \rVert_2 = \sigma_{k+1}, \qquad \lVert A - A_k \rVert_F = \sqrt{\sigma_{k+1}^2 + \dots + \sigma_r^2} .
 $$
 
-Trực giác: SVD sắp xếp các hướng của $$A$$ theo mức độ kéo dãn, mà một ma trận hạng $$k$$ chỉ tái tạo được $$k$$ hướng, nên cách tốt nhất nó có thể làm là giữ lại $$k$$ hướng mạnh nhất.
+Trực giác: SVD sắp xếp các hướng của $$A$$ theo mức độ kéo giãn, mà một ma trận hạng $$k$$ chỉ tái tạo được $$k$$ hướng, nên cách tốt nhất nó có thể làm là giữ lại $$k$$ hướng mạnh nhất.
 
 ### Tính tay một xấp xỉ hạng một {#a-rank-one-approximation-by-hand}
 
@@ -189,9 +189,9 @@ $$
 A^{+} = V \Sigma^{+} U^\top, \qquad \Sigma^{+} = \text{transpose of } \Sigma \text{ with each nonzero } \sigma_i \text{ replaced by } 1/\sigma_i .
 $$
 
-Ma trận **giả nghịch đảo Moore–Penrose** (pseudo-inverse) này cho $$\mathbf{x}^{+} = A^{+}\mathbf{b} = \sum_{i \le r} \frac{\mathbf{u}_i^\top \mathbf{b}}{\sigma_i}\, \mathbf{v}_i$$ (trong công thức trên, Σ⁺ là chuyển vị của Σ, trong đó mỗi σᵢ khác 0 được thay bằng 1/σᵢ). Đọc từng số hạng: chiếu $$\mathbf{b}$$ lên từng hướng đầu ra, hoàn tác phép kéo dãn, rồi đưa về hướng đầu vào tương ứng. Những hướng mà $$A$$ không với tới được thì bị bỏ qua (nên phần dư nhỏ nhất có thể, chính là nghiệm bình phương tối thiểu của [[Linear Regression]]), còn các hướng thuộc không gian null nhận trọng số 0 (nên trong mọi nghiệm bình phương tối thiểu, nghiệm này có chuẩn nhỏ nhất). Đó là cách bài toán hồi quy có các cột cộng tuyến trong bài [[Span, Basis and Rank]] nhận được đáp án $$(\tfrac13, \tfrac13, \tfrac23)$$.
+Ma trận **giả nghịch đảo Moore–Penrose** (pseudo-inverse) này cho $$\mathbf{x}^{+} = A^{+}\mathbf{b} = \sum_{i \le r} \frac{\mathbf{u}_i^\top \mathbf{b}}{\sigma_i}\, \mathbf{v}_i$$ (trong công thức trên, Σ⁺ là chuyển vị của Σ, trong đó mỗi σᵢ khác 0 được thay bằng 1/σᵢ). Đọc từng số hạng: chiếu $$\mathbf{b}$$ lên từng hướng đầu ra, hoàn tác phép kéo giãn, rồi đưa về hướng đầu vào tương ứng. Những hướng mà $$A$$ không với tới được thì bị bỏ qua (nên phần dư nhỏ nhất có thể, chính là nghiệm bình phương tối thiểu của [[Linear Regression]]), còn các hướng thuộc không gian null nhận trọng số 0 (nên trong mọi nghiệm bình phương tối thiểu, nghiệm này có chuẩn nhỏ nhất). Đó là cách bài toán hồi quy có các cột cộng tuyến trong bài [[Span, Basis and Rank]] nhận được đáp án $$(\tfrac13, \tfrac13, \tfrac23)$$.
 
-Công thức này cũng chỉ ra mối nguy: một $$\sigma_i$$ rất nhỏ nghĩa là chia cho một số gần bằng 0, làm khuếch đại mọi nhiễu trong $$\mathbf{u}_i^\top \mathbf{b}$$. Có hai cách chữa: **cắt bớt** (coi các $$\sigma_i$$ dưới một ngưỡng là 0), hoặc dùng **hồi quy ridge** (ridge regression), mà nghiệm, viết trong cùng cơ sở đó, thay $$1/\sigma_i$$ bằng $$\sigma_i / (\sigma_i^2 + \lambda)$$. Với $$\sigma_i$$ lớn, giá trị này xấp xỉ $$1/\sigma_i$$; với các giá trị nhỏ, nó giảm mượt về 0. [[Regularization|Chính quy hóa]] chính là một phép cắt bớt SVD "mềm".
+Công thức này cũng chỉ ra mối nguy: một $$\sigma_i$$ rất nhỏ nghĩa là chia cho một số gần bằng 0, làm khuếch đại mọi nhiễu trong $$\mathbf{u}_i^\top \mathbf{b}$$. Có hai cách chữa: **cắt bớt** (coi các $$\sigma_i$$ dưới một ngưỡng là 0), hoặc dùng **ridge regression** (hồi quy ridge): nghiệm của nó, viết trong cùng cơ sở đó, thay $$1/\sigma_i$$ bằng $$\sigma_i / (\sigma_i^2 + \lambda)$$. Với $$\sigma_i$$ lớn, giá trị này xấp xỉ $$1/\sigma_i$$; với các giá trị nhỏ, nó giảm mượt về 0. [[Regularization|Chính quy hóa]] chính là một phép cắt bớt SVD "mềm".
 
 ## PCA là SVD của dữ liệu đã trừ trung bình {#pca-is-the-svd-of-the-centered-data}
 
@@ -207,14 +207,14 @@ $$
 - phương sai theo hướng $$i$$ là $$\sigma_i^2 / (n - 1)$$;
 - tọa độ của các mẫu trong cơ sở đó (điểm thành phần chính, principal component scores) là $$XV = U\Sigma$$.
 
-Tính PCA bằng SVD của $$X$$ thay vì phân tích trị riêng của $$X^\top X$$ giúp tránh bình phương số điều kiện; với dữ liệu lớn, ta chỉ cần $$k$$ vector kỳ dị đầu tiên, và SVD ngẫu nhiên hóa (randomized SVD) hay phương pháp lũy thừa (power iteration) tìm chúng rất rẻ. Theo Eckart–Young, chiếu lên $$k$$ hướng đầu tiên cũng chính là cách tái tạo hạng $$k$$ có sai số bình phương nhỏ nhất.
+Tính PCA bằng SVD của $$X$$ thay vì phân tích trị riêng của $$X^\top X$$ giúp tránh bình phương số điều kiện; với dữ liệu lớn, ta chỉ cần $$k$$ vector kỳ dị đầu tiên, và randomized SVD hay power iteration tìm chúng với chi phí rất thấp. Theo Eckart–Young, chiếu lên $$k$$ hướng đầu tiên cũng chính là cách tái tạo hạng $$k$$ có sai số bình phương nhỏ nhất.
 
 ## Cấu trúc hạng thấp trong mô hình {#low-rank-structure-in-models}
 
-- **Embedding từ ma trận đồng xuất hiện.** Phân tích ngữ nghĩa tiềm ẩn (latent semantic analysis) lấy ma trận đếm từ–văn bản (sau khi đánh lại trọng số) và giữ $$k$$ vector kỳ dị đầu tiên; các hàng của $$U_k \Sigma_k$$ chính là các vector từ. Những phương pháp sau này như word2vec học trực tiếp các [[Embeddings|embedding]] tương tự, và người ta đã chứng minh rằng mục tiêu huấn luyện của chúng ngầm phân tích một đại lượng thống kê đồng xuất hiện đã bị dịch chuyển.
+- **Embedding từ ma trận đồng xuất hiện.** Latent semantic analysis (LSA, phân tích ngữ nghĩa tiềm ẩn) lấy ma trận đếm từ–văn bản (sau khi đánh lại trọng số) và giữ $$k$$ vector kỳ dị đầu tiên; các hàng của $$U_k \Sigma_k$$ chính là các vector từ. Những phương pháp sau này như word2vec học trực tiếp các [[Embeddings|embedding]] tương tự, và người ta đã chứng minh rằng mục tiêu huấn luyện của chúng ngầm phân tích nhân tử một ma trận thống kê đồng xuất hiện đã được dịch đi một hằng số.
 - **Nén một lớp đã huấn luyện.** Thay ma trận trọng số $$W$$ bằng SVD đã cắt bớt của nó, lưu dưới dạng hai thừa số mỏng $$U_k \Sigma_k$$ và $$V_k^\top$$. Một lớp trở thành hai lớp nhỏ hơn; chi phí giảm từ $$mn$$ xuống $$k(m + n)$$ phép nhân-cộng cho mỗi đầu vào.
-- **Adapter hạng thấp.** [[Fine-Tuning and LoRA|LoRA]] học trực tiếp phần cập nhật $$\Delta W$$ dưới dạng tích của hai ma trận mỏng, đặt cược rằng thay đổi cần cho một tác vụ mới có phổ giảm nhanh, ngay cả khi $$W$$ không như vậy.
-- **Chẩn đoán quá trình huấn luyện.** Phổ giá trị kỳ dị của các ma trận trọng số, hoặc của một batch biểu diễn, là một công cụ chẩn đoán phổ biến: chỉ vài giá trị kỳ dị áp đảo nghĩa là lớp đó, hay biểu diễn đó, thực chất chỉ dùng rất ít chiều (ví dụ hiện tượng sụp đổ trong [[Contrastive Learning]]).
+- **Adapter hạng thấp.** [[Fine-Tuning and LoRA|LoRA]] học trực tiếp phần cập nhật $$\Delta W$$ dưới dạng tích của hai ma trận mỏng, với giả định rằng thay đổi cần cho một tác vụ mới có phổ giảm nhanh, ngay cả khi $$W$$ không như vậy.
+- **Chẩn đoán quá trình huấn luyện.** Phổ giá trị kỳ dị của các ma trận trọng số, hoặc của một batch biểu diễn, là một công cụ chẩn đoán phổ biến: chỉ vài giá trị kỳ dị áp đảo nghĩa là lớp đó, hay biểu diễn đó, thực chất chỉ dùng rất ít chiều (ví dụ hiện tượng sụp đổ biểu diễn, collapse, trong [[Contrastive Learning]]).
 
 ## Tìm hiểu thêm {#learn-more}
 

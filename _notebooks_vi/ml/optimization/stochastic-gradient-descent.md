@@ -6,7 +6,7 @@ order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
 ---
-> **Vì sao quan trọng?** Gradient chính xác của loss huấn luyện là trung bình trên *mọi* mẫu dữ liệu. Với hàng triệu mẫu, mỗi bước cập nhật chính xác phải duyệt qua toàn bộ dữ liệu. Gradient descent ngẫu nhiên (stochastic gradient descent, SGD) thay vào đó ước lượng gradient từ một **mini-batch** nhỏ chọn ngẫu nhiên. Nhờ vậy, trong thời gian [[Gradient Descent]] đi được một bước, SGD đi được hàng nghìn bước rẻ, dù hơi nhiễu. Gần như mọi mạng nơ-ron sâu đều được huấn luyện theo cách này.
+> **Vì sao quan trọng?** Gradient chính xác của loss huấn luyện là trung bình trên *mọi* mẫu dữ liệu. Với hàng triệu mẫu, mỗi bước cập nhật chính xác phải duyệt qua toàn bộ dữ liệu. Stochastic gradient descent (SGD, gradient descent ngẫu nhiên) thì ước lượng gradient từ một **mini-batch** nhỏ chọn ngẫu nhiên. Nhờ vậy, trong thời gian [[Gradient Descent]] đi được một bước, SGD đi được hàng nghìn bước rẻ, dù hơi nhiễu. Gần như mọi mạng nơ-ron sâu đều được huấn luyện theo cách này.
 
 **Cần biết trước:** [[Gradient Descent]] · [[Expectation and Variance]] · [[Loss Functions]] · [[Linear Regression]]<br>**Đọc tiếp:** [[Momentum and Adam]] · [[Neural Networks]] · [[Backpropagation]] · [[Data Parallelism]] · [[Debugging Training]] · [[Hyperparameter Tuning]]
 {: .nb-path}
@@ -43,7 +43,7 @@ $$
 \mathbb{E}[\hat g] = \frac{1}{b}\sum_{j=1}^{b} \mathbb{E}\big[\nabla \ell_{i_j}(\theta)\big] = \frac{1}{b} \cdot b \cdot \nabla L(\theta) = \nabla L(\theta).
 $$
 
-Lập luận này chỉ cần mỗi chỉ số được rút, khi xét riêng, có phân phối đều. Vì thế nó vẫn đúng khi batch được rút không hoàn lại (như khi xáo trộn theo epoch). Tính trung bình, một bước SGD chính là một bước gradient đầy đủ.
+Lập luận này chỉ cần từng chỉ số, khi xét riêng lẻ, có phân phối đều. Vì thế nó vẫn đúng khi batch được rút không hoàn lại (như khi xáo trộn theo epoch). Xét trung bình, một bước SGD chính là một bước gradient đầy đủ.
 
 ## Nhiễu thay đổi thế nào theo batch size {#how-the-noise-scales-with-batch-size}
 
@@ -60,11 +60,11 @@ Như vậy, độ lệch chuẩn của nhiễu giảm theo $$1/\sqrt{b}$$, trong
 - Đầu quá trình huấn luyện, $$\lVert \nabla L \rVert$$ lớn, bước nào đi đại khái xuống dốc cũng có ích, nên batch nhỏ là hiệu quả.
 - Gần điểm cực tiểu, $$\nabla L \to 0$$ nhưng $$\sigma$$ thì không, nên nhiễu lấn át tín hiệu và batch lớn hơn (hoặc bước nhỏ hơn) mới đáng giá.
 
-Tỉ số $$\sigma^2 / \lVert \nabla L \rVert^2$$, đôi khi gọi là thang nhiễu gradient (gradient noise scale), ước lượng **batch size tới hạn (critical batch size)**: dưới ngưỡng này, tăng gấp đôi $$b$$ gần như giảm một nửa số bước cần thiết; vượt xa ngưỡng này, các mẫu thêm vào mỗi bước phần lớn bị lãng phí.
+Tỉ số $$\sigma^2 / \lVert \nabla L \rVert^2$$, đôi khi gọi là gradient noise scale, cho ta ước lượng **critical batch size** (batch size tới hạn): dưới ngưỡng này, tăng gấp đôi $$b$$ gần như giảm một nửa số bước cần thiết; vượt xa ngưỡng này, các mẫu thêm vào mỗi bước phần lớn bị lãng phí.
 
 ## Tính tay: khớp y = wx với ba điểm {#fitting-y--wx-to-three-points-by-hand}
 
-Khớp $$\hat y = w x$$ (không có hệ số tự do) với ba điểm $$(x, y) = (1, 2), (2, 4), (3, 5)$$, dùng loss từng mẫu $$\ell_i(w) = (w x_i - y_i)^2$$, có gradient $$\nabla \ell_i(w) = 2 x_i (w x_i - y_i)$$. Bắt đầu tại $$w = 1$$ với $$\eta = 0.05$$.
+Khớp $$\hat y = w x$$ (không có hệ số chặn) với ba điểm $$(x, y) = (1, 2), (2, 4), (3, 5)$$, dùng loss từng mẫu $$\ell_i(w) = (w x_i - y_i)^2$$, có gradient $$\nabla \ell_i(w) = 2 x_i (w x_i - y_i)$$. Bắt đầu tại $$w = 1$$ với $$\eta = 0.05$$.
 
 **Gradient từng mẫu tại w = 1:**
 
@@ -82,7 +82,7 @@ Nghiệm bình phương tối thiểu là $$w^\star = \sum x_i y_i / \sum x_i^2 
 
 ## Quả cầu nhiễu: vì sao SGD không bao giờ dừng hẳn {#the-noise-ball-why-sgd-never-quite-settles}
 
-Với $$\eta$$ cố định, SGD không hội tụ về điểm cực tiểu; nó dừng lại ở trạng thái rung lắc bên trong một **quả cầu nhiễu (noise ball)** quanh điểm đó. Một hàm bậc hai một chiều cho thấy quả cầu này lớn cỡ nào. Đặt $$L(w) = \tfrac{a}{2} w^2$$ (cực tiểu tại 0, độ cong $$a$$), và mô hình hóa gradient mini-batch bằng gradient thật cộng một nhiễu độc lập, $$\hat g = a w + \xi$$ với $$\mathbb{E}[\xi] = 0$$ và $$\operatorname{Var}[\xi] = s^2 / b$$. Một bước:
+Với $$\eta$$ cố định, SGD không hội tụ về điểm cực tiểu; nó cứ rung lắc mãi bên trong một **quả cầu nhiễu (noise ball)** quanh điểm đó. Một hàm bậc hai một chiều cho thấy quả cầu này lớn cỡ nào. Đặt $$L(w) = \tfrac{a}{2} w^2$$ (cực tiểu tại 0, độ cong $$a$$), và mô hình hóa gradient mini-batch bằng gradient thật cộng một nhiễu độc lập, $$\hat g = a w + \xi$$ với $$\mathbb{E}[\xi] = 0$$ và $$\operatorname{Var}[\xi] = s^2 / b$$. Một bước:
 
 $$
 w_{t+1} = w_t - \eta (a w_t + \xi_t) = (1 - \eta a)\, w_t - \eta\, \xi_t .
@@ -94,7 +94,7 @@ $$
 v_{t+1} = (1 - \eta a)^2\, v_t + \eta^2 \frac{s^2}{b}.
 $$
 
-Nó ổn định ở giá trị mà $$v_{t+1} = v_t = v$$:
+Phương sai này ổn định ở giá trị thỏa mãn $$v_{t+1} = v_t = v$$:
 
 $$
 v = \frac{\eta^2 s^2 / b}{1 - (1 - \eta a)^2} = \frac{\eta^2 s^2 / b}{\eta a\,(2 - \eta a)} = \frac{\eta\, s^2}{a\, b\,(2 - \eta a)} \approx \frac{\eta\, s^2}{2 a b} \quad (\eta a \ll 1).
@@ -109,17 +109,17 @@ Kích thước quả cầu tăng theo learning rate và giảm theo batch size, 
 <figcaption>Hình 1. Khớp ŷ = w·x + b với 40 điểm bằng loss bình phương, xuất phát từ cùng một điểm. Gradient descent full-batch (xanh dương) đi theo một đường trơn tru tới điểm cực tiểu (xanh lá); SGD với một mẫu ngẫu nhiên mỗi bước (cam) tới cùng vùng đó nhanh gần như vậy, với chi phí mỗi bước chỉ bằng 1/40, nhưng sau đó cứ rung lắc quanh điểm cực tiểu, và đường loss của nó (bên phải) chững lại và đi ngang, dao động nhiễu. Thử xem: tăng batch size thì độ rung giảm (ở 40, hai đường trùng nhau); giảm η thì mức đi ngang đó hạ xuống, nhưng lúc đầu đi chậm hơn. Bấm vào hình để chọn điểm xuất phát khác.</figcaption>
 </figure>
 
-Hình 2 kiểm tra cả hai công thức, nhiễu $$\sigma^2/b$$ và quả cầu nhiễu theo $$\eta/b$$, trên một mô hình thật: hồi quy softmax trên 1797 ảnh chữ số viết tay.
+Hình 2 kiểm tra cả hai công thức, nhiễu $$\sigma^2/b$$ và quả cầu nhiễu theo $$\eta/b$$, trên một mô hình thật: softmax regression trên 1797 ảnh chữ số viết tay.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/stochastic-gradient-descent-digits.png" alt="Ba panel cho hồi quy softmax trên bộ chữ số của scikit-learn. a: đồ thị log-log của sai số bình phương trung bình của gradient mini-batch theo batch size từ 1 đến 1797, đo tại điểm tối ưu; các điểm lấy mẫu có hoàn lại nằm trên đường sigma bình phương chia b, các điểm lấy mẫu không hoàn lại đi theo một đường nét đứt cong xuống 0 tại toàn bộ tập dữ liệu. b: khoảng cách loss huấn luyện theo thang log qua 30 epoch, xuất phát từ trọng số bằng 0 với learning rate 0.2; batch size 1 (cam) giảm nhanh rồi dao động quanh 0.2, batch size 16 (xanh lá) giảm rồi dao động quanh 0.01, còn gradient descent full-batch (xanh dương) giảm chậm theo đường thẳng xuống khoảng 0.7. c: đồ thị log-log của khoảng cách loss ở trạng thái dừng theo eta chia b cho 16 lần chạy với bốn learning rate và bốn batch size; các điểm của mọi batch size nằm trên cùng một đường, eta sigma bình phương chia 4b, chỉ cong lên phía trên ở eta chia b lớn nhất." loading="lazy">
-<figcaption>Hình 2. Nhiễu mini-batch đo trên hồi quy softmax cho 1797 ảnh chữ số của scikit-learn (64 điểm ảnh cộng một hệ số tự do, phạt L2 bằng 0.01). (a) Tại điểm tối ưu W*, các gradient từng mẫu có tổng phương sai σ² = 2.60. Lấy trung bình trên 400 mini-batch ngẫu nhiên cho mỗi kích thước, sai số bình phương của ĝ bám theo σ²/b với sai lệch vài phần trăm, từ b = 1 đến b = 1797, khi lấy mẫu có hoàn lại; khi không hoàn lại, nó bám theo σ²/b · (N − b)/(N − 1) và bằng đúng 0 với full batch. (b) Sự đánh đổi trong huấn luyện, cả ba đều với η = 0.2, vẽ theo epoch (cùng lượng tính toán). Một mẫu mỗi bước tiến gần nhanh nhất nhưng sau đó dao động quanh khoảng cách loss cỡ 0.2; b = 16 ổn định quanh 0.01; gradient descent full-batch chỉ đi được 30 bước trong 30 epoch và vẫn còn ở 0.74. (c) Quả cầu nhiễu: các lần chạy xuất phát tại W* với η từ 0.05 đến 0.4 và b từ 1 đến 64. Cộng kết quả một chiều theo mọi hướng (mỗi hướng đóng góp a·v/2 = ηs²/(4b) vào loss) dự đoán loss dư ở trạng thái dừng là ησ²/(4b), bất kể độ cong; số đo của cả bốn batch size đều nằm trên đúng một đường đó, sai lệch dưới 13% với mọi lần chạy có η/b ≤ 0.025: ở bậc một, chỉ η/b là quan trọng. Ở bước lớn nhất (η = 0.4, b = 1), loss dư đo được gấp 2.8 lần dự đoán, vì ở đó cả xấp xỉ bước nhỏ lẫn giả định nhiễu không phụ thuộc W đều không còn đúng.
+<img src="/assets/img/notebook/stochastic-gradient-descent-digits.png" alt="Ba panel cho softmax regression trên bộ chữ số của scikit-learn. a: đồ thị log-log của sai số bình phương trung bình của gradient mini-batch theo batch size từ 1 đến 1797, đo tại điểm tối ưu; các điểm lấy mẫu có hoàn lại nằm trên đường sigma bình phương chia b, các điểm lấy mẫu không hoàn lại đi theo một đường nét đứt cong xuống 0 tại toàn bộ tập dữ liệu. b: phần loss huấn luyện còn dư theo thang log qua 30 epoch, xuất phát từ trọng số bằng 0 với learning rate 0.2; batch size 1 (cam) giảm nhanh rồi dao động quanh 0.2, batch size 16 (xanh lá) giảm rồi dao động quanh 0.01, còn gradient descent full-batch (xanh dương) giảm chậm theo đường thẳng xuống khoảng 0.7. c: đồ thị log-log của phần loss còn dư ở trạng thái dừng theo eta chia b cho 16 lần chạy với bốn learning rate và bốn batch size; các điểm của mọi batch size nằm trên cùng một đường, eta sigma bình phương chia 4b, chỉ cong lên phía trên ở eta chia b lớn nhất." loading="lazy">
+<figcaption>Hình 2. Nhiễu mini-batch đo trên softmax regression cho 1797 ảnh chữ số của scikit-learn (64 điểm ảnh cộng một hệ số chặn, phạt L2 bằng 0.01). (a) Tại điểm tối ưu W*, các gradient từng mẫu có tổng phương sai σ² = 2.60. Lấy trung bình trên 400 mini-batch ngẫu nhiên cho mỗi kích thước, sai số bình phương của ĝ bám theo σ²/b với sai lệch vài phần trăm, từ b = 1 đến b = 1797, khi lấy mẫu có hoàn lại; khi không hoàn lại, nó bám theo σ²/b · (N − b)/(N − 1) và bằng đúng 0 với full batch. (b) Sự đánh đổi trong huấn luyện, cả ba đều với η = 0.2, vẽ theo epoch (cùng lượng tính toán). Một mẫu mỗi bước tiến gần nhanh nhất nhưng sau đó dao động quanh phần loss còn dư cỡ 0.2; b = 16 ổn định quanh 0.01; gradient descent full-batch chỉ đi được 30 bước trong 30 epoch và vẫn còn ở 0.74. (c) Quả cầu nhiễu: các lần chạy xuất phát tại W* với η từ 0.05 đến 0.4 và b từ 1 đến 64. Cộng kết quả một chiều theo mọi hướng (mỗi hướng đóng góp a·v/2 = ηs²/(4b) vào loss) dự đoán loss dư ở trạng thái dừng là ησ²/(4b), bất kể độ cong; số đo của cả bốn batch size đều nằm trên đúng một đường đó, sai lệch dưới 13% với mọi lần chạy có η/b ≤ 0.025: ở bậc một, chỉ η/b là quan trọng. Ở bước lớn nhất (η = 0.4, b = 1), loss dư đo được gấp 2.8 lần dự đoán, vì ở đó cả xấp xỉ bước nhỏ lẫn giả định nhiễu không phụ thuộc W đều không còn đúng.
 <span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin và Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Lịch learning rate: warmup rồi giảm dần {#learning-rate-schedules-warmup-then-decay}
 
-Quả cầu nhiễu gợi ý công thức kinh điển: lúc đầu dùng $$\eta$$ lớn để đi nhanh khi tín hiệu gradient còn mạnh, về cuối dùng $$\eta$$ nhỏ để thu nhỏ quả cầu. Lý thuyết cho bài toán lồi dùng $$\eta_t \propto 1/t$$ hoặc $$1/\sqrt{t}$$; học sâu dùng những dạng trơn hơn. Phổ biến nhất hiện nay là **warmup tuyến tính rồi giảm theo cosine (cosine decay)**. Với learning rate đỉnh $$\eta_{\max}$$, mức sàn $$\eta_{\min}$$, $$W$$ bước warmup và tổng cộng $$T$$ bước:
+Quả cầu nhiễu gợi ý công thức kinh điển: lúc đầu dùng $$\eta$$ lớn để đi nhanh khi tín hiệu gradient còn mạnh, về cuối dùng $$\eta$$ nhỏ để thu nhỏ quả cầu. Lý thuyết cho bài toán lồi dùng $$\eta_t \propto 1/t$$ hoặc $$1/\sqrt{t}$$; deep learning dùng những dạng trơn hơn. Phổ biến nhất hiện nay là **warmup tuyến tính rồi giảm theo cosine (cosine decay)**. Với learning rate đỉnh $$\eta_{\max}$$, mức sàn $$\eta_{\min}$$, $$W$$ bước warmup và tổng cộng $$T$$ bước:
 
 $$
 \eta_t = \eta_{\max}\,\frac{t}{W} \quad (t < W), \qquad \eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\Big(1 + \cos\Big(\pi\,\frac{t - W}{T - W}\Big)\Big) \quad (t \ge W).
@@ -161,12 +161,12 @@ $$
 
 ## Batch size và learning rate đi cùng nhau {#batch-size-and-learning-rate-together}
 
-Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **quy tắc co giãn tuyến tính (linear scaling rule)**: khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
+Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
 
-Batch lớn quan trọng vì phần cứng: [[Data Parallelism]] chia một mini-batch lớn ra nhiều GPU, mỗi GPU tính gradient trên phần của mình, rồi các gradient được lấy trung bình, đúng bằng ước lượng $$\hat g$$ ở trên. Cùng ý tưởng gradient lấy mẫu này cũng là động cơ của học tăng cường, nơi [[Q-Learning]] và [[Policy Gradients]] ước lượng gradient từ kinh nghiệm được lấy mẫu.
+Batch lớn quan trọng vì phần cứng: [[Data Parallelism]] chia một mini-batch lớn ra nhiều GPU, mỗi GPU tính gradient trên phần của mình, rồi các gradient được lấy trung bình, đúng bằng ước lượng $$\hat g$$ ở trên. Ý tưởng ước lượng gradient bằng lấy mẫu này cũng là cốt lõi của reinforcement learning (học tăng cường), nơi [[Q-Learning]] và [[Policy Gradients]] ước lượng gradient từ kinh nghiệm được lấy mẫu.
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS229 lecture notes](https://cs229.stanford.edu/): so sánh gradient descent theo batch và gradient descent ngẫu nhiên cho bình phương tối thiểu, trong chương hồi quy tuyến tính.
-- [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): các phần về gradient descent theo batch, ngẫu nhiên và theo mini-batch, cùng những khó khăn của chúng.
+- [CS229 lecture notes](https://cs229.stanford.edu/): so sánh batch gradient descent và stochastic gradient descent cho bình phương tối thiểu, trong chương linear regression.
+- [Sebastian Ruder, An overview of gradient descent optimization algorithms](https://www.ruder.io/optimizing-gradient-descent/): các phần về batch, stochastic và mini-batch gradient descent, cùng những khó khăn của chúng.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 8 (Optimization for Training Deep Models), các phần về thuật toán mini-batch và SGD.
 - [Dive into Deep Learning](https://d2l.ai/): chương Optimization Algorithms, có code SGD và minibatch SGD chạy được.

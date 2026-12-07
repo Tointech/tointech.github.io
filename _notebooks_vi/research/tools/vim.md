@@ -101,7 +101,7 @@ I    insert at the first non-blank     A    append at the end of the line
 o    open a new line below             O    open a new line above
 ```
 
-`i` chèn trước con trỏ, `a` chèn sau con trỏ; `I` chèn ở ký tự khác trắng đầu tiên của dòng, `A` chèn ở cuối dòng; `o` mở một dòng mới bên dưới, `O` mở một dòng mới bên trên. Nên học ngay `A` và `o`: "thêm gì đó vào cuối dòng này" và "thêm một dòng sau dòng này" là những thao tác sửa hay gặp nhất khi viết code.
+`i` chèn trước con trỏ, `a` chèn sau con trỏ; `I` chèn ở ký tự đầu tiên không phải khoảng trắng của dòng, `A` chèn ở cuối dòng; `o` mở một dòng mới bên dưới, `O` mở một dòng mới bên trên. Nên học ngay `A` và `o`: "thêm gì đó vào cuối dòng này" và "thêm một dòng sau dòng này" là những thao tác sửa hay gặp nhất khi viết code.
 
 ## Di chuyển: các motion {#moving-around-motions}
 
@@ -120,11 +120,11 @@ f(  t(         jump onto / just before the next "(" on this line;  ;  repeats th
 Ctrl-d Ctrl-u  half a page down / up
 ```
 
-Nói ngắn gọn: `h j k l` là trái, xuống, lên, phải (phím mũi tên cũng dùng được); `w b e` nhảy tới đầu từ kế tiếp, lùi về đầu từ, tới cuối từ; `W B E` cũng vậy nhưng tính theo "WORD", tức mọi thứ nằm giữa hai dấu cách; `0 ^ $` là đầu dòng, ký tự khác trắng đầu tiên, cuối dòng; `gg G` là dòng đầu, dòng cuối, còn `42G` tới dòng 42; `f(` nhảy lên, `t(` nhảy tới ngay trước dấu "(" kế tiếp trên dòng, và `;` lặp lại cú nhảy; `%` nhảy tới dấu ngoặc tương ứng; `/loss` tìm "loss" về phía trước, `n` tới kết quả kế tiếp, `N` về kết quả trước, còn `?` tìm ngược lại; `*` tìm từ đang nằm dưới con trỏ; `Ctrl-d Ctrl-u` cuộn xuống / lên nửa trang.
+Nói ngắn gọn: `h j k l` là trái, xuống, lên, phải (phím mũi tên cũng dùng được); `w b e` nhảy tới đầu từ kế tiếp, lùi về đầu từ, tới cuối từ; `W B E` cũng vậy nhưng tính theo "WORD", tức mọi thứ nằm giữa hai dấu cách; `0 ^ $` là đầu dòng, ký tự đầu tiên không phải khoảng trắng, cuối dòng; `gg G` là dòng đầu, dòng cuối, còn `42G` tới dòng 42; `f(` nhảy lên, `t(` nhảy tới ngay trước dấu "(" kế tiếp trên dòng, và `;` lặp lại cú nhảy; `%` nhảy tới dấu ngoặc tương ứng; `/loss` tìm "loss" về phía trước, `n` tới kết quả kế tiếp, `N` về kết quả trước, còn `?` tìm ngược lại; `*` tìm từ đang nằm dưới con trỏ; `Ctrl-d Ctrl-u` cuộn xuống / lên nửa trang.
 
 Vì sao lại là `hjkl`? Terminal của Bill Joy, chiếc ADM-3A, in các mũi tên lên chính những phím đó. Chúng được giữ lại vì nằm ngay dưới tay phải của bạn: bạn không bao giờ phải rời hàng phím cơ sở. Bạn không bắt buộc phải dùng chúng; phím mũi tên vẫn chạy. Nhưng tốc độ thật sự nằm ở các motion theo từ và theo tìm kiếm. Muốn tới `learning_rate` ở ba dòng phía dưới, bạn chỉ cần gõ `/lea` và Enter, chứ không phải nhấn mũi tên hai mươi lần.
 
-Với `w`, `b` và `e`, thế nào được tính là một "từ"? Một chuỗi liên tiếp các chữ cái, chữ số và dấu gạch dưới, hoặc một chuỗi liên tiếp các ký tự khác trắng còn lại. Vì vậy `model.train()` gồm bốn từ: `model`, `.`, `train`, `()`. Một dòng trống cũng được tính là một từ. Các phiên bản viết hoa (`W`, `B`, `E`) coi mọi thứ giữa hai dấu cách là một WORD, và trong code đó thường là điều bạn muốn.
+Với `w`, `b` và `e`, thế nào được tính là một "từ"? Một chuỗi liên tiếp các chữ cái, chữ số và dấu gạch dưới, hoặc một chuỗi liên tiếp các ký tự còn lại không phải khoảng trắng. Vì vậy `model.train()` gồm bốn từ: `model`, `.`, `train`, `()`. Một dòng trống cũng được tính là một từ. Các phiên bản viết hoa (`W`, `B`, `E`) coi mọi thứ giữa hai dấu cách là một WORD, và trong code đó thường là điều bạn muốn.
 
 Motion nào cũng nhận một **số đếm** (count): `5j` đi xuống năm dòng, `3w` đi ba từ. Với `:set relativenumber` (có trong file vimrc bên dưới), lề trái hiện khoảng cách từ mỗi dòng tới con trỏ, nên bạn đọc được ngay số đếm trên màn hình.
 
@@ -347,7 +347,7 @@ Các lệnh dưới đây bao quát gần như mọi thao tác sửa hằng ngà
 | `.` | lặp lại thay đổi vừa rồi |
 | `h j k l` | trái, xuống, lên, phải |
 | `w b e` | từ kế tiếp, lùi một từ, cuối từ |
-| `0 ^ $` | đầu dòng, ký tự khác trắng đầu tiên, cuối dòng |
+| `0 ^ $` | đầu dòng, ký tự đầu tiên không phải khoảng trắng, cuối dòng |
 | `gg` / `G` / `42G` | dòng đầu / dòng cuối / dòng 42 |
 | `/text` rồi `n N` | tìm về phía trước, chỗ khớp kế tiếp và trước đó |
 | `f(` / `%` | nhảy tới dấu "(" kế tiếp trên dòng / tới dấu ngoặc tương ứng |

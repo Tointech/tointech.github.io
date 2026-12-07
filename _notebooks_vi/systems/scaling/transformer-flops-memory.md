@@ -6,7 +6,7 @@ order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
 ---
-> **Vì sao quan trọng?** Trước khi huấn luyện hay phục vụ một mô hình, bạn nên biết, sai lệch không quá hai lần, mô hình cần bao nhiêu FLOPs, chiếm bao nhiêu byte, và sẽ chạy mất bao lâu trên GPU của bạn. Chỉ vài phép nhân là trả lời được những câu như "mô hình 7B có vừa một GPU không?", "lần chạy này tốn bao nhiêu GPU-ngày?" và "vì sao sinh văn bản lại chậm?". Chúng cũng giải thích vì sao cần đến sharding, FlashAttention và KV cache.
+> **Vì sao quan trọng?** Trước khi huấn luyện hay phục vụ một mô hình, bạn nên ước lượng được (sai không quá hai lần) mô hình cần bao nhiêu FLOPs, chiếm bao nhiêu byte, và sẽ chạy mất bao lâu trên GPU của bạn. Chỉ vài phép nhân là trả lời được những câu như "mô hình 7B có vừa một GPU không?", "lần chạy này tốn bao nhiêu GPU-ngày?" và "vì sao sinh văn bản lại chậm?". Chúng cũng giải thích vì sao cần đến sharding, FlashAttention và KV cache.
 
 **Cần biết trước:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Đọc tiếp:** [[Data Parallelism]] · [[Model Parallelism]] · [[Activation Checkpointing]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -63,7 +63,7 @@ bỏ qua bias và các lớp chuẩn hóa (chúng chỉ cỡ $$O(d)$$, không đ
 Đưa $$t$$ token, xếp thành các hàng của $$X \in \mathbb{R}^{t \times d_{\text{in}}}$$, qua một lớp tuyến tính $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. Tích $$Y = XW$$ có $$t \cdot d_{\text{out}}$$ phần tử, mỗi phần tử là một tích vô hướng độ dài $$d_{\text{in}}$$: tổng cộng $$t\, d_{\text{in}} d_{\text{out}}$$ phép nhân-cộng, tức $$2\, t\, d_{\text{in}} d_{\text{out}}$$ FLOPs. Lớp này có $$d_{\text{in}} d_{\text{out}}$$ tham số, nên đó là 2 FLOPs cho mỗi tham số, với mỗi token. Cộng trên mọi ma trận, forward pass tốn khoảng $$2N$$ FLOPs cho mỗi token.
 
 ### Backward pass: vì sao huấn luyện tốn 6N {#backward-pass-why-training-is-6n}
-[[Backpropagation|Lan truyền ngược]] nhận vào $$G = \partial L / \partial Y$$ (cùng kích thước với $$Y$$) và phải tính ra hai thứ:
+[[Backpropagation|Backpropagation]] nhận vào $$G = \partial L / \partial Y$$ (cùng kích thước với $$Y$$) và phải tính ra hai thứ:
 
 $$
 \frac{\partial L}{\partial X} = G\, W^\top \quad (t \times d_{\text{out}} \text{ times } d_{\text{out}} \times d_{\text{in}}), \qquad \frac{\partial L}{\partial W} = X^\top G \quad (d_{\text{in}} \times t \text{ times } t \times d_{\text{out}}) .
@@ -76,7 +76,7 @@ C_{\text{train}} \approx (2N + 4N)\, D = 6 N D .
 $$
 
 Các phép tính theo từng phần tử (hàm kích hoạt, chuẩn hóa, softmax, bước cập nhật của optimizer) chỉ thêm $$O(d)$$ FLOPs cho mỗi token ở mỗi lớp, không đáng kể so với các phép nhân ma trận cỡ $$O(d^2)$$.
-**6ND chỉ là mức sàn.** Tính lại activation (checkpointing) thêm một forward pass nữa (khoảng $$8ND$$), và ngữ cảnh dài thì thêm phần attention.
+**6ND chỉ là mức sàn.** Activation checkpointing (tính lại activation) thêm một forward pass nữa (khoảng $$8ND$$), và ngữ cảnh dài thì thêm phần attention.
 
 ### FLOPs của attention {#attention-flops}
 Attention còn làm hai phép nhân ma trận không dính đến tham số nào. Hãy theo một token ở vị trí $$t$$ tính attention lên $$n_{\text{ctx}}$$ token trước đó, trong một head kích thước $$d_{\text{head}}$$:
@@ -90,7 +90,7 @@ $$
 \frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
 $$
 
-Vậy attention chỉ là phần thêm nhỏ khi ngữ cảnh còn ngắn hơn độ rộng mô hình, và sẽ áp đảo khi $$n_{\text{ctx}} \gg 6d$$. Với causal mask, token $$t$$ chỉ nhìn $$t$$ token trước nó, nên một kernel biết bỏ qua các khối bị che sẽ trung bình chỉ làm khoảng một nửa khối lượng này.
+Vậy attention chỉ là phần thêm nhỏ khi ngữ cảnh còn ngắn hơn độ rộng mô hình, và sẽ áp đảo khi $$n_{\text{ctx}} \gg 6d$$. Với causal mask, token $$t$$ chỉ nhìn $$t$$ token trước nó, nên một kernel biết bỏ qua các khối bị mask sẽ trung bình chỉ làm khoảng một nửa khối lượng này.
 
 ### Mức tận dụng (MFU) {#utilization-mfu}
 Mức tận dụng FLOPs của mô hình (model FLOPs utilization, MFU) bằng $$6N \times$$ (số token mỗi giây) đạt được, chia cho FLOP/s đỉnh của GPU. Các lần chạy lớn được tinh chỉnh tốt thường đạt khoảng 30–50%.
@@ -178,7 +178,7 @@ $$
 
 Số hạng đầu tuyến tính theo độ dài chuỗi; số hạng thứ hai, đến từ các ma trận attention, tăng theo bình phương và áp đảo khi ngữ cảnh dài. Cách làm hiện đại thay đổi chi tiết nhưng không đổi bức tranh chung. [[FlashAttention]] tính lại điểm attention trong backward pass thay vì lưu chúng, nên bỏ được số hạng $$5as^2b$$; các lần chạy không dùng dropout thì không cần mask; SwiGLU làm thay đổi phần đếm của MLP một chút. **Activation checkpointing** còn đi xa hơn: chỉ lưu input của mỗi lớp ($$2sbd$$) và tính lại phần còn lại trong backward pass, đổi lại phải chạy thêm một forward pass.
 
-Các số hạng này không tồn tại cùng một lúc. Hình 3 là hồ sơ bộ nhớ (memory profile) của các bước huấn luyện thật: trọng số nằm đó suốt lần chạy; activation tăng dần trong forward pass và được giải phóng khi backward pass dùng xong; gradient tích lũy dần trong backward pass; còn trạng thái optimizer xuất hiện ở bước optimizer đầu tiên rồi ở lại luôn.
+Các số hạng này không tồn tại cùng một lúc. Hình 3 là biểu đồ bộ nhớ (memory profile) của các bước huấn luyện thật: trọng số nằm đó suốt lần chạy; activation tăng dần trong forward pass và được giải phóng khi backward pass dùng xong; gradient tích lũy dần trong backward pass; còn trạng thái optimizer xuất hiện ở bước optimizer đầu tiên rồi ở lại luôn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-flops-memory-memory-profile.png" alt="Biểu đồ vùng xếp chồng của bộ nhớ GPU tính bằng GB theo thời gian tính bằng giây, trong bốn bước huấn luyện đầu tiên của Llama 1B. Một dải tham số màu xanh mòng két không đổi nằm ở dưới cùng; một dải trạng thái optimizer màu hồng xuất hiện sau bước đầu tiên và ở lại; trong mỗi bước, một vùng activation màu tím nhạt nhảy lên đỉnh ở đầu bước rồi giảm dần theo bậc trong backward pass, trong khi các khối gradient màu cam lớn dần; các nhãn đánh dấu pha forward, backward và optimizer; các đường ngang đánh dấu bộ nhớ tối đa được giữ chỗ (reserved) và được yêu cầu, gần 64 và 60 GB." width="680" loading="lazy">
@@ -194,7 +194,7 @@ Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích 
 3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày — tức khoảng 7.6 ngày trên 1024 GPU A100.
 4. **Phần attention thêm vào** ở $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ FLOPs thêm cho mỗi token, so với $$2N \approx 1.4 \times 10^{10}$$: nhiều hơn khoảng 15%.
 5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention. Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.
-6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s — dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ngưỡng ridge rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên mái tính toán (compute roof).
+6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s — dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>

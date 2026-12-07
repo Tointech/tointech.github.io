@@ -5,13 +5,13 @@ updated: 2026-12-07
 order: 5
 tags: [deep-learning, nlp]
 ---
-> **Vì sao quan trọng?** [[Attention]] coi đầu vào là một *tập hợp*: xáo trộn các token thì đầu ra cũng bị xáo trộn đúng theo cách đó, ngoài ra không có gì thay đổi. Vì vậy, nếu không có thêm trợ giúp, câu "dog bites man" (chó cắn người) và "man bites dog" (người cắn chó) trông y hệt nhau đối với một Transformer. Mã hóa vị trí (positional encoding) cộng thêm vào embedding của mỗi token một vector phụ thuộc vào vị trí, nhờ đó mô hình nhìn thấy được thứ tự.
+> **Vì sao quan trọng?** [[Attention]] coi đầu vào là một *tập hợp*: xáo trộn các token thì đầu ra cũng bị xáo trộn đúng theo cách đó, ngoài ra không có gì thay đổi. Vì vậy, nếu không có thêm trợ giúp, câu "dog bites man" (chó cắn người) và "man bites dog" (người cắn chó) trông y hệt nhau đối với một Transformer. Positional encoding (mã hóa vị trí) cộng thêm vào embedding của mỗi token một vector phụ thuộc vào vị trí, nhờ đó mô hình nhìn thấy được thứ tự.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product]] · [[Embeddings]] · [[Attention]]<br>**Đọc tiếp:** [[Transformer]] · [[Language Models]] · [[Long Context]]
 {: .nb-path}
 
 ## Một mã vạch cho mỗi vị trí {#a-barcode-for-every-position}
-Ta muốn đóng lên mỗi vị trí một vector "mã vạch" riêng mà mạng có thể đọc được. Nếu chỉ ghi chỉ số (1, 2, 3, ..., 4000) vào một tọa độ thì không ổn: các con số tăng mãi không giới hạn và lấn át cả embedding.
+Ta muốn gắn cho mỗi vị trí một vector "mã vạch" riêng mà mạng đọc được. Nếu chỉ ghi số thứ tự (1, 2, 3, ..., 4000) vào một tọa độ thì không ổn: các con số tăng mãi không có giới hạn và lấn át cả embedding.
 
 Thay vào đó, cách mã hóa hình sin dùng nhiều **kim đồng hồ quay với tốc độ khác nhau**. Kim nhanh nhất quay hết một vòng sau khoảng 6 vị trí, kim tiếp theo chậm hơn một chút, còn kim chậm nhất cần hàng chục nghìn vị trí mới quay hết một vòng. Đọc tất cả các kim cùng lúc sẽ xác định được vị trí một cách duy nhất, mọi số đọc đều nằm trong khoảng −1 đến 1, và các vị trí gần nhau có số đọc giống nhau. Đây là phiên bản trơn của bộ đếm nhị phân, trong đó bit thấp nhất đổi sau mỗi bước còn các bit cao hơn đổi ngày càng chậm.
 
@@ -35,7 +35,7 @@ $$
 \begin{pmatrix} \sin(\omega (pos+k)) \\ \cos(\omega (pos+k)) \end{pmatrix} = \begin{pmatrix} \cos \omega k & \sin \omega k \\ -\sin \omega k & \cos \omega k \end{pmatrix} \begin{pmatrix} \sin(\omega \, pos) \\ \cos(\omega \, pos) \end{pmatrix} .
 $$
 
-Hệ quả là tích vô hướng giữa hai vector mã hóa chỉ phụ thuộc vào khoảng cách giữa chúng: $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$. Vì điểm attention là tích vô hướng, điều này giúp dễ dàng biểu diễn những ý như "nhìn lùi lại 3 token".
+Hệ quả là tích vô hướng giữa hai vector mã hóa chỉ phụ thuộc vào khoảng cách giữa chúng: $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$. Vì điểm attention là tích vô hướng, điều này giúp mô hình dễ biểu diễn những ý như "nhìn lùi lại 3 token".
 
 ## Tính tay các hàm sin với d = 4 {#the-sinusoids-for-d--4-by-hand}
 Lấy $$d = 4$$, khi đó có hai tần số: $$\omega_0 = 1$$ và $$\omega_1 = 1/10000^{2/4} = 1/100$$. Mã hóa là $$PE(pos) = \big(\sin pos,\ \cos pos,\ \sin(pos/100),\ \cos(pos/100)\big)$$.
@@ -63,9 +63,9 @@ Cả hai đều bằng $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, đ�
 </figure>
 
 ## Vị trí tuyệt đối học được {#learned-absolute-positions}
-GPT-2 và BERT thì *học* một vector cho mỗi vị trí: một bảng [[Embedding]] thứ hai với mỗi hàng ứng với một vị trí, được cộng vào embedding của token giống hệt như các hàm sin. Cách này hoạt động tốt trong phạm vi độ dài đã huấn luyện, nhưng một vị trí mà mô hình chưa từng thấy (chẳng hạn 1,025 khi huấn luyện với 1,024) đơn giản là không có vector nào, nên không thể chạy mô hình trên đầu vào dài hơn.
+GPT-2 và BERT thì *học* một vector cho mỗi vị trí: một bảng [[Embedding]] thứ hai với mỗi hàng ứng với một vị trí, được cộng vào embedding của token giống hệt như các hàm sin. Cách này chạy tốt trong phạm vi độ dài đã huấn luyện, nhưng một vị trí mà mô hình chưa từng thấy (chẳng hạn 1,025 khi huấn luyện với 1,024) đơn giản là không có vector nào, nên không thể chạy mô hình trên đầu vào dài hơn.
 
-Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của GPT-2 (bản small) gốc và so sánh nó với các hàm sin.
+Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của GPT-2 (bản small) gốc ra xem và so sánh nó với các hàm sin.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/positional-encoding-gpt2.png" alt="Ba panel. a: bản đồ nhiệt 1024 x 1024 của độ tương đồng cosine giữa các vector vị trí học được của GPT-2, đỏ là dương và xanh là âm; một dải đỏ rộng chạy dọc đường chéo, hai bên là các dải xanh và đỏ xen kẽ uốn cong về phía các góc, với độ tương đồng xuống tới khoảng −0.9. b: cùng loại bản đồ nhiệt cho mã hóa hình sin với d = 768; một đường chéo đỏ đậm mảnh trên nền đỏ nhạt đồng đều, mọi độ tương đồng đều nằm giữa 0.16 và 1. c: ba thành phần chính đầu tiên của bảng vị trí GPT-2 vẽ theo vị trí; hai thành phần đầu là các dao động trơn khoảng ba chu kỳ rưỡi trên 1024 vị trí, lệch nhau một phần tư chu kỳ như một cặp sin và cos, còn thành phần thứ ba giảm chậm, gần như đơn điệu." loading="lazy">
@@ -79,10 +79,10 @@ $$
 (x_m + p_m)^\top M (x_n + p_n) = x_m^\top M x_n + x_m^\top M p_n + p_m^\top M x_n + p_m^\top M p_n , \qquad M = W_Q W_K^\top .
 $$
 
-Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ với những $$M$$ đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở dưới cùng, phải sống sót qua mọi lớp của luồng residual.
+Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở lớp dưới cùng, phải được giữ lại qua mọi lớp của luồng residual.
 
 ## Phép xoay mã hóa vị trí tương đối: RoPE {#rotations-encode-relative-position-rope}
-Phần lớn các LLM hiện đại (họ Llama và hầu hết các mô hình mở về sau) dùng **RoPE**. Nó không cộng thêm gì vào đầu vào. Thay vào đó, bên trong *mỗi* lớp attention, nó xoay mỗi query và key một góc tỉ lệ với vị trí của chính nó, dùng đúng các tần số $$\omega_i$$ như các hàm sin.
+Phần lớn các LLM hiện đại (họ Llama và hầu hết các mô hình mở về sau) dùng **RoPE** (rotary position embedding). Nó không cộng thêm gì vào đầu vào. Thay vào đó, bên trong *mỗi* lớp attention, nó xoay mỗi query và key một góc tỉ lệ với vị trí của chính nó, dùng đúng các tần số $$\omega_i$$ như các hàm sin.
 
 Chia $$q$$ và $$k$$ thành $$d/2$$ cặp tọa độ. Gọi $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ là phép xoay một vector 2 chiều một góc $$\theta$$. Với cặp $$i$$, query ở vị trí $$m$$ và key ở vị trí $$n$$ trở thành
 
@@ -104,7 +104,7 @@ $$
 = q^\top R\big((n - m)\,\omega_i\big)\, k .
 $$
 
-Các vị trí tuyệt đối đã triệt tiêu nhau: điểm chỉ còn phụ thuộc vào nội dung ($$q$$, $$k$$) và độ lệch $$n - m$$. Điểm đầy đủ là tổng của đại lượng này qua $$d/2$$ cặp.
+Các vị trí tuyệt đối đã triệt tiêu lẫn nhau: điểm chỉ còn phụ thuộc vào nội dung ($$q$$, $$k$$) và độ lệch $$n - m$$. Điểm đầy đủ là tổng của đại lượng này qua $$d/2$$ cặp.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 290" width="560" role="img" aria-label="RoPE xoay một query và một key những góc tỉ lệ với vị trí của chúng; với vị trí 3 và 1, cũng như vị trí 7 và 5, góc giữa chúng là như nhau">
@@ -134,17 +134,17 @@ Bài báo RoFormer, nơi giới thiệu RoPE, vẽ cùng ý tưởng này cho c�
 
 **Kiểm tra bằng số** (Hình 2, $$\omega = 1$$). Với $$q = (1, 2)$$ ở vị trí 3 và $$k = (3, 1)$$ ở vị trí 1, các vector sau khi xoay là $$\tilde q = (-1.272, -1.839)$$ và $$\tilde k = (0.779, 3.065)$$, nên điểm là $$-0.991 - 5.636 = -6.627$$. Chuyển cả hai sang vị trí 7 và 5: $$\tilde q = (-0.560, 2.165)$$, $$\tilde k = (1.810, -2.593)$$, điểm lại là $$-1.014 - 5.613 = -6.627$$. Tính trực tiếp, $$R(-2)\,k = (-0.339, -3.144)$$ và $$q^\top R(-2)\,k = -0.339 - 6.288 = -6.627$$.
 
-Vì sao thiết kế này hoạt động tốt:
+Vì sao thiết kế này hiệu quả:
 
 - **Tương đối ngay từ thiết kế.** "Nhìn lùi lại 3 token" có cùng ý nghĩa ở vị trí 10 cũng như ở vị trí 10,000, trong mọi lớp.
-- **Nội dung không bị động chạm.** Phép xoay giữ nguyên độ dài, và các value $$v$$ không bị xoay, nên thông tin một token gửi đi không bị trộn lẫn với vị trí của nó.
+- **Nội dung được giữ nguyên.** Phép xoay giữ nguyên độ dài, và các value $$v$$ không bị xoay, nên thông tin một token gửi đi không bị trộn lẫn với vị trí của nó.
 - **Nhiều thang đo cùng lúc.** Các cặp nhanh ($$\omega_i$$ lớn) quay nhiều sau mỗi bước và phân biệt được thứ tự cục bộ; các cặp chậm hầu như không quay qua hàng nghìn token, cho phép query khớp với key theo nội dung ở khoảng cách xa.
 - **Không có tham số**, và chỉ tốn vài phép nhân cho mỗi query và key.
 
 ## Ngữ cảnh dài {#long-contexts}
 [[Language Models|Mô hình ngôn ngữ]] cần biết thứ tự để dự đoán token tiếp theo, và khả năng ngoại suy của cách mã hóa vị trí quyết định mô hình có chạy được trên ngữ cảnh dài hơn độ dài lúc huấn luyện hay không.
 
-Mô hình chỉ học được những góc mà nó thấy trong lúc huấn luyện. Vượt quá độ dài đã huấn luyện, các cặp chậm nhất đạt tới những góc xoay chưa từng gặp, và chất lượng giảm. Các phương pháp mở rộng ngữ cảnh co giãn lại các góc: *position interpolation* (nội suy vị trí) chia các vị trí cho một hệ số để ngữ cảnh dài hơn được ánh xạ trở lại vào phạm vi đã huấn luyện (sau đó fine-tune ngắn), còn các phương pháp khác tăng cơ số 10000 để mọi tần số quay chậm hơn (Llama 3 dùng cơ số 500,000). *ALiBi* đi theo một hướng khác: không dùng vector vị trí nào cả, chỉ cộng vào mỗi điểm attention một khoản phạt tỉ lệ với khoảng cách $$\lvert i - j \rvert$$, với độ dốc khác nhau cho mỗi head.
+Mô hình chỉ học được những góc mà nó đã thấy trong lúc huấn luyện. Khi vượt quá độ dài đã huấn luyện, các cặp chậm nhất quay tới những góc chưa từng gặp, và chất lượng giảm. Các phương pháp mở rộng ngữ cảnh co giãn lại các góc này: *position interpolation* (nội suy vị trí) chia các vị trí cho một hệ số để ngữ cảnh dài hơn được ánh xạ trở lại vào phạm vi đã huấn luyện (sau đó fine-tune ngắn), còn các phương pháp khác tăng cơ số 10000 để mọi tần số quay chậm hơn (Llama 3 dùng cơ số 500,000). *ALiBi* đi theo một hướng khác: không dùng vector vị trí nào cả, chỉ cộng vào mỗi điểm attention một khoản phạt tỉ lệ với khoảng cách $$\lvert i - j \rvert$$, với độ dốc khác nhau cho mỗi head.
 
 | cách mã hóa | vị trí đi vào ở đâu | tuyệt đối hay tương đối | được dùng trong |
 |---|---|---|---|

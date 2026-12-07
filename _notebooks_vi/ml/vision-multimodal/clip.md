@@ -6,22 +6,22 @@ order: 3
 tags: [multimodal, vision]
 aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification]
 ---
-> **Vì sao quan trọng?** Một bộ phân loại có giám sát chỉ biết đúng 1,000 lớp mà nó được huấn luyện. CLIP thì học từ 400 triệu cặp ảnh–chú thích thu thập trên web, đặt ảnh và văn bản vào chung một không gian embedding. Sau đó, bạn có thể phân loại ảnh vào *bất kỳ* tập lớp nào chỉ bằng cách viết các lớp đó thành câu, tìm kiếm ảnh bằng truy vấn văn bản, và tái sử dụng image encoder của nó làm "đôi mắt" cho các [[Vision-Language Models|mô hình thị giác–ngôn ngữ]].
+> **Vì sao quan trọng?** Một bộ phân loại có giám sát chỉ biết đúng 1,000 lớp mà nó được huấn luyện. CLIP thì học từ 400 triệu cặp ảnh–chú thích thu thập trên web, đặt ảnh và văn bản vào chung một không gian embedding. Sau đó, bạn có thể phân loại ảnh vào *bất kỳ* tập lớp nào chỉ bằng cách viết các lớp đó thành câu, tìm kiếm ảnh bằng truy vấn văn bản, và tái sử dụng image encoder của nó làm "đôi mắt" cho các [[Vision-Language Models|vision-language model]].
 
 **Cần biết trước:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Đọc tiếp:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]] · [[Transfer Learning]]
 {: .nb-path}
 
 ## Chú thích là nhãn miễn phí: trò chơi ghép cặp {#captions-as-free-labels-the-matching-game}
-Chú thích ảnh trên web là những nhãn nhiều nhiễu nhưng miễn phí: một bức ảnh đăng kèm dòng "chú chó golden retriever của tôi đang bắt đĩa bay" cho biết khá nhiều về nội dung bức ảnh. Thay vì dự đoán chú thích từng chữ một (học rất chậm), CLIP chơi một trò ghép cặp. Lấy một batch gồm $$N$$ ảnh cùng $$N$$ chú thích của chúng, xáo trộn các chú thích, rồi yêu cầu mô hình xếp chúng về đúng chỗ: chú thích nào thuộc về ảnh nào? Đây chính là [[Contrastive Learning|học tương phản]] (contrastive learning), trong đó hai "góc nhìn" của cùng một sự vật là một bức ảnh và một câu văn.
+Chú thích ảnh trên web là những nhãn nhiều nhiễu nhưng miễn phí: một bức ảnh đăng kèm dòng "chú chó golden retriever của tôi đang bắt đĩa bay" cho biết khá nhiều về nội dung bức ảnh. Thay vì dự đoán chú thích từng chữ một (học rất chậm), CLIP chơi một trò ghép cặp. Lấy một batch gồm $$N$$ ảnh cùng $$N$$ chú thích của chúng, xáo trộn các chú thích, rồi yêu cầu mô hình xếp chúng về đúng chỗ: chú thích nào thuộc về ảnh nào? Đây chính là [[Contrastive Learning|contrastive learning]] (học tương phản), trong đó hai "góc nhìn" của cùng một sự vật là một bức ảnh và một câu văn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/clip-contrastive-efficiency.svg" alt="Biểu đồ đường thể hiện accuracy zero-shot trên ImageNet (0 đến 40 phần trăm) theo số ảnh đã xử lý (2 triệu đến 400 triệu). Đường bag-of-words tương phản (CLIP) tăng nhanh nhất, lên khoảng 41 phần trăm, đường dự đoán bag-of-words đạt khoảng 27, còn mô hình ngôn ngữ Transformer khoảng 16. Các mũi tên đánh dấu khoảng cách hiệu quả 3 lần giữa hai đường dưới và 4 lần giữa cách dự đoán và cách tương phản." width="480" loading="lazy">
-<figcaption>Hình 1. Vì sao ghép cặp thắng sinh văn bản. Accuracy zero-shot trên ImageNet theo số ảnh đã thấy, cho ba hàm mục tiêu trên cùng dữ liệu: một Transformer dự đoán chú thích từng chữ một (xanh dương), một mô hình dự đoán túi từ (bag of words) của chú thích (cam), và ghép cặp tương phản (xanh lá). Bỏ đi thứ tự từ giúp việc học hiệu quả dữ liệu hơn 3 lần, và ghép cặp thay vì dự đoán lại lợi thêm 4 lần nữa.
+<figcaption>Hình 1. Vì sao ghép cặp hiệu quả hơn sinh văn bản. Accuracy zero-shot trên ImageNet theo số ảnh đã thấy, cho ba hàm mục tiêu trên cùng dữ liệu: một Transformer dự đoán chú thích từng chữ một (xanh dương), một mô hình dự đoán túi từ (bag of words) của chú thích (cam), và ghép cặp tương phản (xanh lá). Bỏ đi thứ tự từ giúp mô hình học được nhiều hơn từ cùng lượng dữ liệu, hiệu quả gấp 3 lần, và chuyển từ dự đoán sang ghép cặp lại hiệu quả thêm 4 lần nữa.
 <span class="nb-credit">Nguồn: Radford và cộng sự (2021), <a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision</a>, Hình 2.</span></figcaption>
 </figure>
 
 ## Hai encoder, một không gian {#two-encoders-one-space}
-Một image encoder $$f_I$$ (một ResNet hoặc một [[ViT]]) và một text encoder $$f_T$$ (một [[Transformer]]; đầu ra của nó tại token kết thúc văn bản tóm tắt cả chú thích). Các ánh xạ tuyến tính $$W_I, W_T$$ chiếu cả hai vào một không gian chung $$d$$ chiều, rồi chuẩn hóa L2:
+Ta có một image encoder $$f_I$$ (một ResNet hoặc một [[ViT]]) và một text encoder $$f_T$$ (một [[Transformer]]; đầu ra của nó tại token kết thúc văn bản tóm tắt cả chú thích). Các ánh xạ tuyến tính $$W_I, W_T$$ chiếu cả hai vào một không gian chung $$d$$ chiều, rồi chuẩn hóa L2:
 
 $$
 u_i = \frac{W_I f_I(x_i)}{\lVert W_I f_I(x_i) \rVert}, \qquad v_j = \frac{W_T f_T(t_j)}{\lVert W_T f_T(t_j) \rVert}, \qquad \ell_{ij} = \frac{u_i^\top v_j}{\tau} .
@@ -99,7 +99,7 @@ $$
 p(y = c \mid x) = \frac{\exp(u^\top v_c / \tau)}{\sum_{c'=1}^{C} \exp(u^\top v_{c'} / \tau)} .
 $$
 
-Đây chính xác là một bộ phân loại [[Softmax]] tuyến tính, có các vector trọng số do text encoder viết ra. Lấy trung bình embedding của nhiều mẫu câu ("a photo of a {class}.", "a blurry photo of a {class}.", ...) được gọi là prompt ensembling và giúp tăng thêm vài điểm accuracy. CLIP ViT-L/14@336 ở chế độ zero-shot đạt 76.2% top-1 trên ImageNet, ngang với một ResNet-50 được huấn luyện trên 1.28 triệu ảnh ImageNet có nhãn, mà không cần dùng đến ảnh nào trong số đó.
+Đây chính xác là một bộ phân loại [[Softmax]] tuyến tính, với các vector trọng số do text encoder tạo ra. Lấy trung bình embedding của nhiều mẫu câu ("a photo of a {class}.", "a blurry photo of a {class}.", ...) được gọi là prompt ensembling và giúp tăng thêm vài điểm accuracy. CLIP ViT-L/14@336 ở chế độ zero-shot đạt 76.2% top-1 trên ImageNet, ngang với một ResNet-50 được huấn luyện trên 1.28 triệu ảnh ImageNet có nhãn, mà không cần dùng đến ảnh nào trong số đó.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/clip-zero-shot-overview.png" alt="Sơ đồ ba phần. (1) Contrastive pre-training: một text encoder và một image encoder tạo ra các vector T1 đến TN và I1 đến IN, tạo thành một lưới N x N các tích vô hướng với đường chéo được tô nổi. (2) Create dataset classifier from label text: các tên lớp như plane, car, dog và bird được chèn vào 'A photo of a {object}.' và được text encoder embed thành T1 đến TN. (3) Use for zero-shot prediction: một ảnh con chó được embed thành I1, so sánh với mọi T, và điểm số cao nhất chọn ra 'A photo of a dog.'" width="680" loading="lazy">
@@ -131,13 +131,13 @@ Chênh lệch cosine chỉ 0.05 đã trở thành độ tự tin 99%. Với $$\t
 
 Với các miền chuyên ngành, cách khắc phục là huấn luyện lại. Cùng công thức này đã được áp dụng cho dữ liệu chuyên ngành, chẳng hạn ảnh y khoa: các mô hình kiểu CLIP được huấn luyện trên ảnh X-quang ghép cặp với văn bản báo cáo, hoặc trên ảnh hiển vi ghép cặp với chú thích lấy từ sách giáo khoa và bài báo khoa học. Chúng cho phép phân loại zero-shot và tìm kiếm ảnh bằng văn bản ở những miền mà CLIP huấn luyện trên web biết rất ít.
 
-## CLIP như một viên gạch xây dựng {#clip-as-a-building-block}
+## CLIP như một thành phần nền tảng {#clip-as-a-building-block}
 - [[Vision-Language Models]] như LLaVA dùng ViT của CLIP làm image encoder và đưa các đặc trưng theo từng patch của nó vào một mô hình ngôn ngữ.
 - [[Retrieval-Augmented Generation]] trên ảnh: embed một truy vấn văn bản, tìm các embedding ảnh gần nhất theo [[Cosine Similarity]], rồi đưa chúng cho mô hình.
-- [[Diffusion Models]] sinh ảnh từ văn bản được điều kiện hóa trên các embedding văn bản kiểu CLIP, và độ tương đồng CLIP được dùng để lọc các tập dữ liệu ảnh–văn bản thu thập từ web.
+- [[Diffusion Models]] sinh ảnh từ văn bản nhận điều kiện là các embedding văn bản kiểu CLIP, và độ tương đồng CLIP được dùng để lọc các tập dữ liệu ảnh–văn bản thu thập từ web.
 - [[Multiple Instance Learning]]: với những ảnh quá lớn để embed một lần, một mô hình CLIP chuyên ngành có thể chấm điểm từng ô ảnh (tile) theo các prompt của từng lớp, rồi gộp điểm của các ô thành một dự đoán cho cả bức ảnh.
 
 ## Tìm hiểu thêm {#learn-more}
-- [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): xem Hình 1 về phương pháp và bộ phân loại zero-shot, đoạn mã giả kiểu NumPy của hàm loss, và các phần về prompt engineering và tính bền vững.
+- [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020): xem Hình 1 về phương pháp và bộ phân loại zero-shot, đoạn mã giả kiểu NumPy của hàm loss, và các phần về prompt engineering và độ bền vững (robustness).
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/): các bài "Contrastive Representation Learning" và "Generalized Visual Language Models" đặt CLIP vào bối cảnh các phương pháp liên quan.
-- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): công thức học tương phản chỉ dùng ảnh, mà loss của CLIP là một bản tổng quát hóa.
+- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): công thức contrastive learning chỉ dùng ảnh; loss của CLIP là một bản tổng quát hóa của nó.

@@ -13,7 +13,7 @@ aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
 
 ## Các con số đến từ đâu {#where-the-numbers-come-from}
 
-Mọi con số trong bài này đều đến từ **driver NVIDIA**. Driver giữ các bộ đếm cho từng GPU: đã cấp phát bao nhiêu bộ nhớ, kernel chạy thường xuyên đến mức nào, card đang tiêu thụ bao nhiêu điện. Một library tên là **NVML** (NVIDIA Management Library) đọc các bộ đếm đó, còn `nvidia-smi` ("system management interface") là một chương trình dòng lệnh nhỏ chạy trên NVML. nvtop, gpustat, DCGM và các bảng GPU của Weights & Biases đều đọc cùng những bộ đếm NVML này. Vì vậy khi đã hiểu các trường của nvidia-smi, bạn sẽ hiểu được tất cả các công cụ kia.
+Mọi con số trong bài này đều đến từ **driver NVIDIA**. Driver giữ các bộ đếm cho từng GPU: đã cấp phát bao nhiêu bộ nhớ, kernel chạy thường xuyên đến mức nào, card đang tiêu thụ bao nhiêu điện. Một thư viện tên là **NVML** (NVIDIA Management Library) đọc các bộ đếm đó, còn `nvidia-smi` ("system management interface") là một chương trình dòng lệnh nhỏ chạy trên NVML. nvtop, gpustat, DCGM và các bảng GPU của Weights & Biases đều đọc cùng những bộ đếm NVML này. Vì vậy khi đã hiểu các trường của nvidia-smi, bạn sẽ hiểu được tất cả các công cụ kia.
 
 Từ đó rút ra hai hệ quả. Thứ nhất, nvidia-smi biết về **thiết bị và tiến trình** (process), chứ không biết gì về mô hình của bạn: nó không thể cho bạn biết lớp (layer) nào chạy chậm. Muốn biết điều đó, bạn cần một profiler (phần cuối bài). Thứ hai, nvidia-smi nói chuyện trực tiếp với driver, nên nó bỏ qua biến `CUDA_VISIBLE_DEVICES` mà chương trình Python của bạn tuân theo. Sự lệch nhau này gây ra rất nhiều nhầm lẫn, và có hẳn một phần riêng ở dưới.
 
@@ -268,7 +268,7 @@ CUDA_VISIBLE_DEVICES=$gpu python train.py
 
 ### Bộ cấp phát có cache của PyTorch {#pytorchs-caching-allocator}
 
-Xin driver cấp bộ nhớ GPU (`cudaMalloc`) là thao tác chậm và có thể buộc GPU phải đồng bộ. Vì vậy PyTorch giữ lại bộ nhớ đã dùng trong một **cache**: khi một tensor được giải phóng, khối bộ nhớ của nó vẫn được tiến trình của bạn giữ chỗ, và được dùng lại cho tensor tiếp theo có kích thước tương tự. Đó là lý do nvidia-smi cho thấy tiến trình của bạn giữ, chẳng hạn, 60 GB trong khi các tensor đang sống chỉ cần 35 GB. Ngoài ra, mỗi tiến trình còn tốn một phần cố định cho **CUDA context** (trạng thái driver dành cho tiến trình đó, cộng với các kernel đã nạp), thường vài trăm MB trên mỗi GPU mà nó đụng tới.
+Xin driver cấp bộ nhớ GPU (`cudaMalloc`) là thao tác chậm và có thể buộc GPU phải đồng bộ. Vì vậy PyTorch giữ lại bộ nhớ đã dùng trong một **cache**: khi một tensor được giải phóng, khối bộ nhớ của nó vẫn được tiến trình của bạn giữ chỗ, và được dùng lại cho tensor tiếp theo có kích thước tương tự. Đó là lý do nvidia-smi cho thấy tiến trình của bạn giữ, chẳng hạn, 60 GB trong khi các tensor đang tồn tại chỉ cần 35 GB. Ngoài ra, mỗi tiến trình còn tốn một phần cố định cho **CUDA context** (trạng thái driver dành cho tiến trình đó, cộng với các kernel đã nạp), thường vài trăm MB trên mỗi GPU mà nó đụng tới.
 
 PyTorch cho bạn biết con số thật được chia ra sao:
 
@@ -409,8 +409,8 @@ Hình 2 là trace thật của một bước huấn luyện song song dữ liệ
 | `nvtop` | biểu đồ trực tiếp cho từng GPU kèm người dùng (cài thêm nếu muốn) |
 | `CUDA_VISIBLE_DEVICES=2 python train.py` | chỉ chạy trên GPU vật lý 2 (được thấy là cuda:0) |
 | `export CUDA_DEVICE_ORDER=PCI_BUS_ID` | cho cách đánh số của CUDA khớp với nvidia-smi |
-| `torch.cuda.memory_summary()` | góc nhìn riêng của PyTorch: tensor đang sống so với cache |
-| `torch.cuda.max_memory_allocated()` | bộ nhớ đỉnh của các tensor đang sống (để chọn batch size) |
+| `torch.cuda.memory_summary()` | góc nhìn riêng của PyTorch: tensor đang tồn tại so với cache |
+| `torch.cuda.max_memory_allocated()` | bộ nhớ đỉnh của các tensor đang tồn tại (để chọn batch size) |
 | `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | giảm lỗi hết bộ nhớ do phân mảnh |
 | `pgrep -u "$USER" -af train.py` | liệt kê các tiến trình khớp mẫu của bạn trước khi kill |
 

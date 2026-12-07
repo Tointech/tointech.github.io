@@ -6,7 +6,7 @@ order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]
 ---
-> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị chặn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Chỉ một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt vài phần trăm. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
+> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị giới hạn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Chỉ một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt vài phần trăm. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
@@ -47,7 +47,7 @@ $$
 I^\star \approx \frac{312 \times 10^{12}}{2.0 \times 10^{12}} \approx 156 \text{ FLOPs/byte}.
 $$
 
-Muốn tận dụng hết Tensor Core, một kernel phải làm khoảng 156 FLOP cho mỗi byte nó đọc hoặc ghi. (Với H100 SXM, khoảng 989 TFLOP/s và 3.35 TB/s cho điểm gãy gần 295: năng lực tính toán tăng nhanh hơn băng thông, nên ngưỡng này ngày càng cao.)
+Muốn dùng hết sức Tensor Core, một kernel phải làm khoảng 156 FLOP cho mỗi byte nó đọc hoặc ghi. (Với H100 SXM, khoảng 989 TFLOP/s và 3.35 TB/s cho điểm gãy gần 295: năng lực tính toán tăng nhanh hơn băng thông, nên ngưỡng này ngày càng cao.)
 
 **Có hai trần.** Phép tính FP32 trên các core thông thường có trần thấp hơn nhiều (≈ 19.5 TFLOP/s trên A100) so với Tensor Core bf16. Một phép nhân ma trận lỡ chạy bằng FP32 thuần có thể chậm hơn tới 16 lần (nếu bật Tensor Core TF32 thì khoảng cách này hẹp lại).
 
@@ -91,7 +91,7 @@ Tất cả chạy trên A100 80GB ở bf16 (2 byte mỗi số), $$\pi \approx 31
 Thời gian tính $$\approx 0.44$$ ms so với thời gian bộ nhớ $$\approx 0.05$$ ms: compute-bound, đúng như mong đợi.
 
 **3. Ma trận × vector** (một token đi qua ma trận trọng số $$4096 \times 4096$$, như khi decode với batch 1): $$F = 2 \cdot 4096^2 \approx 3.36 \times 10^7$$; riêng ma trận trọng số đã là $$2 \cdot 4096^2 \approx 3.36 \times 10^7$$ byte, nên $$I \approx 1$$.
-Thời gian bộ nhớ $$\approx 16.8\ \mu\text{s}$$; thời gian tính $$\approx 0.11\ \mu\text{s}$$. GPU ngồi không 99% thời gian.
+Thời gian bộ nhớ $$\approx 16.8\ \mu\text{s}$$; thời gian tính $$\approx 0.11\ \mu\text{s}$$. GPU để không (idle) 99% thời gian.
 
 **4. Gom batch để sửa ví dụ 3.** Khi $$b$$ token dùng chung một ma trận trọng số, $$F = 2b \cdot 4096^2$$ trong khi số byte gần như không đổi, nên $$I \approx b$$ (chính xác là $$bn/(n + 2b)$$ khi tính cả đầu vào và đầu ra, theo công thức ở trên). Đặt $$bn/(n+2b) = 156$$ ta được $$b \approx 170$$ token: đó đại khái là kích thước batch mà một server LLM cần để bước decode thoát khỏi giới hạn băng thông.
 
@@ -100,7 +100,7 @@ Thời gian bộ nhớ $$\approx 16.8\ \mu\text{s}$$; thời gian tính $$\appro
 - [[KV Cache]] và bước decode trong [[Language Models]]: mỗi token mới phải đọc toàn bộ trọng số cùng các key/value trong cache, nên tốc độ decode ≈ số byte / băng thông; gom batch giúp tăng cường độ.
 - [[Quantization]] xuống int8/int4 giảm số byte mỗi trọng số đi một nửa hoặc ba phần tư, nhờ đó bước decode (vốn memory-bound) nhanh lên gần như tương ứng, dù phần tính toán không đổi.
 - [[FlashAttention]] không giảm số FLOP của attention; nó tăng cường độ bằng cách giữ ma trận điểm $$n \times n$$ trong SRAM trên chip thay vì ghi ra HBM.
-- Gộp kernel (kernel fusion, ví dụ `torch.compile`) nhập các phép toán theo phần tử như [[Activation Functions]] và [[Initialization and Normalization|Layer Normalization]] lại với nhau, để dữ liệu của chúng chỉ đi qua HBM một lần.
+- Gộp kernel (kernel fusion, ví dụ `torch.compile`) ghép các phép toán theo phần tử như [[Activation Functions]] và [[Initialization and Normalization|Layer Normalization]] lại với nhau, để dữ liệu của chúng chỉ đi qua HBM một lần.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): bức tranh compute-bound / memory-bound / overhead-bound, kèm ví dụ bằng PyTorch.

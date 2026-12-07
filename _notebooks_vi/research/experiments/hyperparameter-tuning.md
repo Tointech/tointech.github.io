@@ -106,11 +106,11 @@ Giới hạn ổn định không chỉ phụ thuộc vào learning rate. Hình 2
 <span class="nb-credit">Nguồn: Godbole, Dahl, Gilmer, Shallue và Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Tìm kiếm lưới và tìm kiếm ngẫu nhiên {#grid-search-versus-random-search}
+## Grid search và random search {#grid-search-versus-random-search}
 
-Giả sử bạn đủ ngân sách cho $$n$$ lần thử để tinh chỉnh $$d$$ siêu tham số. **Tìm kiếm lưới** (grid search) đặt $$n^{1/d}$$ giá trị trên mỗi trục và thử mọi tổ hợp. **Tìm kiếm ngẫu nhiên** (random search) rút $$d$$ giá trị của mỗi lần thử một cách độc lập từ khoảng của chúng (phân phối đều trên thang log khi thích hợp).
+Giả sử bạn đủ ngân sách cho $$n$$ lần thử để tinh chỉnh $$d$$ siêu tham số. **Grid search** (tìm kiếm lưới) đặt $$n^{1/d}$$ giá trị trên mỗi trục và thử mọi tổ hợp. **Random search** (tìm kiếm ngẫu nhiên) rút $$d$$ giá trị của mỗi lần thử một cách độc lập từ khoảng của chúng (phân phối đều trên thang log khi thích hợp).
 
-Khi cả $$d$$ siêu tham số quan trọng như nhau, hai cách cho kết quả xấp xỉ nhau. Nhưng thường chỉ có vài siêu tham số là quan trọng, và bạn không biết trước đó là những cái nào. Giả sử chỉ $$k$$ trong số $$d$$ siêu tham số ảnh hưởng đến kết quả. Khi đó lưới chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những siêu tham số quan trọng: mọi lần thử còn lại đều lặp lại một giá trị quan trọng, chỉ khác ở thiết lập không liên quan của phần còn lại. Tìm kiếm ngẫu nhiên kiểm tra $$n$$ giá trị phân biệt của mọi siêu tham số, dù quan trọng hay không. Với $$n = 9$$, $$d = 2$$, $$k = 1$$: lưới thử 3 giá trị của siêu tham số quan trọng, tìm kiếm ngẫu nhiên thử 9 (Hình 3). Với $$n = 81$$ và $$d = 4$$, lưới chỉ thử 3 giá trị trên mỗi trục.
+Khi cả $$d$$ siêu tham số quan trọng như nhau, hai cách cho kết quả xấp xỉ nhau. Nhưng thường chỉ có vài siêu tham số là quan trọng, và bạn không biết trước đó là những cái nào. Giả sử chỉ $$k$$ trong số $$d$$ siêu tham số ảnh hưởng đến kết quả. Khi đó grid search chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những siêu tham số quan trọng: mọi lần thử còn lại đều lặp lại một giá trị quan trọng, chỉ khác ở thiết lập không liên quan của phần còn lại. Random search kiểm tra $$n$$ giá trị phân biệt của mọi siêu tham số, dù quan trọng hay không. Với $$n = 9$$, $$d = 2$$, $$k = 1$$: grid search thử 3 giá trị của siêu tham số quan trọng, random search thử 9 (Hình 3). Với $$n = 81$$ và $$d = 4$$, grid search chỉ thử 3 giá trị trên mỗi trục.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Chín lần thử theo lưới so với chín lần thử ngẫu nhiên trong hai chiều, khi chỉ siêu tham số theo trục ngang là quan trọng">
@@ -193,9 +193,9 @@ $$
 P(\text{at least one good trial among } n) = 1 - (1 - q)^{n}.
 $$
 
-Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên tìm được một cấu hình thuộc top 5% với xác suất khoảng 95%, bất kể số chiều là bao nhiêu. Lưới không có bảo đảm như vậy: mọi điểm của nó đều có thể trượt khỏi một vùng tốt hẹp, như trong Hình 3. Lập luận này và nhận xét về số chiều hiệu dụng thấp đến từ Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
+Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên tìm được một cấu hình thuộc top 5% với xác suất khoảng 95%, bất kể số chiều là bao nhiêu. Grid search không có bảo đảm như vậy: mọi điểm của nó đều có thể trượt khỏi một vùng tốt hẹp, như trong Hình 3. Lập luận này và nhận xét về số chiều hiệu dụng thấp đến từ Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
-Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Tối ưu Bayes** (Bayesian optimisation) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
+Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Bayesian optimisation** (tối ưu Bayes) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
 
 ## Dừng sớm các lần thử tồi: successive halving {#stop-bad-trials-early-successive-halving}
 
@@ -217,7 +217,7 @@ Mỗi vòng ("rung") tốn chi phí xấp xỉ như nhau. Với $$n = 81$$, $$\r
 
 Tổng cộng 405 epoch, so với $$81 \times 81 = 6{,}561$$ epoch nếu huấn luyện đầy đủ cả 81 cấu hình, rẻ hơn 16 lần. Tổng quát, với $$\log_\rho n + 1$$ vòng, mỗi vòng tốn $$n r$$, tổng chi phí là $$n r(\log_\rho n + 1)$$ thay vì $$n \cdot r n$$.
 
-Điểm yếu nằm ở giả định rằng thứ hạng sớm dự báo được thứ hạng cuối cùng. Giả định này sai theo những cách có thể đoán trước. Một learning rate lớn hơn thường trông tệ hơn lúc đầu (nhiễu hơn) nhưng tốt hơn về sau. Một cấu hình có warmup dài trông tệ ở vòng đầu tiên. Một cosine schedule đặt cho toàn bộ độ dài huấn luyện mới chỉ giảm chút xíu khi đi được 1/81 quãng đường, nên phép so sánh sớm thực chất là giữa các lần chạy chưa kịp giảm learning rate. **Hyperband** phòng ngừa rủi ro này bằng cách chạy nhiều nhóm (bracket) successive halving với các ngân sách khởi đầu $$r$$ khác nhau. **ASHA** (successive halving bất đồng bộ) loại bỏ thời gian chờ: một cấu hình được đẩy lên vòng sau ngay khi nó lọt vào top $$1/\rho$$ trong số những cấu hình đã hoàn thành vòng hiện tại tính đến lúc đó, nên các worker không bao giờ phải ngồi không chờ những lần chạy chậm. Đây là cách mà phần lớn các library tinh chỉnh trên cluster cài đặt.
+Điểm yếu nằm ở giả định rằng thứ hạng sớm dự báo được thứ hạng cuối cùng. Giả định này sai theo những cách có thể đoán trước. Một learning rate lớn hơn thường trông tệ hơn lúc đầu (nhiễu hơn) nhưng tốt hơn về sau. Một cấu hình có warmup dài trông tệ ở vòng đầu tiên. Một cosine schedule đặt cho toàn bộ độ dài huấn luyện mới chỉ giảm chút xíu khi đi được 1/81 quãng đường, nên phép so sánh sớm thực chất là giữa các lần chạy chưa kịp giảm learning rate. **Hyperband** phòng ngừa rủi ro này bằng cách chạy nhiều nhóm (bracket) successive halving với các ngân sách khởi đầu $$r$$ khác nhau. **ASHA** (successive halving bất đồng bộ) loại bỏ thời gian chờ: một cấu hình được đẩy lên vòng sau ngay khi nó lọt vào top $$1/\rho$$ trong số những cấu hình đã hoàn thành vòng hiện tại tính đến lúc đó, nên các worker không bao giờ phải ngồi không chờ những lần chạy chậm. Đây là cách mà phần lớn các thư viện tinh chỉnh trên cluster cài đặt.
 
 ## Batch size và learning rate đi cùng nhau {#batch-size-and-learning-rate-move-together}
 
@@ -233,7 +233,7 @@ Nếu gradient thay đổi ít trong $$k$$ bước đó, $$\hat g_j(\theta_{j-1}
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-batch-size-error.png" alt="Biểu đồ đường của lỗi top-1 trên tập validation ImageNet theo kích thước mini-batch trên trục log từ 64 đến 64k. Lỗi giữ ngang quanh 23.5% từ batch 64 đến 8k, rồi tăng lên khoảng 24.8% ở 16k, 27.6% ở 32k và 34% ở 64k, với một dải tô màu rộng dần ở các batch lớn nhất." width="560" loading="lazy">
-<figcaption>Hình 4. ResNet-50 trên ImageNet với learning rate co giãn tuyến tính theo batch size (cộng thêm warmup). Lỗi validation đi ngang từ batch 64 đến 8k: quy tắc đúng. Vượt quá 8k, lỗi tăng vọt, đó là nơi phép xấp xỉ đằng sau quy tắc, và cuối cùng là giới hạn ổn định, không còn đứng vững. Dải tô màu là ±2 độ lệch chuẩn.
+<figcaption>Hình 4. ResNet-50 trên ImageNet với learning rate co giãn tuyến tính theo batch size (cộng thêm warmup). Lỗi validation đi ngang từ batch 64 đến 8k: quy tắc đúng. Vượt quá 8k, lỗi tăng vọt: từ đây phép xấp xỉ đằng sau quy tắc, và cuối cùng là giới hạn ổn định, không còn đứng vững. Dải tô màu là ±2 độ lệch chuẩn.
 <span class="nb-credit">Nguồn: Goyal và cộng sự (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -260,7 +260,7 @@ Tinh chỉnh trực tiếp một mô hình 7 tỷ tham số là quá đắt. Hy 
 
 ### Vì sao learning rate tốt nhất dịch chuyển theo độ rộng {#why-the-best-learning-rate-moves-with-width}
 
-Xét một lớp ẩn $$h = W x$$ với fan-in $$n$$, trong đó các phần tử của $$x$$ có độ lớn cỡ 1. Gradient của nó là một tích ngoài $$\delta x^\top$$, trong đó $$\delta$$ là sai số lan truyền ngược. Với Adam, mỗi phần tử của bước cập nhật có độ lớn khoảng $$\eta$$ và, khi gradient nhất quán, mang dấu của gradient, nên $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. Thay đổi ở đầu ra của lớp là
+Xét một lớp ẩn $$h = W x$$ với fan-in $$n$$, trong đó các phần tử của $$x$$ có độ lớn cỡ 1. Gradient của nó là một tích ngoài $$\delta x^\top$$, trong đó $$\delta$$ là sai số truyền ngược về qua backpropagation. Với Adam, mỗi phần tử của bước cập nhật có độ lớn khoảng $$\eta$$ và, khi gradient nhất quán, mang dấu của gradient, nên $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. Thay đổi ở đầu ra của lớp là
 
 $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
@@ -270,7 +270,7 @@ Cả $$n$$ số hạng đều cùng dấu, vì bước cập nhật thẳng hàn
 
 ### Cách μP khắc phục {#the-μp-fix}
 
-**Cách tham số hóa cập nhật cực đại** (maximal update parametrisation, μP, từ Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") co giãn lại từng loại lớp sao cho bước cập nhật của mọi lớp làm thay đổi đầu ra của lớp đó một lượng cỡ 1, không phụ thuộc vào độ rộng. Với Adam, các quy tắc chính là:
+**Maximal update parametrisation** (μP, cách tham số hóa cập nhật cực đại; từ Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") co giãn lại từng loại lớp sao cho bước cập nhật của mọi lớp làm thay đổi đầu ra của lớp đó một lượng cỡ 1, không phụ thuộc vào độ rộng. Với Adam, các quy tắc chính là:
 
 - các ma trận trọng số ẩn nhận learning rate tỷ lệ với $$1/n$$ (fan-in của chúng), triệt tiêu thừa số $$n$$ vừa suy ra ở trên;
 - logit của lớp đầu ra được nhân với $$1/n$$ thay vì thang $$1/\sqrt{n}$$ thông thường, để logit không bùng nổ khi các đặc trưng ẩn học;
@@ -283,7 +283,7 @@ Với μP, learning rate tối ưu, thang khởi tạo và các thiết lập t�
 1. **Debug trước.** Một pipeline có bug ([[Debugging Training]]) khiến mọi kết quả tinh chỉnh trở nên vô nghĩa.
 2. **Bắt đầu từ một công thức đã công bố** cho một mô hình và tập dữ liệu tương tự, với learning rate, schedule và batch size của nó.
 3. **Chạy một range test cho learning rate**, rồi một cuộc tìm kiếm thô trên thang log (3 đến 5 giá trị, cách nhau 3 lần) quanh giá trị mà nó gợi ý. Nếu giá trị tốt nhất nằm ở biên của khoảng, hãy mở rộng khoảng: điểm tối ưu vẫn chưa được kẹp lại.
-4. **Tìm kiếm vài siêu tham số tiếp theo** bằng tìm kiếm giả ngẫu nhiên, lấy mẫu learning rate cùng lúc với chúng, và dùng successive halving hoặc dừng sớm với những lần thử rõ ràng vô vọng.
+4. **Tìm kiếm vài siêu tham số tiếp theo** bằng tìm kiếm giả ngẫu nhiên, lấy mẫu learning rate cùng lúc với chúng, và dùng successive halving hoặc early stopping (dừng sớm) với những lần thử rõ ràng vô vọng.
 5. **Chỉ tinh chỉnh trên tập validation.** Khi các mẫu đến theo nhóm, hãy chia theo nhóm (bệnh nhân, người dùng hay nguồn, và theo địa điểm nếu mô hình phải hoạt động ở địa điểm mới), không bao giờ chia theo từng mẫu riêng lẻ ([[Train, Validation and Test Sets]]).
 6. **Chạy lại cấu hình thắng cuộc với nhiều seed.** Lần thử tốt nhất trong nhiều lần thử luôn trông tốt hơn thực tế (lời nguyền của người thắng cuộc), và một seed của cấu hình thắng cuộc chưa phải là một kết quả. [[Experiments and Statistics]] trình bày cần bao nhiêu seed và so sánh thế nào.
 7. **Cho các baseline cùng ngân sách tinh chỉnh** như phương pháp của bạn. Nếu không, phép so sánh sẽ đo công sức bỏ ra, chứ không đo ý tưởng.
@@ -301,8 +301,8 @@ Hình 5 minh họa phép kiểm tra này cho learning rate trên các lần th�
 ## Tìm hiểu thêm {#learn-more}
 
 - [Google Research, Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook): siêu tham số khảo sát, gây nhiễu và cố định; tìm kiếm giả ngẫu nhiên; cách chọn batch size và số bước huấn luyện.
-- [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): phần tối ưu siêu tham số (ưu tiên tìm kiếm ngẫu nhiên hơn tìm kiếm lưới, thang log, tìm kiếm từ thô đến mịn).
-- [Deep Learning book](https://www.deeplearningbook.org/), chương 11 "Practical Methodology", mục 11.4 về chọn siêu tham số (tinh chỉnh thủ công, tìm kiếm lưới và tìm kiếm ngẫu nhiên).
+- [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): phần tối ưu siêu tham số (ưu tiên random search hơn grid search, thang log, tìm kiếm từ thô đến mịn).
+- [Deep Learning book](https://www.deeplearningbook.org/), chương 11 "Practical Methodology", mục 11.4 về chọn siêu tham số (tinh chỉnh thủ công, grid search và random search).
 - [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677): quy tắc co giãn tuyến tính và warmup từ từ.
-- Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): lập luận về số chiều hiệu dụng thấp ủng hộ tìm kiếm ngẫu nhiên.
+- Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): lập luận về số chiều hiệu dụng thấp ủng hộ random search.
 - Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer" (2022): μP và μTransfer.

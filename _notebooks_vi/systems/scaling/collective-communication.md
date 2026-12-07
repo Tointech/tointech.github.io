@@ -16,7 +16,7 @@ Sau backward pass của huấn luyện [[Data Parallelism|song song dữ liệu]
 
 Cách hiển nhiên: mọi GPU gửi gradient của mình cho GPU 0, GPU 0 cộng lại rồi gửi tổng về cho mọi GPU. Khi đó GPU 0 nhận $$(p-1)N$$ byte và gửi $$(p-1)N$$ byte, trong khi các GPU khác ngồi không. Với một mô hình 7B ở bf16 ($$N = 14$$ GB) trên 8 GPU, riêng GPU 0 phải nhận 98 GB. Đường truyền của nó trở thành nút thắt cổ chai, và thời gian tăng tuyến tính theo $$p$$.
 
-Cách tốt hơn là để mọi GPU gửi và nhận cùng lúc, và mỗi byte đi càng ít càng tốt. Với cách này, mỗi GPU chỉ chuyển khoảng $$2N$$ byte, *bất kể* $$p$$ là bao nhiêu. Cách đó, gọi là ring all-reduce (all-reduce vòng), cùng các biến thể của nó là những gì các library như **NCCL** của NVIDIA cài đặt, và là thứ `torch.distributed` gọi đến bên dưới.
+Cách tốt hơn là để mọi GPU gửi và nhận cùng lúc, và mỗi byte đi càng ít càng tốt. Với cách này, mỗi GPU chỉ chuyển khoảng $$2N$$ byte, *bất kể* $$p$$ là bao nhiêu. Cách đó, gọi là ring all-reduce (all-reduce vòng), cùng các biến thể của nó là những gì các thư viện như **NCCL** của NVIDIA cài đặt, và là thứ `torch.distributed` gọi đến bên dưới.
 
 ## Các phép toán cơ bản {#the-primitives}
 Phép toán tập thể (collective) là phép toán mà cả $$p$$ GPU (thường gọi là các *rank*) cùng gọi. Hãy hình dung buffer của mỗi GPU gồm $$p$$ mảnh bằng nhau, mỗi mảnh $$N/p$$ byte.
@@ -30,7 +30,7 @@ Phép toán tập thể (collective) là phép toán mà cả $$p$$ GPU (thườ
 | all-gather | rank $$k$$ có mảnh $$k$$ | mọi rank đều có đủ $$p$$ mảnh |
 | all-to-all | rank $$k$$ có các mảnh $$c_{k,1}, \dots, c_{k,p}$$ | rank $$j$$ có $$c_{1,j}, \dots, c_{p,j}$$ |
 
-Phép rút gọn thường là phép cộng, nhưng max hay min cũng được. All-to-all là một phép chuyển vị phân tán: mỗi rank gửi một mảnh khác nhau cho từng rank khác. Đây là phép tập thể của các mô hình mixture-of-experts, nơi mỗi token phải đi tới GPU chứa expert của nó rồi quay về.
+Phép rút gọn thường là phép cộng, nhưng max hay min cũng được. All-to-all là một phép chuyển vị phân tán: mỗi rank gửi một mảnh khác nhau cho từng rank khác. Đây là phép tập thể của các mô hình Mixture of Experts, nơi mỗi token phải đi tới GPU chứa expert của nó rồi quay về.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/collective-communication-primitives.png" alt="Ba sơ đồ trên GPU 0, 1 và 2. AllGather: mỗi GPU bắt đầu với một khối màu và kết thúc với cả ba. ReduceScatter: mỗi GPU bắt đầu với các mảnh 1, 2, 3, chúng đi qua một hộp rút gọn, và GPU k kết thúc với mảnh k đã rút gọn. AllToAll: mỗi GPU bắt đầu với các mảnh 1, 2, 3 và GPU k kết thúc với mảnh k từ mọi GPU." width="600" loading="lazy">
@@ -190,7 +190,7 @@ $$
 T_{\text{ring}} = 2(p - 1)\, \alpha + 2 \, \frac{p - 1}{p} \, \frac{N}{\beta} .
 $$
 
-Số hạng băng thông giữ nguyên khi $$p$$ tăng; **số hạng độ trễ tăng tuyến tính** theo $$p$$. Với gradient lớn, số hạng thứ hai chiếm ưu thế và ring là lý tưởng. Với thông điệp nhỏ trên nhiều GPU, số hạng thứ nhất lấn át, và các library chuyển sang thuật toán **cây (tree)**, chỉ cần khoảng $$\log_2 p$$ bước nối tiếp, đổi lại tốn thêm một ít băng thông. NCCL chọn thuật toán và giao thức cho từng lời gọi dựa trên kích thước thông điệp và cấu trúc kết nối (topology).
+Số hạng băng thông giữ nguyên khi $$p$$ tăng; **số hạng độ trễ tăng tuyến tính** theo $$p$$. Với gradient lớn, số hạng thứ hai chiếm ưu thế và ring là lý tưởng. Với thông điệp nhỏ trên nhiều GPU, số hạng thứ nhất lấn át, và các thư viện chuyển sang thuật toán **cây (tree)**, chỉ cần khoảng $$\log_2 p$$ bước nối tiếp, đổi lại tốn thêm một ít băng thông. NCCL chọn thuật toán và giao thức cho từng lời gọi dựa trên kích thước thông điệp và cấu trúc kết nối (topology).
 
 Hình 3 cho thấy cả hai chế độ trong một phép đo trên một node 8 GPU.
 
@@ -206,7 +206,7 @@ $$\beta$$ không phải một con số duy nhất. Một cụm A100 điển hìn
 - **NVLink bên trong một server**: khoảng 300 GB/s mỗi chiều cho mỗi GPU (tổng 600 GB/s) giữa 8 GPU của một node, đi qua NVSwitch nên mọi cặp GPU đều nối trực tiếp với nhau.
 - **Mạng giữa các server**: InfiniBand hoặc Ethernet, thường là một đường 200 Gb/s (25 GB/s) cho mỗi GPU. Chậm hơn khoảng 12 lần tính trên mỗi GPU.
 
-Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các library dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. Khoảng cách giữa hai loại đường truyền này cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
+Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các thư viện dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. Khoảng cách giữa hai loại đường truyền này cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
 
 ## Chiến lược nào dùng phép tập thể nào {#which-strategy-uses-which-collective}
 Từ góc nhìn của mạng, mỗi chiến lược song song là một mẫu hình các phép tập thể. Trong danh sách dưới đây, $$\Psi = 2N_{\text{params}}$$ là kích thước trọng số bf16, $$b \cdot s$$ là số token trong một micro-batch và $$d$$ là độ rộng mô hình.

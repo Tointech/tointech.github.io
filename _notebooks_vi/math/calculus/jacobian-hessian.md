@@ -6,7 +6,7 @@ order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 ---
-> **Vì sao quan trọng?** Một lớp (layer) biến một vector thành một vector, và các trọng số của nó tạo thành một ma trận, nên đạo hàm của nó cũng là ma trận. Ma trận Jacobian là đạo hàm của cả một lớp (lan truyền ngược là một chuỗi tích các ma trận Jacobian), giải tích ma trận cho ta gradient theo một ma trận trọng số (hai phép nhân ma trận trong mọi backward pass), còn ma trận Hessian là độ cong của loss — nó giải thích vì sao việc huấn luyện đi nhanh theo một số hướng nhưng chậm đến khổ sở theo những hướng khác.
+> **Vì sao quan trọng?** Một lớp (layer) biến một vector thành một vector, và các trọng số của nó tạo thành một ma trận, nên đạo hàm của nó cũng là ma trận. Ma trận Jacobian là đạo hàm của cả một lớp (backpropagation là một chuỗi phép nhân các ma trận Jacobian), giải tích ma trận cho ta gradient theo một ma trận trọng số (hai phép nhân ma trận trong mọi backward pass), còn ma trận Hessian là độ cong của loss — nó giải thích vì sao việc huấn luyện đi nhanh theo một số hướng nhưng lại chậm như rùa theo những hướng khác.
 
 **Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Đọc tiếp:** [[Taylor Series]] · [[Backpropagation]] · [[Linear Regression]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
@@ -40,11 +40,11 @@ $$
 
 Ở đây $$\delta_{ij}$$ bằng 1 nếu $$i = j$$ và bằng 0 trong các trường hợp còn lại: tử số của $$s_i$$ chỉ phụ thuộc vào $$z_i$$, nhưng mẫu số dùng chung thì phụ thuộc vào mọi $$z_j$$. Từ công thức này có hai phép kiểm tra nhanh. Tổng mỗi cột bằng 0 ($$\sum_i (s_i\delta_{ij} - s_i s_j) = s_j - s_j = 0$$): các xác suất luôn cộng lại bằng 1, nên tổng các thay đổi của chúng bằng 0. Tổng mỗi hàng cũng bằng 0: cộng cùng một hằng số vào mọi logit không làm softmax thay đổi. Phần thưởng xuất hiện khi theo sau softmax là cross-entropy với một nhãn one-hot $$\mathbf{y}$$: tích vector–Jacobian rút gọn thành $$\partial L / \partial \mathbf{z} = \mathbf{s} - \mathbf{y}$$, gradient gọn gàng được dùng trong [[Softmax]] và [[Logistic Regression]].
 
-## Lan truyền ngược nhân các ma trận Jacobian mà không cần dựng chúng {#backpropagation-multiplies-jacobians-without-building-them}
+## Backpropagation nhân các ma trận Jacobian mà không cần dựng chúng ra {#backpropagation-multiplies-jacobians-without-building-them}
 Với một hàm hợp, các ma trận Jacobian nhân với nhau: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — đó là phép cộng theo các đường đi của [[Chain Rule|quy tắc chuỗi]], được thực hiện bằng phép nhân ma trận. Khi hàm cuối cùng là một loss vô hướng $$L$$, thừa số ngoài cùng bên trái là một vector hàng $$\partial L / \partial \mathbf{y}$$, và tích $$\frac{\partial L}{\partial \mathbf{y}} J$$ là một **tích vector–Jacobian** (vector–Jacobian product). [[Backpropagation]] tính đúng những tích này, đi ngược từ loss, và không bao giờ dựng ra một ma trận Jacobian: với ReLU, tích đó là một mặt nạ (mask) theo từng phần tử; với lớp tuyến tính, nó là $$W^\top \boldsymbol\delta$$. (Ma trận Jacobian của ReLU trên một lớp rộng 4096 sẽ có $$4096^2 \approx 16.8$$ triệu phần tử, và tất cả trừ 4096 phần tử đều bằng 0.)
 
 ## Gradient theo một ma trận trọng số {#gradients-with-respect-to-a-weight-matrix}
-Với một loss vô hướng $$L$$ và một ma trận trọng số $$W \in \mathbb{R}^{m \times n}$$, gradient $$\partial L / \partial W$$ là ma trận $$m \times n$$ gồm các đạo hàm riêng $$\partial L / \partial W_{ij}$$ — **có cùng shape với $$W$$** (đó chính là thứ mà `W.grad` lưu). Kiểm tra shape bắt được phần lớn lỗi. Một vài đẳng thức là đủ cho hầu hết các phép tính (vector cột, $$A$$ là ma trận hằng):
+Với một loss vô hướng $$L$$ và một ma trận trọng số $$W \in \mathbb{R}^{m \times n}$$, gradient $$\partial L / \partial W$$ là ma trận $$m \times n$$ gồm các đạo hàm riêng $$\partial L / \partial W_{ij}$$ — **có cùng kích thước (shape) với $$W$$** (đó chính là thứ mà `W.grad` lưu). Chỉ cần kiểm tra shape là bắt được phần lớn lỗi. Vài đẳng thức sau là đủ cho hầu hết các phép tính (vector cột, $$A$$ là ma trận hằng):
 
 $$
 \nabla_{\mathbf{x}}\, (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}, \qquad
@@ -84,7 +84,7 @@ $$
 \frac{\partial L}{\partial \mathbf{x}} = W^\top \boldsymbol\delta \ (n).
 $$
 
-Với một batch lưu theo hàng, $$Y = X W^\top$$ với $$X \in \mathbb{R}^{B \times n}$$, lập luận tương tự cho $$\partial L / \partial W = \Delta^\top X$$ và $$\partial L / \partial X = \Delta W$$, trong đó các hàng của $$\Delta$$ là các $$\boldsymbol\delta$$. Đây là hai phép nhân ma trận trong mọi backward pass, và chỉ riêng các shape gần như đã ép ra được công thức.
+Với một batch lưu theo hàng, $$Y = X W^\top$$ với $$X \in \mathbb{R}^{B \times n}$$, lập luận tương tự cho $$\partial L / \partial W = \Delta^\top X$$ và $$\partial L / \partial X = \Delta W$$, trong đó các hàng của $$\Delta$$ là các $$\boldsymbol\delta$$. Đây là hai phép nhân ma trận trong mọi backward pass, và chỉ cần cho các shape khớp nhau là gần như suy ra được công thức.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 470 205" width="470" role="img" aria-label="Tích ngoài của cột delta 3 x 1 và hàng x chuyển vị 1 x 2 cho ra gradient 3 x 2, cùng shape với W">
@@ -152,7 +152,7 @@ $$
 
 
 ## Ma trận Hessian: độ cong của loss {#the-hessian-curvature-of-the-loss}
-Đi sâu thêm một bậc với một loss vô hướng: chính gradient thay đổi thế nào khi bạn di chuyển? Câu trả lời lại là một ma trận, **ma trận Hessian**. Nó đo độ cong: một cái bát dốc theo một hướng và phẳng theo hướng khác có các trị riêng Hessian rất khác nhau, và gradient descent gặp khó trên đó.
+Lấy đạo hàm thêm một bậc nữa cho loss vô hướng: bản thân gradient thay đổi thế nào khi bạn di chuyển? Câu trả lời lại là một ma trận, **ma trận Hessian**. Nó đo độ cong: một cái bát dốc theo một hướng và phẳng theo hướng khác có các trị riêng Hessian rất khác nhau, và gradient descent gặp khó trên đó.
 
 Với một hàm vô hướng $$f(\mathbf{x})$$, ma trận Hessian là ma trận $$n \times n$$ gồm các đạo hàm riêng bậc hai — tức ma trận Jacobian của gradient:
 
@@ -191,11 +191,11 @@ $$
 
 Mọi điều cần biết đều đọc được từ thừa số $$1 - \eta\lambda_i$$:
 
-- **Ổn định.** Mọi tọa độ chỉ co lại nếu $$\lvert 1 - \eta \lambda_i \rvert < 1$$, tức là $$0 < \eta < 2/\lambda_i$$, với mọi $$i$$. Hướng dốc nhất là hướng ràng buộc chặt nhất: $$\eta < 2/\lambda_{\max}$$.
+- **Ổn định.** Mọi tọa độ chỉ co lại nếu $$\lvert 1 - \eta \lambda_i \rvert < 1$$, tức là $$0 < \eta < 2/\lambda_i$$, với mọi $$i$$. Hướng dốc nhất đặt ra giới hạn chặt nhất: $$\eta < 2/\lambda_{\max}$$.
 - **Zig-zag.** Nếu $$\eta\lambda_{\max} > 1$$, thừa số của hướng dốc là số âm: điểm lặp vọt quá và đổi phía sau mỗi bước.
 - **Bò chậm.** Hướng phẳng nhất co lại theo thừa số $$1 - \eta\lambda_{\min}$$ mỗi bước. Với $$\eta$$ vừa dưới $$2/\lambda_{\max}$$, thừa số đó chỉ nhỉnh hơn $$1 - 2\lambda_{\min}/\lambda_{\max} = 1 - 2/\kappa$$ một chút: rất gần 1 khi $$\kappa$$ lớn.
 
-Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, khi đó cả hai thừa số có độ lớn $$(\kappa - 1)/(\kappa + 1)$$. Với $$\kappa = 10$$, con số này là $$9/11 \approx 0.82$$, và để giảm sai số 100 lần cần khoảng 23 bước. Với $$\kappa = 1000$$, thừa số là $$0.998$$ và cần khoảng 2,300 bước. Đây là nghĩa chính xác của việc điều kiện xấu (ill-conditioning) làm việc huấn luyện chậm đi, và là lý do một phần để chuẩn hóa đầu vào, dùng các lớp chuẩn hóa (normalization layer) và co giãn theo từng tọa độ như [[Momentum and Adam|Adam]]: tất cả đều nhằm làm $$\kappa$$ hiệu dụng nhỏ đi.
+Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, khi đó cả hai thừa số có độ lớn $$(\kappa - 1)/(\kappa + 1)$$. Với $$\kappa = 10$$, con số này là $$9/11 \approx 0.82$$, và để giảm sai số 100 lần cần khoảng 23 bước. Với $$\kappa = 1000$$, thừa số là $$0.998$$ và cần khoảng 2,300 bước. Đó chính là ý nghĩa chính xác của câu "điều kiện xấu (ill-conditioning) làm huấn luyện chậm đi", và cũng là một phần lý do ta chuẩn hóa đầu vào, dùng các lớp chuẩn hóa (normalization layer) và co giãn theo từng tọa độ như [[Momentum and Adam|Adam]]: tất cả đều nhằm làm $$\kappa$$ hiệu dụng nhỏ đi.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
@@ -203,10 +203,10 @@ Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lam
 </figure>
 
 ### Phương pháp Newton, và vì sao học sâu không dùng nó {#newtons-method-and-why-deep-learning-does-without-it}
-**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. Trên một hàm bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử — $$10^{18}$$ với một tỷ tham số — nên học sâu dùng các phương pháp bậc nhất, với [[Momentum and Adam]] thêm vào phép co giãn rẻ theo từng tọa độ thay cho độ cong thật.
+**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. Trên một hàm bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử — $$10^{18}$$ với một tỷ tham số — nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
 
 ### Bình phương tối thiểu: gradient, Hessian và phương trình chuẩn {#least-squares-gradient-hessian-and-normal-equations}
-Khớp một đường thẳng $$\hat y = w_0 + w_1 x$$ với các điểm $$(0, 1), (1, 2), (2, 4)$$. Với ma trận thiết kế $$X$$ (các hàng $$(1, x_i)$$), loss là $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, nên theo đẳng thức ở trên
+Khớp một đường thẳng $$\hat y = w_0 + w_1 x$$ với các điểm $$(0, 1), (1, 2), (2, 4)$$. Với ma trận thiết kế (design matrix) $$X$$ (các hàng $$(1, x_i)$$), loss là $$L(\mathbf{w}) = \lVert X\mathbf{w} - \mathbf{y} \rVert^2$$, nên theo đẳng thức ở trên
 
 $$
 \nabla L = 2X^\top (X\mathbf{w} - \mathbf{y}), \qquad H = 2X^\top X = \begin{bmatrix} 6 & 6 \\ 6 & 10 \end{bmatrix}.
@@ -220,7 +220,7 @@ Phân tích tương tự áp dụng được cho một bài hồi quy thật v�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Ba ô hình. a: 12 trị riêng của ma trận Hessian bình phương tối thiểu cho dữ liệu rượu vang, theo thang log, đã sắp xếp; với đơn vị gốc chúng giảm từ khoảng 200,000 xuống 0.016, với đặc trưng đã chuẩn hóa thì từ 9.3 xuống 0.21. b: sai số tuyệt đối của gradient descent theo ba vector riêng, theo số bước, trên thang log; các vòng tròn đo được nằm đúng trên các đường thẳng; hướng có trị riêng lớn nhất và nhỏ nhất co lại chậm với thừa số −0.96 và +0.96, hướng thứ sáu co lại nhanh với thừa số 0.74. c: phần loss vượt trên giá trị cực tiểu theo số bước, trên thang log; gradient descent lúc đầu giảm nhanh rồi giảm theo một đường thẳng chậm, luôn nằm dưới đường nét đứt của trường hợp xấu nhất; một mũi tên đánh dấu rằng phương pháp Newton tới cực tiểu sau một bước." loading="lazy">
-<figcaption>Hình 2. Ma trận Hessian của một loss bình phương tối thiểu thật: dự đoán nồng độ cồn của 178 loại rượu vang từ 12 số đo hóa học còn lại. (a) Các trị riêng của H = (2/n) XᵀX. Với đơn vị gốc, số điều kiện là 1.2·10⁷: trị riêng lớn nhất gần như hoàn toàn đến từ proline, đo bằng mg/L với giá trị hàng trăm. Sau khi chuẩn hóa từng đặc trưng, κ = 45. (b) Gradient descent trên loss đã chuẩn hóa với bước cố định tốt nhất η = 2/(λ_min + λ_max) = 0.21, với sai số w − w* viết trong hệ tọa độ vector riêng của H. Mỗi tọa độ co lại đúng theo thừa số riêng 1 − ηλᵢ của nó sau mỗi bước: −0.96 theo hướng dốc nhất (sai số đổi dấu mỗi bước), +0.96 theo hướng phẳng nhất, và +0.74 theo một hướng ở giữa, hướng này xuống dưới 10⁻⁸ trong vòng 60 bước. (c) Vì vậy loss cần 25 bước để giảm 100 lần và sau 60 bước vẫn còn cao hơn cực tiểu 1.6·10⁻⁴. Đường nét đứt là trường hợp xấu nhất ((κ − 1)/(κ + 1))²ᵗ. Một bước Newton, w = −H⁻¹∇L(0), đáp đúng vào cực tiểu, chỉ sai khác do làm tròn.
+<figcaption>Hình 2. Ma trận Hessian của một loss bình phương tối thiểu thật: dự đoán nồng độ cồn của 178 mẫu rượu vang từ 12 số đo hóa học còn lại của chúng. (a) Các trị riêng của H = (2/n) XᵀX. Với đơn vị gốc, số điều kiện là 1.2·10⁷: trị riêng lớn nhất gần như hoàn toàn đến từ proline, đo bằng mg/L với giá trị hàng trăm. Sau khi chuẩn hóa từng đặc trưng, κ = 45. (b) Gradient descent trên loss đã chuẩn hóa với bước cố định tốt nhất η = 2/(λ_min + λ_max) = 0.21, với sai số w − w* viết trong hệ tọa độ vector riêng của H. Mỗi tọa độ co lại đúng theo thừa số riêng 1 − ηλᵢ của nó sau mỗi bước: −0.96 theo hướng dốc nhất (sai số đổi dấu mỗi bước), +0.96 theo hướng phẳng nhất, và +0.74 theo một hướng ở giữa, hướng này xuống dưới 10⁻⁸ trong vòng 60 bước. (c) Vì vậy loss cần 25 bước để giảm 100 lần và sau 60 bước vẫn còn cao hơn cực tiểu 1.6·10⁻⁴. Đường nét đứt là trường hợp xấu nhất ((κ − 1)/(κ + 1))²ᵗ. Một bước Newton, w = −H⁻¹∇L(0), đáp đúng vào cực tiểu, chỉ sai khác do làm tròn.
 <span class="nb-credit">Dữ liệu: Wine recognition data, Forina và cộng sự, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 

@@ -6,7 +6,7 @@ order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
-> **Vì sao quan trọng?** Dữ liệu có nhiễu, nhãn không chắc chắn, và nhiều mô hình (bộ phân loại, mô hình ngôn ngữ, mô hình sinh) không đưa ra một đáp án duy nhất — chúng đưa ra một phân phối xác suất trên các đáp án. Biến ngẫu nhiên và phân phối là ngôn ngữ để nói về tất cả những điều đó.
+> **Vì sao quan trọng?** Dữ liệu có nhiễu, nhãn không chắc chắn, và nhiều mô hình (bộ phân loại, mô hình ngôn ngữ, mô hình sinh – generative model) không đưa ra một đáp án duy nhất — chúng đưa ra một phân phối xác suất trên các đáp án. Biến ngẫu nhiên và phân phối là ngôn ngữ để nói về tất cả những điều đó.
 
 **Cần biết trước:** [[Derivatives]] (mật độ là đạo hàm của CDF) · [[Vectors]] (vector ngẫu nhiên)<br>**Đọc tiếp:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
@@ -85,10 +85,10 @@ $$
 
 Mật độ là xác suất *trên một đơn vị* của $$x$$: với một độ rộng rất nhỏ $$\Delta x$$, $$P(x \le X \le x + \Delta x) \approx p(x)\,\Delta x$$. Vì vậy mật độ có thể lớn hơn 1 (nếu độ rộng đủ nhỏ, tích của chúng vẫn nhỏ hơn 1), còn một điểm đơn lẻ, có độ rộng 0, thì có xác suất 0. Chỉ có diện tích mới là xác suất.
 
-Hình 2 dựng một hàm mật độ như giới hạn của một PMF. Chia thời gian chờ thành các ô 5 phút, mỗi ô nhận một khối lượng xác suất; chia đôi các ô thì mỗi cột cũng giảm khoảng một nửa. Chia mỗi khối lượng cho độ rộng ô của nó sẽ giữ cho chiều cao ổn định, và khi qua giới hạn, các cột vẽ nên một đường cong trơn mà diện tích dưới nó trên một khoảng chính là xác suất của khoảng đó.
+Hình 2 dựng một hàm mật độ như giới hạn của một PMF. Chia thời gian chờ thành các ô 5 phút, mỗi ô nhận một khối lượng xác suất; chia đôi các ô thì mỗi cột cũng giảm khoảng một nửa. Chia mỗi khối lượng cho độ rộng ô của nó sẽ giữ cho chiều cao ổn định, và khi chuyển qua giới hạn, các cột vẽ nên một đường cong trơn mà diện tích dưới nó trên một khoảng chính là xác suất của khoảng đó.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Ba ô hình về một chuyến xe buýt đến sau 2 giờ chiều t phút, t từ 0 đến 30. Trái: biểu đồ cột khối lượng xác suất theo các ô 5 phút, ô từ 15 đến 20 được tô cam, cao khoảng 0.15. Giữa: tương tự nhưng với các ô 2.5 phút, cao khoảng một nửa, hai ô từ 15 đến 20 được tô cam. Phải: một đường cong mật độ xác suất trơn, đạt đỉnh gần t = 8 ở mức khoảng 0.032, phần diện tích giữa 15 và 20 được tô cam." width="680" loading="lazy">
+<img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Ba hình con về một chuyến xe buýt đến sau 2 giờ chiều t phút, t từ 0 đến 30. Trái: biểu đồ cột khối lượng xác suất theo các ô 5 phút, ô từ 15 đến 20 được tô cam, cao khoảng 0.15. Giữa: tương tự nhưng với các ô 2.5 phút, cao khoảng một nửa, hai ô từ 15 đến 20 được tô cam. Phải: một đường cong mật độ xác suất trơn, đạt đỉnh gần t = 8 ở mức khoảng 0.032, phần diện tích giữa 15 và 20 được tô cam." width="680" loading="lazy">
 <figcaption>Hình 2. Từ khối lượng đến mật độ, với thời điểm xe buýt đến. Trái và giữa: khối lượng xác suất theo các ô 5 phút và 2.5 phút; các cột màu cam phủ cùng một khoảng, từ phút 15 đến phút 20, và tổng của chúng vẫn giữ ở khoảng 0.15 dù từng cột nhỏ lại. Phải: khi độ rộng ô tiến về 0, các cột trở thành một hàm mật độ, có đơn vị là xác suất trên mỗi phút, và P(15 ≤ T ≤ 20) là phần diện tích màu cam dưới đường cong.
 <span class="nb-credit">Nguồn: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distributions".</span></figcaption>
 </figure>
@@ -104,7 +104,7 @@ Và $$p(0) = 1$$ trong khi $$P(X = 0) = 0$$: mật độ không phải là xác 
 **CDF.** Với cả hai loại biến, hàm phân phối tích lũy $$F(x) = P(X \le x)$$ tăng dần từ 0 lên 1. Với biến liên tục, $$p(x) = F'(x)$$ — mật độ là độ dốc của CDF.
 
 ## Nhiều biến: phân phối đồng thời, biên, có điều kiện {#several-variables-joint-marginal-conditional}
-**Phân phối đồng thời** (joint distribution) $$p(x, y)$$ cho biết xác suất của từng *tổ hợp* giá trị. Một bảng nhỏ sẽ làm mọi thứ cụ thể. Gọi $$W$$ là thời tiết và $$U$$ là việc một người có mang ô hay không:
+**Phân phối đồng thời** (joint distribution) $$p(x, y)$$ cho biết xác suất của từng *tổ hợp* giá trị. Một bảng nhỏ sẽ giúp mọi thứ cụ thể hơn. Gọi $$W$$ là thời tiết và $$U$$ là việc một người có mang ô hay không:
 
 |  | mang ô (umbrella) | không mang ô | tổng hàng |
 |---|---|---|---|
@@ -112,7 +112,7 @@ Và $$p(0) = 1$$ trong khi $$P(X = 0) = 0$$: mật độ không phải là xác 
 | nắng (sun) | 0.07 | 0.63 | 0.70 |
 | tổng cột | 0.31 | 0.69 | 1.00 |
 
-Từ một bảng này, ta có ba phép toán.
+Chỉ từ bảng này, ta làm được ba phép toán.
 
 - **Phân phối biên** (marginal — cộng gộp những gì ta không quan tâm): $$p(x) = \sum_y p(x, y)$$. Các tổng hàng chính là phân phối của riêng thời tiết, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. Chúng nằm ở *lề* (margin) của bảng, nên mới có tên như vậy.
 - **Phân phối có điều kiện** (conditional — phóng to vào một phần rồi chuẩn hóa lại): $$p(y \mid x) = p(x, y) / p(x)$$. Để tính $$P(\text{rain} \mid \text{umbrella})$$, chỉ giữ cột "mang ô" (tổng 0.31) rồi co giãn nó sao cho tổng bằng 1: $$0.24 / 0.31 \approx 0.77$$. Chia cho $$p(x)$$ chính là phép co giãn đó; không có nó, tổng của cột sẽ là 0.31 chứ không phải 1.
@@ -140,7 +140,7 @@ $$
 p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_1, \dots, x_{t-1}) .
 $$
 
-Công thức này chính xác tuyệt đối: không cần giả định độc lập nào. Nó là bản thiết kế của mọi [[Language Models|mô hình ngôn ngữ]] tự hồi quy (autoregressive). Một bảng phân phối đồng thời cho chỉ 3 token, với bộ từ vựng 50,000 từ, sẽ cần $$50{,}000^3 \approx 1.25 \times 10^{14}$$ ô. Thay vào đó, một mạng nơ-ron dự đoán "token tiếp theo khi biết các token trước", và quy tắc chuỗi nhân các dự đoán đó lại thành xác suất của cả đoạn văn. Giả định độc lập là thứ bạn thêm vào khi muốn đơn giản hơn: nếu các token độc lập với nhau, mọi thừa số sẽ rút gọn thành $$p(x_t)$$ và mô hình sẽ bỏ qua ngữ cảnh hoàn toàn.
+Công thức này chính xác tuyệt đối: không cần giả định độc lập nào. Nó là bản thiết kế của mọi [[Language Models|mô hình ngôn ngữ]] tự hồi quy (autoregressive). Một bảng phân phối đồng thời cho chỉ 3 token, với bộ từ vựng 50,000 từ, sẽ cần $$50{,}000^3 \approx 1.25 \times 10^{14}$$ ô. Thay vào đó, một mạng nơ-ron dự đoán "token tiếp theo khi biết các token trước", và quy tắc chuỗi nhân các dự đoán đó lại thành xác suất của cả đoạn văn. Giả định độc lập là thứ bạn thêm vào khi muốn đơn giản hóa: nếu các token độc lập với nhau, mọi thừa số sẽ rút gọn thành $$p(x_t)$$ và mô hình sẽ bỏ qua ngữ cảnh hoàn toàn.
 
 ## Phân phối là đầu ra của mô hình {#distributions-as-model-outputs}
 Các phân phối có tên thường gặp: **Bernoulli** (một lần tung đồng xu, tham số $$p$$), **categorical** (một lần gieo con xúc xắc $$K$$ mặt — đầu ra của một bộ phân loại), **đều** (uniform), **mũ** (exponential, $$p(x) = \lambda e^{-\lambda x}$$), và [[Gaussian Distribution|phân phối Gauss]].

@@ -6,13 +6,13 @@ order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
 ---
-> **Vì sao quan trọng?** Fine-tuning có giám sát dạy mô hình bắt chước những câu trả lời tốt, nhưng "hữu ích, trung thực, vô hại" thì dễ *đánh giá* hơn là viết ra thành quy tắc. Con người có thể so sánh hai câu trả lời và nói câu nào tốt hơn. Tối ưu theo sự ưa thích (preference optimization) biến những phép so sánh đó thành tín hiệu huấn luyện: RLHF làm việc này qua một reward model học được cộng với học tăng cường, còn DPO chỉ cần một hàm loss duy nhất giống bài toán phân loại. Đây chính là bước đã biến GPT-3 thành một trợ lý.
+> **Vì sao quan trọng?** Supervised fine-tuning (SFT) dạy mô hình bắt chước những câu trả lời tốt, nhưng "hữu ích, trung thực, vô hại" thì dễ *đánh giá* hơn là viết ra thành quy tắc. Con người có thể so sánh hai câu trả lời và nói câu nào tốt hơn. Preference optimization (tối ưu theo đánh giá ưa thích của con người) biến những phép so sánh đó thành tín hiệu huấn luyện: RLHF làm việc này qua một reward model học được cộng với reinforcement learning (học tăng cường), còn DPO chỉ cần một hàm loss duy nhất giống bài toán phân loại. Đây chính là bước đã biến GPT-3 thành một trợ lý.
 
 **Cần biết trước:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Đọc tiếp:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Đánh giá dễ hơn viết {#judging-is-easier-than-writing}
-Hãy hình dung việc dạy một chú chó bằng phần thưởng thay vì làm mẫu cho nó xem. Trước hết, cần biết hành động nào đáng được thưởng: đưa cho con người các cặp câu trả lời cho cùng một prompt, hỏi họ thích câu nào hơn, rồi huấn luyện một **mô hình phần thưởng** (reward model) chấm điểm câu trả lời giống như cách họ chấm. Sau đó cho mô hình tập luyện: nó sinh câu trả lời, reward model chấm điểm, và [[Policy Gradients|học tăng cường]] làm cho những câu trả lời điểm cao dễ được sinh ra hơn. Một sợi dây xích giữ cho mô hình không trôi quá xa khỏi mô hình SFT; nếu không, nó sẽ tìm ra những đoạn văn kỳ quặc để lừa reward model.
+Hãy hình dung việc dạy một chú chó bằng phần thưởng thay vì làm mẫu cho nó xem. Trước hết, cần biết hành động nào đáng được thưởng: đưa cho con người các cặp câu trả lời cho cùng một prompt, hỏi họ thích câu nào hơn, rồi huấn luyện một **reward model** (mô hình phần thưởng) chấm điểm câu trả lời giống như cách họ chấm. Sau đó cho mô hình tập luyện: nó sinh câu trả lời, reward model chấm điểm, và [[Policy Gradients|reinforcement learning]] làm cho những câu trả lời điểm cao dễ được sinh ra hơn. Một sợi dây xích giữ cho mô hình không trôi quá xa khỏi mô hình SFT; nếu không, nó sẽ tìm ra những đoạn văn kỳ quặc để lừa reward model.
 
 Phát hiện then chốt của DPO là sợi dây xích và phần thưởng gắn chặt với nhau về mặt toán học, nên có thể bỏ qua cả reward model lẫn vòng lặp RL: ta tăng trực tiếp xác suất của câu trả lời được ưa thích so với câu bị loại.
 
@@ -59,11 +59,11 @@ Lợi ích có thể rất lớn. Trong InstructGPT (Ouyang và cộng sự, 202
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-instructgpt-win-rate.svg" alt="Trục tung là tỷ lệ thắng so với mô hình SFT 175B, trục hoành là kích thước mô hình 1.3B, 6B và 175B, có thanh sai số. Hai đường PPO-ptx và PPO nằm cao nhất, từ khoảng 0.52 ở 1.3B lên 0.63 đến 0.66 ở 175B; SFT tăng từ 0.35 lên 0.5; GPT có prompt tăng từ 0.23 lên 0.41; GPT gốc từ 0.14 lên 0.24. Một đường ngang màu xám đánh dấu mức 0.5." width="560" loading="lazy">
-<figcaption>Hình 2. Tần suất người đánh giá thích câu trả lời của từng mô hình hơn câu trả lời của mô hình SFT 175B, trên các prompt gửi tới OpenAI API. Fine-tuning có giám sát (xanh lá) đã vượt các mô hình GPT-3 gốc (xanh dương), và RL từ phản hồi của con người (PPO, cam; PPO-ptx, đỏ, có trộn thêm dữ liệu pretraining) còn tốt hơn nữa: ngay cả với 1.3 tỷ tham số, các mô hình RLHF vẫn thắng mô hình SFT 175B nhỉnh hơn một nửa số lần.
+<figcaption>Hình 2. Tần suất người đánh giá thích câu trả lời của từng mô hình hơn câu trả lời của mô hình SFT 175B, trên các prompt gửi tới OpenAI API. Supervised fine-tuning (xanh lá) đã vượt các mô hình GPT-3 gốc (xanh dương), và RL từ phản hồi của con người (PPO, cam; PPO-ptx, đỏ, có trộn thêm dữ liệu pretraining) còn tốt hơn nữa: ngay cả với 1.3 tỷ tham số, các mô hình RLHF vẫn thắng mô hình SFT 175B nhỉnh hơn một nửa số lần.
 <span class="nb-credit">Nguồn: Ouyang và cộng sự (2022), <a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a>, Hình 1.</span></figcaption>
 </figure>
 
-## Bước 1: fine-tuning có giám sát {#step-1-supervised-fine-tuning}
+## Bước 1: supervised fine-tuning {#step-1-supervised-fine-tuning}
 Fine-tune mô hình đã pretrain trên các câu trả lời mẫu ([[Fine-Tuning and LoRA]]). Gọi kết quả là $$\pi_{\text{ref}}$$.
 
 ## Bước 2: một reward model học từ các phép so sánh {#step-2-a-reward-model-from-comparisons}
@@ -100,11 +100,11 @@ Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (H�
 <span class="nb-credit">Nguồn: Gao và cộng sự (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Hình 1(b).</span></figcaption>
 </figure>
 
-Mỗi token là một hành động, cả câu trả lời là một episode, và PPO (một phương pháp [[Policy Gradients|policy gradient]] có cắt ngưỡng) lo phần tối ưu. Trong thực tế, KL được áp dụng theo từng token, dưới dạng một số hạng phạt $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ trên mỗi token được lấy mẫu, còn điểm của reward model được cộng vào ở token cuối cùng. Cách này chạy được, nhưng cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, hàm giá trị), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải tinh chỉnh rất cẩn thận.
+Mỗi token là một hành động, cả câu trả lời là một episode, và PPO (một phương pháp [[Policy Gradients|policy gradient]] có clipping, tức cắt ngưỡng bước cập nhật) lo phần tối ưu. Trong thực tế, KL được áp dụng theo từng token, dưới dạng một số hạng phạt $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ trên mỗi token được lấy mẫu, còn điểm của reward model được cộng vào ở token cuối cùng. Cách này chạy được, nhưng cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, value function), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải chỉnh siêu tham số rất cẩn thận.
 
 Ngay cả khi có dây xích, **reward hacking** vẫn là kiểu thất bại chính: policy khai thác lỗi của reward model (câu trả lời dài hơn, nịnh người dùng, giọng điệu tự tin). Số hạng phạt KL, một reward model giữ riêng để kiểm tra và các biện pháp kiểm soát độ dài là những cách phòng thủ thường dùng.
 
-PPO với số hạng phạt KL là thuật toán tối ưu kinh điển của RLHF ([[Policy Gradients]]); GRPO và các biến thể khác bỏ đi mạng giá trị.
+PPO với số hạng phạt KL là thuật toán tối ưu kinh điển của RLHF ([[Policy Gradients]]); GRPO và các biến thể khác bỏ đi mạng value (value network).
 
 ## Policy tối ưu là mô hình tham chiếu được "nghiêng" đi {#the-optimal-policy-is-a-tilted-reference}
 DPO bắt đầu từ một sự thật về bước 3: với một phần thưởng $$r$$ cố định, policy tốt nhất có công thức dạng đóng. Cố định một prompt $$x$$ (bỏ khỏi ký hiệu cho gọn) và viết mục tiêu thành tổng trên mọi câu trả lời có thể có $$y$$:
@@ -164,13 +164,13 @@ $$
 r(x, y_w) - r(x, y_l) = \beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} .
 $$
 
-Cuối cùng, thay vì huấn luyện một reward model rồi mới đi tìm policy tối ưu của nó, ta tham số hóa trực tiếp policy thành $$\pi_\theta$$ và huấn luyện nó bằng ước lượng hợp lý cực đại trên dữ liệu ưa thích, y hệt loss của reward model nhưng lấy hiệu này làm logit:
+Cuối cùng, thay vì huấn luyện một reward model rồi mới đi tìm policy tối ưu của nó, ta tham số hóa trực tiếp policy thành $$\pi_\theta$$ và huấn luyện nó bằng ước lượng hợp lý cực đại trên dữ liệu so sánh ưa thích (preference data), y hệt loss của reward model nhưng lấy hiệu này làm logit:
 
 $$
 \mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
 $$
 
-Nếu policy đạt cực tiểu, phần thưởng ngầm của nó khớp với dữ liệu ưa thích tốt ngang với reward model tốt nhất có thể, và theo cách xây dựng, policy đó chính là nghiệm tối ưu có chính quy hóa KL cho phần thưởng ấy. Bước 2 và bước 3 đã gộp lại thành một loss có giám sát duy nhất.
+Nếu policy đạt cực tiểu, phần thưởng ngầm của nó khớp với preference data tốt ngang với reward model tốt nhất có thể, và theo cách xây dựng, policy đó chính là nghiệm tối ưu có chính quy hóa KL cho phần thưởng ấy. Bước 2 và bước 3 đã gộp lại thành một loss có giám sát duy nhất.
 
 ## Đọc hiểu loss của DPO {#reading-the-dpo-loss}
 - $$\pi_\theta(y \mid x)$$ là xác suất mà mô hình đang huấn luyện gán cho cả câu trả lời, bằng tích qua các token của nó; trong thực tế ta cộng log-xác suất của các token, giống hệt loss của [[Language Models]].
@@ -210,8 +210,8 @@ Lưu ý rằng DPO chỉ quan tâm tới thay đổi *tương đối*: cả hai 
 ## Không chỉ để trò chuyện: suy luận và agent {#beyond-chat-reasoning-and-agents}
 Cùng bộ máy này còn huấn luyện được nhiều thứ hơn là hành vi trò chuyện.
 
-- [[Reasoning and Chain-of-Thought]]: các mô hình suy luận được huấn luyện bằng RL với phần thưởng kiểm chứng được (đáp án cuối có đúng không?), vẫn là bộ máy policy gradient đó nhưng phần thưởng được tính bằng chương trình thay vì học ra.
-- [[LLM Agents and Tool Use]]: fine-tuning theo sự ưa thích và bằng RL dạy mô hình khi nào nên gọi công cụ và định dạng lời gọi ra sao.
+- [[Reasoning and Chain-of-Thought]]: các reasoning model được huấn luyện bằng RL với phần thưởng kiểm chứng được (đáp án cuối có đúng không?), vẫn là bộ máy policy gradient đó nhưng phần thưởng được tính bằng chương trình thay vì học ra.
+- [[LLM Agents and Tool Use]]: preference fine-tuning và RL dạy mô hình khi nào nên gọi công cụ và định dạng lời gọi ra sao.
 
 ## Tìm hiểu thêm {#learn-more}
 - [Ouyang et al., Training language models to follow instructions with human feedback (InstructGPT)](https://arxiv.org/abs/2203.02155): pipeline ba bước SFT, reward model, PPO và các đánh giá bởi con người.

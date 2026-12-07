@@ -6,7 +6,7 @@ order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
 ---
-> **Vì sao quan trọng?** Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các mô hình diffusion. Giả định nhiễu Gauss cũng là lý do ngầm khiến hàm loss sai số bình phương xuất hiện ở khắp nơi.
+> **Vì sao quan trọng?** Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các diffusion model. Giả định nhiễu Gauss cũng là lý do ngầm khiến loss sai số bình phương có mặt ở khắp nơi.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]]
 {: .nb-path}
@@ -69,10 +69,10 @@ $$
 -\log p(x) = \frac{(x - \mu)^2}{2\sigma^2} + \log \sigma + \tfrac12 \log 2\pi .
 $$
 
-Nếu không có số hạng $$\log \sigma$$ (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho $$\sigma \to \infty$$ và tuyên bố rằng điểm nào cũng ổn. Có số hạng này, một $$\sigma$$ lớn sẽ bị phạt, và $$\sigma$$ tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo $$\sigma$$ bằng 0, ta được $$\sigma^2 = (x - \mu)^2$$ với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.
+Nếu không có số hạng $$\log \sigma$$ (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho $$\sigma \to \infty$$, coi như điểm nào cũng "khớp". Có số hạng này, một $$\sigma$$ lớn sẽ bị phạt, và $$\sigma$$ tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo $$\sigma$$ bằng 0, ta được $$\sigma^2 = (x - \mu)^2$$ với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.
 
 ## Định lý giới hạn trung tâm {#the-central-limit-theorem}
-Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi, một lý do liên quan đến **tổng**, lý do kia liên quan đến **giả định**. Lý do thứ nhất là **định lý giới hạn trung tâm** (central limit theorem, CLT). Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình $$\mu$$ và phương sai hữu hạn $$\sigma^2$$, và đặt $$S_n = X_1 + \dots + X_n$$. Theo [[Expectation and Variance]], $$S_n$$ có trung bình $$n\mu$$ và phương sai $$n\sigma^2$$; hai con số này là bắt buộc. CLT nói rằng *hình dạng* cũng bị ràng buộc: tổng đã chuẩn hóa
+Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi, một lý do liên quan đến **tổng**, lý do kia liên quan đến **giả định**. Lý do thứ nhất là **định lý giới hạn trung tâm** (central limit theorem, CLT). Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình $$\mu$$ và phương sai hữu hạn $$\sigma^2$$, và đặt $$S_n = X_1 + \dots + X_n$$. Theo [[Expectation and Variance]], $$S_n$$ có trung bình $$n\mu$$ và phương sai $$n\sigma^2$$; hai con số này đã được xác định sẵn. CLT nói rằng *hình dạng* cũng được xác định nốt: tổng đã chuẩn hóa
 
 $$
 Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}}
@@ -146,12 +146,12 @@ Vì sao lại là hình chuông? Mỗi số hạng mới làm hình dạng mư�
 <figcaption>Hình 1. Định lý giới hạn trung tâm với xúc xắc. Một viên xúc xắc cho phân phối phẳng, tổng hai viên cho hình tam giác, và tổng bốn viên đã gần với phân phối Gauss có cùng trung bình và phương sai (đường cong màu cam). Trung bình và phương sai chỉ việc cộng lại (mỗi viên 3.5 và 35/12 ≈ 2.92); chỉ có hình dạng thay đổi, và nó trở thành hình chuông.</figcaption>
 </figure>
 
-Trong học máy, đây là lý do gradient của một mini-batch (trung bình của nhiều gradient trên từng mẫu) có nhiễu xấp xỉ Gauss, và vì sao giá trị trước activation $$\sum_i w_i x_i$$ của một lớp rộng lúc khởi tạo ngẫu nhiên gần với phân phối Gauss. CLT cần tính độc lập (hoặc phụ thuộc yếu) và phương sai hữu hạn; với các biến có đuôi nặng (heavy-tailed), sự hội tụ diễn ra chậm hoặc không xảy ra.
+Trong học máy, đây là lý do gradient của một mini-batch (trung bình của nhiều gradient trên từng mẫu) có nhiễu xấp xỉ Gauss, và vì sao giá trị trước hàm kích hoạt (pre-activation) $$\sum_i w_i x_i$$ của một lớp rộng lúc khởi tạo ngẫu nhiên gần với phân phối Gauss. CLT cần tính độc lập (hoặc phụ thuộc yếu) và phương sai hữu hạn; với các biến có đuôi nặng (heavy-tailed), sự hội tụ diễn ra chậm hoặc không xảy ra.
 
 Tuy vậy, không phải cái gì cũng có phân phối Gauss. Dữ liệu đuôi nặng (thu nhập, chuẩn của gradient, các giá trị activation ngoại lai trong LLM) sinh ra nhiều giá trị cực đoan hơn hẳn so với quy tắc 99.7%, và khi đó một hàm loss bình phương sẽ rất nhạy với các điểm ngoại lai này.
 
 ## Entropy cực đại: lựa chọn ít áp đặt nhất {#maximum-entropy-the-least-committal-choice}
-Lý do thứ hai liên quan đến giả định. Giả sử điều duy nhất bạn biết về một đại lượng là trung bình và phương sai của nó. Bạn nên giả định phân phối nào? Phân phối thêm vào ít cấu trúc nhất, tức phân phối bất định nhất, phân phối có [[Entropy]] lớn nhất. Đó chính là phân phối Gauss. Chứng minh chỉ mất ba dòng, dùng KL divergence trong [[Cross-Entropy and KL Divergence]], vốn không bao giờ âm. Cho $$p$$ là một hàm mật độ bất kỳ có trung bình $$\mu$$ và phương sai $$\sigma^2$$, và $$g = \mathcal{N}(\mu, \sigma^2)$$. Khi đó
+Lý do thứ hai liên quan đến giả định. Giả sử điều duy nhất bạn biết về một đại lượng là trung bình và phương sai của nó. Bạn nên giả định phân phối nào? Phân phối áp đặt ít cấu trúc nhất, tức phân phối bất định nhất: phân phối có [[Entropy]] lớn nhất. Đó chính là phân phối Gauss. Chứng minh chỉ mất ba dòng, dùng KL divergence trong [[Cross-Entropy and KL Divergence]], vốn không bao giờ âm. Cho $$p$$ là một hàm mật độ bất kỳ có trung bình $$\mu$$ và phương sai $$\sigma^2$$, và $$g = \mathcal{N}(\mu, \sigma^2)$$. Khi đó
 
 $$
 0 \le \mathrm{KL}(p \,\Vert\, g) = \int p \log p \, dx - \int p \log g \, dx = -h(p) + \mathbb{E}_p[-\log g(X)] ,
@@ -163,7 +163,7 @@ $$
 \mathbb{E}_p[-\log g(X)] = \frac{\mathbb{E}_p[(X - \mu)^2]}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 \log(2\pi e \sigma^2) .
 $$
 
-Đại lượng này chỉ phụ thuộc vào phương sai, nên nó như nhau với $$p$$ và với chính $$g$$, và trong trường hợp sau nó bằng $$h(g)$$. Do đó $$h(p) \le h(g) = \tfrac12 \log(2\pi e\sigma^2)$$, dấu bằng chỉ xảy ra khi $$p = g$$. Vì vậy, chọn mô hình nhiễu Gauss là lựa chọn ít áp đặt nhất khi bạn đã cố định mức nhiễu, và đó là một lý lẽ chính đáng cho việc dùng hàm loss sai số bình phương.
+Đại lượng này chỉ phụ thuộc vào phương sai, nên nó như nhau với $$p$$ và với chính $$g$$, và trong trường hợp sau nó bằng $$h(g)$$. Do đó $$h(p) \le h(g) = \tfrac12 \log(2\pi e\sigma^2)$$, dấu bằng chỉ xảy ra khi $$p = g$$. Vì vậy, chọn mô hình nhiễu Gauss là lựa chọn ít áp đặt nhất khi bạn đã cố định mức nhiễu, và đó là một lý do xác đáng để dùng loss sai số bình phương.
 
 ## Vì sao sai số bình phương đến từ phân phối Gauss {#why-squared-error-comes-from-gaussians}
 Giả sử $$y = f(\mathbf{x}) + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. Log-mật độ âm của một quan sát là
@@ -197,7 +197,7 @@ Trong hệ tọa độ này, phân phối Gauss là tích của các phân phố
 - **Hằng số chuẩn hóa đo thể tích:** $$\det \Sigma = \prod_i \lambda_i$$, nên $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho $$\sigma$$.
 - **Số mũ là một khoảng cách.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ là **khoảng cách Mahalanobis**: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).
 
-**Lấy mẫu (phép tái tham số hóa, reparameterization).** Để rút $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), rút $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết một mẫu dưới dạng một hàm tất định của các tham số cộng với một nhiễu cố định là điều cho phép [[Autoencoders and VAEs|VAE]] và [[Diffusion Models]] lan truyền ngược (backpropagate) qua bước lấy mẫu.
+**Lấy mẫu (reparameterization trick).** Để lấy mẫu $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết mẫu thành một hàm tất định của các tham số và một nhiễu không phụ thuộc tham số: nhờ vậy [[Autoencoders and VAEs|VAE]] và [[Diffusion Models]] có thể backpropagate xuyên qua bước lấy mẫu.
 
 **Phân phối biên và phân phối có điều kiện vẫn là Gauss.** Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của $$\boldsymbol\mu$$ và $$\Sigma$$), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết $$X_1 = a$$ cho ta
 
@@ -205,7 +205,7 @@ $$
 X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_{11}} (a - \mu_1),\; \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} \right).
 $$
 
-Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc $$\Sigma_{12}/\Sigma_{11}$$, chính là hệ số góc của [[Linear Regression|hồi quy]]), còn phương sai giảm đi một lượng không phụ thuộc vào $$a$$. Chính tính đóng này giúp bộ lọc Kalman và quá trình Gauss (Gaussian process) tính được ở dạng đóng.
+Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc $$\Sigma_{12}/\Sigma_{11}$$, chính là hệ số góc của [[Linear Regression|hồi quy]]), còn phương sai giảm đi một lượng không phụ thuộc vào $$a$$. Chính tính chất này giúp Kalman filter và Gaussian process tính được ở dạng đóng (closed form).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 440 300" width="440" role="img" aria-label="Các đường đồng mức hình elip của một phân phối Gauss 2 chiều với hiệp phương sai [[2,1],[1,2]]; hai điểm có cùng khoảng cách Euclid nhưng khoảng cách Mahalanobis khác nhau">
@@ -243,14 +243,14 @@ Lấy phân phối Gauss trong Hình 2: trung bình $$\mathbf{0}$$, ma trận hi
 Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 khớp các phân phối Gauss với số đo của chim cánh cụt rồi đếm. Trong hai chiều, tỉ lệ điểm nằm trong khoảng cách Mahalanobis $$r$$ phải là $$1 - e^{-r^2/2}$$ (39%, 86% và 99% với $$r = 1, 2, 3$$), nhỏ hơn bộ 68–95–99.7 của một chiều vì có tới hai hướng để lệch ra xa.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba ô hình. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy">
+<img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba hình con. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy">
 <figcaption>Hình 3. Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%. (b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông. (c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không.
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Phân phối Gauss trong học máy {#gaussians-across-ml}
 - [[Gaussian Mixture Models and EM]] mô hình hóa dữ liệu bằng một tổng có trọng số của nhiều phân phối Gauss.
-- [[Autoencoders and VAEs]] dùng tiên nghiệm Gauss cho mã ẩn (latent code) và phép tái tham số hóa $$\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon$$.
+- [[Autoencoders and VAEs]] dùng tiên nghiệm Gauss cho mã ẩn (latent code) và reparameterization trick $$\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon$$.
 - [[Diffusion Models]] thêm nhiễu Gauss từng bước một và học cách loại bỏ nó.
 - [[Initialization and Normalization]]: trọng số thường được khởi tạo từ $$\mathcal{N}(0, \sigma^2)$$ với $$\sigma^2 \propto 1/\text{fan-in}$$.
 - [[Maximum Likelihood and MAP Estimation|Ước lượng MAP]]: một tiên nghiệm Gauss trên trọng số cho ra chính quy hóa L2 (weight decay).
@@ -259,4 +259,4 @@ Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 kh
 - [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): phần về phân phối chuẩn (và định lý giới hạn trung tâm).
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục 6.5 (Gaussian Distribution) — phân phối biên, phân phối có điều kiện, tổng và các phép biến đổi tuyến tính.
 - [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.9.3 (Gaussian Distribution).
-- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (chương 1) và phân tích biệt thức Gauss (Gaussian discriminant analysis).
+- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (least squares, chương 1) và Gaussian discriminant analysis.
