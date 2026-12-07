@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Học đa thể hiện (Multiple Instance Learning) · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Học đa thể hiện (Multiple Instance Learning) · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/multiple-instance-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Học đa thể hiện (Multiple Instance Learning) · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Multiple Instance Learning · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Multiple Instance Learning · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/multiple-instance-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Multiple Instance Learning · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Học đa thể hiện (Multiple Instance Learning)",
+        "headline": "Multiple Instance Learning",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/multiple-instance-learning/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/multiple-instance-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/multiple-instance-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/limited-labels">Học khi có ít nhãn</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.11.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Học đa thể hiện (Multiple Instance Learning)</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/multiple-instance-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#weak-supervision</span><span class="nb-tag">#vision</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.1</span><a href="#one-label-for-many-parts">Một nhãn cho nhiều phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.2</span><a href="#bags-and-instances">Túi và thể hiện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.3</span><a href="#pooling-must-ignore-order">Pooling không được phụ thuộc thứ tự</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.4</span><a href="#max-and-mean-pooling-and-one-positive-in-five-instances">Max pooling, mean pooling, và một thể hiện dương trong năm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5</span><a href="#attention-based-mil">MIL dựa trên attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.1</span><a href="#how-the-attention-scores-learn">Các điểm attention học như thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.2</span><a href="#the-gated-variant">Biến thể có cổng (gated)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.3</span><a href="#attention-weights-as-a-heatmap">Trọng số attention dưới dạng bản đồ nhiệt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.6</span><a href="#beyond-independent-instances">Vượt ra ngoài các thể hiện độc lập</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7</span><a href="#application-whole-slide-images">Ứng dụng: ảnh tiêu bản toàn phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.1</span><a href="#one-label-for-a-gigapixel-image">Một nhãn cho một ảnh hàng tỷ điểm ảnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.2</span><a href="#from-slide-to-bag">Từ slide thành túi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.3</span><a href="#uses-and-evaluation">Ứng dụng và đánh giá</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một phân tử có hoạt tính nếu một trong các hình dạng của nó gắn được vào đích, một bức ảnh được gắn thẻ “có chim” mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Học đa thể hiện (multiple instance learning) xem mỗi mẫu như vậy là một <em>túi (bag)</em> gồm nhiều <em>thể hiện (instance)</em> với một nhãn chung cho cả túi, và học xem thể hiện nào thực sự quan trọng. Đây là cách chuẩn để huấn luyện với nhãn thô khi gán nhãn cho từng phần quá tốn kém, và là cách khả thi duy nhất khi đầu vào quá lớn để xử lý trọn vẹn một lần.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Học tương phản</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/weak-supervision/">Giám sát yếu</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/evaluation-metrics/">Các thước đo đánh giá</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/train-validation-test/">Tập huấn luyện, validation và test</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/ai-systems/">Hệ thống</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Dịch chuyển phân phối</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></p> <h2 id="one-label-for-many-parts"><span class="nb-sec-num">11.6.1</span> Một nhãn cho nhiều phần</h2> <p>Học có giám sát thường giả định mỗi đầu vào có một nhãn. Nhưng nhiều khi nhãn ta có được lại thô hơn đầu vào mà ta muốn học:</p> <ul> <li> <strong>Hoạt tính thuốc.</strong> MIL bắt đầu từ đây (Dietterich, Lathrop và Lozano-Pérez, 1997). Một phân tử mềm dẻo và có thể mang nhiều hình dạng 3D (cấu dạng). Nó có hoạt tính, chẳng hạn có mùi xạ hương, nếu ít nhất một trong các hình dạng của nó gắn được vào đích, nhưng phòng thí nghiệm chỉ đo được cả phân tử, không bao giờ đo được từng hình dạng riêng lẻ.</li> <li> <strong>Ảnh với nhãn yếu.</strong> Một bức ảnh gắn thẻ “chim” hay “bãi biển” không cho biết vùng nào chứa con chim. Xem bức ảnh như một túi các vùng hay các mảnh (patch) giúp mô hình học cách phân loại, thậm chí học cả cách định vị vật thể, chỉ từ thẻ gắn cho cả ảnh.</li> <li> <strong>Video.</strong> Một sự kiện bất thường hay một hành động thường chỉ chiếm vài giây trong một đoạn video dài, trong khi nhãn thuộc về cả đoạn video. Đoạn video là một túi gồm các phân đoạn ngắn.</li> <li> <strong>Văn bản.</strong> Một bài đánh giá là một túi các câu, và điểm đánh giá có thể chỉ phụ thuộc vào một câu trong đó. Trong trích xuất quan hệ với giám sát từ xa (distant supervision), mọi câu nhắc đến cùng một cặp thực thể tạo thành một túi, và ta giả định ít nhất một câu trong đó thể hiện quan hệ cần tìm.</li> <li> <strong>Ảnh y khoa.</strong> Một ảnh chụp CT là một túi các lát cắt, và một ảnh tiêu bản toàn phần (whole-slide image) của một lát mô, một ảnh quét hàng tỷ điểm ảnh, quá lớn để bất kỳ mạng nơ-ron nào nhìn được trong một lần, là một túi gồm hàng nghìn mảnh ảnh nhỏ (tile). Chẩn đoán thuộc về cả ảnh quét.</li> </ul> <p>Trong mỗi trường hợp, gán nhãn cho từng phần sẽ rất tốn kém hoặc không thể làm được, trong khi nhãn thô thì đã có sẵn. <strong>Học đa thể hiện</strong> (MIL) học trực tiếp từ những nhãn đó: nó dự đoán nhãn của túi và, trong quá trình ấy, tự phát hiện ra thể hiện nào mang bằng chứng. Khi túi là một ảnh khổng lồ, MIL còn giải quyết thêm một bài toán thứ hai: nó cho phép mạng nơ-ron xử lý đầu vào từng phần một.</p> <h2 id="bags-and-instances"><span class="nb-sec-num">11.6.2</span> Túi và thể hiện</h2> <p>Trong MIL, một mẫu huấn luyện là một túi \(X = \{x_1, \dots, x_K\}\) gồm các thể hiện, với một nhãn \(Y\). Mỗi thể hiện có nhãn riêng \(y_k\), nhưng nhãn này không bao giờ được quan sát. Số thể hiện \(K\) thay đổi từ túi này sang túi khác, và các thể hiện không có thứ tự.</p> <p><strong>Giả định MIL chuẩn</strong> (xuất phát từ bài toán dự đoán hoạt tính thuốc) liên kết hai loại nhãn này trong trường hợp nhị phân:</p> \[Y = \begin{cases} 1 &amp; \text{if } \exists\, k : y_k = 1 \\ 0 &amp; \text{otherwise} \end{cases} \qquad\text{i.e.}\qquad Y = \max_k y_k .\] <p>Một phân tử có hoạt tính nếu ít nhất một cấu dạng gắn được; một bức ảnh có chim nếu ít nhất một mảnh có hình con chim; một túi âm tính chỉ chứa các thể hiện âm tính. Giả định này hợp với các bài toán phát hiện. Nhưng nhiều câu hỏi ở mức túi không hợp với nó: loại cảnh của một bức ảnh phụ thuộc vào sự pha trộn các vùng của nó, điểm đánh giá phụ thuộc vào nhiều câu cùng lúc, cấp độ của một khối u phụ thuộc vào sự pha trộn các kiểu mô. Những trường hợp đó cần cách gộp (pooling) có thể cân nhắc bằng chứng từ nhiều thể hiện, chứ không chỉ tìm ra một thể hiện, và đó là một lý do khiến pooling được học đã thay thế các quy tắc cố định.</p> <h2 id="pooling-must-ignore-order"><span class="nb-sec-num">11.6.3</span> Pooling không được phụ thuộc thứ tự</h2> <p>Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Vì vậy hàm ở mức túi phải <strong>bất biến với hoán vị (permutation invariant)</strong>: \(S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})\) với mọi hoán vị \(\sigma\). Một kết quả kinh điển về hàm trên tập hợp (được Ilse và cộng sự dùng để đặt nền cho MIL) nói rằng, với những điều kiện khá nhẹ, các hàm như vậy có thể viết thành</p> \[S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) ,\] <p>trong đó \(f\) áp dụng cho từng thể hiện, tiếp theo là một phép gộp đối xứng (tổng, hoặc tương tự là trung bình hay max), và \(g\) áp dụng cho kết quả đã gộp. Mạng MIL có đúng hình dạng này: \(f\) là encoder cho thể hiện (có thể thêm một lớp nhỏ huấn luyện được), \(g\) là bộ phân loại, và câu hỏi thiết kế là phép pooling ở giữa.</p> <p>Có hai chỗ để gộp. MIL <strong>mức thể hiện (instance-level)</strong> phân loại từng thể hiện rồi gộp các điểm số của thể hiện. MIL <strong>mức embedding (embedding-level)</strong> gộp các embedding \(h_k = f(x_k)\) thành một vector túi \(z\) rồi phân loại \(z\). Với bộ phân loại tuyến tính, hai cách này trùng nhau khi dùng trung bình có trọng số, vì \(c^\top \sum_k a_k h_k = \sum_k a_k\, (c^\top h_k)\); với bộ phân loại phi tuyến, cách gộp embedding linh hoạt hơn.</p> <p>Hình 1 đặt hai cách này cạnh attention pooling ở phần tiếp theo.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/multiple-instance-learning-pooling-architectures.png" alt="Ba hàng sơ đồ mạng, mỗi hàng bắt đầu từ một chồng ảnh thể hiện đi qua các lớp CNN và kết nối đầy đủ để ra một vector đặc trưng cho mỗi thể hiện. (a) Một FCN nữa cho ra một điểm số cho mỗi thể hiện (ô vuông đỏ), và một mũi tên MIL pooling biến chúng thành một đầu ra duy nhất cho túi. (b) Một mũi tên MIL pooling biến các vector thể hiện thành một vector túi (thanh xanh), được một FCN ánh xạ thành đầu ra của túi. (c) Một mạng nhỏ tính các trọng số a1, a2 đến aK từ các vector thể hiện; các vector có trọng số được cộng lại thành vector túi, rồi một FCN ánh xạ nó thành đầu ra." width="640" loading="lazy"> <figcaption>Hình 1. Ba cách xây một mạng MIL sâu. (a) Mức thể hiện: phân loại từng thể hiện, rồi gộp các điểm số thể hiện. (b) Mức embedding: gộp các embedding của thể hiện thành một vector túi, rồi phân loại vector đó. (c) Dựa trên attention: gộp ở mức embedding với các trọng số a<sub>k</sub> do một mạng nhỏ tính từ từng embedding, nên phép gộp là một trung bình có trọng số được học. <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption> </figure> <h2 id="max-and-mean-pooling-and-one-positive-in-five-instances"><span class="nb-sec-num">11.6.4</span> Max pooling, mean pooling, và một thể hiện dương trong năm</h2> <p>Lấy một túi gồm năm mảnh ảnh có điểm số “chim” (ở mức thể hiện) là \(s = (0.1, 0.1, 0.1, 0.1, 0.9)\): bốn mảnh nền, một mảnh có chim.</p> <ul> <li> <strong>Max pooling</strong> cho \(0.9\): dương tính, khớp với giả định chuẩn. Nhưng gradient của phép max chỉ chảy qua thể hiện đạt giá trị lớn nhất. Mỗi bước chỉ huấn luyện trên một thể hiện của mỗi túi, và ở đầu quá trình huấn luyện, khi điểm số còn ngẫu nhiên, thể hiện đó thường là thể hiện sai.</li> <li> <strong>Mean pooling</strong> cho \((0.4 + 0.9)/5 = 0.26\). Mọi thể hiện đều nhận được gradient, nhưng một vật thể nhỏ bị pha loãng. Trong một túi thực tế gồm 1,000 mảnh với chỉ một mảnh dương tính, trung bình là \((999 \cdot 0.1 + 0.9)/1000 = 0.1008\), gần như bằng 0.1 của một túi toàn âm tính.</li> </ul> <p>Không quy tắc cố định nào đúng cho mọi bài toán. Cách khắc phục là <em>học</em> các trọng số.</p> <h2 id="attention-based-mil"><span class="nb-sec-num">11.6.5</span> MIL dựa trên attention</h2> <p>MIL dựa trên attention (ABMIL, Ilse, Tomczak và Welling, 2018) gộp bằng một trung bình có trọng số được học. Mỗi embedding của thể hiện nhận một điểm số vô hướng từ một mạng nhỏ, các điểm số đi qua một hàm <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> trên các thể hiện của túi, và kết quả dùng làm trọng số cho phép lấy trung bình:</p> \[e_k = w^\top \tanh(V h_k), \qquad a_k = \frac{\exp(e_k)}{\sum_{j=1}^{K} \exp(e_j)}, \qquad z = \sum_{k=1}^{K} a_k h_k .\] <p>Ở đây \(h_k \in \mathbb{R}^d\) là embedding của thể hiện (thường đi sau một lớp tuyến tính huấn luyện được để giảm \(d\)), \(V \in \mathbb{R}^{L \times d}\) chiếu nó xuống kích thước ẩn \(L\) (chẳng hạn 128), và \(w \in \mathbb{R}^L\) đọc ra điểm số. Các trọng số đều dương và có tổng bằng 1, nên \(z\) là một tổ hợp lồi của các embedding thể hiện, và một bộ phân loại trên \(z\) cho xác suất của túi \(\hat Y = \sigma(c^\top z + b)\), được huấn luyện bằng <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">cross-entropy</a> nhị phân trên nhãn túi. Đây chính là <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">attention</a> của Transformer rút gọn còn một query duy nhất được học \(w\), với key là \(\tanh(V h_k)\) và value là \(h_k\).</p> <p>Phép pooling này bất biến với hoán vị (một tổng trên các thể hiện, với trọng số chỉ phụ thuộc vào nội dung của chính từng thể hiện) và nó nằm giữa các quy tắc cố định: điểm số bằng nhau thì cho ra trung bình, còn một điểm số vượt xa phần còn lại thì tiến gần tới max.</p> <p><strong>Quay lại năm mảnh ảnh.</strong> Giả sử bộ chấm điểm đã học được \(e = (0, 0, 0, 0, 3)\). Khi đó \(a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834\) và mỗi mảnh nền nhận 0.042. Với đầu phân loại tuyến tính, điểm số sau khi gộp là \(0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767\): gần với max, trong khi vẫn dùng đến mọi thể hiện.</p> <p><strong>Cùng mảnh dương tính đó trong 1,000 mảnh.</strong> Với cùng điểm số 3 so với 999 điểm số 0, \(a = 20.09 / (999 + 20.09) = 0.020\), và điểm số sau khi gộp chỉ còn \(0.116\). Chuẩn hóa softmax cũng gây pha loãng, trừ khi khoảng cách điểm số tăng theo kích thước túi: để mảnh dương tính chiếm một nửa trọng số, nó cần \(e^{e_{\text{pos}}} = 999\), tức một khoảng cách \(\ln 999 \approx 6.9\). Khoảng cách điểm số phải tăng theo cỡ \(\log K\). Mạng có thể học được điều này, nhưng đó là lý do kích thước túi và tỉ lệ thể hiện mang thông tin lại quan trọng trong thực tế.</p> <h3 id="how-the-attention-scores-learn"><span class="nb-sec-num">11.6.5.1</span> Các điểm attention học như thế nào</h3> <p>Trong lúc huấn luyện, những thể hiện nào được tăng trọng số? Lấy đạo hàm của \(z\) theo một điểm số \(e_k\). Dùng đạo hàm của softmax \(\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)\):</p> \[\frac{\partial z}{\partial e_k} = \sum_j a_j (\delta_{jk} - a_k)\, h_j = a_k h_k - a_k \sum_j a_j h_j = a_k\, (h_k - z) .\] <p>Tăng điểm số của thể hiện \(k\) sẽ kéo \(z\) về phía \(h_k\). Nếu loss sẽ tốt lên khi dịch \(z\) theo hướng đó, chẳng hạn về phía đặc trưng của con chim trên một túi dương tính, gradient sẽ làm tăng \(e_k\). Những thể hiện khác với bản tóm tắt hiện tại theo một hướng có ích sẽ được tăng trọng số; những thể hiện trông giống mức trung bình thì nhận được rất ít tín hiệu. Khác với max pooling, mọi thể hiện đều nhận được một phần gradient, tỉ lệ với trọng số hiện tại của nó.</p> <h3 id="the-gated-variant"><span class="nb-sec-num">11.6.5.2</span> Biến thể có cổng (gated)</h3> <p>Ilse và cộng sự nhận thấy \(\tanh\) gần như tuyến tính khi đầu vào nhỏ, điều này có thể hạn chế độ phức tạp của hàm chấm điểm mà một lớp duy nhất học được. Phiên bản <strong>có cổng (gated)</strong> nhân từng phần tử với một cổng sigmoid có trọng số riêng \(U \in \mathbb{R}^{L \times d}\):</p> \[e_k = w^\top \big( \tanh(V h_k) \odot \operatorname{sigm}(U h_k) \big) .\] <p>Cổng cho phép mỗi đơn vị ẩn tự bật hoặc tắt tùy theo thể hiện, và tích của hai nhánh tạo ra một hàm phi tuyến phong phú hơn mà gần như không tốn thêm chi phí. Attention có cổng là lựa chọn mặc định trong nhiều mô hình MIL sau này.</p> <h3 id="attention-weights-as-a-heatmap"><span class="nb-sec-num">11.6.5.3</span> Trọng số attention dưới dạng bản đồ nhiệt</h3> <p>Khi các thể hiện có vị trí (mảnh của một bức ảnh, phân đoạn của một video, câu của một văn bản), tô mỗi trọng số \(a_k\) trở lại đúng vị trí của thể hiện tương ứng sẽ cho một bản đồ nhiệt (heatmap) về những chỗ mô hình đã nhìn vào, như ở Hình 3 bên dưới. Hình 2 cho thấy các trọng số trên một túi đơn giản không hề có vị trí. Trên các túi dương tính trong bài toán phát hiện, những điểm nóng thường trùng với vật thể, khiến ABMIL trở thành một bộ định vị có giám sát yếu: nó học được phần nào về nhãn của thể hiện chỉ từ nhãn của túi. Có hai điều cần thận trọng. Attention cao nghĩa là “thể hiện này đã ảnh hưởng đến vector sau khi gộp”, chứ không phải “thể hiện này dương tính”: mô hình có thể chú ý vào phần nền vì nó giúp quyết định một túi là <em>âm tính</em>, hoặc vào những nhiễu ảnh (artefact) có tương quan với nhãn. Và attention không phải là một lời giải thích đã được hiệu chỉnh; hãy đối chiếu bản đồ nhiệt với chú thích trên một tập giữ lại trước khi diễn giải ý nghĩa của nó (<a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a>).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/multiple-instance-learning-mnist-bag-attention.png" alt="Một túi gồm 13 ảnh chữ số MNIST xếp thành hai hàng: 1, 9, 6, 5, 4, 9, 5 và 7, 9, 2, 0, 5, 9, mỗi ảnh có trọng số attention in bên dưới. Bốn ảnh chữ số 9 được viền đỏ và có trọng số từ 0.23 đến 0.28; mọi chữ số khác có trọng số dưới 0.0001." width="520" loading="lazy"> <figcaption>Hình 2. Trọng số attention a<sub>k</sub> cho một túi chữ số MNIST, với nhãn dương tính nếu túi chứa chữ số 9. Mô hình chỉ được huấn luyện bằng nhãn túi, vậy mà nó dồn gần như toàn bộ trọng số vào bốn chữ số 9 (ô đỏ), mỗi chữ số khoảng một phần tư, và gần như không đặt trọng số nào lên các chữ số khác. <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption> </figure> <h2 id="beyond-independent-instances"><span class="nb-sec-num">11.6.6</span> Vượt ra ngoài các thể hiện độc lập</h2> <p>ABMIL chấm điểm từng thể hiện một cách riêng lẻ: nó không biểu diễn được những quan hệ như “quả bóng ở cạnh chân cầu thủ” hay cách sắp xếp các phần theo không gian hoặc thời gian. Các bộ tổng hợp (aggregator) ra đời sau, nhiều bộ trong số đó được phát triển đầu tiên cho ảnh tiêu bản toàn phần, bổ sung các tương tác này:</p> <ul> <li> <strong>CLAM</strong> (Lu và cộng sự, 2021) giữ attention pooling, dùng một nhánh attention cho mỗi lớp, và thêm một loss phân cụm ở mức thể hiện, đẩy những thể hiện được chú ý nhiều nhất và ít nhất về phía các nhãn giả, giúp đặc trưng của thể hiện được giám sát trực tiếp hơn.</li> <li> <strong>Các bộ tổng hợp dạng Transformer</strong> như TransMIL chạy các lớp <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> trên các embedding của thể hiện, để các thể hiện có thể chú ý đến nhau trước khi gộp. Với hàng chục nghìn thể hiện, self-attention đầy đủ rất tốn kém (bậc hai theo \(K\)), nên các mô hình này dùng các phép xấp xỉ attention hiệu quả, gom nhóm theo vùng, hoặc cấu trúc phân cấp (từ mảnh lên vùng lên toàn bộ ảnh).</li> </ul> <h2 id="application-whole-slide-images"><span class="nb-sec-num">11.6.7</span> Ứng dụng: ảnh tiêu bản toàn phần</h2> <p>Ứng dụng hiện đại nổi tiếng nhất của MIL là phân loại ảnh tiêu bản toàn phần (whole-slide image, WSI) trong giải phẫu bệnh số (computational pathology). Ứng dụng này thể hiện mọi phần của phương pháp ở quy mô đầy đủ, nên rất đáng để đi qua từng bước.</p> <h3 id="one-label-for-a-gigapixel-image"><span class="nb-sec-num">11.6.7.1</span> Một nhãn cho một ảnh hàng tỷ điểm ảnh</h3> <p>Một phiếu kết quả giải phẫu bệnh ghi “ung thư biểu mô xâm lấn, có” cho một tiêu bản (slide). Đâu đó trên slide đó có thể có một vùng khối u rộng vài milimét, xung quanh là mô lành, mỡ và kính trống. Nhãn này đúng với <em>cả slide</em>; nó không cho biết phần nào là khối u. Vẽ đường viền ở mức điểm ảnh cho hàng nghìn slide sẽ tốn của các chuyên gia nhiều năm trời, trong khi nhãn ở mức slide đã có sẵn trong hồ sơ thường quy.</p> <p>Ảnh này cũng quá lớn đối với một mạng nơ-ron. Quét ở độ phóng đại 40×, khoảng 0.25 µm mỗi điểm ảnh, một vùng mô 25 mm × 25 mm có \(100{,}000 \times 100{,}000 = 10^{10}\) điểm ảnh, tức 30 GB ở dạng RGB thô. Một <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> xử lý ảnh 224×224 thành 196 token sẽ phải đối mặt với hàng triệu token. MIL giải quyết cả hai vấn đề cùng lúc: cắt slide thành các tile, xem nó là một túi gồm các thể hiện tile với một nhãn túi duy nhất, rồi học xem tile nào quan trọng. Giả định chuẩn hợp với các bài toán phát hiện như tìm ổ di căn trong hạch bạch huyết; còn phân độ, phân loại phân nhóm và dự đoán tiên lượng thì cần cách gộp cân nhắc nhiều tile.</p> <h3 id="from-slide-to-bag"><span class="nb-sec-num">11.6.7.2</span> Từ slide thành túi</h3> <p>Pipeline chuẩn có bốn giai đoạn, và giai đoạn tốn kém nhất chỉ chạy một lần.</p> <ol> <li> <strong>Phát hiện mô và cắt tile.</strong> Đặt ngưỡng trên một ảnh thu nhỏ độ phân giải thấp (chẳng hạn theo độ bão hòa màu) để tìm vùng có mô, rồi cắt vùng mô thành các tile không chồng lên nhau, thường là 224×224 hoặc 256×256 điểm ảnh ở 20× hoặc 40×. Ví dụ 25 mm × 25 mm ở trên cho \((100{,}000/256)^2 \approx 152{,}600\) tile ở 40×; nếu 30% diện tích là mô thì còn khoảng 46,000 tile.</li> <li> <strong>Trích xuất đặc trưng bằng một encoder đóng băng.</strong> Mỗi tile đi qua một encoder ảnh đã pretraining, cho ra một embedding \(h_k \in \mathbb{R}^d\). Các nghiên cứu ban đầu dùng một <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> huấn luyện trên ImageNet như ResNet-50 đã cắt bớt; ngày nay người ta dùng các mô hình nền tảng (foundation model) chuyên ngành, phần lớn là các <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">ViT</a> được huấn luyện bằng <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">học tự giám sát</a> trên hàng triệu tile chưa gán nhãn (UNI, Virchow và Prov-GigaPath là vài ví dụ), hoặc các mô hình ảnh–văn bản được huấn luyện trên ảnh giải phẫu bệnh kèm chú thích theo kiểu <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> (CONCH là một ví dụ).</li> <li> <strong>Lưu cache.</strong> Đặc trưng được tính một lần rồi lưu lại. Với \(d = 1024\) ở fp16, 46,000 tile chiếm \(46{,}000 \cdot 1024 \cdot 2 \approx 94\) MB mỗi slide thay vì hàng chục gigabyte điểm ảnh.</li> <li> <strong>Tổng hợp và phân loại.</strong> Một mạng MIL nhỏ huấn luyện được (ABMIL, CLAM hoặc một bộ tổng hợp dạng Transformer) gộp túi embedding thành một vector slide \(z\) và dự đoán nhãn.</li> </ol> <p>Vì sao phải đóng băng encoder? Vì chi phí. Một ViT-L có khoảng 300 triệu tham số, nên một lần lan truyền xuôi trên một tile 197 token tốn khoảng \(2 \cdot 3 \times 10^8 \cdot 197 \approx 1.2 \times 10^{11}\) FLOP, và một slide 46,000 tile tốn khoảng \(5 \times 10^{15}\). Làm việc đó một lần cho mỗi slide thì không sao; còn làm lại, kèm lan truyền ngược, ở mọi epoch cho hàng nghìn slide thì không khả thi, và dù sao thì activation của 46,000 tile cũng không vừa bộ nhớ GPU. Đóng băng biến một bài toán hàng tỷ điểm ảnh thành một bài toán nhỏ: huấn luyện bộ tổng hợp trên đặc trưng đã cache chạy nhanh trên một GPU duy nhất, mỗi batch một túi. Cái giá phải trả là đặc trưng không được tinh chỉnh cho bài toán cụ thể, và đó là lý do chất lượng của encoder đã pretraining lại quan trọng đến vậy. Cùng thiết kế “đóng băng rồi cache” này áp dụng được cho mọi bài toán MIL có túi lớn, chẳng hạn video dài.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 262" width="640" role="img" aria-label="Ảnh tiêu bản toàn phần được cắt thành các tile, mã hóa bằng một encoder đóng băng, gộp bằng attention thành một vector slide để phân loại, với trọng số attention vẽ thành bản đồ nhiệt trên slide"> <text class="tb" x="15" y="22">slide → tile (túi)</text> <text class="ts" x="15" y="38">K tile chứa mô, một nhãn</text> <path class="fm" d="M43,70h13v13h-13zM57,70h13v13h-13zM71,70h13v13h-13zM85,70h13v13h-13zM99,70h13v13h-13zM113,70h13v13h-13zM29,84h13v13h-13zM43,84h13v13h-13zM57,84h13v13h-13zM71,84h13v13h-13zM85,84h13v13h-13zM99,84h13v13h-13zM113,84h13v13h-13zM127,84h13v13h-13zM15,98h13v13h-13zM29,98h13v13h-13zM43,98h13v13h-13zM57,98h13v13h-13zM71,98h13v13h-13zM85,98h13v13h-13zM99,98h13v13h-13zM113,98h13v13h-13zM127,98h13v13h-13zM141,98h13v13h-13zM15,112h13v13h-13zM29,112h13v13h-13zM43,112h13v13h-13zM57,112h13v13h-13zM71,112h13v13h-13zM85,112h13v13h-13zM99,112h13v13h-13zM113,112h13v13h-13zM127,112h13v13h-13zM141,112h13v13h-13zM29,126h13v13h-13zM43,126h13v13h-13zM57,126h13v13h-13zM71,126h13v13h-13zM85,126h13v13h-13zM99,126h13v13h-13zM113,126h13v13h-13zM127,126h13v13h-13zM43,140h13v13h-13zM57,140h13v13h-13zM71,140h13v13h-13zM85,140h13v13h-13zM99,140h13v13h-13zM113,140h13v13h-13z"></path> <rect class="fb" x="176" y="88" width="80" height="52" rx="6"></rect><rect class="c1" x="176" y="88" width="80" height="52" rx="6"></rect> <text class="tb tc" x="216" y="110">encoder tile</text> <text class="ts tc" x="216" y="126">đóng băng, 1 lần</text> <line class="ax" x1="157" y1="114" x2="174" y2="114"></line> <polygon class="f1" points="174,114 166,118 166,110"></polygon> <rect class="f1" x="278" y="60" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="74" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="88" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="102" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="116" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="130" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="144" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="158" width="40" height="9" fill-opacity="0.45"></rect> <text class="ts tc" x="298" y="192">h₁ … h_K</text> <text class="ts tc" x="298" y="206">đặc trưng đã cache</text> <line class="ax" x1="256" y1="114" x2="274" y2="114"></line> <polygon class="f1" points="274,114 266,118 266,110"></polygon> <rect class="fb" x="338" y="88" width="96" height="52" rx="6"></rect><rect class="c2" x="338" y="88" width="96" height="52" rx="6"></rect> <text class="tb tc" x="386" y="110">attention</text> <text class="ts tc" x="386" y="126">softmax trên tile</text> <line class="ax" x1="320" y1="114" x2="336" y2="114"></line> <polygon class="f1" points="336,114 328,118 328,110"></polygon> <rect class="fb" x="458" y="26" width="74" height="44" rx="6"></rect><rect class="c3" x="458" y="26" width="74" height="44" rx="6"></rect> <text class="tb tc" x="495" y="44">z = Σ aₖhₖ</text> <text class="ts tc" x="495" y="60">vector slide</text> <rect class="fb" x="556" y="26" width="78" height="44" rx="6"></rect><rect class="c3" x="556" y="26" width="78" height="44" rx="6"></rect> <text class="tb tc" x="595" y="44">phân loại</text> <text class="ts tc" x="595" y="60">P(slide +)</text> <path class="ax" d="M386,88 Q386,48 456,48"></path> <polygon class="f1" points="456,48 448,52 448,44"></polygon> <line class="ax" x1="532" y1="48" x2="554" y2="48"></line> <polygon class="f1" points="554,48 546,52 546,44"></polygon> <path class="f2" fill-opacity="0.16" d="M514,136h13v13h-13zM528,136h13v13h-13zM542,136h13v13h-13zM556,136h13v13h-13zM570,136h13v13h-13zM584,136h13v13h-13zM500,150h13v13h-13zM514,150h13v13h-13zM528,150h13v13h-13zM542,150h13v13h-13zM598,150h13v13h-13zM486,164h13v13h-13zM500,164h13v13h-13zM514,164h13v13h-13zM528,164h13v13h-13zM542,164h13v13h-13zM598,164h13v13h-13zM612,164h13v13h-13zM486,178h13v13h-13zM500,178h13v13h-13zM514,178h13v13h-13zM528,178h13v13h-13zM542,178h13v13h-13zM556,178h13v13h-13zM584,178h13v13h-13zM598,178h13v13h-13zM612,178h13v13h-13zM500,192h13v13h-13zM514,192h13v13h-13zM528,192h13v13h-13zM542,192h13v13h-13zM556,192h13v13h-13zM570,192h13v13h-13zM584,192h13v13h-13zM598,192h13v13h-13zM514,206h13v13h-13zM528,206h13v13h-13zM542,206h13v13h-13zM556,206h13v13h-13zM570,206h13v13h-13zM584,206h13v13h-13z"></path> <path class="f2" fill-opacity="0.31" d="M556,150h13v13h-13zM556,164h13v13h-13zM570,178h13v13h-13z"></path> <path class="f2" fill-opacity="0.46" d="M584,150h13v13h-13zM584,164h13v13h-13z"></path> <path class="f2" fill-opacity="0.77" d="M570,150h13v13h-13z"></path> <path class="f2" fill-opacity="0.92" d="M570,164h13v13h-13z"></path> <line class="ax" x1="434" y1="128" x2="482" y2="150"></line> <polygon class="f1" points="482,150 473.1,150.3 476.4,143"></polygon> <text class="ts" x="486" y="250">trọng số aₖ vẽ trên slide</text> </svg> <figcaption>Hình 3. MIL dựa trên attention trên một ảnh tiêu bản toàn phần. Các tile chứa mô tạo thành túi; một encoder đóng băng biến mỗi tile thành một vector đặc trưng, chỉ một lần; một mô-đun attention chấm điểm từng tile, gộp các đặc trưng thành một vector slide z với trọng số softmax, và một bộ phân loại dự đoán nhãn của slide. Chính các trọng số đó, khi tô ngược lên lưới tile, cho thấy mô hình đã nhìn vào đâu (ở đây là một điểm nóng giả định).</figcaption> </figure> <h3 id="uses-and-evaluation"><span class="nb-sec-num">11.6.7.3</span> Ứng dụng và đánh giá</h3> <p>Vì nhãn đến từ chẩn đoán và hồ sơ thường quy, giám sát yếu mở rộng được tới hàng nghìn slide mà không cần chú thích ở mức điểm ảnh. Các mô hình MIL mức slide được dùng để phát hiện và phân loại phân nhóm, phân độ, dự đoán dấu ấn sinh học phân tử từ hình thái mô, và dự đoán thời gian sống còn (với loss phân tích sống còn, hay survival loss, trên \(z\) thay vì cross-entropy). <strong>Các mô hình nền tảng mức slide</strong> tiến thêm một bước: chúng pretraining chính bộ tổng hợp trên rất nhiều slide chưa gán nhãn, tạo ra một embedding slide đa dụng. Embedding slide \(z\) cũng có thể được đưa cho một mô hình ngôn ngữ dưới dạng vài token; đó là cách xây dựng các <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">mô hình thị giác–ngôn ngữ</a> mức slide để sinh báo cáo và trả lời câu hỏi.</p> <p>Việc đánh giá cần cẩn thận như với mọi bài toán MIL khác, chỉ là ở quy mô lớn hơn:</p> <ul> <li> <strong>Thước đo.</strong> Các bài toán mức túi thường mất cân bằng, nên hãy báo cáo AUC và balanced accuracy (<a class="wikilink" href="/vi/notebooks/ml/foundations/evaluation-metrics/">Các thước đo đánh giá</a>) thay vì chỉ accuracy, kèm khoảng tin cậy; các tập test vài trăm túi sẽ cho khoảng tin cậy rộng.</li> <li> <strong>Chia theo nguồn gốc của túi.</strong> Một bệnh nhân thường có nhiều slide (và mỗi slide có hàng nghìn tile), cũng như một người dùng tải lên nhiều ảnh hay một camera ghi nhiều đoạn video. Hãy chia tập huấn luyện, validation và kiểm tra theo nguồn gốc đó (ở đây là <strong>theo bệnh nhân</strong>), không bao giờ chia theo tile hay theo slide; nếu không, nội dung gần trùng lặp từ cùng một nguồn sẽ rơi vào cả hai phía và kết quả bị thổi phồng (<a class="wikilink" href="/vi/notebooks/ml/foundations/train-validation-test/">Tập huấn luyện, validation và test</a>). Các fold của cross-validation cũng phải tuân theo cùng quy tắc này.</li> <li> <strong>Ảnh hưởng của cơ sở và thiết bị.</strong> Cách nhuộm, loại máy quét và cách chuẩn bị mô khác nhau giữa các phòng xét nghiệm, và mô hình có thể học chúng như những lối tắt (shortcut) khi tỉ lệ nhãn khác nhau giữa các cơ sở (<a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Dịch chuyển phân phối</a>). Hãy kiểm tra trên một tập bên ngoài từ cơ sở khác, chứ không chỉ trên một phần chia ngẫu nhiên của dữ liệu huấn luyện.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li>Dietterich, Lathrop and Lozano-Pérez, “Solving the multiple instance problem with axis-parallel rectangles” (Artificial Intelligence, 1997): cách phát biểu MIL ban đầu, cho bài toán dự đoán hoạt tính thuốc.</li> <li> <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning</a>: cách phát biểu MIL, pooling bất biến với hoán vị, và các toán tử attention và gated attention.</li> <li> <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">Chen et al., SimCLR</a>: loại công thức tự giám sát được dùng để pretraining encoder cho thể hiện, chẳng hạn encoder tile cho ảnh tiêu bản toàn phần, trên dữ liệu chưa gán nhãn.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: các mục về attention pooling trong chương Attention Mechanisms and Transformers, giải thích attention như một trung bình có trọng số được học.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/foundations/evaluation-metrics/">Các thước đo đánh giá</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a></li> <li><a href="/vi/notebooks/ml/limited-labels/weak-supervision/">Giám sát yếu</a></li> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a></li> <li><a href="/vi/notebooks/ml/limited-labels/transfer-learning/">Học chuyển giao</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Học tương phản</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/weak-supervision/"><span>← bài trước</span>Giám sát yếu</a> <a class="nb-next" href="/vi/notebooks/systems/numbers/floating-point/"><span>bài sau →</span>Số dấu phẩy động</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/multiple-instance-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/multiple-instance-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/limited-labels">Learning with limited labels</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.11.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Multiple Instance Learning</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/multiple-instance-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#weak-supervision</span><span class="nb-tag">#vision</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.1</span><a href="#one-label-for-many-parts">Một nhãn cho nhiều phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.2</span><a href="#bags-and-instances">Túi và thể hiện</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.3</span><a href="#pooling-must-ignore-order">Pooling không được phụ thuộc thứ tự</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.4</span><a href="#max-and-mean-pooling-and-one-positive-in-five-instances">Max pooling, mean pooling, và một thể hiện dương trong năm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5</span><a href="#attention-based-mil">MIL dựa trên attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.1</span><a href="#how-the-attention-scores-learn">Các điểm attention học như thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.2</span><a href="#the-gated-variant">Biến thể có cổng (gated)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.5.3</span><a href="#attention-weights-as-a-heatmap">Trọng số attention dưới dạng bản đồ nhiệt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.6</span><a href="#beyond-independent-instances">Vượt ra ngoài các thể hiện độc lập</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7</span><a href="#application-whole-slide-images">Ứng dụng: ảnh tiêu bản toàn phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.1</span><a href="#one-label-for-a-gigapixel-image">Một nhãn cho một ảnh hàng tỷ điểm ảnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.2</span><a href="#from-slide-to-bag">Từ slide thành túi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.6.7.3</span><a href="#uses-and-evaluation">Ứng dụng và đánh giá</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một phân tử có hoạt tính nếu một trong các hình dạng của nó gắn được vào đích, một bức ảnh được gắn thẻ “có chim” mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Học đa thể hiện (multiple instance learning) xem mỗi mẫu như vậy là một <em>túi (bag)</em> gồm nhiều <em>thể hiện (instance)</em> với một nhãn chung cho cả túi, và học xem thể hiện nào thực sự quan trọng. Đây là cách chuẩn để huấn luyện với nhãn thô khi gán nhãn cho từng phần quá tốn kém, và là cách khả thi duy nhất khi đầu vào quá lớn để xử lý trọn vẹn một lần.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/ai-systems/">Systems</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></p> <h2 id="one-label-for-many-parts"><span class="nb-sec-num">11.6.1</span> Một nhãn cho nhiều phần</h2> <p>Học có giám sát thường giả định mỗi đầu vào có một nhãn. Nhưng nhiều khi nhãn ta có được lại thô hơn đầu vào mà ta muốn học:</p> <ul> <li> <strong>Hoạt tính thuốc.</strong> MIL bắt đầu từ đây (Dietterich, Lathrop và Lozano-Pérez, 1997). Một phân tử mềm dẻo và có thể mang nhiều hình dạng 3D (cấu dạng). Nó có hoạt tính, chẳng hạn có mùi xạ hương, nếu ít nhất một trong các hình dạng của nó gắn được vào đích, nhưng phòng thí nghiệm chỉ đo được cả phân tử, không bao giờ đo được từng hình dạng riêng lẻ.</li> <li> <strong>Ảnh với nhãn yếu.</strong> Một bức ảnh gắn thẻ “chim” hay “bãi biển” không cho biết vùng nào chứa con chim. Xem bức ảnh như một túi các vùng hay các mảnh (patch) giúp mô hình học cách phân loại, thậm chí học cả cách định vị vật thể, chỉ từ thẻ gắn cho cả ảnh.</li> <li> <strong>Video.</strong> Một sự kiện bất thường hay một hành động thường chỉ chiếm vài giây trong một đoạn video dài, trong khi nhãn thuộc về cả đoạn video. Đoạn video là một túi gồm các phân đoạn ngắn.</li> <li> <strong>Văn bản.</strong> Một bài đánh giá là một túi các câu, và điểm đánh giá có thể chỉ phụ thuộc vào một câu trong đó. Trong trích xuất quan hệ với giám sát từ xa (distant supervision), mọi câu nhắc đến cùng một cặp thực thể tạo thành một túi, và ta giả định ít nhất một câu trong đó thể hiện quan hệ cần tìm.</li> <li> <strong>Ảnh y khoa.</strong> Một ảnh chụp CT là một túi các lát cắt, và một ảnh tiêu bản toàn phần (whole-slide image) của một lát mô, một ảnh quét hàng tỷ điểm ảnh, quá lớn để bất kỳ mạng nơ-ron nào nhìn được trong một lần, là một túi gồm hàng nghìn mảnh ảnh nhỏ (tile). Chẩn đoán thuộc về cả ảnh quét.</li> </ul> <p>Trong mỗi trường hợp, gán nhãn cho từng phần sẽ rất tốn kém hoặc không thể làm được, trong khi nhãn thô thì đã có sẵn. <strong>Học đa thể hiện</strong> (MIL) học trực tiếp từ những nhãn đó: nó dự đoán nhãn của túi và, trong quá trình ấy, tự phát hiện ra thể hiện nào mang bằng chứng. Khi túi là một ảnh khổng lồ, MIL còn giải quyết thêm một bài toán thứ hai: nó cho phép mạng nơ-ron xử lý đầu vào từng phần một.</p> <h2 id="bags-and-instances"><span class="nb-sec-num">11.6.2</span> Túi và thể hiện</h2> <p>Trong MIL, một mẫu huấn luyện là một túi \(X = \{x_1, \dots, x_K\}\) gồm các thể hiện, với một nhãn \(Y\). Mỗi thể hiện có nhãn riêng \(y_k\), nhưng nhãn này không bao giờ được quan sát. Số thể hiện \(K\) thay đổi từ túi này sang túi khác, và các thể hiện không có thứ tự.</p> <p><strong>Giả định MIL chuẩn</strong> (xuất phát từ bài toán dự đoán hoạt tính thuốc) liên kết hai loại nhãn này trong trường hợp nhị phân:</p> \[Y = \begin{cases} 1 &amp; \text{if } \exists\, k : y_k = 1 \\ 0 &amp; \text{otherwise} \end{cases} \qquad\text{i.e.}\qquad Y = \max_k y_k .\] <p>Một phân tử có hoạt tính nếu ít nhất một cấu dạng gắn được; một bức ảnh có chim nếu ít nhất một mảnh có hình con chim; một túi âm tính chỉ chứa các thể hiện âm tính. Giả định này hợp với các bài toán phát hiện. Nhưng nhiều câu hỏi ở mức túi không hợp với nó: loại cảnh của một bức ảnh phụ thuộc vào sự pha trộn các vùng của nó, điểm đánh giá phụ thuộc vào nhiều câu cùng lúc, cấp độ của một khối u phụ thuộc vào sự pha trộn các kiểu mô. Những trường hợp đó cần cách gộp (pooling) có thể cân nhắc bằng chứng từ nhiều thể hiện, chứ không chỉ tìm ra một thể hiện, và đó là một lý do khiến pooling được học đã thay thế các quy tắc cố định.</p> <h2 id="pooling-must-ignore-order"><span class="nb-sec-num">11.6.3</span> Pooling không được phụ thuộc thứ tự</h2> <p>Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Vì vậy hàm ở mức túi phải <strong>bất biến với hoán vị (permutation invariant)</strong>: \(S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})\) với mọi hoán vị \(\sigma\). Một kết quả kinh điển về hàm trên tập hợp (được Ilse và cộng sự dùng để đặt nền cho MIL) nói rằng, với những điều kiện khá nhẹ, các hàm như vậy có thể viết thành</p> \[S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) ,\] <p>trong đó \(f\) áp dụng cho từng thể hiện, tiếp theo là một phép gộp đối xứng (tổng, hoặc tương tự là trung bình hay max), và \(g\) áp dụng cho kết quả đã gộp. Mạng MIL có đúng hình dạng này: \(f\) là encoder cho thể hiện (có thể thêm một lớp nhỏ huấn luyện được), \(g\) là bộ phân loại, và câu hỏi thiết kế là phép pooling ở giữa.</p> <p>Có hai chỗ để gộp. MIL <strong>mức thể hiện (instance-level)</strong> phân loại từng thể hiện rồi gộp các điểm số của thể hiện. MIL <strong>mức embedding (embedding-level)</strong> gộp các embedding \(h_k = f(x_k)\) thành một vector túi \(z\) rồi phân loại \(z\). Với bộ phân loại tuyến tính, hai cách này trùng nhau khi dùng trung bình có trọng số, vì \(c^\top \sum_k a_k h_k = \sum_k a_k\, (c^\top h_k)\); với bộ phân loại phi tuyến, cách gộp embedding linh hoạt hơn.</p> <p>Hình 1 đặt hai cách này cạnh attention pooling ở phần tiếp theo.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/multiple-instance-learning-pooling-architectures.png" alt="Ba hàng sơ đồ mạng, mỗi hàng bắt đầu từ một chồng ảnh thể hiện đi qua các lớp CNN và kết nối đầy đủ để ra một vector đặc trưng cho mỗi thể hiện. (a) Một FCN nữa cho ra một điểm số cho mỗi thể hiện (ô vuông đỏ), và một mũi tên MIL pooling biến chúng thành một đầu ra duy nhất cho túi. (b) Một mũi tên MIL pooling biến các vector thể hiện thành một vector túi (thanh xanh), được một FCN ánh xạ thành đầu ra của túi. (c) Một mạng nhỏ tính các trọng số a1, a2 đến aK từ các vector thể hiện; các vector có trọng số được cộng lại thành vector túi, rồi một FCN ánh xạ nó thành đầu ra." width="640" loading="lazy"> <figcaption>Hình 1. Ba cách xây một mạng MIL sâu. (a) Mức thể hiện: phân loại từng thể hiện, rồi gộp các điểm số thể hiện. (b) Mức embedding: gộp các embedding của thể hiện thành một vector túi, rồi phân loại vector đó. (c) Dựa trên attention: gộp ở mức embedding với các trọng số a<sub>k</sub> do một mạng nhỏ tính từ từng embedding, nên phép gộp là một trung bình có trọng số được học. <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption> </figure> <h2 id="max-and-mean-pooling-and-one-positive-in-five-instances"><span class="nb-sec-num">11.6.4</span> Max pooling, mean pooling, và một thể hiện dương trong năm</h2> <p>Lấy một túi gồm năm mảnh ảnh có điểm số “chim” (ở mức thể hiện) là \(s = (0.1, 0.1, 0.1, 0.1, 0.9)\): bốn mảnh nền, một mảnh có chim.</p> <ul> <li> <strong>Max pooling</strong> cho \(0.9\): dương tính, khớp với giả định chuẩn. Nhưng gradient của phép max chỉ chảy qua thể hiện đạt giá trị lớn nhất. Mỗi bước chỉ huấn luyện trên một thể hiện của mỗi túi, và ở đầu quá trình huấn luyện, khi điểm số còn ngẫu nhiên, thể hiện đó thường là thể hiện sai.</li> <li> <strong>Mean pooling</strong> cho \((0.4 + 0.9)/5 = 0.26\). Mọi thể hiện đều nhận được gradient, nhưng một vật thể nhỏ bị pha loãng. Trong một túi thực tế gồm 1,000 mảnh với chỉ một mảnh dương tính, trung bình là \((999 \cdot 0.1 + 0.9)/1000 = 0.1008\), gần như bằng 0.1 của một túi toàn âm tính.</li> </ul> <p>Không quy tắc cố định nào đúng cho mọi bài toán. Cách khắc phục là <em>học</em> các trọng số.</p> <h2 id="attention-based-mil"><span class="nb-sec-num">11.6.5</span> MIL dựa trên attention</h2> <p>MIL dựa trên attention (ABMIL, Ilse, Tomczak và Welling, 2018) gộp bằng một trung bình có trọng số được học. Mỗi embedding của thể hiện nhận một điểm số vô hướng từ một mạng nhỏ, các điểm số đi qua một hàm <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> trên các thể hiện của túi, và kết quả dùng làm trọng số cho phép lấy trung bình:</p> \[e_k = w^\top \tanh(V h_k), \qquad a_k = \frac{\exp(e_k)}{\sum_{j=1}^{K} \exp(e_j)}, \qquad z = \sum_{k=1}^{K} a_k h_k .\] <p>Ở đây \(h_k \in \mathbb{R}^d\) là embedding của thể hiện (thường đi sau một lớp tuyến tính huấn luyện được để giảm \(d\)), \(V \in \mathbb{R}^{L \times d}\) chiếu nó xuống kích thước ẩn \(L\) (chẳng hạn 128), và \(w \in \mathbb{R}^L\) đọc ra điểm số. Các trọng số đều dương và có tổng bằng 1, nên \(z\) là một tổ hợp lồi của các embedding thể hiện, và một bộ phân loại trên \(z\) cho xác suất của túi \(\hat Y = \sigma(c^\top z + b)\), được huấn luyện bằng <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">cross-entropy</a> nhị phân trên nhãn túi. Đây chính là <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">attention</a> của Transformer rút gọn còn một query duy nhất được học \(w\), với key là \(\tanh(V h_k)\) và value là \(h_k\).</p> <p>Phép pooling này bất biến với hoán vị (một tổng trên các thể hiện, với trọng số chỉ phụ thuộc vào nội dung của chính từng thể hiện) và nó nằm giữa các quy tắc cố định: điểm số bằng nhau thì cho ra trung bình, còn một điểm số vượt xa phần còn lại thì tiến gần tới max.</p> <p><strong>Quay lại năm mảnh ảnh.</strong> Giả sử bộ chấm điểm đã học được \(e = (0, 0, 0, 0, 3)\). Khi đó \(a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834\) và mỗi mảnh nền nhận 0.042. Với đầu phân loại tuyến tính, điểm số sau khi gộp là \(0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767\): gần với max, trong khi vẫn dùng đến mọi thể hiện.</p> <p><strong>Cùng mảnh dương tính đó trong 1,000 mảnh.</strong> Với cùng điểm số 3 so với 999 điểm số 0, \(a = 20.09 / (999 + 20.09) = 0.020\), và điểm số sau khi gộp chỉ còn \(0.116\). Chuẩn hóa softmax cũng gây pha loãng, trừ khi khoảng cách điểm số tăng theo kích thước túi: để mảnh dương tính chiếm một nửa trọng số, nó cần \(e^{e_{\text{pos}}} = 999\), tức một khoảng cách \(\ln 999 \approx 6.9\). Khoảng cách điểm số phải tăng theo cỡ \(\log K\). Mạng có thể học được điều này, nhưng đó là lý do kích thước túi và tỉ lệ thể hiện mang thông tin lại quan trọng trong thực tế.</p> <h3 id="how-the-attention-scores-learn"><span class="nb-sec-num">11.6.5.1</span> Các điểm attention học như thế nào</h3> <p>Trong lúc huấn luyện, những thể hiện nào được tăng trọng số? Lấy đạo hàm của \(z\) theo một điểm số \(e_k\). Dùng đạo hàm của softmax \(\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)\):</p> \[\frac{\partial z}{\partial e_k} = \sum_j a_j (\delta_{jk} - a_k)\, h_j = a_k h_k - a_k \sum_j a_j h_j = a_k\, (h_k - z) .\] <p>Tăng điểm số của thể hiện \(k\) sẽ kéo \(z\) về phía \(h_k\). Nếu loss sẽ tốt lên khi dịch \(z\) theo hướng đó, chẳng hạn về phía đặc trưng của con chim trên một túi dương tính, gradient sẽ làm tăng \(e_k\). Những thể hiện khác với bản tóm tắt hiện tại theo một hướng có ích sẽ được tăng trọng số; những thể hiện trông giống mức trung bình thì nhận được rất ít tín hiệu. Khác với max pooling, mọi thể hiện đều nhận được một phần gradient, tỉ lệ với trọng số hiện tại của nó.</p> <h3 id="the-gated-variant"><span class="nb-sec-num">11.6.5.2</span> Biến thể có cổng (gated)</h3> <p>Ilse và cộng sự nhận thấy \(\tanh\) gần như tuyến tính khi đầu vào nhỏ, điều này có thể hạn chế độ phức tạp của hàm chấm điểm mà một lớp duy nhất học được. Phiên bản <strong>có cổng (gated)</strong> nhân từng phần tử với một cổng sigmoid có trọng số riêng \(U \in \mathbb{R}^{L \times d}\):</p> \[e_k = w^\top \big( \tanh(V h_k) \odot \operatorname{sigm}(U h_k) \big) .\] <p>Cổng cho phép mỗi đơn vị ẩn tự bật hoặc tắt tùy theo thể hiện, và tích của hai nhánh tạo ra một hàm phi tuyến phong phú hơn mà gần như không tốn thêm chi phí. Attention có cổng là lựa chọn mặc định trong nhiều mô hình MIL sau này.</p> <h3 id="attention-weights-as-a-heatmap"><span class="nb-sec-num">11.6.5.3</span> Trọng số attention dưới dạng bản đồ nhiệt</h3> <p>Khi các thể hiện có vị trí (mảnh của một bức ảnh, phân đoạn của một video, câu của một văn bản), tô mỗi trọng số \(a_k\) trở lại đúng vị trí của thể hiện tương ứng sẽ cho một bản đồ nhiệt (heatmap) về những chỗ mô hình đã nhìn vào, như ở Hình 3 bên dưới. Hình 2 cho thấy các trọng số trên một túi đơn giản không hề có vị trí. Trên các túi dương tính trong bài toán phát hiện, những điểm nóng thường trùng với vật thể, khiến ABMIL trở thành một bộ định vị có giám sát yếu: nó học được phần nào về nhãn của thể hiện chỉ từ nhãn của túi. Có hai điều cần thận trọng. Attention cao nghĩa là “thể hiện này đã ảnh hưởng đến vector sau khi gộp”, chứ không phải “thể hiện này dương tính”: mô hình có thể chú ý vào phần nền vì nó giúp quyết định một túi là <em>âm tính</em>, hoặc vào những nhiễu ảnh (artefact) có tương quan với nhãn. Và attention không phải là một lời giải thích đã được hiệu chỉnh; hãy đối chiếu bản đồ nhiệt với chú thích trên một tập giữ lại trước khi diễn giải ý nghĩa của nó (<a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a>).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/multiple-instance-learning-mnist-bag-attention.png" alt="Một túi gồm 13 ảnh chữ số MNIST xếp thành hai hàng: 1, 9, 6, 5, 4, 9, 5 và 7, 9, 2, 0, 5, 9, mỗi ảnh có trọng số attention in bên dưới. Bốn ảnh chữ số 9 được viền đỏ và có trọng số từ 0.23 đến 0.28; mọi chữ số khác có trọng số dưới 0.0001." width="520" loading="lazy"> <figcaption>Hình 2. Trọng số attention a<sub>k</sub> cho một túi chữ số MNIST, với nhãn dương tính nếu túi chứa chữ số 9. Mô hình chỉ được huấn luyện bằng nhãn túi, vậy mà nó dồn gần như toàn bộ trọng số vào bốn chữ số 9 (ô đỏ), mỗi chữ số khoảng một phần tư, và gần như không đặt trọng số nào lên các chữ số khác. <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption> </figure> <h2 id="beyond-independent-instances"><span class="nb-sec-num">11.6.6</span> Vượt ra ngoài các thể hiện độc lập</h2> <p>ABMIL chấm điểm từng thể hiện một cách riêng lẻ: nó không biểu diễn được những quan hệ như “quả bóng ở cạnh chân cầu thủ” hay cách sắp xếp các phần theo không gian hoặc thời gian. Các bộ tổng hợp (aggregator) ra đời sau, nhiều bộ trong số đó được phát triển đầu tiên cho ảnh tiêu bản toàn phần, bổ sung các tương tác này:</p> <ul> <li> <strong>CLAM</strong> (Lu và cộng sự, 2021) giữ attention pooling, dùng một nhánh attention cho mỗi lớp, và thêm một loss phân cụm ở mức thể hiện, đẩy những thể hiện được chú ý nhiều nhất và ít nhất về phía các nhãn giả, giúp đặc trưng của thể hiện được giám sát trực tiếp hơn.</li> <li> <strong>Các bộ tổng hợp dạng Transformer</strong> như TransMIL chạy các lớp <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> trên các embedding của thể hiện, để các thể hiện có thể chú ý đến nhau trước khi gộp. Với hàng chục nghìn thể hiện, self-attention đầy đủ rất tốn kém (bậc hai theo \(K\)), nên các mô hình này dùng các phép xấp xỉ attention hiệu quả, gom nhóm theo vùng, hoặc cấu trúc phân cấp (từ mảnh lên vùng lên toàn bộ ảnh).</li> </ul> <h2 id="application-whole-slide-images"><span class="nb-sec-num">11.6.7</span> Ứng dụng: ảnh tiêu bản toàn phần</h2> <p>Ứng dụng hiện đại nổi tiếng nhất của MIL là phân loại ảnh tiêu bản toàn phần (whole-slide image, WSI) trong giải phẫu bệnh số (computational pathology). Ứng dụng này thể hiện mọi phần của phương pháp ở quy mô đầy đủ, nên rất đáng để đi qua từng bước.</p> <h3 id="one-label-for-a-gigapixel-image"><span class="nb-sec-num">11.6.7.1</span> Một nhãn cho một ảnh hàng tỷ điểm ảnh</h3> <p>Một phiếu kết quả giải phẫu bệnh ghi “ung thư biểu mô xâm lấn, có” cho một tiêu bản (slide). Đâu đó trên slide đó có thể có một vùng khối u rộng vài milimét, xung quanh là mô lành, mỡ và kính trống. Nhãn này đúng với <em>cả slide</em>; nó không cho biết phần nào là khối u. Vẽ đường viền ở mức điểm ảnh cho hàng nghìn slide sẽ tốn của các chuyên gia nhiều năm trời, trong khi nhãn ở mức slide đã có sẵn trong hồ sơ thường quy.</p> <p>Ảnh này cũng quá lớn đối với một mạng nơ-ron. Quét ở độ phóng đại 40×, khoảng 0.25 µm mỗi điểm ảnh, một vùng mô 25 mm × 25 mm có \(100{,}000 \times 100{,}000 = 10^{10}\) điểm ảnh, tức 30 GB ở dạng RGB thô. Một <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> xử lý ảnh 224×224 thành 196 token sẽ phải đối mặt với hàng triệu token. MIL giải quyết cả hai vấn đề cùng lúc: cắt slide thành các tile, xem nó là một túi gồm các thể hiện tile với một nhãn túi duy nhất, rồi học xem tile nào quan trọng. Giả định chuẩn hợp với các bài toán phát hiện như tìm ổ di căn trong hạch bạch huyết; còn phân độ, phân loại phân nhóm và dự đoán tiên lượng thì cần cách gộp cân nhắc nhiều tile.</p> <h3 id="from-slide-to-bag"><span class="nb-sec-num">11.6.7.2</span> Từ slide thành túi</h3> <p>Pipeline chuẩn có bốn giai đoạn, và giai đoạn tốn kém nhất chỉ chạy một lần.</p> <ol> <li> <strong>Phát hiện mô và cắt tile.</strong> Đặt ngưỡng trên một ảnh thu nhỏ độ phân giải thấp (chẳng hạn theo độ bão hòa màu) để tìm vùng có mô, rồi cắt vùng mô thành các tile không chồng lên nhau, thường là 224×224 hoặc 256×256 điểm ảnh ở 20× hoặc 40×. Ví dụ 25 mm × 25 mm ở trên cho \((100{,}000/256)^2 \approx 152{,}600\) tile ở 40×; nếu 30% diện tích là mô thì còn khoảng 46,000 tile.</li> <li> <strong>Trích xuất đặc trưng bằng một encoder đóng băng.</strong> Mỗi tile đi qua một encoder ảnh đã pretraining, cho ra một embedding \(h_k \in \mathbb{R}^d\). Các nghiên cứu ban đầu dùng một <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> huấn luyện trên ImageNet như ResNet-50 đã cắt bớt; ngày nay người ta dùng các mô hình nền tảng (foundation model) chuyên ngành, phần lớn là các <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">ViT</a> được huấn luyện bằng <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">học tự giám sát</a> trên hàng triệu tile chưa gán nhãn (UNI, Virchow và Prov-GigaPath là vài ví dụ), hoặc các mô hình ảnh–văn bản được huấn luyện trên ảnh giải phẫu bệnh kèm chú thích theo kiểu <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> (CONCH là một ví dụ).</li> <li> <strong>Lưu cache.</strong> Đặc trưng được tính một lần rồi lưu lại. Với \(d = 1024\) ở fp16, 46,000 tile chiếm \(46{,}000 \cdot 1024 \cdot 2 \approx 94\) MB mỗi slide thay vì hàng chục gigabyte điểm ảnh.</li> <li> <strong>Tổng hợp và phân loại.</strong> Một mạng MIL nhỏ huấn luyện được (ABMIL, CLAM hoặc một bộ tổng hợp dạng Transformer) gộp túi embedding thành một vector slide \(z\) và dự đoán nhãn.</li> </ol> <p>Vì sao phải đóng băng encoder? Vì chi phí. Một ViT-L có khoảng 300 triệu tham số, nên một lần lan truyền xuôi trên một tile 197 token tốn khoảng \(2 \cdot 3 \times 10^8 \cdot 197 \approx 1.2 \times 10^{11}\) FLOP, và một slide 46,000 tile tốn khoảng \(5 \times 10^{15}\). Làm việc đó một lần cho mỗi slide thì không sao; còn làm lại, kèm lan truyền ngược, ở mọi epoch cho hàng nghìn slide thì không khả thi, và dù sao thì activation của 46,000 tile cũng không vừa bộ nhớ GPU. Đóng băng biến một bài toán hàng tỷ điểm ảnh thành một bài toán nhỏ: huấn luyện bộ tổng hợp trên đặc trưng đã cache chạy nhanh trên một GPU duy nhất, mỗi batch một túi. Cái giá phải trả là đặc trưng không được tinh chỉnh cho bài toán cụ thể, và đó là lý do chất lượng của encoder đã pretraining lại quan trọng đến vậy. Cùng thiết kế “đóng băng rồi cache” này áp dụng được cho mọi bài toán MIL có túi lớn, chẳng hạn video dài.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 262" width="640" role="img" aria-label="Ảnh tiêu bản toàn phần được cắt thành các tile, mã hóa bằng một encoder đóng băng, gộp bằng attention thành một vector slide để phân loại, với trọng số attention vẽ thành bản đồ nhiệt trên slide"> <text class="tb" x="15" y="22">slide → tile (túi)</text> <text class="ts" x="15" y="38">K tile chứa mô, một nhãn</text> <path class="fm" d="M43,70h13v13h-13zM57,70h13v13h-13zM71,70h13v13h-13zM85,70h13v13h-13zM99,70h13v13h-13zM113,70h13v13h-13zM29,84h13v13h-13zM43,84h13v13h-13zM57,84h13v13h-13zM71,84h13v13h-13zM85,84h13v13h-13zM99,84h13v13h-13zM113,84h13v13h-13zM127,84h13v13h-13zM15,98h13v13h-13zM29,98h13v13h-13zM43,98h13v13h-13zM57,98h13v13h-13zM71,98h13v13h-13zM85,98h13v13h-13zM99,98h13v13h-13zM113,98h13v13h-13zM127,98h13v13h-13zM141,98h13v13h-13zM15,112h13v13h-13zM29,112h13v13h-13zM43,112h13v13h-13zM57,112h13v13h-13zM71,112h13v13h-13zM85,112h13v13h-13zM99,112h13v13h-13zM113,112h13v13h-13zM127,112h13v13h-13zM141,112h13v13h-13zM29,126h13v13h-13zM43,126h13v13h-13zM57,126h13v13h-13zM71,126h13v13h-13zM85,126h13v13h-13zM99,126h13v13h-13zM113,126h13v13h-13zM127,126h13v13h-13zM43,140h13v13h-13zM57,140h13v13h-13zM71,140h13v13h-13zM85,140h13v13h-13zM99,140h13v13h-13zM113,140h13v13h-13z"></path> <rect class="fb" x="176" y="88" width="80" height="52" rx="6"></rect><rect class="c1" x="176" y="88" width="80" height="52" rx="6"></rect> <text class="tb tc" x="216" y="110">encoder tile</text> <text class="ts tc" x="216" y="126">đóng băng, 1 lần</text> <line class="ax" x1="157" y1="114" x2="174" y2="114"></line> <polygon class="f1" points="174,114 166,118 166,110"></polygon> <rect class="f1" x="278" y="60" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="74" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="88" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="102" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="116" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="130" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="144" width="40" height="9" fill-opacity="0.45"></rect> <rect class="f1" x="278" y="158" width="40" height="9" fill-opacity="0.45"></rect> <text class="ts tc" x="298" y="192">h₁ … h_K</text> <text class="ts tc" x="298" y="206">đặc trưng đã cache</text> <line class="ax" x1="256" y1="114" x2="274" y2="114"></line> <polygon class="f1" points="274,114 266,118 266,110"></polygon> <rect class="fb" x="338" y="88" width="96" height="52" rx="6"></rect><rect class="c2" x="338" y="88" width="96" height="52" rx="6"></rect> <text class="tb tc" x="386" y="110">attention</text> <text class="ts tc" x="386" y="126">softmax trên tile</text> <line class="ax" x1="320" y1="114" x2="336" y2="114"></line> <polygon class="f1" points="336,114 328,118 328,110"></polygon> <rect class="fb" x="458" y="26" width="74" height="44" rx="6"></rect><rect class="c3" x="458" y="26" width="74" height="44" rx="6"></rect> <text class="tb tc" x="495" y="44">z = Σ aₖhₖ</text> <text class="ts tc" x="495" y="60">vector slide</text> <rect class="fb" x="556" y="26" width="78" height="44" rx="6"></rect><rect class="c3" x="556" y="26" width="78" height="44" rx="6"></rect> <text class="tb tc" x="595" y="44">phân loại</text> <text class="ts tc" x="595" y="60">P(slide +)</text> <path class="ax" d="M386,88 Q386,48 456,48"></path> <polygon class="f1" points="456,48 448,52 448,44"></polygon> <line class="ax" x1="532" y1="48" x2="554" y2="48"></line> <polygon class="f1" points="554,48 546,52 546,44"></polygon> <path class="f2" fill-opacity="0.16" d="M514,136h13v13h-13zM528,136h13v13h-13zM542,136h13v13h-13zM556,136h13v13h-13zM570,136h13v13h-13zM584,136h13v13h-13zM500,150h13v13h-13zM514,150h13v13h-13zM528,150h13v13h-13zM542,150h13v13h-13zM598,150h13v13h-13zM486,164h13v13h-13zM500,164h13v13h-13zM514,164h13v13h-13zM528,164h13v13h-13zM542,164h13v13h-13zM598,164h13v13h-13zM612,164h13v13h-13zM486,178h13v13h-13zM500,178h13v13h-13zM514,178h13v13h-13zM528,178h13v13h-13zM542,178h13v13h-13zM556,178h13v13h-13zM584,178h13v13h-13zM598,178h13v13h-13zM612,178h13v13h-13zM500,192h13v13h-13zM514,192h13v13h-13zM528,192h13v13h-13zM542,192h13v13h-13zM556,192h13v13h-13zM570,192h13v13h-13zM584,192h13v13h-13zM598,192h13v13h-13zM514,206h13v13h-13zM528,206h13v13h-13zM542,206h13v13h-13zM556,206h13v13h-13zM570,206h13v13h-13zM584,206h13v13h-13z"></path> <path class="f2" fill-opacity="0.31" d="M556,150h13v13h-13zM556,164h13v13h-13zM570,178h13v13h-13z"></path> <path class="f2" fill-opacity="0.46" d="M584,150h13v13h-13zM584,164h13v13h-13z"></path> <path class="f2" fill-opacity="0.77" d="M570,150h13v13h-13z"></path> <path class="f2" fill-opacity="0.92" d="M570,164h13v13h-13z"></path> <line class="ax" x1="434" y1="128" x2="482" y2="150"></line> <polygon class="f1" points="482,150 473.1,150.3 476.4,143"></polygon> <text class="ts" x="486" y="250">trọng số aₖ vẽ trên slide</text> </svg> <figcaption>Hình 3. MIL dựa trên attention trên một ảnh tiêu bản toàn phần. Các tile chứa mô tạo thành túi; một encoder đóng băng biến mỗi tile thành một vector đặc trưng, chỉ một lần; một mô-đun attention chấm điểm từng tile, gộp các đặc trưng thành một vector slide z với trọng số softmax, và một bộ phân loại dự đoán nhãn của slide. Chính các trọng số đó, khi tô ngược lên lưới tile, cho thấy mô hình đã nhìn vào đâu (ở đây là một điểm nóng giả định).</figcaption> </figure> <h3 id="uses-and-evaluation"><span class="nb-sec-num">11.6.7.3</span> Ứng dụng và đánh giá</h3> <p>Vì nhãn đến từ chẩn đoán và hồ sơ thường quy, giám sát yếu mở rộng được tới hàng nghìn slide mà không cần chú thích ở mức điểm ảnh. Các mô hình MIL mức slide được dùng để phát hiện và phân loại phân nhóm, phân độ, dự đoán dấu ấn sinh học phân tử từ hình thái mô, và dự đoán thời gian sống còn (với loss phân tích sống còn, hay survival loss, trên \(z\) thay vì cross-entropy). <strong>Các mô hình nền tảng mức slide</strong> tiến thêm một bước: chúng pretraining chính bộ tổng hợp trên rất nhiều slide chưa gán nhãn, tạo ra một embedding slide đa dụng. Embedding slide \(z\) cũng có thể được đưa cho một mô hình ngôn ngữ dưới dạng vài token; đó là cách xây dựng các <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">mô hình thị giác–ngôn ngữ</a> mức slide để sinh báo cáo và trả lời câu hỏi.</p> <p>Việc đánh giá cần cẩn thận như với mọi bài toán MIL khác, chỉ là ở quy mô lớn hơn:</p> <ul> <li> <strong>Thước đo.</strong> Các bài toán mức túi thường mất cân bằng, nên hãy báo cáo AUC và balanced accuracy (<a class="wikilink" href="/vi/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a>) thay vì chỉ accuracy, kèm khoảng tin cậy; các tập test vài trăm túi sẽ cho khoảng tin cậy rộng.</li> <li> <strong>Chia theo nguồn gốc của túi.</strong> Một bệnh nhân thường có nhiều slide (và mỗi slide có hàng nghìn tile), cũng như một người dùng tải lên nhiều ảnh hay một camera ghi nhiều đoạn video. Hãy chia tập huấn luyện, validation và kiểm tra theo nguồn gốc đó (ở đây là <strong>theo bệnh nhân</strong>), không bao giờ chia theo tile hay theo slide; nếu không, nội dung gần trùng lặp từ cùng một nguồn sẽ rơi vào cả hai phía và kết quả bị thổi phồng (<a class="wikilink" href="/vi/notebooks/ml/foundations/train-validation-test/">Train, Validation and Test Sets</a>). Các fold của cross-validation cũng phải tuân theo cùng quy tắc này.</li> <li> <strong>Ảnh hưởng của cơ sở và thiết bị.</strong> Cách nhuộm, loại máy quét và cách chuẩn bị mô khác nhau giữa các phòng xét nghiệm, và mô hình có thể học chúng như những lối tắt (shortcut) khi tỉ lệ nhãn khác nhau giữa các cơ sở (<a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a>). Hãy kiểm tra trên một tập bên ngoài từ cơ sở khác, chứ không chỉ trên một phần chia ngẫu nhiên của dữ liệu huấn luyện.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li>Dietterich, Lathrop and Lozano-Pérez, “Solving the multiple instance problem with axis-parallel rectangles” (Artificial Intelligence, 1997): cách phát biểu MIL ban đầu, cho bài toán dự đoán hoạt tính thuốc.</li> <li> <a href="https://arxiv.org/abs/1802.04712" rel="external nofollow noopener" target="_blank">Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning</a>: cách phát biểu MIL, pooling bất biến với hoán vị, và các toán tử attention và gated attention.</li> <li> <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">Chen et al., SimCLR</a>: loại công thức tự giám sát được dùng để pretraining encoder cho thể hiện, chẳng hạn encoder tile cho ảnh tiêu bản toàn phần, trên dữ liệu chưa gán nhãn.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: các mục về attention pooling trong chương Attention Mechanisms and Transformers, giải thích attention như một trung bình có trọng số được học.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a></li> <li><a href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/vi/notebooks/ml/foundations/evaluation-metrics/">Evaluation Metrics</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> <li><a href="/vi/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> <li><a href="/vi/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/weak-supervision/"><span>← bài trước</span>Weak Supervision</a> <a class="nb-next" href="/vi/notebooks/systems/numbers/floating-point/"><span>bài sau →</span>Floating-Point Numbers</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

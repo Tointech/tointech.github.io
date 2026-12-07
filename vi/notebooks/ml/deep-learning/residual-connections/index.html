@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Kết nối tắt · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Kết nối tắt · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/deep-learning/residual-connections/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Kết nối tắt · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Residual Connections · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Residual Connections · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/deep-learning/residual-connections/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Residual Connections · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Kết nối tắt",
+        "headline": "Residual Connections",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/deep-learning/residual-connections/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/deep-learning/residual-connections/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/deep-learning/residual-connections/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/deep-learning/residual-connections/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/deep-learning">Cơ bản về mạng nơ ron</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.5.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Kết nối tắt</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/deep-learning/residual-connections/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/deep-learning/residual-connections/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 07/12/2026 <span class="nb-tag">#deep-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.1</span><a href="#deeper-networks-that-train-worse">Mạng sâu hơn mà huấn luyện tệ hơn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.2</span><a href="#the-residual-block">Khối residual</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3</span><a href="#why-gradients-survive">Vì sao gradient sống sót</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3.1</span><a href="#twenty-layers-by-hand">Tính tay hai mươi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3.2</span><a href="#many-paths-of-different-lengths">Nhiều đường đi với độ dài khác nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4</span><a href="#resnet-in-practice">ResNet trong thực tế</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.1</span><a href="#basic-and-bottleneck-blocks">Khối cơ bản và khối bottleneck</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.2</span><a href="#when-shapes-change">Khi kích thước thay đổi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.3</span><a href="#where-to-put-the-relu-and-the-normalization">Đặt ReLU và lớp chuẩn hóa ở đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.4</span><a href="#the-stream-grows-with-depth">Luồng chính lớn dần theo độ sâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.5</span><a href="#the-residual-stream-in-transformers">Luồng residual trong Transformer</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.6</span><a href="#other-kinds-of-skip-connection">Các loại đường tắt khác</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Trước năm 2015, thêm lớp vượt quá khoảng 20 lớp lại làm mạng <em>tệ hơn</em>, ngay cả trên dữ liệu huấn luyện, vì optimizer không tìm được trọng số tốt cho một chồng lớp sâu. Kết nối tắt (residual connection) cho phép mỗi khối cộng thêm một phần hiệu chỉnh vào đầu vào của nó thay vì thay thế đầu vào, và bỗng nhiên các mạng hơn 100 lớp huấn luyện được một cách dễ dàng. Mọi CNN hiện đại và mọi <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> đều được xây theo cách này.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/activation-functions/">Hàm kích hoạt</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></p> <h2 id="deeper-networks-that-train-worse"><span class="nb-sec-num">5.5.1</span> Mạng sâu hơn mà huấn luyện tệ hơn</h2> <p>Đến năm 2015, công thức cho mạng sâu tưởng như đã đầy đủ: hàm kích hoạt <a class="wikilink" href="/vi/notebooks/ml/deep-learning/activation-functions/">ReLU</a>, khởi tạo He và batch normalization (<a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a>). Với chúng, một mạng tích chập 20 lớp huấn luyện tốt. Thế nhưng He, Zhang, Ren và Sun nhận thấy một điều lạ khi đi sâu hơn. Trên CIFAR-10, một mạng thông thường 56 lớp kết thúc với <strong>lỗi huấn luyện cao hơn</strong> mạng 20 lớp (Hình 1).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-degradation.png" alt="Hai đồ thị phần trăm lỗi theo bước huấn luyện từ 0 đến 60000 cho các mạng tích chập thường 20 và 56 lớp. Trái: lỗi kiểm tra; phải: lỗi huấn luyện. Ở cả hai, đường của mạng 56 lớp luôn nằm trên đường của mạng 20 lớp trong suốt quá trình huấn luyện, và cả hai cùng giảm mạnh tại cùng một bước khi learning rate được giảm." width="640" loading="lazy"> <figcaption>Hình 1. Các mạng tích chập thường (không có kết nối tắt) 20 và 56 lớp trên CIFAR-10. (a) Lỗi kiểm tra. (b) Lỗi huấn luyện. Mạng sâu hơn tệ hơn ở cả hai, và khoảng cách đã có ngay trên tập huấn luyện, nên các lớp thêm vào không phải bị overfitting: optimizer không tận dụng được chúng. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.2 (trong sách được phỏng theo He và cộng sự, 2016). CC BY-NC-ND 4.0.</span></figcaption> </figure> <p>Điều đó loại bỏ các cách giải thích hiển nhiên. Đây không phải <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting</a>: overfitting nghĩa là lỗi huấn luyện thấp mà lỗi kiểm tra cao, còn ở đây chính lỗi huấn luyện đã tệ hơn. Cũng không phải gradient biến mất theo nghĩa thô: chuẩn hóa đã giữ tín hiệu ở thang đo hợp lý. Họ gọi đó là <strong>bài toán suy giảm</strong> (degradation problem), và đó là một thất bại về <em>tối ưu</em>, vì một lý do đơn giản.</p> <p><strong>Về nguyên tắc, một mạng sâu hơn luôn có thể làm tốt ít nhất bằng.</strong> Lấy mạng 20 lớp đã huấn luyện và thêm 36 lớp, mỗi lớp tính hàm đồng nhất. Kết quả là một mạng 56 lớp với đúng cùng một hàm và cùng lỗi huấn luyện. Vậy là có tồn tại một lời giải tốt ít nhất bằng; chỉ là optimizer không tìm ra nó. Có vẻ việc bắt một chồng lớp ReLU tính (xấp xỉ) hàm đồng nhất là khó: nó đòi hỏi các trọng số được tinh chỉnh chính xác, và gradient descent xuất phát từ một điểm ngẫu nhiên không rơi được vào đó.</p> <h2 id="the-residual-block"><span class="nb-sec-num">5.5.2</span> Khối residual</h2> <p>Cách sửa là biến hàm đồng nhất thành mặc định. Thay vì bắt một khối các lớp học trực tiếp ánh xạ mong muốn \(H(x)\), ta để nó học <strong>phần dư</strong> (residual) \(F(x) = H(x) - x\) rồi cộng đầu vào trở lại:</p> \[y = x + F(x) .\] <p>Ở đây \(x\) là đầu vào của khối, \(F\) là một chồng lớp nhỏ (trong ResNet gốc: lớp trọng số, BatchNorm, ReLU, lớp trọng số, BatchNorm), và phép cộng là theo từng phần tử, nên \(F(x)\) phải có cùng kích thước với \(x\). Đường nối mang \(x\) đi vòng qua \(F\) được gọi là <strong>đường tắt</strong> (skip connection, hay shortcut); nó không thêm tham số nào và gần như không tốn thêm tính toán.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 320" width="560" role="img" aria-label="Một khối thông thường hai lớp đặt cạnh một khối residual, trong đó đường tắt mang x vòng qua hai lớp đến một nút cộng"> <defs><marker id="res-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"></path></marker><marker id="res-arrow2" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f3" d="M0,0 L10,5 L0,10 Z"></path></marker></defs> <text class="tb tc" x="130" y="22">khối thông thường</text> <text class="t tc" x="130" y="300">x</text> <line class="c1" x1="130" y1="286" x2="130" y2="262" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="232" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="232" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="252">lớp trọng số</text> <line class="c1" x1="130" y1="232" x2="130" y2="202" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="172" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="172" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="192">ReLU</text> <line class="c1" x1="130" y1="172" x2="130" y2="142" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="112" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="112" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="132">lớp trọng số</text> <line class="c1" x1="130" y1="112" x2="130" y2="56" marker-end="url(#res-arrow)"></line> <rect class="fm" x="90" y="30" width="80" height="26" rx="5"></rect><rect class="ax" x="90" y="30" width="80" height="26" rx="5"></rect><text class="t tc" x="130" y="48">ReLU</text> <text class="ts" x="178" y="47">y = H(x)</text> <text class="tb tc" x="380" y="22">khối residual</text> <text class="t tc" x="380" y="300">x</text> <line class="c1" x1="380" y1="286" x2="380" y2="262" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="232" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="232" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="252">lớp trọng số</text> <line class="c1" x1="380" y1="232" x2="380" y2="202" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="172" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="172" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="192">ReLU</text> <line class="c1" x1="380" y1="172" x2="380" y2="142" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="112" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="112" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="132">lớp trọng số</text> <line class="c1" x1="380" y1="112" x2="380" y2="90" marker-end="url(#res-arrow)"></line> <circle class="fb" cx="380" cy="79" r="11"></circle><circle class="ax" cx="380" cy="79" r="11"></circle><text class="tb tc" x="380" y="84">+</text> <path class="c3 thick" d="M380,270 H485 V79 H393" fill="none" marker-end="url(#res-arrow2)"></path> <text class="ts" x="490" y="175">đồng nhất</text><text class="ts" x="490" y="189">(skip)</text> <text class="ts" x="282" y="175">F(x)</text> <line class="c1" x1="380" y1="68" x2="380" y2="56" marker-end="url(#res-arrow)"></line> <rect class="fm" x="340" y="30" width="80" height="26" rx="5"></rect><rect class="ax" x="340" y="30" width="80" height="26" rx="5"></rect><text class="t tc" x="380" y="48">ReLU</text> <text class="ts" x="428" y="47">y = ReLU(x + F(x))</text> </svg> <figcaption>Hình 2. Một khối thông thường phải học toàn bộ ánh xạ H(x). Một khối residual chỉ học phần hiệu chỉnh F(x); đường tắt màu xanh lá mang x nguyên vẹn vòng qua hai lớp và cộng trở lại tại ⊕. Nếu trọng số của F gần bằng 0, khối này (gần như) là hàm đồng nhất, và gradient từ y đến được x theo đường tắt mà không phải đi qua lớp trọng số nào.</figcaption> </figure> <p>Giờ “không làm gì” có nghĩa là \(F(x) = 0\), mà đó chính là thứ một khối có trọng số nhỏ vốn đã tính ra. 36 lớp thêm vào trong thí nghiệm tưởng tượng ở trên trở nên miễn phí: nếu chúng vô ích, chúng cứ ở gần 0, và mạng hành xử như mạng nông hơn. Nếu chúng hữu ích, mỗi khối học một <em>phần hiệu chỉnh</em> cho những gì có trước nó. Thực nghiệm cho thấy các phần dư học được trong các ResNet đã huấn luyện quả thật nhỏ, nên cách đặt lại bài toán này khớp với điều mà mạng muốn làm.</p> <p>Với các khối residual, mạng 56 lớp huấn luyện tới lỗi <em>thấp hơn</em> mạng 20 lớp, đúng như lẽ ra phải thế, và cùng bài báo đó đã huấn luyện một mạng 152 lớp trên ImageNet, thắng cuộc thi phân loại ImageNet năm 2015. Một nghiên cứu tiếp theo đã huấn luyện một ResNet 1,001 lớp trên CIFAR-10.</p> <h2 id="why-gradients-survive"><span class="nb-sec-num">5.5.3</span> Vì sao gradient sống sót</h2> <p>Lượt lan truyền ngược giải thích hiệu ứng này chính xác hơn. Lấy đạo hàm của khối:</p> \[\frac{\partial y}{\partial x} = I + \frac{\partial F}{\partial x} .\] <p>Ma trận đơn vị \(I\) đến từ đường tắt. Theo <a class="wikilink" href="/vi/notebooks/math/calculus/chain-rule/">Quy tắc chuỗi</a>, gradient đến được đầu vào của khối là</p> \[\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + \Big( \frac{\partial F}{\partial x} \Big)^{\!\top} \frac{\partial L}{\partial y} .\] <p>Số hạng thứ nhất chuyển gradient thượng nguồn đến <strong>nguyên vẹn</strong>, bất kể \(F\) làm gì. Dù Jacobian của \(F\) nhỏ đến đâu hay có điều kiện tệ đến đâu, gradient vẫn đi qua được.</p> <p>Sự khác biệt này cũng thấy được ngay trên loss. Hình 3 vẽ loss huấn luyện của một mạng 56 lớp dọc theo một lát cắt 2 chiều ngẫu nhiên của không gian trọng số đi qua lời giải đã huấn luyện, khi có và khi không có đường tắt. Khi có, điểm cực tiểu nằm trong một cái bát trơn mà gradient descent có thể đi theo; khi không có, bề mặt là một địa hình lởm chởm đầy sống núi và hố sâu.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Hai mặt loss 3 chiều tô màu từ xanh dương (thấp) đến đỏ (cao). Trái, có kết nối tắt: một mặt trơn, dốc thoai thoải, với một phễu tròn duy nhất ở giữa. Phải, không có kết nối tắt: một bề mặt hỗn loạn gồm các đỉnh nhọn và sống núi lởm chởm quanh một cực tiểu hẹp ở giữa." width="640" loading="lazy"> <figcaption>Hình 3. Loss quanh các trọng số đã huấn luyện của một mạng 56 lớp, theo hai hướng ngẫu nhiên trong không gian trọng số: (a) có kết nối tắt, (b) cùng kiến trúc nhưng không có chúng. Các đường tắt biến một bề mặt gồ ghề thành một lòng chảo trơn, giúp việc huấn luyện dựa trên gradient đi xuống dễ hơn. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.13 (trong sách được phỏng theo Li và cộng sự, 2018). CC BY-NC-ND 4.0.</span></figcaption> </figure> <h3 id="twenty-layers-by-hand"><span class="nb-sec-num">5.5.3.1</span> Tính tay hai mươi lớp</h3> <p>Lấy một chuỗi vô hướng gồm 20 lớp, mỗi lớp có đạo hàm cục bộ \(0.5\) (chẳng hạn một hàm kích hoạt bão hòa nhân với một trọng số khá nhỏ). <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a> nhân các đạo hàm cục bộ với nhau, nên gradient đến được lớp đầu tiên chỉ bằng</p> \[0.5^{20} \approx 9.5 \times 10^{-7}\] <p>gradient ở đỉnh: các lớp đầu gần như không nhận được gì.</p> <p>Giờ hãy biến mỗi lớp thành một khối residual \(y = x + F(x)\) có nhánh với đạo hàm âm nhỏ, \(F' = -0.1\). Đạo hàm của mỗi khối là \(1 + F' = 0.9\), và tích qua 20 khối là</p> \[0.9^{20} \approx 0.12 .\] <p>Các nhánh “yếu” y như trước, vậy mà 12% gradient sống sót thay vì một phần triệu. Với \(F' = 0\), con số này sẽ đúng bằng 1. Bài học tổng quát: trong một mạng thông thường, hệ số mỗi lớp là bất cứ giá trị nào mà lớp đó tình cờ có, và nó bị nâng lên lũy thừa \(L\); trong một mạng residual, hệ số mỗi lớp là \(1\) cộng một số nhỏ, và \((1 + \delta)^L\) vẫn ở mức vừa phải khi \(\lvert \delta \rvert\) vào khoảng \(1/L\) hoặc nhỏ hơn.</p> <h3 id="many-paths-of-different-lengths"><span class="nb-sec-num">5.5.3.2</span> Nhiều đường đi với độ dài khác nhau</h3> <p>Trải ba khối ra, \(x_3 = x_2 + F_3(x_2)\) và cứ thế, rồi nhân các Jacobian ra:</p> \[\frac{\partial x_3}{\partial x_0} = (I + J_3)(I + J_2)(I + J_1)\] \[= I + J_1 + J_2 + J_3 + J_2 J_1 + J_3 J_1 + J_3 J_2 + J_3 J_2 J_1 .\] <p>Mỗi số hạng là một đường đi qua mạng: đi đường tắt ở một số khối, đi qua nhánh ở các khối khác. Với \(L\) khối, có \(2^{L}\) đường đi, và độ dài của chúng tuân theo phân phối nhị thức, phần lớn quanh \(L/2\). Gradient là tổng trên tất cả các đường đi đó, và các đường ngắn, đi qua ít Jacobian, mang phần lớn gradient. Một cách hiểu (Veit và cộng sự, 2016) là ResNet hành xử như một tập hợp (ensemble) gồm nhiều mạng nông hơn dùng chung trọng số. Khớp với cách hiểu này, xóa một khối ở giữa của một ResNet đã huấn luyện chỉ làm độ chính xác giảm nhẹ, trong khi xóa một lớp của mạng thông thường sẽ phá hỏng nó.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-unravelled-paths.png" alt="Hai sơ đồ. (a) Một chuỗi bốn khối residual f1 đến f4, mỗi khối có một mũi tên đường tắt vòng qua và một nút cộng phía sau, đi từ đầu vào x đến đầu ra y; một đường đi được vẽ nét đứt. (b) Cùng mạng đó được khai triển thành một tổng: đầu vào x, đầu ra của riêng f1 (trắng), một mạng nhỏ f1 rồi f2 (cam), một mạng dựng từ f1, f2 và f3 (xám), và một mạng lớn hơn kết thúc bằng f4 (xanh mòng két), tất cả đi vào một nút cộng cho ra y. Đường nét đứt ở (a) xuất hiện lại ở (b)." width="560" loading="lazy"> <figcaption>Hình 4. (a) Bốn khối residual nối tiếp nhau. (b) Cùng mạng đó với các phép cộng được nhân ra: đầu ra bằng đầu vào cộng với bốn mạng con có độ sâu tăng dần (trắng, cam, xám, xanh mòng két), và mạng màu xanh mòng két được dựng từ chính các mạng trước. Đếm mọi cách chọn đường tắt hay nhánh ở mỗi khối cho 2⁴ = 16 đường đi từ x đến y; đường nét đứt, dùng f₁, f₂ và f₄ nhưng bỏ qua f₃, được đánh dấu ở cả hai hình. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.4. CC BY-NC-ND 4.0.</span></figcaption> </figure> <h2 id="resnet-in-practice"><span class="nb-sec-num">5.5.4</span> ResNet trong thực tế</h2> <h3 id="basic-and-bottleneck-blocks"><span class="nb-sec-num">5.5.4.1</span> Khối cơ bản và khối bottleneck</h3> <p><strong>Khối cơ bản</strong> (basic block) gồm hai phép tích chập 3×3 có BatchNorm, một ReLU ở giữa, và một ReLU cuối sau phép cộng (phía bên phải của Hình 2). Các ResNet sâu hơn (50, 101 và 152 lớp) dùng một <strong>khối bottleneck</strong> rẻ hơn: một phép tích chập 1×1 giảm số kênh, một phép tích chập 3×3 làm việc trong không gian đã thu nhỏ, và một phép tích chập 1×1 khác mở rộng trở lại. Với 256 kênh giảm xuống 64, bỏ qua bias:</p> \[\text{basic, two 3×3 at 256 channels:} \quad 2 \cdot 9 \cdot 256^2 = 1{,}179{,}648 \text{ weights},\] \[\text{bottleneck, 256→64→64→256:} \quad 256 \cdot 64 + 9 \cdot 64^2 + 64 \cdot 256 = 69{,}632 \text{ weights}.\] <p>Khối bottleneck rẻ hơn khoảng 17 lần, và đó là điều khiến 50 lớp trở lên trở nên vừa sức (<a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> có cách đếm tham số của phép tích chập).</p> <p>Hình 5 vẽ cả hai khối như trong bài báo ResNet.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-resnet-blocks.png" alt="Hai sơ đồ khối residual. Trái: một đầu vào 64 chiều đi qua một phép tích chập 3x3, 64, một ReLU và một phép tích chập 3x3, 64 thứ hai; một đường tắt cong mang đầu vào vòng qua cả hai, hai luồng được cộng lại, rồi đến một ReLU. Phải: một đầu vào 256 chiều đi qua 1x1, 64, ReLU, 3x3, 64, ReLU, và 1x1, 256; một đường tắt cong mang đầu vào vòng qua chúng đến phép cộng, theo sau là một ReLU." width="640" loading="lazy"> <figcaption>Hình 5. Hai khối residual của ResNet gốc. Trái: khối cơ bản, hai phép tích chập 3×3 trên 64 kênh, dùng trong ResNet-18 và ResNet-34. Phải: khối bottleneck của ResNet-50, 101 và 152: một phép tích chập 1×1 giảm 256 kênh xuống 64, một phép tích chập 3×3 làm việc ở 64 kênh, và một phép tích chập 1×1 thứ hai khôi phục lại 256. Ở cả hai, đường tắt đồng nhất được cộng vào trước ReLU cuối cùng. BatchNorm sau mỗi phép tích chập không được vẽ. <span class="nb-credit">Nguồn: He, Zhang, Ren và Sun (2015), <a href="https://arxiv.org/abs/1512.03385" rel="external nofollow noopener" target="_blank">Deep Residual Learning for Image Recognition</a>, Fig. 5.</span></figcaption> </figure> <h3 id="when-shapes-change"><span class="nb-sec-num">5.5.4.2</span> Khi kích thước thay đổi</h3> <p>Phép cộng \(x + F(x)\) cần hai vế có cùng kích thước. Khi một tầng của mạng giảm một nửa độ phân giải không gian và tăng gấp đôi số kênh, bản thân đường tắt cũng phải đổi kích thước: ResNet dùng một <strong>đường tắt chiếu</strong> (projection shortcut), là một phép tích chập 1×1 với bước nhảy (stride) 2, \(y = W_s x + F(x)\). Nó chỉ được dùng ở vài chỗ chuyển tiếp đó; ở mọi nơi khác, đường tắt vẫn là hàm đồng nhất thuần túy, vì chính hàm đồng nhất bảo đảm đường đi sạch cho gradient.</p> <h3 id="where-to-put-the-relu-and-the-normalization"><span class="nb-sec-num">5.5.4.3</span> Đặt ReLU và lớp chuẩn hóa ở đâu</h3> <p>Trong khối gốc, ReLU cuối nằm <em>sau</em> phép cộng, nên đường tắt đi qua một hàm phi tuyến ở mỗi khối. ResNet <strong>pre-activation</strong> (He và cộng sự, 2016) chuyển BatchNorm và ReLU lên đầu nhánh,</p> \[y = x + F\big(\mathrm{ReLU}(\mathrm{BN}(x))\big) ,\] <p>để không còn gì nằm trên đường tắt. Khi đó \(x_L = x_\ell + \sum_{k &gt; \ell} F_k(\cdot)\) một cách chính xác, và gradient từ loss đến được mọi khối qua một hàm đồng nhất thuần túy. Đây là điều giúp mạng 1,001 lớp huấn luyện được.</p> <p>Cùng lựa chọn này xuất hiện lại trong Transformer dưới dạng <strong>post-norm</strong> (LayerNorm sau phép cộng, thiết kế ban đầu) so với <strong>pre-norm</strong> (LayerNorm ở đầu mỗi nhánh, từ GPT-2 và gần như mọi mô hình sau đó); pre-norm dễ huấn luyện hơn cũng vì lý do đó. Bài <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> so sánh hai cách này.</p> <h3 id="the-stream-grows-with-depth"><span class="nb-sec-num">5.5.4.4</span> Luồng chính lớn dần theo độ sâu</h3> <p>Đường đi sạch có cái giá của nó. Nếu đầu ra của các nhánh gần như độc lập với luồng chính, phương sai của chúng cộng dồn lại:</p> \[\mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,\] <p>nên phương sai của luồng chính tăng tuyến tính theo số khối. Có hai cách chữa tiêu chuẩn. Cách thứ nhất là cho mỗi nhánh bắt đầu gần 0, bằng cách đặt hệ số thang đo \(\gamma\) của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0 (khi đó mỗi khối khởi đầu đúng là hàm đồng nhất). Cách thứ hai, dùng trong GPT-2, nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với \(1/\sqrt{N}\) khi có \(N\) khối residual, để phương sai của tổng không phụ thuộc độ sâu (<a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a>).</p> <h2 id="the-residual-stream-in-transformers"><span class="nb-sec-num">5.5.5</span> Luồng residual trong Transformer</h2> <p>Transformer áp dụng cùng ý tưởng đó cho hai loại lớp con, attention và MLP, mỗi lớp con được cộng vào một vector chạy dọc theo mạng:</p> \[x_\ell = x_{\ell-1} + f_\ell(x_{\ell-1}) , \qquad x_L = x_0 + \sum_{\ell=1}^{L} f_\ell(x_{\ell-1}) .\] <p>Biểu diễn cuối cùng của một token là embedding của nó cộng với tổng của mọi thứ mà mọi lớp con đã ghi vào. Cách nhìn <strong>luồng residual</strong> (residual stream) này coi vector đó như một kênh giao tiếp dùng chung: các head <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a> đọc từ nó và ghi vào thông tin được chuyển từ các token khác; các MLP đọc nó và ghi vào các đặc trưng đã biến đổi. Vì không có gì ghi đè lên luồng này, một lớp muộn có thể đọc những gì một lớp sớm đã ghi. Phần lớn nghiên cứu về khả năng diễn giải (interpretability) của mô hình ngôn ngữ được diễn đạt theo cách này, và nó giải thích vì sao thường có thể bỏ một lớp khỏi một mô hình đã huấn luyện mà chỉ thiệt hại vừa phải.</p> <h2 id="other-kinds-of-skip-connection"><span class="nb-sec-num">5.5.6</span> Các loại đường tắt khác</h2> <p>Không phải đường tắt nào cũng là một phép cộng residual:</p> <ul> <li> <strong>Ghép nối (concatenation).</strong> DenseNet đưa vào mỗi lớp phép ghép nối của tất cả các bản đồ đặc trưng trước đó. U-Net, dùng cho phân đoạn ảnh và làm bộ khử nhiễu trong nhiều <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a>, ghép các đặc trưng của encoder vào decoder ở cùng độ phân giải, để chi tiết không gian tinh vi đi tắt qua phần bottleneck. Những đường tắt này mang <em>thông tin</em>; lập luận về đường đi của gradient chỉ áp dụng cho chúng một cách lỏng lẻo.</li> <li> <strong>Đường tắt có cổng.</strong> Highway network, ra đời cùng năm với ResNet, dùng \(y = T(x) \odot F(x) + (1 - T(x)) \odot x\) với một cổng \(T\) được học. Trạng thái ô (cell state) của <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">LSTM</a> là cùng ý tưởng đó nhưng theo thời gian: một phép cập nhật chủ yếu là cộng, cho phép thông tin và gradient sống sót qua nhiều bước. Đóng góp của ResNet là chỉ ra rằng hàm đồng nhất <em>không có cổng</em> là đủ, và đơn giản hơn.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: chương 11 (Residual networks), gồm cả lý do chúng giúp gradient và cách chúng tương tác với chuẩn hóa.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương Modern Convolutional Neural Networks, phần về mạng residual (ResNet), kèm code.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n course notes</a>: phần kiến trúc CNN (ResNet).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a></li> <li><a href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a></li> <li><a href="/vi/notebooks/ml/architectures/state-space-models/">Mô hình không gian trạng thái</a></li> <li><a href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Mạng nơ-ron hồi quy</a></li> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Mạng nơ-ron tích chập</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/deep-learning/normalization/"><span>← bài trước</span>Khởi tạo và chuẩn hóa</a> <a class="nb-next" href="/vi/notebooks/ml/architectures/convolutional-networks/"><span>bài sau →</span>Mạng nơ-ron tích chập</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/deep-learning/residual-connections/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/deep-learning/residual-connections/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/deep-learning/residual-connections/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/deep-learning">Neural network basics</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.5.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Residual Connections</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/deep-learning/residual-connections/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/deep-learning/residual-connections/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 07/12/2026 <span class="nb-tag">#deep-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.1</span><a href="#deeper-networks-that-train-worse">Mạng sâu hơn mà huấn luyện tệ hơn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.2</span><a href="#the-residual-block">Khối residual</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3</span><a href="#why-gradients-survive">Vì sao gradient sống sót</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3.1</span><a href="#twenty-layers-by-hand">Tính tay hai mươi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.3.2</span><a href="#many-paths-of-different-lengths">Nhiều đường đi với độ dài khác nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4</span><a href="#resnet-in-practice">ResNet trong thực tế</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.1</span><a href="#basic-and-bottleneck-blocks">Khối cơ bản và khối bottleneck</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.2</span><a href="#when-shapes-change">Khi kích thước thay đổi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.3</span><a href="#where-to-put-the-relu-and-the-normalization">Đặt ReLU và lớp chuẩn hóa ở đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">5.5.4.4</span><a href="#the-stream-grows-with-depth">Luồng chính lớn dần theo độ sâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.5</span><a href="#the-residual-stream-in-transformers">Luồng residual trong Transformer</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">5.5.6</span><a href="#other-kinds-of-skip-connection">Các loại đường tắt khác</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Trước năm 2015, thêm lớp vượt quá khoảng 20 lớp lại làm mạng <em>tệ hơn</em>, ngay cả trên dữ liệu huấn luyện, vì optimizer không tìm được trọng số tốt cho một chồng lớp sâu. Kết nối tắt (residual connection) cho phép mỗi khối cộng thêm một phần hiệu chỉnh vào đầu vào của nó thay vì thay thế đầu vào, và bỗng nhiên các mạng hơn 100 lớp huấn luyện được một cách dễ dàng. Mọi CNN hiện đại và mọi <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> đều được xây theo cách này.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/activation-functions/">Activation Functions</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></p> <h2 id="deeper-networks-that-train-worse"><span class="nb-sec-num">5.5.1</span> Mạng sâu hơn mà huấn luyện tệ hơn</h2> <p>Đến năm 2015, công thức cho mạng sâu tưởng như đã đầy đủ: hàm kích hoạt <a class="wikilink" href="/vi/notebooks/ml/deep-learning/activation-functions/">ReLU</a>, khởi tạo He và batch normalization (<a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>). Với chúng, một mạng tích chập 20 lớp huấn luyện tốt. Thế nhưng He, Zhang, Ren và Sun nhận thấy một điều lạ khi đi sâu hơn. Trên CIFAR-10, một mạng thông thường 56 lớp kết thúc với <strong>lỗi huấn luyện cao hơn</strong> mạng 20 lớp (Hình 1).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-degradation.png" alt="Hai đồ thị phần trăm lỗi theo bước huấn luyện từ 0 đến 60000 cho các mạng tích chập thường 20 và 56 lớp. Trái: lỗi kiểm tra; phải: lỗi huấn luyện. Ở cả hai, đường của mạng 56 lớp luôn nằm trên đường của mạng 20 lớp trong suốt quá trình huấn luyện, và cả hai cùng giảm mạnh tại cùng một bước khi learning rate được giảm." width="640" loading="lazy"> <figcaption>Hình 1. Các mạng tích chập thường (không có kết nối tắt) 20 và 56 lớp trên CIFAR-10. (a) Lỗi kiểm tra. (b) Lỗi huấn luyện. Mạng sâu hơn tệ hơn ở cả hai, và khoảng cách đã có ngay trên tập huấn luyện, nên các lớp thêm vào không phải bị overfitting: optimizer không tận dụng được chúng. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.2 (trong sách được phỏng theo He và cộng sự, 2016). CC BY-NC-ND 4.0.</span></figcaption> </figure> <p>Điều đó loại bỏ các cách giải thích hiển nhiên. Đây không phải <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting</a>: overfitting nghĩa là lỗi huấn luyện thấp mà lỗi kiểm tra cao, còn ở đây chính lỗi huấn luyện đã tệ hơn. Cũng không phải gradient biến mất theo nghĩa thô: chuẩn hóa đã giữ tín hiệu ở thang đo hợp lý. Họ gọi đó là <strong>bài toán suy giảm</strong> (degradation problem), và đó là một thất bại về <em>tối ưu</em>, vì một lý do đơn giản.</p> <p><strong>Về nguyên tắc, một mạng sâu hơn luôn có thể làm tốt ít nhất bằng.</strong> Lấy mạng 20 lớp đã huấn luyện và thêm 36 lớp, mỗi lớp tính hàm đồng nhất. Kết quả là một mạng 56 lớp với đúng cùng một hàm và cùng lỗi huấn luyện. Vậy là có tồn tại một lời giải tốt ít nhất bằng; chỉ là optimizer không tìm ra nó. Có vẻ việc bắt một chồng lớp ReLU tính (xấp xỉ) hàm đồng nhất là khó: nó đòi hỏi các trọng số được tinh chỉnh chính xác, và gradient descent xuất phát từ một điểm ngẫu nhiên không rơi được vào đó.</p> <h2 id="the-residual-block"><span class="nb-sec-num">5.5.2</span> Khối residual</h2> <p>Cách sửa là biến hàm đồng nhất thành mặc định. Thay vì bắt một khối các lớp học trực tiếp ánh xạ mong muốn \(H(x)\), ta để nó học <strong>phần dư</strong> (residual) \(F(x) = H(x) - x\) rồi cộng đầu vào trở lại:</p> \[y = x + F(x) .\] <p>Ở đây \(x\) là đầu vào của khối, \(F\) là một chồng lớp nhỏ (trong ResNet gốc: lớp trọng số, BatchNorm, ReLU, lớp trọng số, BatchNorm), và phép cộng là theo từng phần tử, nên \(F(x)\) phải có cùng kích thước với \(x\). Đường nối mang \(x\) đi vòng qua \(F\) được gọi là <strong>đường tắt</strong> (skip connection, hay shortcut); nó không thêm tham số nào và gần như không tốn thêm tính toán.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 320" width="560" role="img" aria-label="Một khối thông thường hai lớp đặt cạnh một khối residual, trong đó đường tắt mang x vòng qua hai lớp đến một nút cộng"> <defs><marker id="res-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f1" d="M0,0 L10,5 L0,10 Z"></path></marker><marker id="res-arrow2" viewbox="0 0 10 10" refx="9" refy="5" markerunits="userSpaceOnUse" markerwidth="9" markerheight="9" orient="auto"><path class="f3" d="M0,0 L10,5 L0,10 Z"></path></marker></defs> <text class="tb tc" x="130" y="22">khối thông thường</text> <text class="t tc" x="130" y="300">x</text> <line class="c1" x1="130" y1="286" x2="130" y2="262" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="232" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="232" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="252">lớp trọng số</text> <line class="c1" x1="130" y1="232" x2="130" y2="202" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="172" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="172" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="192">ReLU</text> <line class="c1" x1="130" y1="172" x2="130" y2="142" marker-end="url(#res-arrow)"></line> <rect class="fm" x="65" y="112" width="130" height="30" rx="5"></rect><rect class="ax" x="65" y="112" width="130" height="30" rx="5"></rect> <text class="t tc" x="130" y="132">lớp trọng số</text> <line class="c1" x1="130" y1="112" x2="130" y2="56" marker-end="url(#res-arrow)"></line> <rect class="fm" x="90" y="30" width="80" height="26" rx="5"></rect><rect class="ax" x="90" y="30" width="80" height="26" rx="5"></rect><text class="t tc" x="130" y="48">ReLU</text> <text class="ts" x="178" y="47">y = H(x)</text> <text class="tb tc" x="380" y="22">khối residual</text> <text class="t tc" x="380" y="300">x</text> <line class="c1" x1="380" y1="286" x2="380" y2="262" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="232" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="232" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="252">lớp trọng số</text> <line class="c1" x1="380" y1="232" x2="380" y2="202" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="172" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="172" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="192">ReLU</text> <line class="c1" x1="380" y1="172" x2="380" y2="142" marker-end="url(#res-arrow)"></line> <rect class="fm" x="315" y="112" width="130" height="30" rx="5"></rect><rect class="ax" x="315" y="112" width="130" height="30" rx="5"></rect> <text class="t tc" x="380" y="132">lớp trọng số</text> <line class="c1" x1="380" y1="112" x2="380" y2="90" marker-end="url(#res-arrow)"></line> <circle class="fb" cx="380" cy="79" r="11"></circle><circle class="ax" cx="380" cy="79" r="11"></circle><text class="tb tc" x="380" y="84">+</text> <path class="c3 thick" d="M380,270 H485 V79 H393" fill="none" marker-end="url(#res-arrow2)"></path> <text class="ts" x="490" y="175">đồng nhất</text><text class="ts" x="490" y="189">(skip)</text> <text class="ts" x="282" y="175">F(x)</text> <line class="c1" x1="380" y1="68" x2="380" y2="56" marker-end="url(#res-arrow)"></line> <rect class="fm" x="340" y="30" width="80" height="26" rx="5"></rect><rect class="ax" x="340" y="30" width="80" height="26" rx="5"></rect><text class="t tc" x="380" y="48">ReLU</text> <text class="ts" x="428" y="47">y = ReLU(x + F(x))</text> </svg> <figcaption>Hình 2. Một khối thông thường phải học toàn bộ ánh xạ H(x). Một khối residual chỉ học phần hiệu chỉnh F(x); đường tắt màu xanh lá mang x nguyên vẹn vòng qua hai lớp và cộng trở lại tại ⊕. Nếu trọng số của F gần bằng 0, khối này (gần như) là hàm đồng nhất, và gradient từ y đến được x theo đường tắt mà không phải đi qua lớp trọng số nào.</figcaption> </figure> <p>Giờ “không làm gì” có nghĩa là \(F(x) = 0\), mà đó chính là thứ một khối có trọng số nhỏ vốn đã tính ra. 36 lớp thêm vào trong thí nghiệm tưởng tượng ở trên trở nên miễn phí: nếu chúng vô ích, chúng cứ ở gần 0, và mạng hành xử như mạng nông hơn. Nếu chúng hữu ích, mỗi khối học một <em>phần hiệu chỉnh</em> cho những gì có trước nó. Thực nghiệm cho thấy các phần dư học được trong các ResNet đã huấn luyện quả thật nhỏ, nên cách đặt lại bài toán này khớp với điều mà mạng muốn làm.</p> <p>Với các khối residual, mạng 56 lớp huấn luyện tới lỗi <em>thấp hơn</em> mạng 20 lớp, đúng như lẽ ra phải thế, và cùng bài báo đó đã huấn luyện một mạng 152 lớp trên ImageNet, thắng cuộc thi phân loại ImageNet năm 2015. Một nghiên cứu tiếp theo đã huấn luyện một ResNet 1,001 lớp trên CIFAR-10.</p> <h2 id="why-gradients-survive"><span class="nb-sec-num">5.5.3</span> Vì sao gradient sống sót</h2> <p>Lượt lan truyền ngược giải thích hiệu ứng này chính xác hơn. Lấy đạo hàm của khối:</p> \[\frac{\partial y}{\partial x} = I + \frac{\partial F}{\partial x} .\] <p>Ma trận đơn vị \(I\) đến từ đường tắt. Theo <a class="wikilink" href="/vi/notebooks/math/calculus/chain-rule/">Chain Rule</a>, gradient đến được đầu vào của khối là</p> \[\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + \Big( \frac{\partial F}{\partial x} \Big)^{\!\top} \frac{\partial L}{\partial y} .\] <p>Số hạng thứ nhất chuyển gradient thượng nguồn đến <strong>nguyên vẹn</strong>, bất kể \(F\) làm gì. Dù Jacobian của \(F\) nhỏ đến đâu hay có điều kiện tệ đến đâu, gradient vẫn đi qua được.</p> <p>Sự khác biệt này cũng thấy được ngay trên loss. Hình 3 vẽ loss huấn luyện của một mạng 56 lớp dọc theo một lát cắt 2 chiều ngẫu nhiên của không gian trọng số đi qua lời giải đã huấn luyện, khi có và khi không có đường tắt. Khi có, điểm cực tiểu nằm trong một cái bát trơn mà gradient descent có thể đi theo; khi không có, bề mặt là một địa hình lởm chởm đầy sống núi và hố sâu.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-loss-surfaces.png" alt="Hai mặt loss 3 chiều tô màu từ xanh dương (thấp) đến đỏ (cao). Trái, có kết nối tắt: một mặt trơn, dốc thoai thoải, với một phễu tròn duy nhất ở giữa. Phải, không có kết nối tắt: một bề mặt hỗn loạn gồm các đỉnh nhọn và sống núi lởm chởm quanh một cực tiểu hẹp ở giữa." width="640" loading="lazy"> <figcaption>Hình 3. Loss quanh các trọng số đã huấn luyện của một mạng 56 lớp, theo hai hướng ngẫu nhiên trong không gian trọng số: (a) có kết nối tắt, (b) cùng kiến trúc nhưng không có chúng. Các đường tắt biến một bề mặt gồ ghề thành một lòng chảo trơn, giúp việc huấn luyện dựa trên gradient đi xuống dễ hơn. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.13 (trong sách được phỏng theo Li và cộng sự, 2018). CC BY-NC-ND 4.0.</span></figcaption> </figure> <h3 id="twenty-layers-by-hand"><span class="nb-sec-num">5.5.3.1</span> Tính tay hai mươi lớp</h3> <p>Lấy một chuỗi vô hướng gồm 20 lớp, mỗi lớp có đạo hàm cục bộ \(0.5\) (chẳng hạn một hàm kích hoạt bão hòa nhân với một trọng số khá nhỏ). <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> nhân các đạo hàm cục bộ với nhau, nên gradient đến được lớp đầu tiên chỉ bằng</p> \[0.5^{20} \approx 9.5 \times 10^{-7}\] <p>gradient ở đỉnh: các lớp đầu gần như không nhận được gì.</p> <p>Giờ hãy biến mỗi lớp thành một khối residual \(y = x + F(x)\) có nhánh với đạo hàm âm nhỏ, \(F' = -0.1\). Đạo hàm của mỗi khối là \(1 + F' = 0.9\), và tích qua 20 khối là</p> \[0.9^{20} \approx 0.12 .\] <p>Các nhánh “yếu” y như trước, vậy mà 12% gradient sống sót thay vì một phần triệu. Với \(F' = 0\), con số này sẽ đúng bằng 1. Bài học tổng quát: trong một mạng thông thường, hệ số mỗi lớp là bất cứ giá trị nào mà lớp đó tình cờ có, và nó bị nâng lên lũy thừa \(L\); trong một mạng residual, hệ số mỗi lớp là \(1\) cộng một số nhỏ, và \((1 + \delta)^L\) vẫn ở mức vừa phải khi \(\lvert \delta \rvert\) vào khoảng \(1/L\) hoặc nhỏ hơn.</p> <h3 id="many-paths-of-different-lengths"><span class="nb-sec-num">5.5.3.2</span> Nhiều đường đi với độ dài khác nhau</h3> <p>Trải ba khối ra, \(x_3 = x_2 + F_3(x_2)\) và cứ thế, rồi nhân các Jacobian ra:</p> \[\frac{\partial x_3}{\partial x_0} = (I + J_3)(I + J_2)(I + J_1)\] \[= I + J_1 + J_2 + J_3 + J_2 J_1 + J_3 J_1 + J_3 J_2 + J_3 J_2 J_1 .\] <p>Mỗi số hạng là một đường đi qua mạng: đi đường tắt ở một số khối, đi qua nhánh ở các khối khác. Với \(L\) khối, có \(2^{L}\) đường đi, và độ dài của chúng tuân theo phân phối nhị thức, phần lớn quanh \(L/2\). Gradient là tổng trên tất cả các đường đi đó, và các đường ngắn, đi qua ít Jacobian, mang phần lớn gradient. Một cách hiểu (Veit và cộng sự, 2016) là ResNet hành xử như một tập hợp (ensemble) gồm nhiều mạng nông hơn dùng chung trọng số. Khớp với cách hiểu này, xóa một khối ở giữa của một ResNet đã huấn luyện chỉ làm độ chính xác giảm nhẹ, trong khi xóa một lớp của mạng thông thường sẽ phá hỏng nó.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-unravelled-paths.png" alt="Hai sơ đồ. (a) Một chuỗi bốn khối residual f1 đến f4, mỗi khối có một mũi tên đường tắt vòng qua và một nút cộng phía sau, đi từ đầu vào x đến đầu ra y; một đường đi được vẽ nét đứt. (b) Cùng mạng đó được khai triển thành một tổng: đầu vào x, đầu ra của riêng f1 (trắng), một mạng nhỏ f1 rồi f2 (cam), một mạng dựng từ f1, f2 và f3 (xám), và một mạng lớn hơn kết thúc bằng f4 (xanh mòng két), tất cả đi vào một nút cộng cho ra y. Đường nét đứt ở (a) xuất hiện lại ở (b)." width="560" loading="lazy"> <figcaption>Hình 4. (a) Bốn khối residual nối tiếp nhau. (b) Cùng mạng đó với các phép cộng được nhân ra: đầu ra bằng đầu vào cộng với bốn mạng con có độ sâu tăng dần (trắng, cam, xám, xanh mòng két), và mạng màu xanh mòng két được dựng từ chính các mạng trước. Đếm mọi cách chọn đường tắt hay nhánh ở mỗi khối cho 2⁴ = 16 đường đi từ x đến y; đường nét đứt, dùng f₁, f₂ và f₄ nhưng bỏ qua f₃, được đánh dấu ở cả hai hình. <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 11.4. CC BY-NC-ND 4.0.</span></figcaption> </figure> <h2 id="resnet-in-practice"><span class="nb-sec-num">5.5.4</span> ResNet trong thực tế</h2> <h3 id="basic-and-bottleneck-blocks"><span class="nb-sec-num">5.5.4.1</span> Khối cơ bản và khối bottleneck</h3> <p><strong>Khối cơ bản</strong> (basic block) gồm hai phép tích chập 3×3 có BatchNorm, một ReLU ở giữa, và một ReLU cuối sau phép cộng (phía bên phải của Hình 2). Các ResNet sâu hơn (50, 101 và 152 lớp) dùng một <strong>khối bottleneck</strong> rẻ hơn: một phép tích chập 1×1 giảm số kênh, một phép tích chập 3×3 làm việc trong không gian đã thu nhỏ, và một phép tích chập 1×1 khác mở rộng trở lại. Với 256 kênh giảm xuống 64, bỏ qua bias:</p> \[\text{basic, two 3×3 at 256 channels:} \quad 2 \cdot 9 \cdot 256^2 = 1{,}179{,}648 \text{ weights},\] \[\text{bottleneck, 256→64→64→256:} \quad 256 \cdot 64 + 9 \cdot 64^2 + 64 \cdot 256 = 69{,}632 \text{ weights}.\] <p>Khối bottleneck rẻ hơn khoảng 17 lần, và đó là điều khiến 50 lớp trở lên trở nên vừa sức (<a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> có cách đếm tham số của phép tích chập).</p> <p>Hình 5 vẽ cả hai khối như trong bài báo ResNet.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/residual-connections-resnet-blocks.png" alt="Hai sơ đồ khối residual. Trái: một đầu vào 64 chiều đi qua một phép tích chập 3x3, 64, một ReLU và một phép tích chập 3x3, 64 thứ hai; một đường tắt cong mang đầu vào vòng qua cả hai, hai luồng được cộng lại, rồi đến một ReLU. Phải: một đầu vào 256 chiều đi qua 1x1, 64, ReLU, 3x3, 64, ReLU, và 1x1, 256; một đường tắt cong mang đầu vào vòng qua chúng đến phép cộng, theo sau là một ReLU." width="640" loading="lazy"> <figcaption>Hình 5. Hai khối residual của ResNet gốc. Trái: khối cơ bản, hai phép tích chập 3×3 trên 64 kênh, dùng trong ResNet-18 và ResNet-34. Phải: khối bottleneck của ResNet-50, 101 và 152: một phép tích chập 1×1 giảm 256 kênh xuống 64, một phép tích chập 3×3 làm việc ở 64 kênh, và một phép tích chập 1×1 thứ hai khôi phục lại 256. Ở cả hai, đường tắt đồng nhất được cộng vào trước ReLU cuối cùng. BatchNorm sau mỗi phép tích chập không được vẽ. <span class="nb-credit">Nguồn: He, Zhang, Ren và Sun (2015), <a href="https://arxiv.org/abs/1512.03385" rel="external nofollow noopener" target="_blank">Deep Residual Learning for Image Recognition</a>, Fig. 5.</span></figcaption> </figure> <h3 id="when-shapes-change"><span class="nb-sec-num">5.5.4.2</span> Khi kích thước thay đổi</h3> <p>Phép cộng \(x + F(x)\) cần hai vế có cùng kích thước. Khi một tầng của mạng giảm một nửa độ phân giải không gian và tăng gấp đôi số kênh, bản thân đường tắt cũng phải đổi kích thước: ResNet dùng một <strong>đường tắt chiếu</strong> (projection shortcut), là một phép tích chập 1×1 với bước nhảy (stride) 2, \(y = W_s x + F(x)\). Nó chỉ được dùng ở vài chỗ chuyển tiếp đó; ở mọi nơi khác, đường tắt vẫn là hàm đồng nhất thuần túy, vì chính hàm đồng nhất bảo đảm đường đi sạch cho gradient.</p> <h3 id="where-to-put-the-relu-and-the-normalization"><span class="nb-sec-num">5.5.4.3</span> Đặt ReLU và lớp chuẩn hóa ở đâu</h3> <p>Trong khối gốc, ReLU cuối nằm <em>sau</em> phép cộng, nên đường tắt đi qua một hàm phi tuyến ở mỗi khối. ResNet <strong>pre-activation</strong> (He và cộng sự, 2016) chuyển BatchNorm và ReLU lên đầu nhánh,</p> \[y = x + F\big(\mathrm{ReLU}(\mathrm{BN}(x))\big) ,\] <p>để không còn gì nằm trên đường tắt. Khi đó \(x_L = x_\ell + \sum_{k &gt; \ell} F_k(\cdot)\) một cách chính xác, và gradient từ loss đến được mọi khối qua một hàm đồng nhất thuần túy. Đây là điều giúp mạng 1,001 lớp huấn luyện được.</p> <p>Cùng lựa chọn này xuất hiện lại trong Transformer dưới dạng <strong>post-norm</strong> (LayerNorm sau phép cộng, thiết kế ban đầu) so với <strong>pre-norm</strong> (LayerNorm ở đầu mỗi nhánh, từ GPT-2 và gần như mọi mô hình sau đó); pre-norm dễ huấn luyện hơn cũng vì lý do đó. Bài <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> so sánh hai cách này.</p> <h3 id="the-stream-grows-with-depth"><span class="nb-sec-num">5.5.4.4</span> Luồng chính lớn dần theo độ sâu</h3> <p>Đường đi sạch có cái giá của nó. Nếu đầu ra của các nhánh gần như độc lập với luồng chính, phương sai của chúng cộng dồn lại:</p> \[\mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,\] <p>nên phương sai của luồng chính tăng tuyến tính theo số khối. Có hai cách chữa tiêu chuẩn. Cách thứ nhất là cho mỗi nhánh bắt đầu gần 0, bằng cách đặt hệ số thang đo \(\gamma\) của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0 (khi đó mỗi khối khởi đầu đúng là hàm đồng nhất). Cách thứ hai, dùng trong GPT-2, nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với \(1/\sqrt{N}\) khi có \(N\) khối residual, để phương sai của tổng không phụ thuộc độ sâu (<a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>).</p> <h2 id="the-residual-stream-in-transformers"><span class="nb-sec-num">5.5.5</span> Luồng residual trong Transformer</h2> <p>Transformer áp dụng cùng ý tưởng đó cho hai loại lớp con, attention và MLP, mỗi lớp con được cộng vào một vector chạy dọc theo mạng:</p> \[x_\ell = x_{\ell-1} + f_\ell(x_{\ell-1}) , \qquad x_L = x_0 + \sum_{\ell=1}^{L} f_\ell(x_{\ell-1}) .\] <p>Biểu diễn cuối cùng của một token là embedding của nó cộng với tổng của mọi thứ mà mọi lớp con đã ghi vào. Cách nhìn <strong>luồng residual</strong> (residual stream) này coi vector đó như một kênh giao tiếp dùng chung: các head <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a> đọc từ nó và ghi vào thông tin được chuyển từ các token khác; các MLP đọc nó và ghi vào các đặc trưng đã biến đổi. Vì không có gì ghi đè lên luồng này, một lớp muộn có thể đọc những gì một lớp sớm đã ghi. Phần lớn nghiên cứu về khả năng diễn giải (interpretability) của mô hình ngôn ngữ được diễn đạt theo cách này, và nó giải thích vì sao thường có thể bỏ một lớp khỏi một mô hình đã huấn luyện mà chỉ thiệt hại vừa phải.</p> <h2 id="other-kinds-of-skip-connection"><span class="nb-sec-num">5.5.6</span> Các loại đường tắt khác</h2> <p>Không phải đường tắt nào cũng là một phép cộng residual:</p> <ul> <li> <strong>Ghép nối (concatenation).</strong> DenseNet đưa vào mỗi lớp phép ghép nối của tất cả các bản đồ đặc trưng trước đó. U-Net, dùng cho phân đoạn ảnh và làm bộ khử nhiễu trong nhiều <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a>, ghép các đặc trưng của encoder vào decoder ở cùng độ phân giải, để chi tiết không gian tinh vi đi tắt qua phần bottleneck. Những đường tắt này mang <em>thông tin</em>; lập luận về đường đi của gradient chỉ áp dụng cho chúng một cách lỏng lẻo.</li> <li> <strong>Đường tắt có cổng.</strong> Highway network, ra đời cùng năm với ResNet, dùng \(y = T(x) \odot F(x) + (1 - T(x)) \odot x\) với một cổng \(T\) được học. Trạng thái ô (cell state) của <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">LSTM</a> là cùng ý tưởng đó nhưng theo thời gian: một phép cập nhật chủ yếu là cộng, cho phép thông tin và gradient sống sót qua nhiều bước. Đóng góp của ResNet là chỉ ra rằng hàm đồng nhất <em>không có cổng</em> là đủ, và đơn giản hơn.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: chương 11 (Residual networks), gồm cả lý do chúng giúp gradient và cách chúng tương tác với chuẩn hóa.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương Modern Convolutional Neural Networks, phần về mạng residual (ResNet), kèm code.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n course notes</a>: phần kiến trúc CNN (ResNet).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a></li> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/vi/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/deep-learning/normalization/"><span>← bài trước</span>Initialization and Normalization</a> <a class="nb-next" href="/vi/notebooks/ml/architectures/convolutional-networks/"><span>bài sau →</span>Convolutional Neural Networks</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

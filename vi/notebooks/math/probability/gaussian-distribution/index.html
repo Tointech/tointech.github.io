@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Phân phối Gauss · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Phân phối Gauss · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/probability/gaussian-distribution/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Phân phối Gauss · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Gaussian Distribution · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Gaussian Distribution · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/probability/gaussian-distribution/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Gaussian Distribution · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Phân phối Gauss",
+        "headline": "Gaussian Distribution",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/math/probability/gaussian-distribution/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/probability/gaussian-distribution/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/probability/gaussian-distribution/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/probability/gaussian-distribution/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#math">Toán học</a> / <a href="/vi/notebooks/#math/probability">Xác suất và thống kê</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ I.3.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Phân phối Gauss</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/probability/gaussian-distribution/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/probability/gaussian-distribution/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#probability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.1</span><a href="#a-bell-from-many-small-effects">Hình chuông từ nhiều tác động nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2</span><a href="#the-density-and-its-two-parameters">Hàm mật độ và hai tham số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.1</span><a href="#heights-by-hand">Tính tay với chiều cao</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.3</span><a href="#what-the-normalizing-constant-does">Hằng số chuẩn hóa làm gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4</span><a href="#the-central-limit-theorem">Định lý giới hạn trung tâm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5</span><a href="#maximum-entropy-the-least-committal-choice">Entropy cực đại: lựa chọn ít áp đặt nhất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.6</span><a href="#why-squared-error-comes-from-gaussians">Vì sao sai số bình phương đến từ phân phối Gauss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7</span><a href="#the-multivariate-gaussian">Phân phối Gauss nhiều chiều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7.1</span><a href="#a-2d-gaussian-by-hand">Tính tay một phân phối Gauss 2 chiều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7.2</span><a href="#checking-the-rules-on-real-measurements">Kiểm tra các quy tắc trên số đo thật</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.8</span><a href="#gaussians-across-ml">Phân phối Gauss trong học máy</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các mô hình diffusion. Giả định nhiễu Gauss cũng là lý do ngầm khiến hàm loss sai số bình phương xuất hiện ở khắp nơi.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a> · <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">Hồi quy tuyến tính</a> · <a class="wikilink" href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Mô hình hỗn hợp Gauss và thuật toán EM</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a></p> <h2 id="a-bell-from-many-small-effects"><span class="nb-sec-num">3.4.1</span> Hình chuông từ nhiều tác động nhỏ</h2> <p>Cộng thật nhiều tác động ngẫu nhiên nhỏ và độc lập với nhau, tổng thu được thường có dạng một đường cong hình chuông, bất kể từng tác động riêng lẻ trông ra sao (đó là <strong>định lý giới hạn trung tâm</strong>). Chiều cao, điểm thi hay nhiễu cảm biến đều là tổng của rất nhiều nguyên nhân nhỏ, nên chúng có phân phối xấp xỉ Gauss.</p> <p>Hình chuông được mô tả chỉ bằng hai con số: tâm của nó ở đâu (trung bình \(\mu\)) và nó rộng bao nhiêu (độ lệch chuẩn \(\sigma\)). Gần như toàn bộ xác suất nằm trong phạm vi 3 độ lệch chuẩn quanh tâm.</p> <h2 id="the-density-and-its-two-parameters"><span class="nb-sec-num">3.4.2</span> Hàm mật độ và hai tham số</h2> <p>Hàm mật độ của \(X \sim \mathcal{N}(\mu, \sigma^2)\) là</p> \[p(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left( -\frac{(x - \mu)^2}{2\sigma^2} \right).\] <ul> <li>\(\mathbb{E}[X] = \mu\) và \(\operatorname{Var}(X) = \sigma^2\).</li> <li>Số mũ là một <strong>khoảng cách bình phương</strong> tới giá trị trung bình, đo theo đơn vị \(\sigma\). Phép bình phương làm đường cong đối xứng và trơn ở đỉnh, còn hàm mũ làm nó giảm rất nhanh: tại \(2\sigma\), mật độ chỉ còn \(e^{-2} \approx 0.14\) so với đỉnh, tại \(3\sigma\) chỉ còn \(e^{-4.5} \approx 0.011\).</li> <li> <strong>Chuẩn hóa:</strong> \(Z = (X - \mu)/\sigma\) có phân phối chuẩn tắc \(\mathcal{N}(0, 1)\). <strong>Điểm z</strong> (z-score) cho biết “cách giá trị trung bình bao nhiêu σ”.</li> <li> <strong>Quy tắc 68–95–99.7:</strong> \(P(\lvert Z \rvert \le 1) \approx 68.3\%\), \(P(\lvert Z \rvert \le 2) \approx 95.4\%\), \(P(\lvert Z \rvert \le 3) \approx 99.7\%\).</li> <li> <strong>Đóng với phép cộng và phép nhân với số:</strong> nếu \(X \sim \mathcal{N}(\mu_1, \sigma_1^2)\) và \(Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\) độc lập, thì \(aX + bY \sim \mathcal{N}(a\mu_1 + b\mu_2,\ a^2\sigma_1^2 + b^2\sigma_2^2)\). Trung bình và phương sai suy ra từ các quy tắc trong <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a>; điều đặc biệt là kết quả vẫn đúng là một phân phối Gauss.</li> </ul> <figure class="nb-fig"> <div class="nb-widget" data-widget="gaussian" data-config='{"mu":0,"sigma":1}'></div> <figcaption>Thử xem: thay đổi μ thì cả hình chuông trượt đi mà không đổi hình dạng. Tăng gấp đôi σ thì đường cong rộng gấp đôi và thấp đi một nửa (đỉnh bằng 1/(σ√2π)), vì diện tích phải luôn bằng 1; các dải ±1σ và ±2σ vẫn chứa khoảng 68% và 95% diện tích (còn ±3σ, nằm ngoài phần được tô, chứa 99.7%).</figcaption> </figure> <p>Một cái bẫy ký hiệu: \(\mathcal{N}(0, 4)\) thường có nghĩa là phương sai bằng 4 (\(\sigma = 2\)), nhưng <code class="language-plaintext highlighter-rouge">torch.normal(mean, std)</code> và <code class="language-plaintext highlighter-rouge">np.random.normal(loc, scale)</code> lại nhận độ lệch chuẩn.</p> <h3 id="heights-by-hand"><span class="nb-sec-num">3.4.2.1</span> Tính tay với chiều cao</h3> <p>Chiều cao người trưởng thành trong một quần thể nào đó: \(\mu = 170\) cm, \(\sigma = 10\) cm.</p> <ol> <li>\(P(160 \le X \le 180)\): đây là \(\mu \pm 1\sigma\), nên khoảng <strong>68.3%</strong>.</li> <li>Một người cao 190 cm có điểm z là \((190 - 170)/10 = 2\). \(P(X &gt; 190) = (1 - 0.954)/2 \approx\) <strong>2.3%</strong> (chính xác là 2.28%).</li> <li>Mật độ ở đỉnh: \(p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399\) trên mỗi cm — khoảng 4% số người có chiều cao trong phạm vi ±0.5 cm quanh 170.</li> <li>Chiều cao trung bình của 25 người chọn ngẫu nhiên có phân phối \(\mathcal{N}(170, 10^2/25)\), tức \(\sigma = 2\) cm: trung bình của 25 người gần như luôn luôn (95%) nằm giữa 166 và 174 cm.</li> </ol> <h2 id="what-the-normalizing-constant-does"><span class="nb-sec-num">3.4.3</span> Hằng số chuẩn hóa làm gì</h2> <p>Toàn bộ hình dạng nằm ở hàm mũ. Thừa số phía trước \(1/\sqrt{2\pi\sigma^2}\) chỉ có một nhiệm vụ: làm cho tổng diện tích đúng bằng 1, để \(p\) là một hàm mật độ xác suất. Vậy \(\sqrt{2\pi}\) từ đâu ra? Gọi diện tích dưới hình chuông cơ bản là \(I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx\). Hàm này không có nguyên hàm biểu diễn được bằng các hàm sơ cấp, nhưng có một mẹo kinh điển: bình phương nó lên rồi chuyển sang tọa độ cực (\(x^2 + y^2 = r^2\), \(dx\,dy = r\,dr\,d\theta\)):</p> \[I^2 = \int\!\!\int e^{-(x^2 + y^2)/2}\, dx\, dy = \int_0^{2\pi}\!\! \int_0^\infty e^{-r^2/2}\, r\, dr\, d\theta\] \[= 2\pi \Big[ -e^{-r^2/2} \Big]_0^\infty = 2\pi \cdot 1 = 2\pi .\] <p>Vậy \(I = \sqrt{2\pi}\). Với một hình chuông tổng quát, đổi biến \(z = (x - \mu)/\sigma\), khi đó \(dx = \sigma\, dz\):</p> \[\int e^{-(x - \mu)^2 / (2\sigma^2)}\, dx = \sigma \int e^{-z^2/2}\, dz = \sigma\sqrt{2\pi} .\] <p>Kéo giãn đường cong theo chiều ngang \(\sigma\) lần thì diện tích của nó cũng nhân lên \(\sigma\) lần, nên chiều cao phải chia cho \(\sigma\). Đó là lý do một phân phối Gauss rộng hơn thì thấp hơn (xem widget ở trên).</p> <p>Hằng số này trở nên quan trọng trong học máy mỗi khi \(\sigma\) được <em>học</em>. Log-mật độ âm là</p> \[-\log p(x) = \frac{(x - \mu)^2}{2\sigma^2} + \log \sigma + \tfrac12 \log 2\pi .\] <p>Nếu không có số hạng \(\log \sigma\) (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho \(\sigma \to \infty\) và tuyên bố rằng điểm nào cũng ổn. Có số hạng này, một \(\sigma\) lớn sẽ bị phạt, và \(\sigma\) tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo \(\sigma\) bằng 0, ta được \(\sigma^2 = (x - \mu)^2\) với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.</p> <h2 id="the-central-limit-theorem"><span class="nb-sec-num">3.4.4</span> Định lý giới hạn trung tâm</h2> <p>Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi, một lý do liên quan đến <strong>tổng</strong>, lý do kia liên quan đến <strong>giả định</strong>. Lý do thứ nhất là <strong>định lý giới hạn trung tâm</strong> (central limit theorem, CLT). Cho \(X_1, \dots, X_n\) là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình \(\mu\) và phương sai hữu hạn \(\sigma^2\), và đặt \(S_n = X_1 + \dots + X_n\). Theo <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a>, \(S_n\) có trung bình \(n\mu\) và phương sai \(n\sigma^2\); hai con số này là bắt buộc. CLT nói rằng <em>hình dạng</em> cũng bị ràng buộc: tổng đã chuẩn hóa</p> \[Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}}\] <p>tiến tới \(\mathcal{N}(0, 1)\) khi \(n\) tăng, bất kể phân phối của từng \(X_i\) là gì.</p> <p>Vì sao lại là hình chuông? Mỗi số hạng mới làm hình dạng mượt hơn (phân phối của một tổng là phiên bản đã bị làm mờ, tức tích chập, của phân phối cũ). Mọi đặc điểm riêng của phân phối ban đầu ngoài trung bình và phương sai, chẳng hạn độ lệch về một phía, đều bị xóa nhòa dần: ví dụ, độ bất đối xứng (skewness) của tổng giảm theo \(1/\sqrt{n}\). Cái còn lại là một hình dạng chỉ phụ thuộc vào trung bình và phương sai, và hình dạng đó chính là phân phối Gauss. Hình 1 cho thấy điều này xảy ra với xúc xắc.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 220" width="600" role="img" aria-label="Tổng của 1, 2 và 4 viên xúc xắc: biểu đồ cột chuyển từ dạng phẳng thành hình chuông khớp với đường cong Gauss"> <line class="ax" x1="20" y1="175" x2="190" y2="175"></line> <rect class="f1" x="20.8" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="49.1" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="77.5" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="105.8" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="134.1" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="162.5" y="89.3" width="26.7" height="85.7"></rect> <path class="c2 thick" d="M20.0,149.3 L23.5,146.0 L26.9,142.3 L30.4,138.4 L33.9,134.2 L37.3,129.8 L40.8,125.2 L44.3,120.3 L47.8,115.4 L51.2,110.2 L54.7,105.1 L58.2,99.8 L61.6,94.6 L65.1,89.5 L68.6,84.6 L72.0,79.8 L75.5,75.3 L79.0,71.1 L82.4,67.3 L85.9,63.9 L89.4,61.0 L92.9,58.6 L96.3,56.8 L99.8,55.6 L103.3,55.0 L106.7,55.0 L110.2,55.6 L113.7,56.8 L117.1,58.6 L120.6,61.0 L124.1,63.9 L127.6,67.3 L131.0,71.1 L134.5,75.3 L138.0,79.8 L141.4,84.6 L144.9,89.5 L148.4,94.6 L151.8,99.8 L155.3,105.1 L158.8,110.2 L162.2,115.4 L165.7,120.3 L169.2,125.2 L172.7,129.8 L176.1,134.2 L179.6,138.4 L183.1,142.3 L186.5,146.0 L190.0,149.3"></path> <text class="ts tc" x="34.2" y="189">1</text> <text class="ts tc" x="175.8" y="189">6</text> <text class="tb tc" x="105" y="24">1 xúc xắc</text> <text class="ts tc" x="105" y="207">kỳ vọng 3.5, phương sai 2.92</text> <line class="ax" x1="220" y1="175" x2="390" y2="175"></line> <rect class="f1" x="220.8" y="155.0" width="13.9" height="20.0"></rect> <rect class="f1" x="236.3" y="135.0" width="13.9" height="40.0"></rect> <rect class="f1" x="251.7" y="115.0" width="13.9" height="60.0"></rect> <rect class="f1" x="267.2" y="95.0" width="13.9" height="80.0"></rect> <rect class="f1" x="282.6" y="75.0" width="13.9" height="100.0"></rect> <rect class="f1" x="298.1" y="55.0" width="13.9" height="120.0"></rect> <rect class="f1" x="313.5" y="75.0" width="13.9" height="100.0"></rect> <rect class="f1" x="329.0" y="95.0" width="13.9" height="80.0"></rect> <rect class="f1" x="344.4" y="115.0" width="13.9" height="60.0"></rect> <rect class="f1" x="359.9" y="135.0" width="13.9" height="40.0"></rect> <rect class="f1" x="375.3" y="155.0" width="13.9" height="20.0"></rect> <path class="c2 thick" d="M220.0,166.1 L223.5,164.1 L226.9,161.6 L230.4,158.9 L233.9,155.6 L237.3,152.0 L240.8,147.9 L244.3,143.3 L247.8,138.3 L251.2,132.9 L254.7,127.0 L258.2,120.9 L261.6,114.4 L265.1,107.8 L268.6,101.1 L272.0,94.5 L275.5,88.0 L279.0,81.7 L282.4,75.9 L285.9,70.6 L289.4,66.0 L292.9,62.2 L296.3,59.2 L299.8,57.2 L303.3,56.2 L306.7,56.2 L310.2,57.2 L313.7,59.2 L317.1,62.2 L320.6,66.0 L324.1,70.6 L327.6,75.9 L331.0,81.7 L334.5,88.0 L338.0,94.5 L341.4,101.1 L344.9,107.8 L348.4,114.4 L351.8,120.9 L355.3,127.0 L358.8,132.9 L362.2,138.3 L365.7,143.3 L369.2,147.9 L372.7,152.0 L376.1,155.6 L379.6,158.9 L383.1,161.6 L386.5,164.1 L390.0,166.1"></path> <text class="ts tc" x="227.7" y="189">2</text> <text class="ts tc" x="305.0" y="189">7</text> <text class="ts tc" x="382.3" y="189">12</text> <text class="tb tc" x="305" y="24">tổng 2 xúc xắc</text> <text class="ts tc" x="305" y="207">kỳ vọng 7, phương sai 5.83</text> <line class="ax" x1="420" y1="175" x2="590" y2="175"></line> <rect class="f1" x="420.8" y="174.2" width="6.5" height="0.8"></rect> <rect class="f1" x="428.9" y="171.8" width="6.5" height="3.2"></rect> <rect class="f1" x="437.0" y="167.1" width="6.5" height="7.9"></rect> <rect class="f1" x="445.1" y="159.1" width="6.5" height="15.9"></rect> <rect class="f1" x="453.2" y="147.2" width="6.5" height="27.8"></rect> <rect class="f1" x="461.3" y="130.5" width="6.5" height="44.5"></rect> <rect class="f1" x="469.4" y="111.5" width="6.5" height="63.5"></rect> <rect class="f1" x="477.5" y="92.4" width="6.5" height="82.6"></rect> <rect class="f1" x="485.6" y="75.7" width="6.5" height="99.3"></rect> <rect class="f1" x="493.7" y="63.8" width="6.5" height="111.2"></rect> <rect class="f1" x="501.8" y="59.0" width="6.5" height="116.0"></rect> <rect class="f1" x="509.8" y="63.8" width="6.5" height="111.2"></rect> <rect class="f1" x="517.9" y="75.7" width="6.5" height="99.3"></rect> <rect class="f1" x="526.0" y="92.4" width="6.5" height="82.6"></rect> <rect class="f1" x="534.1" y="111.5" width="6.5" height="63.5"></rect> <rect class="f1" x="542.2" y="130.5" width="6.5" height="44.5"></rect> <rect class="f1" x="550.3" y="147.2" width="6.5" height="27.8"></rect> <rect class="f1" x="558.4" y="159.1" width="6.5" height="15.9"></rect> <rect class="f1" x="566.5" y="167.1" width="6.5" height="7.9"></rect> <rect class="f1" x="574.6" y="171.8" width="6.5" height="3.2"></rect> <rect class="f1" x="582.7" y="174.2" width="6.5" height="0.8"></rect> <path class="c2 thick" d="M420.0,173.9 L423.5,173.4 L426.9,172.8 L430.4,171.8 L433.9,170.6 L437.3,169.0 L440.8,166.9 L444.3,164.2 L447.8,160.9 L451.2,156.9 L454.7,152.0 L458.2,146.4 L461.6,139.9 L465.1,132.5 L468.6,124.5 L472.0,115.9 L475.5,106.9 L479.0,97.8 L482.4,88.8 L485.9,80.2 L489.4,72.5 L492.9,65.8 L496.3,60.5 L499.8,56.9 L503.3,55.0 L506.7,55.0 L510.2,56.9 L513.7,60.5 L517.1,65.8 L520.6,72.5 L524.1,80.2 L527.6,88.8 L531.0,97.8 L534.5,106.9 L538.0,115.9 L541.4,124.5 L544.9,132.5 L548.4,139.9 L551.8,146.4 L555.3,152.0 L558.8,156.9 L562.2,160.9 L565.7,164.2 L569.2,166.9 L572.7,169.0 L576.1,170.6 L579.6,171.8 L583.1,172.8 L586.5,173.4 L590.0,173.9"></path> <text class="ts tc" x="424.0" y="189">4</text> <text class="ts tc" x="505.0" y="189">14</text> <text class="ts tc" x="586.0" y="189">24</text> <text class="tb tc" x="505" y="24">tổng 4 xúc xắc</text> <text class="ts tc" x="505" y="207">kỳ vọng 14, phương sai 11.67</text> </svg> <figcaption>Hình 1. Định lý giới hạn trung tâm với xúc xắc. Một viên xúc xắc cho phân phối phẳng, tổng hai viên cho hình tam giác, và tổng bốn viên đã gần với phân phối Gauss có cùng trung bình và phương sai (đường cong màu cam). Trung bình và phương sai chỉ việc cộng lại (mỗi viên 3.5 và 35/12 ≈ 2.92); chỉ có hình dạng thay đổi, và nó trở thành hình chuông.</figcaption> </figure> <p>Trong học máy, đây là lý do gradient của một mini-batch (trung bình của nhiều gradient trên từng mẫu) có nhiễu xấp xỉ Gauss, và vì sao giá trị trước activation \(\sum_i w_i x_i\) của một lớp rộng lúc khởi tạo ngẫu nhiên gần với phân phối Gauss. CLT cần tính độc lập (hoặc phụ thuộc yếu) và phương sai hữu hạn; với các biến có đuôi nặng (heavy-tailed), sự hội tụ diễn ra chậm hoặc không xảy ra.</p> <p>Tuy vậy, không phải cái gì cũng có phân phối Gauss. Dữ liệu đuôi nặng (thu nhập, chuẩn của gradient, các giá trị activation ngoại lai trong LLM) sinh ra nhiều giá trị cực đoan hơn hẳn so với quy tắc 99.7%, và khi đó một hàm loss bình phương sẽ rất nhạy với các điểm ngoại lai này.</p> <h2 id="maximum-entropy-the-least-committal-choice"><span class="nb-sec-num">3.4.5</span> Entropy cực đại: lựa chọn ít áp đặt nhất</h2> <p>Lý do thứ hai liên quan đến giả định. Giả sử điều duy nhất bạn biết về một đại lượng là trung bình và phương sai của nó. Bạn nên giả định phân phối nào? Phân phối thêm vào ít cấu trúc nhất, tức phân phối bất định nhất, phân phối có <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> lớn nhất. Đó chính là phân phối Gauss. Chứng minh chỉ mất ba dòng, dùng KL divergence trong <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-entropy và KL divergence</a>, vốn không bao giờ âm. Cho \(p\) là một hàm mật độ bất kỳ có trung bình \(\mu\) và phương sai \(\sigma^2\), và \(g = \mathcal{N}(\mu, \sigma^2)\). Khi đó</p> \[0 \le \mathrm{KL}(p \,\Vert\, g) = \int p \log p \, dx - \int p \log g \, dx = -h(p) + \mathbb{E}_p[-\log g(X)] ,\] <p>trong đó \(h(p) = -\int p \log p\, dx\) là entropy (vi phân). Giờ dùng công thức của \(-\log g\) từ mục về hằng số chuẩn hóa:</p> \[\mathbb{E}_p[-\log g(X)] = \frac{\mathbb{E}_p[(X - \mu)^2]}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 \log(2\pi e \sigma^2) .\] <p>Đại lượng này chỉ phụ thuộc vào phương sai, nên nó như nhau với \(p\) và với chính \(g\), và trong trường hợp sau nó bằng \(h(g)\). Do đó \(h(p) \le h(g) = \tfrac12 \log(2\pi e\sigma^2)\), dấu bằng chỉ xảy ra khi \(p = g\). Vì vậy, chọn mô hình nhiễu Gauss là lựa chọn ít áp đặt nhất khi bạn đã cố định mức nhiễu, và đó là một lý lẽ chính đáng cho việc dùng hàm loss sai số bình phương.</p> <h2 id="why-squared-error-comes-from-gaussians"><span class="nb-sec-num">3.4.6</span> Vì sao sai số bình phương đến từ phân phối Gauss</h2> <p>Giả sử \(y = f(\mathbf{x}) + \varepsilon\) với \(\varepsilon \sim \mathcal{N}(0, \sigma^2)\). Log-mật độ âm của một quan sát là</p> \[-\log p(y \mid \mathbf{x}) = \frac{(y - f(\mathbf{x}))^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).\] <p>Số hạng thứ hai không phụ thuộc vào \(f\), nên cực đại hóa likelihood cũng chính là cực tiểu hóa sai số bình phương. Ta vừa suy ra được hàm loss của <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">Hồi quy tuyến tính</a>. Bài <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a> trình bày chứng minh đầy đủ, kể cả cách ước lượng \(\sigma\).</p> <h2 id="the-multivariate-gaussian"><span class="nb-sec-num">3.4.7</span> Phân phối Gauss nhiều chiều</h2> <p>Với một vector \(\mathbf{x} \in \mathbb{R}^d\) có trung bình \(\boldsymbol\mu\) và ma trận hiệp phương sai \(\Sigma\):</p> \[p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) \right).\] <p>Hãy hiểu công thức này bằng cách xây dựng nó từng bước.</p> <p><strong>Các tọa độ độc lập.</strong> Nếu các \(x_i\) độc lập với phương sai \(\sigma_i^2\), hàm mật độ đồng thời là tích của \(d\) hình chuông một chiều. Các số mũ cộng lại thành \(-\tfrac12 \sum_i (x_i - \mu_i)^2/\sigma_i^2\), và các hằng số nhân lại thành \(\prod_i \sigma_i \sqrt{2\pi}\). Đó đúng là công thức ở trên với ma trận đường chéo \(\Sigma = \operatorname{diag}(\sigma_1^2, \dots, \sigma_d^2)\).</p> <p><strong>Mọi ma trận hiệp phương sai đều là một ma trận đường chéo đã xoay.</strong> Ma trận hiệp phương sai là đối xứng nửa xác định dương (xem <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a>), nên nó có phân tích trị riêng \(\Sigma = U \Lambda U^\top\) với các vector riêng trực chuẩn \(\mathbf{u}_i\) (các cột của \(U\)) và các trị riêng \(\lambda_i \ge 0\). Giả sử \(\Sigma\) khả nghịch (\(\lambda_i &gt; 0\)). Đo \(\mathbf{x}\) trong hệ tọa độ của các vector riêng, \(y_i = \mathbf{u}_i^\top (\mathbf{x} - \boldsymbol\mu)\). Vì \(\Sigma^{-1} = U \Lambda^{-1} U^\top\),</p> \[(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) = \mathbf{y}^\top \Lambda^{-1} \mathbf{y} = \sum_{i=1}^{d} \frac{y_i^2}{\lambda_i} .\] <p>Trong hệ tọa độ này, phân phối Gauss là tích của các phân phối Gauss một chiều độc lập với phương sai \(\lambda_i\). Vậy mọi phân phối Gauss nhiều chiều đều là một phân phối Gauss có các trục thẳng hàng với hệ trục tọa độ, rồi được xoay bởi \(U\). Các hệ quả:</p> <ul> <li> <strong>Đường đồng mức là elip</strong> (elipxoit khi nhiều chiều hơn): \(\sum_i y_i^2 / \lambda_i = r^2\) có các bán trục \(r\sqrt{\lambda_i}\) dọc theo các <a class="wikilink" href="/vi/notebooks/math/linear-algebra/eigenvalues/">vector riêng</a> \(\mathbf{u}_i\).</li> <li> <strong>Hằng số chuẩn hóa đo thể tích:</strong> \(\det \Sigma = \prod_i \lambda_i\), nên \(\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}\) là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho \(\sigma\).</li> <li> <strong>Số mũ là một khoảng cách.</strong> \(\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}\) là <strong>khoảng cách Mahalanobis</strong>: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).</li> </ul> <p><strong>Lấy mẫu (phép tái tham số hóa, reparameterization).</strong> Để rút \(\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)\), phân tích \(\Sigma = L L^\top\) (ví dụ bằng phân tích Cholesky), rút \(\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)\) rồi đặt \(\mathbf{x} = \boldsymbol\mu + L\mathbf{z}\). Mẫu này có đúng ma trận hiệp phương sai cần thiết: \(\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma\). Viết một mẫu dưới dạng một hàm tất định của các tham số cộng với một nhiễu cố định là điều cho phép <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> và <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a> lan truyền ngược (backpropagate) qua bước lấy mẫu.</p> <p><strong>Phân phối biên và phân phối có điều kiện vẫn là Gauss.</strong> Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của \(\boldsymbol\mu\) và \(\Sigma\)), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết \(X_1 = a\) cho ta</p> \[X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_{11}} (a - \mu_1),\; \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} \right).\] <p>Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc \(\Sigma_{12}/\Sigma_{11}\), chính là hệ số góc của <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">hồi quy</a>), còn phương sai giảm đi một lượng không phụ thuộc vào \(a\). Chính tính đóng này giúp bộ lọc Kalman và quá trình Gauss (Gaussian process) tính được ở dạng đóng.</p> <figure class="nb-fig"> <svg viewbox="0 0 440 300" width="440" role="img" aria-label="Các đường đồng mức hình elip của một phân phối Gauss 2 chiều với hiệp phương sai [[2,1],[1,2]]; hai điểm có cùng khoảng cách Euclid nhưng khoảng cách Mahalanobis khác nhau"> <line class="ax" x1="30" y1="150" x2="410" y2="150"></line> <line class="ax" x1="220" y1="10" x2="220" y2="290"></line> <text class="ts" x="402" y="164">x₁</text> <text class="ts" x="226" y="20">x₂</text> <ellipse class="c1 thin" cx="220" cy="150" rx="138.6" ry="80.0" transform="rotate(-45 220 150)"></ellipse> <ellipse class="c1 thick" cx="220" cy="150" rx="69.3" ry="40.0" transform="rotate(-45 220 150)"></ellipse> <line class="cm dash" x1="122.0" y1="248.0" x2="318.0" y2="52.0"></line> <line class="cm dash" x1="163.4" y1="93.4" x2="276.6" y2="206.6"></line> <text class="ts" x="322.0" y="56.0">λ = 3</text> <text class="ts" x="129.4" y="91.4">λ = 1</text> <circle class="c3 thin dash" cx="220" cy="150" r="56.6"></circle> <circle class="f2" cx="260" cy="110" r="5"></circle> <text class="t" x="269" y="114">A = (1, 1)</text> <circle class="f3" cx="260" cy="190" r="5"></circle> <text class="t" x="269" y="194">B = (1, −1)</text> <text class="ts" x="12" y="20">đường đồng mức ở khoảng cách Mahalanobis 1 và 2</text> <text class="ts" x="12" y="290">đường tròn xanh nét đứt: khoảng cách Euclid √2</text> </svg> <figcaption>Hình 2. Một phân phối Gauss 2 chiều với trung bình 0 và Σ = [[2, 1], [1, 2]]. Các đường đồng mức của nó là những elip nằm dọc theo các vector riêng của Σ: nửa bề rộng là √3 theo hướng (1, 1) (trị riêng 3) và 1 theo hướng (1, −1) (trị riêng 1). A và B cách tâm bằng nhau theo khoảng cách Euclid (√2), nhưng A nằm dọc trục dài: khoảng cách Mahalanobis của A là 0.82, so với 1.41 của B, nên A có mật độ xác suất cao gấp khoảng hai lần.</figcaption> </figure> <h3 id="a-2d-gaussian-by-hand"><span class="nb-sec-num">3.4.7.1</span> Tính tay một phân phối Gauss 2 chiều</h3> <p>Lấy phân phối Gauss trong Hình 2: trung bình \(\mathbf{0}\), ma trận hiệp phương sai \(\Sigma = \begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{pmatrix}\): mỗi tọa độ có phương sai 2, và hai tọa độ tương quan dương (hệ số tương quan \(1/2\)).</p> <ol> <li>Vector riêng: \(\Sigma (1, 1)^\top = (3, 3)^\top\) và \(\Sigma (1, -1)^\top = (1, -1)^\top\), nên \(\lambda = 3\) theo hướng \((1, 1)\) và \(\lambda = 1\) theo hướng \((1, -1)\). Kiểm tra: \(\det \Sigma = 4 - 1 = 3 = 3 \cdot 1\).</li> <li>Ma trận nghịch đảo: \(\Sigma^{-1} = \tfrac13 \begin{pmatrix} 2 &amp; -1 \\ -1 &amp; 2 \end{pmatrix}\).</li> <li>Điểm \(A = (1, 1)\): \(A^\top \Sigma^{-1} A = \tfrac13 (2 - 1 - 1 + 2) = \tfrac23\), khoảng cách Mahalanobis \(\approx 0.82\). Điểm \(B = (1, -1)\): \(\tfrac13 (2 + 1 + 1 + 2) = 2\), khoảng cách \(\approx 1.41\).</li> <li>Mật độ: \(p(\mathbf{x}) = e^{-q/2} / (2\pi\sqrt{3})\) với \(q\) là dạng toàn phương, nên \(p(A) \approx 0.0658\) và \(p(B) \approx 0.0338\), tỉ số là \(e^{2/3} \approx 1.95\). Cùng khoảng cách Euclid nhưng mật độ gấp đôi, vì \(A\) nằm dọc theo hướng mà dữ liệu biến thiên nhiều.</li> <li>Lấy điều kiện: nếu biết \(X_1 = 2\), thì \(X_2 \mid X_1 = 2 \sim \mathcal{N}\big(\tfrac12 \cdot 2,\ 2 - \tfrac12\big) = \mathcal{N}(1, 1.5)\). Nhờ tương quan, dự đoán của ta cho \(X_2\) dịch từ 0 sang 1 và phương sai của nó giảm từ 2 xuống 1.5.</li> </ol> <h3 id="checking-the-rules-on-real-measurements"><span class="nb-sec-num">3.4.7.2</span> Kiểm tra các quy tắc trên số đo thật</h3> <p>Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 khớp các phân phối Gauss với số đo của chim cánh cụt rồi đếm. Trong hai chiều, tỉ lệ điểm nằm trong khoảng cách Mahalanobis \(r\) phải là \(1 - e^{-r^2/2}\) (39%, 86% và 99% với \(r = 1, 2, 3\)), nhỏ hơn bộ 68–95–99.7 của một chiều vì có tới hai hướng để lệch ra xa.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba ô hình. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy"> <figcaption>Hình 3. Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%. (b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông. (c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không. <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption> </figure> <h2 id="gaussians-across-ml"><span class="nb-sec-num">3.4.8</span> Phân phối Gauss trong học máy</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Mô hình hỗn hợp Gauss và thuật toán EM</a> mô hình hóa dữ liệu bằng một tổng có trọng số của nhiều phân phối Gauss.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a> dùng tiên nghiệm Gauss cho mã ẩn (latent code) và phép tái tham số hóa \(\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a> thêm nhiễu Gauss từng bước một và học cách loại bỏ nó.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a>: trọng số thường được khởi tạo từ \(\mathcal{N}(0, \sigma^2)\) với \(\sigma^2 \propto 1/\text{fan-in}\).</li> <li> <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng MAP</a>: một tiên nghiệm Gauss trên trọng số cho ra chính quy hóa L2 (weight decay).</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: phần về phân phối chuẩn (và định lý giới hạn trung tâm).</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 6, mục 6.5 (Gaussian Distribution) — phân phối biên, phân phối có điều kiện, tổng và các phép biến đổi tuyến tính.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chương 3, mục 3.9.3 (Gaussian Distribution).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (chương 1) và phân tích biệt thức Gauss (Gaussian discriminant analysis).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a></li> <li><a href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a></li> <li><a href="/vi/notebooks/math/linear-algebra/distance-measures/">Các thước đo khoảng cách</a></li> <li><a href="/vi/notebooks/research/data-reliability/distribution-shift/">Dịch chuyển phân phối</a></li> <li><a href="/vi/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/ml/deep-learning/activation-functions/">Hàm kích hoạt</a></li> <li><a href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a></li> <li><a href="/vi/notebooks/ml/supervised/linear-regression/">Hồi quy tuyến tính</a></li> <li><a href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Lấy mẫu và Monte Carlo</a></li> <li><a href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Mô hình hỗn hợp Gauss và thuật toán EM</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy gradient</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a></li> <li><a href="/vi/notebooks/math/information-theory/mutual-information/">Thông tin tương hỗ</a></li> <li><a href="/vi/notebooks/ml/llms/evaluating-llms/">Đánh giá LLM</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/probability/bayes-theorem/"><span>← bài trước</span>Định lý Bayes</a> <a class="nb-next" href="/vi/notebooks/math/probability/maximum-likelihood/"><span>bài sau →</span>Ước lượng hợp lý cực đại và ước lượng MAP</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/probability/gaussian-distribution/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/probability/gaussian-distribution/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/probability/gaussian-distribution/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#math">Mathematics</a> / <a href="/vi/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ I.3.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Gaussian Distribution</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/probability/gaussian-distribution/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/probability/gaussian-distribution/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#probability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.1</span><a href="#a-bell-from-many-small-effects">Hình chuông từ nhiều tác động nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2</span><a href="#the-density-and-its-two-parameters">Hàm mật độ và hai tham số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.2.1</span><a href="#heights-by-hand">Tính tay với chiều cao</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.3</span><a href="#what-the-normalizing-constant-does">Hằng số chuẩn hóa làm gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.4</span><a href="#the-central-limit-theorem">Định lý giới hạn trung tâm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.5</span><a href="#maximum-entropy-the-least-committal-choice">Entropy cực đại: lựa chọn ít áp đặt nhất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.6</span><a href="#why-squared-error-comes-from-gaussians">Vì sao sai số bình phương đến từ phân phối Gauss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7</span><a href="#the-multivariate-gaussian">Phân phối Gauss nhiều chiều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7.1</span><a href="#a-2d-gaussian-by-hand">Tính tay một phân phối Gauss 2 chiều</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.4.7.2</span><a href="#checking-the-rules-on-real-measurements">Kiểm tra các quy tắc trên số đo thật</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.4.8</span><a href="#gaussians-across-ml">Phân phối Gauss trong học máy</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các mô hình diffusion. Giả định nhiễu Gauss cũng là lý do ngầm khiến hàm loss sai số bình phương xuất hiện ở khắp nơi.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">Linear Regression</a> · <a class="wikilink" href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></p> <h2 id="a-bell-from-many-small-effects"><span class="nb-sec-num">3.4.1</span> Hình chuông từ nhiều tác động nhỏ</h2> <p>Cộng thật nhiều tác động ngẫu nhiên nhỏ và độc lập với nhau, tổng thu được thường có dạng một đường cong hình chuông, bất kể từng tác động riêng lẻ trông ra sao (đó là <strong>định lý giới hạn trung tâm</strong>). Chiều cao, điểm thi hay nhiễu cảm biến đều là tổng của rất nhiều nguyên nhân nhỏ, nên chúng có phân phối xấp xỉ Gauss.</p> <p>Hình chuông được mô tả chỉ bằng hai con số: tâm của nó ở đâu (trung bình \(\mu\)) và nó rộng bao nhiêu (độ lệch chuẩn \(\sigma\)). Gần như toàn bộ xác suất nằm trong phạm vi 3 độ lệch chuẩn quanh tâm.</p> <h2 id="the-density-and-its-two-parameters"><span class="nb-sec-num">3.4.2</span> Hàm mật độ và hai tham số</h2> <p>Hàm mật độ của \(X \sim \mathcal{N}(\mu, \sigma^2)\) là</p> \[p(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left( -\frac{(x - \mu)^2}{2\sigma^2} \right).\] <ul> <li>\(\mathbb{E}[X] = \mu\) và \(\operatorname{Var}(X) = \sigma^2\).</li> <li>Số mũ là một <strong>khoảng cách bình phương</strong> tới giá trị trung bình, đo theo đơn vị \(\sigma\). Phép bình phương làm đường cong đối xứng và trơn ở đỉnh, còn hàm mũ làm nó giảm rất nhanh: tại \(2\sigma\), mật độ chỉ còn \(e^{-2} \approx 0.14\) so với đỉnh, tại \(3\sigma\) chỉ còn \(e^{-4.5} \approx 0.011\).</li> <li> <strong>Chuẩn hóa:</strong> \(Z = (X - \mu)/\sigma\) có phân phối chuẩn tắc \(\mathcal{N}(0, 1)\). <strong>Điểm z</strong> (z-score) cho biết “cách giá trị trung bình bao nhiêu σ”.</li> <li> <strong>Quy tắc 68–95–99.7:</strong> \(P(\lvert Z \rvert \le 1) \approx 68.3\%\), \(P(\lvert Z \rvert \le 2) \approx 95.4\%\), \(P(\lvert Z \rvert \le 3) \approx 99.7\%\).</li> <li> <strong>Đóng với phép cộng và phép nhân với số:</strong> nếu \(X \sim \mathcal{N}(\mu_1, \sigma_1^2)\) và \(Y \sim \mathcal{N}(\mu_2, \sigma_2^2)\) độc lập, thì \(aX + bY \sim \mathcal{N}(a\mu_1 + b\mu_2,\ a^2\sigma_1^2 + b^2\sigma_2^2)\). Trung bình và phương sai suy ra từ các quy tắc trong <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>; điều đặc biệt là kết quả vẫn đúng là một phân phối Gauss.</li> </ul> <figure class="nb-fig"> <div class="nb-widget" data-widget="gaussian" data-config='{"mu":0,"sigma":1}'></div> <figcaption>Thử xem: thay đổi μ thì cả hình chuông trượt đi mà không đổi hình dạng. Tăng gấp đôi σ thì đường cong rộng gấp đôi và thấp đi một nửa (đỉnh bằng 1/(σ√2π)), vì diện tích phải luôn bằng 1; các dải ±1σ và ±2σ vẫn chứa khoảng 68% và 95% diện tích (còn ±3σ, nằm ngoài phần được tô, chứa 99.7%).</figcaption> </figure> <p>Một cái bẫy ký hiệu: \(\mathcal{N}(0, 4)\) thường có nghĩa là phương sai bằng 4 (\(\sigma = 2\)), nhưng <code class="language-plaintext highlighter-rouge">torch.normal(mean, std)</code> và <code class="language-plaintext highlighter-rouge">np.random.normal(loc, scale)</code> lại nhận độ lệch chuẩn.</p> <h3 id="heights-by-hand"><span class="nb-sec-num">3.4.2.1</span> Tính tay với chiều cao</h3> <p>Chiều cao người trưởng thành trong một quần thể nào đó: \(\mu = 170\) cm, \(\sigma = 10\) cm.</p> <ol> <li>\(P(160 \le X \le 180)\): đây là \(\mu \pm 1\sigma\), nên khoảng <strong>68.3%</strong>.</li> <li>Một người cao 190 cm có điểm z là \((190 - 170)/10 = 2\). \(P(X &gt; 190) = (1 - 0.954)/2 \approx\) <strong>2.3%</strong> (chính xác là 2.28%).</li> <li>Mật độ ở đỉnh: \(p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399\) trên mỗi cm — khoảng 4% số người có chiều cao trong phạm vi ±0.5 cm quanh 170.</li> <li>Chiều cao trung bình của 25 người chọn ngẫu nhiên có phân phối \(\mathcal{N}(170, 10^2/25)\), tức \(\sigma = 2\) cm: trung bình của 25 người gần như luôn luôn (95%) nằm giữa 166 và 174 cm.</li> </ol> <h2 id="what-the-normalizing-constant-does"><span class="nb-sec-num">3.4.3</span> Hằng số chuẩn hóa làm gì</h2> <p>Toàn bộ hình dạng nằm ở hàm mũ. Thừa số phía trước \(1/\sqrt{2\pi\sigma^2}\) chỉ có một nhiệm vụ: làm cho tổng diện tích đúng bằng 1, để \(p\) là một hàm mật độ xác suất. Vậy \(\sqrt{2\pi}\) từ đâu ra? Gọi diện tích dưới hình chuông cơ bản là \(I = \int_{-\infty}^{\infty} e^{-x^2/2}\, dx\). Hàm này không có nguyên hàm biểu diễn được bằng các hàm sơ cấp, nhưng có một mẹo kinh điển: bình phương nó lên rồi chuyển sang tọa độ cực (\(x^2 + y^2 = r^2\), \(dx\,dy = r\,dr\,d\theta\)):</p> \[I^2 = \int\!\!\int e^{-(x^2 + y^2)/2}\, dx\, dy = \int_0^{2\pi}\!\! \int_0^\infty e^{-r^2/2}\, r\, dr\, d\theta\] \[= 2\pi \Big[ -e^{-r^2/2} \Big]_0^\infty = 2\pi \cdot 1 = 2\pi .\] <p>Vậy \(I = \sqrt{2\pi}\). Với một hình chuông tổng quát, đổi biến \(z = (x - \mu)/\sigma\), khi đó \(dx = \sigma\, dz\):</p> \[\int e^{-(x - \mu)^2 / (2\sigma^2)}\, dx = \sigma \int e^{-z^2/2}\, dz = \sigma\sqrt{2\pi} .\] <p>Kéo giãn đường cong theo chiều ngang \(\sigma\) lần thì diện tích của nó cũng nhân lên \(\sigma\) lần, nên chiều cao phải chia cho \(\sigma\). Đó là lý do một phân phối Gauss rộng hơn thì thấp hơn (xem widget ở trên).</p> <p>Hằng số này trở nên quan trọng trong học máy mỗi khi \(\sigma\) được <em>học</em>. Log-mật độ âm là</p> \[-\log p(x) = \frac{(x - \mu)^2}{2\sigma^2} + \log \sigma + \tfrac12 \log 2\pi .\] <p>Nếu không có số hạng \(\log \sigma\) (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho \(\sigma \to \infty\) và tuyên bố rằng điểm nào cũng ổn. Có số hạng này, một \(\sigma\) lớn sẽ bị phạt, và \(\sigma\) tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo \(\sigma\) bằng 0, ta được \(\sigma^2 = (x - \mu)^2\) với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.</p> <h2 id="the-central-limit-theorem"><span class="nb-sec-num">3.4.4</span> Định lý giới hạn trung tâm</h2> <p>Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi, một lý do liên quan đến <strong>tổng</strong>, lý do kia liên quan đến <strong>giả định</strong>. Lý do thứ nhất là <strong>định lý giới hạn trung tâm</strong> (central limit theorem, CLT). Cho \(X_1, \dots, X_n\) là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình \(\mu\) và phương sai hữu hạn \(\sigma^2\), và đặt \(S_n = X_1 + \dots + X_n\). Theo <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>, \(S_n\) có trung bình \(n\mu\) và phương sai \(n\sigma^2\); hai con số này là bắt buộc. CLT nói rằng <em>hình dạng</em> cũng bị ràng buộc: tổng đã chuẩn hóa</p> \[Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}}\] <p>tiến tới \(\mathcal{N}(0, 1)\) khi \(n\) tăng, bất kể phân phối của từng \(X_i\) là gì.</p> <p>Vì sao lại là hình chuông? Mỗi số hạng mới làm hình dạng mượt hơn (phân phối của một tổng là phiên bản đã bị làm mờ, tức tích chập, của phân phối cũ). Mọi đặc điểm riêng của phân phối ban đầu ngoài trung bình và phương sai, chẳng hạn độ lệch về một phía, đều bị xóa nhòa dần: ví dụ, độ bất đối xứng (skewness) của tổng giảm theo \(1/\sqrt{n}\). Cái còn lại là một hình dạng chỉ phụ thuộc vào trung bình và phương sai, và hình dạng đó chính là phân phối Gauss. Hình 1 cho thấy điều này xảy ra với xúc xắc.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 220" width="600" role="img" aria-label="Tổng của 1, 2 và 4 viên xúc xắc: biểu đồ cột chuyển từ dạng phẳng thành hình chuông khớp với đường cong Gauss"> <line class="ax" x1="20" y1="175" x2="190" y2="175"></line> <rect class="f1" x="20.8" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="49.1" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="77.5" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="105.8" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="134.1" y="89.3" width="26.7" height="85.7"></rect> <rect class="f1" x="162.5" y="89.3" width="26.7" height="85.7"></rect> <path class="c2 thick" d="M20.0,149.3 L23.5,146.0 L26.9,142.3 L30.4,138.4 L33.9,134.2 L37.3,129.8 L40.8,125.2 L44.3,120.3 L47.8,115.4 L51.2,110.2 L54.7,105.1 L58.2,99.8 L61.6,94.6 L65.1,89.5 L68.6,84.6 L72.0,79.8 L75.5,75.3 L79.0,71.1 L82.4,67.3 L85.9,63.9 L89.4,61.0 L92.9,58.6 L96.3,56.8 L99.8,55.6 L103.3,55.0 L106.7,55.0 L110.2,55.6 L113.7,56.8 L117.1,58.6 L120.6,61.0 L124.1,63.9 L127.6,67.3 L131.0,71.1 L134.5,75.3 L138.0,79.8 L141.4,84.6 L144.9,89.5 L148.4,94.6 L151.8,99.8 L155.3,105.1 L158.8,110.2 L162.2,115.4 L165.7,120.3 L169.2,125.2 L172.7,129.8 L176.1,134.2 L179.6,138.4 L183.1,142.3 L186.5,146.0 L190.0,149.3"></path> <text class="ts tc" x="34.2" y="189">1</text> <text class="ts tc" x="175.8" y="189">6</text> <text class="tb tc" x="105" y="24">1 xúc xắc</text> <text class="ts tc" x="105" y="207">kỳ vọng 3.5, phương sai 2.92</text> <line class="ax" x1="220" y1="175" x2="390" y2="175"></line> <rect class="f1" x="220.8" y="155.0" width="13.9" height="20.0"></rect> <rect class="f1" x="236.3" y="135.0" width="13.9" height="40.0"></rect> <rect class="f1" x="251.7" y="115.0" width="13.9" height="60.0"></rect> <rect class="f1" x="267.2" y="95.0" width="13.9" height="80.0"></rect> <rect class="f1" x="282.6" y="75.0" width="13.9" height="100.0"></rect> <rect class="f1" x="298.1" y="55.0" width="13.9" height="120.0"></rect> <rect class="f1" x="313.5" y="75.0" width="13.9" height="100.0"></rect> <rect class="f1" x="329.0" y="95.0" width="13.9" height="80.0"></rect> <rect class="f1" x="344.4" y="115.0" width="13.9" height="60.0"></rect> <rect class="f1" x="359.9" y="135.0" width="13.9" height="40.0"></rect> <rect class="f1" x="375.3" y="155.0" width="13.9" height="20.0"></rect> <path class="c2 thick" d="M220.0,166.1 L223.5,164.1 L226.9,161.6 L230.4,158.9 L233.9,155.6 L237.3,152.0 L240.8,147.9 L244.3,143.3 L247.8,138.3 L251.2,132.9 L254.7,127.0 L258.2,120.9 L261.6,114.4 L265.1,107.8 L268.6,101.1 L272.0,94.5 L275.5,88.0 L279.0,81.7 L282.4,75.9 L285.9,70.6 L289.4,66.0 L292.9,62.2 L296.3,59.2 L299.8,57.2 L303.3,56.2 L306.7,56.2 L310.2,57.2 L313.7,59.2 L317.1,62.2 L320.6,66.0 L324.1,70.6 L327.6,75.9 L331.0,81.7 L334.5,88.0 L338.0,94.5 L341.4,101.1 L344.9,107.8 L348.4,114.4 L351.8,120.9 L355.3,127.0 L358.8,132.9 L362.2,138.3 L365.7,143.3 L369.2,147.9 L372.7,152.0 L376.1,155.6 L379.6,158.9 L383.1,161.6 L386.5,164.1 L390.0,166.1"></path> <text class="ts tc" x="227.7" y="189">2</text> <text class="ts tc" x="305.0" y="189">7</text> <text class="ts tc" x="382.3" y="189">12</text> <text class="tb tc" x="305" y="24">tổng 2 xúc xắc</text> <text class="ts tc" x="305" y="207">kỳ vọng 7, phương sai 5.83</text> <line class="ax" x1="420" y1="175" x2="590" y2="175"></line> <rect class="f1" x="420.8" y="174.2" width="6.5" height="0.8"></rect> <rect class="f1" x="428.9" y="171.8" width="6.5" height="3.2"></rect> <rect class="f1" x="437.0" y="167.1" width="6.5" height="7.9"></rect> <rect class="f1" x="445.1" y="159.1" width="6.5" height="15.9"></rect> <rect class="f1" x="453.2" y="147.2" width="6.5" height="27.8"></rect> <rect class="f1" x="461.3" y="130.5" width="6.5" height="44.5"></rect> <rect class="f1" x="469.4" y="111.5" width="6.5" height="63.5"></rect> <rect class="f1" x="477.5" y="92.4" width="6.5" height="82.6"></rect> <rect class="f1" x="485.6" y="75.7" width="6.5" height="99.3"></rect> <rect class="f1" x="493.7" y="63.8" width="6.5" height="111.2"></rect> <rect class="f1" x="501.8" y="59.0" width="6.5" height="116.0"></rect> <rect class="f1" x="509.8" y="63.8" width="6.5" height="111.2"></rect> <rect class="f1" x="517.9" y="75.7" width="6.5" height="99.3"></rect> <rect class="f1" x="526.0" y="92.4" width="6.5" height="82.6"></rect> <rect class="f1" x="534.1" y="111.5" width="6.5" height="63.5"></rect> <rect class="f1" x="542.2" y="130.5" width="6.5" height="44.5"></rect> <rect class="f1" x="550.3" y="147.2" width="6.5" height="27.8"></rect> <rect class="f1" x="558.4" y="159.1" width="6.5" height="15.9"></rect> <rect class="f1" x="566.5" y="167.1" width="6.5" height="7.9"></rect> <rect class="f1" x="574.6" y="171.8" width="6.5" height="3.2"></rect> <rect class="f1" x="582.7" y="174.2" width="6.5" height="0.8"></rect> <path class="c2 thick" d="M420.0,173.9 L423.5,173.4 L426.9,172.8 L430.4,171.8 L433.9,170.6 L437.3,169.0 L440.8,166.9 L444.3,164.2 L447.8,160.9 L451.2,156.9 L454.7,152.0 L458.2,146.4 L461.6,139.9 L465.1,132.5 L468.6,124.5 L472.0,115.9 L475.5,106.9 L479.0,97.8 L482.4,88.8 L485.9,80.2 L489.4,72.5 L492.9,65.8 L496.3,60.5 L499.8,56.9 L503.3,55.0 L506.7,55.0 L510.2,56.9 L513.7,60.5 L517.1,65.8 L520.6,72.5 L524.1,80.2 L527.6,88.8 L531.0,97.8 L534.5,106.9 L538.0,115.9 L541.4,124.5 L544.9,132.5 L548.4,139.9 L551.8,146.4 L555.3,152.0 L558.8,156.9 L562.2,160.9 L565.7,164.2 L569.2,166.9 L572.7,169.0 L576.1,170.6 L579.6,171.8 L583.1,172.8 L586.5,173.4 L590.0,173.9"></path> <text class="ts tc" x="424.0" y="189">4</text> <text class="ts tc" x="505.0" y="189">14</text> <text class="ts tc" x="586.0" y="189">24</text> <text class="tb tc" x="505" y="24">tổng 4 xúc xắc</text> <text class="ts tc" x="505" y="207">kỳ vọng 14, phương sai 11.67</text> </svg> <figcaption>Hình 1. Định lý giới hạn trung tâm với xúc xắc. Một viên xúc xắc cho phân phối phẳng, tổng hai viên cho hình tam giác, và tổng bốn viên đã gần với phân phối Gauss có cùng trung bình và phương sai (đường cong màu cam). Trung bình và phương sai chỉ việc cộng lại (mỗi viên 3.5 và 35/12 ≈ 2.92); chỉ có hình dạng thay đổi, và nó trở thành hình chuông.</figcaption> </figure> <p>Trong học máy, đây là lý do gradient của một mini-batch (trung bình của nhiều gradient trên từng mẫu) có nhiễu xấp xỉ Gauss, và vì sao giá trị trước activation \(\sum_i w_i x_i\) của một lớp rộng lúc khởi tạo ngẫu nhiên gần với phân phối Gauss. CLT cần tính độc lập (hoặc phụ thuộc yếu) và phương sai hữu hạn; với các biến có đuôi nặng (heavy-tailed), sự hội tụ diễn ra chậm hoặc không xảy ra.</p> <p>Tuy vậy, không phải cái gì cũng có phân phối Gauss. Dữ liệu đuôi nặng (thu nhập, chuẩn của gradient, các giá trị activation ngoại lai trong LLM) sinh ra nhiều giá trị cực đoan hơn hẳn so với quy tắc 99.7%, và khi đó một hàm loss bình phương sẽ rất nhạy với các điểm ngoại lai này.</p> <h2 id="maximum-entropy-the-least-committal-choice"><span class="nb-sec-num">3.4.5</span> Entropy cực đại: lựa chọn ít áp đặt nhất</h2> <p>Lý do thứ hai liên quan đến giả định. Giả sử điều duy nhất bạn biết về một đại lượng là trung bình và phương sai của nó. Bạn nên giả định phân phối nào? Phân phối thêm vào ít cấu trúc nhất, tức phân phối bất định nhất, phân phối có <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> lớn nhất. Đó chính là phân phối Gauss. Chứng minh chỉ mất ba dòng, dùng KL divergence trong <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a>, vốn không bao giờ âm. Cho \(p\) là một hàm mật độ bất kỳ có trung bình \(\mu\) và phương sai \(\sigma^2\), và \(g = \mathcal{N}(\mu, \sigma^2)\). Khi đó</p> \[0 \le \mathrm{KL}(p \,\Vert\, g) = \int p \log p \, dx - \int p \log g \, dx = -h(p) + \mathbb{E}_p[-\log g(X)] ,\] <p>trong đó \(h(p) = -\int p \log p\, dx\) là entropy (vi phân). Giờ dùng công thức của \(-\log g\) từ mục về hằng số chuẩn hóa:</p> \[\mathbb{E}_p[-\log g(X)] = \frac{\mathbb{E}_p[(X - \mu)^2]}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 + \tfrac12 \log(2\pi\sigma^2) = \tfrac12 \log(2\pi e \sigma^2) .\] <p>Đại lượng này chỉ phụ thuộc vào phương sai, nên nó như nhau với \(p\) và với chính \(g\), và trong trường hợp sau nó bằng \(h(g)\). Do đó \(h(p) \le h(g) = \tfrac12 \log(2\pi e\sigma^2)\), dấu bằng chỉ xảy ra khi \(p = g\). Vì vậy, chọn mô hình nhiễu Gauss là lựa chọn ít áp đặt nhất khi bạn đã cố định mức nhiễu, và đó là một lý lẽ chính đáng cho việc dùng hàm loss sai số bình phương.</p> <h2 id="why-squared-error-comes-from-gaussians"><span class="nb-sec-num">3.4.6</span> Vì sao sai số bình phương đến từ phân phối Gauss</h2> <p>Giả sử \(y = f(\mathbf{x}) + \varepsilon\) với \(\varepsilon \sim \mathcal{N}(0, \sigma^2)\). Log-mật độ âm của một quan sát là</p> \[-\log p(y \mid \mathbf{x}) = \frac{(y - f(\mathbf{x}))^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).\] <p>Số hạng thứ hai không phụ thuộc vào \(f\), nên cực đại hóa likelihood cũng chính là cực tiểu hóa sai số bình phương. Ta vừa suy ra được hàm loss của <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">Linear Regression</a>. Bài <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a> trình bày chứng minh đầy đủ, kể cả cách ước lượng \(\sigma\).</p> <h2 id="the-multivariate-gaussian"><span class="nb-sec-num">3.4.7</span> Phân phối Gauss nhiều chiều</h2> <p>Với một vector \(\mathbf{x} \in \mathbb{R}^d\) có trung bình \(\boldsymbol\mu\) và ma trận hiệp phương sai \(\Sigma\):</p> \[p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) \right).\] <p>Hãy hiểu công thức này bằng cách xây dựng nó từng bước.</p> <p><strong>Các tọa độ độc lập.</strong> Nếu các \(x_i\) độc lập với phương sai \(\sigma_i^2\), hàm mật độ đồng thời là tích của \(d\) hình chuông một chiều. Các số mũ cộng lại thành \(-\tfrac12 \sum_i (x_i - \mu_i)^2/\sigma_i^2\), và các hằng số nhân lại thành \(\prod_i \sigma_i \sqrt{2\pi}\). Đó đúng là công thức ở trên với ma trận đường chéo \(\Sigma = \operatorname{diag}(\sigma_1^2, \dots, \sigma_d^2)\).</p> <p><strong>Mọi ma trận hiệp phương sai đều là một ma trận đường chéo đã xoay.</strong> Ma trận hiệp phương sai là đối xứng nửa xác định dương (xem <a class="wikilink" href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a>), nên nó có phân tích trị riêng \(\Sigma = U \Lambda U^\top\) với các vector riêng trực chuẩn \(\mathbf{u}_i\) (các cột của \(U\)) và các trị riêng \(\lambda_i \ge 0\). Giả sử \(\Sigma\) khả nghịch (\(\lambda_i &gt; 0\)). Đo \(\mathbf{x}\) trong hệ tọa độ của các vector riêng, \(y_i = \mathbf{u}_i^\top (\mathbf{x} - \boldsymbol\mu)\). Vì \(\Sigma^{-1} = U \Lambda^{-1} U^\top\),</p> \[(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) = \mathbf{y}^\top \Lambda^{-1} \mathbf{y} = \sum_{i=1}^{d} \frac{y_i^2}{\lambda_i} .\] <p>Trong hệ tọa độ này, phân phối Gauss là tích của các phân phối Gauss một chiều độc lập với phương sai \(\lambda_i\). Vậy mọi phân phối Gauss nhiều chiều đều là một phân phối Gauss có các trục thẳng hàng với hệ trục tọa độ, rồi được xoay bởi \(U\). Các hệ quả:</p> <ul> <li> <strong>Đường đồng mức là elip</strong> (elipxoit khi nhiều chiều hơn): \(\sum_i y_i^2 / \lambda_i = r^2\) có các bán trục \(r\sqrt{\lambda_i}\) dọc theo các <a class="wikilink" href="/vi/notebooks/math/linear-algebra/eigenvalues/">vector riêng</a> \(\mathbf{u}_i\).</li> <li> <strong>Hằng số chuẩn hóa đo thể tích:</strong> \(\det \Sigma = \prod_i \lambda_i\), nên \(\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}\) là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho \(\sigma\).</li> <li> <strong>Số mũ là một khoảng cách.</strong> \(\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}\) là <strong>khoảng cách Mahalanobis</strong>: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).</li> </ul> <p><strong>Lấy mẫu (phép tái tham số hóa, reparameterization).</strong> Để rút \(\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)\), phân tích \(\Sigma = L L^\top\) (ví dụ bằng phân tích Cholesky), rút \(\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)\) rồi đặt \(\mathbf{x} = \boldsymbol\mu + L\mathbf{z}\). Mẫu này có đúng ma trận hiệp phương sai cần thiết: \(\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma\). Viết một mẫu dưới dạng một hàm tất định của các tham số cộng với một nhiễu cố định là điều cho phép <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> và <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> lan truyền ngược (backpropagate) qua bước lấy mẫu.</p> <p><strong>Phân phối biên và phân phối có điều kiện vẫn là Gauss.</strong> Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của \(\boldsymbol\mu\) và \(\Sigma\)), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết \(X_1 = a\) cho ta</p> \[X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_{11}} (a - \mu_1),\; \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} \right).\] <p>Trung bình dịch chuyển dọc theo một đường thẳng (hệ số góc \(\Sigma_{12}/\Sigma_{11}\), chính là hệ số góc của <a class="wikilink" href="/vi/notebooks/ml/supervised/linear-regression/">hồi quy</a>), còn phương sai giảm đi một lượng không phụ thuộc vào \(a\). Chính tính đóng này giúp bộ lọc Kalman và quá trình Gauss (Gaussian process) tính được ở dạng đóng.</p> <figure class="nb-fig"> <svg viewbox="0 0 440 300" width="440" role="img" aria-label="Các đường đồng mức hình elip của một phân phối Gauss 2 chiều với hiệp phương sai [[2,1],[1,2]]; hai điểm có cùng khoảng cách Euclid nhưng khoảng cách Mahalanobis khác nhau"> <line class="ax" x1="30" y1="150" x2="410" y2="150"></line> <line class="ax" x1="220" y1="10" x2="220" y2="290"></line> <text class="ts" x="402" y="164">x₁</text> <text class="ts" x="226" y="20">x₂</text> <ellipse class="c1 thin" cx="220" cy="150" rx="138.6" ry="80.0" transform="rotate(-45 220 150)"></ellipse> <ellipse class="c1 thick" cx="220" cy="150" rx="69.3" ry="40.0" transform="rotate(-45 220 150)"></ellipse> <line class="cm dash" x1="122.0" y1="248.0" x2="318.0" y2="52.0"></line> <line class="cm dash" x1="163.4" y1="93.4" x2="276.6" y2="206.6"></line> <text class="ts" x="322.0" y="56.0">λ = 3</text> <text class="ts" x="129.4" y="91.4">λ = 1</text> <circle class="c3 thin dash" cx="220" cy="150" r="56.6"></circle> <circle class="f2" cx="260" cy="110" r="5"></circle> <text class="t" x="269" y="114">A = (1, 1)</text> <circle class="f3" cx="260" cy="190" r="5"></circle> <text class="t" x="269" y="194">B = (1, −1)</text> <text class="ts" x="12" y="20">đường đồng mức ở khoảng cách Mahalanobis 1 và 2</text> <text class="ts" x="12" y="290">đường tròn xanh nét đứt: khoảng cách Euclid √2</text> </svg> <figcaption>Hình 2. Một phân phối Gauss 2 chiều với trung bình 0 và Σ = [[2, 1], [1, 2]]. Các đường đồng mức của nó là những elip nằm dọc theo các vector riêng của Σ: nửa bề rộng là √3 theo hướng (1, 1) (trị riêng 3) và 1 theo hướng (1, −1) (trị riêng 1). A và B cách tâm bằng nhau theo khoảng cách Euclid (√2), nhưng A nằm dọc trục dài: khoảng cách Mahalanobis của A là 0.82, so với 1.41 của B, nên A có mật độ xác suất cao gấp khoảng hai lần.</figcaption> </figure> <h3 id="a-2d-gaussian-by-hand"><span class="nb-sec-num">3.4.7.1</span> Tính tay một phân phối Gauss 2 chiều</h3> <p>Lấy phân phối Gauss trong Hình 2: trung bình \(\mathbf{0}\), ma trận hiệp phương sai \(\Sigma = \begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{pmatrix}\): mỗi tọa độ có phương sai 2, và hai tọa độ tương quan dương (hệ số tương quan \(1/2\)).</p> <ol> <li>Vector riêng: \(\Sigma (1, 1)^\top = (3, 3)^\top\) và \(\Sigma (1, -1)^\top = (1, -1)^\top\), nên \(\lambda = 3\) theo hướng \((1, 1)\) và \(\lambda = 1\) theo hướng \((1, -1)\). Kiểm tra: \(\det \Sigma = 4 - 1 = 3 = 3 \cdot 1\).</li> <li>Ma trận nghịch đảo: \(\Sigma^{-1} = \tfrac13 \begin{pmatrix} 2 &amp; -1 \\ -1 &amp; 2 \end{pmatrix}\).</li> <li>Điểm \(A = (1, 1)\): \(A^\top \Sigma^{-1} A = \tfrac13 (2 - 1 - 1 + 2) = \tfrac23\), khoảng cách Mahalanobis \(\approx 0.82\). Điểm \(B = (1, -1)\): \(\tfrac13 (2 + 1 + 1 + 2) = 2\), khoảng cách \(\approx 1.41\).</li> <li>Mật độ: \(p(\mathbf{x}) = e^{-q/2} / (2\pi\sqrt{3})\) với \(q\) là dạng toàn phương, nên \(p(A) \approx 0.0658\) và \(p(B) \approx 0.0338\), tỉ số là \(e^{2/3} \approx 1.95\). Cùng khoảng cách Euclid nhưng mật độ gấp đôi, vì \(A\) nằm dọc theo hướng mà dữ liệu biến thiên nhiều.</li> <li>Lấy điều kiện: nếu biết \(X_1 = 2\), thì \(X_2 \mid X_1 = 2 \sim \mathcal{N}\big(\tfrac12 \cdot 2,\ 2 - \tfrac12\big) = \mathcal{N}(1, 1.5)\). Nhờ tương quan, dự đoán của ta cho \(X_2\) dịch từ 0 sang 1 và phương sai của nó giảm từ 2 xuống 1.5.</li> </ol> <h3 id="checking-the-rules-on-real-measurements"><span class="nb-sec-num">3.4.7.2</span> Kiểm tra các quy tắc trên số đo thật</h3> <p>Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 khớp các phân phối Gauss với số đo của chim cánh cụt rồi đếm. Trong hai chiều, tỉ lệ điểm nằm trong khoảng cách Mahalanobis \(r\) phải là \(1 - e^{-r^2/2}\) (39%, 86% và 99% với \(r = 1, 2, 3\)), nhỏ hơn bộ 68–95–99.7 của một chiều vì có tới hai hướng để lệch ra xa.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba ô hình. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy"> <figcaption>Hình 3. Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%. (b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông. (c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không. <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption> </figure> <h2 id="gaussians-across-ml"><span class="nb-sec-num">3.4.8</span> Phân phối Gauss trong học máy</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a> mô hình hóa dữ liệu bằng một tổng có trọng số của nhiều phân phối Gauss.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> dùng tiên nghiệm Gauss cho mã ẩn (latent code) và phép tái tham số hóa \(\mathbf{z} = \boldsymbol\mu + \sigma \boldsymbol\varepsilon\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> thêm nhiễu Gauss từng bước một và học cách loại bỏ nó.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>: trọng số thường được khởi tạo từ \(\mathcal{N}(0, \sigma^2)\) với \(\sigma^2 \propto 1/\text{fan-in}\).</li> <li> <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng MAP</a>: một tiên nghiệm Gauss trên trọng số cho ra chính quy hóa L2 (weight decay).</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: phần về phân phối chuẩn (và định lý giới hạn trung tâm).</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 6, mục 6.5 (Gaussian Distribution) — phân phối biên, phân phối có điều kiện, tổng và các phép biến đổi tuyến tính.</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chương 3, mục 3.9.3 (Gaussian Distribution).</li> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229</a>: bộ bài giảng chính, phần diễn giải xác suất của bình phương tối thiểu (chương 1) và phân tích biệt thức Gauss (Gaussian discriminant analysis).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/deep-learning/activation-functions/">Activation Functions</a></li> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/vi/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/vi/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a></li> <li><a href="/vi/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/vi/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a></li> <li><a href="/vi/notebooks/ml/supervised/linear-regression/">Linear Regression</a></li> <li><a href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/vi/notebooks/math/information-theory/mutual-information/">Mutual Information</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a></li> <li><a href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/probability/bayes-theorem/"><span>← bài trước</span>Bayes' Theorem</a> <a class="nb-next" href="/vi/notebooks/math/probability/maximum-likelihood/"><span>bài sau →</span>Maximum Likelihood and MAP Estimation</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

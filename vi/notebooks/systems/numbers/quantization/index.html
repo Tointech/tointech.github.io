@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Lượng tử hóa · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Lượng tử hóa · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Lượng tử hóa · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Quantization · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Quantization · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Quantization · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Lượng tử hóa",
+        "headline": "Quantization",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/numbers/quantization/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/numbers/quantization/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#systems">Hệ thống</a> / <a href="/vi/notebooks/#systems/numbers">Số và độ chính xác</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ III.1.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Lượng tử hóa</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/numbers/quantization/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/numbers/quantization/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.1</span><a href="#rounding-onto-a-ruler-with-few-marks">Làm tròn lên một cây thước có ít vạch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2</span><a href="#scale-and-zero-point">Scale và zero-point</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.1</span><a href="#symmetric-absmax-quantization">Lượng tử hóa đối xứng (absmax)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.2</span><a href="#int8-absmax-on-four-weights-by-hand">Tính tay int8 absmax cho bốn trọng số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.3</span><a href="#asymmetric-quantization-when-the-range-is-lopsided">Lượng tử hóa bất đối xứng: khi khoảng giá trị bị lệch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.3</span><a href="#how-large-is-the-error">Sai số lớn đến đâu?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.4</span><a href="#granularity-per-tensor-per-channel-per-group">Độ mịn: theo tensor, theo kênh, theo nhóm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.5</span><a href="#weight-only-versus-weights-and-activations">Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.6</span><a href="#why-outliers-hurt-and-the-fixes">Vì sao outlier gây hại, và cách khắc phục</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.7</span><a href="#a-7b-model-in-16-8-and-4-bits">Một mô hình 7B ở 16, 8 và 4 bit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.8</span><a href="#post-training-quantization-or-quantization-aware-training">Lượng tử hóa sau huấn luyện hay huấn luyện có tính đến lượng tử hóa</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Khi một mô hình ngôn ngữ sinh văn bản từng token một, GPU dành phần lớn thời gian để <em>đọc trọng số từ bộ nhớ</em>, chứ không phải để nhân. Lưu trọng số bằng 8 hoặc 4 bit thay vì 16 bit sẽ giảm lượng dữ liệu phải đọc và dung lượng bộ nhớ đi 2–4 lần: một mô hình 70B giảm từ khoảng 140 GB ở bf16 xuống khoảng 36 GB ở 4 bit, đủ nhỏ để chạy trên một GPU 80 GB. Lượng tử hóa (quantization) chính là cách phần lớn các mô hình mở thực sự được phục vụ (serve) và chạy được trên laptop.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/systems/numbers/floating-point/">Số dấu phẩy động</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Mô hình ngôn ngữ</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/memory-hierarchy/">Phân cấp bộ nhớ và băng thông</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">Cường độ số học và mô hình Roofline</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/inference-serving/">Phục vụ suy luận (Inference Serving)</a></p> <h2 id="rounding-onto-a-ruler-with-few-marks"><span class="nb-sec-num">1.4.1</span> Làm tròn lên một cây thước có ít vạch</h2> <p>Lượng tử hóa là <strong>làm tròn lên một cây thước có ít vạch</strong>. Thước int8 có 256 vạch, int4 chỉ có 16. Bạn chọn vị trí đặt thước (tỉ lệ của nó, và có thể thêm một độ dời) sao cho nó phủ được các giá trị bạn quan tâm, rồi đưa mỗi số về vạch gần nhất. Thứ được lưu là số nguyên nhỏ đó, cộng với một hệ số tỉ lệ dùng chung cho cả tensor, cả hàng hoặc cả nhóm.</p> <p>Trọng số của mạng nơ-ron phần lớn nhỏ và phân bố hình chuông, nên một cây thước đặt khéo sẽ mất rất ít thông tin. Kẻ thù là <strong>giá trị ngoại lai (outlier)</strong>: chỉ một giá trị rất lớn cũng kéo giãn cây thước đến mức mọi giá trị bình thường dồn vào cùng vài vạch (hãy thử công tắc outlier trong widget bên dưới).</p> <h2 id="scale-and-zero-point"><span class="nb-sec-num">1.4.2</span> Scale và zero-point</h2> <p>Công thức tổng quát ánh xạ một số thực \(x\) thành một số nguyên \(b\) bit \(q\), dùng một <strong>hệ số tỉ lệ (scale)</strong> \(s &gt; 0\) (độ rộng, tính theo số thực, của một nấc trên thước) và một <strong>zero-point</strong> nguyên \(z\) (số nguyên đại diện cho số thực 0):</p> \[q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .\] <p>Đọc từ trái sang phải: chia cho độ rộng một nấc để đếm số nấc, làm tròn thành số nấc nguyên, dịch đi \(z\), rồi cắt về các số nguyên vừa với \(b\) bit. Giải lượng tử (dequantize) thì làm ngược lại phép dịch và phép chia. Chỉ có bước làm tròn và bước cắt là làm mất thông tin.</p> <h3 id="symmetric-absmax-quantization"><span class="nb-sec-num">1.4.2.1</span> Lượng tử hóa đối xứng (absmax)</h3> <p>Nếu các giá trị xếp gần như cân đối quanh 0, như trọng số chẳng hạn, ta đặt \(z = 0\) và làm cây thước đối xứng. Giá trị có độ lớn lớn nhất phải rơi vào mức cuối cùng \(2^{b-1} - 1\), nên</p> \[s = \frac{\max_i \lvert x_i \rvert}{2^{b-1} - 1} ,\] <p>và int8 dùng các mức \(-127 \dots 127\), int4 dùng \(-7 \dots 7\). (Mức thừa ra \(-128\) hay \(-8\) được bỏ trống, để lưới đối xứng và 0 nằm đúng chính giữa.) Đây là cách làm trong ví dụ và trong widget bên dưới.</p> <h3 id="int8-absmax-on-four-weights-by-hand"><span class="nb-sec-num">1.4.2.2</span> Tính tay int8 absmax cho bốn trọng số</h3> <p>Lấy bốn trọng số \(x = (0.513,\ -1.309,\ 0.047,\ 2.54)\):</p> <ol> <li>Hệ số tỉ lệ: \(s = 2.54 / 127 = 0.02\).</li> <li>Chia và làm tròn: \(x/s = (25.65,\ -65.45,\ 2.35,\ 127) \to q = (26,\ -65,\ 2,\ 127)\), lưu dưới dạng int8.</li> <li>Giải lượng tử: \(\hat{x} = s\,q = (0.52,\ -1.30,\ 0.04,\ 2.54)\).</li> <li>Sai số \(x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)\), tất cả đều nằm trong \(s/2 = 0.01\).</li> </ol> <figure class="nb-fig"> <div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div> <figcaption>Thử xem: một vector trọng số phân bố hình chuông được lượng tử hóa với tỉ lệ absmax đối xứng. Giảm số bit từ 8 xuống 2 và quan sát các mức thưa dần, sai số bình phương trung bình tăng lên: mỗi bit bớt đi làm số mức giảm khoảng một nửa. Sau đó bật outlier: hệ số tỉ lệ giãn ra để chứa nó, và các trọng số bình thường dồn hết vào vài mức quanh 0.</figcaption> </figure> <h3 id="asymmetric-quantization-when-the-range-is-lopsided"><span class="nb-sec-num">1.4.2.3</span> Lượng tử hóa bất đối xứng: khi khoảng giá trị bị lệch</h3> <p>Tỉ lệ đối xứng sẽ lãng phí các mức khi giá trị không cân đối quanh 0. Giả sử một tensor nằm trong khoảng \([-0.3,\ 1.0]\), như các activation phần lớn dương sau một hàm phi tuyến chẳng hạn. Absmax int8 cho \(s = 1.0/127 = 0.00787\), và các giá trị chỉ dùng các mức từ \(-38\) tới \(127\): khoảng 35% cây thước không bao giờ được dùng đến.</p> <p>Lượng tử hóa bất đối xứng thì khớp cây thước vào \([x_{\min}, x_{\max}]\). Với các mức không dấu \(0 \dots 2^b - 1\):</p> \[s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \qquad z = \mathrm{round}\!\left(-\frac{x_{\min}}{s}\right) .\] <p>Với ví dụ trên: \(s = 1.3/255 = 0.00510\) (nấc mịn hơn 1.54 lần) và \(z = \mathrm{round}(58.85) = 59\). Kiểm tra hai đầu: \(-0.3 \mapsto -59 + 59 = 0\) và \(1.0 \mapsto 196 + 59 = 255\).</p> <p>Zero-point được cố ý chọn là một <em>số nguyên</em>: khi đó số thực 0 ánh xạ thành \(q = z\) và quay lại đúng bằng 0. Số 0 xuất hiện ở khắp nơi (padding, đầu ra của ReLU, các phần tử bị che), và chúng không được phép biến thành những giá trị nhỏ khác 0.</p> <p>Cái giá phải trả là thêm phép tính. Trong một tích vô hướng, \(\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)\) khai triển thành tích các số nguyên cộng thêm các số hạng chéo chứa \(z\). Vì vậy trong thực tế, trọng số thường dùng dạng đối xứng và chỉ activation đôi khi mới có zero-point.</p> <h2 id="how-large-is-the-error"><span class="nb-sec-num">1.4.3</span> Sai số lớn đến đâu?</h2> <p>Bên trong khoảng giá trị, phép làm tròn dời mỗi giá trị đi nhiều nhất nửa nấc: \(\lvert x - \hat{x} \rvert \le s/2\). Nếu sai số làm tròn trải đều trên \([-s/2, s/2]\), bình phương trung bình của nó là</p> \[\mathbb{E}\big[(x - \hat x)^2\big] = \frac{1}{s} \int_{-s/2}^{s/2} e^2 \, de = \frac{s^2}{12} .\] <p>Mỗi bit thêm vào làm số mức tăng gấp đôi, \(s\) giảm một nửa và sai số bình phương trung bình giảm 4 lần. Đi từ int8 xuống int4 làm nấc lớn lên \(127/7 \approx 18\) lần, tức sai số bình phương trung bình lớn lên khoảng 330 lần. Còn các giá trị nằm ngoài khoảng thì bị cắt, và sai số của chúng có thể lớn hơn nhiều. Chọn khoảng giá trị là một sự đánh đổi giữa sai số làm tròn (khoảng rộng) và sai số cắt (khoảng hẹp); các phương pháp hiệu chuẩn (calibration) chọn khoảng này dựa trên dữ liệu mẫu.</p> <p>Lưới số nguyên có các mức cách đều nhau. Lựa chọn khác là fp8 (E4M3) và các định dạng số thực 4 bit: các mức của chúng cách nhau theo thang log, giống mọi <a class="wikilink" href="/vi/notebooks/systems/numbers/floating-point/">số dấu phẩy động</a>, dày đặc gần 0, nơi phần lớn trọng số nằm, và thưa ở hai đuôi.</p> <h2 id="granularity-per-tensor-per-channel-per-group"><span class="nb-sec-num">1.4.4</span> Độ mịn: theo tensor, theo kênh, theo nhóm</h2> <p>Nấc \(s\) được quyết định bởi giá trị lớn nhất dùng chung nó, nên càng ít giá trị dùng chung một hệ số tỉ lệ thì nấc càng nhỏ. Nhưng càng nhiều hệ số tỉ lệ thì càng tốn bộ nhớ và phép tính. Các lựa chọn cho một ma trận trọng số \(W\) với \(y_j = \sum_i W_{ji} x_i\):</p> <p><strong>Theo tensor (per-tensor):</strong> một hệ số tỉ lệ cho cả ma trận. Rẻ nhất, kém chính xác nhất.</p> <p><strong>Theo kênh đầu ra (per-output-channel):</strong> một hệ số \(s_j\) cho mỗi hàng. Cách này gần như miễn phí, vì hệ số tỉ lệ đưa được ra ngoài tổng:</p> \[y_j \approx \sum_i s_j\, q_{ji}\, x_i = s_j \sum_i q_{ji}\, x_i .\] <p>Tức là chỉ một phép nhân cho mỗi đầu ra, sau khi tính tích vô hướng. Một hệ số tỉ lệ cho mỗi kênh <em>đầu vào</em> thì không đưa ra ngoài được như vậy, vì mỗi số hạng trong tổng sẽ có hệ số riêng.</p> <p><strong>Theo nhóm (per-group):</strong> một hệ số tỉ lệ cho mỗi khối, ví dụ 128 trọng số liên tiếp trên một hàng. Hệ số tỉ lệ thay đổi ngay trong tổng, nên kernel phải nhân tổng riêng phần của từng nhóm với hệ số của nhóm đó (hoặc giải lượng tử trọng số sang bf16 trước). Đây là chuẩn cho 4 bit, vì ở 4 bit hệ số theo kênh làm mất quá nhiều. Một hệ số fp16 cho mỗi 128 trọng số tốn thêm \(16/128 = 0.125\) bit cho mỗi trọng số.</p> <h2 id="weight-only-versus-weights-and-activations"><span class="nb-sec-num">1.4.5</span> Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation</h2> <p><strong>Chỉ trọng số (weight-only)</strong> (ví dụ W4A16: trọng số int4, activation bf16). Trọng số được giải lượng tử sang bf16 ngay trên chip, ngay trước phép matmul, và matmul chạy bằng bf16. Số FLOP không giảm, nhưng số byte phải đọc từ HBM giảm 4 lần. Đó chính là điều giúp ích cho bước giải mã (decoding) bị giới hạn bởi bộ nhớ (memory-bound) khi batch nhỏ (<a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">mô hình roofline</a>); khi batch lớn, việc giải lượng tử trở thành gánh nặng thêm và lợi ích mờ dần.</p> <p><strong>Cả trọng số lẫn activation</strong> (W8A8, int8 hoặc fp8). Với hệ số tỉ lệ theo kênh \(s_j\) cho trọng số và hệ số tỉ lệ theo token \(s_t\) cho activation, cả hai hệ số đều đưa ra ngoài được:</p> \[y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .\] <p>Tổng ở đây là một tích vô hướng thuần số nguyên, cộng dồn bằng int32 trên các <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Core</a> số nguyên với tốc độ khoảng gấp đôi bf16, rồi nhân lại tỉ lệ một lần. Cách này có lợi cho các công việc bị giới hạn bởi tính toán (compute-bound) như prefill và phục vụ với batch lớn. Phần khó là activation, vì có outlier (mục tiếp theo).</p> <h2 id="why-outliers-hurt-and-the-fixes"><span class="nb-sec-num">1.4.6</span> Vì sao outlier gây hại, và cách khắc phục</h2> <p>Một outlier làm phình \(s\) của mọi giá trị dùng chung hệ số tỉ lệ với nó. Thêm một outlier, \(25.4\), vào bốn trọng số ở trên. Khi đó \(s = 25.4/127 = 0.2\), \(q = (3,\ -7,\ 0,\ 13,\ 127)\) và \(\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)\). Sai số tăng gấp mười (lên tới \(0.09\)), và trọng số nhỏ \(0.047\) trở thành đúng bằng 0. Nếu dùng nhóm nhỏ hơn để outlier nằm riêng một nhóm, bốn trọng số còn lại vẫn giữ được nấc 0.02; các cách khắc phục khác ở bên dưới.</p> <p>Các Transformer lớn gặp một phiên bản tệ hơn ở <em>activation</em>: khi vượt quá vài tỉ tham số, một số ít chiều ẩn mang giá trị lớn hơn hẳn mọi chiều khác, ở hầu hết các token và hầu hết các lớp (LLM.int8()). Khi đó, hệ số tỉ lệ int8 theo token phải phủ được vài kênh đó, và các kênh bình thường chỉ còn được vài mức.</p> <p>Ảnh hưởng tới độ chính xác đến rất đột ngột (Hình 1). Lượng tử hóa 8 bit thông thường cho các mô hình OPT cho kết quả ngang 16 bit đến cỡ 2.7B tham số, rồi sụp đổ khi các chiều outlier xuất hiện ở cỡ 6.7B.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Biểu đồ đường của accuracy zero-shot trung bình theo kích thước mô hình OPT, từ 125M đến 175B tham số. Baseline 16 bit và LLM.int8() cùng tăng từ 0.45 lên khoảng 0.77. Baseline 8 bit đi theo chúng đến 2.7B, rồi tụt xuống 0.45 ở 6.7B và còn khoảng 0.32 từ 13B trở đi. Một vạch dọc ở 6.7B được ghi chú là sự xuất hiện của các đặc trưng outlier." width="540" loading="lazy"> <figcaption>Hình 1. Accuracy zero-shot trung bình của các mô hình OPT trên bốn benchmark, theo kích thước mô hình. Một phương pháp 8 bit tiêu chuẩn (cam) theo kịp 16 bit (xanh lá) với các mô hình nhỏ và đổ vỡ từ 6.7B tham số, nơi các đặc trưng outlier xuất hiện; LLM.int8() (xanh dương), vốn giữ các chiều outlier ở fp16, nằm trên đường 16 bit ở mọi kích thước. <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <p>Các cách khắc phục chính:</p> <ul> <li> <strong>Tách riêng outlier.</strong> LLM.int8() tính vài chiều outlier bằng fp16 và phần còn lại bằng int8.</li> <li> <strong>Chuyển cái khó từ activation sang trọng số.</strong> Với mọi vector dương \(c\), ta có chính xác \(XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)\). Chia các kênh outlier của \(X\) cho các \(c_i\) lớn, và nhân các hàng tương ứng của \(W\) với chúng, sẽ làm phẳng activation; còn trọng số (với hệ số tỉ lệ theo kênh) hấp thụ phần này dễ dàng. Đây là ý tưởng của SmoothQuant.</li> <li> <strong>Xoay.</strong> Nhân với một ma trận trực giao \(R\) và chuyển vị của nó, \(XW = (XR)(R^\top W)\), sẽ trải một kênh lớn ra nhiều kênh, nên không còn giá trị đơn lẻ nào áp đảo.</li> <li> <strong>Bù sai số làm tròn.</strong> Với trọng số 4 bit, các phương pháp như GPTQ làm tròn trọng số từng cột một, và điều chỉnh các trọng số chưa làm tròn để triệt tiêu sai số mà mỗi lần làm tròn gây ra trên các activation hiệu chuẩn. AWQ thì phóng to vài kênh trọng số gặp activation lớn trước khi làm tròn.</li> </ul> <p>Hình 2 minh họa cách khắc phục đầu tiên: LLM.int8() tách một phép nhân ma trận thành một phần int8 và một phần fp16 nhỏ.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Sơ đồ LLM.int8(). Một đầu vào fp16 X có hai cột outlier tô vàng và một ma trận trọng số W có hai hàng tương ứng tô vàng được tách thành hai nhánh. Nhánh trên, lượng tử hóa 8 bit theo vector, lấy các cột bình thường, tìm hằng số absmax cho mỗi hàng của X và mỗi cột của W, lượng tử hóa sang int8, thực hiện matmul int8 ra int32, rồi giải lượng tử. Nhánh dưới, phân tách 16 bit, lấy các cột outlier của X và các hàng của W rồi nhân chúng bằng fp16. Hai đầu ra fp16 được cộng lại." width="680" loading="lazy"> <figcaption>Hình 2. LLM.int8() trên một phép nhân ma trận nhỏ XW. Các cột của X chứa outlier (vàng, các giá trị như 45 và −83) và các hàng tương ứng của W được tách ra và nhân bằng fp16 (dưới). Các giá trị bình thường còn lại (xanh dương) được lượng tử hóa với một hệ số absmax cho mỗi hàng của X (C<sub>x</sub>) và mỗi cột của W (C<sub>w</sub>), nhân bằng int8 và cộng dồn bằng int32, rồi nhân lại tỉ lệ bằng C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (trên). Tổng của hai phần là đầu ra; vì outlier chỉ nằm ở vài kênh, gần như toàn bộ công việc vẫn ở int8. <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h2 id="a-7b-model-in-16-8-and-4-bits"><span class="nb-sec-num">1.4.7</span> Một mô hình 7B ở 16, 8 và 4 bit</h2> <p>Bộ nhớ cho trọng số của một mô hình 7B tham số:</p> <table> <thead> <tr> <th>định dạng</th> <th>bit mỗi trọng số</th> <th>trọng số</th> </tr> </thead> <tbody> <tr> <td>bf16</td> <td>16</td> <td>14 GB</td> </tr> <tr> <td>int8</td> <td>8</td> <td>7 GB</td> </tr> <tr> <td>int4, nhóm 128, hệ số fp16</td> <td>4.125</td> <td>3.6 GB</td> </tr> </tbody> </table> <p>Với batch size 1, mỗi token sinh ra phải đọc mọi trọng số một lần. Trên A100 80GB với băng thông bộ nhớ khoảng 2.0 TB/s, việc đó tốn ít nhất \(14 \text{ GB} / 2.0 \text{ TB/s} = 7\) ms mỗi token ở bf16, nhưng chỉ khoảng \(1.8\) ms ở 4 bit, tức nhanh hơn tới ~4 lần, chưa kể <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a>.</p> <p>Lượng tử hóa <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> (key và value ở int8 hoặc fp8) thu nhỏ thứ ngốn bộ nhớ lớn còn lại khi phục vụ với context dài.</p> <h2 id="post-training-quantization-or-quantization-aware-training"><span class="nb-sec-num">1.4.8</span> Lượng tử hóa sau huấn luyện hay huấn luyện có tính đến lượng tử hóa</h2> <p><em>Lượng tử hóa sau huấn luyện</em> (post-training quantization, PTQ) lượng tử hóa một mô hình đã huấn luyện xong, thường dùng một tập hiệu chuẩn nhỏ để chọn khoảng giá trị. Cách này rẻ và là cách phần lớn các LLM mở được lượng tử hóa. <em>Huấn luyện có tính đến lượng tử hóa</em> (quantization-aware training, QAT) mô phỏng phép làm tròn trong lượt lan truyền xuôi ngay khi huấn luyện (gradient được cho đi thẳng qua phép làm tròn), nhờ đó mô hình học được những trọng số chịu được việc làm tròn. Cách này tốn một lần huấn luyện và cho kết quả tốt hơn ở số bit rất thấp.</p> <p>Dù dùng phương pháp nào, đừng chỉ đánh giá bằng perplexity. Perplexity thay đổi ít có thể che giấu những sụt giảm lớn hơn ở các tác vụ suy luận, toán hoặc context dài; hãy đánh giá trên chính những gì bạn quan tâm.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8() (Dettmers et al.)</a>: giải thích rõ ràng lượng tử hóa absmax/zero-point, và vì sao các đặc trưng outlier làm hỏng int8 thông thường trong các Transformer lớn.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: vì sao suy luận bị giới hạn bởi bộ nhớ, và trọng số int8 thay đổi sự đánh đổi giữa độ trễ và chi phí như thế nào.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: chương về suy luận, với các phép tính cho bước giải mã bị giới hạn bởi bộ nhớ và tác dụng của trọng số nhỏ hơn.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/llms/distillation/">Chưng cất tri thức</a></li> <li><a href="/vi/notebooks/systems/hardware/roofline-model/">Cường độ số học và mô hình Roofline</a></li> <li><a href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-tuning và LoRA</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a></li> <li><a href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a></li> <li><a href="/vi/notebooks/systems/hardware/memory-hierarchy/">Phân cấp bộ nhớ và băng thông</a></li> <li><a href="/vi/notebooks/ml/unsupervised/k-means/">Phân cụm k-means</a></li> <li><a href="/vi/notebooks/systems/scaling/inference-serving/">Phục vụ suy luận (Inference Serving)</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a></li> <li><a href="/vi/notebooks/systems/numbers/floating-point/">Số dấu phẩy động</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/systems/numbers/mixed-precision/"><span>← bài trước</span>Huấn luyện mixed precision</a> <a class="nb-next" href="/vi/notebooks/systems/hardware/gpu-architecture/"><span>bài sau →</span>GPU hoạt động như thế nào</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/numbers/quantization/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/numbers/quantization/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/numbers/quantization/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#systems">Systems</a> / <a href="/vi/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ III.1.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Quantization</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/numbers/quantization/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/numbers/quantization/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#inference</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.1</span><a href="#rounding-onto-a-ruler-with-few-marks">Làm tròn theo một cây thước ít vạch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2</span><a href="#scale-and-zero-point">Scale và zero-point</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.1</span><a href="#symmetric-absmax-quantization">Lượng tử hóa đối xứng (absmax)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.2</span><a href="#int8-absmax-on-four-weights-by-hand">Tính tay int8 absmax cho bốn trọng số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.4.2.3</span><a href="#asymmetric-quantization-when-the-range-is-lopsided">Lượng tử hóa bất đối xứng: khi khoảng giá trị bị lệch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.3</span><a href="#how-large-is-the-error">Sai số lớn đến đâu?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.4</span><a href="#granularity-per-tensor-per-channel-per-group">Độ mịn: theo tensor, theo kênh, theo nhóm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.5</span><a href="#weight-only-versus-weights-and-activations">Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.6</span><a href="#why-outliers-hurt-and-the-fixes">Vì sao outlier gây hại, và cách khắc phục</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.7</span><a href="#a-7b-model-in-16-8-and-4-bits">Một mô hình 7B ở 16, 8 và 4 bit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.4.8</span><a href="#post-training-quantization-or-quantization-aware-training">Lượng tử hóa sau huấn luyện hay huấn luyện có tính đến lượng tử hóa</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Khi một mô hình ngôn ngữ sinh văn bản từng token một, GPU dành phần lớn thời gian để <em>đọc trọng số từ bộ nhớ</em>, chứ không phải để nhân. Lưu trọng số bằng 8 hoặc 4 bit thay vì 16 bit sẽ giảm lượng dữ liệu phải đọc và dung lượng bộ nhớ đi 2–4 lần: một mô hình 70B giảm từ khoảng 140 GB ở bf16 xuống khoảng 36 GB ở 4 bit, đủ nhỏ để chạy trên một GPU 80 GB. Lượng tử hóa (quantization) chính là cách phần lớn các mô hình mở thực sự được phục vụ (serve) và chạy được trên laptop.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Language Models</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/inference-serving/">Inference Serving</a></p> <h2 id="rounding-onto-a-ruler-with-few-marks"><span class="nb-sec-num">1.4.1</span> Làm tròn theo một cây thước ít vạch</h2> <p>Lượng tử hóa là <strong>làm tròn theo một cây thước ít vạch</strong>. Thước int8 có 256 vạch, int4 chỉ có 16. Bạn chọn cách đặt thước (tỉ lệ của nó, và có thể thêm một độ lệch (offset)) sao cho nó phủ được các giá trị bạn quan tâm, rồi đưa mỗi số về vạch gần nhất. Thứ được lưu là số nguyên nhỏ đó, cộng với một hệ số tỉ lệ dùng chung cho cả tensor, cả hàng hoặc cả nhóm.</p> <p>Trọng số của mạng nơ-ron phần lớn nhỏ và phân bố hình chuông, nên một cây thước đặt khéo sẽ mất rất ít thông tin. Kẻ thù là <strong>giá trị ngoại lai (outlier)</strong>: chỉ một giá trị rất lớn cũng kéo giãn cây thước đến mức mọi giá trị bình thường dồn vào cùng vài vạch (hãy thử công tắc outlier trong widget bên dưới).</p> <h2 id="scale-and-zero-point"><span class="nb-sec-num">1.4.2</span> Scale và zero-point</h2> <p>Công thức tổng quát ánh xạ một số thực \(x\) thành một số nguyên \(b\) bit \(q\), dùng một <strong>hệ số tỉ lệ (scale)</strong> \(s &gt; 0\) (độ rộng, tính theo số thực, của một nấc trên thước) và một <strong>zero-point</strong> nguyên \(z\) (số nguyên đại diện cho số thực 0):</p> \[q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .\] <p>Đọc từ trái sang phải: chia cho độ rộng một nấc để đếm số nấc, làm tròn thành số nấc nguyên, dịch đi \(z\), rồi cắt về các số nguyên vừa với \(b\) bit. Giải lượng tử (dequantize) thì làm ngược lại phép dịch và phép chia. Chỉ có bước làm tròn và bước cắt là làm mất thông tin.</p> <h3 id="symmetric-absmax-quantization"><span class="nb-sec-num">1.4.2.1</span> Lượng tử hóa đối xứng (absmax)</h3> <p>Nếu các giá trị xếp gần như cân đối quanh 0, như trọng số chẳng hạn, ta đặt \(z = 0\) và làm cây thước đối xứng. Giá trị có độ lớn lớn nhất phải rơi vào mức cuối cùng \(2^{b-1} - 1\), nên</p> \[s = \frac{\max_i \lvert x_i \rvert}{2^{b-1} - 1} ,\] <p>và int8 dùng các mức \(-127 \dots 127\), int4 dùng \(-7 \dots 7\). (Mức thừa ra \(-128\) hay \(-8\) được bỏ trống, để lưới đối xứng và 0 nằm đúng chính giữa.) Đây là cách làm trong ví dụ và trong widget bên dưới.</p> <h3 id="int8-absmax-on-four-weights-by-hand"><span class="nb-sec-num">1.4.2.2</span> Tính tay int8 absmax cho bốn trọng số</h3> <p>Lấy bốn trọng số \(x = (0.513,\ -1.309,\ 0.047,\ 2.54)\):</p> <ol> <li>Hệ số tỉ lệ: \(s = 2.54 / 127 = 0.02\).</li> <li>Chia và làm tròn: \(x/s = (25.65,\ -65.45,\ 2.35,\ 127) \to q = (26,\ -65,\ 2,\ 127)\), lưu dưới dạng int8.</li> <li>Giải lượng tử: \(\hat{x} = s\,q = (0.52,\ -1.30,\ 0.04,\ 2.54)\).</li> <li>Sai số \(x - \hat{x} = (-0.007,\ -0.009,\ 0.007,\ 0)\), tất cả đều nằm trong \(s/2 = 0.01\).</li> </ol> <figure class="nb-fig"> <div class="nb-widget" data-widget="quantize" data-config='{"bits":4,"outlier":false}'></div> <figcaption>Thử xem: một vector trọng số phân bố hình chuông được lượng tử hóa với tỉ lệ absmax đối xứng. Giảm số bit từ 8 xuống 2 và quan sát các mức thưa dần, sai số bình phương trung bình tăng lên: mỗi bit bớt đi làm số mức giảm khoảng một nửa. Sau đó bật outlier: hệ số tỉ lệ giãn ra để chứa nó, và các trọng số bình thường dồn hết vào vài mức quanh 0.</figcaption> </figure> <h3 id="asymmetric-quantization-when-the-range-is-lopsided"><span class="nb-sec-num">1.4.2.3</span> Lượng tử hóa bất đối xứng: khi khoảng giá trị bị lệch</h3> <p>Tỉ lệ đối xứng sẽ lãng phí các mức khi giá trị không cân đối quanh 0. Giả sử một tensor nằm trong khoảng \([-0.3,\ 1.0]\), như các activation phần lớn dương sau một hàm phi tuyến chẳng hạn. Absmax int8 cho \(s = 1.0/127 = 0.00787\), và các giá trị chỉ dùng các mức từ \(-38\) tới \(127\): khoảng 35% cây thước không bao giờ được dùng đến.</p> <p>Lượng tử hóa bất đối xứng thì khớp cây thước vào \([x_{\min}, x_{\max}]\). Với các mức không dấu \(0 \dots 2^b - 1\):</p> \[s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \qquad z = \mathrm{round}\!\left(-\frac{x_{\min}}{s}\right) .\] <p>Với ví dụ trên: \(s = 1.3/255 = 0.00510\) (nấc mịn hơn 1.54 lần) và \(z = \mathrm{round}(58.85) = 59\). Kiểm tra hai đầu: \(-0.3 \mapsto -59 + 59 = 0\) và \(1.0 \mapsto 196 + 59 = 255\).</p> <p>Zero-point được cố ý chọn là một <em>số nguyên</em>: khi đó số thực 0 ánh xạ thành \(q = z\) và quay lại đúng bằng 0. Số 0 xuất hiện ở khắp nơi (padding, đầu ra của ReLU, các vị trí bị mask), và chúng không được phép biến thành những giá trị nhỏ khác 0.</p> <p>Cái giá phải trả là phải tính thêm. Trong một tích vô hướng, \(\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)\) khai triển thành tích các số nguyên cộng thêm các số hạng chéo chứa \(z\). Vì vậy trong thực tế, trọng số thường dùng dạng đối xứng và chỉ activation đôi khi mới có zero-point.</p> <h2 id="how-large-is-the-error"><span class="nb-sec-num">1.4.3</span> Sai số lớn đến đâu?</h2> <p>Bên trong khoảng giá trị, phép làm tròn dời mỗi giá trị đi nhiều nhất nửa nấc: \(\lvert x - \hat{x} \rvert \le s/2\). Nếu sai số làm tròn trải đều trên \([-s/2, s/2]\), bình phương trung bình của nó là</p> \[\mathbb{E}\big[(x - \hat x)^2\big] = \frac{1}{s} \int_{-s/2}^{s/2} e^2 \, de = \frac{s^2}{12} .\] <p>Mỗi bit thêm vào làm số mức tăng gấp đôi, \(s\) giảm một nửa và sai số bình phương trung bình giảm 4 lần. Đi từ int8 xuống int4 làm nấc lớn lên \(127/7 \approx 18\) lần, tức sai số bình phương trung bình lớn lên khoảng 330 lần. Còn các giá trị nằm ngoài khoảng thì bị cắt, và sai số của chúng có thể lớn hơn nhiều. Chọn khoảng giá trị là một sự đánh đổi giữa sai số làm tròn (khoảng rộng) và sai số cắt (khoảng hẹp); các phương pháp hiệu chuẩn (calibration) chọn khoảng này dựa trên dữ liệu mẫu.</p> <p>Lưới số nguyên có các mức cách đều nhau. Lựa chọn khác là fp8 (E4M3) và các định dạng số thực 4 bit: các mức của chúng cách nhau theo thang log, giống mọi <a class="wikilink" href="/vi/notebooks/systems/numbers/floating-point/">số dấu phẩy động</a>, dày đặc gần 0, nơi phần lớn trọng số nằm, và thưa ở hai đuôi.</p> <h2 id="granularity-per-tensor-per-channel-per-group"><span class="nb-sec-num">1.4.4</span> Độ mịn: theo tensor, theo kênh, theo nhóm</h2> <p>Nấc \(s\) được quyết định bởi giá trị lớn nhất dùng chung nó, nên càng ít giá trị dùng chung một hệ số tỉ lệ thì nấc càng nhỏ. Nhưng càng nhiều hệ số tỉ lệ thì càng tốn bộ nhớ và phép tính. Các lựa chọn cho một ma trận trọng số \(W\) với \(y_j = \sum_i W_{ji} x_i\):</p> <p><strong>Theo tensor (per-tensor):</strong> một hệ số tỉ lệ cho cả ma trận. Rẻ nhất, kém chính xác nhất.</p> <p><strong>Theo kênh đầu ra (per-output-channel):</strong> một hệ số \(s_j\) cho mỗi hàng. Cách này gần như miễn phí, vì hệ số tỉ lệ đưa được ra ngoài tổng:</p> \[y_j \approx \sum_i s_j\, q_{ji}\, x_i = s_j \sum_i q_{ji}\, x_i .\] <p>Tức là chỉ một phép nhân cho mỗi đầu ra, sau khi tính tích vô hướng. Một hệ số tỉ lệ cho mỗi kênh <em>đầu vào</em> thì không đưa ra ngoài được như vậy, vì mỗi số hạng trong tổng sẽ có hệ số riêng.</p> <p><strong>Theo nhóm (per-group):</strong> một hệ số tỉ lệ cho mỗi khối, ví dụ 128 trọng số liên tiếp trên một hàng. Hệ số tỉ lệ thay đổi ngay trong tổng, nên kernel phải nhân tổng riêng phần của từng nhóm với hệ số của nhóm đó (hoặc giải lượng tử trọng số sang bf16 trước). Đây là chuẩn cho 4 bit, vì ở 4 bit hệ số theo kênh làm mất quá nhiều. Một hệ số fp16 cho mỗi 128 trọng số tốn thêm \(16/128 = 0.125\) bit cho mỗi trọng số.</p> <h2 id="weight-only-versus-weights-and-activations"><span class="nb-sec-num">1.4.5</span> Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation</h2> <p><strong>Chỉ trọng số (weight-only)</strong> (ví dụ W4A16: trọng số int4, activation bf16). Trọng số được giải lượng tử sang bf16 ngay trên chip, ngay trước phép matmul, và matmul chạy bằng bf16. Số FLOP không giảm, nhưng số byte phải đọc từ HBM giảm 4 lần. Đó chính là điều giúp ích cho bước giải mã (decoding) bị giới hạn bởi bộ nhớ (memory-bound) khi batch nhỏ (<a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">mô hình roofline</a>); khi batch lớn, việc giải lượng tử trở thành gánh nặng thêm và lợi ích mờ dần.</p> <p><strong>Cả trọng số lẫn activation</strong> (W8A8, int8 hoặc fp8). Với hệ số tỉ lệ theo kênh \(s_j\) cho trọng số và hệ số tỉ lệ theo token \(s_t\) cho activation, cả hai hệ số đều đưa ra ngoài được:</p> \[y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .\] <p>Tổng ở đây là một tích vô hướng thuần số nguyên, cộng dồn bằng int32 trên các <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Core</a> số nguyên với tốc độ khoảng gấp đôi bf16, rồi nhân với hệ số tỉ lệ đúng một lần. Cách này có lợi cho các công việc bị giới hạn bởi tính toán (compute-bound) như prefill và phục vụ với batch lớn. Phần khó là activation, vì có outlier (mục tiếp theo).</p> <h2 id="why-outliers-hurt-and-the-fixes"><span class="nb-sec-num">1.4.6</span> Vì sao outlier gây hại, và cách khắc phục</h2> <p>Một outlier làm phình \(s\) của mọi giá trị dùng chung hệ số tỉ lệ với nó. Thêm một outlier, \(25.4\), vào bốn trọng số ở trên. Khi đó \(s = 25.4/127 = 0.2\), \(q = (3,\ -7,\ 0,\ 13,\ 127)\) và \(\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)\). Sai số tăng gấp mười (lên tới \(0.09\)), và trọng số nhỏ \(0.047\) trở thành đúng bằng 0. Nếu dùng nhóm nhỏ hơn để outlier nằm riêng một nhóm, bốn trọng số còn lại vẫn giữ được nấc 0.02; các cách khắc phục khác ở bên dưới.</p> <p>Các Transformer lớn gặp một phiên bản tệ hơn ở <em>activation</em>: khi vượt quá vài tỉ tham số, một số ít chiều ẩn mang giá trị lớn hơn hẳn mọi chiều khác, ở hầu hết các token và hầu hết các lớp (LLM.int8()). Khi đó, hệ số tỉ lệ int8 theo token phải phủ được vài kênh đó, và các kênh bình thường chỉ còn được vài mức.</p> <p>Ảnh hưởng tới độ chính xác đến rất đột ngột (Hình 1). Lượng tử hóa 8 bit thông thường cho các mô hình OPT cho kết quả ngang 16 bit đến cỡ 2.7B tham số, rồi sụp đổ khi các chiều outlier xuất hiện ở cỡ 6.7B.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Biểu đồ đường của accuracy zero-shot trung bình theo kích thước mô hình OPT, từ 125M đến 175B tham số. Baseline 16 bit và LLM.int8() cùng tăng từ 0.45 lên khoảng 0.77. Baseline 8 bit đi theo chúng đến 2.7B, rồi tụt xuống 0.45 ở 6.7B và còn khoảng 0.32 từ 13B trở đi. Một vạch dọc ở 6.7B được ghi chú là sự xuất hiện của các đặc trưng outlier." width="540" loading="lazy"> <figcaption>Hình 1. Accuracy zero-shot trung bình của các mô hình OPT trên bốn benchmark, theo kích thước mô hình. Một phương pháp 8 bit tiêu chuẩn (cam) theo kịp 16 bit (xanh lá) với các mô hình nhỏ và sụp đổ từ 6.7B tham số, nơi các đặc trưng outlier xuất hiện; LLM.int8() (xanh dương), vốn giữ các chiều outlier ở fp16, nằm trên đường 16 bit ở mọi kích thước. <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <p>Các cách khắc phục chính:</p> <ul> <li> <strong>Tách riêng outlier.</strong> LLM.int8() tính vài chiều outlier bằng fp16 và phần còn lại bằng int8.</li> <li> <strong>Chuyển cái khó từ activation sang trọng số.</strong> Với mọi vector dương \(c\), ta có chính xác \(XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)\). Chia các kênh outlier của \(X\) cho các \(c_i\) lớn, và nhân các hàng tương ứng của \(W\) với chúng, sẽ làm phẳng activation; còn trọng số (với hệ số tỉ lệ theo kênh) hấp thụ phần này dễ dàng. Đây là ý tưởng của SmoothQuant.</li> <li> <strong>Xoay.</strong> Nhân với một ma trận trực giao \(R\) và chuyển vị của nó, \(XW = (XR)(R^\top W)\), sẽ trải một kênh lớn ra nhiều kênh, nên không còn giá trị đơn lẻ nào áp đảo.</li> <li> <strong>Bù sai số làm tròn.</strong> Với trọng số 4 bit, các phương pháp như GPTQ làm tròn trọng số từng cột một, và điều chỉnh các trọng số chưa làm tròn để triệt tiêu sai số mà mỗi lần làm tròn gây ra trên các activation hiệu chuẩn. AWQ thì phóng to vài kênh trọng số gặp activation lớn trước khi làm tròn.</li> </ul> <p>Hình 2 minh họa cách khắc phục đầu tiên: LLM.int8() tách một phép nhân ma trận thành một phần int8 và một phần fp16 nhỏ.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Sơ đồ LLM.int8(). Một đầu vào fp16 X có hai cột outlier tô vàng và một ma trận trọng số W có hai hàng tương ứng tô vàng được tách thành hai nhánh. Nhánh trên, lượng tử hóa 8 bit theo vector, lấy các cột bình thường, tìm hằng số absmax cho mỗi hàng của X và mỗi cột của W, lượng tử hóa sang int8, thực hiện matmul int8 ra int32, rồi giải lượng tử. Nhánh dưới, phân tách 16 bit, lấy các cột outlier của X và các hàng của W rồi nhân chúng bằng fp16. Hai đầu ra fp16 được cộng lại." width="680" loading="lazy"> <figcaption>Hình 2. LLM.int8() trên một phép nhân ma trận nhỏ XW. Các cột của X chứa outlier (vàng, các giá trị như 45 và −83) và các hàng tương ứng của W được tách ra và nhân bằng fp16 (dưới). Các giá trị bình thường còn lại (xanh dương) được lượng tử hóa với một hệ số absmax cho mỗi hàng của X (C<sub>x</sub>) và mỗi cột của W (C<sub>w</sub>), nhân bằng int8 và cộng dồn bằng int32, rồi nhân với hệ số tỉ lệ C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (trên). Tổng của hai phần là đầu ra; vì outlier chỉ nằm ở vài kênh, gần như toàn bộ công việc vẫn ở int8. <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption> </figure> <h2 id="a-7b-model-in-16-8-and-4-bits"><span class="nb-sec-num">1.4.7</span> Một mô hình 7B ở 16, 8 và 4 bit</h2> <p>Bộ nhớ cho trọng số của một mô hình 7B tham số:</p> <table> <thead> <tr> <th>định dạng</th> <th>bit mỗi trọng số</th> <th>trọng số</th> </tr> </thead> <tbody> <tr> <td>bf16</td> <td>16</td> <td>14 GB</td> </tr> <tr> <td>int8</td> <td>8</td> <td>7 GB</td> </tr> <tr> <td>int4, nhóm 128, hệ số fp16</td> <td>4.125</td> <td>3.6 GB</td> </tr> </tbody> </table> <p>Với batch size 1, mỗi token sinh ra phải đọc mọi trọng số một lần. Trên A100 80GB với băng thông bộ nhớ khoảng 2.0 TB/s, việc đó tốn ít nhất \(14 \text{ GB} / 2.0 \text{ TB/s} = 7\) ms mỗi token ở bf16, nhưng chỉ khoảng \(1.8\) ms ở 4 bit, tức nhanh hơn tới ~4 lần, chưa kể <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a>.</p> <p>Lượng tử hóa <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> (key và value ở int8 hoặc fp8) thu nhỏ thứ ngốn bộ nhớ lớn còn lại khi phục vụ với context dài.</p> <h2 id="post-training-quantization-or-quantization-aware-training"><span class="nb-sec-num">1.4.8</span> Lượng tử hóa sau huấn luyện hay huấn luyện có tính đến lượng tử hóa</h2> <p><em>Lượng tử hóa sau huấn luyện</em> (post-training quantization, PTQ) lượng tử hóa một mô hình đã huấn luyện xong, thường dùng một tập hiệu chuẩn nhỏ để chọn khoảng giá trị. Cách này rẻ và là cách phần lớn các LLM mở được lượng tử hóa. <em>Huấn luyện có tính đến lượng tử hóa</em> (quantization-aware training, QAT) mô phỏng phép làm tròn trong forward pass ngay trong lúc huấn luyện (gradient được cho đi thẳng qua phép làm tròn), nhờ đó mô hình học được những trọng số chịu được việc làm tròn. Cách này tốn thêm một lượt huấn luyện nhưng cho kết quả tốt hơn ở số bit rất thấp.</p> <p>Dù dùng phương pháp nào, đừng chỉ đánh giá bằng perplexity. Perplexity chỉ thay đổi chút ít vẫn có thể che giấu những sụt giảm lớn hơn ở các tác vụ suy luận, toán hoặc context dài; hãy đánh giá trên chính những gì bạn quan tâm.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/2208.07339" rel="external nofollow noopener" target="_blank">LLM.int8() (Dettmers et al.)</a>: giải thích rõ ràng lượng tử hóa absmax/zero-point, và vì sao các đặc trưng outlier làm hỏng int8 thông thường trong các Transformer lớn.</li> <li> <a href="https://arxiv.org/abs/2211.05102" rel="external nofollow noopener" target="_blank">Efficiently Scaling Transformer Inference (Pope et al.)</a>: vì sao suy luận bị giới hạn bởi bộ nhớ, và trọng số int8 thay đổi sự đánh đổi giữa độ trễ và chi phí như thế nào.</li> <li> <a href="https://jax-ml.github.io/scaling-book/" rel="external nofollow noopener" target="_blank">How to Scale Your Model</a>: chương về suy luận, với các phép tính cho bước giải mã bị giới hạn bởi bộ nhớ và tác dụng của trọng số nhỏ hơn.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/vi/notebooks/systems/numbers/floating-point/">Floating-Point Numbers</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/vi/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/vi/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/vi/notebooks/ml/llms/distillation/">Knowledge Distillation</a></li> <li><a href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/vi/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/systems/numbers/mixed-precision/"><span>← bài trước</span>Mixed-Precision Training</a> <a class="nb-next" href="/vi/notebooks/systems/hardware/gpu-architecture/"><span>bài sau →</span>How a GPU Works</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Số dấu phẩy động · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Số dấu phẩy động · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/numbers/floating-point/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Số dấu phẩy động · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Floating-Point Numbers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Floating-Point Numbers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/numbers/floating-point/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Floating-Point Numbers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Số dấu phẩy động",
+        "headline": "Floating-Point Numbers",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/systems/numbers/floating-point/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/numbers/floating-point/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/numbers/floating-point/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/numbers/floating-point/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#systems">Hệ thống</a> / <a href="/vi/notebooks/#systems/numbers">Số và độ chính xác</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ III.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Số dấu phẩy động</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/numbers/floating-point/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/numbers/floating-point/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#hardware</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.1</span><a href="#scientific-notation-in-base-2">Ký hiệu khoa học trong hệ cơ số 2</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2</span><a href="#sign-exponent-and-mantissa">Dấu, số mũ và mantissa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.1</span><a href="#decoding-a-float-bit-by-bit">Giải mã một số float từng bit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.2</span><a href="#encoding-625-by-hand">Tính tay: mã hóa −6.25</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.3</span><a href="#why-the-exponent-is-biased">Vì sao số mũ có độ lệch (bias)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.4</span><a href="#zero-subnormals-infinity-and-nan">Số 0, số dưới chuẩn, vô cực và NaN</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3</span><a href="#the-gap-between-floats">Khoảng cách giữa các số float</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.1</span><a href="#machine-epsilon-and-the-rounding-error">Machine epsilon và sai số làm tròn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.2</span><a href="#numbers-that-do-not-fit-01-π-and-big-integers">Những số không vừa: 0.1, π và số nguyên lớn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.3</span><a href="#lost-updates-and-non-associative-sums">Cập nhật bị mất và phép cộng không kết hợp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4</span><a href="#range-versus-precision-choosing-a-format">Phạm vi hay độ chính xác: chọn định dạng nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.5</span><a href="#what-the-formats-mean-for-training-and-serving">Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Mọi trọng số, activation và gradient trong mạng nơ-ron đều là số dấu phẩy động (floating-point), và định dạng bạn chọn quyết định mô hình chiếm bao nhiêu bộ nhớ, GPU chạy nhanh đến đâu, và liệu quá trình huấn luyện có âm thầm phân kỳ hay không. Hiểu fp32, fp16, bf16 và fp8 biểu diễn được gì và không biểu diễn được gì sẽ giải thích vì sao LLM được huấn luyện bằng bf16, vì sao fp16 cần loss scaling, và vì sao một số bước cập nhật lặng lẽ biến mất.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Momentum và Adam</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/quantization/">Lượng tử hóa</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">Tensor Cores</a></p> <h2 id="scientific-notation-in-base-2"><span class="nb-sec-num">1.1.1</span> Ký hiệu khoa học trong hệ cơ số 2</h2> <p>Một số float là <strong>ký hiệu khoa học trong hệ cơ số 2, với một số lượng chữ số cố định</strong>. Giống như \(6.25 = 6.25 \times 10^0\), trong hệ nhị phân ta có \(6.25 = 110.01_2 = 1.1001_2 \times 2^2\). Máy tính lưu ba thứ:</p> <ul> <li> <strong>dấu</strong> (+ hoặc −),</li> <li> <strong>số mũ</strong> (exponent, ở đây là 2): cho biết <em>dấu phẩy “trôi” đến đâu</em>, và quyết định <strong>phạm vi</strong> (một số có thể lớn hay nhỏ đến mức nào),</li> <li> <strong>phần định trị</strong> (mantissa, ở đây là \(1001\), các chữ số sau chữ số 1 đứng đầu): các chữ số có nghĩa, quyết định <strong>độ chính xác</strong>.</li> </ul> <p>Vì số chữ số có nghĩa là cố định, sai số <em>tương đối</em> của số float gần như không đổi: các số float dày đặc gần 0 và thưa dần khi số lớn lên. Giữa 1 và 2 có đúng bằng ấy số float như giữa 1024 và 2048.</p> <h2 id="sign-exponent-and-mantissa"><span class="nb-sec-num">1.1.2</span> Dấu, số mũ và mantissa</h2> <p>Một số float chuẩn (normal) có bit dấu \(s\), trường số mũ \(E\) (\(k\) bit, đọc như một số nguyên không dấu) và trường mantissa \(f\) (\(p\) bit, cũng đọc như một số nguyên không dấu) biểu diễn giá trị</p> \[x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .\] <p>Nói bằng lời: các bit mantissa là các chữ số nhị phân sau dấu phẩy, \(1 + f/2^p = 1.f_1 f_2 \ldots f_p\) trong hệ cơ số 2, còn số mũ cho biết phải dời dấu phẩy đi bao xa. Mọi số nhị phân khác 0 đều bắt đầu bằng chữ số 1, nên chữ số 1 đứng đầu đó không cần lưu: nó là bit <strong>ẩn</strong> (implicit hay hidden bit). Nhờ vậy ta có \(p+1\) bit độ chính xác mà chỉ tốn \(p\) bit.</p> <figure class="nb-fig"> <svg viewbox="0 0 630 335" width="630" role="img" aria-label="Bố cục bit của fp32, fp16, bf16 và hai định dạng fp8"> <text class="tb" x="4" y="40">fp32</text> <rect class="f2" fill-opacity="0.35" x="60" y="24" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="59">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="24" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="59">mũ 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="24" width="368" height="22"></rect> <text class="ts tc" x="388.0" y="59">mantissa 23</text> <path class="ax thin" stroke-opacity="0.3" d="M76,24v22 M92,24v22 M108,24v22 M124,24v22 M140,24v22 M156,24v22 M172,24v22 M188,24v22 M204,24v22 M220,24v22 M236,24v22 M252,24v22 M268,24v22 M284,24v22 M300,24v22 M316,24v22 M332,24v22 M348,24v22 M364,24v22 M380,24v22 M396,24v22 M412,24v22 M428,24v22 M444,24v22 M460,24v22 M476,24v22 M492,24v22 M508,24v22 M524,24v22 M540,24v22 M556,24v22"></path> <rect class="ax" x="60" y="24" width="512" height="22"></rect> <text class="ts" x="60" y="74">phạm vi ±3.4×10³⁸ · ε = 2⁻²³ ≈ 1.2×10⁻⁷ (~7 chữ số)</text> <text class="tb" x="4" y="122">fp16</text> <rect class="f2" fill-opacity="0.35" x="60" y="106" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="141">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="106" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="141">mũ 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="106" width="160" height="22"></rect> <text class="ts tc" x="236.0" y="141">mantissa 10</text> <path class="ax thin" stroke-opacity="0.3" d="M76,106v22 M92,106v22 M108,106v22 M124,106v22 M140,106v22 M156,106v22 M172,106v22 M188,106v22 M204,106v22 M220,106v22 M236,106v22 M252,106v22 M268,106v22 M284,106v22 M300,106v22"></path> <rect class="ax" x="60" y="106" width="256" height="22"></rect> <text class="ts" x="328" y="122">phạm vi ±65,504 · ε = 2⁻¹⁰ ≈ 9.8×10⁻⁴ (~3 chữ số)</text> <text class="tb" x="4" y="178">bf16</text> <rect class="f2" fill-opacity="0.35" x="60" y="162" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="197">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="162" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="197">mũ 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="162" width="112" height="22"></rect> <text class="ts tc" x="260.0" y="197">mantissa 7</text> <path class="ax thin" stroke-opacity="0.3" d="M76,162v22 M92,162v22 M108,162v22 M124,162v22 M140,162v22 M156,162v22 M172,162v22 M188,162v22 M204,162v22 M220,162v22 M236,162v22 M252,162v22 M268,162v22 M284,162v22 M300,162v22"></path> <rect class="ax" x="60" y="162" width="256" height="22"></rect> <text class="ts" x="328" y="178">phạm vi ±3.4×10³⁸ · ε = 2⁻⁷ ≈ 7.8×10⁻³ (~2 chữ số)</text> <text class="tb" x="4" y="234">fp8</text> <text class="ts" x="4" y="248">E4M3</text> <rect class="f2" fill-opacity="0.35" x="60" y="218" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="253">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="218" width="64" height="22"></rect> <text class="ts tc" x="108.0" y="253">mũ 4</text> <rect class="f1" fill-opacity="0.35" x="140" y="218" width="48" height="22"></rect> <text class="ts tc" x="164.0" y="253">3</text> <path class="ax thin" stroke-opacity="0.3" d="M76,218v22 M92,218v22 M108,218v22 M124,218v22 M140,218v22 M156,218v22 M172,218v22"></path> <rect class="ax" x="60" y="218" width="128" height="22"></rect> <text class="ts" x="200" y="234">phạm vi ±448 · ε = 2⁻³ = 0.125</text> <text class="tb" x="4" y="290">fp8</text> <text class="ts" x="4" y="304">E5M2</text> <rect class="f2" fill-opacity="0.35" x="60" y="274" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="309">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="274" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="309">mũ 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="274" width="32" height="22"></rect> <text class="ts tc" x="172.0" y="309">2</text> <path class="ax thin" stroke-opacity="0.3" d="M76,274v22 M92,274v22 M108,274v22 M124,274v22 M140,274v22 M156,274v22 M172,274v22"></path> <rect class="ax" x="60" y="274" width="128" height="22"></rect> <text class="ts" x="200" y="290">phạm vi ±57,344 · ε = 2⁻² = 0.25</text> <rect class="f2" fill-opacity="0.35" x="60" y="4" width="10" height="10"></rect> <text class="ts" x="74" y="13">dấu</text> <rect class="f3" fill-opacity="0.35" x="110" y="4" width="10" height="10"></rect> <text class="ts" x="124" y="13">số mũ (định phạm vi)</text> <rect class="f1" fill-opacity="0.35" x="270" y="4" width="10" height="10"></rect> <text class="ts" x="284" y="13">mantissa (định độ chính xác)</text> </svg> <figcaption>Hình 1. Bố cục bit, mỗi ô là một bit. bf16 giữ nguyên 8 bit số mũ của fp32 (nên có cùng phạm vi) nhưng chỉ có 7 bit mantissa; fp16 thì hy sinh phạm vi để lấy độ chính xác. fp8 có hai biến thể: E4M3 (chính xác hơn, dùng cho trọng số và activation) và E5M2 (phạm vi rộng hơn, dùng cho gradient).</figcaption> </figure> <h3 id="decoding-a-float-bit-by-bit"><span class="nb-sec-num">1.1.2.1</span> Giải mã một số float từng bit</h3> <p>Lấy dãy bit fp16 <code class="language-plaintext highlighter-rouge">0 10010 1001000000</code> (\(k = 5\), \(p = 10\), bias \(= 2^4 - 1 = 15\)):</p> <ol> <li>Bit dấu là 0: số dương.</li> <li>Trường số mũ \(10010_2 = 18\). Trừ đi bias: \(18 - 15 = 3\).</li> <li>Trường mantissa \(1001000000_2 = 576\). Thêm lại bit 1 ẩn: \(1 + 576/1024 = 1.5625\).</li> <li>Nhân lại: \(x = +1.5625 \times 2^3 = 12.5\).</li> </ol> <p>Các bước này áp dụng cho mọi định dạng; chỉ có \(k\), \(p\) và bias thay đổi. bf16 đặc biệt ở một điểm: nó chính là <strong>16 bit cao của một số fp32</strong> (1 bit dấu, 8 bit số mũ, 7 bit mantissa đầu tiên). Ví dụ, π ở fp32 là <code class="language-plaintext highlighter-rouge">0x40490FDB</code> còn π ở bf16 là <code class="language-plaintext highlighter-rouge">0x4049</code>, giải mã ra 3.140625. Vì vậy chuyển fp32 sang bf16 chỉ đơn giản là làm tròn bỏ 16 bit thấp, và bf16 thừa hưởng nguyên vẹn phạm vi của fp32.</p> <h3 id="encoding-625-by-hand"><span class="nb-sec-num">1.1.2.2</span> Tính tay: mã hóa −6.25</h3> <p>Đi theo chiều ngược lại, ta viết độ lớn dưới dạng ký hiệu khoa học cơ số 2: \(6.25 = 1.5625 \times 2^2\) và \(0.5625 = 0.1001_2\). Vậy: bit dấu là 1; số mũ \(2 + 127 = 129 = 10000001_2\); mantissa là \(1001\) theo sau bởi 19 số 0. 32 bit thu được là <code class="language-plaintext highlighter-rouge">1 10000001 10010000000000000000000</code> = <code class="language-plaintext highlighter-rouge">0xC0C80000</code>.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="float-bits" data-config='{"format":"fp32","value":-6.25}'></div> <figcaption>Thử xem: các bit của −6.25 ở fp32, đúng như đã tính ở trên. Gõ 0.1 để thấy sai số làm tròn được bàn ở phần sau, chuyển định dạng sang bf16 rồi gõ 257 hoặc 1.001, hoặc gõ 1e-8 ở fp16. Bấm vào bất kỳ bit nào để lật nó: các bit số mũ làm giá trị nhảy theo lũy thừa của 2, còn bit mantissa cuối cùng chỉ dịch giá trị đi một khoảng cách.</figcaption> </figure> <h3 id="why-the-exponent-is-biased"><span class="nb-sec-num">1.1.2.3</span> Vì sao số mũ có độ lệch (bias)</h3> <p>Số mũ có thể âm, nhưng nó được lưu thành một trường không dấu cộng thêm một độ lệch (bias), thay vì dùng mã bù hai. Có hai lý do:</p> <ul> <li>Khi số mũ nằm ở các bit cao và được lưu theo cách này, số float dương nào lớn hơn thì cũng có dãy bit lớn hơn, nên phần cứng có thể so sánh float gần giống như so sánh số nguyên.</li> <li>Hai giá trị trường ở hai đầu được dành riêng (xem mục sau), và bias chia phần còn lại gần như đều nhau giữa số lớn và số nhỏ. Với fp16, \(E\) chạy từ 1 đến 30, nên số mũ chạy từ \(1 - 15 = -14\) đến \(30 - 15 = 15\).</li> </ul> <p>Từ đó ta có phạm vi. Giá trị fp16 lớn nhất dùng \(E = 30\) và bật hết các bit mantissa:</p> \[x_{\max} = (2 - 2^{-10}) \times 2^{15} = 65{,}504 ,\] <p>nhỏ hơn một chút so với \(2^{\text{bias}+1} = 2^{16}\). Giá trị chuẩn nhỏ nhất dùng \(E = 1\) và \(f = 0\): \(2^{1 - \text{bias}} = 2^{-14} \approx 6.1 \times 10^{-5}\).</p> <h3 id="zero-subnormals-infinity-and-nan"><span class="nb-sec-num">1.1.2.4</span> Số 0, số dưới chuẩn, vô cực và NaN</h3> <ul> <li> <strong>\(E\) toàn bit 1</strong> biểu diễn \(\pm\infty\) (khi \(f = 0\)) và NaN (khi \(f \ne 0\)). Tràn số (overflow) cho ra <code class="language-plaintext highlighter-rouge">inf</code>; các kết quả không xác định như \(\infty - \infty\) hay \(0/0\) cho ra NaN.</li> <li> <strong>\(E\) toàn bit 0</strong> biểu diễn số 0 (khi \(f = 0\)) và các <strong>số dưới chuẩn</strong> (subnormal). Với chúng, bit ẩn là 0 thay vì 1, và số mũ bị giữ cố định ở giá trị nhỏ nhất:</li> </ul> \[x = (-1)^s \times \frac{f}{2^{p}} \times 2^{1 - \text{bias}} .\] <p>Các số dưới chuẩn lấp khoảng trống giữa 0 và số chuẩn nhỏ nhất bằng những giá trị cách đều nhau một khoảng \(2^{1-\text{bias}-p}\): với fp16 là \(2^{-24} \approx 6.0 \times 10^{-8}\). Nếu không có chúng, bước nhảy từ 0 lên \(2^{-14}\) sẽ lớn gấp nghìn lần khoảng cách ngay phía trên \(2^{-14}\), và \(x - y\) có thể bằng 0 dù \(x \ne y\). Cái giá phải trả: số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong \(f\) làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.</p> <p>Các định dạng fp8 bẻ cong những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là \(1.75 \times 2^{8} = 448\), chứ không phải \(2^{\text{bias}+1} = 256\) như quy tắc ở trên gợi ý. E5M2 thì theo đúng quy ước IEEE: \(1.75 \times 2^{15} = 57{,}344\).</p> <p><strong>Phạm vi hẹp của fp16 trong thực tế.</strong> \(300 \times 300 = 90{,}000 &gt; 65{,}504\) bị tràn thành <code class="language-plaintext highlighter-rouge">inf</code>. Ở đầu kia, số dưới chuẩn nhỏ nhất của fp16 là \(2^{-24} \approx 6.0 \times 10^{-8}\), nên một gradient bằng \(10^{-8}\), hay giá trị mặc định \(\epsilon = 10^{-8}\) của Adam, đều bị làm tròn thành 0.</p> <h2 id="the-gap-between-floats"><span class="nb-sec-num">1.1.3</span> Khoảng cách giữa các số float</h2> <p>Vì mantissa có số bit cố định, mỗi lũy thừa của 2 mở ra một khối mới có cùng số lượng giá trị cách đều nhau: khoảng cách <strong>tuyệt đối</strong> tăng gấp đôi sau mỗi lũy thừa của 2, còn khoảng cách <strong>tương đối</strong> giữ ở mức khoảng \(\varepsilon\). Gần 0, các số dưới chuẩn thế chỗ và khoảng cách ngừng co lại.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="number-line" data-config='{"formats":["bf16","fp16"],"around":256}'></div> <figcaption>Thử xem: mỗi vạch là một số mà định dạng lưu được, trong một cửa sổ quanh 256. Bên trái 256, bf16 có khoảng cách 1, bên phải là 2; fp16 có nhiều giá trị hơn 8 lần ở mọi nơi. Kéo độ lớn lên gần 65,504 thì fp16 hết phạm vi trong khi bf16 vẫn tiếp tục; kéo xuống dưới 2⁻¹⁴ thì khoảng cách của fp16 ngừng co lại (số dưới chuẩn). Chọn fp8 E5M2 và E4M3 quanh 1–8 để thấy các khối chỉ có 4 hoặc 8 giá trị.</figcaption> </figure> <h3 id="machine-epsilon-and-the-rounding-error"><span class="nb-sec-num">1.1.3.1</span> Machine epsilon và sai số làm tròn</h3> <p>Xét một “binade”, tức các số float nằm giữa \(2^e\) và \(2^{e+1}\). Số mũ cố định và mantissa nhận đủ \(2^p\) giá trị, nên có \(2^p\) số float cách đều nhau với khoảng cách</p> \[\text{gap} = \frac{2^{e+1} - 2^e}{2^p} = 2^{e} \cdot 2^{-p} .\] <p>Với \(e = 0\), đây là khoảng cách giữa 1 và số float kế tiếp, gọi là <strong>machine epsilon</strong> \(\varepsilon = 2^{-p}\).</p> <p>Làm tròn về số float gần nhất (cách mặc định; khi cách đều hai bên thì chọn số float có bit cuối bằng 0) dịch một số thực \(x\) trong binade này đi tối đa nửa khoảng cách. Vì \(\lvert x \rvert \ge 2^e\), sai số tương đối là</p> \[\frac{\lvert x - \mathrm{fl}(x) \rvert}{\lvert x \rvert} \le \frac{2^{e} \cdot 2^{-p-1}}{2^e} = 2^{-p-1} = \frac{\varepsilon}{2} .\] <p>Cận này không phụ thuộc vào \(e\): mọi số float đều mang cùng một độ chính xác <em>tương đối</em>, bất kể lớn hay nhỏ. Có hai hệ quả được dùng xuyên suốt chương này:</p> <ul> <li>Mỗi phép toán số học hoạt động như kết quả chính xác nhân với \((1 + \delta)\), với \(\lvert \delta \rvert \le \varepsilon/2\). <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a> dùng mô hình này để xem sai số tích lũy ra sao.</li> <li>\(1 + \delta\) bị làm tròn về đúng 1 khi \(\delta &lt; \varepsilon/2\). Các bước cập nhật nhỏ hơn nhiều so với trọng số mà chúng được cộng vào sẽ biến mất (xem các mục sau).</li> </ul> <p>\(p + 1\) bit tương đương \((p+1) \log_{10} 2\) chữ số thập phân: khoảng 7.2 với fp32, 3.3 với fp16 và 2.4 với bf16.</p> <h3 id="numbers-that-do-not-fit-01-π-and-big-integers"><span class="nb-sec-num">1.1.3.2</span> Những số không vừa: 0.1, π và số nguyên lớn</h3> <p>Trong hệ nhị phân, \(0.1 = 0.0001100110011\ldots_2\) lặp lại mãi mãi, nên nó bị làm tròn: fp32 lưu \(0.100000001490116\ldots\) còn fp64 lưu \(0.1000000000000000055511\ldots\) Đó là lý do trong Python (fp64), <code class="language-plaintext highlighter-rouge">0.1 + 0.2</code> cho ra <code class="language-plaintext highlighter-rouge">0.30000000000000004</code> và <code class="language-plaintext highlighter-rouge">0.1 + 0.2 == 0.3</code> là <code class="language-plaintext highlighter-rouge">False</code>. Đừng bao giờ so sánh float bằng <code class="language-plaintext highlighter-rouge">==</code>; hãy so sánh với một dung sai, ví dụ \(\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)\).</p> <p>π cũng chẳng khá hơn: fp32 lưu \(3.1415927\); fp16 và bf16 đều lưu \(3.140625\). Số nguyên chỉ chính xác trong fp32 tới \(2^{24} = 16{,}777{,}216\) (nên \(16{,}777{,}217\) thành \(16{,}777{,}216\)), và trong bf16 chỉ tới 256 (nên 257 thành 256).</p> <h3 id="lost-updates-and-non-associative-sums"><span class="nb-sec-num">1.1.3.3</span> Cập nhật bị mất và phép cộng không kết hợp</h3> <p>Một trọng số \(w = 1.0\) nhận một bước cập nhật \(0.001\). Ở bf16, khoảng cách ngay trên 1 là \(\varepsilon = 2^{-7} = 0.0078125\), mà \(0.001 &lt; \varepsilon/2 = 0.0039\), nên \(1.0 + 0.001\) bị làm tròn về đúng \(1.0\): bước cập nhật biến mất. Ở fp32, cùng phép cộng đó cho \(1.001\). Đây là lý do <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> giữ một bản sao chính (master copy) của trọng số ở fp32.</p> <p>Làm tròn sau mỗi phép toán còn phá vỡ các luật đại số. Phép cộng float không có tính kết hợp: ở fp32, \((10^8 + 1) - 10^8 = 0\) nhưng \((10^8 - 10^8) + 1 = 1\) (khoảng cách giữa các số float gần \(10^8\) là 8). Vì vậy, các thứ tự rút gọn khác nhau trên GPU cho ra kết quả hơi khác nhau giữa các lần chạy.</p> <p>Hình 2 cho thấy các hiệu ứng làm tròn này cộng dồn lại thành gì sau rất nhiều phép toán.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng chạy khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,799 lần cộng, tổng bf16 đi ngang ở 4 sau 351 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy"> <figcaption>Hình 2. Làm tròn tác động qua rất nhiều phép toán (tính toán). (a) Cộng 0.01 vào một tổng chạy và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 351 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,799 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000. (b) Tích vô hướng của các vector bf16 ngẫu nhiên, tính theo cách Tensor Core làm, với tổng chạy được giữ ở bf16, fp16 hoặc fp32. Sai số, so với độ lớn điển hình của tổng, đạt 8.8% ở độ dài 16,384 với bộ tích lũy bf16, 1.1% với fp16 và 1.3 × 10⁻⁶ với fp32. (c) Gradient descent (η = 0.01) cho bài toán hồi quy tuyến tính dự đoán khối lượng cơ thể từ ba số đo của 342 con chim cánh cụt. Khi trọng số được lưu ở bf16, các bước cập nhật nhỏ bị làm tròn mất: trọng số ngừng thay đổi sau khoảng 200 bước, trong khi loss vẫn cao hơn mức tối ưu 0.17 kg² (loss tối ưu là 0.15 kg², nên sai số đã tăng gấp đôi). Tính toán ở bf16 nhưng cộng các bước cập nhật vào một bản sao chính ở fp32, như trong huấn luyện mixed precision, chỉ chững lại ở mức cao hơn tối ưu khoảng 2 × 10⁻⁶ kg². <span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption> </figure> <h2 id="range-versus-precision-choosing-a-format"><span class="nb-sec-num">1.1.4</span> Phạm vi hay độ chính xác: chọn định dạng nào</h2> <p>Các định dạng dùng trong deep learning, đặt cạnh nhau:</p> <table> <thead> <tr> <th>định dạng</th> <th>số bit (dấu/mũ/mantissa)</th> <th>giá trị lớn nhất</th> <th>số chuẩn nhỏ nhất</th> <th>\(\varepsilon\)</th> <th>bộ nhớ cho 7B tham số</th> </tr> </thead> <tbody> <tr> <td>fp32</td> <td>1/8/23</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-23} \approx 1.2 \times 10^{-7}\)</td> <td>28 GB</td> </tr> <tr> <td>fp16</td> <td>1/5/10</td> <td>65,504</td> <td>\(\approx 6.1 \times 10^{-5}\)</td> <td>\(2^{-10} \approx 9.8 \times 10^{-4}\)</td> <td>14 GB</td> </tr> <tr> <td>bf16</td> <td>1/8/7</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-7} \approx 7.8 \times 10^{-3}\)</td> <td>14 GB</td> </tr> <tr> <td>fp8 E4M3</td> <td>1/4/3</td> <td>448</td> <td>\(2^{-6}\)</td> <td>\(2^{-3}\)</td> <td>7 GB</td> </tr> <tr> <td>fp8 E5M2</td> <td>1/5/2</td> <td>57,344</td> <td>\(2^{-14}\)</td> <td>\(2^{-2}\)</td> <td>7 GB</td> </tr> </tbody> </table> <p>Bảng này cho thấy sự đánh đổi. fp16 và bf16 đều có 16 bit, nhưng chia chúng theo cách khác nhau. Chuyển 3 bit từ mantissa sang số mũ (từ fp16 sang bf16) nâng giá trị lớn nhất từ 65,504 lên \(3.4 \times 10^{38}\), đổi lại khoảng cách giữa các số thô hơn \(2^3 = 8\) lần.</p> <p>Với huấn luyện, đây là sự đánh đổi đúng đắn. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành <code class="language-plaintext highlighter-rouge">inf</code> hoặc 0, đủ để làm hỏng cả một lần huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">gradient ngẫu nhiên</a>. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 (<a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a>).</p> <h2 id="what-the-formats-mean-for-training-and-serving"><span class="nb-sec-num">1.1.5</span> Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> tính toán ở bf16/fp16 nhưng giữ trọng số chính ở fp32 (xem phần cập nhật bị mất ở trên), và với fp16 thì nhân loss lên (loss scaling) để các gradient nhỏ không bị tràn dưới (underflow) (xem phạm vi của fp16 ở trên).</li> <li> <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a>: \(e^{x}\) đã tràn fp32 ngay khi \(x &gt; 88.7\), nên softmax và cross-entropy cần đến mẹo log-sum-exp.</li> <li> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Core</a> nhân các đầu vào bf16/fp16/fp8 nhưng cộng dồn tổng ở fp32, vì cộng hàng nghìn tích ở bf16 sẽ làm mất phần lớn chữ số.</li> <li> <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a>: số byte mỗi tham số (4, 2 hoặc 1) trực tiếp quyết định một mô hình cần bao nhiêu GPU; trạng thái của <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a> thường được giữ ở fp32.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, chương 4 (Numerical Computation): tràn số, tràn dưới và điều kiện của bài toán (conditioning) dưới góc nhìn ML.</li> <li> <a href="https://arxiv.org/abs/1710.03740" rel="external nofollow noopener" target="_blank">Mixed Precision Training (Micikevicius et al.)</a>: các mục về phạm vi của fp16, trọng số chính và loss scaling, kèm histogram của gradient.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: bài giảng về tính toán tài nguyên trình bày fp32/fp16/bf16/fp8 và chi phí bộ nhớ của chúng.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Chuỗi Taylor</a></li> <li><a href="/vi/notebooks/systems/hardware/roofline-model/">Cường độ số học và mô hình Roofline</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a></li> <li><a href="/vi/notebooks/systems/numbers/quantization/">Lượng tử hóa</a></li> <li><a href="/vi/notebooks/systems/hardware/memory-hierarchy/">Phân cấp bộ nhớ và băng thông</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span>← bài trước</span>Học đa thể hiện (Multiple Instance Learning)</a> <a class="nb-next" href="/vi/notebooks/systems/numbers/numerical-stability/"><span>bài sau →</span>Ổn định số học</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/numbers/floating-point/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/numbers/floating-point/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/numbers/floating-point/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#systems">Systems</a> / <a href="/vi/notebooks/#systems/numbers">Numbers and precision</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ III.1.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Floating-Point Numbers</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/numbers/floating-point/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/numbers/floating-point/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#numerics</span><span class="nb-tag">#hardware</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.1</span><a href="#scientific-notation-in-base-2">Ký hiệu khoa học trong hệ cơ số 2</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2</span><a href="#sign-exponent-and-mantissa">Dấu, số mũ và mantissa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.1</span><a href="#decoding-a-float-bit-by-bit">Giải mã một số float từng bit</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.2</span><a href="#encoding-625-by-hand">Tính tay: mã hóa −6.25</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.3</span><a href="#why-the-exponent-is-biased">Vì sao số mũ có độ lệch (bias)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.2.4</span><a href="#zero-subnormals-infinity-and-nan">Số 0, số dưới chuẩn, vô cực và NaN</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3</span><a href="#the-gap-between-floats">Khoảng cách giữa các số float</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.1</span><a href="#machine-epsilon-and-the-rounding-error">Machine epsilon và sai số làm tròn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.2</span><a href="#numbers-that-do-not-fit-01-π-and-big-integers">Những số không vừa: 0.1, π và số nguyên lớn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">1.1.3.3</span><a href="#lost-updates-and-non-associative-sums">Cập nhật bị mất và phép cộng không kết hợp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.4</span><a href="#range-versus-precision-choosing-a-format">Phạm vi hay độ chính xác: chọn định dạng nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">1.1.5</span><a href="#what-the-formats-mean-for-training-and-serving">Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Mọi trọng số, activation và gradient trong mạng nơ-ron đều là số dấu phẩy động (floating-point), và định dạng bạn chọn quyết định mô hình chiếm bao nhiêu bộ nhớ, GPU chạy nhanh đến đâu, và liệu quá trình huấn luyện có âm thầm phân kỳ hay không. Hiểu fp32, fp16, bf16 và fp8 biểu diễn được gì và không biểu diễn được gì sẽ giải thích vì sao LLM được huấn luyện bằng bf16, vì sao fp16 cần loss scaling, và vì sao một số bước cập nhật lặng lẽ biến mất.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> · <a class="wikilink" href="/vi/notebooks/systems/numbers/quantization/">Quantization</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">Tensor Cores</a></p> <h2 id="scientific-notation-in-base-2"><span class="nb-sec-num">1.1.1</span> Ký hiệu khoa học trong hệ cơ số 2</h2> <p>Một số float thực chất là <strong>cách viết khoa học trong hệ cơ số 2, với số chữ số cố định</strong>. Giống như \(6.25 = 6.25 \times 10^0\), trong hệ nhị phân ta có \(6.25 = 110.01_2 = 1.1001_2 \times 2^2\). Máy tính lưu ba thứ:</p> <ul> <li> <strong>dấu</strong> (+ hoặc −),</li> <li> <strong>số mũ</strong> (exponent, ở đây là 2): cho biết <em>dấu phẩy “trôi” đến đâu</em>, và quyết định <strong>phạm vi</strong> (một số có thể lớn hay nhỏ đến mức nào),</li> <li> <strong>phần định trị</strong> (mantissa, ở đây là \(1001\), các chữ số sau chữ số 1 đứng đầu): các chữ số có nghĩa, quyết định <strong>độ chính xác</strong>.</li> </ul> <p>Vì số chữ số có nghĩa là cố định, sai số <em>tương đối</em> của số float gần như không đổi: các số float dày đặc gần 0 và thưa dần khi số lớn lên. Giữa 1 và 2 có đúng bằng ấy số float như giữa 1024 và 2048.</p> <h2 id="sign-exponent-and-mantissa"><span class="nb-sec-num">1.1.2</span> Dấu, số mũ và mantissa</h2> <p>Một số float chuẩn (normal) có bit dấu \(s\), trường số mũ \(E\) (\(k\) bit, đọc như một số nguyên không dấu) và trường mantissa \(f\) (\(p\) bit, cũng đọc như một số nguyên không dấu) biểu diễn giá trị</p> \[x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .\] <p>Nói bằng lời: các bit mantissa là các chữ số nhị phân sau dấu phẩy, \(1 + f/2^p = 1.f_1 f_2 \ldots f_p\) trong hệ cơ số 2, còn số mũ cho biết phải dời dấu phẩy đi bao xa. Mọi số nhị phân khác 0 đều bắt đầu bằng chữ số 1, nên chữ số 1 đứng đầu đó không cần lưu: nó là bit <strong>ẩn</strong> (implicit hay hidden bit). Nhờ vậy ta có \(p+1\) bit độ chính xác mà chỉ tốn \(p\) bit.</p> <figure class="nb-fig"> <svg viewbox="0 0 630 335" width="630" role="img" aria-label="Bố cục bit của fp32, fp16, bf16 và hai định dạng fp8"> <text class="tb" x="4" y="40">fp32</text> <rect class="f2" fill-opacity="0.35" x="60" y="24" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="59">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="24" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="59">mũ 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="24" width="368" height="22"></rect> <text class="ts tc" x="388.0" y="59">mantissa 23</text> <path class="ax thin" stroke-opacity="0.3" d="M76,24v22 M92,24v22 M108,24v22 M124,24v22 M140,24v22 M156,24v22 M172,24v22 M188,24v22 M204,24v22 M220,24v22 M236,24v22 M252,24v22 M268,24v22 M284,24v22 M300,24v22 M316,24v22 M332,24v22 M348,24v22 M364,24v22 M380,24v22 M396,24v22 M412,24v22 M428,24v22 M444,24v22 M460,24v22 M476,24v22 M492,24v22 M508,24v22 M524,24v22 M540,24v22 M556,24v22"></path> <rect class="ax" x="60" y="24" width="512" height="22"></rect> <text class="ts" x="60" y="74">phạm vi ±3.4×10³⁸ · ε = 2⁻²³ ≈ 1.2×10⁻⁷ (~7 chữ số)</text> <text class="tb" x="4" y="122">fp16</text> <rect class="f2" fill-opacity="0.35" x="60" y="106" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="141">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="106" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="141">mũ 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="106" width="160" height="22"></rect> <text class="ts tc" x="236.0" y="141">mantissa 10</text> <path class="ax thin" stroke-opacity="0.3" d="M76,106v22 M92,106v22 M108,106v22 M124,106v22 M140,106v22 M156,106v22 M172,106v22 M188,106v22 M204,106v22 M220,106v22 M236,106v22 M252,106v22 M268,106v22 M284,106v22 M300,106v22"></path> <rect class="ax" x="60" y="106" width="256" height="22"></rect> <text class="ts" x="328" y="122">phạm vi ±65,504 · ε = 2⁻¹⁰ ≈ 9.8×10⁻⁴ (~3 chữ số)</text> <text class="tb" x="4" y="178">bf16</text> <rect class="f2" fill-opacity="0.35" x="60" y="162" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="197">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="162" width="128" height="22"></rect> <text class="ts tc" x="140.0" y="197">mũ 8</text> <rect class="f1" fill-opacity="0.35" x="204" y="162" width="112" height="22"></rect> <text class="ts tc" x="260.0" y="197">mantissa 7</text> <path class="ax thin" stroke-opacity="0.3" d="M76,162v22 M92,162v22 M108,162v22 M124,162v22 M140,162v22 M156,162v22 M172,162v22 M188,162v22 M204,162v22 M220,162v22 M236,162v22 M252,162v22 M268,162v22 M284,162v22 M300,162v22"></path> <rect class="ax" x="60" y="162" width="256" height="22"></rect> <text class="ts" x="328" y="178">phạm vi ±3.4×10³⁸ · ε = 2⁻⁷ ≈ 7.8×10⁻³ (~2 chữ số)</text> <text class="tb" x="4" y="234">fp8</text> <text class="ts" x="4" y="248">E4M3</text> <rect class="f2" fill-opacity="0.35" x="60" y="218" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="253">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="218" width="64" height="22"></rect> <text class="ts tc" x="108.0" y="253">mũ 4</text> <rect class="f1" fill-opacity="0.35" x="140" y="218" width="48" height="22"></rect> <text class="ts tc" x="164.0" y="253">3</text> <path class="ax thin" stroke-opacity="0.3" d="M76,218v22 M92,218v22 M108,218v22 M124,218v22 M140,218v22 M156,218v22 M172,218v22"></path> <rect class="ax" x="60" y="218" width="128" height="22"></rect> <text class="ts" x="200" y="234">phạm vi ±448 · ε = 2⁻³ = 0.125</text> <text class="tb" x="4" y="290">fp8</text> <text class="ts" x="4" y="304">E5M2</text> <rect class="f2" fill-opacity="0.35" x="60" y="274" width="16" height="22"></rect> <text class="ts tc" x="68.0" y="309">1</text> <rect class="f3" fill-opacity="0.35" x="76" y="274" width="80" height="22"></rect> <text class="ts tc" x="116.0" y="309">mũ 5</text> <rect class="f1" fill-opacity="0.35" x="156" y="274" width="32" height="22"></rect> <text class="ts tc" x="172.0" y="309">2</text> <path class="ax thin" stroke-opacity="0.3" d="M76,274v22 M92,274v22 M108,274v22 M124,274v22 M140,274v22 M156,274v22 M172,274v22"></path> <rect class="ax" x="60" y="274" width="128" height="22"></rect> <text class="ts" x="200" y="290">phạm vi ±57,344 · ε = 2⁻² = 0.25</text> <rect class="f2" fill-opacity="0.35" x="60" y="4" width="10" height="10"></rect> <text class="ts" x="74" y="13">dấu</text> <rect class="f3" fill-opacity="0.35" x="110" y="4" width="10" height="10"></rect> <text class="ts" x="124" y="13">số mũ (định phạm vi)</text> <rect class="f1" fill-opacity="0.35" x="270" y="4" width="10" height="10"></rect> <text class="ts" x="284" y="13">mantissa (định độ chính xác)</text> </svg> <figcaption>Hình 1. Bố cục bit, mỗi ô là một bit. bf16 giữ nguyên 8 bit số mũ của fp32 (nên có cùng phạm vi) nhưng chỉ có 7 bit mantissa; fp16 thì hy sinh phạm vi để lấy độ chính xác. fp8 có hai biến thể: E4M3 (chính xác hơn, dùng cho trọng số và activation) và E5M2 (phạm vi rộng hơn, dùng cho gradient).</figcaption> </figure> <h3 id="decoding-a-float-bit-by-bit"><span class="nb-sec-num">1.1.2.1</span> Giải mã một số float từng bit</h3> <p>Lấy dãy bit fp16 <code class="language-plaintext highlighter-rouge">0 10010 1001000000</code> (\(k = 5\), \(p = 10\), bias \(= 2^4 - 1 = 15\)):</p> <ol> <li>Bit dấu là 0: số dương.</li> <li>Trường số mũ \(10010_2 = 18\). Trừ đi bias: \(18 - 15 = 3\).</li> <li>Trường mantissa \(1001000000_2 = 576\). Thêm lại bit 1 ẩn: \(1 + 576/1024 = 1.5625\).</li> <li>Nhân lại: \(x = +1.5625 \times 2^3 = 12.5\).</li> </ol> <p>Các bước này áp dụng cho mọi định dạng; chỉ có \(k\), \(p\) và bias thay đổi. bf16 đặc biệt ở một điểm: nó chính là <strong>16 bit cao của một số fp32</strong> (1 bit dấu, 8 bit số mũ, 7 bit mantissa đầu tiên). Ví dụ, π ở fp32 là <code class="language-plaintext highlighter-rouge">0x40490FDB</code> còn π ở bf16 là <code class="language-plaintext highlighter-rouge">0x4049</code>, giải mã ra 3.140625. Vì vậy chuyển fp32 sang bf16 chỉ đơn giản là làm tròn bỏ 16 bit thấp, và bf16 thừa hưởng nguyên vẹn phạm vi của fp32.</p> <h3 id="encoding-625-by-hand"><span class="nb-sec-num">1.1.2.2</span> Tính tay: mã hóa −6.25</h3> <p>Đi theo chiều ngược lại, ta viết độ lớn dưới dạng ký hiệu khoa học cơ số 2: \(6.25 = 1.5625 \times 2^2\) và \(0.5625 = 0.1001_2\). Vậy: bit dấu là 1; số mũ \(2 + 127 = 129 = 10000001_2\); mantissa là \(1001\) theo sau bởi 19 số 0. 32 bit thu được là <code class="language-plaintext highlighter-rouge">1 10000001 10010000000000000000000</code> = <code class="language-plaintext highlighter-rouge">0xC0C80000</code>.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="float-bits" data-config='{"format":"fp32","value":-6.25}'></div> <figcaption>Thử xem: các bit của −6.25 ở fp32, đúng như đã tính ở trên. Gõ 0.1 để thấy sai số làm tròn được bàn ở phần sau, chuyển định dạng sang bf16 rồi gõ 257 hoặc 1.001, hoặc gõ 1e-8 ở fp16. Bấm vào bất kỳ bit nào để lật nó: các bit số mũ làm giá trị nhảy theo lũy thừa của 2, còn bit mantissa cuối cùng chỉ dịch giá trị đi đúng một khoảng cách giữa hai số float liền kề.</figcaption> </figure> <h3 id="why-the-exponent-is-biased"><span class="nb-sec-num">1.1.2.3</span> Vì sao số mũ có độ lệch (bias)</h3> <p>Số mũ có thể âm, nhưng nó được lưu thành một trường không dấu cộng thêm một độ lệch (bias), thay vì dùng mã bù hai. Có hai lý do:</p> <ul> <li>Khi số mũ nằm ở các bit cao và được lưu theo cách này, số float dương nào lớn hơn thì cũng có dãy bit lớn hơn, nên phần cứng có thể so sánh float gần giống như so sánh số nguyên.</li> <li>Hai giá trị trường ở hai đầu được dành riêng (xem mục sau), và bias chia phần còn lại gần như đều nhau giữa số lớn và số nhỏ. Với fp16, \(E\) chạy từ 1 đến 30, nên số mũ chạy từ \(1 - 15 = -14\) đến \(30 - 15 = 15\).</li> </ul> <p>Từ đó ta có phạm vi. Giá trị fp16 lớn nhất dùng \(E = 30\) và bật hết các bit mantissa:</p> \[x_{\max} = (2 - 2^{-10}) \times 2^{15} = 65{,}504 ,\] <p>nhỏ hơn một chút so với \(2^{\text{bias}+1} = 2^{16}\). Giá trị chuẩn nhỏ nhất dùng \(E = 1\) và \(f = 0\): \(2^{1 - \text{bias}} = 2^{-14} \approx 6.1 \times 10^{-5}\).</p> <h3 id="zero-subnormals-infinity-and-nan"><span class="nb-sec-num">1.1.2.4</span> Số 0, số dưới chuẩn, vô cực và NaN</h3> <ul> <li> <strong>\(E\) toàn bit 1</strong> biểu diễn \(\pm\infty\) (khi \(f = 0\)) và NaN (khi \(f \ne 0\)). Tràn số (overflow) cho ra <code class="language-plaintext highlighter-rouge">inf</code>; các kết quả không xác định như \(\infty - \infty\) hay \(0/0\) cho ra NaN.</li> <li> <strong>\(E\) toàn bit 0</strong> biểu diễn số 0 (khi \(f = 0\)) và các <strong>số dưới chuẩn</strong> (subnormal). Với chúng, bit ẩn là 0 thay vì 1, và số mũ bị giữ cố định ở giá trị nhỏ nhất:</li> </ul> \[x = (-1)^s \times \frac{f}{2^{p}} \times 2^{1 - \text{bias}} .\] <p>Các số dưới chuẩn lấp khoảng trống giữa 0 và số chuẩn nhỏ nhất bằng những giá trị cách đều nhau một khoảng \(2^{1-\text{bias}-p}\): với fp16 là \(2^{-24} \approx 6.0 \times 10^{-8}\). Nếu không có chúng, bước nhảy từ 0 lên \(2^{-14}\) sẽ lớn gấp nghìn lần khoảng cách ngay phía trên \(2^{-14}\), và \(x - y\) có thể bằng 0 dù \(x \ne y\). Cái giá phải trả: số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong \(f\) làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.</p> <p>Các định dạng fp8 không theo hẳn những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là \(1.75 \times 2^{8} = 448\), chứ không phải \(2^{\text{bias}+1} = 256\) như quy tắc ở trên gợi ý. E5M2 thì theo đúng quy ước IEEE: \(1.75 \times 2^{15} = 57{,}344\).</p> <p><strong>Phạm vi hẹp của fp16 trong thực tế.</strong> \(300 \times 300 = 90{,}000 &gt; 65{,}504\) bị tràn thành <code class="language-plaintext highlighter-rouge">inf</code>. Ở đầu kia, số dưới chuẩn nhỏ nhất của fp16 là \(2^{-24} \approx 6.0 \times 10^{-8}\), nên một gradient bằng \(10^{-8}\), hay giá trị mặc định \(\epsilon = 10^{-8}\) của Adam, đều bị làm tròn thành 0.</p> <h2 id="the-gap-between-floats"><span class="nb-sec-num">1.1.3</span> Khoảng cách giữa các số float</h2> <p>Vì mantissa có số bit cố định, mỗi lũy thừa của 2 mở ra một khối mới có cùng số lượng giá trị cách đều nhau: khoảng cách <strong>tuyệt đối</strong> tăng gấp đôi sau mỗi lũy thừa của 2, còn khoảng cách <strong>tương đối</strong> giữ ở mức khoảng \(\varepsilon\). Gần 0, các số dưới chuẩn thế chỗ và khoảng cách ngừng co lại.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="number-line" data-config='{"formats":["bf16","fp16"],"around":256}'></div> <figcaption>Thử xem: mỗi vạch là một số mà định dạng lưu được, trong một cửa sổ quanh 256. Bên trái 256, bf16 có khoảng cách 1, bên phải là 2; fp16 có nhiều giá trị hơn 8 lần ở mọi nơi. Kéo độ lớn lên gần 65,504 thì fp16 hết phạm vi trong khi bf16 vẫn tiếp tục; kéo xuống dưới 2⁻¹⁴ thì khoảng cách của fp16 ngừng co lại (số dưới chuẩn). Chọn fp8 E5M2 và E4M3 quanh 1–8 để thấy các khối chỉ có 4 hoặc 8 giá trị.</figcaption> </figure> <h3 id="machine-epsilon-and-the-rounding-error"><span class="nb-sec-num">1.1.3.1</span> Machine epsilon và sai số làm tròn</h3> <p>Xét một “binade”, tức các số float nằm giữa \(2^e\) và \(2^{e+1}\). Số mũ cố định và mantissa nhận đủ \(2^p\) giá trị, nên có \(2^p\) số float cách đều nhau với khoảng cách</p> \[\text{gap} = \frac{2^{e+1} - 2^e}{2^p} = 2^{e} \cdot 2^{-p} .\] <p>Với \(e = 0\), đây là khoảng cách giữa 1 và số float kế tiếp, gọi là <strong>machine epsilon</strong> \(\varepsilon = 2^{-p}\).</p> <p>Làm tròn về số float gần nhất (cách mặc định; khi cách đều hai bên thì chọn số float có bit cuối bằng 0) dịch một số thực \(x\) trong binade này đi tối đa nửa khoảng cách. Vì \(\lvert x \rvert \ge 2^e\), sai số tương đối là</p> \[\frac{\lvert x - \mathrm{fl}(x) \rvert}{\lvert x \rvert} \le \frac{2^{e} \cdot 2^{-p-1}}{2^e} = 2^{-p-1} = \frac{\varepsilon}{2} .\] <p>Cận này không phụ thuộc vào \(e\): mọi số float đều mang cùng một độ chính xác <em>tương đối</em>, bất kể lớn hay nhỏ. Từ đó có hai hệ quả, được dùng xuyên suốt chương này:</p> <ul> <li>Mỗi phép toán số học hoạt động như kết quả chính xác nhân với \((1 + \delta)\), với \(\lvert \delta \rvert \le \varepsilon/2\). <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a> dùng mô hình này để xem sai số tích lũy ra sao.</li> <li>\(1 + \delta\) bị làm tròn về đúng 1 khi \(\delta &lt; \varepsilon/2\). Các bước cập nhật nhỏ hơn nhiều so với trọng số mà chúng được cộng vào sẽ biến mất (xem các mục sau).</li> </ul> <p>\(p + 1\) bit tương đương \((p+1) \log_{10} 2\) chữ số thập phân: khoảng 7.2 với fp32, 3.3 với fp16 và 2.4 với bf16.</p> <h3 id="numbers-that-do-not-fit-01-π-and-big-integers"><span class="nb-sec-num">1.1.3.2</span> Những số không vừa: 0.1, π và số nguyên lớn</h3> <p>Trong hệ nhị phân, \(0.1 = 0.0001100110011\ldots_2\) lặp lại mãi mãi, nên nó bị làm tròn: fp32 lưu \(0.100000001490116\ldots\) còn fp64 lưu \(0.1000000000000000055511\ldots\) Đó là lý do trong Python (fp64), <code class="language-plaintext highlighter-rouge">0.1 + 0.2</code> cho ra <code class="language-plaintext highlighter-rouge">0.30000000000000004</code> và <code class="language-plaintext highlighter-rouge">0.1 + 0.2 == 0.3</code> là <code class="language-plaintext highlighter-rouge">False</code>. Đừng bao giờ so sánh float bằng <code class="language-plaintext highlighter-rouge">==</code>; hãy so sánh với một dung sai, ví dụ \(\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)\).</p> <p>π cũng chẳng khá hơn: fp32 lưu \(3.1415927\); fp16 và bf16 đều lưu \(3.140625\). Số nguyên chỉ chính xác trong fp32 tới \(2^{24} = 16{,}777{,}216\) (nên \(16{,}777{,}217\) thành \(16{,}777{,}216\)), và trong bf16 chỉ tới 256 (nên 257 thành 256).</p> <h3 id="lost-updates-and-non-associative-sums"><span class="nb-sec-num">1.1.3.3</span> Cập nhật bị mất và phép cộng không kết hợp</h3> <p>Một trọng số \(w = 1.0\) nhận một bước cập nhật \(0.001\). Ở bf16, khoảng cách ngay trên 1 là \(\varepsilon = 2^{-7} = 0.0078125\), mà \(0.001 &lt; \varepsilon/2 = 0.0039\), nên \(1.0 + 0.001\) bị làm tròn về đúng \(1.0\): bước cập nhật biến mất. Ở fp32, cùng phép cộng đó cho \(1.001\). Đây là lý do <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> giữ một bản sao chính (master copy) của trọng số ở fp32.</p> <p>Làm tròn sau mỗi phép toán còn phá vỡ các luật đại số. Phép cộng float không có tính kết hợp: ở fp32, \((10^8 + 1) - 10^8 = 0\) nhưng \((10^8 - 10^8) + 1 = 1\) (khoảng cách giữa các số float gần \(10^8\) là 8). Vì vậy trên GPU, cộng dồn (reduction) theo thứ tự khác nhau sẽ cho kết quả hơi khác nhau giữa các lần chạy.</p> <p>Hình 2 cho thấy các hiệu ứng làm tròn này cộng dồn lại thành gì sau rất nhiều phép toán.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,799 lần cộng, tổng bf16 đi ngang ở 4 sau 351 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy"> <figcaption>Hình 2. Tác động của làm tròn sau rất nhiều phép toán (tính toán). (a) Cộng 0.01 vào một tổng cộng dồn và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 351 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,799 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000. (b) Tích vô hướng của các vector bf16 ngẫu nhiên, tính theo cách Tensor Core làm, với tổng cộng dồn được giữ ở bf16, fp16 hoặc fp32. Sai số, so với độ lớn điển hình của tổng, đạt 8.8% ở độ dài 16,384 với bộ tích lũy bf16, 1.1% với fp16 và 1.3 × 10⁻⁶ với fp32. (c) Gradient descent (η = 0.01) cho bài toán hồi quy tuyến tính dự đoán khối lượng cơ thể từ ba số đo của 342 con chim cánh cụt. Khi trọng số được lưu ở bf16, các bước cập nhật nhỏ bị làm tròn mất: trọng số ngừng thay đổi sau khoảng 200 bước, trong khi loss vẫn cao hơn mức tối ưu 0.17 kg² (loss tối ưu là 0.15 kg², nên sai số đã tăng gấp đôi). Tính toán ở bf16 nhưng cộng các bước cập nhật vào một bản sao chính ở fp32, như trong huấn luyện mixed precision, chỉ chững lại ở mức cao hơn tối ưu khoảng 2 × 10⁻⁶ kg². <span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption> </figure> <h2 id="range-versus-precision-choosing-a-format"><span class="nb-sec-num">1.1.4</span> Phạm vi hay độ chính xác: chọn định dạng nào</h2> <p>Các định dạng dùng trong deep learning, đặt cạnh nhau:</p> <table> <thead> <tr> <th>định dạng</th> <th>số bit (dấu/mũ/mantissa)</th> <th>giá trị lớn nhất</th> <th>số chuẩn nhỏ nhất</th> <th>\(\varepsilon\)</th> <th>bộ nhớ cho 7B tham số</th> </tr> </thead> <tbody> <tr> <td>fp32</td> <td>1/8/23</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-23} \approx 1.2 \times 10^{-7}\)</td> <td>28 GB</td> </tr> <tr> <td>fp16</td> <td>1/5/10</td> <td>65,504</td> <td>\(\approx 6.1 \times 10^{-5}\)</td> <td>\(2^{-10} \approx 9.8 \times 10^{-4}\)</td> <td>14 GB</td> </tr> <tr> <td>bf16</td> <td>1/8/7</td> <td>\(\approx 3.4 \times 10^{38}\)</td> <td>\(\approx 1.2 \times 10^{-38}\)</td> <td>\(2^{-7} \approx 7.8 \times 10^{-3}\)</td> <td>14 GB</td> </tr> <tr> <td>fp8 E4M3</td> <td>1/4/3</td> <td>448</td> <td>\(2^{-6}\)</td> <td>\(2^{-3}\)</td> <td>7 GB</td> </tr> <tr> <td>fp8 E5M2</td> <td>1/5/2</td> <td>57,344</td> <td>\(2^{-14}\)</td> <td>\(2^{-2}\)</td> <td>7 GB</td> </tr> </tbody> </table> <p>Bảng này cho thấy sự đánh đổi. fp16 và bf16 đều có 16 bit, nhưng chia chúng theo cách khác nhau. Chuyển 3 bit từ mantissa sang số mũ (từ fp16 sang bf16) nâng giá trị lớn nhất từ 65,504 lên \(3.4 \times 10^{38}\), đổi lại khoảng cách giữa các số thô hơn \(2^3 = 8\) lần.</p> <p>Với huấn luyện, đây là lựa chọn đúng. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành <code class="language-plaintext highlighter-rouge">inf</code> hoặc 0, đủ để làm hỏng cả lượt huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">stochastic gradient</a>. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 (<a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>).</p> <h2 id="what-the-formats-mean-for-training-and-serving"><span class="nb-sec-num">1.1.5</span> Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> tính toán ở bf16/fp16 nhưng giữ trọng số chính ở fp32 (xem phần cập nhật bị mất ở trên), và với fp16 thì nhân loss lên (loss scaling) để các gradient nhỏ không bị tràn dưới (underflow) (xem phạm vi của fp16 ở trên).</li> <li> <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a>: \(e^{x}\) đã tràn fp32 ngay khi \(x &gt; 88.7\), nên softmax và cross-entropy cần đến mẹo log-sum-exp.</li> <li> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/#tensor-cores">Tensor Core</a> nhân các đầu vào bf16/fp16/fp8 nhưng cộng dồn tổng ở fp32, vì cộng hàng nghìn tích ở bf16 sẽ làm mất phần lớn chữ số.</li> <li> <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>: số byte mỗi tham số (4, 2 hoặc 1) trực tiếp quyết định một mô hình cần bao nhiêu GPU; trạng thái của <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a> thường được giữ ở fp32.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>, chương 4 (Numerical Computation): tràn số, tràn dưới và điều kiện của bài toán (conditioning) dưới góc nhìn ML.</li> <li> <a href="https://arxiv.org/abs/1710.03740" rel="external nofollow noopener" target="_blank">Mixed Precision Training (Micikevicius et al.)</a>: các mục về phạm vi của fp16, trọng số chính và loss scaling, kèm histogram của gradient.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: bài giảng về tính toán tài nguyên trình bày fp32/fp16/bf16/fp8 và chi phí bộ nhớ của chúng.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/vi/notebooks/systems/hardware/memory-hierarchy/">Memory Hierarchy and Bandwidth</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a></li> <li><a href="/vi/notebooks/systems/numbers/quantization/">Quantization</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Taylor Series</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span>← bài trước</span>Multiple Instance Learning</a> <a class="nb-next" href="/vi/notebooks/systems/numbers/numerical-stability/"><span>bài sau →</span>Numerical Stability</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

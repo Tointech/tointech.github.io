@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Activation checkpointing · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Activation checkpointing · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/scaling/activation-checkpointing/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Activation checkpointing · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Activation Checkpointing · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Activation Checkpointing · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/systems/scaling/activation-checkpointing/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Activation Checkpointing · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Activation checkpointing",
+        "headline": "Activation Checkpointing",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,14 +22,14 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/systems/scaling/activation-checkpointing/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/scaling/activation-checkpointing/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/scaling/activation-checkpointing/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/scaling/activation-checkpointing/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#systems">Hệ thống</a> / <a href="/vi/notebooks/#systems/scaling">Huấn luyện và phục vụ ở quy mô lớn</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ III.3.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Activation checkpointing</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/scaling/activation-checkpointing/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/scaling/activation-checkpointing/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#memory</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1</span><a href="#why-the-forward-pass-must-remember">Vì sao lượt lan truyền xuôi phải ghi nhớ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1.1</span><a href="#how-much-is-that-for-a-transformer">Với Transformer thì là bao nhiêu?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2</span><a href="#trade-compute-for-memory">Đổi tính toán lấy bộ nhớ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2.1</span><a href="#checkpointing-every-layer">Checkpoint ở mọi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2.2</span><a href="#what-it-costs-one-more-forward-pass">Cái giá: thêm một lượt xuôi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3</span><a href="#the-l-schedule">Lịch √L</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.1</span><a href="#why-transformers-checkpoint-every-layer">Vì sao Transformer checkpoint ở mọi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4</span><a href="#selective-recomputation-store-what-is-expensive-to-recompute">Tính lại có chọn lọc: lưu những gì đắt để tính lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4.1</span><a href="#the-attention-scores">Điểm attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4.2</span><a href="#pointwise-ops">Các phép toán từng phần tử</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5</span><a href="#in-pytorch">Trong PyTorch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.6</span><a href="#offloading-instead-of-recomputing">Chuyển ra CPU thay vì tính lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.7</span><a href="#when-to-turn-it-on">Khi nào nên bật</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Lan truyền ngược cần các giá trị trung gian của lượt lan truyền xuôi. Với Transformer, các <em>activation</em> này tăng theo batch size, độ dài chuỗi và độ sâu, đến mức lấn át cả trọng số: khoảng 18 GB cho mỗi chuỗi 4096 token với một mô hình 7B, và 146 GB ở 32k token. Việc chia nhỏ trạng thái huấn luyện (<a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a>) không giúp gì cho chúng. Activation checkpointing chỉ lưu một ít activation và tính lại phần còn lại trong lượt lan truyền ngược, đổi lấy mức giảm bộ nhớ activation từ 10 lần trở lên với giá khoảng một phần ba tính toán thêm. Kỹ thuật này được bật trong gần như mọi lần huấn luyện với context dài hoặc mô hình lớn.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernel và trình biên dịch</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a></p> <h2 id="why-the-forward-pass-must-remember"><span class="nb-sec-num">3.6.1</span> Vì sao lượt lan truyền xuôi phải ghi nhớ</h2> <p>Xét một lớp tuyến tính \(Y = XW\) bên trong một mạng. Trong lượt ngược, thuật toán <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">lan truyền ngược</a> nhận \(G = \partial L / \partial Y\) và tính</p> \[\frac{\partial L}{\partial W} = X^\top G, \qquad \frac{\partial L}{\partial X} = G W^\top .\] <p>Gradient theo trọng số cần \(X\), tức <em>đầu vào của lớp từ lượt lan truyền xuôi</em>. Tương tự, bước ngược của GELU cần đầu vào của nó, bước ngược của softmax cần đầu ra của nó, dropout cần mặt nạ (mask) của nó. Vi phân chế độ ngược (reverse-mode) chạy các lớp theo thứ tự ngược với lượt xuôi, nên mỗi tensor như vậy phải được giữ từ lúc lượt xuôi tạo ra nó cho tới khi lượt ngược đi đến nó. Ở thời điểm đỉnh, ngay khi lượt ngược bắt đầu, tất cả chúng cùng nằm trong bộ nhớ.</p> <h3 id="how-much-is-that-for-a-transformer"><span class="nb-sec-num">3.6.1.1</span> Với Transformer thì là bao nhiêu?</h3> <p>Bài <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/#activation-memory">bộ nhớ activation</a> đếm lượng này cho một lớp Transformer với kích thước ẩn \(d\), \(a\) head, độ dài chuỗi \(s\) và micro-batch \(b\), ở 16 bit:</p> \[\text{per layer: } 34\, sbd + 5\, a s^2 b \ \text{bytes} .\] <p>Số hạng \(5as^2b\) là các ma trận điểm attention, đầu ra softmax và dropout trên chúng. <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> không bao giờ lưu những thứ này, nên khi dùng nó, chi phí là \(34\,sbd\) mỗi lớp. Với một mô hình cỡ 7B (\(d = 4096\), \(L = 32\) lớp) và một chuỗi (\(b = 1\)):</p> <table> <thead> <tr> <th>context \(s\)</th> <th>mỗi lớp \(34\,sbd\)</th> <th>cả 32 lớp</th> </tr> </thead> <tbody> <tr> <td>4,096</td> <td>0.57 GB</td> <td>18.3 GB</td> </tr> <tr> <td>32,768</td> <td>4.6 GB</td> <td>146 GB</td> </tr> </tbody> </table> <p>So sánh với trạng thái huấn luyện: với FSDP trên 8 GPU, nó là 14 GB mỗi GPU. Ở context 4k, activation đã lớn hơn trạng thái huấn luyện; ở 32k, chỉ một chuỗi đã không vừa trên một GPU 80 GB. Và không mẹo song song dữ liệu nào giúp được, vì mỗi GPU chạy toàn bộ mô hình trên các chuỗi của riêng nó.</p> <h2 id="trade-compute-for-memory"><span class="nb-sec-num">3.6.2</span> Đổi tính toán lấy bộ nhớ</h2> <p>Lượt lan truyền xuôi là một hàm tất định của đầu vào các lớp và trọng số. Vì vậy, activation nào cũng có thể vứt đi rồi tính lại sau, miễn là ta giữ lại một thứ gì đó ở phía trước để tính lại từ đó. Đó là <strong>activation checkpointing</strong> (còn gọi là gradient checkpointing hay rematerialization):</p> <ol> <li> <strong>Lượt xuôi.</strong> Chia \(L\) lớp thành các đoạn. Chạy lượt xuôi như bình thường, nhưng bên trong một đoạn, giải phóng mọi giá trị trung gian ngay khi phép toán kế tiếp đã dùng xong. Chỉ giữ đầu vào của mỗi đoạn, gọi là <em>checkpoint</em>.</li> <li> <strong>Lượt ngược.</strong> Khi lượt ngược đến một đoạn, chạy lại lượt xuôi của đoạn đó từ checkpoint của nó, lần này giữ mọi giá trị trung gian, rồi chạy lượt ngược của đoạn và giải phóng chúng.</li> </ol> <p>Tại mỗi thời điểm chỉ có activation đầy đủ của một đoạn, cộng với các checkpoint.</p> <h3 id="checkpointing-every-layer"><span class="nb-sec-num">3.6.2.1</span> Checkpoint ở mọi lớp</h3> <p>Lựa chọn thông thường cho Transformer là mỗi lớp một đoạn. Checkpoint là đầu vào của lớp, tức residual stream gồm \(sbd\) số, chiếm \(2sbd\) byte. Bộ nhớ đỉnh là toàn bộ checkpoint cộng với activation đầy đủ của một lớp khi nó đang được tính lại:</p> \[M_{\text{ckpt}} = \underbrace{2sbd \cdot L}_{\text{layer inputs}} + \underbrace{34\,sbd}_{\text{one layer, recomputed}} = (2L + 34)\, sbd ,\] <p>so với \(34\,sbd \cdot L\) khi không checkpoint. Với \(L = 32\):</p> \[\frac{2 \cdot 32 + 34}{34 \cdot 32} = \frac{98}{1088} \approx 0.09 .\] <p>Giảm 11 lần. Với mô hình 7B ở context 4k: 1.07 GB checkpoint cộng 0.57 GB cho lớp đang được tính lại, khoảng 1.6 GB thay vì 18.3 GB.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3","checkpointing":true}'></div> <figcaption>Thử xem: một mô hình 7B dùng ZeRO-3 trên 8 GPU, mỗi GPU một chuỗi 4096 token (widget giả định có FlashAttention, nên không có số hạng s²). Tắt checkpointing và phần activation màu cam tăng từ dưới 2 GB lên khoảng 19 GB; chuyển chiến lược sang DDP và bạn sẽ thấy khi đó vấn đề là 112 GB trạng thái huấn luyện, chứ không phải activation.</figcaption> </figure> <h3 id="what-it-costs-one-more-forward-pass"><span class="nb-sec-num">3.6.2.2</span> Cái giá: thêm một lượt xuôi</h3> <p>Trong lượt lan truyền ngược, lượt xuôi của mỗi lớp chạy lần thứ hai. Tính cho mỗi token, lượt xuôi tốn khoảng \(2N\) FLOP và lượt ngược khoảng \(4N\) (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/#backward-pass-why-training-is-6n">vì sao huấn luyện là 6N</a>). Khi tính lại toàn bộ:</p> \[\frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,\] <p>tức thêm 33% FLOP mỗi bước. Phần thời gian tăng thêm thường ít hơn một chút, vì việc tính lại không cần thêm giao tiếp, và lượt ngược có những phần việc bị giới hạn bởi bộ nhớ không tăng lên. Đây là lý do các bài báo phân biệt <strong>model FLOPs utilization</strong> (MFU, chỉ tính \(6N\) FLOP mà một bước cần về mặt toán học) với <strong>hardware FLOPs utilization</strong> (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.</p> <h2 id="the-l-schedule"><span class="nb-sec-num">3.6.3</span> Lịch √L</h2> <p>Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Chen et al. (“Training Deep Nets with Sublinear Memory Cost”, 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước \(A\) khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước \(c\). Với các đoạn gồm \(k\) lớp, có \(L/k\) checkpoint, và mỗi lúc chỉ một đoạn \(k\) lớp được tính lại:</p> \[M(k) = \frac{L}{k}\, c + k A .\] <p>Số hạng đầu giảm khi \(k\) tăng, số hạng sau tăng. Cho đạo hàm bằng không:</p> \[\frac{dM}{dk} = -\frac{L c}{k^2} + A = 0 \quad \Longrightarrow \quad k^\star = \sqrt{\frac{L c}{A}} ,\] <p>và thế ngược lại,</p> \[M(k^\star) = \frac{L c}{\sqrt{Lc/A}} + \sqrt{\frac{Lc}{A}}\, A = 2\sqrt{L c A} .\] <p>Với một chuỗi đơn giản trong đó activation duy nhất của mỗi lớp là đầu ra của nó (\(c = A\)), \(k^\star = \sqrt{L}\) và bộ nhớ giảm từ \(LA\) xuống \(2\sqrt{L}\,A\): <strong>bộ nhớ tăng theo \(\sqrt{L}\) thay vì \(L\)</strong>. Chi phí tính toán không phụ thuộc vào \(k\): dù đoạn dài bao nhiêu, mỗi lớp cũng được tính lại đúng một lần, nên cái giá luôn là một lượt xuôi thêm.</p> <p>Chen et al. đã kiểm tra dự đoán này trên các mạng residual từ 100 đến 1,000 lớp (Hình 1). Huấn luyện thông thường, và các mẹo chia sẻ bộ nhớ chỉ tiết kiệm được một hệ số hằng, đều tăng tỉ lệ thuận với độ sâu; với kế hoạch dưới tuyến tính, số lớp tăng mười lần chỉ tốn thêm khoảng 2.5 lần bộ nhớ, gần với con số \(\sqrt{10} \approx 3.2\) của công thức.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Biểu đồ log-log của bộ nhớ feature map trung gian tính bằng GB theo số lớp, từ khoảng 100 đến 1024, cho các mạng residual sâu. Bốn đường thẳng song song có độ dốc một: không tối ưu từ khoảng 16 đến 140 GB, inplace, sharing, và drop bn, relu từ khoảng 4.5 đến 34 GB. Một đường thoải hơn nhiều, sublinear plan, chỉ tăng từ khoảng 1.6 đến 4 GB." width="480" loading="lazy"> <figcaption>Hình 1. Bộ nhớ feature map của các mạng residual sâu theo độ sâu, trên trục log-log, lấy từ kế hoạch bộ nhớ của từng phương pháp. Khi không tối ưu, và khi dùng phép toán tại chỗ (in-place) hoặc chia sẻ bộ nhớ, bộ nhớ tăng tỉ lệ thuận với số lớp (các đường song song có độ dốc 1, chỉ dịch xuống một hệ số hằng). Kế hoạch checkpoint √L (xanh dương) có độ dốc thoải hơn nhiều, gần với ½ như dự đoán ở trên. <span class="nb-credit">Nguồn: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174" rel="external nofollow noopener" target="_blank">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption> </figure> <h3 id="why-transformers-checkpoint-every-layer"><span class="nb-sec-num">3.6.3.1</span> Vì sao Transformer checkpoint ở mọi lớp</h3> <p>Một lớp Transformer không phải một mắt xích đơn giản. Đầu vào của nó là \(2sbd\) byte, nhưng activation bên trong là \(34\,sbd\), gấp 17 lần. Vậy \(c/A = 2/34\) và</p> \[k^\star = \sqrt{\frac{2L}{34}} = \sqrt{\frac{L}{17}} \approx 1.4 \quad \text{for } L = 32 .\] <p>Điểm tối ưu là khoảng một lớp mỗi đoạn. Kiểm tra với các số nguyên: \(M(1) = (64 + 34)\, sbd = 98\, sbd\) và \(M(2) = (32 + 68)\, sbd = 100\, sbd\), nên \(k = 1\) thắng ở 32 lớp. Với các mô hình sâu, cán cân nghiêng về phía kia: ở \(L = 80\), \(M(1) = 194\, sbd\) và \(M(2) = 148\, sbd\), nên checkpoint cách một lớp tiết kiệm được khoảng một phần tư. Phần lớn các framework vẫn checkpoint theo từng lớp, vì cách này đơn giản và chỉ kém tối ưu một hệ số nhỏ.</p> <figure class="nb-fig"> <svg viewbox="0 0 520 270" width="520" role="img" aria-label="Bộ nhớ activation đỉnh theo độ dài đoạn checkpoint, với 32 lớp"> <line class="grid" x1="70" y1="220.0" x2="490" y2="220.0"></line><text class="ts" x="64" y="224.0" text-anchor="end">0.00</text> <line class="grid" x1="70" y1="174.5" x2="490" y2="174.5"></line><text class="ts" x="64" y="178.5" text-anchor="end">0.25</text> <line class="grid" x1="70" y1="129.1" x2="490" y2="129.1"></line><text class="ts" x="64" y="133.1" text-anchor="end">0.50</text> <line class="grid" x1="70" y1="83.6" x2="490" y2="83.6"></line><text class="ts" x="64" y="87.6" text-anchor="end">0.75</text> <line class="grid" x1="70" y1="38.2" x2="490" y2="38.2"></line><text class="ts" x="64" y="42.2" text-anchor="end">1.00</text> <line class="ax" x1="70" y1="220" x2="490" y2="220"></line><line class="ax" x1="70" y1="20" x2="70" y2="220"></line> <line class="ax" x1="70.0" y1="220" x2="70.0" y2="224"></line><text class="ts tc" x="70.0" y="236">1</text> <line class="ax" x1="154.0" y1="220" x2="154.0" y2="224"></line><text class="ts tc" x="154.0" y="236">2</text> <line class="ax" x1="238.0" y1="220" x2="238.0" y2="224"></line><text class="ts tc" x="238.0" y="236">4</text> <line class="ax" x1="322.0" y1="220" x2="322.0" y2="224"></line><text class="ts tc" x="322.0" y="236">8</text> <line class="ax" x1="406.0" y1="220" x2="406.0" y2="224"></line><text class="ts tc" x="406.0" y="236">16</text> <line class="ax" x1="490.0" y1="220" x2="490.0" y2="224"></line><text class="ts tc" x="490.0" y="236">32</text> <text class="ts tc" x="280.0" y="254">số lớp mỗi đoạn k (thang log)</text> <text class="ts" x="20" y="14">bộ nhớ đỉnh ÷ khi không checkpoint</text> <path class="c1 thick" d="M70.0,32.5 L75.3,40.0 L80.6,47.3 L85.9,54.1 L91.3,60.7 L96.6,66.9 L101.9,72.9 L107.2,78.5 L112.5,83.9 L117.8,89.1 L123.2,93.9 L128.5,98.6 L133.8,103.0 L139.1,107.2 L144.4,111.1 L149.7,114.9 L155.1,118.4 L160.4,121.8 L165.7,124.9 L171.0,127.9 L176.3,130.7 L181.6,133.4 L187.0,135.8 L192.3,138.1 L197.6,140.3 L202.9,142.3 L208.2,144.1 L213.5,145.8 L218.9,147.4 L224.2,148.8 L229.5,150.1 L234.8,151.2 L240.1,152.2 L245.4,153.1 L250.8,153.8 L256.1,154.5 L261.4,155.0 L266.7,155.3 L272.0,155.6 L277.3,155.7 L282.7,155.7 L288.0,155.6 L293.3,155.3 L298.6,155.0 L303.9,154.5 L309.2,153.8 L314.6,153.1 L319.9,152.2 L325.2,151.2 L330.5,150.1 L335.8,148.8 L341.1,147.4 L346.5,145.8 L351.8,144.1 L357.1,142.3 L362.4,140.3 L367.7,138.1 L373.0,135.8 L378.4,133.4 L383.7,130.7 L389.0,127.9 L394.3,124.9 L399.6,121.8 L404.9,118.4 L410.3,114.9 L415.6,111.1 L420.9,107.2 L426.2,103.0 L431.5,98.6 L436.8,93.9 L442.2,89.1 L447.5,83.9 L452.8,78.5 L458.1,72.9 L463.4,66.9 L468.7,60.7 L474.1,54.1 L479.4,47.3 L484.7,40.0 L490.0,32.5"></path> <path class="c2 thick" d="M70.0,203.6 L75.3,203.8 L80.6,204.0 L85.9,204.1 L91.3,204.3 L96.6,204.3 L101.9,204.4 L107.2,204.4 L112.5,204.4 L117.8,204.4 L123.2,204.3 L128.5,204.2 L133.8,204.1 L139.1,203.9 L144.4,203.7 L149.7,203.5 L155.1,203.2 L160.4,202.9 L165.7,202.6 L171.0,202.3 L176.3,201.9 L181.6,201.5 L187.0,201.0 L192.3,200.5 L197.6,200.0 L202.9,199.4 L208.2,198.8 L213.5,198.2 L218.9,197.5 L224.2,196.7 L229.5,195.9 L234.8,195.1 L240.1,194.2 L245.4,193.3 L250.8,192.3 L256.1,191.3 L261.4,190.2 L266.7,189.1 L272.0,187.9 L277.3,186.6 L282.7,185.3 L288.0,183.9 L293.3,182.4 L298.6,180.9 L303.9,179.3 L309.2,177.6 L314.6,175.8 L319.9,174.0 L325.2,172.0 L330.5,170.0 L335.8,167.9 L341.1,165.6 L346.5,163.3 L351.8,160.8 L357.1,158.3 L362.4,155.6 L367.7,152.8 L373.0,149.9 L378.4,146.8 L383.7,143.6 L389.0,140.2 L394.3,136.7 L399.6,133.0 L404.9,129.2 L410.3,125.2 L415.6,121.0 L420.9,116.6 L426.2,112.0 L431.5,107.2 L436.8,102.2 L442.2,97.0 L447.5,91.5 L452.8,85.8 L458.1,79.8 L463.4,73.6 L468.7,67.0 L474.1,60.2 L479.4,53.1 L484.7,45.6 L490.0,37.8"></path> <circle class="f1" cx="280.0" cy="155.7" r="4.5"></circle><text class="t" x="280.0" y="143.7" text-anchor="middle">k = √32 ≈ 5.7: 0.35</text> <circle class="f2" cx="70.0" cy="203.6" r="4.5"></circle><text class="t" x="78.0" y="195.6">k = 1: 0.09</text> <text class="ts" x="165.6" y="107.3">các lớp bằng nhau</text> <text class="ts" x="371.1" y="178.9">lớp Transformer</text> </svg> <figcaption>Hình 2. Bộ nhớ activation đỉnh khi đặt checkpoint sau mỗi k lớp, với 32 lớp, so với khi lưu tất cả. Xanh dương: một chuỗi các lớp giống nhau, mỗi lớp chỉ có activation là đầu ra; điểm tối ưu k = √32 ≈ 5.7 giữ lại 35% bộ nhớ. Cam: các lớp Transformer, có activation bên trong gấp 17 lần đầu vào; điểm tối ưu gần k = 1 và chỉ giữ lại 9%.</figcaption> </figure> <p>Áp dụng ý tưởng này một cách đệ quy (checkpoint bên trong các đoạn, rồi bên trong các đoạn con) sẽ đưa bộ nhớ xuống \(O(\log L)\) với chi phí tính toán \(O(L \log L)\), điều mà Chen et al. cũng mô tả. Trong thực tế, cách checkpoint theo từng lớp đã tiết kiệm bộ nhớ đến mức đệ quy hiếm khi đáng với những lượt xuôi phải chạy thêm.</p> <h2 id="selective-recomputation-store-what-is-expensive-to-recompute"><span class="nb-sec-num">3.6.4</span> Tính lại có chọn lọc: lưu những gì đắt để tính lại</h2> <p>Tính lại toàn bộ đối xử với mọi activation như nhau. Nhưng activation khác nhau ở hai loại chi phí, bộ nhớ để lưu chúng và FLOP để tính lại chúng, và tỉ lệ giữa hai loại này chênh lệch rất lớn.</p> <h3 id="the-attention-scores"><span class="nb-sec-num">3.6.4.1</span> Điểm attention</h3> <p>Số hạng \(5as^2b\) của điểm attention là trường hợp cực đoan: activation lớn nhất khi context dài, mà lại rẻ để tính lại. Tính lại phần lõi attention của một lớp (phép matmul tính điểm \(QK^\top\), softmax, và phép nhân với \(V\)) từ \(Q\), \(K\), \(V\) đã lưu tốn \(4bs^2d\) FLOP, so với \(24bsd^2 + 4bs^2d\) của lượt xuôi cho cả lớp. Tính theo tỉ lệ của cả bước (tương đương ba lượt xuôi FLOP):</p> \[\frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,\] <p>với \(s = d = 4096\) thì bằng \(1/21 \approx 4.8\%\). Korthikanti et al. (“Reducing Activation Recomputation in Large Transformer Models”, <a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">arXiv 2205.05198</a>) gọi đây là <strong>selective activation recomputation</strong> (tính lại activation có chọn lọc): chỉ tính lại phần lõi attention và lưu mọi thứ khác. Cách này loại bỏ số hạng \(5as^2b\) với vài phần trăm tính toán thêm, thay vì 33%. Kết hợp với song song tensor và song song chuỗi (sequence parallelism) bậc \(t\), vốn chia phần \(34\,sbd\) còn lại cho các GPU, họ đưa activation mỗi lớp xuống \(34\,sbd / t\). <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> cũng tính lại đúng như vậy bên trong kernel lượt ngược của nó, nên khi dùng FlashAttention, điểm attention vốn chưa bao giờ được lưu.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Sơ đồ khối của một lớp self-attention: đầu vào X, một lớp tuyến tính XW tạo ra Q, K và V, phép nhân ma trận giữa Q và K, softmax, dropout, và phép nhân với V cho ra đầu ra Y. Một đường viền đỏ nét đứt bao quanh Q, K, V, hai phép nhân, softmax và dropout." width="600" loading="lazy"> <figcaption>Hình 3. Vùng của một khối self-attention mà cách tính lại có chọn lọc bỏ đi (đường đỏ nét đứt): phép matmul tính điểm, softmax, dropout và phép nhân với V. Những phép này tạo ra các tensor s × s của số hạng 5as²b, nhưng tính lại từ Q, K và V đã lưu thì rất rẻ; phép chiếu tuyến tính nằm ngoài vùng này được giữ lại. <span class="nb-credit">Nguồn: Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption> </figure> <h3 id="pointwise-ops"><span class="nb-sec-num">3.6.4.2</span> Các phép toán từng phần tử</h3> <p>Trong phần \(34\,sbd\) còn lại, một số tensor là đầu ra của matmul (Q, K, V, đầu ra attention, phép chiếu lên của MLP), và tính lại chúng nghĩa là làm lại một phép matmul. Số khác đến từ các phép toán từng phần tử (pointwise) trên những tensor vốn đã được lưu: đầu ra của GELU (8 trong 34) từ đầu vào của GELU, hai đầu ra LayerNorm đưa vào matmul (4) từ đầu vào của LayerNorm, và các mặt nạ dropout (2) từ trạng thái bộ sinh số ngẫu nhiên đã lưu. Tính lại 14 phần này tốn số FLOP không đáng kể, và giảm lượng lưu trữ mỗi lớp từ \(34\,sbd\) xuống khoảng \(20\,sbd\).</p> <p>Chính sách “lưu đầu ra matmul, tính lại các phép toán từng phần tử” này là thứ JAX cung cấp qua <code class="language-plaintext highlighter-rouge">jax.checkpoint</code> với <code class="language-plaintext highlighter-rouge">policy=jax.checkpoint_policies.checkpoint_dots</code>, là thứ các phiên bản PyTorch gần đây cho phép qua các chính sách checkpoint chọn lọc theo từng phép toán, và gần giống với những gì bộ phân hoạch (partitioner) của <code class="language-plaintext highlighter-rouge">torch.compile</code> tự chọn khi gộp các phép toán từng phần tử (<a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernel và trình biên dịch</a>).</p> <p>Hình 4 so sánh ba chính sách cho một mô hình 8B khi chuỗi dài dần.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Ba ô hình gồm các cột chồng cho một mô hình 8B ở độ dài chuỗi 1024, 2048, 4096 và 8192, với tiêu đề Recomputation None, selective và full. Mỗi cột chồng tham số mô hình, gradient và trạng thái optimizer, cộng lại khoảng 100 GB, cùng activation màu cam; một vạch đỏ đánh dấu 80 GB. Khi không tính lại, activation tăng lên khoảng 350 GB ở 8192 token; với tính lại có chọn lọc chúng ở dưới khoảng 35 GB; với tính lại toàn bộ chúng gần như không thấy được." width="680" loading="lazy"> <figcaption>Hình 4. Bộ nhớ ước tính của một mô hình 8B (không chia nhỏ) theo độ dài chuỗi, với ba chính sách tính lại. Khi không tính lại, activation (cam) tăng theo bình phương độ dài chuỗi vì điểm attention, và chiếm phần lớn ở 8192 token. Tính lại có chọn lọc loại bỏ số hạng đó và chỉ để lại một phần nhỏ tăng tuyến tính; tính lại toàn bộ xóa gần hết bộ nhớ activation, với giá là thêm cả một lượt xuôi. Chỉ riêng tham số, gradient và trạng thái optimizer đã vượt vạch 80 GB, và đó là vấn đề mà <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a> giải quyết. <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption> </figure> <h2 id="in-pytorch"><span class="nb-sec-num">3.6.5</span> Trong PyTorch</h2> <p>API cơ bản bọc lời gọi một module:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">torch.utils.checkpoint</span> <span class="kn">import</span> <span class="n">checkpoint</span>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/systems/scaling/activation-checkpointing/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/systems/scaling/activation-checkpointing/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/systems/scaling/activation-checkpointing/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#systems">Systems</a> / <a href="/vi/notebooks/#systems/scaling">Training and serving at scale</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ III.3.6</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Activation Checkpointing</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/systems/scaling/activation-checkpointing/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/systems/scaling/activation-checkpointing/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#scaling</span><span class="nb-tag">#memory</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1</span><a href="#why-the-forward-pass-must-remember">Vì sao forward pass phải ghi nhớ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.1.1</span><a href="#how-much-is-that-for-a-transformer">Với Transformer thì là bao nhiêu?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2</span><a href="#trade-compute-for-memory">Đổi tính toán lấy bộ nhớ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2.1</span><a href="#checkpointing-every-layer">Checkpoint ở mọi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.2.2</span><a href="#what-it-costs-one-more-forward-pass">Cái giá: thêm một forward pass</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3</span><a href="#the-l-schedule">Cách chia đoạn √L</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.3.1</span><a href="#why-transformers-checkpoint-every-layer">Vì sao Transformer checkpoint ở mọi lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4</span><a href="#selective-recomputation-store-what-is-expensive-to-recompute">Tính lại có chọn lọc: lưu những gì đắt để tính lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4.1</span><a href="#the-attention-scores">Điểm attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.6.4.2</span><a href="#pointwise-ops">Các phép toán từng phần tử</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.5</span><a href="#in-pytorch">Trong PyTorch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.6</span><a href="#offloading-instead-of-recomputing">Chuyển ra CPU thay vì tính lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.6.7</span><a href="#when-to-turn-it-on">Khi nào nên bật</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Backpropagation cần các giá trị trung gian của forward pass. Với Transformer, các <em>activation</em> này tăng theo batch size, độ dài chuỗi và độ sâu, đến mức lấn át cả trọng số: khoảng 18 GB cho mỗi chuỗi 4096 token với một mô hình 7B, và 146 GB ở 32k token. Việc chia nhỏ trạng thái huấn luyện (<a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a>) không giúp gì cho chúng. Activation checkpointing chỉ lưu một ít activation và tính lại phần còn lại trong backward pass, đổi lấy mức giảm bộ nhớ activation từ 10 lần trở lên với giá khoảng một phần ba tính toán thêm. Kỹ thuật này được bật trong gần như mọi lần huấn luyện với context dài hoặc mô hình lớn.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a></p> <h2 id="why-the-forward-pass-must-remember"><span class="nb-sec-num">3.6.1</span> Vì sao forward pass phải ghi nhớ</h2> <p>Xét một lớp tuyến tính \(Y = XW\) bên trong một mạng. Trong backward pass, thuật toán <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">backpropagation</a> nhận \(G = \partial L / \partial Y\) và tính</p> \[\frac{\partial L}{\partial W} = X^\top G, \qquad \frac{\partial L}{\partial X} = G W^\top .\] <p>Gradient theo trọng số cần \(X\), tức <em>đầu vào của lớp từ forward pass</em>. Tương tự, backward của GELU cần đầu vào của nó, backward của softmax cần đầu ra của nó, dropout cần mask của nó. Vi phân chế độ ngược (reverse-mode differentiation) chạy các lớp theo thứ tự ngược với forward pass, nên mỗi tensor như vậy phải được giữ từ lúc forward pass tạo ra nó cho tới khi backward pass đi đến nó. Ở thời điểm đỉnh, ngay khi backward pass bắt đầu, tất cả chúng cùng nằm trong bộ nhớ.</p> <h3 id="how-much-is-that-for-a-transformer"><span class="nb-sec-num">3.6.1.1</span> Với Transformer thì là bao nhiêu?</h3> <p>Bài <a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/#activation-memory">bộ nhớ activation</a> đếm lượng này cho một lớp Transformer với kích thước ẩn \(d\), \(a\) head, độ dài chuỗi \(s\) và micro-batch \(b\), ở 16 bit:</p> \[\text{per layer: } 34\, sbd + 5\, a s^2 b \ \text{bytes} .\] <p>Số hạng \(5as^2b\) là các ma trận điểm attention, đầu ra softmax và dropout trên chúng. <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> không bao giờ lưu những thứ này, nên khi dùng nó, chi phí là \(34\,sbd\) mỗi lớp. Với một mô hình cỡ 7B (\(d = 4096\), \(L = 32\) lớp) và một chuỗi (\(b = 1\)):</p> <table> <thead> <tr> <th>context \(s\)</th> <th>mỗi lớp \(34\,sbd\)</th> <th>cả 32 lớp</th> </tr> </thead> <tbody> <tr> <td>4,096</td> <td>0.57 GB</td> <td>18.3 GB</td> </tr> <tr> <td>32,768</td> <td>4.6 GB</td> <td>146 GB</td> </tr> </tbody> </table> <p>So sánh với trạng thái huấn luyện: với FSDP trên 8 GPU, nó là 14 GB mỗi GPU. Ở context 4k, activation đã lớn hơn trạng thái huấn luyện; ở 32k, chỉ một chuỗi đã không vừa trên một GPU 80 GB. Và không mẹo song song dữ liệu nào giúp được, vì mỗi GPU chạy toàn bộ mô hình trên các chuỗi của riêng nó.</p> <h2 id="trade-compute-for-memory"><span class="nb-sec-num">3.6.2</span> Đổi tính toán lấy bộ nhớ</h2> <p>Lượt lan truyền xuôi là một hàm tất định của đầu vào các lớp và trọng số. Vì vậy, activation nào cũng có thể vứt đi rồi tính lại sau, miễn là ta giữ lại một thứ gì đó ở phía trước để tính lại từ đó. Đó là <strong>activation checkpointing</strong> (còn gọi là gradient checkpointing hay rematerialization):</p> <ol> <li> <strong>Forward pass.</strong> Chia \(L\) lớp thành các đoạn. Chạy forward pass như bình thường, nhưng bên trong một đoạn, giải phóng mọi giá trị trung gian ngay khi phép toán kế tiếp đã dùng xong. Chỉ giữ đầu vào của mỗi đoạn, gọi là <em>checkpoint</em>.</li> <li> <strong>Backward pass.</strong> Khi backward pass đến một đoạn, chạy lại forward pass của đoạn đó từ checkpoint của nó, lần này giữ mọi giá trị trung gian, rồi chạy backward pass của đoạn và giải phóng chúng.</li> </ol> <p>Tại mỗi thời điểm chỉ có activation đầy đủ của một đoạn, cộng với các checkpoint.</p> <h3 id="checkpointing-every-layer"><span class="nb-sec-num">3.6.2.1</span> Checkpoint ở mọi lớp</h3> <p>Lựa chọn thông thường cho Transformer là mỗi lớp một đoạn. Checkpoint là đầu vào của lớp, tức residual stream gồm \(sbd\) số, chiếm \(2sbd\) byte. Bộ nhớ đỉnh là toàn bộ checkpoint cộng với activation đầy đủ của một lớp khi nó đang được tính lại:</p> \[M_{\text{ckpt}} = \underbrace{2sbd \cdot L}_{\text{layer inputs}} + \underbrace{34\,sbd}_{\text{one layer, recomputed}} = (2L + 34)\, sbd ,\] <p>so với \(34\,sbd \cdot L\) khi không checkpoint. Với \(L = 32\):</p> \[\frac{2 \cdot 32 + 34}{34 \cdot 32} = \frac{98}{1088} \approx 0.09 .\] <p>Giảm 11 lần. Với mô hình 7B ở context 4k: 1.07 GB checkpoint cộng 0.57 GB cho lớp đang được tính lại, khoảng 1.6 GB thay vì 18.3 GB.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3","checkpointing":true}'></div> <figcaption>Thử xem: một mô hình 7B dùng ZeRO-3 trên 8 GPU, mỗi GPU một chuỗi 4096 token (widget giả định có FlashAttention, nên không có số hạng s²). Tắt checkpointing và phần activation màu cam tăng từ dưới 2 GB lên khoảng 19 GB; chuyển chiến lược sang DDP và bạn sẽ thấy khi đó vấn đề là 112 GB trạng thái huấn luyện, chứ không phải activation.</figcaption> </figure> <h3 id="what-it-costs-one-more-forward-pass"><span class="nb-sec-num">3.6.2.2</span> Cái giá: thêm một forward pass</h3> <p>Trong backward pass, forward pass của mỗi lớp chạy lần thứ hai. Tính cho mỗi token, forward pass tốn khoảng \(2N\) FLOP và backward pass khoảng \(4N\) (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/#backward-pass-why-training-is-6n">vì sao huấn luyện là 6N</a>). Khi tính lại toàn bộ:</p> \[\frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,\] <p>tức thêm 33% FLOP mỗi bước. Phần thời gian tăng thêm thường ít hơn một chút, vì việc tính lại không cần thêm giao tiếp, và backward pass có những phần việc bị giới hạn bởi bộ nhớ không tăng lên. Đây là lý do các bài báo phân biệt <strong>model FLOPs utilization</strong> (MFU, chỉ tính \(6N\) FLOP mà một bước cần về mặt toán học) với <strong>hardware FLOPs utilization</strong> (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.</p> <h2 id="the-l-schedule"><span class="nb-sec-num">3.6.3</span> Cách chia đoạn √L</h2> <p>Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Chen et al. (“Training Deep Nets with Sublinear Memory Cost”, 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước \(A\) khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước \(c\). Với các đoạn gồm \(k\) lớp, có \(L/k\) checkpoint, và mỗi lúc chỉ một đoạn \(k\) lớp được tính lại:</p> \[M(k) = \frac{L}{k}\, c + k A .\] <p>Số hạng đầu giảm khi \(k\) tăng, số hạng sau tăng. Cho đạo hàm bằng không:</p> \[\frac{dM}{dk} = -\frac{L c}{k^2} + A = 0 \quad \Longrightarrow \quad k^\star = \sqrt{\frac{L c}{A}} ,\] <p>và thế ngược lại,</p> \[M(k^\star) = \frac{L c}{\sqrt{Lc/A}} + \sqrt{\frac{Lc}{A}}\, A = 2\sqrt{L c A} .\] <p>Với một chuỗi đơn giản trong đó activation duy nhất của mỗi lớp là đầu ra của nó (\(c = A\)), \(k^\star = \sqrt{L}\) và bộ nhớ giảm từ \(LA\) xuống \(2\sqrt{L}\,A\): <strong>bộ nhớ tăng theo \(\sqrt{L}\) thay vì \(L\)</strong>. Chi phí tính toán không phụ thuộc vào \(k\): dù đoạn dài bao nhiêu, mỗi lớp cũng được tính lại đúng một lần, nên cái giá luôn là thêm một forward pass.</p> <p>Chen et al. đã kiểm tra dự đoán này trên các mạng residual từ 100 đến 1,000 lớp (Hình 1). Huấn luyện thông thường, và các mẹo chia sẻ bộ nhớ chỉ tiết kiệm được một hệ số hằng, đều tăng tỉ lệ thuận với độ sâu; với kế hoạch dưới tuyến tính, số lớp tăng mười lần chỉ tốn thêm khoảng 2.5 lần bộ nhớ, gần với con số \(\sqrt{10} \approx 3.2\) của công thức.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Biểu đồ log-log của bộ nhớ feature map trung gian tính bằng GB theo số lớp, từ khoảng 100 đến 1024, cho các mạng residual sâu. Bốn đường thẳng song song có độ dốc một: không tối ưu từ khoảng 16 đến 140 GB, inplace, sharing, và drop bn, relu từ khoảng 4.5 đến 34 GB. Một đường thoải hơn nhiều, sublinear plan, chỉ tăng từ khoảng 1.6 đến 4 GB." width="480" loading="lazy"> <figcaption>Hình 1. Bộ nhớ feature map của các mạng residual sâu theo độ sâu, trên trục log-log, lấy từ kế hoạch bộ nhớ của từng phương pháp. Khi không tối ưu, và khi dùng phép toán tại chỗ (in-place) hoặc chia sẻ bộ nhớ, bộ nhớ tăng tỉ lệ thuận với số lớp (các đường song song có độ dốc 1, chỉ dịch xuống một hệ số hằng). Kế hoạch checkpoint √L (xanh dương) có độ dốc thoải hơn nhiều, gần với ½ như dự đoán ở trên. <span class="nb-credit">Nguồn: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174" rel="external nofollow noopener" target="_blank">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption> </figure> <h3 id="why-transformers-checkpoint-every-layer"><span class="nb-sec-num">3.6.3.1</span> Vì sao Transformer checkpoint ở mọi lớp</h3> <p>Một lớp Transformer không phải một mắt xích đơn giản. Đầu vào của nó là \(2sbd\) byte, nhưng activation bên trong là \(34\,sbd\), gấp 17 lần. Vậy \(c/A = 2/34\) và</p> \[k^\star = \sqrt{\frac{2L}{34}} = \sqrt{\frac{L}{17}} \approx 1.4 \quad \text{for } L = 32 .\] <p>Điểm tối ưu là khoảng một lớp mỗi đoạn. Kiểm tra với các số nguyên: \(M(1) = (64 + 34)\, sbd = 98\, sbd\) và \(M(2) = (32 + 68)\, sbd = 100\, sbd\), nên \(k = 1\) thắng ở 32 lớp. Với các mô hình sâu, cán cân nghiêng về phía kia: ở \(L = 80\), \(M(1) = 194\, sbd\) và \(M(2) = 148\, sbd\), nên cứ hai lớp đặt một checkpoint sẽ tiết kiệm được khoảng một phần tư. Phần lớn các framework vẫn checkpoint theo từng lớp, vì cách này đơn giản và chỉ kém tối ưu một hệ số nhỏ.</p> <figure class="nb-fig"> <svg viewbox="0 0 520 270" width="520" role="img" aria-label="Bộ nhớ activation đỉnh theo độ dài đoạn checkpoint, với 32 lớp"> <line class="grid" x1="70" y1="220.0" x2="490" y2="220.0"></line><text class="ts" x="64" y="224.0" text-anchor="end">0.00</text> <line class="grid" x1="70" y1="174.5" x2="490" y2="174.5"></line><text class="ts" x="64" y="178.5" text-anchor="end">0.25</text> <line class="grid" x1="70" y1="129.1" x2="490" y2="129.1"></line><text class="ts" x="64" y="133.1" text-anchor="end">0.50</text> <line class="grid" x1="70" y1="83.6" x2="490" y2="83.6"></line><text class="ts" x="64" y="87.6" text-anchor="end">0.75</text> <line class="grid" x1="70" y1="38.2" x2="490" y2="38.2"></line><text class="ts" x="64" y="42.2" text-anchor="end">1.00</text> <line class="ax" x1="70" y1="220" x2="490" y2="220"></line><line class="ax" x1="70" y1="20" x2="70" y2="220"></line> <line class="ax" x1="70.0" y1="220" x2="70.0" y2="224"></line><text class="ts tc" x="70.0" y="236">1</text> <line class="ax" x1="154.0" y1="220" x2="154.0" y2="224"></line><text class="ts tc" x="154.0" y="236">2</text> <line class="ax" x1="238.0" y1="220" x2="238.0" y2="224"></line><text class="ts tc" x="238.0" y="236">4</text> <line class="ax" x1="322.0" y1="220" x2="322.0" y2="224"></line><text class="ts tc" x="322.0" y="236">8</text> <line class="ax" x1="406.0" y1="220" x2="406.0" y2="224"></line><text class="ts tc" x="406.0" y="236">16</text> <line class="ax" x1="490.0" y1="220" x2="490.0" y2="224"></line><text class="ts tc" x="490.0" y="236">32</text> <text class="ts tc" x="280.0" y="254">số lớp mỗi đoạn k (thang log)</text> <text class="ts" x="20" y="14">bộ nhớ đỉnh ÷ khi không checkpoint</text> <path class="c1 thick" d="M70.0,32.5 L75.3,40.0 L80.6,47.3 L85.9,54.1 L91.3,60.7 L96.6,66.9 L101.9,72.9 L107.2,78.5 L112.5,83.9 L117.8,89.1 L123.2,93.9 L128.5,98.6 L133.8,103.0 L139.1,107.2 L144.4,111.1 L149.7,114.9 L155.1,118.4 L160.4,121.8 L165.7,124.9 L171.0,127.9 L176.3,130.7 L181.6,133.4 L187.0,135.8 L192.3,138.1 L197.6,140.3 L202.9,142.3 L208.2,144.1 L213.5,145.8 L218.9,147.4 L224.2,148.8 L229.5,150.1 L234.8,151.2 L240.1,152.2 L245.4,153.1 L250.8,153.8 L256.1,154.5 L261.4,155.0 L266.7,155.3 L272.0,155.6 L277.3,155.7 L282.7,155.7 L288.0,155.6 L293.3,155.3 L298.6,155.0 L303.9,154.5 L309.2,153.8 L314.6,153.1 L319.9,152.2 L325.2,151.2 L330.5,150.1 L335.8,148.8 L341.1,147.4 L346.5,145.8 L351.8,144.1 L357.1,142.3 L362.4,140.3 L367.7,138.1 L373.0,135.8 L378.4,133.4 L383.7,130.7 L389.0,127.9 L394.3,124.9 L399.6,121.8 L404.9,118.4 L410.3,114.9 L415.6,111.1 L420.9,107.2 L426.2,103.0 L431.5,98.6 L436.8,93.9 L442.2,89.1 L447.5,83.9 L452.8,78.5 L458.1,72.9 L463.4,66.9 L468.7,60.7 L474.1,54.1 L479.4,47.3 L484.7,40.0 L490.0,32.5"></path> <path class="c2 thick" d="M70.0,203.6 L75.3,203.8 L80.6,204.0 L85.9,204.1 L91.3,204.3 L96.6,204.3 L101.9,204.4 L107.2,204.4 L112.5,204.4 L117.8,204.4 L123.2,204.3 L128.5,204.2 L133.8,204.1 L139.1,203.9 L144.4,203.7 L149.7,203.5 L155.1,203.2 L160.4,202.9 L165.7,202.6 L171.0,202.3 L176.3,201.9 L181.6,201.5 L187.0,201.0 L192.3,200.5 L197.6,200.0 L202.9,199.4 L208.2,198.8 L213.5,198.2 L218.9,197.5 L224.2,196.7 L229.5,195.9 L234.8,195.1 L240.1,194.2 L245.4,193.3 L250.8,192.3 L256.1,191.3 L261.4,190.2 L266.7,189.1 L272.0,187.9 L277.3,186.6 L282.7,185.3 L288.0,183.9 L293.3,182.4 L298.6,180.9 L303.9,179.3 L309.2,177.6 L314.6,175.8 L319.9,174.0 L325.2,172.0 L330.5,170.0 L335.8,167.9 L341.1,165.6 L346.5,163.3 L351.8,160.8 L357.1,158.3 L362.4,155.6 L367.7,152.8 L373.0,149.9 L378.4,146.8 L383.7,143.6 L389.0,140.2 L394.3,136.7 L399.6,133.0 L404.9,129.2 L410.3,125.2 L415.6,121.0 L420.9,116.6 L426.2,112.0 L431.5,107.2 L436.8,102.2 L442.2,97.0 L447.5,91.5 L452.8,85.8 L458.1,79.8 L463.4,73.6 L468.7,67.0 L474.1,60.2 L479.4,53.1 L484.7,45.6 L490.0,37.8"></path> <circle class="f1" cx="280.0" cy="155.7" r="4.5"></circle><text class="t" x="280.0" y="143.7" text-anchor="middle">k = √32 ≈ 5.7: 0.35</text> <circle class="f2" cx="70.0" cy="203.6" r="4.5"></circle><text class="t" x="78.0" y="195.6">k = 1: 0.09</text> <text class="ts" x="165.6" y="107.3">các lớp bằng nhau</text> <text class="ts" x="371.1" y="178.9">lớp Transformer</text> </svg> <figcaption>Hình 2. Bộ nhớ activation đỉnh khi đặt checkpoint sau mỗi k lớp, với 32 lớp, so với khi lưu tất cả. Xanh dương: một chuỗi các lớp giống nhau, mỗi lớp chỉ có activation là đầu ra; điểm tối ưu k = √32 ≈ 5.7 giữ lại 35% bộ nhớ. Cam: các lớp Transformer, có activation bên trong gấp 17 lần đầu vào; điểm tối ưu gần k = 1 và chỉ giữ lại 9%.</figcaption> </figure> <p>Áp dụng ý tưởng này một cách đệ quy (checkpoint bên trong các đoạn, rồi bên trong các đoạn con) sẽ đưa bộ nhớ xuống \(O(\log L)\) với chi phí tính toán \(O(L \log L)\), điều mà Chen et al. cũng mô tả. Trong thực tế, cách checkpoint theo từng lớp đã tiết kiệm bộ nhớ đến mức đệ quy hiếm khi đáng với những forward pass chạy thêm.</p> <h2 id="selective-recomputation-store-what-is-expensive-to-recompute"><span class="nb-sec-num">3.6.4</span> Tính lại có chọn lọc: lưu những gì đắt để tính lại</h2> <p>Tính lại toàn bộ đối xử với mọi activation như nhau. Nhưng activation khác nhau ở hai loại chi phí, bộ nhớ để lưu chúng và FLOP để tính lại chúng, và tỉ lệ giữa hai loại này chênh lệch rất lớn.</p> <h3 id="the-attention-scores"><span class="nb-sec-num">3.6.4.1</span> Điểm attention</h3> <p>Số hạng \(5as^2b\) của điểm attention là trường hợp cực đoan: activation lớn nhất khi context dài, mà lại rẻ để tính lại. Tính lại phần lõi attention của một lớp (phép matmul tính điểm \(QK^\top\), softmax, và phép nhân với \(V\)) từ \(Q\), \(K\), \(V\) đã lưu tốn \(4bs^2d\) FLOP, so với \(24bsd^2 + 4bs^2d\) của forward pass cho cả lớp. Tính theo tỉ lệ của cả bước (tương đương ba forward pass FLOP):</p> \[\frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,\] <p>với \(s = d = 4096\) thì bằng \(1/21 \approx 4.8\%\). Korthikanti et al. (“Reducing Activation Recomputation in Large Transformer Models”, <a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">arXiv 2205.05198</a>) gọi đây là <strong>selective activation recomputation</strong> (tính lại activation có chọn lọc): chỉ tính lại phần lõi attention và lưu mọi thứ khác. Cách này loại bỏ số hạng \(5as^2b\) với vài phần trăm tính toán thêm, thay vì 33%. Kết hợp với tensor parallelism và sequence parallelism bậc \(t\), vốn chia phần \(34\,sbd\) còn lại cho các GPU, họ đưa activation mỗi lớp xuống \(34\,sbd / t\). <a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> cũng tính lại đúng như vậy bên trong kernel backward của nó, nên khi dùng FlashAttention, điểm attention vốn chưa bao giờ được lưu.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Sơ đồ khối của một lớp self-attention: đầu vào X, một lớp tuyến tính XW tạo ra Q, K và V, phép nhân ma trận giữa Q và K, softmax, dropout, và phép nhân với V cho ra đầu ra Y. Một đường viền đỏ nét đứt bao quanh Q, K, V, hai phép nhân, softmax và dropout." width="600" loading="lazy"> <figcaption>Hình 3. Vùng của một khối self-attention mà cách tính lại có chọn lọc bỏ đi (đường đỏ nét đứt): phép matmul tính điểm, softmax, dropout và phép nhân với V. Những phép này tạo ra các tensor s × s của số hạng 5as²b, nhưng tính lại từ Q, K và V đã lưu thì rất rẻ; phép chiếu tuyến tính nằm ngoài vùng này được giữ lại. <span class="nb-credit">Nguồn: Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption> </figure> <h3 id="pointwise-ops"><span class="nb-sec-num">3.6.4.2</span> Các phép toán từng phần tử</h3> <p>Trong phần \(34\,sbd\) còn lại, một số tensor là đầu ra của matmul (Q, K, V, đầu ra attention, phép chiếu lên của MLP), và tính lại chúng nghĩa là làm lại một phép matmul. Số khác đến từ các phép toán từng phần tử (pointwise) trên những tensor vốn đã được lưu: đầu ra của GELU (8 trong 34) từ đầu vào của GELU, hai đầu ra LayerNorm đưa vào matmul (4) từ đầu vào của LayerNorm, và các mask của dropout (2) từ trạng thái bộ sinh số ngẫu nhiên đã lưu. Tính lại 14 phần này tốn số FLOP không đáng kể, và giảm lượng lưu trữ mỗi lớp từ \(34\,sbd\) xuống khoảng \(20\,sbd\).</p> <p>Chính sách “lưu đầu ra matmul, tính lại các phép toán từng phần tử” này là thứ JAX cung cấp qua <code class="language-plaintext highlighter-rouge">jax.checkpoint</code> với <code class="language-plaintext highlighter-rouge">policy=jax.checkpoint_policies.checkpoint_dots</code>, là thứ các phiên bản PyTorch gần đây cho phép qua các chính sách checkpoint chọn lọc theo từng phép toán, và gần giống với những gì bộ phân hoạch (partitioner) của <code class="language-plaintext highlighter-rouge">torch.compile</code> tự chọn khi gộp các phép toán từng phần tử (<a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a>).</p> <p>Hình 4 so sánh ba chính sách cho một mô hình 8B khi chuỗi dài dần.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Ba ô hình gồm các cột chồng cho một mô hình 8B ở độ dài chuỗi 1024, 2048, 4096 và 8192, với tiêu đề Recomputation None, selective và full. Mỗi cột chồng tham số mô hình, gradient và trạng thái optimizer, cộng lại khoảng 100 GB, cùng activation màu cam; một vạch đỏ đánh dấu 80 GB. Khi không tính lại, activation tăng lên khoảng 350 GB ở 8192 token; với tính lại có chọn lọc chúng ở dưới khoảng 35 GB; với tính lại toàn bộ chúng gần như không thấy được." width="680" loading="lazy"> <figcaption>Hình 4. Bộ nhớ ước tính của một mô hình 8B (không chia nhỏ) theo độ dài chuỗi, với ba chính sách tính lại. Khi không tính lại, activation (cam) tăng theo bình phương độ dài chuỗi vì điểm attention, và chiếm phần lớn ở 8192 token. Tính lại có chọn lọc loại bỏ số hạng đó và chỉ để lại một phần nhỏ tăng tuyến tính; tính lại toàn bộ xóa gần hết bộ nhớ activation, với giá là thêm cả một forward pass. Chỉ riêng tham số, gradient và trạng thái optimizer đã vượt vạch 80 GB, và đó là vấn đề mà <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a> giải quyết. <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption> </figure> <h2 id="in-pytorch"><span class="nb-sec-num">3.6.5</span> Trong PyTorch</h2> <p>API cơ bản bọc lời gọi một module:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">torch.utils.checkpoint</span> <span class="kn">import</span> <span class="n">checkpoint</span>
 
 <span class="k">class</span> <span class="nc">Model</span><span class="p">(</span><span class="n">nn</span><span class="p">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="n">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">self</span><span class="p">.</span><span class="n">blocks</span><span class="p">:</span>
             <span class="n">x</span> <span class="o">=</span> <span class="nf">checkpoint</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">use_reentrant</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>   <span class="c1"># lưu x, tính lại block
 </span>        <span class="k">return</span> <span class="n">self</span><span class="p">.</span><span class="nf">head</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-</code></pre></div></div> <p>Bên trong <code class="language-plaintext highlighter-rouge">checkpoint</code>, lượt xuôi của block chạy mà không lưu các giá trị trung gian; chỉ <code class="language-plaintext highlighter-rouge">x</code> và các đối số của block được giữ lại. Trong lượt ngược, autograd chạy lại block rồi lấy đạo hàm của nó. Những điểm cần biết:</p> <ul> <li> <strong>Tính ngẫu nhiên phải lặp lại y hệt.</strong> Dropout trong lượt xuôi chạy lại phải rút ra đúng mặt nạ cũ. <code class="language-plaintext highlighter-rouge">checkpoint</code> lưu trạng thái RNG trước lần chạy đầu và khôi phục nó khi tính lại (mặc định <code class="language-plaintext highlighter-rouge">preserve_rng_state=True</code>).</li> <li> <strong>Tác dụng phụ xảy ra hai lần.</strong> Mọi thứ mà lượt xuôi thay đổi ngoài đầu ra của nó, như thống kê chạy của BatchNorm hay một bộ đếm, sẽ được cập nhật thêm một lần khi tính lại.</li> <li> <strong>Với FSDP</strong>, việc tính lại cần trọng số đầy đủ của block. FSDP vốn đã gom chúng lại trước lượt ngược của block, nên tính lại trong cùng đơn vị đó chỉ thêm FLOP chứ không thêm giao tiếp; hãy bọc mỗi block Transformer một lần cho cả hai.</li> <li> <strong>Với song song pipeline</strong>, một stage theo lịch 1F1B giữ activation của tối đa \(p\) micro-batch đang xử lý dở (<a class="wikilink" href="/vi/notebooks/systems/scaling/model-parallelism/">Song song tensor và pipeline (Tensor and Pipeline Parallelism)</a>). Chỉ lưu đầu vào các lớp sẽ thu nhỏ mỗi phần đó đúng 11 lần như trên, và thường đó chính là điều giúp các pipeline sâu vừa bộ nhớ.</li> </ul> <h2 id="offloading-instead-of-recomputing"><span class="nb-sec-num">3.6.6</span> Chuyển ra CPU thay vì tính lại</h2> <p>Lựa chọn thứ ba là giữ mọi activation nhưng gửi tạm chúng sang bộ nhớ CPU (offloading): sao chép sang host trong lượt xuôi và chép trở lại trước khi lượt ngược cần đến. PyTorch cung cấp cách này qua context manager <code class="language-plaintext highlighter-rouge">torch.autograd.graph.save_on_cpu(pin_memory=True)</code>. Nó không tốn FLOP nhưng tốn băng thông PCIe, nên câu hỏi là các lần sao chép có ẩn được sau phần tính toán hay không.</p> <p>Xét một lớp của mô hình 7B ở \(s = 4096\), \(b = 1\) trên A100, chạy ở 40% của mức đỉnh 312 TFLOP/s. Lượt xuôi của nó là \(24bsd^2 + 4bs^2d \approx 1.9 \times 10^{12}\) FLOP, khoảng 15 ms. Qua PCIe 4.0 x16 với khoảng 32 GB/s:</p> <ul> <li>chuyển toàn bộ \(34\,sbd = 570\) MB activation của lớp mất khoảng 18 ms, lâu hơn phần tính toán của lớp, nên GPU sẽ phải chờ;</li> <li>chỉ chuyển checkpoint, \(2sbd = 34\) MB, mất khoảng 1 ms và dễ dàng ẩn được.</li> </ul> <p>Vì vậy offloading và checkpointing kết hợp rất tốt: checkpoint ở mọi lớp và chuyển các checkpoint ra CPU. Khi đó GPU chỉ giữ activation của một lớp cộng với vài checkpoint đang trên đường truyền, gần như không phụ thuộc vào độ sâu, và vẫn chỉ trả giá một lượt xuôi thêm. Đây là cách huấn luyện các chuỗi rất dài trên một số lượng GPU khiêm tốn.</p> <h2 id="when-to-turn-it-on"><span class="nb-sec-num">3.6.7</span> Khi nào nên bật</h2> <p>Checkpointing tốn tính toán thật, nên chỉ đáng dùng khi bộ nhớ là ràng buộc chặt nhất:</p> <ul> <li> <strong>Context ngắn, đủ bộ nhớ.</strong> Mô hình 7B dùng FSDP trên 8 GPU còn trống khoảng 66 GB mỗi GPU. Không checkpoint thì vừa 3 chuỗi 4096 token (mỗi chuỗi 18.3 GB), tức micro-batch 12k token, đã đủ lớn để các phép matmul chạy gần mức đỉnh. Có checkpoint thì vừa khoảng 40 chuỗi (mỗi chuỗi 1.64 GB), nhưng micro-batch lớn hơn hầu như không làm tăng hiệu suất sử dụng, nên mỗi token sẽ tốn thêm khoảng một phần ba thời gian mà chẳng được gì. Hãy để tắt, hoặc chỉ dùng tính lại có chọn lọc.</li> <li> <strong>Context dài.</strong> Ở \(s = 32{,}768\), một chuỗi cần 146 GB nếu không checkpoint. Có checkpoint: \(2 \cdot 32{,}768 \cdot 4096 \cdot 32 \approx 8.6\) GB checkpoint cộng 4.6 GB cho một lớp, khoảng 13 GB. Ở đây checkpointing không còn là tối ưu hóa nữa, mà là thứ giúp việc huấn luyện trở nên khả thi (<a class="wikilink" href="/vi/notebooks/ml/llms/long-context/">Ngữ cảnh dài</a>).</li> <li> <strong>Mô hình lớn.</strong> Mô hình sâu hơn và rộng hơn có nhiều lớp hơn và lớp to hơn trên mỗi GPU, còn các stage pipeline nhân activation lên theo số micro-batch đang xử lý dở; checkpoint toàn bộ hoặc có chọn lọc là tiêu chuẩn.</li> </ul> <p>Một thứ tự hợp lý: dùng FlashAttention (miễn phí), rồi tính lại có chọn lọc các phép toán rẻ, rồi checkpoint toàn bộ theo từng lớp, rồi chuyển checkpoint ra CPU; và thu nhỏ micro-batch kết hợp gradient accumulation nếu ở kích thước nhỏ hơn hiệu suất sử dụng vẫn cao.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li>Chen, Xu, Zhang and Guestrin, “Training Deep Nets with Sublinear Memory Cost” (<a href="https://arxiv.org/abs/1604.06174" rel="external nofollow noopener" target="_blank">arXiv 1604.06174</a>): cách chia đoạn √L và phiên bản đệ quy O(log L) của nó.</li> <li>Korthikanti et al., “Reducing Activation Recomputation in Large Transformer Models” (<a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">arXiv 2205.05198</a>): phép đếm 34sbd + 5as²b, tính lại có chọn lọc, và song song chuỗi.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: phần về tính lại activation, với biểu đồ bộ nhớ của tính lại toàn bộ và tính lại có chọn lọc.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: các bài giảng về tính toán tài nguyên và hệ thống, nơi bộ nhớ activation được đếm bằng tay.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a></li> <li><a href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernel và trình biên dịch</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a></li> <li><a href="/vi/notebooks/systems/scaling/data-parallelism/">Song song dữ liệu</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/systems/scaling/model-parallelism/"><span>← bài trước</span>Song song tensor và pipeline (Tensor and Pipeline Parallelism)</a> <a class="nb-next" href="/vi/notebooks/systems/scaling/flashattention/"><span>bài sau →</span>FlashAttention</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+</code></pre></div></div> <p>Bên trong <code class="language-plaintext highlighter-rouge">checkpoint</code>, forward pass của block chạy mà không lưu các giá trị trung gian; chỉ <code class="language-plaintext highlighter-rouge">x</code> và các đối số của block được giữ lại. Trong backward pass, autograd chạy lại block rồi lấy đạo hàm của nó. Những điểm cần biết:</p> <ul> <li> <strong>Tính ngẫu nhiên phải lặp lại y hệt.</strong> Dropout trong forward pass chạy lại phải rút ra đúng mask cũ. <code class="language-plaintext highlighter-rouge">checkpoint</code> lưu trạng thái RNG trước lần chạy đầu và khôi phục nó khi tính lại (mặc định <code class="language-plaintext highlighter-rouge">preserve_rng_state=True</code>).</li> <li> <strong>Tác dụng phụ xảy ra hai lần.</strong> Mọi thứ mà forward pass thay đổi ngoài đầu ra của nó, như các thống kê trượt (running statistics) của BatchNorm hay một bộ đếm, sẽ được cập nhật thêm một lần khi tính lại.</li> <li> <strong>Với FSDP</strong>, việc tính lại cần trọng số đầy đủ của block. FSDP vốn đã gom chúng lại trước backward pass của block, nên tính lại trong cùng đơn vị đó chỉ thêm FLOP chứ không thêm giao tiếp; hãy bọc mỗi block Transformer một lần cho cả hai.</li> <li> <strong>Với pipeline parallelism</strong>, một stage theo lịch 1F1B giữ activation của tối đa \(p\) micro-batch đang xử lý dở (<a class="wikilink" href="/vi/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a>). Chỉ lưu đầu vào các lớp sẽ thu nhỏ mỗi phần đó đúng 11 lần như trên, và thường đó chính là điều giúp các pipeline sâu vừa bộ nhớ.</li> </ul> <h2 id="offloading-instead-of-recomputing"><span class="nb-sec-num">3.6.6</span> Chuyển ra CPU thay vì tính lại</h2> <p>Lựa chọn thứ ba là giữ mọi activation nhưng gửi tạm chúng sang bộ nhớ CPU (offloading): sao chép sang host trong forward pass và chép trở lại trước khi backward pass cần đến. PyTorch cung cấp cách này qua context manager <code class="language-plaintext highlighter-rouge">torch.autograd.graph.save_on_cpu(pin_memory=True)</code>. Nó không tốn FLOP nhưng tốn băng thông PCIe, nên câu hỏi là các lần sao chép có ẩn được sau phần tính toán hay không.</p> <p>Xét một lớp của mô hình 7B ở \(s = 4096\), \(b = 1\) trên A100, chạy ở 40% của mức đỉnh 312 TFLOP/s. Forward pass của nó là \(24bsd^2 + 4bs^2d \approx 1.9 \times 10^{12}\) FLOP, khoảng 15 ms. Qua PCIe 4.0 x16 với khoảng 32 GB/s:</p> <ul> <li>chuyển toàn bộ \(34\,sbd = 570\) MB activation của lớp mất khoảng 18 ms, lâu hơn phần tính toán của lớp, nên GPU sẽ phải chờ;</li> <li>chỉ chuyển checkpoint, \(2sbd = 34\) MB, mất khoảng 1 ms và dễ dàng ẩn được.</li> </ul> <p>Vì vậy offloading và checkpointing kết hợp rất tốt: checkpoint ở mọi lớp và chuyển các checkpoint ra CPU. Khi đó GPU chỉ giữ activation của một lớp cộng với vài checkpoint đang được truyền, gần như không phụ thuộc vào độ sâu, và vẫn chỉ trả giá thêm một forward pass. Đây là cách huấn luyện các chuỗi rất dài trên một số lượng GPU khiêm tốn.</p> <h2 id="when-to-turn-it-on"><span class="nb-sec-num">3.6.7</span> Khi nào nên bật</h2> <p>Checkpointing tốn tính toán thật, nên chỉ đáng dùng khi bộ nhớ là ràng buộc chặt nhất:</p> <ul> <li> <strong>Context ngắn, đủ bộ nhớ.</strong> Mô hình 7B dùng FSDP trên 8 GPU còn trống khoảng 66 GB mỗi GPU. Không checkpoint thì vừa 3 chuỗi 4096 token (mỗi chuỗi 18.3 GB), tức micro-batch 12k token, đã đủ lớn để các phép matmul chạy gần mức đỉnh. Có checkpoint thì vừa khoảng 40 chuỗi (mỗi chuỗi 1.64 GB), nhưng micro-batch lớn hơn hầu như không làm tăng hiệu suất sử dụng, nên mỗi token sẽ tốn thêm khoảng một phần ba thời gian mà chẳng được gì. Hãy để tắt, hoặc chỉ dùng tính lại có chọn lọc.</li> <li> <strong>Context dài.</strong> Ở \(s = 32{,}768\), một chuỗi cần 146 GB nếu không checkpoint. Có checkpoint: \(2 \cdot 32{,}768 \cdot 4096 \cdot 32 \approx 8.6\) GB checkpoint cộng 4.6 GB cho một lớp, khoảng 13 GB. Ở đây checkpointing không còn là tối ưu hóa nữa, mà là thứ giúp việc huấn luyện trở nên khả thi (<a class="wikilink" href="/vi/notebooks/ml/llms/long-context/">Long Context</a>).</li> <li> <strong>Mô hình lớn.</strong> Mô hình sâu hơn và rộng hơn có nhiều lớp hơn và lớp to hơn trên mỗi GPU, còn các stage pipeline nhân activation lên theo số micro-batch đang xử lý dở; checkpoint toàn bộ hoặc có chọn lọc là tiêu chuẩn.</li> </ul> <p>Một thứ tự hợp lý: dùng FlashAttention (miễn phí), rồi tính lại có chọn lọc các phép toán rẻ, rồi checkpoint toàn bộ theo từng lớp, rồi chuyển checkpoint ra CPU; và thu nhỏ micro-batch kết hợp gradient accumulation nếu ở kích thước nhỏ hơn hiệu suất sử dụng vẫn cao.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li>Chen, Xu, Zhang and Guestrin, “Training Deep Nets with Sublinear Memory Cost” (<a href="https://arxiv.org/abs/1604.06174" rel="external nofollow noopener" target="_blank">arXiv 1604.06174</a>): cách chia đoạn √L và phiên bản đệ quy O(log L) của nó.</li> <li>Korthikanti et al., “Reducing Activation Recomputation in Large Transformer Models” (<a href="https://arxiv.org/abs/2205.05198" rel="external nofollow noopener" target="_blank">arXiv 2205.05198</a>): phép đếm 34sbd + 5as²b, tính lại có chọn lọc, và sequence parallelism.</li> <li> <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">Hugging Face, The Ultra-Scale Playbook</a>: phần về tính lại activation, với biểu đồ bộ nhớ của tính lại toàn bộ và tính lại có chọn lọc.</li> <li> <a href="https://stanford-cs336.github.io/" rel="external nofollow noopener" target="_blank">CS336 Language Modeling from Scratch</a>: các bài giảng về tính toán tài nguyên và hệ thống, nơi bộ nhớ activation được đếm bằng tay.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/vi/notebooks/systems/scaling/data-parallelism/">Data Parallelism</a></li> <li><a href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a></li> <li><a href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/systems/scaling/model-parallelism/"><span>← bài trước</span>Tensor and Pipeline Parallelism</a> <a class="nb-next" href="/vi/notebooks/systems/scaling/flashattention/"><span>bài sau →</span>FlashAttention</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -762,38 +762,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -802,88 +802,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -892,13 +892,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -907,18 +907,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -927,68 +927,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -997,98 +997,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1097,13 +1097,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1112,48 +1112,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1162,23 +1162,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1187,13 +1187,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1202,93 +1202,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1297,73 +1297,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1372,8 +1372,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1382,18 +1382,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

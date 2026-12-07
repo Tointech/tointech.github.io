@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Hồi quy tuyến tính · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Hồi quy tuyến tính · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/supervised/linear-regression/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Hồi quy tuyến tính · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Linear Regression · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Linear Regression · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/supervised/linear-regression/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Linear Regression · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Hồi quy tuyến tính",
+        "headline": "Linear Regression",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/supervised/linear-regression/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/supervised/linear-regression/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/supervised/linear-regression/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/supervised/linear-regression/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/supervised">Học có giám sát</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.2.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Hồi quy tuyến tính</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/supervised/linear-regression/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/supervised/linear-regression/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#regression</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.1</span><a href="#the-line-closest-to-the-points">Đường thẳng gần các điểm nhất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.2</span><a href="#the-normal-equations-step-by-step">Hệ phương trình chuẩn, từng bước một</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.3</span><a href="#the-geometric-view-projection-onto-the-column-space">Góc nhìn hình học: chiếu lên không gian cột</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.4</span><a href="#four-points-by-hand">Tính tay với bốn điểm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.5</span><a href="#why-squares-gaussian-noise">Vì sao lại là bình phương? Nhiễu Gauss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.6</span><a href="#closed-form-or-gradient-descent">Nghiệm dạng đóng hay gradient descent?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.7</span><a href="#a-building-block-for-bigger-models">Viên gạch cho những mô hình lớn hơn</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Hồi quy tuyến tính là bài “hello world” của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách giải thích xác suất gọn gàng (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất khi nhìn ở đây trước.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a> · <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a> · <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a></p> <h2 id="the-line-closest-to-the-points"><span class="nb-sec-num">2.1.1</span> Đường thẳng gần các điểm nhất</h2> <p>Hãy vẽ một đường thẳng đi “gần nhất có thể” qua một đám điểm. Độ gần được đo theo phương thẳng đứng: với mỗi điểm, khoảng chênh giữa giá trị \(y\) thực tế và giá trị mà đường thẳng dự đoán gọi là <strong>phần dư</strong> (residual). Phương pháp bình phương tối thiểu (least squares) chọn đường thẳng có tổng bình phương các phần dư nhỏ nhất, tức là theo đúng nghĩa đen, tổng diện tích các hình vuông trong Hình 1 là nhỏ nhất.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div> <figcaption>Hình 1. Bình phương tối thiểu trên bốn điểm sẽ được tính tay ở phần dưới. Các nét đứt màu cam là phần dư, mỗi hình vuông xám có diện tích rᵢ²; đường thẳng khớp được ŷ = 0.9 + 1.4x làm tổng diện tích xám nhỏ nhất có thể (MSE 1.05). Thử xem: kéo một điểm và đường thẳng được khớp lại ngay lập tức; kéo điểm (2, 2) xuống thật xa và quan sát một điểm ngoại lai (outlier) làm nghiêng cả đường thẳng, vì hình vuông của nó lớn lên theo bình phương. Nhấp chuột để thêm điểm, nhấp đúp để xóa điểm, và tăng bậc để khớp một đa thức — đó vẫn là hồi quy tuyến tính, chỉ là trên các đặc trưng 1, x, x², …</figcaption> </figure> <p><strong>Mô hình.</strong> Với đặc trưng (feature) \(x \in \mathbb{R}^d\) và tham số \(\theta\),</p> \[\hat{y} = h_\theta(x) = \theta_0 + \theta_1 x_1 + \dots + \theta_d x_d = \theta^\top x,\] <p>trong đó ta thêm vào đầu một đặc trưng hằng \(x_0 = 1\) để hệ số chặn (intercept) \(\theta_0\) trở thành một phần của \(\theta\). Xếp \(n\) đầu vào thành các hàng của một <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">ma trận</a> thiết kế (design matrix) \(X \in \mathbb{R}^{n \times (d+1)}\) và các giá trị mục tiêu thành \(y \in \mathbb{R}^n\); khi đó toàn bộ dự đoán là \(X\theta\).</p> <p>“Tuyến tính” nghĩa là tuyến tính theo \(\theta\), không phải theo \(x\): ta được phép dùng các đặc trưng như \(x^2\) hay \(\sin x\). Các đường cong đa thức trong bài <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting và khả năng tổng quát hóa</a> được khớp đúng theo cách này.</p> <p><strong>Loss.</strong> Sai số bình phương trung bình (mean squared error, MSE):</p> \[J(\theta) = \frac{1}{n} \lVert X\theta - y \rVert^2 = \frac{1}{n}\sum_{i=1}^n (\theta^\top x_i - y_i)^2.\] <h2 id="the-normal-equations-step-by-step"><span class="nb-sec-num">2.1.2</span> Hệ phương trình chuẩn, từng bước một</h2> <p>Ta cần tìm \(\theta\) tại đó “cái bát” \(J\) phẳng. Tạm bỏ hằng số \(\frac{1}{n}\) (nó không làm dịch chuyển điểm cực tiểu) và khai triển bình phương độ dài:</p> \[\lVert X\theta - y \rVert^2 = (X\theta - y)^\top (X\theta - y)\] \[= \theta^\top X^\top X \theta - \theta^\top X^\top y - y^\top X \theta + y^\top y\] \[= \theta^\top X^\top X \theta - 2\, y^\top X \theta + y^\top y.\] <p>Bước cuối dùng nhận xét rằng \(y^\top X\theta\) chỉ là một con số, nên nó bằng chính chuyển vị của nó là \(\theta^\top X^\top y\). Giờ lấy <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">gradient</a> từng số hạng, dùng hai quy tắc trong <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Matrix Calculus</a>: \(\nabla_\theta(\theta^\top A \theta) = 2A\theta\) với \(A\) đối xứng, và \(\nabla_\theta(b^\top \theta) = b\). Với \(A = X^\top X\) và \(b = X^\top y\):</p> \[\nabla_\theta \lVert X\theta - y \rVert^2 = 2 X^\top X \theta - 2 X^\top y = 2 X^\top (X\theta - y).\] <p>Vậy \(\nabla_\theta J = \frac{2}{n} X^\top (X\theta - y)\). Nói bằng lời, thành phần thứ \(j\) là \(\frac{2}{n}\sum_i (\theta^\top x_i - y_i)\, x_{ij}\): nó đo mức độ các sai số dự đoán “cùng chiều” với đặc trưng \(j\). Cho gradient bằng 0, ta được <strong>hệ phương trình chuẩn</strong> (normal equations):</p> \[X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.\] <p><strong>Vì sao đây là cực tiểu, và khi nào nó duy nhất.</strong> Ma trận <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Hessian</a> của \(J\) là \(\frac{2}{n} X^\top X\). Với mọi hướng \(v\), \(v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0\), nên cái bát không bao giờ cong xuống: \(J\) là hàm <a class="wikilink" href="/vi/notebooks/ml/optimization/convexity/">lồi</a> và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất đúng khi \(Xv \ne 0\) với mọi \(v \ne 0\), tức là khi các cột của \(X\) độc lập tuyến tính (<a class="wikilink" href="/vi/notebooks/math/linear-algebra/span-basis-rank/">hạng cột đầy đủ</a>). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số (\(n &lt; d + 1\)). Khi đó có vô số \(\theta\) khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua <a class="wikilink" href="/vi/notebooks/math/linear-algebra/svd/">SVD</a>) chọn nghiệm có chuẩn nhỏ nhất, và <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a> cũng chọn ra được một nghiệm duy nhất.</p> <h2 id="the-geometric-view-projection-onto-the-column-space"><span class="nb-sec-num">2.1.3</span> Góc nhìn hình học: chiếu lên không gian cột</h2> <p>Hãy nhìn bài toán trong \(\mathbb{R}^n\), mỗi trục ứng với một mẫu huấn luyện. Vector mục tiêu \(y\) là một điểm trong không gian đó. Các dự đoán \(X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots\) là tổ hợp của các cột \(x^{(j)}\) của \(X\), nên dù chọn \(\theta\) nào thì \(X\theta\) cũng nằm trong <strong>không gian cột</strong> (column space) của \(X\): một không gian con phẳng có số chiều \(d + 1\) nằm trong \(\mathbb{R}^n\). Thường thì \(y\) không nằm trong đó (vì dữ liệu có nhiễu), nên không có \(\theta\) nào khớp hoàn toàn.</p> <p>Bình phương tối thiểu đi tìm điểm của không gian con có <a class="wikilink" href="/vi/notebooks/math/linear-algebra/euclidean-distance/">khoảng cách Euclid</a> nhỏ nhất tới \(y\). Điểm gần nhất của một mặt phẳng chính là chân đường vuông góc (Hình 1). Vì vậy phần dư \(y - X\hat\theta\) phải vuông góc với mọi cột:</p> \[X^\top (y - X\hat\theta) = 0.\] <p>Đây lại chính là hệ phương trình chuẩn, nhưng giờ có thêm ý nghĩa: <strong>tại nghiệm tối ưu, phần dư trực giao với mọi đặc trưng</strong>. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, ta có thể đi dọc theo đặc trưng đó để làm nó nhỏ đi. Từ đây có ba hệ quả:</p> <ul> <li>Khi có hệ số chặn, một cột toàn số 1, nên \(\mathbf{1}^\top r = 0\): tổng các phần dư bằng 0.</li> <li>Ánh xạ \(y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py\) là một phép chiếu: \(P^2 = P\) (chiếu hai lần cũng không thay đổi gì) và \(P^\top = P\).</li> <li>Định lý Pythagoras tách dữ liệu thành hai phần: \(\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2\) (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, \(R^2 = 1 - \text{RSS}/\text{TSS}\), là con số quen thuộc để đo độ khớp.</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Vector mục tiêu y được chiếu vuông góc lên mặt phẳng sinh bởi các cột của X; phần dư vuông góc với mặt phẳng"> <path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"></path> <path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"></path> <text class="ts" x="400" y="222">không gian cột của X: mọi dự đoán Xθ</text> <line class="c3 thick" x1="150" y1="215" x2="234" y2="215"></line> <polygon class="f3" points="243,215 234,219 234,211"></polygon> <text class="ts" x="214" y="232">x⁽⁰⁾</text> <line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"></line> <polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"></polygon> <text class="ts" x="186" y="176">x⁽¹⁾</text> <line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"></line> <polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"></polygon> <text class="tb" x="382" y="44">y (mục tiêu)</text> <line class="c2 thick" x1="150" y1="215" x2="366.8" y2="172.4"></line> <polygon class="f2" points="375.6,170.7 367.5,176.4 366,168.5"></polygon> <text class="tb" x="384" y="182">ŷ = Xθ̂</text> <line class="c2 thick dash" x1="375.6" y1="170.7" x2="375.6" y2="40.5"></line> <path class="ax" d="M361.6,173.4 L361.6,159.8 L375.6,157"></path> <text class="t" x="383" y="110">r = y − ŷ</text> <text class="ts" x="383" y="126">⊥ mọi cột: Xᵀr = 0</text> <circle class="f1" cx="235.3" cy="198" r="3.5"></circle> <line class="cm dash" x1="235.3" y1="198" x2="375.6" y2="40.5"></line> <text class="ts" x="196" y="104">Xθ với θ khác:</text> <text class="ts" x="196" y="118">xa y hơn</text> <circle class="f1" cx="150" cy="215" r="3"></circle> <text class="ts" x="132" y="214">0</text> </svg> <figcaption>Hình 2. Bình phương tối thiểu nhìn như một phép chiếu, vẽ cho n = 3 mẫu và hai cột. Mọi vector dự đoán Xθ đều nằm trong mặt phẳng tô bóng, sinh bởi các cột của X (màu xanh lá). Vector gần y nhất là hình chiếu vuông góc ŷ của nó (màu cam); phần dư (nét đứt) gặp mặt phẳng theo một góc vuông. Theo định lý Pythagoras, mọi Xθ khác (chấm xanh dương) đều ở xa hơn.</figcaption> </figure> <h2 id="four-points-by-hand"><span class="nb-sec-num">2.1.4</span> Tính tay với bốn điểm</h2> <p>Bốn điểm: \((0, 1), (1, 3), (2, 2), (3, 6)\).</p> \[X = \begin{pmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \\ 1 &amp; 3 \end{pmatrix}, \quad X^\top X = \begin{pmatrix} 4 &amp; 6 \\ 6 &amp; 14 \end{pmatrix}, \quad X^\top y = \begin{pmatrix} 12 \\ 25 \end{pmatrix}.\] <p>Định thức là \(4 \cdot 14 - 6 \cdot 6 = 20\), nên</p> \[\hat\theta = \frac{1}{20}\begin{pmatrix} 14 &amp; -6 \\ -6 &amp; 4 \end{pmatrix}\begin{pmatrix} 12 \\ 25 \end{pmatrix} = \frac{1}{20}\begin{pmatrix} 18 \\ 28 \end{pmatrix} = \begin{pmatrix} 0.9 \\ 1.4 \end{pmatrix}.\] <p>Đường thẳng khớp được là \(\hat{y} = 0.9 + 1.4x\). Các dự đoán là \(0.9, 2.3, 3.7, 5.1\); các phần dư \(y - \hat{y} = 0.1, 0.7, -1.7, 0.9\) (tổng bằng 0, điều luôn đúng khi có hệ số chặn). Tổng bình phương là \(0.01 + 0.49 + 2.89 + 0.81 = 4.2\), nên MSE bằng \(1.05\).</p> <p><strong>Kiểm tra lại hình học.</strong> Vector phần dư \(r = (0.1, 0.7, -1.7, 0.9)\) phải trực giao với cả hai cột của \(X\). Với cột toàn số 1: \(0.1 + 0.7 - 1.7 + 0.9 = 0\). Với cột \(x\): \(0 \cdot 0.1 + 1 \cdot 0.7 + 2 \cdot (-1.7) + 3 \cdot 0.9 = 0.7 - 3.4 + 2.7 = 0\). Cả hai đều bằng 0, đúng như đã nói.</p> <p><strong>Đường thẳng giải thích được bao nhiêu?</strong> Với \(\bar y = 3\), tổng bình phương toàn phần là \((1-3)^2 + (3-3)^2 + (2-3)^2 + (6-3)^2 = 14\). Các giá trị khớp trừ đi trung bình là \((-2.1, -0.7, 0.7, 2.1)\), tổng bình phương bằng \(9.8\). Quả thật \(14 = 9.8 + 4.2\) (Pythagoras), và \(R^2 = 1 - 4.2/14 = 0.7\): đường thẳng giải thích được 70% sự biến thiên của \(y\).</p> <p>Công thức nhanh khi chỉ có một đặc trưng: hệ số góc \(= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{7}{5} = 1.4\) và hệ số chặn \(= \bar{y} - 1.4\bar{x} = 3 - 2.1 = 0.9\).</p> <h2 id="why-squares-gaussian-noise"><span class="nb-sec-num">2.1.5</span> Vì sao lại là bình phương? Nhiễu Gauss</h2> <p>Giả sử mỗi giá trị mục tiêu bằng đường thẳng cộng thêm nhiễu Gauss, \(y_i = \theta^\top x_i + \varepsilon_i\) với các \(\varepsilon_i \sim \mathcal{N}(0, \sigma^2)\) độc lập (<a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a>). Khi đó mật độ của một giá trị mục tiêu là</p> \[p(y_i \mid x_i, \theta) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\Big(-\frac{(y_i - \theta^\top x_i)^2}{2\sigma^2}\Big).\] <p>Các mẫu độc lập với nhau, nên hàm hợp lý (likelihood) là tích của các mật độ này, và lấy log sẽ biến tích thành tổng:</p> \[\log p(y \mid X, \theta) = -\frac{1}{2\sigma^2} \sum_{i=1}^n (y_i - \theta^\top x_i)^2 - \frac{n}{2}\log(2\pi\sigma^2).\] <p>Chỉ số hạng đầu phụ thuộc vào \(\theta\), và nó bằng âm của một hằng số dương nhân với tổng bình phương. Vì vậy <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">ước lượng hợp lý cực đại</a> cho \(\theta\) chính xác là bình phương tối thiểu, bất kể \(\sigma\) bằng bao nhiêu. Nếu cực đại hóa theo cả \(\sigma^2\), ta được \(\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2\), tức MSE trên tập huấn luyện. Mặt trái của điều này: loss bình phương là lựa chọn đúng khi nhiễu gần với phân phối Gauss, và là lựa chọn kém khi nhiễu có đuôi dày (heavy tails). Các điểm ngoại lai kéo đường thẳng rất mạnh vì sai số của chúng bị bình phương lên (thử kéo một điểm ra thật xa trong Hình 1); các loss bền vững (robust) trong bài <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a> hạn chế lực kéo này.</p> <p>Hình 3 chạy toàn bộ quy trình trên số liệu đo thực tế.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy"> <figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; mỗi kilogam khối lượng cơ thể đi kèm khoảng 20 mm chiều dài vây. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng mô hình nhiễu khiến loss bình phương là lựa chọn hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu của nghiệm dạng đóng; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp. <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption> </figure> <h2 id="closed-form-or-gradient-descent"><span class="nb-sec-num">2.1.6</span> Nghiệm dạng đóng hay gradient descent?</h2> <p>Tạo ma trận \(X^\top X\) tốn khoảng \(n d^2\) phép tính, và giải hệ \(d \times d\) tốn khoảng \(d^3\). Việc này diễn ra tức thì khi \(d\) cỡ vài trăm, nhưng không còn như vậy với một triệu đặc trưng, hoặc khi dữ liệu không vừa bộ nhớ. Một bước <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> chỉ tốn khoảng \(nd\) (hai phép nhân ma trận với vector), còn một bước trên <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">mini-batch</a> thì rẻ hơn nhiều; vì \(J\) lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ “thuôn dài” của cái bát, vốn do các trị riêng của \(X^\top X\) quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.</p> <p>Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm \(X^\top X\) gần suy biến và \(\hat\theta\) trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. Hồi quy <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Ridge</a> cộng thêm \(\lambda \lVert \theta \rVert^2\) vào loss, cho ra \(\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y\), và ma trận này luôn khả nghịch một cách an toàn với mọi \(\lambda &gt; 0\).</p> <h2 id="a-building-block-for-bigger-models"><span class="nb-sec-num">2.1.7</span> Viên gạch cho những mô hình lớn hơn</h2> <p>Hồi quy tuyến tính liên tục xuất hiện trở lại bên trong các mô hình lớn hơn. <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a> kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là hồi quy tuyến tính trên các đặc trưng được học ra. <a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a> cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a> giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: Phần I, hồi quy tuyến tính (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, chương 3 “Linear Regression”.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, chương 9 “Linear Regression” (MLE, MAP và góc nhìn Bayes, kèm hình ảnh phép chiếu).</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương “Linear Neural Networks for Regression”, để xem cách cài đặt bằng SGD theo mini-batch.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a></li> <li><a href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Gradient descent ngẫu nhiên (SGD)</a></li> <li><a href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a></li> <li><a href="/vi/notebooks/ml/foundations/what-is-machine-learning/">Học máy là gì</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a></li> <li><a href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a></li> <li><a href="/vi/notebooks/math/linear-algebra/euclidean-distance/">Khoảng cách Euclid</a></li> <li><a href="/vi/notebooks/math/linear-algebra/span-basis-rank/">Không gian sinh, cơ sở và hạng</a></li> <li><a href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a></li> <li><a href="/vi/notebooks/math/linear-algebra/svd/">Phân tích giá trị kỳ dị (SVD)</a></li> <li><a href="/vi/notebooks/math/linear-algebra/dot-product/">Tích vô hướng và chuẩn</a></li> <li><a href="/vi/notebooks/ml/optimization/convexity/">Tính lồi</a></li> <li><a href="/vi/notebooks/math/linear-algebra/vectors/">Vector</a></li> <li><a href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/foundations/evaluation-metrics/"><span>← bài trước</span>Các thước đo đánh giá</a> <a class="nb-next" href="/vi/notebooks/ml/supervised/logistic-regression/"><span>bài sau →</span>Hồi quy logistic</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/supervised/linear-regression/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/supervised/linear-regression/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/supervised/linear-regression/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/supervised">Supervised learning</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.2.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Linear Regression</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/supervised/linear-regression/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/supervised/linear-regression/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#supervised</span><span class="nb-tag">#regression</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.1</span><a href="#the-line-closest-to-the-points">Đường thẳng gần các điểm nhất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.2</span><a href="#the-normal-equations-step-by-step">Hệ phương trình chuẩn, từng bước một</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.3</span><a href="#the-geometric-view-projection-onto-the-column-space">Góc nhìn hình học: chiếu lên không gian cột</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.4</span><a href="#four-points-by-hand">Tính tay với bốn điểm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.5</span><a href="#why-squares-gaussian-noise">Vì sao lại là bình phương? Nhiễu Gauss</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.6</span><a href="#closed-form-or-gradient-descent">Nghiệm dạng đóng hay gradient descent?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.1.7</span><a href="#a-building-block-for-bigger-models">Viên gạch cho những mô hình lớn hơn</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Hồi quy tuyến tính là bài “hello world” của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách giải thích xác suất gọn gàng (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất khi nhìn ở đây trước.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood Estimation</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Regularization</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="the-line-closest-to-the-points"><span class="nb-sec-num">2.1.1</span> Đường thẳng gần các điểm nhất</h2> <p>Hãy vẽ một đường thẳng đi “gần nhất có thể” qua một đám điểm. Độ gần được đo theo phương thẳng đứng: với mỗi điểm, khoảng chênh giữa giá trị \(y\) thực tế và giá trị mà đường thẳng dự đoán gọi là <strong>phần dư</strong> (residual). Phương pháp bình phương tối thiểu (least squares) chọn đường thẳng có tổng bình phương các phần dư nhỏ nhất, tức là theo đúng nghĩa đen, tổng diện tích các hình vuông trong Hình 1 là nhỏ nhất.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div> <figcaption>Hình 1. Bình phương tối thiểu trên bốn điểm sẽ được tính tay ở phần dưới. Các nét đứt màu cam là phần dư, mỗi hình vuông xám có diện tích rᵢ²; đường thẳng khớp được ŷ = 0.9 + 1.4x làm tổng diện tích xám nhỏ nhất có thể (MSE 1.05). Thử xem: kéo một điểm và đường thẳng được khớp lại ngay lập tức; kéo điểm (2, 2) xuống thật xa và quan sát một điểm ngoại lai (outlier) làm nghiêng cả đường thẳng, vì hình vuông của nó lớn lên theo bình phương. Nhấp chuột để thêm điểm, nhấp đúp để xóa điểm, và tăng bậc để khớp một đa thức — đó vẫn là hồi quy tuyến tính, chỉ là trên các đặc trưng 1, x, x², …</figcaption> </figure> <p><strong>Mô hình.</strong> Với đặc trưng (feature) \(x \in \mathbb{R}^d\) và tham số \(\theta\),</p> \[\hat{y} = h_\theta(x) = \theta_0 + \theta_1 x_1 + \dots + \theta_d x_d = \theta^\top x,\] <p>trong đó ta thêm vào đầu một đặc trưng hằng \(x_0 = 1\) để hệ số chặn (intercept) \(\theta_0\) trở thành một phần của \(\theta\). Xếp \(n\) đầu vào thành các hàng của một <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">ma trận</a> thiết kế (design matrix) \(X \in \mathbb{R}^{n \times (d+1)}\) và các giá trị mục tiêu thành \(y \in \mathbb{R}^n\); khi đó toàn bộ dự đoán là \(X\theta\).</p> <p>“Tuyến tính” nghĩa là tuyến tính theo \(\theta\), không phải theo \(x\): ta được phép dùng các đặc trưng như \(x^2\) hay \(\sin x\). Các đường cong đa thức trong bài <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> được khớp đúng theo cách này.</p> <p><strong>Loss.</strong> Sai số bình phương trung bình (mean squared error, MSE):</p> \[J(\theta) = \frac{1}{n} \lVert X\theta - y \rVert^2 = \frac{1}{n}\sum_{i=1}^n (\theta^\top x_i - y_i)^2.\] <h2 id="the-normal-equations-step-by-step"><span class="nb-sec-num">2.1.2</span> Hệ phương trình chuẩn, từng bước một</h2> <p>Ta cần tìm \(\theta\) tại đó “cái bát” \(J\) phẳng. Tạm bỏ hằng số \(\frac{1}{n}\) (nó không làm dịch chuyển điểm cực tiểu) và khai triển bình phương độ dài:</p> \[\lVert X\theta - y \rVert^2 = (X\theta - y)^\top (X\theta - y)\] \[= \theta^\top X^\top X \theta - \theta^\top X^\top y - y^\top X \theta + y^\top y\] \[= \theta^\top X^\top X \theta - 2\, y^\top X \theta + y^\top y.\] <p>Bước cuối dùng nhận xét rằng \(y^\top X\theta\) chỉ là một con số, nên nó bằng chính chuyển vị của nó là \(\theta^\top X^\top y\). Giờ lấy <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">gradient</a> từng số hạng, dùng hai quy tắc trong <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Matrix Calculus</a>: \(\nabla_\theta(\theta^\top A \theta) = 2A\theta\) với \(A\) đối xứng, và \(\nabla_\theta(b^\top \theta) = b\). Với \(A = X^\top X\) và \(b = X^\top y\):</p> \[\nabla_\theta \lVert X\theta - y \rVert^2 = 2 X^\top X \theta - 2 X^\top y = 2 X^\top (X\theta - y).\] <p>Vậy \(\nabla_\theta J = \frac{2}{n} X^\top (X\theta - y)\). Nói bằng lời, thành phần thứ \(j\) là \(\frac{2}{n}\sum_i (\theta^\top x_i - y_i)\, x_{ij}\): nó đo mức độ các sai số dự đoán “cùng chiều” với đặc trưng \(j\). Cho gradient bằng 0, ta được <strong>hệ phương trình chuẩn</strong> (normal equations):</p> \[X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.\] <p><strong>Vì sao đây là cực tiểu, và khi nào nó duy nhất.</strong> Ma trận <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Hessian</a> của \(J\) là \(\frac{2}{n} X^\top X\). Với mọi hướng \(v\), \(v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0\), nên cái bát không bao giờ cong xuống: \(J\) là hàm <a class="wikilink" href="/vi/notebooks/ml/optimization/convexity/">lồi</a> và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất đúng khi \(Xv \ne 0\) với mọi \(v \ne 0\), tức là khi các cột của \(X\) độc lập tuyến tính (<a class="wikilink" href="/vi/notebooks/math/linear-algebra/span-basis-rank/">hạng cột đầy đủ</a>). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số (\(n &lt; d + 1\)). Khi đó có vô số \(\theta\) khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua <a class="wikilink" href="/vi/notebooks/math/linear-algebra/svd/">SVD</a>) chọn nghiệm có chuẩn nhỏ nhất, và <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Regularization</a> cũng chọn ra được một nghiệm duy nhất.</p> <h2 id="the-geometric-view-projection-onto-the-column-space"><span class="nb-sec-num">2.1.3</span> Góc nhìn hình học: chiếu lên không gian cột</h2> <p>Hãy nhìn bài toán trong \(\mathbb{R}^n\), mỗi trục ứng với một mẫu huấn luyện. Vector mục tiêu \(y\) là một điểm trong không gian đó. Các dự đoán \(X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots\) là tổ hợp của các cột \(x^{(j)}\) của \(X\), nên dù chọn \(\theta\) nào thì \(X\theta\) cũng nằm trong <strong>không gian cột</strong> (column space) của \(X\): một không gian con phẳng có số chiều \(d + 1\) nằm trong \(\mathbb{R}^n\). Thường thì \(y\) không nằm trong đó (vì dữ liệu có nhiễu), nên không có \(\theta\) nào khớp hoàn toàn.</p> <p>Bình phương tối thiểu đi tìm điểm của không gian con có <a class="wikilink" href="/vi/notebooks/math/linear-algebra/euclidean-distance/">khoảng cách Euclid</a> nhỏ nhất tới \(y\). Điểm gần nhất của một mặt phẳng chính là chân đường vuông góc (Hình 1). Vì vậy phần dư \(y - X\hat\theta\) phải vuông góc với mọi cột:</p> \[X^\top (y - X\hat\theta) = 0.\] <p>Đây lại chính là hệ phương trình chuẩn, nhưng giờ có thêm ý nghĩa: <strong>tại nghiệm tối ưu, phần dư trực giao với mọi đặc trưng</strong>. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, ta có thể đi dọc theo đặc trưng đó để làm nó nhỏ đi. Từ đây có ba hệ quả:</p> <ul> <li>Khi có hệ số chặn, một cột toàn số 1, nên \(\mathbf{1}^\top r = 0\): tổng các phần dư bằng 0.</li> <li>Ánh xạ \(y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py\) là một phép chiếu: \(P^2 = P\) (chiếu hai lần cũng không thay đổi gì) và \(P^\top = P\).</li> <li>Định lý Pythagoras tách dữ liệu thành hai phần: \(\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2\) (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, \(R^2 = 1 - \text{RSS}/\text{TSS}\), là con số quen thuộc để đo độ khớp.</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Vector mục tiêu y được chiếu vuông góc lên mặt phẳng sinh bởi các cột của X; phần dư vuông góc với mặt phẳng"> <path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"></path> <path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"></path> <text class="ts" x="400" y="222">không gian cột của X: mọi dự đoán Xθ</text> <line class="c3 thick" x1="150" y1="215" x2="234" y2="215"></line> <polygon class="f3" points="243,215 234,219 234,211"></polygon> <text class="ts" x="214" y="232">x⁽⁰⁾</text> <line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"></line> <polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"></polygon> <text class="ts" x="186" y="176">x⁽¹⁾</text> <line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"></line> <polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"></polygon> <text class="tb" x="382" y="44">y (mục tiêu)</text> <line class="c2 thick" x1="150" y1="215" x2="366.8" y2="172.4"></line> <polygon class="f2" points="375.6,170.7 367.5,176.4 366,168.5"></polygon> <text class="tb" x="384" y="182">ŷ = Xθ̂</text> <line class="c2 thick dash" x1="375.6" y1="170.7" x2="375.6" y2="40.5"></line> <path class="ax" d="M361.6,173.4 L361.6,159.8 L375.6,157"></path> <text class="t" x="383" y="110">r = y − ŷ</text> <text class="ts" x="383" y="126">⊥ mọi cột: Xᵀr = 0</text> <circle class="f1" cx="235.3" cy="198" r="3.5"></circle> <line class="cm dash" x1="235.3" y1="198" x2="375.6" y2="40.5"></line> <text class="ts" x="196" y="104">Xθ với θ khác:</text> <text class="ts" x="196" y="118">xa y hơn</text> <circle class="f1" cx="150" cy="215" r="3"></circle> <text class="ts" x="132" y="214">0</text> </svg> <figcaption>Hình 2. Bình phương tối thiểu nhìn như một phép chiếu, vẽ cho n = 3 mẫu và hai cột. Mọi vector dự đoán Xθ đều nằm trong mặt phẳng tô bóng, sinh bởi các cột của X (màu xanh lá). Vector gần y nhất là hình chiếu vuông góc ŷ của nó (màu cam); phần dư (nét đứt) gặp mặt phẳng theo một góc vuông. Theo định lý Pythagoras, mọi Xθ khác (chấm xanh dương) đều ở xa hơn.</figcaption> </figure> <h2 id="four-points-by-hand"><span class="nb-sec-num">2.1.4</span> Tính tay với bốn điểm</h2> <p>Bốn điểm: \((0, 1), (1, 3), (2, 2), (3, 6)\).</p> \[X = \begin{pmatrix} 1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2 \\ 1 &amp; 3 \end{pmatrix}, \quad X^\top X = \begin{pmatrix} 4 &amp; 6 \\ 6 &amp; 14 \end{pmatrix}, \quad X^\top y = \begin{pmatrix} 12 \\ 25 \end{pmatrix}.\] <p>Định thức là \(4 \cdot 14 - 6 \cdot 6 = 20\), nên</p> \[\hat\theta = \frac{1}{20}\begin{pmatrix} 14 &amp; -6 \\ -6 &amp; 4 \end{pmatrix}\begin{pmatrix} 12 \\ 25 \end{pmatrix} = \frac{1}{20}\begin{pmatrix} 18 \\ 28 \end{pmatrix} = \begin{pmatrix} 0.9 \\ 1.4 \end{pmatrix}.\] <p>Đường thẳng khớp được là \(\hat{y} = 0.9 + 1.4x\). Các dự đoán là \(0.9, 2.3, 3.7, 5.1\); các phần dư \(y - \hat{y} = 0.1, 0.7, -1.7, 0.9\) (tổng bằng 0, điều luôn đúng khi có hệ số chặn). Tổng bình phương là \(0.01 + 0.49 + 2.89 + 0.81 = 4.2\), nên MSE bằng \(1.05\).</p> <p><strong>Kiểm tra lại hình học.</strong> Vector phần dư \(r = (0.1, 0.7, -1.7, 0.9)\) phải trực giao với cả hai cột của \(X\). Với cột toàn số 1: \(0.1 + 0.7 - 1.7 + 0.9 = 0\). Với cột \(x\): \(0 \cdot 0.1 + 1 \cdot 0.7 + 2 \cdot (-1.7) + 3 \cdot 0.9 = 0.7 - 3.4 + 2.7 = 0\). Cả hai đều bằng 0, đúng như đã nói.</p> <p><strong>Đường thẳng giải thích được bao nhiêu?</strong> Với \(\bar y = 3\), tổng bình phương toàn phần là \((1-3)^2 + (3-3)^2 + (2-3)^2 + (6-3)^2 = 14\). Các giá trị khớp trừ đi trung bình là \((-2.1, -0.7, 0.7, 2.1)\), tổng bình phương bằng \(9.8\). Quả thật \(14 = 9.8 + 4.2\) (Pythagoras), và \(R^2 = 1 - 4.2/14 = 0.7\): đường thẳng giải thích được 70% sự biến thiên của \(y\).</p> <p>Công thức nhanh khi chỉ có một đặc trưng: hệ số góc \(= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{7}{5} = 1.4\) và hệ số chặn \(= \bar{y} - 1.4\bar{x} = 3 - 2.1 = 0.9\).</p> <h2 id="why-squares-gaussian-noise"><span class="nb-sec-num">2.1.5</span> Vì sao lại là bình phương? Nhiễu Gauss</h2> <p>Giả sử mỗi giá trị mục tiêu bằng đường thẳng cộng thêm nhiễu Gauss, \(y_i = \theta^\top x_i + \varepsilon_i\) với các \(\varepsilon_i \sim \mathcal{N}(0, \sigma^2)\) độc lập (<a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a>). Khi đó mật độ của một giá trị mục tiêu là</p> \[p(y_i \mid x_i, \theta) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\Big(-\frac{(y_i - \theta^\top x_i)^2}{2\sigma^2}\Big).\] <p>Các mẫu độc lập với nhau, nên hàm hợp lý (likelihood) là tích của các mật độ này, và lấy log sẽ biến tích thành tổng:</p> \[\log p(y \mid X, \theta) = -\frac{1}{2\sigma^2} \sum_{i=1}^n (y_i - \theta^\top x_i)^2 - \frac{n}{2}\log(2\pi\sigma^2).\] <p>Chỉ số hạng đầu phụ thuộc vào \(\theta\), và nó bằng âm của một hằng số dương nhân với tổng bình phương. Vì vậy <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">ước lượng hợp lý cực đại</a> cho \(\theta\) chính xác là bình phương tối thiểu, bất kể \(\sigma\) bằng bao nhiêu. Nếu cực đại hóa theo cả \(\sigma^2\), ta được \(\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2\), tức MSE trên tập huấn luyện. Mặt trái của điều này: loss bình phương là lựa chọn đúng khi nhiễu gần với phân phối Gauss, và là lựa chọn kém khi nhiễu có đuôi dày (heavy tails). Các điểm ngoại lai kéo đường thẳng rất mạnh vì sai số của chúng bị bình phương lên (thử kéo một điểm ra thật xa trong Hình 1); các loss bền vững (robust) trong bài <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a> hạn chế lực kéo này.</p> <p>Hình 3 chạy toàn bộ quy trình trên số liệu đo thực tế.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy"> <figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; mỗi kilogam khối lượng cơ thể đi kèm khoảng 20 mm chiều dài vây. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng mô hình nhiễu khiến loss bình phương là lựa chọn hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu của nghiệm dạng đóng; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp. <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption> </figure> <h2 id="closed-form-or-gradient-descent"><span class="nb-sec-num">2.1.6</span> Nghiệm dạng đóng hay gradient descent?</h2> <p>Tạo ma trận \(X^\top X\) tốn khoảng \(n d^2\) phép tính, và giải hệ \(d \times d\) tốn khoảng \(d^3\). Việc này diễn ra tức thì khi \(d\) cỡ vài trăm, nhưng không còn như vậy với một triệu đặc trưng, hoặc khi dữ liệu không vừa bộ nhớ. Một bước <a class="wikilink" href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a> chỉ tốn khoảng \(nd\) (hai phép nhân ma trận với vector), còn một bước trên <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">mini-batch</a> thì rẻ hơn nhiều; vì \(J\) lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ “thuôn dài” của cái bát, vốn do các trị riêng của \(X^\top X\) quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.</p> <p>Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm \(X^\top X\) gần suy biến và \(\hat\theta\) trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. Hồi quy <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Ridge</a> cộng thêm \(\lambda \lVert \theta \rVert^2\) vào loss, cho ra \(\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y\), và ma trận này luôn khả nghịch một cách an toàn với mọi \(\lambda &gt; 0\).</p> <h2 id="a-building-block-for-bigger-models"><span class="nb-sec-num">2.1.7</span> Viên gạch cho những mô hình lớn hơn</h2> <p>Hồi quy tuyến tính liên tục xuất hiện trở lại bên trong các mô hình lớn hơn. <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a> kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là hồi quy tuyến tính trên các đặc trưng được học ra. <a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a> cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://cs229.stanford.edu/" rel="external nofollow noopener" target="_blank">CS229 main lecture notes</a>: Phần I, hồi quy tuyến tính (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>, chương 3 “Linear Regression”.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>, chương 9 “Linear Regression” (MLE, MAP và góc nhìn Bayes, kèm hình ảnh phép chiếu).</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương “Linear Neural Networks for Regression”, để xem cách cài đặt bằng SGD theo mini-batch.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/vi/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/vi/notebooks/math/linear-algebra/euclidean-distance/">Euclidean Distance</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a></li> <li><a href="/vi/notebooks/ml/optimization/gradient-descent/">Gradient Descent</a></li> <li><a href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a></li> <li><a href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/vi/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Regularization</a></li> <li><a href="/vi/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/vi/notebooks/math/linear-algebra/span-basis-rank/">Span, Basis and Rank</a></li> <li><a href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> <li><a href="/vi/notebooks/math/linear-algebra/vectors/">Vectors</a></li> <li><a href="/vi/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/foundations/evaluation-metrics/"><span>← bài trước</span>Evaluation Metrics</a> <a class="nb-next" href="/vi/notebooks/ml/supervised/logistic-regression/"><span>bài sau →</span>Logistic Regression</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Attention · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Attention · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/architectures/attention/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Attention · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Attention · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Attention · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/architectures/attention/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Attention · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/architectures/attention/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/architectures/attention/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/architectures/attention/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/architectures/attention/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/architectures">Kiến trúc mô hình</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.6.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Attention</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/architectures/attention/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/architectures/attention/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 07/12/2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.1</span><a href="#a-soft-dictionary-lookup">Tra từ điển “mềm”</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.2</span><a href="#scaled-dot-product-attention">Scaled dot-product attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.3</span><a href="#attention-on-three-tokens-by-hand">Tính tay attention trên ba token</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.4</span><a href="#why-separate-queries-keys-and-values">Vì sao phải tách query, key và value</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.5</span><a href="#why-divide-by-d_k">Vì sao chia cho √d_k</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.6</span><a href="#causal-masking">Causal mask</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.7</span><a href="#multi-head-attention">Multi-head attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.8</span><a href="#cross-attention">Cross-attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.9</span><a href="#sharing-keys-and-values-mqa-and-gqa">Dùng chung key và value: MQA và GQA</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.10</span><a href="#the-quadratic-cost">Chi phí bậc hai</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nghĩa của một từ phụ thuộc vào các từ khác, có khi ở rất xa: trong câu “the animal didn’t cross the street because it was too tired” (con vật không băng qua đường vì nó quá mệt), <em>it</em> chỉ <em>animal</em>. Attention cho phép mỗi token nhìn thẳng vào mọi token khác và lấy thông tin từ những token liên quan, với trọng số học được từ dữ liệu. Nó đã thay thế cơ chế nhớ từng bước của <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">mạng hồi quy</a> và là phép toán cốt lõi của <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a>.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">Dot Product</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/embeddings/">Embedding</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">RNN</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Mô hình ngôn ngữ</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></p> <h2 id="a-soft-dictionary-lookup"><span class="nb-sec-num">6.4.1</span> Tra từ điển “mềm”</h2> <p>Hãy hình dung attention như một phép <strong>tra từ điển mềm</strong>. Mỗi token công bố một <strong>key</strong> (“tôi chứa gì”) và một <strong>value</strong> (“tôi sẽ trao gì nếu bạn chọn tôi”). Token nào cần thông tin thì gửi đi một <strong>query</strong> (“tôi đang tìm gì”). Query được so với từng key bằng tích vô hướng (dot product); khớp càng tốt thì điểm càng cao. Một cuốn từ điển thật chỉ trả về mục khớp nhất. Attention thì khác: nó lấy <em>trung bình</em> có trọng số của tất cả các value, với trọng số là <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> của các điểm.</p> <p>Vì vậy, biểu diễn mới của <em>it</em> chủ yếu là value của <em>animal</em>, cộng thêm một chút của mọi token khác. Trọng số là hàm trơn theo query và key, nên toàn bộ phép tính khả vi và mạng có thể tự học xem cần tìm gì.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Minh họa attention cho câu 'The animal didn't cross the street because it was too tired', tách thành các mảnh từ và liệt kê hai lần. Các đường nối token 'it' ở cột bên phải với mọi token ở cột bên trái; màu đậm nhất ở 'The' và 'animal', nhạt hơn ở các token còn lại." width="400" loading="lazy"> <figcaption>Hình 1. Phép tra cứu trong một mô hình đã huấn luyện: attention từ token "it" ở một head của lớp thứ năm trong một mô hình dịch máy Transformer, với câu ở trên. Trọng số lớn nhất rơi vào "The animal", nên biểu diễn mới của "it" được tạo chủ yếu từ value của hai token này. <span class="nb-credit">Nguồn: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption> </figure> <h2 id="scaled-dot-product-attention"><span class="nb-sec-num">6.4.2</span> Scaled dot-product attention</h2> <p>Xếp \(n\) vector token thành các hàng của \(X \in \mathbb{R}^{n \times d}\). Ba ma trận học được sẽ tạo ra query, key và value:</p> \[Q = X W_Q, \qquad K = X W_K, \qquad V = X W_V, \qquad W_Q, W_K \in \mathbb{R}^{d \times d_k},\ W_V \in \mathbb{R}^{d \times d_v} .\] <p>Khi đó <strong>scaled dot-product attention</strong> (attention tích vô hướng có chia tỉ lệ) là</p> \[\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V .\] <p>Đọc công thức theo từng hàng, với token \(i\):</p> <ol> <li>điểm \(s_{ij} = q_i^\top k_j / \sqrt{d_k}\) cho mọi token \(j\);</li> <li>trọng số \(\alpha_{ij} = \exp(s_{ij}) / \sum_{j'} \exp(s_{ij'})\), tức softmax theo \(j\), nên mỗi hàng trọng số đều dương và có tổng bằng 1;</li> <li>đầu ra \(o_i = \sum_j \alpha_{ij} v_j\), là trung bình có trọng số của các vector value.</li> </ol> <p>Công thức này không hề nhắc đến vị trí. Nếu xáo trộn các token, đầu ra cũng bị xáo trộn đúng theo cách đó, ngoài ra không có gì thay đổi. Attention coi đầu vào là một tập hợp, và đó là lý do cần đến <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a>.</p> <h2 id="attention-on-three-tokens-by-hand"><span class="nb-sec-num">6.4.3</span> Tính tay attention trên ba token</h2> <p>Lấy ba token “the cat sat” với \(d_k = 2\). Để phép tính ngắn gọn, ta cho sẵn \(Q\), \(K\), \(V\) (trong mô hình thật, chúng được tính từ \(X W_Q\), \(X W_K\), \(X W_V\)):</p> <table> <thead> <tr> <th>token</th> <th>query \(q\)</th> <th>key \(k\)</th> <th>value \(v\)</th> </tr> </thead> <tbody> <tr> <td>the</td> <td>(0, 1)</td> <td>(0, 1)</td> <td>(0, 1)</td> </tr> <tr> <td>cat</td> <td>(1, 0)</td> <td>(2, 0)</td> <td>(1, 0)</td> </tr> <tr> <td>sat</td> <td>(2, 0)</td> <td>(1, 1)</td> <td>(1, 1)</td> </tr> </tbody> </table> <p><strong>1. Điểm.</strong> Tính các tích vô hướng thô \(q_i^\top k_j\) (hàng \(i\) = the, cat, sat; cột \(j\) = the, cat, sat), rồi chia cho \(\sqrt 2 \approx 1.414\):</p> \[Q K^\top = \begin{pmatrix} 1 &amp; 0 &amp; 1 \\ 0 &amp; 2 &amp; 1 \\ 0 &amp; 4 &amp; 2 \end{pmatrix}, \qquad \frac{Q K^\top}{\sqrt 2} = \begin{pmatrix} 0.707 &amp; 0 &amp; 0.707 \\ 0 &amp; 1.414 &amp; 0.707 \\ 0 &amp; 2.828 &amp; 1.414 \end{pmatrix} .\] <p>Ví dụ, sat · cat \(= 2 \cdot 2 + 0 \cdot 0 = 4\).</p> <p><strong>2. Softmax theo từng hàng.</strong> Với \(e^{0.707} = 2.028\), \(e^{1.414} = 4.113\), \(e^{2.828} = 16.919\):</p> <ul> <li>the: \((2.028, 1, 2.028) / 5.056 = (0.401, 0.198, 0.401)\)</li> <li>cat: \((1, 4.113, 2.028) / 7.141 = (0.140, 0.576, 0.284)\)</li> <li>sat: \((1, 16.919, 4.113) / 22.032 = (0.045, 0.768, 0.187)\)</li> </ul> <p><strong>Ổn định số học.</strong> \(\exp(s)\) bị tràn số khi điểm lớn. Vì vậy các cài đặt thực tế trừ đi giá trị lớn nhất của hàng trước, \(\mathrm{softmax}(s) = \mathrm{softmax}(s - \max_j s_j)\). Về mặt toán học không có gì thay đổi, nhưng mọi số mũ đều ≤ 0; xem <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a>.</p> <p>Cách ổn định này cho cùng một hàng với “sat”: trừ đi giá trị lớn nhất 2.828, ta được các số mũ \((-2.828, 0, -1.414)\), tức \((0.059, 1, 0.243) / 1.302 = (0.045, 0.768, 0.187)\).</p> <p><strong>3. Tổng có trọng số của các value.</strong></p> <ul> <li>the: \(0.401 \cdot (0,1) + 0.198 \cdot (1,0) + 0.401 \cdot (1,1) = (0.599, 0.802)\)</li> <li>cat: \(0.140 \cdot (0,1) + 0.576 \cdot (1,0) + 0.284 \cdot (1,1) = (0.860, 0.424)\)</li> <li>sat: \(0.045 \cdot (0,1) + 0.768 \cdot (1,0) + 0.187 \cdot (1,1) = (0.955, 0.232)\)</li> </ul> <p>Đầu ra của “sat” giờ gần với value của “cat” là \((1, 0)\): động từ đã lấy được thông tin về chủ ngữ của nó.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Bản đồ nhiệt trọng số attention của ba token the, cat, sat; query của sat đặt trọng số 0.77 vào cat"> <text class="ts tc" x="194.0" y="24">key (được nhìn vào)</text> <text class="ts tc" x="30" y="120.0">query</text><text class="ts tc" x="30" y="134.0">(token</text><text class="ts tc" x="30" y="148.0">đang nhìn)</text> <text class="t tc" x="138.0" y="42">the</text> <text class="t tc" x="194.0" y="42">cat</text> <text class="t tc" x="250.0" y="42">sat</text> <text class="t" x="72" y="83.0">the</text> <rect class="f1" x="110" y="50" width="54" height="54" fill-opacity="0.40"></rect> <text class="t tc" x="137.0" y="82.0">0.40</text> <rect class="f1" x="166" y="50" width="54" height="54" fill-opacity="0.24"></rect> <text class="t tc" x="193.0" y="82.0">0.20</text> <rect class="f1" x="222" y="50" width="54" height="54" fill-opacity="0.40"></rect> <text class="t tc" x="249.0" y="82.0">0.40</text> <text class="t" x="72" y="139.0">cat</text> <rect class="f1" x="110" y="106" width="54" height="54" fill-opacity="0.19"></rect> <text class="t tc" x="137.0" y="138.0">0.14</text> <rect class="f1" x="166" y="106" width="54" height="54" fill-opacity="0.54"></rect> <text class="t tc" x="193.0" y="138.0">0.58</text> <rect class="f1" x="222" y="106" width="54" height="54" fill-opacity="0.31"></rect> <text class="t tc" x="249.0" y="138.0">0.28</text> <text class="t" x="72" y="195.0">sat</text> <rect class="f1" x="110" y="162" width="54" height="54" fill-opacity="0.12"></rect> <text class="t tc" x="137.0" y="194.0">0.05</text> <rect class="f1" x="166" y="162" width="54" height="54" fill-opacity="0.69"></rect> <text class="t tc" x="193.0" y="194.0">0.77</text> <rect class="f1" x="222" y="162" width="54" height="54" fill-opacity="0.23"></rect> <text class="t tc" x="249.0" y="194.0">0.19</text> <text class="ts tc" x="300" y="42">tổng</text> <text class="ts tc" x="300" y="82.0">1.00</text> <text class="ts tc" x="300" y="138.0">1.00</text> <text class="ts tc" x="300" y="194.0">1.00</text> <text class="ts" x="368" y="42">đầu ra = Σ trọng số × value</text> <text class="t" x="368" y="83.0">the → [0.60, 0.80]</text> <text class="t" x="368" y="139.0">cat → [0.86, 0.42]</text> <text class="t" x="368" y="195.0">sat → [0.95, 0.23]</text> <text class="ts" x="72" y="240">Mỗi hàng là softmax của các điểm q·k/√2, nên có tổng bằng 1.</text> </svg> <figcaption>Hình 2. Các trọng số attention vừa tính (hàng: token đang nhìn; cột: token được nhìn vào). Query của "sat" khớp nhất với key của "cat", nên 77% đầu ra của nó đến từ value của "cat". Màu càng đậm, trọng số càng lớn.</figcaption> </figure> <figure class="nb-fig"> <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div> <figcaption>Thử xem: đây là các điểm đã chia tỉ lệ QKᵀ/√2 ở bước 1 phía trên. Di chuột lên một hàng để xem trọng số softmax của hàng đó; hàng của "sat" phải là 0.045, 0.768, 0.187. Bật causal mask: lúc này "the" chỉ có thể nhìn vào chính nó (trọng số 1), còn "cat" chuẩn hóa lại trên "the" và "cat" thành 0.20 và 0.80.</figcaption> </figure> <h2 id="why-separate-queries-keys-and-values"><span class="nb-sec-num">6.4.4</span> Vì sao phải tách query, key và value</h2> <p>Sao không so sánh trực tiếp các vector token, với điểm \(x_i^\top x_j\) và đầu ra \(\sum_j \alpha_{ij} x_j\)? Có ba vấn đề.</p> <ul> <li> <strong>Điểm sẽ đối xứng.</strong> \(x_i^\top x_j = x_j^\top x_i\), nên “động từ tìm chủ ngữ của nó” sẽ mạnh đúng bằng “chủ ngữ tìm động từ của nó”. Trong khi đó, quan hệ trong ngôn ngữ có chiều.</li> <li> <strong>Mỗi token chủ yếu sẽ chỉ thấy chính nó.</strong> Theo bất đẳng thức Cauchy–Schwarz, \(x_i^\top x_j \le \lVert x_i \rVert \lVert x_j \rVert\); nếu các vector có chuẩn (norm) gần bằng nhau thì điểm lớn nhất ở hàng \(i\) là \(x_i^\top x_i\).</li> <li> <strong>Một vector phải làm ba việc:</strong> mô tả token đang tìm gì, token có thể được so khớp theo tiêu chí gì, và token trao đi thông tin gì.</li> </ul> <p>Khi có các phép chiếu, điểm trở thành</p> \[q_i^\top k_j = x_i^\top \, W_Q W_K^\top \, x_j ,\] <p>tức một dạng song tuyến tính học được, với ma trận \(W_Q W_K^\top\) (kích thước \(d \times d\), hạng không quá \(d_k\)). Dạng này không cần đối xứng, và có thể bỏ qua phần lớn đặc trưng: chẳng hạn một head có thể so khớp các token chỉ dựa trên những đặc trưng kiểu “là danh từ”. Sau đó, phép chiếu value \(W_V\) quyết định thông tin nào được <em>gửi đi</em>, và thông tin đó có thể khác với thứ đã được dùng để <em>so khớp</em>. Vì hạng không quá \(d_k\), mỗi head so sánh các token trong một không gian con nhỏ \(d_k\) chiều; nhờ vậy mới có thể dùng nhiều head rẻ (xem bên dưới).</p> <h2 id="why-divide-by-d_k"><span class="nb-sec-num">6.4.5</span> Vì sao chia cho √d_k</h2> <p>Xét một điểm trước khi chia tỉ lệ, lúc khởi tạo. Giả sử các thành phần \(q_1, \dots, q_{d_k}\) và \(k_1, \dots, k_{d_k}\) độc lập, có kỳ vọng 0 và phương sai 1 (đầu vào đã chuẩn hóa và trọng số được khởi tạo đúng tỉ lệ thì điều này gần đúng). Điểm là tổng của \(d_k\) tích:</p> \[q^\top k = \sum_{m=1}^{d_k} q_m k_m .\] <p>Mỗi tích có kỳ vọng \(\mathbb{E}[q_m]\,\mathbb{E}[k_m] = 0\). Phương sai của nó là</p> \[\mathrm{Var}(q_m k_m) = \mathbb{E}[q_m^2 k_m^2] - 0^2 = \mathbb{E}[q_m^2]\,\mathbb{E}[k_m^2] = 1 \cdot 1 = 1 .\] <p>\(d_k\) tích này độc lập nên phương sai của chúng cộng lại:</p> \[\mathrm{Var}(q^\top k) = d_k , \qquad \text{std}(q^\top k) = \sqrt{d_k} .\] <p>Chia cho \(\sqrt{d_k}\) cho ta \(\mathrm{Var}(q^\top k / \sqrt{d_k}) = d_k / d_k = 1\), bất kể kích thước head là bao nhiêu.</p> <p><strong>Nếu không chia thì sao.</strong> Với \(d_k = 64\), điểm thô có độ lệch chuẩn là 8. Khi đó hai key cách nhau một độ lệch chuẩn sẽ có trọng số chênh nhau \(e^8 \approx 2981\) lần, nên softmax gần như one-hot: với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia, so với 0.32 nếu có chia (theo một mô phỏng nhanh). Một softmax gần one-hot cũng ngừng học. Đạo hàm của nó là</p> \[\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) ,\] <p>và khi một \(\alpha\) gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho \(\sqrt{d_k}\) cũng giống như chạy softmax ở nhiệt độ \(\sqrt{d_k}\), được chọn sao cho nhiệt độ tăng theo độ trải của các điểm.</p> <h2 id="causal-masking"><span class="nb-sec-num">6.4.6</span> Causal mask</h2> <p>Trong mô hình ngôn ngữ, token \(i\) không được nhìn thấy các token tương lai. <em>Causal mask</em> (mặt nạ nhân quả) đặt \(s_{ij} = -\infty\) với \(j &gt; i\) trước softmax. Nhờ vậy các trọng số đó bằng đúng 0, và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được. Hãy che <em>điểm</em>, không che trọng số: nếu gán trọng số bằng 0 sau softmax thì tổng mỗi hàng sẽ không còn bằng 1.</p> <h2 id="multi-head-attention"><span class="nb-sec-num">6.4.7</span> Multi-head attention</h2> <p>Một softmax chỉ cho mỗi token <em>một</em> trung bình có trọng số. Nếu một token cần hai thứ khác nhau cùng lúc, ví dụ chủ ngữ của nó và token ngay trước nó, thì một head duy nhất phải chia trọng số cho cả hai và trộn lẫn hai value vào nhau. <strong>Multi-head attention</strong> chạy song song \(h\) phép attention, mỗi phép có phép chiếu riêng với độ rộng \(d_k = d/h\):</p> \[\mathrm{head}_r = \mathrm{Attention}\big(X W_Q^{(r)},\ X W_K^{(r)},\ X W_V^{(r)}\big), \qquad r = 1, \dots, h ,\] \[\mathrm{MHA}(X) = \big[\mathrm{head}_1, \dots, \mathrm{head}_h\big] \, W_O , \qquad W_O \in \mathbb{R}^{d \times d} .\] <p>\(h\) đầu ra (mỗi cái kích thước \(n \times d/h\)) được nối lại thành \(n \times d\), rồi \(W_O\) trộn chúng với nhau. Việc chia head không tốn thêm gì: \(h\) head độ rộng \(d/h\) có cùng \(3d^2\) tham số chiếu và cùng số FLOP như một head độ rộng \(d\), cộng thêm \(d^2\) cho \(W_O\), tổng cộng là \(4d^2\). Ví dụ, \(d = 512\) với \(h = 8\) cho \(d_k = 64\).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-multi-head.svg" alt="Sơ đồ khối: query, key và value cùng đi vào nhiều nhóm, mỗi nhóm gồm ba lớp kết nối đầy đủ (FC); mỗi nhóm đưa vào một khối attention riêng; đầu ra của tất cả các khối attention được nối lại và đi qua một lớp FC cuối cùng." width="520" loading="lazy"> <figcaption>Hình 3. Sơ đồ khối của multi-head attention. Mỗi head có ba phép chiếu riêng (các ô FC: W_Q, W_K và W_V của head r) và chạy attention độc lập; h đầu ra được nối lại rồi trộn bằng thêm một lớp tuyến tính, W_O. <span class="nb-credit">Nguồn: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption> </figure> <p>Bài báo Transformer gốc vẽ cùng phép tính này thành hai phần (Hình 4).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-scaled-dot-product-multi-head.png" alt="Hai sơ đồ khối trong bài báo Transformer. Bên trái, Scaled Dot-Product Attention: Q và K đi vào một khối MatMul, rồi qua Scale, một khối Mask tùy chọn và SoftMax; kết quả cùng với V đi vào khối MatMul thứ hai. Bên phải, Multi-Head Attention: V, K và Q mỗi cái đi qua một chồng lớp Linear, h khối Scaled Dot-Product Attention xếp chồng chạy song song, đầu ra của chúng được nối lại và đi qua một lớp Linear cuối cùng." width="520" loading="lazy"> <figcaption>Hình 4. Attention theo cách vẽ trong bài báo Transformer gốc. Bên trái: scaled dot-product attention, softmax(QKᵀ/√d_k)V, với mask tùy chọn để biến nó thành causal. Bên phải: multi-head attention, gồm h bản sao của phép trên chạy song song trên các query, key và value được chiếu riêng (các ô Linear xếp chồng), rồi được nối lại và trộn bằng một lớp tuyến tính cuối cùng, W_O. <span class="nb-credit">Nguồn: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762" rel="external nofollow noopener" target="_blank">Attention Is All You Need</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Các head học được gì.</strong> Nghiên cứu trên các mô hình đã huấn luyện tìm thấy những mẫu dễ nhận ra: head nhìn vào <em>token ngay trước</em>; head nối các từ có quan hệ cú pháp (động từ với tân ngữ, mạo từ với danh từ); head đồng tham chiếu (“it” → “animal”); và <em>induction head</em>, loại head tìm lần xuất hiện trước đó của token hiện tại rồi chép lại token đi sau nó (… A B … A → đoán B), một cơ chế đứng sau <a class="wikilink" href="/vi/notebooks/ml/llms/in-context-learning/">In-Context Learning</a>. Nhiều head không “sạch sẽ” như vậy, và thường có thể bỏ đi một phần đáng kể số head sau khi huấn luyện mà chất lượng giảm không nhiều. Dù vậy, hãy thận trọng với những câu chuyện kiểu này: một bản đồ attention chỉ cho biết thông tin được trộn từ đâu trong một lớp, chứ không giải thích vì sao mô hình đưa ra dự đoán đó.</p> <h2 id="cross-attention"><span class="nb-sec-num">6.4.8</span> Cross-attention</h2> <p>Không có gì bắt buộc query và key phải đến từ cùng một chuỗi. Trong <strong>cross-attention</strong>, query đến từ chuỗi đang được tạo, \(X \in \mathbb{R}^{n \times d}\), còn key và value đến từ một chuỗi khác, \(Z \in \mathbb{R}^{m \times d}\):</p> \[Q = X W_Q, \qquad K = Z W_K, \qquad V = Z W_V, \qquad \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) \in \mathbb{R}^{n \times m} .\] <p>Mỗi token trong \(n\) token đọc từ \(m\) token nguồn; không cần causal mask vì chuỗi nguồn đã biết trọn vẹn. Self-attention là trường hợp đặc biệt \(Z = X\). Cross-attention là cách decoder của mô hình dịch đọc câu nguồn đã được mã hóa (<a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a>, kiến trúc encoder–decoder), là cách prompt văn bản điều khiển <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a> (đặc trưng ảnh làm query trên các token văn bản), và là cách một số <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a> cho token văn bản đọc đặc trưng ảnh.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Ma trận thang xám, phía trên là các từ tiếng Anh 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;', bên cạnh là các từ tiếng Pháp 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;'. Các ô sáng chủ yếu nằm dọc đường chéo, trừ một khối nơi 'zone économique européenne' nối với 'European Economic Area' theo thứ tự ngược lại." width="420" loading="lazy"> <figcaption>Hình 5. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Mô hình không hề được dạy sự gióng hàng này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng điểm cộng tính chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.) <span class="nb-credit">Nguồn: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473" rel="external nofollow noopener" target="_blank">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption> </figure> <h2 id="sharing-keys-and-values-mqa-and-gqa"><span class="nb-sec-num">6.4.9</span> Dùng chung key và value: MQA và GQA</h2> <p>Khi mô hình sinh văn bản, mỗi token mới đều dùng attention để nhìn vào mọi token trước đó. Key và value của các token này không đổi, nên chúng được lưu trong <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> thay vì tính lại. Với mỗi token, cache giữ một key và một value cho mọi lớp và mọi head:</p> \[\text{bytes per token} = 2 \times \text{layers} \times h_{kv} \times d_k \times \text{bytes per number} ,\] <p>trong đó \(h_{kv}\) là số head key/value. Ở mỗi bước sinh, toàn bộ cache được đọc từ bộ nhớ, nên kích thước của nó giới hạn cả batch lẫn tốc độ (việc sinh văn bản thường bị giới hạn bởi bộ nhớ, xem <a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">Cường độ số học và mô hình Roofline</a>).</p> <ul> <li> <strong>Multi-head attention (MHA):</strong> mỗi head query có head key và head value riêng, \(h_{kv} = h\).</li> <li> <strong>Multi-query attention (MQA):</strong> cả \(h\) head query dùng chung <em>một</em> head key và một head value, \(h_{kv} = 1\). Cache nhỏ đi \(h\) lần, đổi lại chất lượng giảm đôi chút.</li> <li> <strong>Grouped-query attention (GQA):</strong> các head query được chia thành \(g\) nhóm, mỗi nhóm dùng chung một head key/value, \(h_{kv} = g\). Đây là phương án nằm giữa hai cách trên (\(g = h\) là MHA, \(g = 1\) là MQA) và giữ chất lượng gần với MHA.</li> </ul> <p>Mỗi head query vẫn tự tính điểm và trọng số của riêng nó; nó chỉ đọc key và value dùng chung thông qua query của mình. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn \(2 \times 80 \times 8 \times 128 \times 2 = 327{,}680\) byte (320 KB) cho mỗi token, tức 1.25 GB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GB mỗi chuỗi. GQA cũng thu nhỏ \(W_K\) và \(W_V\) xuống còn \(d \times g d_k\).</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":80,"kv_heads":8,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div> <figcaption>Thử xem: KV cache của Llama 2 70B (80 lớp, 8 head KV kích thước 128, bf16) cho một chuỗi 4,096 token là 1.25 GB, tính 1 GB = 1024³ byte. Tăng số head KV lên 64 (multi-head attention thông thường) thì cache lớn gấp 8 lần; sau đó tăng batch để thấy vì sao phục vụ nhiều người dùng với ngữ cảnh dài lại cần đến GQA.</figcaption> </figure> <h2 id="the-quadratic-cost"><span class="nb-sec-num">6.4.10</span> Chi phí bậc hai</h2> <p>\(Q K^\top\) là ma trận \(n \times n\), mỗi phần tử là một tích vô hướng, nên attention tốn thời gian \(O(n^2 d)\) và phải lưu \(O(n^2)\) điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, ở mỗi lớp, hai phép nhân \(Q K^\top\) và \(\alpha V\) tốn khoảng \(4 n^2 d\) FLOP, so với \(8 n d^2\) cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi \(n\) vượt quá khoảng \(2d\) (8,192 token với \(d = 4096\)). Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.</p> <p><a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> tính ra đúng kết quả đó mà không bao giờ phải lưu ma trận điểm \(n \times n\), nhờ vậy giải quyết được vấn đề bộ nhớ (dù vẫn còn \(n^2\) FLOP). Khi sinh văn bản, <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> ở mục trước giúp mỗi token mới chỉ tốn \(O(n d)\) thay vì phải tính lại mọi thứ.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">Jay Alammar, The Illustrated Transformer</a>: phần self-attention và multi-head, giải thích từng bước bằng hình vẽ.</li> <li> <a href="https://nlp.seas.harvard.edu/annotated-transformer/" rel="external nofollow noopener" target="_blank">The Annotated Transformer</a>: hàm <code class="language-plaintext highlighter-rouge">attention</code> và multi-headed attention trong khoảng 30 dòng PyTorch.</li> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: bài giảng về self-attention và Transformer.</li> <li> <a href="https://lilianweng.github.io/posts/2018-06-24-attention/" rel="external nofollow noopener" target="_blank">Lilian Weng, Attention? Attention!</a>: lịch sử từ attention trong RNN đến self-attention, cùng nhiều biến thể cách tính điểm.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương Attention Mechanisms and Transformers, kèm code chạy được.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a></li> <li><a href="/vi/notebooks/math/linear-algebra/distance-measures/">Các thước đo khoảng cách</a></li> <li><a href="/vi/notebooks/ml/architectures/embeddings/">Embedding</a></li> <li><a href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/vi/notebooks/ml/llms/in-context-learning/">Học trong ngữ cảnh và prompting</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a></li> <li><a href="/vi/notebooks/math/linear-algebra/span-basis-rank/">Không gian sinh, cơ sở và hạng</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></li> <li><a href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Kết nối tắt</a></li> <li><a href="/vi/notebooks/math/probability/expectation-variance/">Kỳ vọng và phương sai</a></li> <li><a href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a></li> <li><a href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Mô hình khuếch tán (Diffusion Models)</a></li> <li><a href="/vi/notebooks/ml/architectures/state-space-models/">Mô hình không gian trạng thái</a></li> <li><a href="/vi/notebooks/ml/llms/language-models/">Mô hình ngôn ngữ</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Mạng nơ-ron hồi quy</a></li> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Mạng nơ-ron tích chập</a></li> <li><a href="/vi/notebooks/ml/llms/long-context/">Ngữ cảnh dài</a></li> <li><a href="/vi/notebooks/systems/scaling/inference-serving/">Phục vụ suy luận (Inference Serving)</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/systems/scaling/model-parallelism/">Song song tensor và pipeline (Tensor and Pipeline Parallelism)</a></li> <li><a href="/vi/notebooks/ml/llms/reasoning/">Suy luận và Chain-of-Thought</a></li> <li><a href="/vi/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/vi/notebooks/math/linear-algebra/dot-product/">Tích vô hướng và chuẩn</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Độ tương đồng cosine</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Ổn định số học</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/architectures/embeddings/"><span>← bài trước</span>Embedding</a> <a class="nb-next" href="/vi/notebooks/ml/architectures/positional-encoding/"><span>bài sau →</span>Mã hóa vị trí</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/architectures/attention/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/architectures/attention/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/architectures/attention/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/architectures">Architectures</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.6.4</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Attention</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/architectures/attention/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/architectures/attention/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 07/12/2026 <span class="nb-tag">#deep-learning</span><span class="nb-tag">#nlp</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.1</span><a href="#a-soft-dictionary-lookup">Tra từ điển “mềm”</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.2</span><a href="#scaled-dot-product-attention">Scaled dot-product attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.3</span><a href="#attention-on-three-tokens-by-hand">Tính tay attention trên ba token</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.4</span><a href="#why-separate-queries-keys-and-values">Vì sao phải tách query, key và value</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.5</span><a href="#why-divide-by-d_k">Vì sao chia cho √d_k</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.6</span><a href="#causal-masking">Causal mask</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.7</span><a href="#multi-head-attention">Multi-head attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.8</span><a href="#cross-attention">Cross-attention</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.9</span><a href="#sharing-keys-and-values-mqa-and-gqa">Dùng chung key và value: MQA và GQA</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">6.4.10</span><a href="#the-quadratic-cost">Chi phí bậc hai</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nghĩa của một từ phụ thuộc vào các từ khác, có khi ở rất xa: trong câu “the animal didn’t cross the street because it was too tired” (con vật không băng qua đường vì nó quá mệt), <em>it</em> chỉ <em>animal</em>. Attention cho phép mỗi token nhìn thẳng vào mọi token khác và lấy thông tin từ những token liên quan, với trọng số học được từ dữ liệu. Nó đã thay thế cơ chế nhớ từng bước của <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">mạng hồi quy</a> và là phép toán cốt lõi của <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a>.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">Dot Product</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/embeddings/">Embeddings</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">RNN</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Language Models</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></p> <h2 id="a-soft-dictionary-lookup"><span class="nb-sec-num">6.4.1</span> Tra từ điển “mềm”</h2> <p>Hãy hình dung attention như một phép <strong>tra từ điển mềm</strong>. Mỗi token công bố một <strong>key</strong> (“tôi chứa gì”) và một <strong>value</strong> (“tôi sẽ trao gì nếu bạn chọn tôi”). Token nào cần thông tin thì gửi đi một <strong>query</strong> (“tôi đang tìm gì”). Query được so với từng key bằng tích vô hướng (dot product); khớp càng tốt thì điểm càng cao. Một cuốn từ điển thật chỉ trả về mục khớp nhất. Attention thì khác: nó lấy <em>trung bình</em> có trọng số của tất cả các value, với trọng số là <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> của các điểm.</p> <p>Vì vậy, biểu diễn mới của <em>it</em> chủ yếu là value của <em>animal</em>, cộng thêm một chút của mọi token khác. Trọng số là hàm trơn theo query và key, nên toàn bộ phép tính khả vi và mạng có thể tự học xem cần tìm gì.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-trained-coreference.png" alt="Minh họa attention cho câu 'The animal didn't cross the street because it was too tired', tách thành các mảnh từ và liệt kê hai lần. Các đường nối token 'it' ở cột bên phải với mọi token ở cột bên trái; màu đậm nhất ở 'The' và 'animal', nhạt hơn ở các token còn lại." width="400" loading="lazy"> <figcaption>Hình 1. Phép tra cứu trong một mô hình đã huấn luyện: attention từ token "it" ở một head của lớp thứ năm trong một mô hình dịch máy Transformer, với câu ở trên. Trọng số lớn nhất rơi vào "The animal", nên biểu diễn mới của "it" được tạo chủ yếu từ value của hai token này. <span class="nb-credit">Nguồn: Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">The Illustrated Transformer</a>, CC BY-NC-SA 4.0.</span></figcaption> </figure> <h2 id="scaled-dot-product-attention"><span class="nb-sec-num">6.4.2</span> Scaled dot-product attention</h2> <p>Xếp \(n\) vector token thành các hàng của \(X \in \mathbb{R}^{n \times d}\). Ba ma trận học được sẽ tạo ra query, key và value:</p> \[Q = X W_Q, \qquad K = X W_K, \qquad V = X W_V, \qquad W_Q, W_K \in \mathbb{R}^{d \times d_k},\ W_V \in \mathbb{R}^{d \times d_v} .\] <p>Khi đó <strong>scaled dot-product attention</strong> (attention tích vô hướng có chia tỉ lệ) là</p> \[\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V .\] <p>Đọc công thức theo từng hàng, với token \(i\):</p> <ol> <li>điểm \(s_{ij} = q_i^\top k_j / \sqrt{d_k}\) cho mọi token \(j\);</li> <li>trọng số \(\alpha_{ij} = \exp(s_{ij}) / \sum_{j'} \exp(s_{ij'})\), tức softmax theo \(j\), nên mỗi hàng trọng số đều dương và có tổng bằng 1;</li> <li>đầu ra \(o_i = \sum_j \alpha_{ij} v_j\), là trung bình có trọng số của các vector value.</li> </ol> <p>Công thức này không hề nhắc đến vị trí. Nếu xáo trộn các token, đầu ra cũng bị xáo trộn đúng theo cách đó, ngoài ra không có gì thay đổi. Attention coi đầu vào là một tập hợp, và đó là lý do cần đến <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a>.</p> <h2 id="attention-on-three-tokens-by-hand"><span class="nb-sec-num">6.4.3</span> Tính tay attention trên ba token</h2> <p>Lấy ba token “the cat sat” với \(d_k = 2\). Để phép tính ngắn gọn, ta cho sẵn \(Q\), \(K\), \(V\) (trong mô hình thật, chúng được tính từ \(X W_Q\), \(X W_K\), \(X W_V\)):</p> <table> <thead> <tr> <th>token</th> <th>query \(q\)</th> <th>key \(k\)</th> <th>value \(v\)</th> </tr> </thead> <tbody> <tr> <td>the</td> <td>(0, 1)</td> <td>(0, 1)</td> <td>(0, 1)</td> </tr> <tr> <td>cat</td> <td>(1, 0)</td> <td>(2, 0)</td> <td>(1, 0)</td> </tr> <tr> <td>sat</td> <td>(2, 0)</td> <td>(1, 1)</td> <td>(1, 1)</td> </tr> </tbody> </table> <p><strong>1. Điểm.</strong> Tính các tích vô hướng thô \(q_i^\top k_j\) (hàng \(i\) = the, cat, sat; cột \(j\) = the, cat, sat), rồi chia cho \(\sqrt 2 \approx 1.414\):</p> \[Q K^\top = \begin{pmatrix} 1 &amp; 0 &amp; 1 \\ 0 &amp; 2 &amp; 1 \\ 0 &amp; 4 &amp; 2 \end{pmatrix}, \qquad \frac{Q K^\top}{\sqrt 2} = \begin{pmatrix} 0.707 &amp; 0 &amp; 0.707 \\ 0 &amp; 1.414 &amp; 0.707 \\ 0 &amp; 2.828 &amp; 1.414 \end{pmatrix} .\] <p>Ví dụ, sat · cat \(= 2 \cdot 2 + 0 \cdot 0 = 4\).</p> <p><strong>2. Softmax theo từng hàng.</strong> Với \(e^{0.707} = 2.028\), \(e^{1.414} = 4.113\), \(e^{2.828} = 16.919\):</p> <ul> <li>the: \((2.028, 1, 2.028) / 5.056 = (0.401, 0.198, 0.401)\)</li> <li>cat: \((1, 4.113, 2.028) / 7.141 = (0.140, 0.576, 0.284)\)</li> <li>sat: \((1, 16.919, 4.113) / 22.032 = (0.045, 0.768, 0.187)\)</li> </ul> <p><strong>Ổn định số học.</strong> \(\exp(s)\) bị tràn số khi điểm lớn. Vì vậy các cài đặt thực tế trừ đi giá trị lớn nhất của hàng trước, \(\mathrm{softmax}(s) = \mathrm{softmax}(s - \max_j s_j)\). Về mặt toán học không có gì thay đổi, nhưng mọi số mũ đều ≤ 0; xem <a class="wikilink" href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a>.</p> <p>Cách ổn định này cho cùng một hàng với “sat”: trừ đi giá trị lớn nhất 2.828, ta được các số mũ \((-2.828, 0, -1.414)\), tức \((0.059, 1, 0.243) / 1.302 = (0.045, 0.768, 0.187)\).</p> <p><strong>3. Tổng có trọng số của các value.</strong></p> <ul> <li>the: \(0.401 \cdot (0,1) + 0.198 \cdot (1,0) + 0.401 \cdot (1,1) = (0.599, 0.802)\)</li> <li>cat: \(0.140 \cdot (0,1) + 0.576 \cdot (1,0) + 0.284 \cdot (1,1) = (0.860, 0.424)\)</li> <li>sat: \(0.045 \cdot (0,1) + 0.768 \cdot (1,0) + 0.187 \cdot (1,1) = (0.955, 0.232)\)</li> </ul> <p>Đầu ra của “sat” giờ gần với value của “cat” là \((1, 0)\): động từ đã lấy được thông tin về chủ ngữ của nó.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Bản đồ nhiệt trọng số attention của ba token the, cat, sat; query của sat đặt trọng số 0.77 vào cat"> <text class="ts tc" x="194.0" y="24">key (được nhìn vào)</text> <text class="ts tc" x="30" y="120.0">query</text><text class="ts tc" x="30" y="134.0">(token</text><text class="ts tc" x="30" y="148.0">đang nhìn)</text> <text class="t tc" x="138.0" y="42">the</text> <text class="t tc" x="194.0" y="42">cat</text> <text class="t tc" x="250.0" y="42">sat</text> <text class="t" x="72" y="83.0">the</text> <rect class="f1" x="110" y="50" width="54" height="54" fill-opacity="0.40"></rect> <text class="t tc" x="137.0" y="82.0">0.40</text> <rect class="f1" x="166" y="50" width="54" height="54" fill-opacity="0.24"></rect> <text class="t tc" x="193.0" y="82.0">0.20</text> <rect class="f1" x="222" y="50" width="54" height="54" fill-opacity="0.40"></rect> <text class="t tc" x="249.0" y="82.0">0.40</text> <text class="t" x="72" y="139.0">cat</text> <rect class="f1" x="110" y="106" width="54" height="54" fill-opacity="0.19"></rect> <text class="t tc" x="137.0" y="138.0">0.14</text> <rect class="f1" x="166" y="106" width="54" height="54" fill-opacity="0.54"></rect> <text class="t tc" x="193.0" y="138.0">0.58</text> <rect class="f1" x="222" y="106" width="54" height="54" fill-opacity="0.31"></rect> <text class="t tc" x="249.0" y="138.0">0.28</text> <text class="t" x="72" y="195.0">sat</text> <rect class="f1" x="110" y="162" width="54" height="54" fill-opacity="0.12"></rect> <text class="t tc" x="137.0" y="194.0">0.05</text> <rect class="f1" x="166" y="162" width="54" height="54" fill-opacity="0.69"></rect> <text class="t tc" x="193.0" y="194.0">0.77</text> <rect class="f1" x="222" y="162" width="54" height="54" fill-opacity="0.23"></rect> <text class="t tc" x="249.0" y="194.0">0.19</text> <text class="ts tc" x="300" y="42">tổng</text> <text class="ts tc" x="300" y="82.0">1.00</text> <text class="ts tc" x="300" y="138.0">1.00</text> <text class="ts tc" x="300" y="194.0">1.00</text> <text class="ts" x="368" y="42">đầu ra = Σ trọng số × value</text> <text class="t" x="368" y="83.0">the → [0.60, 0.80]</text> <text class="t" x="368" y="139.0">cat → [0.86, 0.42]</text> <text class="t" x="368" y="195.0">sat → [0.95, 0.23]</text> <text class="ts" x="72" y="240">Mỗi hàng là softmax của các điểm q·k/√2, nên có tổng bằng 1.</text> </svg> <figcaption>Hình 2. Các trọng số attention vừa tính (hàng: token đang nhìn; cột: token được nhìn vào). Query của "sat" khớp nhất với key của "cat", nên 77% đầu ra của nó đến từ value của "cat". Màu càng đậm, trọng số càng lớn.</figcaption> </figure> <figure class="nb-fig"> <div class="nb-widget" data-widget="attention" data-config='{"tokens":["the","cat","sat"],"scores":[[0.707,0,0.707],[0,1.414,0.707],[0,2.828,1.414]],"causal":false}'></div> <figcaption>Thử xem: đây là các điểm đã chia tỉ lệ QKᵀ/√2 ở bước 1 phía trên. Di chuột lên một hàng để xem trọng số softmax của hàng đó; hàng của "sat" phải là 0.045, 0.768, 0.187. Bật causal mask: lúc này "the" chỉ có thể nhìn vào chính nó (trọng số 1), còn "cat" chuẩn hóa lại trên "the" và "cat" thành 0.20 và 0.80.</figcaption> </figure> <h2 id="why-separate-queries-keys-and-values"><span class="nb-sec-num">6.4.4</span> Vì sao phải tách query, key và value</h2> <p>Sao không so sánh trực tiếp các vector token, với điểm \(x_i^\top x_j\) và đầu ra \(\sum_j \alpha_{ij} x_j\)? Có ba vấn đề.</p> <ul> <li> <strong>Điểm sẽ đối xứng.</strong> \(x_i^\top x_j = x_j^\top x_i\), nên “động từ tìm chủ ngữ của nó” sẽ mạnh đúng bằng “chủ ngữ tìm động từ của nó”. Trong khi đó, quan hệ trong ngôn ngữ có chiều.</li> <li> <strong>Mỗi token chủ yếu sẽ chỉ thấy chính nó.</strong> Theo bất đẳng thức Cauchy–Schwarz, \(x_i^\top x_j \le \lVert x_i \rVert \lVert x_j \rVert\); nếu các vector có chuẩn (norm) gần bằng nhau thì điểm lớn nhất ở hàng \(i\) là \(x_i^\top x_i\).</li> <li> <strong>Một vector phải làm ba việc:</strong> mô tả token đang tìm gì, token có thể được so khớp theo tiêu chí gì, và token trao đi thông tin gì.</li> </ul> <p>Khi có các phép chiếu, điểm trở thành</p> \[q_i^\top k_j = x_i^\top \, W_Q W_K^\top \, x_j ,\] <p>tức một dạng song tuyến tính học được, với ma trận \(W_Q W_K^\top\) (kích thước \(d \times d\), hạng không quá \(d_k\)). Dạng này không cần đối xứng, và có thể bỏ qua phần lớn đặc trưng: chẳng hạn một head có thể so khớp các token chỉ dựa trên những đặc trưng kiểu “là danh từ”. Sau đó, phép chiếu value \(W_V\) quyết định thông tin nào được <em>gửi đi</em>, và thông tin đó có thể khác với thứ đã được dùng để <em>so khớp</em>. Vì hạng không quá \(d_k\), mỗi head so sánh các token trong một không gian con nhỏ \(d_k\) chiều; nhờ vậy mới có thể dùng nhiều head rẻ (xem bên dưới).</p> <h2 id="why-divide-by-d_k"><span class="nb-sec-num">6.4.5</span> Vì sao chia cho √d_k</h2> <p>Xét một điểm trước khi chia tỉ lệ, lúc khởi tạo. Giả sử các thành phần \(q_1, \dots, q_{d_k}\) và \(k_1, \dots, k_{d_k}\) độc lập, có kỳ vọng 0 và phương sai 1 (đầu vào đã chuẩn hóa và trọng số được khởi tạo đúng tỉ lệ thì điều này gần đúng). Điểm là tổng của \(d_k\) tích:</p> \[q^\top k = \sum_{m=1}^{d_k} q_m k_m .\] <p>Mỗi tích có kỳ vọng \(\mathbb{E}[q_m]\,\mathbb{E}[k_m] = 0\). Phương sai của nó là</p> \[\mathrm{Var}(q_m k_m) = \mathbb{E}[q_m^2 k_m^2] - 0^2 = \mathbb{E}[q_m^2]\,\mathbb{E}[k_m^2] = 1 \cdot 1 = 1 .\] <p>\(d_k\) tích này độc lập nên phương sai của chúng cộng lại:</p> \[\mathrm{Var}(q^\top k) = d_k , \qquad \text{std}(q^\top k) = \sqrt{d_k} .\] <p>Chia cho \(\sqrt{d_k}\) cho ta \(\mathrm{Var}(q^\top k / \sqrt{d_k}) = d_k / d_k = 1\), bất kể kích thước head là bao nhiêu.</p> <p><strong>Nếu không chia thì sao.</strong> Với \(d_k = 64\), điểm thô có độ lệch chuẩn là 8. Khi đó hai key cách nhau một độ lệch chuẩn sẽ có trọng số chênh nhau \(e^8 \approx 2981\) lần, nên softmax gần như one-hot: với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia, so với 0.32 nếu có chia (theo một mô phỏng nhanh). Một softmax gần one-hot cũng ngừng học. Đạo hàm của nó là</p> \[\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) ,\] <p>và khi một \(\alpha\) gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho \(\sqrt{d_k}\) cũng giống như chạy softmax ở nhiệt độ \(\sqrt{d_k}\), được chọn sao cho nhiệt độ tăng theo độ trải của các điểm.</p> <h2 id="causal-masking"><span class="nb-sec-num">6.4.6</span> Causal mask</h2> <p>Trong mô hình ngôn ngữ, token \(i\) không được nhìn thấy các token tương lai. <em>Causal mask</em> (mặt nạ nhân quả) đặt \(s_{ij} = -\infty\) với \(j &gt; i\) trước softmax. Nhờ vậy các trọng số đó bằng đúng 0, và mỗi hàng được chuẩn hóa lại trên các token nhìn thấy được. Hãy che <em>điểm</em>, không che trọng số: nếu gán trọng số bằng 0 sau softmax thì tổng mỗi hàng sẽ không còn bằng 1.</p> <h2 id="multi-head-attention"><span class="nb-sec-num">6.4.7</span> Multi-head attention</h2> <p>Một softmax chỉ cho mỗi token <em>một</em> trung bình có trọng số. Nếu một token cần hai thứ khác nhau cùng lúc, ví dụ chủ ngữ của nó và token ngay trước nó, thì một head duy nhất phải chia trọng số cho cả hai và trộn lẫn hai value vào nhau. <strong>Multi-head attention</strong> chạy song song \(h\) phép attention, mỗi phép có phép chiếu riêng với độ rộng \(d_k = d/h\):</p> \[\mathrm{head}_r = \mathrm{Attention}\big(X W_Q^{(r)},\ X W_K^{(r)},\ X W_V^{(r)}\big), \qquad r = 1, \dots, h ,\] \[\mathrm{MHA}(X) = \big[\mathrm{head}_1, \dots, \mathrm{head}_h\big] \, W_O , \qquad W_O \in \mathbb{R}^{d \times d} .\] <p>\(h\) đầu ra (mỗi cái kích thước \(n \times d/h\)) được nối lại thành \(n \times d\), rồi \(W_O\) trộn chúng với nhau. Việc chia head không tốn thêm gì: \(h\) head độ rộng \(d/h\) có cùng \(3d^2\) tham số chiếu và cùng số FLOP như một head độ rộng \(d\), cộng thêm \(d^2\) cho \(W_O\), tổng cộng là \(4d^2\). Ví dụ, \(d = 512\) với \(h = 8\) cho \(d_k = 64\).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-multi-head.svg" alt="Sơ đồ khối: query, key và value cùng đi vào nhiều nhóm, mỗi nhóm gồm ba lớp kết nối đầy đủ (FC); mỗi nhóm đưa vào một khối attention riêng; đầu ra của tất cả các khối attention được nối lại và đi qua một lớp FC cuối cùng." width="520" loading="lazy"> <figcaption>Hình 3. Sơ đồ khối của multi-head attention. Mỗi head có ba phép chiếu riêng (các ô FC: W_Q, W_K và W_V của head r) và chạy attention độc lập; h đầu ra được nối lại rồi trộn bằng thêm một lớp tuyến tính, W_O. <span class="nb-credit">Nguồn: Zhang, Lipton, Li and Smola (2023), <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>, Fig. 11.5.1. CC BY-SA 4.0.</span></figcaption> </figure> <p>Bài báo Transformer gốc vẽ cùng phép tính này thành hai phần (Hình 4).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-scaled-dot-product-multi-head.png" alt="Hai sơ đồ khối trong bài báo Transformer. Bên trái, Scaled Dot-Product Attention: Q và K đi vào một khối MatMul, rồi qua Scale, một khối Mask tùy chọn và SoftMax; kết quả cùng với V đi vào khối MatMul thứ hai. Bên phải, Multi-Head Attention: V, K và Q mỗi cái đi qua một chồng lớp Linear, h khối Scaled Dot-Product Attention xếp chồng chạy song song, đầu ra của chúng được nối lại và đi qua một lớp Linear cuối cùng." width="520" loading="lazy"> <figcaption>Hình 4. Attention theo cách vẽ trong bài báo Transformer gốc. Bên trái: scaled dot-product attention, softmax(QKᵀ/√d_k)V, với mask tùy chọn để biến nó thành causal. Bên phải: multi-head attention, gồm h bản sao của phép trên chạy song song trên các query, key và value được chiếu riêng (các ô Linear xếp chồng), rồi được nối lại và trộn bằng một lớp tuyến tính cuối cùng, W_O. <span class="nb-credit">Nguồn: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762" rel="external nofollow noopener" target="_blank">Attention Is All You Need</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Các head học được gì.</strong> Nghiên cứu trên các mô hình đã huấn luyện tìm thấy những mẫu dễ nhận ra: head nhìn vào <em>token ngay trước</em>; head nối các từ có quan hệ cú pháp (động từ với tân ngữ, mạo từ với danh từ); head đồng tham chiếu (“it” → “animal”); và <em>induction head</em>, loại head tìm lần xuất hiện trước đó của token hiện tại rồi chép lại token đi sau nó (… A B … A → đoán B), một cơ chế đứng sau <a class="wikilink" href="/vi/notebooks/ml/llms/in-context-learning/">In-Context Learning</a>. Nhiều head không “sạch sẽ” như vậy, và thường có thể bỏ đi một phần đáng kể số head sau khi huấn luyện mà chất lượng giảm không nhiều. Dù vậy, hãy thận trọng với những câu chuyện kiểu này: một bản đồ attention chỉ cho biết thông tin được trộn từ đâu trong một lớp, chứ không giải thích vì sao mô hình đưa ra dự đoán đó.</p> <h2 id="cross-attention"><span class="nb-sec-num">6.4.8</span> Cross-attention</h2> <p>Không có gì bắt buộc query và key phải đến từ cùng một chuỗi. Trong <strong>cross-attention</strong>, query đến từ chuỗi đang được tạo, \(X \in \mathbb{R}^{n \times d}\), còn key và value đến từ một chuỗi khác, \(Z \in \mathbb{R}^{m \times d}\):</p> \[Q = X W_Q, \qquad K = Z W_K, \qquad V = Z W_V, \qquad \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) \in \mathbb{R}^{n \times m} .\] <p>Mỗi token trong \(n\) token đọc từ \(m\) token nguồn; không cần causal mask vì chuỗi nguồn đã biết trọn vẹn. Self-attention là trường hợp đặc biệt \(Z = X\). Cross-attention là cách decoder của mô hình dịch đọc câu nguồn đã được mã hóa (<a class="wikilink" href="/vi/notebooks/ml/architectures/transformer/">Transformer</a>, kiến trúc encoder–decoder), là cách prompt văn bản điều khiển <a class="wikilink" href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a> (đặc trưng ảnh làm query trên các token văn bản), và là cách một số <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> cho token văn bản đọc đặc trưng ảnh.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/attention-alignment-matrix.png" alt="Ma trận thang xám, phía trên là các từ tiếng Anh 'The agreement on the European Economic Area was signed in August 1992 . &lt;end&gt;', bên cạnh là các từ tiếng Pháp 'L' accord sur la zone économique européenne a été signé en août 1992 . &lt;end&gt;'. Các ô sáng chủ yếu nằm dọc đường chéo, trừ một khối nơi 'zone économique européenne' nối với 'European Economic Area' theo thứ tự ngược lại." width="420" loading="lazy"> <figcaption>Hình 5. Trọng số cross-attention học được của một mô hình dịch Anh–Pháp. Mỗi hàng là một từ tiếng Pháp được sinh ra, mỗi cột là một từ tiếng Anh ở câu nguồn, ô càng sáng thì trọng số càng lớn. Trọng số chủ yếu nằm theo đường chéo, nhưng "zone économique européenne" đọc "European Economic Area" theo thứ tự ngược lại, đúng với trật tự từ tiếng Pháp. Mô hình không hề được dạy sự gióng hàng này; nó tự học chỉ từ các cặp câu. (Mô hình đời đầu này là một RNN dùng điểm cộng tính chứ không phải Transformer, nhưng trọng số của nó đóng vai trò giống mỗi hàng softmax ở trên.) <span class="nb-credit">Nguồn: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473" rel="external nofollow noopener" target="_blank">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption> </figure> <h2 id="sharing-keys-and-values-mqa-and-gqa"><span class="nb-sec-num">6.4.9</span> Dùng chung key và value: MQA và GQA</h2> <p>Khi mô hình sinh văn bản, mỗi token mới đều dùng attention để nhìn vào mọi token trước đó. Key và value của các token này không đổi, nên chúng được lưu trong <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> thay vì tính lại. Với mỗi token, cache giữ một key và một value cho mọi lớp và mọi head:</p> \[\text{bytes per token} = 2 \times \text{layers} \times h_{kv} \times d_k \times \text{bytes per number} ,\] <p>trong đó \(h_{kv}\) là số head key/value. Ở mỗi bước sinh, toàn bộ cache được đọc từ bộ nhớ, nên kích thước của nó giới hạn cả batch lẫn tốc độ (việc sinh văn bản thường bị giới hạn bởi bộ nhớ, xem <a class="wikilink" href="/vi/notebooks/systems/hardware/roofline-model/">Arithmetic Intensity and the Roofline Model</a>).</p> <ul> <li> <strong>Multi-head attention (MHA):</strong> mỗi head query có head key và head value riêng, \(h_{kv} = h\).</li> <li> <strong>Multi-query attention (MQA):</strong> cả \(h\) head query dùng chung <em>một</em> head key và một head value, \(h_{kv} = 1\). Cache nhỏ đi \(h\) lần, đổi lại chất lượng giảm đôi chút.</li> <li> <strong>Grouped-query attention (GQA):</strong> các head query được chia thành \(g\) nhóm, mỗi nhóm dùng chung một head key/value, \(h_{kv} = g\). Đây là phương án nằm giữa hai cách trên (\(g = h\) là MHA, \(g = 1\) là MQA) và giữ chất lượng gần với MHA.</li> </ul> <p>Mỗi head query vẫn tự tính điểm và trọng số của riêng nó; nó chỉ đọc key và value dùng chung thông qua query của mình. Ví dụ: Llama 2 70B có 80 lớp, 64 head query kích thước 128, và 8 head key/value, nên mỗi head KV phục vụ 8 head query. Với bf16 (2 byte), cache tốn \(2 \times 80 \times 8 \times 128 \times 2 = 327{,}680\) byte (320 KB) cho mỗi token, tức 1.25 GB cho một chuỗi 4,096 token; nếu có 64 head KV thì sẽ là 10 GB mỗi chuỗi. GQA cũng thu nhỏ \(W_K\) và \(W_V\) xuống còn \(d \times g d_k\).</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":80,"kv_heads":8,"head_dim":128,"context":4096,"batch":1,"bytes":2,"gpu_gb":80}'></div> <figcaption>Thử xem: KV cache của Llama 2 70B (80 lớp, 8 head KV kích thước 128, bf16) cho một chuỗi 4,096 token là 1.25 GB, tính 1 GB = 1024³ byte. Tăng số head KV lên 64 (multi-head attention thông thường) thì cache lớn gấp 8 lần; sau đó tăng batch để thấy vì sao phục vụ nhiều người dùng với ngữ cảnh dài lại cần đến GQA.</figcaption> </figure> <h2 id="the-quadratic-cost"><span class="nb-sec-num">6.4.10</span> Chi phí bậc hai</h2> <p>\(Q K^\top\) là ma trận \(n \times n\), mỗi phần tử là một tích vô hướng, nên attention tốn thời gian \(O(n^2 d)\) và phải lưu \(O(n^2)\) điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, ở mỗi lớp, hai phép nhân \(Q K^\top\) và \(\alpha V\) tốn khoảng \(4 n^2 d\) FLOP, so với \(8 n d^2\) cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi \(n\) vượt quá khoảng \(2d\) (8,192 token với \(d = 4096\)). Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.</p> <p><a class="wikilink" href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a> tính ra đúng kết quả đó mà không bao giờ phải lưu ma trận điểm \(n \times n\), nhờ vậy giải quyết được vấn đề bộ nhớ (dù vẫn còn \(n^2\) FLOP). Khi sinh văn bản, <a class="wikilink" href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a> ở mục trước giúp mỗi token mới chỉ tốn \(O(n d)\) thay vì phải tính lại mọi thứ.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://jalammar.github.io/illustrated-transformer/" rel="external nofollow noopener" target="_blank">Jay Alammar, The Illustrated Transformer</a>: phần self-attention và multi-head, giải thích từng bước bằng hình vẽ.</li> <li> <a href="https://nlp.seas.harvard.edu/annotated-transformer/" rel="external nofollow noopener" target="_blank">The Annotated Transformer</a>: hàm <code class="language-plaintext highlighter-rouge">attention</code> và multi-headed attention trong khoảng 30 dòng PyTorch.</li> <li> <a href="https://web.stanford.edu/class/cs224n/" rel="external nofollow noopener" target="_blank">CS224n NLP with Deep Learning</a>: bài giảng về self-attention và Transformer.</li> <li> <a href="https://lilianweng.github.io/posts/2018-06-24-attention/" rel="external nofollow noopener" target="_blank">Lilian Weng, Attention? Attention!</a>: lịch sử từ attention trong RNN đến self-attention, cùng nhiều biến thể cách tính điểm.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: chương Attention Mechanisms and Transformers, kèm code chạy được.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a></li> <li><a href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/vi/notebooks/ml/generative-models/diffusion-models/">Diffusion Models</a></li> <li><a href="/vi/notebooks/math/linear-algebra/distance-measures/">Distance Measures</a></li> <li><a href="/vi/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a></li> <li><a href="/vi/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/vi/notebooks/math/probability/expectation-variance/">Expectation and Variance</a></li> <li><a href="/vi/notebooks/systems/scaling/flashattention/">FlashAttention</a></li> <li><a href="/vi/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a></li> <li><a href="/vi/notebooks/systems/scaling/inference-serving/">Inference Serving</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/vi/notebooks/systems/scaling/kv-cache/">KV Cache</a></li> <li><a href="/vi/notebooks/ml/llms/language-models/">Language Models</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/vi/notebooks/ml/llms/long-context/">Long Context</a></li> <li><a href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/vi/notebooks/systems/numbers/numerical-stability/">Numerical Stability</a></li> <li><a href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/vi/notebooks/ml/llms/reasoning/">Reasoning and Chain-of-Thought</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Regularization</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/math/linear-algebra/span-basis-rank/">Span, Basis and Rank</a></li> <li><a href="/vi/notebooks/ml/architectures/state-space-models/">State-Space Models</a></li> <li><a href="/vi/notebooks/systems/scaling/model-parallelism/">Tensor and Pipeline Parallelism</a></li> <li><a href="/vi/notebooks/ml/llms/tokenization/">Tokenization</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/architectures/embeddings/"><span>← bài trước</span>Embeddings</a> <a class="nb-next" href="/vi/notebooks/ml/architectures/positional-encoding/"><span>bài sau →</span>Positional Encoding</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

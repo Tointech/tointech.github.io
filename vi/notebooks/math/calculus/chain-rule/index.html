@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Quy tắc chuỗi · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Quy tắc chuỗi · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/calculus/chain-rule/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Quy tắc chuỗi · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Chain Rule · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Chain Rule · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/calculus/chain-rule/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Chain Rule · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Quy tắc chuỗi",
+        "headline": "Chain Rule",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/math/calculus/chain-rule/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/calculus/chain-rule/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/calculus/chain-rule/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/calculus/chain-rule/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#math">Toán học</a> / <a href="/vi/notebooks/#math/calculus">Giải tích</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ I.2.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Quy tắc chuỗi</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/calculus/chain-rule/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/calculus/chain-rule/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#calculus</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1</span><a href="#rates-multiply">Tốc độ thay đổi thì nhân với nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1.1</span><a href="#why-compose-the-tangent-lines">Vì sao: ghép các tiếp tuyến lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1.2</span><a href="#example-sinx">Ví dụ: sin(x²)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.2</span><a href="#many-paths-add-them-up">Nhiều đường đi: cộng tất cả lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.3</span><a href="#vectors-a-product-of-jacobians">Với vector: tích của các ma trận Jacobian</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.4</span><a href="#the-backward-pass-on-a-computation-graph">Backward pass trên đồ thị tính toán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.4.1</span><a href="#a-tiny-model-by-hand">Tính tay một mô hình tí hon</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.5</span><a href="#forward-mode-and-reverse-mode-why-backprop-is-cheap">Chế độ xuôi và chế độ ngược: vì sao backprop rẻ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.6</span><a href="#long-chains-in-real-networks">Chuỗi dài trong các mạng thực tế</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một mạng nơ-ron là một chuỗi dài các hàm đơn giản: nhân, cộng, áp một hàm phi tuyến, lặp lại, rồi tính loss. Quy tắc chuỗi (chain rule) cho biết cách lấy đạo hàm của cả chuỗi từ đạo hàm của từng mắt xích. Lan truyền ngược (backpropagation) — thuật toán dùng để huấn luyện mọi mạng sâu — chính là quy tắc chuỗi, được tổ chức một cách khéo léo.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/calculus/derivatives/">Đạo hàm</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a></p> <h2 id="rates-multiply"><span class="nb-sec-num">2.3.1</span> Tốc độ thay đổi thì nhân với nhau</h2> <p>Tốc độ thay đổi được nhân với nhau. Nếu bánh răng \(u\) quay nhanh gấp 3 lần bánh răng \(x\), và bánh răng \(z\) quay nhanh gấp 2 lần \(u\), thì \(z\) quay nhanh gấp \(3 \times 2 = 6\) lần \(x\).</p> <p>Với một hàm hợp \(z = f(u)\), trong đó \(u = g(x)\): lắc nhẹ \(x\) một chút, \(u\) dao động gấp \(g'(x)\) lần, và dao động đó của \(u\) lại làm \(z\) dao động gấp \(f'(u)\) lần nữa:</p> \[\frac{dz}{dx} = \frac{dz}{du} \cdot \frac{du}{dx}, \qquad \text{i.e.} \qquad \big(f(g(x))\big)' = f'(g(x))\, g'(x).\] <h3 id="why-compose-the-tangent-lines"><span class="nb-sec-num">2.3.1.1</span> Vì sao: ghép các tiếp tuyến lại</h3> <p>Hình ảnh bánh răng trở thành một chứng minh hai dòng nếu ta thay mỗi hàm bằng tiếp tuyến của nó (<a class="wikilink" href="/vi/notebooks/math/calculus/derivatives/">Đạo hàm</a>). Nhích \(x\) một lượng nhỏ \(h\). Hàm bên trong thay đổi một lượng</p> \[\Delta u = g(x + h) - g(x) \approx g'(x)\, h .\] <p>Hàm bên ngoài thấy đầu vào của nó thay đổi \(\Delta u\), nên nó thay đổi</p> \[\Delta z \approx f'(u)\, \Delta u \approx f'(u)\, g'(x)\, h .\] <p>Hệ số của \(h\) là đạo hàm của hàm hợp: \(f'(g(x))\, g'(x)\). Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép “nhân với một số” thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp \(\Delta u\) đúng bằng 0, nhưng toàn bộ ý tưởng nằm ở đây.)</p> <h3 id="example-sinx"><span class="nb-sec-num">2.3.1.2</span> Ví dụ: sin(x²)</h3> <p>\(h(x) = \sin(x^2)\). Hàm ngoài \(f(u) = \sin u\), hàm trong \(u = x^2\). Vậy \(h'(x) = \cos(x^2) \cdot 2x\). Tại \(x = 1\): \(h'(1) = 2\cos 1 \approx 1.081\). Kiểm tra bằng sai phân hữu hạn: \(\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079\). ✓ Lỗi kinh điển là quên thừa số của hàm trong: \(\frac{d}{dx} e^{3x} = 3e^{3x}\), chứ không phải \(e^{3x}\).</p> <h2 id="many-paths-add-them-up"><span class="nb-sec-num">2.3.2</span> Nhiều đường đi: cộng tất cả lại</h2> <p>Nếu \(x\) ảnh hưởng đến \(z\) qua nhiều biến trung gian \(u_1, \dots, u_k\), ta cộng đóng góp của mọi đường đi:</p> \[\frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.\] <p>Lập luận “nhích một chút” ở trên cũng giải thích được phép cộng này. Nhích \(x\) một lượng \(h\) làm mỗi \(u_j\) thay đổi khoảng \(\frac{\partial u_j}{\partial x} h\). Khi đó \(z\), vốn là hàm của tất cả các \(u_j\), thay đổi một lượng bằng tích vô hướng của gradient với các thay đổi đó (<a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a>): \(\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j\). Các hiệu ứng nhỏ đi theo những đường khác nhau chỉ đơn giản cộng lại, vì ở bậc nhất chúng không tương tác với nhau.</p> <p>Ví dụ: nếu \(L = (wx)^2 + wx\), thì \(w\) đến được \(L\) qua một nút \(u = wx\) được dùng hai lần. \(\partial L/\partial u = 2u + 1\), nên \(\partial L / \partial w = (2u + 1)\,x\). Tại \(w = 3\), \(x = 2\): \((12 + 1) \cdot 2 = 26\). Bỏ sót một đường đi là một bug thật sự: mỗi khi một trọng số được dùng ở hai chỗ (trọng số dùng chung, kết nối tắt), gradient của nó là tổng của cả hai đóng góp.</p> <p>Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân, nhưng ta không bao giờ phải liệt kê tổng theo từng đường một. Hình 1 có ba đường từ \(X\) đến \(Y\) và ba đường từ \(Y\) đến \(Z\): tổng cộng chín đường, nhưng tổng của chúng phân tích được thành \((\alpha + \beta + \gamma)(\delta + \epsilon + \zeta)\) một khi các đóng góp được gộp lại tại \(Y\).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/chain-rule-forward-reverse-paths.png" alt="Hai bản sao của một đồ thị với các nút X, Y và Z, ba cạnh từ X đến Y ghi alpha, beta, gamma và ba cạnh từ Y đến Z ghi delta, epsilon, zeta. Phía trên, chế độ xuôi (mũi tên chỉ sang phải): các nút chứa dX/dX = 1, dY/dX = alpha + beta + gamma, và dZ/dX = (alpha + beta + gamma)(delta + epsilon + zeta). Phía dưới, chế độ ngược (mũi tên chỉ sang trái): các nút chứa dZ/dZ = 1, dZ/dY = delta + epsilon + zeta, và dZ/dX bằng cùng tích đó." width="600" loading="lazy"> <figcaption>Hình 1. Cộng theo các đường đi bằng cách gộp tại từng nút. Trên: chế độ xuôi mang ∂(·)/∂X từ trái sang phải, cộng các cạnh đi vào tại mỗi nút. Dưới: chế độ ngược mang ∂Z/∂(·) từ phải sang trái. Cả hai đều ra (α + β + γ)(δ + ε + ζ) mà không cần liệt kê chín đường đi; khác biệt giữa hai chiều là chủ đề của mục về chế độ xuôi và chế độ ngược bên dưới. <span class="nb-credit">Nguồn: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/" rel="external nofollow noopener" target="_blank">Calculus on Computational Graphs: Backpropagation</a>, mục "Factoring Paths".</span></figcaption> </figure> <h2 id="vectors-a-product-of-jacobians"><span class="nb-sec-num">2.3.3</span> Với vector: tích của các ma trận Jacobian</h2> <p>Bây giờ cho mọi thứ là vector: \(\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m\). Đạo hàm của \(g\) là <strong>ma trận Jacobian</strong> \(J_g\) của nó, ma trận \(k \times n\) với các phần tử \(\partial u_l / \partial x_j\), còn \(J_f\) là ma trận \(m \times k\) với các phần tử \(\partial z_i / \partial u_l\) (chi tiết trong <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a>).</p> <p>Áp dụng quy tắc nhiều đường đi cho một đầu ra \(z_i\) và một đầu vào \(x_j\). Các đường đi lần lượt qua từng tọa độ trung gian \(u_l\) trong \(k\) tọa độ:</p> \[\frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .\] <p>Tổng theo các đường đi <em>đúng là</em> công thức “hàng nhân cột” của phép nhân ma trận, nên</p> \[J_{f \circ g} = J_f \, J_g .\] <p>Đây lại là quy tắc hợp thành trong <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Ma trận</a>: xấp xỉ tuyến tính tốt nhất của \(g\) là \(\mathbf{h} \mapsto J_g \mathbf{h}\), của \(f\) là \(J_f\), và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước \((m \times k)(k \times n)\) khớp nhau vì đầu ra của \(g\) là đầu vào của \(f\); thứ tự cũng quan trọng, vì \(J_f J_g\) không phải là \(J_g J_f\) (thường thì tích sau thậm chí còn không có kích thước hợp lệ).</p> <h2 id="the-backward-pass-on-a-computation-graph"><span class="nb-sec-num">2.3.4</span> Backward pass trên đồ thị tính toán</h2> <p>Viết phép tính thành một đồ thị: đầu vào ở bên trái, mỗi nút là một phép toán đơn giản, loss ở bên phải. Khi đó:</p> <ul> <li> <strong>Forward pass (lan truyền xuôi):</strong> tính giá trị của mọi nút, từ trái sang phải.</li> <li> <strong>Backward pass (lan truyền ngược):</strong> bắt đầu với \(\partial L / \partial L = 1\) và đi từ phải sang trái. Tại mỗi nút, nhân gradient đi vào với <strong>đạo hàm cục bộ</strong> (local derivative) của nút đó rồi chuyển cho các đầu vào của nó. Khi một biến đi vào nhiều nút, hãy <strong>cộng</strong> các gradient quay về.</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 620 255" width="620" role="img" aria-label="Đồ thị tính toán của L=(wx+b-y)^2 với các giá trị lượt xuôi và gradient lượt ngược"> <circle class="ax fb" cx="45" cy="50" r="18"></circle> <text class="tb tc" x="45" y="49">w</text> <text class="ts tc" x="45" y="62">3</text> <circle class="ax fb" cx="45" cy="130" r="18"></circle> <text class="tb tc" x="45" y="129">x</text> <text class="ts tc" x="45" y="142">2</text> <circle class="ax fb" cx="215" cy="175" r="18"></circle> <text class="tb tc" x="215" y="174">b</text> <text class="ts tc" x="215" y="187">1</text> <circle class="ax fb" cx="385" cy="175" r="18"></circle> <text class="tb tc" x="385" y="174">y</text> <text class="ts tc" x="385" y="187">5</text> <line class="c1 thin" x1="63" y1="55" x2="153.3" y2="80.1"></line> <polygon class="f1" points="160,82 152.4,83.2 154.1,77.1"></polygon> <line class="c1 thin" x1="63" y1="125" x2="153.3" y2="99.9"></line> <polygon class="f1" points="160,98 154.1,102.9 152.4,96.8"></polygon> <line class="c1 thin" x1="270" y1="90" x2="323" y2="90"></line> <polygon class="f1" points="330,90 323,93.2 323,86.8"></polygon> <line class="c1 thin" x1="233" y1="169" x2="324.2" y2="107.9"></line> <polygon class="f1" points="330,104 325.9,110.5 322.4,105.3"></polygon> <line class="c1 thin" x1="440" y1="90" x2="493" y2="90"></line> <polygon class="f1" points="500,90 493,93.2 493,86.8"></polygon> <line class="c1 thin" x1="403" y1="169" x2="494.2" y2="107.9"></line> <polygon class="f1" points="500,104 495.9,110.5 492.4,105.3"></polygon> <rect class="ax fb" x="160" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="215" y="88">u = w·x</text> <text class="ts tc" x="215" y="104">= 6</text> <rect class="ax fb" x="330" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="385" y="88">z = u + b</text> <text class="ts tc" x="385" y="104">= 7</text> <rect class="ax fb" x="500" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="555" y="88">L = (z − y)²</text> <text class="ts tc" x="555" y="104">= 4</text> <text class="f2" x="112" y="50" font-size="12" text-anchor="middle" font-weight="700">∂L/∂w = 8</text> <text class="f2" x="112" y="146" font-size="12" text-anchor="middle" font-weight="700">∂L/∂x = 12</text> <text class="f2" x="300" y="76" font-size="12" text-anchor="middle" font-weight="700">∂L/∂u = 4</text> <text class="f2" x="194" y="180" font-size="12" text-anchor="end" font-weight="700">∂L/∂b = 4</text> <text class="f2" x="470" y="76" font-size="12" text-anchor="middle" font-weight="700">∂L/∂z = 4</text> <text class="f2" x="555" y="135" font-size="12" text-anchor="middle" font-weight="700">∂L/∂L = 1</text> <text class="ts" x="20" y="228">Xuôi (mũi tên xanh): tính các giá trị từ trái → phải.</text> <text class="ts" x="20" y="244">Ngược (cam): nhân đạo hàm cục bộ từ phải → trái, vd. ∂L/∂w = ∂L/∂z · ∂z/∂u · ∂u/∂w = 4 · 1 · 2 = 8.</text> </svg> <figcaption>Hình 2. Đồ thị tính toán của L = (w·x + b − y)² với w = 3, x = 2, b = 1, y = 5. Các giá trị chảy theo chiều xuôi; các gradient (màu cam) chảy theo chiều ngược, mỗi gradient bằng gradient ở bên phải nó nhân với một đạo hàm cục bộ.</figcaption> </figure> <h3 id="a-tiny-model-by-hand"><span class="nb-sec-num">2.3.4.1</span> Tính tay một mô hình tí hon</h3> <p>Hình 2 bằng con số. Dự đoán \(z = w x + b\), loss bình phương \(L = (z - y)^2\), với \(w = 3\), \(x = 2\), \(b = 1\), giá trị đích \(y = 5\).</p> <p>Lượt xuôi: \(u = w x = 6\), \(z = u + b = 7\), \(L = (7 - 5)^2 = 4\).</p> <p>Lượt ngược, từ phải sang trái:</p> <ol> <li>\(\partial L / \partial z = 2(z - y) = 2 \cdot 2 = 4\).</li> <li>Nút \(+\) có đạo hàm cục bộ bằng 1 đối với cả hai đầu vào: \(\partial L / \partial u = 4 \cdot 1 = 4\) và \(\partial L / \partial b = 4 \cdot 1 = 4\).</li> <li>Nút \(\times\): \(\partial u / \partial w = x = 2\) và \(\partial u / \partial x = w = 3\). Vậy \(\partial L / \partial w = 4 \cdot 2 = 8\) và \(\partial L / \partial x = 4 \cdot 3 = 12\).</li> </ol> <p>Kiểm tra \(\partial L / \partial w\) bằng số: với \(w = 3.001\), \(z = 7.002\) và \(L = 2.002^2 = 4.008004\), nên độ dốc là \(0.008004 / 0.001 \approx 8.004\). ✓</p> <p>Một bước gradient với \(\eta = 0.01\) đưa \(w\) về \(3 - 0.08 = 2.92\) và \(b\) về \(1 - 0.04 = 0.96\): dự đoán giảm dần về phía giá trị đích, đúng như mong đợi.</p> <h2 id="forward-mode-and-reverse-mode-why-backprop-is-cheap"><span class="nb-sec-num">2.3.5</span> Chế độ xuôi và chế độ ngược: vì sao backprop rẻ</h2> <p>Xem một mạng như một chuỗi \(\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L\), với các ma trận Jacobian \(J_1, J_2, J_3\) và một loss vô hướng ở cuối. Quy tắc chuỗi cho vector cho ta gradient dưới dạng một tích dài:</p> \[\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{h}_3}\; J_3\; J_2\; J_1 .\] <p>Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng được và kết quả không đổi. Nhưng <strong>chi phí</strong> thì thay đổi. Giả sử mọi lớp đều có độ rộng \(d\), nên mỗi \(J\) có kích thước \(d \times d\), và thừa số đầu tiên \(\partial L / \partial \mathbf{h}_3\) là một hàng \(1 \times d\) (một đầu ra, \(d\) đầu vào).</p> <ul> <li> <strong>Chế độ ngược</strong> (reverse mode) nhân từ bên trái, bắt đầu ở loss: hàng nhân \(J_3\) lại là một hàng, hàng đó nhân \(J_2\) lại là một hàng, cứ thế tiếp tục. Mỗi bước là một <strong>tích vector–Jacobian</strong> (vector–Jacobian product) tốn khoảng \(d^2\) phép nhân-cộng, tổng cộng \(3d^2\).</li> <li> <strong>Chế độ xuôi</strong> (forward mode) nhân từ bên phải, bắt đầu ở đầu vào: \(J_2 J_1\) là một ma trận \(d \times d\) đầy đủ (\(d^3\) phép nhân-cộng), rồi \(J_3 (J_2 J_1)\) thêm \(d^3\) nữa. Chỉ đến bước cuối kết quả mới co lại thành một hàng.</li> </ul> <p>Với \(d = 1000\), đó là \(3 \times 10^6\) so với khoảng \(2 \times 10^9\) phép tính. Quy tắc chung: chế độ xuôi tốn khoảng một lượt tính <strong>cho mỗi đầu vào</strong> mà bạn cần đạo hàm, chế độ ngược tốn khoảng một lượt <strong>cho mỗi đầu ra</strong>. Một loss có một đầu ra và hàng triệu hay hàng tỷ đầu vào (các tham số), nên chế độ ngược thắng đúng theo tỉ lệ đó. <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a> chính là chế độ ngược.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Chế độ ngược nhân một vector hàng với một ma trận Jacobian vuông và được một vector hàng; chế độ xuôi nhân hai ma trận Jacobian vuông và được một ma trận vuông"> <text class="tb" x="20" y="22">Chế độ ngược: bắt đầu từ phía loss</text> <rect class="f2" fill-opacity="0.25" x="20" y="66" width="70" height="10"></rect> <rect class="c2" x="20" y="66" width="70" height="10"></rect> <text class="ts tc" x="55" y="96">∂L/∂h₃ (1×d)</text> <text class="t tc" x="108" y="76">×</text> <rect class="fm cm thin" x="126" y="36" width="70" height="70"></rect> <text class="t tc" x="161" y="76">J₃</text> <text class="ts tc" x="161" y="122">d×d</text> <text class="t tc" x="216" y="76">=</text> <rect class="f2" fill-opacity="0.25" x="236" y="66" width="70" height="10"></rect> <rect class="c2" x="236" y="66" width="70" height="10"></rect> <text class="ts tc" x="271" y="96">∂L/∂h₂ (1×d)</text> <text class="t" x="330" y="66">d² phép nhân-cộng;</text> <text class="t" x="330" y="84">kết quả vẫn là một hàng,</text> <text class="t" x="330" y="102">nên bước nào cũng tốn d².</text> <text class="tb" x="20" y="152">Chế độ xuôi: bắt đầu từ phía đầu vào</text> <rect class="fm cm thin" x="20" y="166" width="70" height="70"></rect> <text class="t tc" x="55" y="206">J₂</text> <text class="t tc" x="108" y="206">×</text> <rect class="fm cm thin" x="126" y="166" width="70" height="70"></rect> <text class="t tc" x="161" y="206">J₁</text> <text class="t tc" x="216" y="206">=</text> <rect class="f1" fill-opacity="0.18" x="236" y="166" width="70" height="70"></rect> <rect class="c1" x="236" y="166" width="70" height="70"></rect> <text class="t tc" x="271" y="206">J₂J₁</text> <text class="t" x="330" y="190">d³ phép nhân-cộng;</text> <text class="t" x="330" y="208">kết quả là ma trận d×d</text> <text class="t" x="330" y="226">đầy đủ cho bước tiếp theo.</text> </svg> <figcaption>Hình 3. Cùng một chuỗi ∂L/∂h₃ · J₃ · J₂ · J₁, nhân theo hai thứ tự. Bắt đầu từ loss vô hướng (trên) thì ở mỗi bước ta chỉ giữ một vector hàng mỏng; bắt đầu từ đầu vào (dưới) thì phải dựng các ma trận vuông đầy đủ, tốn gấp d lần công sức ở mỗi bước.</figcaption> </figure> <p>Hai hệ quả thực tế:</p> <ul> <li> <strong>Backward pass tốn khoảng gấp đôi forward pass.</strong> Bước ngược của một lớp tuyến tính thực hiện hai phép nhân ma trận có cùng cỡ với phép nhân ở bước xuôi: một cho gradient theo đầu vào và một cho gradient theo trọng số (<a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a>). Đó là nguồn gốc của ước lượng quen thuộc khoảng 6 FLOP cho mỗi tham số trên mỗi token huấn luyện: 2 cho lượt xuôi, 4 cho lượt ngược (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a>).</li> <li> <strong>Chế độ ngược phải trả giá bằng bộ nhớ.</strong> Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (nút \(\times\) trong Hình 2 cần \(x\) và \(w\)), nên forward pass phải lưu các activation cho đến khi backward pass đi tới chúng. Bộ nhớ cho activation, chứ không phải bộ nhớ cho tham số, thường là thứ giới hạn kích thước batch; tính lại một số activation thay vì lưu chúng (activation checkpointing) là đổi lại tính toán để lấy bộ nhớ.</li> </ul> <p>Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như tích Hessian–vector; các framework cung cấp cả hai (ví dụ <code class="language-plaintext highlighter-rouge">jax.jvp</code> và <code class="language-plaintext highlighter-rouge">jax.vjp</code>).</p> <h2 id="long-chains-in-real-networks"><span class="nb-sec-num">2.3.6</span> Chuỗi dài trong các mạng thực tế</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a>: gradient theo trọng số của một lớp là “gradient từ phía trên × đạo hàm cục bộ của lớp”, ví dụ \(\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top\) với \(\mathbf{z} = W\mathbf{x}\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">Mạng nơ-ron hồi quy</a>: chuỗi theo thời gian nhân rất nhiều ma trận Jacobian với nhau — gốc rễ của hiện tượng gradient biến mất (vanishing) và bùng nổ (exploding).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> dựa vào thủ thuật tái tham số hóa (reparameterization trick) để quy tắc chuỗi có thể đi xuyên qua bước lấy mẫu ngẫu nhiên.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://colah.github.io/" rel="external nofollow noopener" target="_blank">colah’s blog</a>: “Calculus on Computational Graphs: Backpropagation” — hình ảnh rõ ràng nhất về chế độ xuôi so với chế độ ngược và về việc cộng theo các đường đi.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n</a>: bài giảng “Backpropagation, Intuitions” (các cổng, gradient cục bộ, các khuôn mẫu trong dòng chảy ngược).</li> <li> <a href="https://www.3blue1brown.com/topics/calculus" rel="external nofollow noopener" target="_blank">3Blue1Brown, Essence of Calculus</a>: chương 4, “Visualizing the chain rule and product rule”.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: bài giảng 1, xây dựng micrograd — quy tắc chuỗi được cài đặt bằng tay trên một đồ thị tính toán.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 5, các mục về quy tắc chuỗi và về lan truyền ngược và vi phân tự động.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Chuỗi Taylor</a></li> <li><a href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-tuning và LoRA</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a></li> <li><a href="/vi/notebooks/ml/deep-learning/activation-functions/">Hàm kích hoạt</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a></li> <li><a href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian và giải tích ma trận</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Kết nối tắt</a></li> <li><a href="/vi/notebooks/ml/deep-learning/backpropagation/">Lan truyền ngược</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Mạng nơ-ron hồi quy</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/math/calculus/derivatives/">Đạo hàm</a></li> <li><a href="/vi/notebooks/math/calculus/gradients/">Đạo hàm riêng và gradient</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/calculus/gradients/"><span>← bài trước</span>Đạo hàm riêng và gradient</a> <a class="nb-next" href="/vi/notebooks/math/calculus/jacobian-hessian/"><span>bài sau →</span>Jacobian, Hessian và giải tích ma trận</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/calculus/chain-rule/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/calculus/chain-rule/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/calculus/chain-rule/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#math">Mathematics</a> / <a href="/vi/notebooks/#math/calculus">Calculus</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ I.2.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Chain Rule</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/calculus/chain-rule/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/calculus/chain-rule/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#calculus</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1</span><a href="#rates-multiply">Tốc độ thay đổi thì nhân với nhau</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1.1</span><a href="#why-compose-the-tangent-lines">Vì sao: ghép các tiếp tuyến lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.1.2</span><a href="#example-sinx">Ví dụ: sin(x²)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.2</span><a href="#many-paths-add-them-up">Nhiều đường đi: cộng tất cả lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.3</span><a href="#vectors-a-product-of-jacobians">Với vector: tích của các ma trận Jacobian</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.4</span><a href="#the-backward-pass-on-a-computation-graph">Backward pass trên đồ thị tính toán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">2.3.4.1</span><a href="#a-tiny-model-by-hand">Tính tay một mô hình tí hon</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.5</span><a href="#forward-mode-and-reverse-mode-why-backprop-is-cheap">Chế độ xuôi và chế độ ngược: vì sao backprop rẻ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">2.3.6</span><a href="#long-chains-in-real-networks">Chuỗi dài trong các mạng thực tế</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một mạng nơ-ron là một chuỗi dài các hàm đơn giản: nhân, cộng, áp một hàm phi tuyến, lặp lại, rồi tính loss. Quy tắc chuỗi (chain rule) cho biết cách lấy đạo hàm của cả chuỗi từ đạo hàm của từng mắt xích. Backpropagation (lan truyền ngược) — thuật toán dùng để huấn luyện mọi mạng sâu — thực chất là quy tắc chuỗi, được sắp xếp tính toán một cách khéo léo.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/calculus/derivatives/">Derivatives</a> · <a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a></p> <h2 id="rates-multiply"><span class="nb-sec-num">2.3.1</span> Tốc độ thay đổi thì nhân với nhau</h2> <p>Các tốc độ thay đổi nhân với nhau. Nếu bánh răng \(u\) quay nhanh gấp 3 lần bánh răng \(x\), và bánh răng \(z\) quay nhanh gấp 2 lần \(u\), thì \(z\) quay nhanh gấp \(3 \times 2 = 6\) lần \(x\).</p> <p>Với một hàm hợp \(z = f(u)\), trong đó \(u = g(x)\): nhích \(x\) một chút thì \(u\) nhích theo, gấp \(g'(x)\) lần; rồi thay đổi đó của \(u\) lại làm \(z\) thay đổi gấp \(f'(u)\) lần nữa:</p> \[\frac{dz}{dx} = \frac{dz}{du} \cdot \frac{du}{dx}, \qquad \text{i.e.} \qquad \big(f(g(x))\big)' = f'(g(x))\, g'(x).\] <h3 id="why-compose-the-tangent-lines"><span class="nb-sec-num">2.3.1.1</span> Vì sao: ghép các tiếp tuyến lại</h3> <p>Hình ảnh bánh răng trở thành một chứng minh hai dòng nếu ta thay mỗi hàm bằng tiếp tuyến của nó (<a class="wikilink" href="/vi/notebooks/math/calculus/derivatives/">Derivatives</a>). Nhích \(x\) một lượng nhỏ \(h\). Hàm bên trong thay đổi một lượng</p> \[\Delta u = g(x + h) - g(x) \approx g'(x)\, h .\] <p>Hàm bên ngoài thấy đầu vào của nó thay đổi \(\Delta u\), nên nó thay đổi</p> \[\Delta z \approx f'(u)\, \Delta u \approx f'(u)\, g'(x)\, h .\] <p>Hệ số của \(h\) là đạo hàm của hàm hợp: \(f'(g(x))\, g'(x)\). Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép “nhân với một số” thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp \(\Delta u\) đúng bằng 0, nhưng toàn bộ ý tưởng nằm ở đây.)</p> <h3 id="example-sinx"><span class="nb-sec-num">2.3.1.2</span> Ví dụ: sin(x²)</h3> <p>\(h(x) = \sin(x^2)\). Hàm ngoài \(f(u) = \sin u\), hàm trong \(u = x^2\). Vậy \(h'(x) = \cos(x^2) \cdot 2x\). Tại \(x = 1\): \(h'(1) = 2\cos 1 \approx 1.081\). Kiểm tra bằng sai phân hữu hạn: \(\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079\). ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: \(\frac{d}{dx} e^{3x} = 3e^{3x}\), chứ không phải \(e^{3x}\).</p> <h2 id="many-paths-add-them-up"><span class="nb-sec-num">2.3.2</span> Nhiều đường đi: cộng tất cả lại</h2> <p>Nếu \(x\) ảnh hưởng đến \(z\) qua nhiều biến trung gian \(u_1, \dots, u_k\), ta cộng đóng góp của mọi đường đi:</p> \[\frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.\] <p>Lập luận “nhích một chút” ở trên cũng giải thích vì sao phải cộng. Nhích \(x\) một lượng \(h\) làm mỗi \(u_j\) thay đổi khoảng \(\frac{\partial u_j}{\partial x} h\). Khi đó \(z\), vốn là hàm của tất cả các \(u_j\), thay đổi một lượng bằng tích vô hướng của gradient với các thay đổi đó (<a class="wikilink" href="/vi/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a>): \(\Delta z \approx \sum_j \frac{\partial z}{\partial u_j}\, \Delta u_j\). Các thay đổi nhỏ đi theo những đường khác nhau chỉ đơn giản cộng lại, vì ở bậc nhất chúng không ảnh hưởng lẫn nhau.</p> <p>Ví dụ: nếu \(L = (wx)^2 + wx\), thì \(w\) đến được \(L\) qua một nút \(u = wx\) được dùng hai lần. \(\partial L/\partial u = 2u + 1\), nên \(\partial L / \partial w = (2u + 1)\,x\). Tại \(w = 3\), \(x = 2\): \((12 + 1) \cdot 2 = 26\). Bỏ sót một đường đi là một bug thật sự, rất dễ mắc: mỗi khi một trọng số được dùng ở hai chỗ (trọng số dùng chung, kết nối tắt), gradient của nó là tổng của cả hai đóng góp.</p> <p>Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân, nhưng ta không bao giờ phải cộng lần lượt từng đường một. Hình 1 có ba đường từ \(X\) đến \(Y\) và ba đường từ \(Y\) đến \(Z\): tổng cộng chín đường, nhưng tổng của chúng tách được thành tích \((\alpha + \beta + \gamma)(\delta + \epsilon + \zeta)\) một khi các đóng góp được gộp lại tại \(Y\).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/chain-rule-forward-reverse-paths.png" alt="Hai bản sao của một đồ thị với các nút X, Y và Z, ba cạnh từ X đến Y ghi alpha, beta, gamma và ba cạnh từ Y đến Z ghi delta, epsilon, zeta. Phía trên, chế độ xuôi (mũi tên chỉ sang phải): các nút chứa dX/dX = 1, dY/dX = alpha + beta + gamma, và dZ/dX = (alpha + beta + gamma)(delta + epsilon + zeta). Phía dưới, chế độ ngược (mũi tên chỉ sang trái): các nút chứa dZ/dZ = 1, dZ/dY = delta + epsilon + zeta, và dZ/dX bằng cùng tích đó." width="600" loading="lazy"> <figcaption>Hình 1. Cộng theo các đường đi bằng cách gộp tại từng nút. Trên: chế độ xuôi (forward mode) mang ∂(·)/∂X từ trái sang phải, cộng các cạnh đi vào tại mỗi nút. Dưới: chế độ ngược (reverse mode) mang ∂Z/∂(·) từ phải sang trái. Cả hai đều ra (α + β + γ)(δ + ε + ζ) mà không cần liệt kê chín đường đi; khác biệt giữa hai chiều là chủ đề của mục về chế độ xuôi và chế độ ngược bên dưới. <span class="nb-credit">Nguồn: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/" rel="external nofollow noopener" target="_blank">Calculus on Computational Graphs: Backpropagation</a>, mục "Factoring Paths".</span></figcaption> </figure> <h2 id="vectors-a-product-of-jacobians"><span class="nb-sec-num">2.3.3</span> Với vector: tích của các ma trận Jacobian</h2> <p>Bây giờ cho mọi thứ là vector: \(\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m\). Đạo hàm của \(g\) là <strong>ma trận Jacobian</strong> \(J_g\) của nó, ma trận \(k \times n\) với các phần tử \(\partial u_l / \partial x_j\), còn \(J_f\) là ma trận \(m \times k\) với các phần tử \(\partial z_i / \partial u_l\) (chi tiết trong <a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a>).</p> <p>Áp dụng quy tắc nhiều đường đi cho một đầu ra \(z_i\) và một đầu vào \(x_j\). Các đường đi lần lượt qua từng tọa độ trung gian \(u_l\) trong \(k\) tọa độ:</p> \[\frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .\] <p>Tổng theo các đường đi <em>chính xác là</em> công thức “hàng nhân cột” của phép nhân ma trận, nên</p> \[J_{f \circ g} = J_f \, J_g .\] <p>Đây lại là quy tắc hợp thành trong <a class="wikilink" href="/vi/notebooks/math/linear-algebra/matrices/">Matrices</a>: xấp xỉ tuyến tính tốt nhất của \(g\) là \(\mathbf{h} \mapsto J_g \mathbf{h}\), của \(f\) là \(J_f\), và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước \((m \times k)(k \times n)\) khớp nhau vì đầu ra của \(g\) là đầu vào của \(f\); thứ tự cũng quan trọng, vì \(J_f J_g\) không phải là \(J_g J_f\) (thường thì tích sau thậm chí còn không có kích thước hợp lệ).</p> <h2 id="the-backward-pass-on-a-computation-graph"><span class="nb-sec-num">2.3.4</span> Backward pass trên đồ thị tính toán</h2> <p>Viết phép tính thành một đồ thị: đầu vào ở bên trái, mỗi nút là một phép toán đơn giản, loss ở bên phải. Khi đó:</p> <ul> <li> <strong>Forward pass (lượt xuôi):</strong> tính giá trị của mọi nút, từ trái sang phải.</li> <li> <strong>Backward pass (lượt ngược):</strong> bắt đầu với \(\partial L / \partial L = 1\) và đi từ phải sang trái. Tại mỗi nút, nhân gradient đi vào với <strong>đạo hàm cục bộ</strong> (local derivative) của nút đó rồi chuyển cho các đầu vào của nó. Khi một biến đi vào nhiều nút, hãy <strong>cộng</strong> các gradient quay về.</li> </ul> <figure class="nb-fig"> <svg viewbox="0 0 620 255" width="620" role="img" aria-label="Đồ thị tính toán của L=(wx+b-y)^2 với các giá trị lượt xuôi và gradient lượt ngược"> <circle class="ax fb" cx="45" cy="50" r="18"></circle> <text class="tb tc" x="45" y="49">w</text> <text class="ts tc" x="45" y="62">3</text> <circle class="ax fb" cx="45" cy="130" r="18"></circle> <text class="tb tc" x="45" y="129">x</text> <text class="ts tc" x="45" y="142">2</text> <circle class="ax fb" cx="215" cy="175" r="18"></circle> <text class="tb tc" x="215" y="174">b</text> <text class="ts tc" x="215" y="187">1</text> <circle class="ax fb" cx="385" cy="175" r="18"></circle> <text class="tb tc" x="385" y="174">y</text> <text class="ts tc" x="385" y="187">5</text> <line class="c1 thin" x1="63" y1="55" x2="153.3" y2="80.1"></line> <polygon class="f1" points="160,82 152.4,83.2 154.1,77.1"></polygon> <line class="c1 thin" x1="63" y1="125" x2="153.3" y2="99.9"></line> <polygon class="f1" points="160,98 154.1,102.9 152.4,96.8"></polygon> <line class="c1 thin" x1="270" y1="90" x2="323" y2="90"></line> <polygon class="f1" points="330,90 323,93.2 323,86.8"></polygon> <line class="c1 thin" x1="233" y1="169" x2="324.2" y2="107.9"></line> <polygon class="f1" points="330,104 325.9,110.5 322.4,105.3"></polygon> <line class="c1 thin" x1="440" y1="90" x2="493" y2="90"></line> <polygon class="f1" points="500,90 493,93.2 493,86.8"></polygon> <line class="c1 thin" x1="403" y1="169" x2="494.2" y2="107.9"></line> <polygon class="f1" points="500,104 495.9,110.5 492.4,105.3"></polygon> <rect class="ax fb" x="160" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="215" y="88">u = w·x</text> <text class="ts tc" x="215" y="104">= 6</text> <rect class="ax fb" x="330" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="385" y="88">z = u + b</text> <text class="ts tc" x="385" y="104">= 7</text> <rect class="ax fb" x="500" y="68" width="110" height="44" rx="8"></rect> <text class="tb tc" x="555" y="88">L = (z − y)²</text> <text class="ts tc" x="555" y="104">= 4</text> <text class="f2" x="112" y="50" font-size="12" text-anchor="middle" font-weight="700">∂L/∂w = 8</text> <text class="f2" x="112" y="146" font-size="12" text-anchor="middle" font-weight="700">∂L/∂x = 12</text> <text class="f2" x="300" y="76" font-size="12" text-anchor="middle" font-weight="700">∂L/∂u = 4</text> <text class="f2" x="194" y="180" font-size="12" text-anchor="end" font-weight="700">∂L/∂b = 4</text> <text class="f2" x="470" y="76" font-size="12" text-anchor="middle" font-weight="700">∂L/∂z = 4</text> <text class="f2" x="555" y="135" font-size="12" text-anchor="middle" font-weight="700">∂L/∂L = 1</text> <text class="ts" x="20" y="228">Xuôi (mũi tên xanh): tính các giá trị từ trái → phải.</text> <text class="ts" x="20" y="244">Ngược (cam): nhân đạo hàm cục bộ từ phải → trái, vd. ∂L/∂w = ∂L/∂z · ∂z/∂u · ∂u/∂w = 4 · 1 · 2 = 8.</text> </svg> <figcaption>Hình 2. Đồ thị tính toán của L = (w·x + b − y)² với w = 3, x = 2, b = 1, y = 5. Các giá trị chảy theo chiều xuôi; các gradient (màu cam) chảy theo chiều ngược, mỗi gradient bằng gradient ở bên phải nó nhân với một đạo hàm cục bộ.</figcaption> </figure> <h3 id="a-tiny-model-by-hand"><span class="nb-sec-num">2.3.4.1</span> Tính tay một mô hình tí hon</h3> <p>Tính lại Hình 2 bằng con số cụ thể. Dự đoán \(z = w x + b\), loss bình phương \(L = (z - y)^2\), với \(w = 3\), \(x = 2\), \(b = 1\), giá trị đích \(y = 5\).</p> <p>Lượt xuôi: \(u = w x = 6\), \(z = u + b = 7\), \(L = (7 - 5)^2 = 4\).</p> <p>Lượt ngược, từ phải sang trái:</p> <ol> <li>\(\partial L / \partial z = 2(z - y) = 2 \cdot 2 = 4\).</li> <li>Nút \(+\) có đạo hàm cục bộ bằng 1 đối với cả hai đầu vào: \(\partial L / \partial u = 4 \cdot 1 = 4\) và \(\partial L / \partial b = 4 \cdot 1 = 4\).</li> <li>Nút \(\times\): \(\partial u / \partial w = x = 2\) và \(\partial u / \partial x = w = 3\). Vậy \(\partial L / \partial w = 4 \cdot 2 = 8\) và \(\partial L / \partial x = 4 \cdot 3 = 12\).</li> </ol> <p>Kiểm tra \(\partial L / \partial w\) bằng số: với \(w = 3.001\), \(z = 7.002\) và \(L = 2.002^2 = 4.008004\), nên độ dốc là \(0.008004 / 0.001 \approx 8.004\). ✓</p> <p>Một bước gradient với \(\eta = 0.01\) đưa \(w\) về \(3 - 0.08 = 2.92\) và \(b\) về \(1 - 0.04 = 0.96\): dự đoán giảm xuống, gần giá trị đích hơn, đúng như mong đợi.</p> <h2 id="forward-mode-and-reverse-mode-why-backprop-is-cheap"><span class="nb-sec-num">2.3.5</span> Chế độ xuôi và chế độ ngược: vì sao backprop rẻ</h2> <p>Xem một mạng như một chuỗi \(\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L\), với các ma trận Jacobian \(J_1, J_2, J_3\) và một loss vô hướng ở cuối. Quy tắc chuỗi dạng vector cho ta gradient dưới dạng một tích dài:</p> \[\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{h}_3}\; J_3\; J_2\; J_1 .\] <p>Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng được và kết quả không đổi. Nhưng <strong>chi phí</strong> thì khác nhau. Giả sử mọi lớp đều có độ rộng \(d\), nên mỗi \(J\) có kích thước \(d \times d\), và thừa số đầu tiên \(\partial L / \partial \mathbf{h}_3\) là một hàng \(1 \times d\) (một đầu ra, \(d\) đầu vào).</p> <ul> <li> <strong>Chế độ ngược</strong> (reverse mode) nhân từ bên trái, bắt đầu ở loss: hàng nhân \(J_3\) lại là một hàng, hàng đó nhân \(J_2\) lại là một hàng, cứ thế tiếp tục. Mỗi bước là một <strong>tích vector–Jacobian</strong> (vector–Jacobian product) tốn khoảng \(d^2\) phép nhân-cộng, tổng cộng \(3d^2\).</li> <li> <strong>Chế độ xuôi</strong> (forward mode) nhân từ bên phải, bắt đầu ở đầu vào: \(J_2 J_1\) là một ma trận \(d \times d\) đầy đủ (\(d^3\) phép nhân-cộng), rồi \(J_3 (J_2 J_1)\) thêm \(d^3\) nữa. Chỉ đến bước cuối kết quả mới co lại thành một hàng.</li> </ul> <p>Với \(d = 1000\), đó là \(3 \times 10^6\) so với khoảng \(2 \times 10^9\) phép tính. Quy tắc chung: chế độ xuôi tốn khoảng một lượt tính <strong>cho mỗi đầu vào</strong> mà bạn cần đạo hàm, chế độ ngược tốn khoảng một lượt <strong>cho mỗi đầu ra</strong>. Một loss có một đầu ra và hàng triệu hay hàng tỷ đầu vào (các tham số), nên chế độ ngược nhanh hơn đúng chừng ấy lần. <a class="wikilink" href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a> chính là chế độ ngược.</p> <figure class="nb-fig"> <svg viewbox="0 0 560 250" width="560" role="img" aria-label="Chế độ ngược nhân một vector hàng với một ma trận Jacobian vuông và được một vector hàng; chế độ xuôi nhân hai ma trận Jacobian vuông và được một ma trận vuông"> <text class="tb" x="20" y="22">Chế độ ngược: bắt đầu từ phía loss</text> <rect class="f2" fill-opacity="0.25" x="20" y="66" width="70" height="10"></rect> <rect class="c2" x="20" y="66" width="70" height="10"></rect> <text class="ts tc" x="55" y="96">∂L/∂h₃ (1×d)</text> <text class="t tc" x="108" y="76">×</text> <rect class="fm cm thin" x="126" y="36" width="70" height="70"></rect> <text class="t tc" x="161" y="76">J₃</text> <text class="ts tc" x="161" y="122">d×d</text> <text class="t tc" x="216" y="76">=</text> <rect class="f2" fill-opacity="0.25" x="236" y="66" width="70" height="10"></rect> <rect class="c2" x="236" y="66" width="70" height="10"></rect> <text class="ts tc" x="271" y="96">∂L/∂h₂ (1×d)</text> <text class="t" x="330" y="66">d² phép nhân-cộng;</text> <text class="t" x="330" y="84">kết quả vẫn là một hàng,</text> <text class="t" x="330" y="102">nên bước nào cũng tốn d².</text> <text class="tb" x="20" y="152">Chế độ xuôi: bắt đầu từ phía đầu vào</text> <rect class="fm cm thin" x="20" y="166" width="70" height="70"></rect> <text class="t tc" x="55" y="206">J₂</text> <text class="t tc" x="108" y="206">×</text> <rect class="fm cm thin" x="126" y="166" width="70" height="70"></rect> <text class="t tc" x="161" y="206">J₁</text> <text class="t tc" x="216" y="206">=</text> <rect class="f1" fill-opacity="0.18" x="236" y="166" width="70" height="70"></rect> <rect class="c1" x="236" y="166" width="70" height="70"></rect> <text class="t tc" x="271" y="206">J₂J₁</text> <text class="t" x="330" y="190">d³ phép nhân-cộng;</text> <text class="t" x="330" y="208">kết quả là ma trận d×d</text> <text class="t" x="330" y="226">đầy đủ cho bước tiếp theo.</text> </svg> <figcaption>Hình 3. Cùng một chuỗi ∂L/∂h₃ · J₃ · J₂ · J₁, nhân theo hai thứ tự. Bắt đầu từ loss vô hướng (trên) thì ở mỗi bước ta chỉ phải giữ một vector hàng; bắt đầu từ đầu vào (dưới) thì phải dựng các ma trận vuông đầy đủ, tốn gấp d lần công sức ở mỗi bước.</figcaption> </figure> <p>Hai hệ quả thực tế:</p> <ul> <li> <strong>Backward pass tốn khoảng gấp đôi forward pass.</strong> Ở lượt ngược, một lớp tuyến tính làm hai phép nhân ma trận, mỗi phép cùng cỡ với phép nhân ở lượt xuôi: một cho gradient theo đầu vào và một cho gradient theo trọng số (<a class="wikilink" href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a>). Đó là nguồn gốc của ước lượng quen thuộc khoảng 6 FLOP cho mỗi tham số trên mỗi token huấn luyện: 2 cho lượt xuôi, 4 cho lượt ngược (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>).</li> <li> <strong>Chế độ ngược phải trả giá bằng bộ nhớ.</strong> Các đạo hàm cục bộ phụ thuộc vào giá trị của lượt xuôi (nút \(\times\) trong Hình 2 cần \(x\) và \(w\)), nên forward pass phải lưu các activation cho đến khi backward pass đi tới chúng. Bộ nhớ cho activation, chứ không phải bộ nhớ cho tham số, thường là thứ giới hạn kích thước batch; tính lại một số activation thay vì lưu chúng (activation checkpointing) là chấp nhận tính thêm để tiết kiệm bộ nhớ.</li> </ul> <p>Chế độ xuôi vẫn hữu ích khi có ít đầu vào và nhiều đầu ra, và cho các tích Jacobian–vector (Jacobian–vector product) như tích Hessian–vector; các framework cung cấp cả hai (ví dụ <code class="language-plaintext highlighter-rouge">jax.jvp</code> và <code class="language-plaintext highlighter-rouge">jax.vjp</code>).</p> <h2 id="long-chains-in-real-networks"><span class="nb-sec-num">2.3.6</span> Chuỗi dài trong các mạng thực tế</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a>: gradient theo trọng số của một lớp là “gradient từ phía trên × đạo hàm cục bộ của lớp”, ví dụ \(\partial L / \partial W = \boldsymbol\delta\, \mathbf{x}^\top\) với \(\mathbf{z} = W\mathbf{x}\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a>: chuỗi theo thời gian nhân rất nhiều ma trận Jacobian với nhau — gốc rễ của hiện tượng gradient biến mất (vanishing) và bùng nổ (exploding).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> dựa vào reparameterization trick (thủ thuật tái tham số hóa) để quy tắc chuỗi đi xuyên qua được bước lấy mẫu ngẫu nhiên.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://colah.github.io/" rel="external nofollow noopener" target="_blank">colah’s blog</a>: “Calculus on Computational Graphs: Backpropagation” — hình ảnh rõ ràng nhất về chế độ xuôi so với chế độ ngược và về việc cộng theo các đường đi.</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n</a>: bài giảng “Backpropagation, Intuitions” (các cổng, gradient cục bộ, những quy luật hay gặp khi gradient chảy ngược).</li> <li> <a href="https://www.3blue1brown.com/topics/calculus" rel="external nofollow noopener" target="_blank">3Blue1Brown, Essence of Calculus</a>: chương 4, “Visualizing the chain rule and product rule”.</li> <li> <a href="https://karpathy.ai/zero-to-hero.html" rel="external nofollow noopener" target="_blank">Andrej Karpathy, Neural Networks: Zero to Hero</a>: bài giảng 1, xây dựng micrograd — quy tắc chuỗi được cài đặt bằng tay trên một đồ thị tính toán.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 5, các mục về quy tắc chuỗi, về backpropagation và vi phân tự động (automatic differentiation).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/deep-learning/activation-functions/">Activation Functions</a></li> <li><a href="/vi/notebooks/ml/deep-learning/backpropagation/">Backpropagation</a></li> <li><a href="/vi/notebooks/math/calculus/derivatives/">Derivatives</a></li> <li><a href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/vi/notebooks/math/calculus/jacobian-hessian/">Jacobian, Hessian and Matrix Calculus</a></li> <li><a href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a></li> <li><a href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a></li> <li><a href="/vi/notebooks/math/calculus/gradients/">Partial Derivatives and Gradients</a></li> <li><a href="/vi/notebooks/ml/architectures/recurrent-networks/">Recurrent Neural Networks</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a></li> <li><a href="/vi/notebooks/ml/supervised/softmax/">Softmax</a></li> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Taylor Series</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/calculus/gradients/"><span>← bài trước</span>Partial Derivatives and Gradients</a> <a class="nb-next" href="/vi/notebooks/math/calculus/jacobian-hessian/"><span>bài sau →</span>Jacobian, Hessian and Matrix Calculus</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

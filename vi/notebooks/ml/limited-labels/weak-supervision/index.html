@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Giám sát yếu · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Giám sát yếu · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/weak-supervision/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Giám sát yếu · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Weak Supervision · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Weak Supervision · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/weak-supervision/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Weak Supervision · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Giám sát yếu",
+        "headline": "Weak Supervision",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/weak-supervision/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/weak-supervision/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/weak-supervision/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/weak-supervision/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/limited-labels">Học khi có ít nhãn</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.11.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Giám sát yếu</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/weak-supervision/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/weak-supervision/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#limited-labels</span><span class="nb-tag">#weak-supervision</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.1</span><a href="#three-ways-a-label-can-be-weak">Ba kiểu nhãn yếu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.2</span><a href="#incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label">Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.3</span><a href="#inexact-labels-learn-the-fine-task-from-coarse-labels">Nhãn thô: học bài toán chi tiết từ nhãn thô</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.3.1</span><a href="#class-activation-maps">Bản đồ kích hoạt lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4</span><a href="#programmatic-labelling">Gán nhãn bằng chương trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.1</span><a href="#the-label-model-weighting-lfs-by-their-accuracy">Mô hình nhãn: đánh trọng số LF theo độ chính xác</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.2</span><a href="#majority-vote-and-weighted-vote-on-one-comment">Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.3</span><a href="#learning-the-accuracies-without-labels">Học độ chính xác mà không cần nhãn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.4</span><a href="#why-train-an-end-model-on-the-soft-labels">Vì sao phải huấn luyện mô hình cuối trên nhãn mềm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.5</span><a href="#distant-supervision">Giám sát từ xa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5</span><a href="#inaccurate-labels-learning-with-label-noise">Nhãn sai: học khi nhãn có nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.1</span><a href="#the-noise-transition-matrix">Ma trận chuyển nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.2</span><a href="#forward-correction">Hiệu chỉnh xuôi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.3</span><a href="#robust-losses">Loss bền vững với nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.4</span><a href="#early-learning-memorisation-and-small-loss-selection">Học sớm, học thuộc và chọn mẫu loss nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6</span><a href="#positive-unlabelled-learning">Học từ dữ liệu dương và chưa gán nhãn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6.1</span><a href="#the-unbiased-pu-risk">Rủi ro PU không chệch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6.2</span><a href="#nnpu-keep-the-negative-part-non-negative">nnPU: giữ phần âm không âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.7</span><a href="#partial-labels">Nhãn một phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.8</span><a href="#choosing-a-strategy">Chọn chiến lược</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhãn sạch, đầy đủ và chi tiết là ngoại lệ chứ không phải quy luật. Trong các dự án thật, nhãn thường bị thiếu ở phần lớn ví dụ, thô hơn mức dự đoán ta cần (một tag cho cả bức ảnh, một điểm đánh giá cho cả bài nhận xét), hoặc đơn giản là thỉnh thoảng sai; đôi khi hoàn toàn không có nhãn, chỉ có vài quy tắc kinh nghiệm, một cơ sở tri thức hoặc ví dụ của một lớp duy nhất. Giám sát yếu (weak supervision) là bộ công cụ để huấn luyện trên những tín hiệu như vậy, và đó là cách mà nhiều tập dữ liệu trong sản phẩm thực tế, cũng như dữ liệu quy mô web đứng sau các mô hình như <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>, thực sự được gán nhãn.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a> · <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Định lý Bayes</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-entropy và KL divergence</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">Mạng nơ-ron tích chập</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/calibration-uncertainty/">Hiệu chuẩn và độ bất định</a></p> <h2 id="three-ways-a-label-can-be-weak"><span class="nb-sec-num">11.5.1</span> Ba kiểu nhãn yếu</h2> <p>Zhou (2018) chia giám sát yếu thành ba loại, dựa trên việc các nhãn hiện có thiếu hụt thế nào so với trường hợp lý tưởng là mỗi ví dụ có một nhãn đúng và chi tiết:</p> <ul> <li> <strong>Không đầy đủ</strong> (incomplete): chỉ một tập con nhỏ các ví dụ có nhãn. Trong một triệu ảnh sản phẩm, chỉ một nghìn ảnh có ghi danh mục.</li> <li> <strong>Thô</strong> (inexact): nhãn thô hơn mức dự đoán ta cần. Một bức ảnh được gắn tag “chó” nhưng ta muốn một mặt nạ (mask) theo pixel cho con chó; một video được đánh dấu có một sự kiện chỉ kéo dài năm giây trong đó; một bài nhận xét có số sao nhưng ta muốn biết câu nào mang ý tiêu cực.</li> <li> <strong>Sai lệch</strong> (inaccurate): có nhãn nhưng một số nhãn sai. Người gán nhãn thuê ngoài đoán bừa, nhãn được lấy từ hashtag, hoặc một biểu thức chính quy gán nhãn sai cho những gì nó khớp.</li> </ul> <p>Tập dữ liệu thật pha trộn cả ba kiểu, và mỗi kiểu có bộ công cụ riêng. Nhãn không đầy đủ chủ yếu thuộc về <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a> và học chủ động (active learning); bài này chỉ điểm qua nó, và dành phần lớn thời lượng cho nhãn thô và nhãn sai, cho việc gán nhãn bằng chương trình (cố ý tạo ra nhãn sai lệch ở quy mô lớn), và cho trường hợp đặc biệt khi chỉ các ví dụ dương được gán nhãn.</p> <h2 id="incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label"><span class="nb-sec-num">11.5.2</span> Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán</h2> <p>Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining tự giám sát, chính quy hóa nhất quán (consistency regularisation) hoặc gán nhãn giả (pseudo-labelling) (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a>, <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a>). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: <strong>học chủ động</strong> (active learning) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Học chủ động có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong <a class="wikilink" href="/vi/notebooks/ml/limited-labels/active-learning/">Học chủ động (Active Learning)</a>.</p> <h2 id="inexact-labels-learn-the-fine-task-from-coarse-labels"><span class="nb-sec-num">11.5.3</span> Nhãn thô: học bài toán chi tiết từ nhãn thô</h2> <p>Bài toán nhãn thô điển hình là <strong>định vị từ tag</strong> (localisation from tags): ta có nhãn ở mức ảnh (“ảnh này có một chiếc xe đạp”) và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag “chó sủa”, cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một <strong>túi</strong> (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a>, bài đó trình bày chi tiết các phép pooling và giả định “có ít nhất một thực thể dương”.</p> <h3 id="class-activation-maps"><span class="nb-sec-num">11.5.3.1</span> Bản đồ kích hoạt lớp</h3> <p>Với ảnh, có một mẹo đơn giản biến một bộ phân loại bình thường thành một bộ định vị. Lấy một <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> có lớp tích chập cuối cùng tạo ra \(K\) bản đồ đặc trưng (feature map) \(A_k(u)\), trong đó \(u\) chạy trên các vị trí không gian \(U\), tiếp theo là global average pooling và một lớp tuyến tính. Điểm số của lớp \(c\) là</p> \[s_c = \sum_{k=1}^{K} w_{ck} \cdot \frac{1}{\lvert U \rvert} \sum_{u \in U} A_k(u) .\] <p>Cả hai tổng đều hữu hạn, nên ta đổi thứ tự của chúng:</p> \[s_c = \frac{1}{\lvert U \rvert} \sum_{u \in U} \underbrace{\sum_{k=1}^{K} w_{ck} A_k(u)}_{M_c(u)} .\] <p>Điểm số của lớp là trung bình theo không gian của một bản đồ \(M_c(u)\), gọi là <strong>bản đồ kích hoạt lớp</strong> (class activation map, CAM, Zhou và cộng sự 2016). Mỗi vị trí đóng góp \(M_c(u) / \lvert U \rvert\) vào điểm số, nên những vị trí có \(M_c\) lớn chính là nơi chứa bằng chứng cho lớp \(c\). Phóng to \(M_c\) lên bằng kích thước ảnh, đặt ngưỡng, và bạn có một mặt nạ hoặc khung bao thô, học được chỉ từ tag của ảnh. Theo ngôn ngữ MIL, bức ảnh là một túi gồm các vị trí và global average pooling chính là mean pooling.</p> <p>CAM có một độ chệch nổi tiếng: bộ phân loại chỉ cần phần <strong>dễ phân biệt nhất</strong> của vật thể (mặt con chó, bánh xe đạp), nên bản đồ phủ phần đó và bỏ sót phần còn lại. Vì vậy các phương pháp phân đoạn giám sát yếu tinh chỉnh CAM: xóa vùng nổi bật nhất rồi huấn luyện lại để mạng buộc phải tìm thêm bằng chứng, kết hợp các bản đồ ở nhiều tỷ lệ, lan các điểm hạt giống (seed) ra tới biên vật thể dựa trên độ tương đồng giữa các pixel, rồi huấn luyện một mạng phân đoạn bình thường trên các mặt nạ giả thu được. Những kiểu chú thích rẻ nằm giữa tag và mặt nạ, như một cú nhấp chuột cho mỗi vật thể, một khung bao hoặc một nét vẽ nguệch ngoạc (scribble), lấp được phần lớn khoảng cách còn lại với chi phí chỉ bằng một phần nhỏ so với mặt nạ đầy đủ.</p> <h2 id="programmatic-labelling"><span class="nb-sec-num">11.5.4</span> Gán nhãn bằng chương trình</h2> <p>Thay vì gán nhãn từng ví dụ một, hãy viết ra các quy tắc mà một chuyên gia sẽ dùng và để chúng gán nhãn cho tất cả. Mỗi quy tắc là một <strong>hàm gán nhãn</strong> (labelling function, LF): một chương trình nhỏ xem xét một ví dụ rồi bỏ phiếu cho một lớp, hoặc <strong>bỏ qua</strong> (abstain) khi nó không áp dụng được. Ví dụ, để phát hiện bình luận spam dưới các video:</p> <ul> <li>LF₁: bình luận chứa “check out my channel” (“ghé kênh của tôi nhé”) hoặc một đường link → spam;</li> <li>LF₂: bình luận ngắn hơn năm từ → không phải spam;</li> <li>LF₃: một mô hình phân tích cảm xúc có sẵn cho rằng bình luận mang sắc thái tích cực → không phải spam.</li> </ul> <p>Các LF phổ biến khác là biểu thức chính quy, tra cứu trong một cơ sở tri thức, các quy tắc kinh nghiệm dựa trên metadata (tác giả, thời gian, nguồn), và dự đoán của các mô hình có sẵn hoặc của một LLM được prompt với bài toán. Mỗi LF viết rất rẻ, chỉ phủ được một số ví dụ, và đôi khi sai; các LF chồng lấn và mâu thuẫn nhau. Áp dụng \(m\) LF lên \(n\) ví dụ chưa gán nhãn cho ta một <strong>ma trận nhãn</strong> \(\Lambda \in \{-1, 0, +1\}^{n \times m}\) (với bài toán nhị phân, 0 nghĩa là bỏ qua). Câu hỏi là làm sao biến \(\Lambda\) thành nhãn huấn luyện. Đây là <strong>data programming</strong> (lập trình dữ liệu, Ratner và cộng sự 2016), được hiện thực trong hệ thống Snorkel.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 230" width="640" role="img" aria-label="Gán nhãn bằng chương trình: các hàm gán nhãn bỏ phiếu trên các ví dụ chưa gán nhãn, một mô hình nhãn gộp các phiếu thành nhãn xác suất, và một mô hình cuối được huấn luyện trên đó"> <rect class="fm" x="10" y="80" width="80" height="60"></rect><text class="t tc" x="50" y="105">dữ liệu</text><text class="t tc" x="50" y="122">chưa nhãn</text> <line class="ax" x1="90" y1="110" x2="118" y2="55"></line> <rect class="c1" x="120" y="40" width="112" height="30"></rect><text class="ts tc" x="176" y="59">LF₁: từ khóa</text> <line class="ax" x1="232" y1="55" x2="246" y2="55"></line> <line class="ax" x1="90" y1="110" x2="118" y2="110"></line> <rect class="c1" x="120" y="95" width="112" height="30"></rect><text class="ts tc" x="176" y="114">LF₂: heuristic</text> <line class="ax" x1="232" y1="110" x2="246" y2="110"></line> <line class="ax" x1="90" y1="110" x2="118" y2="165"></line> <rect class="c1" x="120" y="150" width="112" height="30"></rect><text class="ts tc" x="176" y="169">LF₃: mô hình khác</text> <line class="ax" x1="232" y1="165" x2="246" y2="165"></line> <line class="ax" x1="246" y1="55" x2="246" y2="165"></line><line class="ax" x1="246" y1="110" x2="264" y2="110"></line><polygon class="f1" points="268,110 260,106 260,114"></polygon> <text class="ts tc" x="323.0" y="30">ma trận nhãn Λ</text> <text class="ts tc" x="289.0" y="48">LF₁</text> <text class="ts tc" x="323.0" y="48">LF₂</text> <text class="ts tc" x="357.0" y="48">LF₃</text> <rect class="f1" fill-opacity="0.35" x="272" y="54" width="34" height="28"></rect><text class="ts tc" x="289.0" y="72">+1</text> <rect class="fm" fill-opacity="0.35" x="306" y="54" width="34" height="28"></rect><text class="ts tc" x="323.0" y="72">0</text> <rect class="f1" fill-opacity="0.35" x="340" y="54" width="34" height="28"></rect><text class="ts tc" x="357.0" y="72">+1</text> <rect class="f2" fill-opacity="0.35" x="272" y="82" width="34" height="28"></rect><text class="ts tc" x="289.0" y="100">−1</text> <rect class="f2" fill-opacity="0.35" x="306" y="82" width="34" height="28"></rect><text class="ts tc" x="323.0" y="100">−1</text> <rect class="fm" fill-opacity="0.35" x="340" y="82" width="34" height="28"></rect><text class="ts tc" x="357.0" y="100">0</text> <rect class="f1" fill-opacity="0.35" x="272" y="110" width="34" height="28"></rect><text class="ts tc" x="289.0" y="128">+1</text> <rect class="f2" fill-opacity="0.35" x="306" y="110" width="34" height="28"></rect><text class="ts tc" x="323.0" y="128">−1</text> <rect class="f2" fill-opacity="0.35" x="340" y="110" width="34" height="28"></rect><text class="ts tc" x="357.0" y="128">−1</text> <rect class="fm" fill-opacity="0.35" x="272" y="138" width="34" height="28"></rect><text class="ts tc" x="289.0" y="156">0</text> <rect class="f1" fill-opacity="0.35" x="306" y="138" width="34" height="28"></rect><text class="ts tc" x="323.0" y="156">+1</text> <rect class="f1" fill-opacity="0.35" x="340" y="138" width="34" height="28"></rect><text class="ts tc" x="357.0" y="156">+1</text> <text class="ts tc" x="323.0" y="182">mỗi ví dụ một hàng</text> <line class="ax" x1="376" y1="110" x2="396" y2="110"></line><polygon class="f1" points="400,110 392,106 392,114"></polygon> <rect class="c3 thick" x="402" y="82" width="104" height="56"></rect><text class="t tc" x="454" y="104">mô hình nhãn</text><text class="ts tc" x="454" y="122">độ chính xác các LF</text> <line class="ax" x1="506" y1="110" x2="520" y2="110"></line><polygon class="f1" points="524,110 516,106 516,114"></polygon> <rect class="c2 thick" x="526" y="82" width="108" height="56"></rect><text class="t tc" x="580" y="104">mô hình cuối</text><text class="ts tc" x="580" y="122">học từ nhãn mềm</text> <text class="ts" x="402" y="166">phiếu: +1, −1, hoặc 0 = bỏ qua.</text><text class="ts" x="402" y="182">Không dùng nhãn thật nào.</text><text class="ts" x="402" y="198">Mô hình cuối thấy đầu vào thô,</text><text class="ts" x="402" y="214">nên khái quát hóa xa hơn các LF.</text> </svg> <figcaption>Hình 1. Pipeline gán nhãn bằng chương trình. Các hàm gán nhãn bỏ phiếu cho từng ví dụ chưa gán nhãn (hoặc bỏ qua), tạo thành ma trận nhãn Λ. Một mô hình nhãn (label model) ước lượng độ chính xác của từng LF dựa trên những chỗ chúng đồng ý và bất đồng với nhau, không cần nhãn thật, rồi trả về một nhãn xác suất cho mỗi ví dụ. Sau đó một mô hình cuối (end model) dạng phân biệt được huấn luyện trên những nhãn mềm đó.</figcaption> </figure> <h3 id="the-label-model-weighting-lfs-by-their-accuracy"><span class="nb-sec-num">11.5.4.1</span> Mô hình nhãn: đánh trọng số LF theo độ chính xác</h3> <p>Cách gộp đơn giản nhất là <strong>bỏ phiếu theo đa số</strong> (majority vote) trên các LF không bỏ qua. Cách này coi mọi LF đáng tin như nhau, điều hiếm khi đúng. Snorkel thay vào đó khớp một mô hình sinh (generative model) mô tả cách các phiếu được tạo ra. Phiên bản đơn giản nhất giả định:</p> <ul> <li>có một xác suất tiên nghiệm của lớp \(\pi = P(y = +1)\), với \(y \in \{-1, +1\}\);</li> <li>mỗi LF \(j\) bỏ phiếu với một xác suất không phụ thuộc vào \(y\), và khi bỏ phiếu thì nó đúng với xác suất \(a_j\), gọi là <strong>độ chính xác</strong> (accuracy) của nó;</li> <li>khi đã biết nhãn thật, các LF bỏ phiếu độc lập với nhau (độc lập có điều kiện; Snorkel cũng có thể mô hình hóa những tương quan đã biết giữa các LF).</li> </ul> <p>Khi đó <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Định lý Bayes</a> cho ta phân phối hậu nghiệm của nhãn thật. Mỗi phiếu không bỏ qua nhân likelihood với \(a_j\) nếu nó bằng \(y\) và với \(1 - a_j\) nếu ngược lại; các lần bỏ qua triệt tiêu nhau vì xác suất của chúng như nhau ở cả hai lớp:</p> \[P(y \mid \lambda) \propto P(y) \prod_{j:\, \lambda_j \ne 0} a_j^{\mathbb{1}[\lambda_j = y]} (1 - a_j)^{\mathbb{1}[\lambda_j \ne y]} .\] <p>Lấy tỷ số giữa hai lớp. Với một phiếu \(\lambda_j = +1\), thừa số là \(a_j / (1 - a_j)\); với \(\lambda_j = -1\) thì là nghịch đảo của nó. Cả hai trường hợp đều viết được thành \(\big(a_j / (1 - a_j)\big)^{\lambda_j}\), nên</p> \[\log \frac{P(y = +1 \mid \lambda)}{P(y = -1 \mid \lambda)} = \log \frac{\pi}{1 - \pi} + \sum_{j:\, \lambda_j \ne 0} \lambda_j \log \frac{a_j}{1 - a_j} .\] <p>Đây là một <strong>phiếu bầu có trọng số</strong> (weighted vote): phiếu của mỗi LF được tính với trọng số \(w_j = \log\big(a_j / (1 - a_j)\big)\), tức log-odds của việc nó đúng, và phân phối hậu nghiệm là <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">sigmoid</a> của tổng. Một LF có độ chính xác 50% nhận trọng số 0; một LF 95% nhận trọng số \(\log 19 = 2.94\); một LF 99% nhận \(\log 99 = 4.60\). Bỏ phiếu theo đa số là trường hợp đặc biệt khi mọi độ chính xác bằng nhau.</p> <h3 id="majority-vote-and-weighted-vote-on-one-comment"><span class="nb-sec-num">11.5.4.2</span> Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận</h3> <p>Lấy ba LF phát hiện spam với độ chính xác \(a_1 = 0.95\), \(a_2 = 0.6\), \(a_3 = 0.6\), và hai lớp cân bằng (\(\pi = 0.5\), nên số hạng tiên nghiệm bằng 0). Bình luận “check out my channel” kích hoạt cả ba: LF₁ bầu spam (\(+1\), nó nhắc tới một kênh), LF₂ bầu không phải spam (\(-1\), nó có bốn từ), LF₃ bầu không phải spam (\(-1\), giọng điệu tích cực).</p> <p><strong>Bỏ phiếu đa số:</strong> hai chọi một, không phải spam.</p> <p><strong>Bỏ phiếu có trọng số:</strong> các trọng số là \(w_1 = \log(0.95/0.05) = \log 19 = 2.944\) và \(w_2 = w_3 = \log(0.6/0.4) = \log 1.5 = 0.405\). Log-odds của spam là</p> \[2.944 \cdot (+1) + 0.405 \cdot (-1) + 0.405 \cdot (-1) = 2.134 ,\] \[P(\text{spam} \mid \lambda) = \frac{1}{1 + e^{-2.134}} = 0.894 .\] <p>Tính trực tiếp từ các likelihood cũng ra đúng con số đó: \(\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894\). Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất đã hiệu chuẩn chứ không phải một phiếu cứng; nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.</p> <h3 id="learning-the-accuracies-without-labels"><span class="nb-sec-num">11.5.4.3</span> Học độ chính xác mà không cần nhãn</h3> <p>Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng; không có nhãn thật. Ta có thể ước lượng chúng từ tần suất các LF <strong>đồng ý với nhau</strong>. Viết mỗi phiếu thành \(\lambda_j = y\, s_j\), trong đó \(s_j = +1\) nếu LF đúng (\(P = a_j\)) và \(-1\) nếu sai. Chỉ xét các ví dụ mà cả hai LF \(i\) và \(j\) đều bỏ phiếu, và để cho rõ ràng, giả sử ở đó không có lần bỏ qua nào. Khi đó, dùng \(y^2 = 1\) và tính độc lập có điều kiện,</p> \[\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j, \qquad \mu_j = 2a_j - 1 .\] <p>Tỷ lệ đồng ý thì quan sát được; các \(\mu_j\) thì không. Với ba LF, ta có ba tích quan sát được và ba ẩn số, nên</p> \[\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,\] <p>lấy nghiệm dương với giả định các LF tốt hơn đoán ngẫu nhiên. Với các LF phát hiện spam, \(\mu = (0.9, 0.2, 0.2)\), nên các tích đồng ý quan sát được sẽ là \(0.18\), \(0.18\) và \(0.04\), và \(\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9\), tức \(a_1 = 0.95\): LF đồng ý nhiều nhất với các LF khác được nhận ra là LF chính xác nhất. Snorkel khớp mô hình sinh bằng cách cực đại hóa likelihood biên của \(\Lambda\) (hoặc bằng một phương pháp hoàn thiện ma trận (matrix completion) dựa trên cùng các moment đó); những ước lượng dạng đóng theo bộ ba như trên là một cách thay thế nhanh. Các ước lượng này cần đủ nhiều LF, đủ nhiều chỗ chồng lấn, và các LF không phải đều là bản sao của cùng một quy tắc kinh nghiệm: hai LF tương quan với nhau trông giống như hai lần xác nhận độc lập và bị tính hai lần, đó là lý do việc mô hình hóa sự phụ thuộc giữa các LF lại quan trọng.</p> <p>Có đáng khớp mô hình nhãn hay không phụ thuộc vào số LF bỏ phiếu cho mỗi ví dụ (Hình 2). Khi có rất ít LF, phần lớn ví dụ chỉ nhận một phiếu hoặc không phiếu nào, nên chẳng có gì để cân đo; khi có rất nhiều LF, đa số gần như lúc nào cũng đúng. Lợi ích từ trọng số học được là lớn nhất ở khoảng giữa.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Biểu đồ đường của lợi thế mô hình hóa, từ 0 đến 0.2, theo số hàm gán nhãn trên trục log từ 1 đến 1000. Hai đường thẳng đứng chia trục thành vùng mật độ thấp (chọn MV) dưới khoảng 6 LF, vùng mật độ trung bình (chọn GM) từ khoảng 6 đến 150, và vùng mật độ cao (chọn MV) phía trên. Lợi thế của mô hình sinh học được (đỏ) tăng từ 0 lên đỉnh khoảng 0.08 quanh 25 đến 40 LF và giảm về 0 vào khoảng 250. Mô hình tối ưu (xanh lá) và cận trên của bộ tối ưu (cam) có cùng dạng bướu, nằm cao hơn; một cận cho vùng mật độ thấp (xanh dương) tăng dốc ở phía trái." width="520" loading="lazy"> <figcaption>Hình 2. Mức tăng độ chính xác của nhãn mà một mô hình nhãn học được đạt được so với bỏ phiếu đa số ("lợi thế mô hình hóa"), theo số hàm gán nhãn, trên dữ liệu tổng hợp trong đó mỗi LF chính xác 75% và bỏ phiếu cho 10% số ví dụ. Mô hình học được (đỏ) chỉ có ích ở vùng giữa; với ít LF (trái) hoặc nhiều LF (phải), bỏ phiếu đa số tốt ngang bằng. Các đường còn lại là mức tăng của bộ trọng số tối ưu (xanh lá) và các cận mà Snorkel dùng để quyết định có khớp mô hình hay không. <span class="nb-credit">Nguồn: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160" rel="external nofollow noopener" target="_blank">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption> </figure> <h3 id="why-train-an-end-model-on-the-soft-labels"><span class="nb-sec-num">11.5.4.4</span> Vì sao phải huấn luyện mô hình cuối trên nhãn mềm</h3> <p>Khi mỗi ví dụ đã có một nhãn xác suất \(\tilde p_i = P(y \mid \Lambda_i)\), hãy huấn luyện một mạng bình thường trên đầu vào thô với cross-entropy kỳ vọng, một <strong>loss có tính đến nhiễu</strong> (noise-aware loss):</p> \[\mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \sum_{c} \tilde p_{i,c} \log p_\theta(c \mid x_i) ,\] <p>đây chính là <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">cross-entropy</a> với mục tiêu mềm, nên các ví dụ kém chắc chắn kéo mô hình ít hơn. Các ví dụ mà mọi LF đều bỏ qua bị loại. Vì sao không dùng luôn mô hình nhãn làm bộ phân loại? Vì nó chỉ thấy các phiếu của LF. Mô hình cuối thấy toàn bộ đầu vào, nên nó khái quát hóa được cho cả những ví dụ không LF nào phủ tới, và học được những đặc trưng tương quan với nhãn mà không LF nào mã hóa. Trong thực tế, mô hình cuối thường vượt cả mô hình nhãn đã dùng để huấn luyện nó. Khi đó quy trình làm việc trở thành công việc kỹ thuật phần mềm: viết LF, xem độ phủ, độ chồng lấn và mâu thuẫn của chúng trên dữ liệu chưa gán nhãn, đo trên một tập phát triển nhỏ được gán nhãn tay, thêm hoặc sửa LF, rồi huấn luyện lại.</p> <h3 id="distant-supervision"><span class="nb-sec-num">11.5.4.5</span> Giám sát từ xa</h3> <p><strong>Giám sát từ xa</strong> (distant supervision) gán nhãn cho dữ liệu bằng cách đối chiếu nó với một nguồn tài nguyên có sẵn. Trường hợp kinh điển là trích xuất quan hệ (Mintz và cộng sự 2009): một cơ sở tri thức ghi rằng (Paris, thủ đô của, Pháp). Mọi câu nhắc tới cả Paris lẫn Pháp đều được gán nhãn là biểu đạt quan hệ “thủ đô của”. Nhiều câu không hề như vậy (“cô ấy bay từ Paris đến Lyon, Pháp”), nên các nhãn bị nhiễu, và cách sửa lại một lần nữa là học đa thực thể (multiple instance learning): coi tất cả các câu nhắc tới cặp thực thể đó là một túi và chỉ giả định rằng <strong>ít nhất một</strong> câu biểu đạt quan hệ đó. Cùng ý tưởng này được dùng để gán nhãn ảnh từ hashtag hoặc alt text, và gán nhãn âm thanh từ tiêu đề của video chứa nó. Ở quy mô web, những tín hiệu yếu này đủ để pretrain các mô hình mạnh: Mahajan và cộng sự (2018) pretrain trên hàng tỷ ảnh công khai với hashtag làm nhãn, còn <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> coi alt text của 400 triệu ảnh trên web là tín hiệu giám sát yếu cho một loss tương phản (contrastive) giữa ảnh và văn bản.</p> <h2 id="inaccurate-labels-learning-with-label-noise"><span class="nb-sec-num">11.5.5</span> Nhãn sai: học khi nhãn có nhiễu</h2> <p><a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a> trình bày nhiễu nhãn đến từ đâu, các loại nhiễu (đối xứng, phụ thuộc lớp, phụ thuộc từng mẫu), nhiễu đối xứng tác động thế nào đến các xác suất học được và đến các phép đo trên tập test, cùng các bước thực tế đầu tiên (tìm các nhãn đáng ngờ bằng dự đoán out-of-fold, gán nhãn lại). Phần này trình bày các phương pháp huấn luyện xuyên qua nhiễu thay vì làm sạch nó trước.</p> <h3 id="the-noise-transition-matrix"><span class="nb-sec-num">11.5.5.1</span> Ma trận chuyển nhiễu</h3> <p>Giả sử nhiễu phụ thuộc vào lớp thật nhưng không phụ thuộc vào đầu vào: một nhãn thuộc lớp \(i\) bị đổi thành lớp \(j\) với xác suất</p> \[T_{ij} = P(\tilde y = j \mid y = i) ,\] <p>một ma trận ngẫu nhiên theo hàng (row-stochastic) kích thước \(C \times C\) (tổng mỗi hàng bằng 1). Viết \(p(x)\) cho vector cột gồm các xác suất hậu nghiệm sạch \(P(y = i \mid x)\). Xác suất hậu nghiệm có nhiễu bằng tổng theo lớp thật:</p> \[P(\tilde y = j \mid x) = \sum_{i} P(\tilde y = j \mid y = i)\, P(y = i \mid x)\] \[= \sum_{i} T_{ij}\, p_i(x) , \qquad \text{so} \qquad \tilde p(x) = T^\top p(x) .\] <p>Một mô hình được huấn luyện bằng cross-entropy trên nhãn nhiễu sẽ học \(\tilde p(x)\) chứ không phải \(p(x)\), và nhiễu phụ thuộc lớp có thể làm dịch chuyển ranh giới quyết định (nhiễu đối xứng thì không, như đã chỉ ra trong <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a>). Lấy hai lớp với</p> \[T = \begin{pmatrix} 0.8 &amp; 0.2 \\ 0.3 &amp; 0.7 \end{pmatrix} :\] <p>lớp 0 bị gán nhãn sai 20% số lần, lớp 1 bị sai 30% số lần. Với một đầu vào có xác suất hậu nghiệm sạch \(p = (0.45, 0.55)\), lớp thật là 1, nhưng</p> \[\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) ,\] <p>nên một mô hình học theo nhãn nhiễu sẽ dự đoán lớp 0.</p> <h3 id="forward-correction"><span class="nb-sec-num">11.5.5.2</span> Hiệu chỉnh xuôi</h3> <p>Nếu biết \(T\), hãy đưa nó vào mô hình (Patrini và cộng sự 2017). Gọi đầu ra của mạng là \(\hat p_\theta(x) = \mathrm{softmax}(f_\theta(x))\), được hiểu là xác suất hậu nghiệm <strong>sạch</strong>, và huấn luyện trên nhãn nhiễu với</p> \[\ell_{\rightarrow}(x, \tilde y) = -\log \big(T^\top \hat p_\theta(x)\big)_{\tilde y} .\] <p>Dự đoán nhãn nhiễu của mô hình là \(T^\top \hat p_\theta(x)\). Cross-entropy, tính theo kỳ vọng trên \(\tilde y\), đạt cực tiểu khi phân phối dự đoán bằng phân phối thật (<a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">bất đẳng thức Gibbs</a>):</p> \[T^\top \hat p_\theta(x) = \tilde p(x) = T^\top p(x) .\] <p>Nếu \(T\) khả nghịch, nhân cả hai vế với \((T^\top)^{-1}\):</p> \[\hat p_\theta(x) = p(x) .\] <p>Vậy đầu ra softmax khôi phục được xác suất hậu nghiệm sạch, dù mô hình chỉ thấy nhãn nhiễu. Trong ví dụ trên, mô hình sẽ trả về \((0.45, 0.55)\) và dự đoán lớp 1. Khi kiểm tra, dùng trực tiếp \(\hat p_\theta\), không cần \(T\).</p> <p>Cách thay thế, <strong>hiệu chỉnh ngược</strong> (backward correction), thì đánh lại trọng số cho vector loss: với \(\boldsymbol{\ell}(x)\) là vector loss ứng với từng nhãn có thể có, dùng \((T^{-1} \boldsymbol{\ell}(x))_{\tilde y}\). Cách này không chệch, vì kỳ vọng của nó theo nhãn nhiễu khi biết lớp thật \(y\) là \(\sum_j T_{yj} (T^{-1} \boldsymbol{\ell})_j = (T T^{-1} \boldsymbol{\ell})_y = \ell_y\), nhưng \(T^{-1}\) có các phần tử âm, nên từng loss riêng lẻ có thể âm và phương sai cao; hiệu chỉnh xuôi thường huấn luyện tốt hơn.</p> <p><strong>Ước lượng \(T\).</strong> Nếu có một tập con nhỏ sạch, đếm xem các nhãn thật trong đó biến thành nhãn nhiễu như thế nào. Nếu không có, dùng <strong>điểm neo</strong> (anchor point): một đầu vào \(x\) chắc chắn thuộc lớp \(i\) có \(p(x) = e_i\), nên \(\tilde p(x) = T^\top e_i\) chính là hàng \(i\) của \(T\). Huấn luyện một mô hình trên nhãn nhiễu, với mỗi lớp lấy ví dụ có xác suất dự đoán cao nhất cho lớp đó làm điểm neo, rồi đọc ra hàng tương ứng. Điểm yếu của toàn bộ cách tiếp cận này là giả định nhiễu không phụ thuộc vào \(x\); nhiễu thật lại tập trung ở những đầu vào khó và mơ hồ.</p> <h3 id="robust-losses"><span class="nb-sec-num">11.5.5.3</span> Loss bền vững với nhiễu</h3> <p>Một hướng khác là thay đổi hàm loss để nhãn sai gây ít thiệt hại hơn. Ta gọi một loss là <strong>đối xứng</strong> nếu tổng của nó trên mọi nhãn có thể có là một hằng số, \(\sum_{k=1}^{C} \ell(f(x), k) = A\). Dưới nhiễu đối xứng với tỷ lệ \(\eta\) (nhãn được giữ nguyên với xác suất \(1 - \eta\) và bị đổi sang mỗi lớp trong \(C - 1\) lớp còn lại với xác suất \(\eta / (C - 1)\)), loss nhiễu kỳ vọng với lớp thật \(y\) là</p> \[\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k)\] \[= (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \big(A - \ell(f, y)\big)\] \[= \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .\] <p>Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là \(\eta &lt; (C - 1)/C\), nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, \(\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)\), là đối xứng với \(A = 2(C - 1)\). Cross-entropy thì không: \(-\log \hat p_k\) không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. <strong>Cross-entropy tổng quát</strong> (generalised cross-entropy, Zhang và Sabuncu 2018) nội suy giữa hai thứ:</p> \[\ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 &lt; q \le 1 .\] <p>Khi \(q \to 0\), nó tiến tới \(-\log \hat p_y\) (cross-entropy); với \(q = 1\), nó là \(1 - \hat p_y\) (MAE, sai khác một hệ số 2). Gradient của nó là \(-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)\): gradient của cross-entropy được nhân trọng số \(\hat p_y^{\,q}\), nên những ví dụ mà mô hình gán xác suất thấp cho nhãn đã cho, tức những ví dụ nhiều khả năng bị gán nhãn sai, bị giảm trọng số.</p> <h3 id="early-learning-memorisation-and-small-loss-selection"><span class="nb-sec-num">11.5.5.4</span> Học sớm, học thuộc và chọn mẫu loss nhỏ</h3> <p>Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn ngẫu nhiên (Zhang và cộng sự 2017), nên nếu huấn luyện đủ lâu, chúng cũng sẽ học thuộc cả những nhãn sai. Nhưng chúng không học mọi thứ cùng một lúc. Arpit và cộng sự (2017) chỉ ra rằng mạng trước tiên khớp những khuôn mẫu đơn giản chung cho nhiều ví dụ, rồi mới học thuộc từng ngoại lệ riêng lẻ. Với nhãn nhiễu, điều này tạo ra một đường cong đặc trưng: độ chính xác trên tập test sạch tăng lên trong giai đoạn <strong>học sớm</strong> (early learning), đạt đỉnh, rồi giảm xuống khi mạng bắt đầu khớp các nhãn sai. Có ba hệ quả thực tế:</p> <ul> <li> <strong>Dừng sớm</strong> (early stopping) dựa trên một tập validation sạch (hoặc sạch hơn) sẽ bắt được đỉnh.</li> <li> <strong>Chọn mẫu loss nhỏ</strong> (small-loss selection). Trong giai đoạn học sớm, các ví dụ bị gán nhãn sai có loss cao, vì mô hình dự đoán lớp thật và mâu thuẫn với nhãn. Chỉ huấn luyện trên phần ví dụ có loss nhỏ nhất trong mỗi batch sẽ lọc được phần lớn chúng. <strong>Co-teaching</strong> (Han và cộng sự 2018) huấn luyện hai mạng; mỗi mạng chọn các ví dụ loss nhỏ của mình cho mạng <strong>kia</strong> học, để hai mạng không tự củng cố lỗi chọn của chính mình, và tỷ lệ giữ lại được giảm dần từ 100% xuống \(1 - \hat\eta\) với tỷ lệ nhiễu ước lượng \(\hat\eta\).</li> <li> <strong>Giữ ví dụ, bỏ nhãn.</strong> DivideMix (Li và cộng sự 2020) khớp một hỗn hợp Gauss hai thành phần lên loss của từng ví dụ để tách ví dụ sạch khỏi ví dụ nhiễu, sau đó coi các ví dụ nhiễu là <strong>chưa gán nhãn</strong> và huấn luyện bằng một phương pháp bán giám sát (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a>): nhãn sai trở thành nhãn không đầy đủ. Chính quy hóa học sớm (early-learning regularisation) kéo các dự đoán về phía trung bình trượt của chính chúng từ giai đoạn đầu huấn luyện để chống lại việc học thuộc.</li> </ul> <h2 id="positive-unlabelled-learning"><span class="nb-sec-num">11.5.6</span> Học từ dữ liệu dương và chưa gán nhãn</h2> <p>Đôi khi chỉ có một lớp được gán nhãn. Người dùng đánh dấu những trang họ thích nhưng không bao giờ đánh dấu những trang họ không thích; một cơ sở dữ liệu liệt kê các vụ gian lận đã biết nhưng các giao dịch còn lại chưa được xác minh là sạch; một khảo sát sinh thái ghi lại nơi đã thấy một loài, chứ không ghi nơi loài đó vắng mặt. Ta có một tập ví dụ dương có nhãn và một tập lớn chưa gán nhãn chứa cả ví dụ dương lẫn âm. Coi mọi ví dụ chưa gán nhãn là âm sẽ làm bộ phân loại bị chệch: các ví dụ dương ẩn trong đó bị huấn luyện như ví dụ âm, nên mô hình đánh giá thấp lớp dương ở mọi nơi.</p> <h3 id="the-unbiased-pu-risk"><span class="nb-sec-num">11.5.6.1</span> Rủi ro PU không chệch</h3> <p>Gọi \(\pi = P(y = +1)\) là xác suất tiên nghiệm của lớp, giả sử đã biết hoặc đã được ước lượng. Viết \(\mathbb{E}_P\), \(\mathbb{E}_N\) và \(\mathbb{E}_U\) cho kỳ vọng theo phân phối của lớp dương, lớp âm và dữ liệu chưa gán nhãn (phân phối biên). Rủi ro mà ta sẽ cực tiểu nếu có đủ nhãn là</p> \[R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .\] <p>Số hạng âm cần ví dụ âm, thứ ta không có. Nhưng phân phối biên là hỗn hợp của hai lớp, \(p(x) = \pi\, p_P(x) + (1 - \pi)\, p_N(x)\), nên với mọi hàm \(g\):</p> \[\mathbb{E}_U[g(x)] = \pi\, \mathbb{E}_P[g(x)] + (1 - \pi)\, \mathbb{E}_N[g(x)]\] \[(1 - \pi)\, \mathbb{E}_N[g(x)] = \mathbb{E}_U[g(x)] - \pi\, \mathbb{E}_P[g(x)] .\] <p>Áp dụng với \(g(x) = \ell(f(x), -1)\) rồi thay vào:</p> \[R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + \mathbb{E}_U\big[\ell(f(x), -1)\big] - \pi\, \mathbb{E}_P\big[\ell(f(x), -1)\big] .\] <p>Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là <strong>rủi ro PU không chệch</strong> (du Plessis, Niu và Sugiyama). Số hạng cuối là phần hiệu chỉnh: nó trừ đi đóng góp của các ví dụ dương ẩn trong tập chưa gán nhãn, những ví dụ mà số hạng giữa đã coi nhầm là âm. Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định <strong>SCAR</strong> (selected completely at random, được chọn hoàn toàn ngẫu nhiên); nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn thì phần hiệu chỉnh sẽ sai.</p> <h3 id="nnpu-keep-the-negative-part-non-negative"><span class="nb-sec-num">11.5.6.2</span> nnPU: giữ phần âm không âm</h3> <p>Với một mô hình linh hoạt, bộ ước lượng không chệch bị overfitting theo một kiểu dễ nhận ra. Tổ hợp \(\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]\) ước lượng \((1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]\), một đại lượng không bao giờ âm. Trên một mẫu hữu hạn, mạng có thể làm nó âm bằng cách gán điểm dương rất cao cho các ví dụ dương trong tập huấn luyện: loss của chúng ứng với nhãn \(-1\) tăng lên, số hạng bị trừ tăng nhanh hơn số hạng chưa gán nhãn, và rủi ro ước lượng tụt xuống dưới 0 trong khi bộ phân loại thì tệ đi. <strong>nnPU</strong> (Kiryo và cộng sự 2017) chặn nó lại:</p> \[\hat R_{\text{nn}}(f) = \pi\, \hat{\mathbb{E}}_P\big[\ell(f, +1)\big] + \max\Big(0,\; \hat{\mathbb{E}}_U\big[\ell(f, -1)\big] - \pi\, \hat{\mathbb{E}}_P\big[\ell(f, -1)\big]\Big) ,\] <p>và khi biểu thức trong ngoặc bị âm trên một mini-batch, nó thực hiện một bước gradient đẩy biểu thức đó tăng trở lại thay vì giảm tiếp. Nhờ vậy học PU hoạt động được với mạng sâu.</p> <p>Một cách cổ điển đơn giản hơn (Elkan và Noto 2008) là huấn luyện một bộ phân loại \(g(x) \approx P(s = 1 \mid x)\) để tách ví dụ có nhãn khỏi ví dụ chưa có nhãn, trong đó \(s = 1\) nghĩa là “có nhãn”. Dưới giả định SCAR, một ví dụ dương được gán nhãn với xác suất không đổi \(c = P(s = 1 \mid y = +1)\) bất kể \(x\), còn ví dụ âm không bao giờ được gán nhãn, nên \(P(s = 1 \mid x) = c\, P(y = +1 \mid x)\). Do đó \(P(y = +1 \mid x) = g(x) / c\), và \(c\) được ước lượng bằng trung bình của \(g\) trên các ví dụ dương có nhãn được giữ riêng.</p> <h2 id="partial-labels"><span class="nb-sec-num">11.5.7</span> Nhãn một phần</h2> <p>Trong học với <strong>nhãn một phần</strong> (partial label), mỗi ví dụ đi kèm một tập nhãn ứng viên, trong đó đúng một nhãn là đúng. Một bức ảnh trong bài báo có chú thích ghi ba cái tên, và khuôn mặt thuộc về một trong ba người đó; một người gán nhãn phân vân giữa hai giống chó thì đánh dấu cả hai. Loss tự nhiên là cực đại hóa xác suất của cả tập, \(-\log \sum_{c \in S_i} p_\theta(c \mid x_i)\) với tập ứng viên \(S_i\): mô hình có thể dồn xác suất vào bất kỳ ứng viên nào, và qua nhiều ví dụ, ứng viên nhất quán sẽ thắng, vì một cái tên sai chỉ tình cờ xuất hiện cùng khuôn mặt này. Các phương pháp lũy tiến sau đó đánh lại trọng số cho các ứng viên theo dự đoán hiện tại của mô hình, một dạng tự huấn luyện (self-training).</p> <h2 id="choosing-a-strategy"><span class="nb-sec-num">11.5.8</span> Chọn chiến lược</h2> <p>Với một bài toán mới có nhãn yếu, đây là thứ tự câu hỏi nên đặt ra trong thực tế:</p> <ol> <li> <strong>Có mô hình pretrain nào tốt không?</strong> Một backbone mạnh, được huấn luyện tự giám sát hoặc trên dữ liệu web, giúp giảm số lượng nhãn cần có và yêu cầu về độ sạch của chúng; hãy bắt đầu bằng một linear probe hoặc fine-tuning trên bất cứ nhãn sạch nào đang có (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/transfer-learning/">Học chuyển giao</a>).</li> <li> <strong>Lấy một tập sạch nhỏ trước.</strong> Vài trăm ví dụ được gán nhãn cẩn thận, giữ riêng cho validation và kiểm tra, là thứ mà mọi phương pháp ở đây đều cần: để ước lượng độ chính xác của LF hoặc ma trận chuyển, để chọn điểm dừng sớm, và để biết liệu có gì hoạt động hay không. Nhãn validation bị nhiễu sẽ che giấu đúng những vấn đề bạn đang chống lại (<a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a>).</li> <li> <strong>Chọn phương pháp hợp với kiểu nhãn yếu.</strong> Nhiều ví dụ chưa gán nhãn: học bán giám sát hoặc học chủ động. Nhãn thô: học đa thực thể, định vị kiểu CAM. Có kiến thức chuyên gia nhưng không có nhãn: hàm gán nhãn và mô hình nhãn. Nhãn có nhiễu: huấn luyện bền vững với nhiễu (chọn mẫu loss nhỏ, GCE, hiệu chỉnh xuôi với \(T\) ước lượng), và sửa tay những nhãn tệ nhất. Chỉ có ví dụ dương: học PU với một ước lượng của xác suất tiên nghiệm.</li> <li> <strong>Kiểm tra các giả định.</strong> Tính độc lập có điều kiện của các LF, nhiễu phụ thuộc lớp chứ không phụ thuộc từng mẫu, SCAR cho học PU, giả định cụm (cluster assumption) cho học bán giám sát: mỗi phương pháp chính xác khi giả định của nó đúng, và có thể thất bại âm thầm khi không đúng.</li> <li> <strong>Báo cáo chi phí.</strong> Số nhãn gán tay được dùng ở bất kỳ đâu (kể cả để tinh chỉnh) là một phần của kết quả.</li> </ol> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/1711.10160" rel="external nofollow noopener" target="_blank">Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision</a>: mô hình nhãn, mô hình cuối và các nghiên cứu người dùng về quy trình làm việc với hàm gán nhãn.</li> <li>Zhou, “A Brief Introduction to Weakly Supervised Learning” (National Science Review, 2018): cách phân loại không đầy đủ / thô / sai lệch, cùng các phương pháp cổ điển cho từng loại.</li> <li>Patrini et al., “Making Deep Neural Networks Robust to Label Noise: a Loss Correction Approach” (CVPR 2017): hiệu chỉnh xuôi và ngược, và cách ước lượng ma trận chuyển bằng điểm neo.</li> <li>Han et al., “Co-teaching” (NeurIPS 2018) và Zhang and Sabuncu, “Generalized Cross Entropy Loss” (NeurIPS 2018): chọn mẫu loss nhỏ và hàm loss bền vững ở trên.</li> <li>Kiryo et al., “Positive-Unlabeled Learning with Non-Negative Risk Estimator” (NeurIPS 2017): rủi ro PU không chệch và cách sửa nnPU.</li> <li>Zhou et al., “Learning Deep Features for Discriminative Localization” (CVPR 2016): bản đồ kích hoạt lớp.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: Quyển 1, chương về học với ít ví dụ có nhãn (bao gồm giám sát yếu).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a></li> <li><a href="/vi/notebooks/ml/limited-labels/active-learning/">Học chủ động (Active Learning)</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/active-learning/"><span>← bài trước</span>Học chủ động (Active Learning)</a> <a class="nb-next" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span>bài sau →</span>Học đa thể hiện (Multiple Instance Learning)</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/weak-supervision/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/weak-supervision/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/weak-supervision/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/limited-labels">Learning with limited labels</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.11.5</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Weak Supervision</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/weak-supervision/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/weak-supervision/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#limited-labels</span><span class="nb-tag">#weak-supervision</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.1</span><a href="#three-ways-a-label-can-be-weak">Ba kiểu nhãn yếu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.2</span><a href="#incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label">Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.3</span><a href="#inexact-labels-learn-the-fine-task-from-coarse-labels">Nhãn thô: học bài toán chi tiết từ nhãn thô</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.3.1</span><a href="#class-activation-maps">Bản đồ kích hoạt lớp</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4</span><a href="#programmatic-labelling">Gán nhãn bằng chương trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.1</span><a href="#the-label-model-weighting-lfs-by-their-accuracy">Mô hình nhãn: đánh trọng số LF theo độ chính xác</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.2</span><a href="#majority-vote-and-weighted-vote-on-one-comment">Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.3</span><a href="#learning-the-accuracies-without-labels">Học độ chính xác mà không cần nhãn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.4</span><a href="#why-train-an-end-model-on-the-soft-labels">Vì sao phải huấn luyện mô hình cuối trên nhãn mềm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.4.5</span><a href="#distant-supervision">Giám sát từ xa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5</span><a href="#inaccurate-labels-learning-with-label-noise">Nhãn sai: học khi nhãn có nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.1</span><a href="#the-noise-transition-matrix">Ma trận chuyển nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.2</span><a href="#forward-correction">Hiệu chỉnh xuôi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.3</span><a href="#robust-losses">Loss bền vững với nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.5.4</span><a href="#early-learning-memorisation-and-small-loss-selection">Học sớm, học thuộc và chọn mẫu loss nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6</span><a href="#positive-unlabelled-learning">Học từ dữ liệu dương và chưa gán nhãn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6.1</span><a href="#the-unbiased-pu-risk">Rủi ro PU không chệch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.5.6.2</span><a href="#nnpu-keep-the-negative-part-non-negative">nnPU: giữ phần âm không âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.7</span><a href="#partial-labels">Nhãn một phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.5.8</span><a href="#choosing-a-strategy">Chọn chiến lược</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhãn sạch, đầy đủ và chi tiết là ngoại lệ chứ không phải quy luật. Trong các dự án thật, nhãn thường bị thiếu ở phần lớn ví dụ, thô hơn mức dự đoán ta cần (một tag cho cả bức ảnh, một điểm đánh giá cho cả bài nhận xét), hoặc đơn giản là thỉnh thoảng sai; đôi khi hoàn toàn không có nhãn, chỉ có vài quy tắc kinh nghiệm, một cơ sở tri thức hoặc ví dụ của một lớp duy nhất. Giám sát yếu (weak supervision) là bộ công cụ để huấn luyện trên những tín hiệu như vậy, và đó là cách mà nhiều tập dữ liệu trong sản phẩm thực tế, cũng như dữ liệu quy mô web đứng sau các mô hình như <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>, thực sự được gán nhãn.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a> · <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/calibration-uncertainty/">Calibration and Uncertainty</a></p> <h2 id="three-ways-a-label-can-be-weak"><span class="nb-sec-num">11.5.1</span> Ba kiểu nhãn yếu</h2> <p>Zhou (2018) chia giám sát yếu thành ba loại, dựa trên việc các nhãn hiện có thiếu hụt thế nào so với trường hợp lý tưởng là mỗi ví dụ có một nhãn đúng và chi tiết:</p> <ul> <li> <strong>Không đầy đủ</strong> (incomplete): chỉ một tập con nhỏ các ví dụ có nhãn. Trong một triệu ảnh sản phẩm, chỉ một nghìn ảnh có ghi danh mục.</li> <li> <strong>Thô</strong> (inexact): nhãn thô hơn mức dự đoán ta cần. Một bức ảnh được gắn tag “chó” nhưng ta muốn một mặt nạ (mask) theo pixel cho con chó; một video được đánh dấu có một sự kiện chỉ kéo dài năm giây trong đó; một bài nhận xét có số sao nhưng ta muốn biết câu nào mang ý tiêu cực.</li> <li> <strong>Sai lệch</strong> (inaccurate): có nhãn nhưng một số nhãn sai. Người gán nhãn thuê ngoài đoán bừa, nhãn được lấy từ hashtag, hoặc một biểu thức chính quy gán nhãn sai cho những gì nó khớp.</li> </ul> <p>Tập dữ liệu thật pha trộn cả ba kiểu, và mỗi kiểu có bộ công cụ riêng. Nhãn không đầy đủ chủ yếu thuộc về <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a> và học chủ động (active learning); bài này chỉ điểm qua nó, và dành phần lớn thời lượng cho nhãn thô và nhãn sai, cho việc gán nhãn bằng chương trình (cố ý tạo ra nhãn sai lệch ở quy mô lớn), và cho trường hợp đặc biệt khi chỉ các ví dụ dương được gán nhãn.</p> <h2 id="incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label"><span class="nb-sec-num">11.5.2</span> Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán</h2> <p>Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining tự giám sát, chính quy hóa nhất quán (consistency regularisation) hoặc gán nhãn giả (pseudo-labelling) (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a>, <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a>). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: <strong>học chủ động</strong> (active learning) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Học chủ động có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong <a class="wikilink" href="/vi/notebooks/ml/limited-labels/active-learning/">Active Learning</a>.</p> <h2 id="inexact-labels-learn-the-fine-task-from-coarse-labels"><span class="nb-sec-num">11.5.3</span> Nhãn thô: học bài toán chi tiết từ nhãn thô</h2> <p>Bài toán nhãn thô điển hình là <strong>định vị từ tag</strong> (localisation from tags): ta có nhãn ở mức ảnh (“ảnh này có một chiếc xe đạp”) và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag “chó sủa”, cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một <strong>túi</strong> (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a>, bài đó trình bày chi tiết các phép pooling và giả định “có ít nhất một thực thể dương”.</p> <h3 id="class-activation-maps"><span class="nb-sec-num">11.5.3.1</span> Bản đồ kích hoạt lớp</h3> <p>Với ảnh, có một mẹo đơn giản biến một bộ phân loại bình thường thành một bộ định vị. Lấy một <a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a> có lớp tích chập cuối cùng tạo ra \(K\) bản đồ đặc trưng (feature map) \(A_k(u)\), trong đó \(u\) chạy trên các vị trí không gian \(U\), tiếp theo là global average pooling và một lớp tuyến tính. Điểm số của lớp \(c\) là</p> \[s_c = \sum_{k=1}^{K} w_{ck} \cdot \frac{1}{\lvert U \rvert} \sum_{u \in U} A_k(u) .\] <p>Cả hai tổng đều hữu hạn, nên ta đổi thứ tự của chúng:</p> \[s_c = \frac{1}{\lvert U \rvert} \sum_{u \in U} \underbrace{\sum_{k=1}^{K} w_{ck} A_k(u)}_{M_c(u)} .\] <p>Điểm số của lớp là trung bình theo không gian của một bản đồ \(M_c(u)\), gọi là <strong>bản đồ kích hoạt lớp</strong> (class activation map, CAM, Zhou và cộng sự 2016). Mỗi vị trí đóng góp \(M_c(u) / \lvert U \rvert\) vào điểm số, nên những vị trí có \(M_c\) lớn chính là nơi chứa bằng chứng cho lớp \(c\). Phóng to \(M_c\) lên bằng kích thước ảnh, đặt ngưỡng, và bạn có một mặt nạ hoặc khung bao thô, học được chỉ từ tag của ảnh. Theo ngôn ngữ MIL, bức ảnh là một túi gồm các vị trí và global average pooling chính là mean pooling.</p> <p>CAM có một độ chệch nổi tiếng: bộ phân loại chỉ cần phần <strong>dễ phân biệt nhất</strong> của vật thể (mặt con chó, bánh xe đạp), nên bản đồ phủ phần đó và bỏ sót phần còn lại. Vì vậy các phương pháp phân đoạn giám sát yếu tinh chỉnh CAM: xóa vùng nổi bật nhất rồi huấn luyện lại để mạng buộc phải tìm thêm bằng chứng, kết hợp các bản đồ ở nhiều tỷ lệ, lan các điểm hạt giống (seed) ra tới biên vật thể dựa trên độ tương đồng giữa các pixel, rồi huấn luyện một mạng phân đoạn bình thường trên các mặt nạ giả thu được. Những kiểu chú thích rẻ nằm giữa tag và mặt nạ, như một cú nhấp chuột cho mỗi vật thể, một khung bao hoặc một nét vẽ nguệch ngoạc (scribble), lấp được phần lớn khoảng cách còn lại với chi phí chỉ bằng một phần nhỏ so với mặt nạ đầy đủ.</p> <h2 id="programmatic-labelling"><span class="nb-sec-num">11.5.4</span> Gán nhãn bằng chương trình</h2> <p>Thay vì gán nhãn từng ví dụ một, hãy viết ra các quy tắc mà một chuyên gia sẽ dùng và để chúng gán nhãn cho tất cả. Mỗi quy tắc là một <strong>hàm gán nhãn</strong> (labelling function, LF): một chương trình nhỏ xem xét một ví dụ rồi bỏ phiếu cho một lớp, hoặc <strong>bỏ qua</strong> (abstain) khi nó không áp dụng được. Ví dụ, để phát hiện bình luận spam dưới các video:</p> <ul> <li>LF₁: bình luận chứa “check out my channel” (“ghé kênh của tôi nhé”) hoặc một đường link → spam;</li> <li>LF₂: bình luận ngắn hơn năm từ → không phải spam;</li> <li>LF₃: một mô hình phân tích cảm xúc có sẵn cho rằng bình luận mang sắc thái tích cực → không phải spam.</li> </ul> <p>Các LF phổ biến khác là biểu thức chính quy, tra cứu trong một cơ sở tri thức, các quy tắc kinh nghiệm dựa trên metadata (tác giả, thời gian, nguồn), và dự đoán của các mô hình có sẵn hoặc của một LLM được prompt với bài toán. Mỗi LF viết rất rẻ, chỉ phủ được một số ví dụ, và đôi khi sai; các LF chồng lấn và mâu thuẫn nhau. Áp dụng \(m\) LF lên \(n\) ví dụ chưa gán nhãn cho ta một <strong>ma trận nhãn</strong> \(\Lambda \in \{-1, 0, +1\}^{n \times m}\) (với bài toán nhị phân, 0 nghĩa là bỏ qua). Câu hỏi là làm sao biến \(\Lambda\) thành nhãn huấn luyện. Đây là <strong>data programming</strong> (lập trình dữ liệu, Ratner và cộng sự 2016), được hiện thực trong hệ thống Snorkel.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 230" width="640" role="img" aria-label="Gán nhãn bằng chương trình: các hàm gán nhãn bỏ phiếu trên các ví dụ chưa gán nhãn, một mô hình nhãn gộp các phiếu thành nhãn xác suất, và một mô hình cuối được huấn luyện trên đó"> <rect class="fm" x="10" y="80" width="80" height="60"></rect><text class="t tc" x="50" y="105">dữ liệu</text><text class="t tc" x="50" y="122">chưa nhãn</text> <line class="ax" x1="90" y1="110" x2="118" y2="55"></line> <rect class="c1" x="120" y="40" width="112" height="30"></rect><text class="ts tc" x="176" y="59">LF₁: từ khóa</text> <line class="ax" x1="232" y1="55" x2="246" y2="55"></line> <line class="ax" x1="90" y1="110" x2="118" y2="110"></line> <rect class="c1" x="120" y="95" width="112" height="30"></rect><text class="ts tc" x="176" y="114">LF₂: heuristic</text> <line class="ax" x1="232" y1="110" x2="246" y2="110"></line> <line class="ax" x1="90" y1="110" x2="118" y2="165"></line> <rect class="c1" x="120" y="150" width="112" height="30"></rect><text class="ts tc" x="176" y="169">LF₃: mô hình khác</text> <line class="ax" x1="232" y1="165" x2="246" y2="165"></line> <line class="ax" x1="246" y1="55" x2="246" y2="165"></line><line class="ax" x1="246" y1="110" x2="264" y2="110"></line><polygon class="f1" points="268,110 260,106 260,114"></polygon> <text class="ts tc" x="323.0" y="30">ma trận nhãn Λ</text> <text class="ts tc" x="289.0" y="48">LF₁</text> <text class="ts tc" x="323.0" y="48">LF₂</text> <text class="ts tc" x="357.0" y="48">LF₃</text> <rect class="f1" fill-opacity="0.35" x="272" y="54" width="34" height="28"></rect><text class="ts tc" x="289.0" y="72">+1</text> <rect class="fm" fill-opacity="0.35" x="306" y="54" width="34" height="28"></rect><text class="ts tc" x="323.0" y="72">0</text> <rect class="f1" fill-opacity="0.35" x="340" y="54" width="34" height="28"></rect><text class="ts tc" x="357.0" y="72">+1</text> <rect class="f2" fill-opacity="0.35" x="272" y="82" width="34" height="28"></rect><text class="ts tc" x="289.0" y="100">−1</text> <rect class="f2" fill-opacity="0.35" x="306" y="82" width="34" height="28"></rect><text class="ts tc" x="323.0" y="100">−1</text> <rect class="fm" fill-opacity="0.35" x="340" y="82" width="34" height="28"></rect><text class="ts tc" x="357.0" y="100">0</text> <rect class="f1" fill-opacity="0.35" x="272" y="110" width="34" height="28"></rect><text class="ts tc" x="289.0" y="128">+1</text> <rect class="f2" fill-opacity="0.35" x="306" y="110" width="34" height="28"></rect><text class="ts tc" x="323.0" y="128">−1</text> <rect class="f2" fill-opacity="0.35" x="340" y="110" width="34" height="28"></rect><text class="ts tc" x="357.0" y="128">−1</text> <rect class="fm" fill-opacity="0.35" x="272" y="138" width="34" height="28"></rect><text class="ts tc" x="289.0" y="156">0</text> <rect class="f1" fill-opacity="0.35" x="306" y="138" width="34" height="28"></rect><text class="ts tc" x="323.0" y="156">+1</text> <rect class="f1" fill-opacity="0.35" x="340" y="138" width="34" height="28"></rect><text class="ts tc" x="357.0" y="156">+1</text> <text class="ts tc" x="323.0" y="182">mỗi ví dụ một hàng</text> <line class="ax" x1="376" y1="110" x2="396" y2="110"></line><polygon class="f1" points="400,110 392,106 392,114"></polygon> <rect class="c3 thick" x="402" y="82" width="104" height="56"></rect><text class="t tc" x="454" y="104">mô hình nhãn</text><text class="ts tc" x="454" y="122">độ chính xác các LF</text> <line class="ax" x1="506" y1="110" x2="520" y2="110"></line><polygon class="f1" points="524,110 516,106 516,114"></polygon> <rect class="c2 thick" x="526" y="82" width="108" height="56"></rect><text class="t tc" x="580" y="104">mô hình cuối</text><text class="ts tc" x="580" y="122">học từ nhãn mềm</text> <text class="ts" x="402" y="166">phiếu: +1, −1, hoặc 0 = bỏ qua.</text><text class="ts" x="402" y="182">Không dùng nhãn thật nào.</text><text class="ts" x="402" y="198">Mô hình cuối thấy đầu vào thô,</text><text class="ts" x="402" y="214">nên khái quát hóa xa hơn các LF.</text> </svg> <figcaption>Hình 1. Pipeline gán nhãn bằng chương trình. Các hàm gán nhãn bỏ phiếu cho từng ví dụ chưa gán nhãn (hoặc bỏ qua), tạo thành ma trận nhãn Λ. Một mô hình nhãn (label model) ước lượng độ chính xác của từng LF dựa trên những chỗ chúng đồng ý và bất đồng với nhau, không cần nhãn thật, rồi trả về một nhãn xác suất cho mỗi ví dụ. Sau đó một mô hình cuối (end model) dạng phân biệt được huấn luyện trên những nhãn mềm đó.</figcaption> </figure> <h3 id="the-label-model-weighting-lfs-by-their-accuracy"><span class="nb-sec-num">11.5.4.1</span> Mô hình nhãn: đánh trọng số LF theo độ chính xác</h3> <p>Cách gộp đơn giản nhất là <strong>bỏ phiếu theo đa số</strong> (majority vote) trên các LF không bỏ qua. Cách này coi mọi LF đáng tin như nhau, điều hiếm khi đúng. Snorkel thay vào đó khớp một mô hình sinh (generative model) mô tả cách các phiếu được tạo ra. Phiên bản đơn giản nhất giả định:</p> <ul> <li>có một xác suất tiên nghiệm của lớp \(\pi = P(y = +1)\), với \(y \in \{-1, +1\}\);</li> <li>mỗi LF \(j\) bỏ phiếu với một xác suất không phụ thuộc vào \(y\), và khi bỏ phiếu thì nó đúng với xác suất \(a_j\), gọi là <strong>độ chính xác</strong> (accuracy) của nó;</li> <li>khi đã biết nhãn thật, các LF bỏ phiếu độc lập với nhau (độc lập có điều kiện; Snorkel cũng có thể mô hình hóa những tương quan đã biết giữa các LF).</li> </ul> <p>Khi đó <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a> cho ta phân phối hậu nghiệm của nhãn thật. Mỗi phiếu không bỏ qua nhân likelihood với \(a_j\) nếu nó bằng \(y\) và với \(1 - a_j\) nếu ngược lại; các lần bỏ qua triệt tiêu nhau vì xác suất của chúng như nhau ở cả hai lớp:</p> \[P(y \mid \lambda) \propto P(y) \prod_{j:\, \lambda_j \ne 0} a_j^{\mathbb{1}[\lambda_j = y]} (1 - a_j)^{\mathbb{1}[\lambda_j \ne y]} .\] <p>Lấy tỷ số giữa hai lớp. Với một phiếu \(\lambda_j = +1\), thừa số là \(a_j / (1 - a_j)\); với \(\lambda_j = -1\) thì là nghịch đảo của nó. Cả hai trường hợp đều viết được thành \(\big(a_j / (1 - a_j)\big)^{\lambda_j}\), nên</p> \[\log \frac{P(y = +1 \mid \lambda)}{P(y = -1 \mid \lambda)} = \log \frac{\pi}{1 - \pi} + \sum_{j:\, \lambda_j \ne 0} \lambda_j \log \frac{a_j}{1 - a_j} .\] <p>Đây là một <strong>phiếu bầu có trọng số</strong> (weighted vote): phiếu của mỗi LF được tính với trọng số \(w_j = \log\big(a_j / (1 - a_j)\big)\), tức log-odds của việc nó đúng, và phân phối hậu nghiệm là <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">sigmoid</a> của tổng. Một LF có độ chính xác 50% nhận trọng số 0; một LF 95% nhận trọng số \(\log 19 = 2.94\); một LF 99% nhận \(\log 99 = 4.60\). Bỏ phiếu theo đa số là trường hợp đặc biệt khi mọi độ chính xác bằng nhau.</p> <h3 id="majority-vote-and-weighted-vote-on-one-comment"><span class="nb-sec-num">11.5.4.2</span> Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận</h3> <p>Lấy ba LF phát hiện spam với độ chính xác \(a_1 = 0.95\), \(a_2 = 0.6\), \(a_3 = 0.6\), và hai lớp cân bằng (\(\pi = 0.5\), nên số hạng tiên nghiệm bằng 0). Bình luận “check out my channel” kích hoạt cả ba: LF₁ bầu spam (\(+1\), nó nhắc tới một kênh), LF₂ bầu không phải spam (\(-1\), nó có bốn từ), LF₃ bầu không phải spam (\(-1\), giọng điệu tích cực).</p> <p><strong>Bỏ phiếu đa số:</strong> hai chọi một, không phải spam.</p> <p><strong>Bỏ phiếu có trọng số:</strong> các trọng số là \(w_1 = \log(0.95/0.05) = \log 19 = 2.944\) và \(w_2 = w_3 = \log(0.6/0.4) = \log 1.5 = 0.405\). Log-odds của spam là</p> \[2.944 \cdot (+1) + 0.405 \cdot (-1) + 0.405 \cdot (-1) = 2.134 ,\] \[P(\text{spam} \mid \lambda) = \frac{1}{1 + e^{-2.134}} = 0.894 .\] <p>Tính trực tiếp từ các likelihood cũng ra đúng con số đó: \(\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894\). Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất đã hiệu chuẩn chứ không phải một phiếu cứng; nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.</p> <h3 id="learning-the-accuracies-without-labels"><span class="nb-sec-num">11.5.4.3</span> Học độ chính xác mà không cần nhãn</h3> <p>Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng; không có nhãn thật. Ta có thể ước lượng chúng từ tần suất các LF <strong>đồng ý với nhau</strong>. Viết mỗi phiếu thành \(\lambda_j = y\, s_j\), trong đó \(s_j = +1\) nếu LF đúng (\(P = a_j\)) và \(-1\) nếu sai. Chỉ xét các ví dụ mà cả hai LF \(i\) và \(j\) đều bỏ phiếu, và để cho rõ ràng, giả sử ở đó không có lần bỏ qua nào. Khi đó, dùng \(y^2 = 1\) và tính độc lập có điều kiện,</p> \[\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j, \qquad \mu_j = 2a_j - 1 .\] <p>Tỷ lệ đồng ý thì quan sát được; các \(\mu_j\) thì không. Với ba LF, ta có ba tích quan sát được và ba ẩn số, nên</p> \[\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,\] <p>lấy nghiệm dương với giả định các LF tốt hơn đoán ngẫu nhiên. Với các LF phát hiện spam, \(\mu = (0.9, 0.2, 0.2)\), nên các tích đồng ý quan sát được sẽ là \(0.18\), \(0.18\) và \(0.04\), và \(\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9\), tức \(a_1 = 0.95\): LF đồng ý nhiều nhất với các LF khác được nhận ra là LF chính xác nhất. Snorkel khớp mô hình sinh bằng cách cực đại hóa likelihood biên của \(\Lambda\) (hoặc bằng một phương pháp hoàn thiện ma trận (matrix completion) dựa trên cùng các moment đó); những ước lượng dạng đóng theo bộ ba như trên là một cách thay thế nhanh. Các ước lượng này cần đủ nhiều LF, đủ nhiều chỗ chồng lấn, và các LF không phải đều là bản sao của cùng một quy tắc kinh nghiệm: hai LF tương quan với nhau trông giống như hai lần xác nhận độc lập và bị tính hai lần, đó là lý do việc mô hình hóa sự phụ thuộc giữa các LF lại quan trọng.</p> <p>Có đáng khớp mô hình nhãn hay không phụ thuộc vào số LF bỏ phiếu cho mỗi ví dụ (Hình 2). Khi có rất ít LF, phần lớn ví dụ chỉ nhận một phiếu hoặc không phiếu nào, nên chẳng có gì để cân đo; khi có rất nhiều LF, đa số gần như lúc nào cũng đúng. Lợi ích từ trọng số học được là lớn nhất ở khoảng giữa.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Biểu đồ đường của lợi thế mô hình hóa, từ 0 đến 0.2, theo số hàm gán nhãn trên trục log từ 1 đến 1000. Hai đường thẳng đứng chia trục thành vùng mật độ thấp (chọn MV) dưới khoảng 6 LF, vùng mật độ trung bình (chọn GM) từ khoảng 6 đến 150, và vùng mật độ cao (chọn MV) phía trên. Lợi thế của mô hình sinh học được (đỏ) tăng từ 0 lên đỉnh khoảng 0.08 quanh 25 đến 40 LF và giảm về 0 vào khoảng 250. Mô hình tối ưu (xanh lá) và cận trên của bộ tối ưu (cam) có cùng dạng bướu, nằm cao hơn; một cận cho vùng mật độ thấp (xanh dương) tăng dốc ở phía trái." width="520" loading="lazy"> <figcaption>Hình 2. Mức tăng độ chính xác của nhãn mà một mô hình nhãn học được đạt được so với bỏ phiếu đa số ("lợi thế mô hình hóa"), theo số hàm gán nhãn, trên dữ liệu tổng hợp trong đó mỗi LF chính xác 75% và bỏ phiếu cho 10% số ví dụ. Mô hình học được (đỏ) chỉ có ích ở vùng giữa; với ít LF (trái) hoặc nhiều LF (phải), bỏ phiếu đa số tốt ngang bằng. Các đường còn lại là mức tăng của bộ trọng số tối ưu (xanh lá) và các cận mà Snorkel dùng để quyết định có khớp mô hình hay không. <span class="nb-credit">Nguồn: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160" rel="external nofollow noopener" target="_blank">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption> </figure> <h3 id="why-train-an-end-model-on-the-soft-labels"><span class="nb-sec-num">11.5.4.4</span> Vì sao phải huấn luyện mô hình cuối trên nhãn mềm</h3> <p>Khi mỗi ví dụ đã có một nhãn xác suất \(\tilde p_i = P(y \mid \Lambda_i)\), hãy huấn luyện một mạng bình thường trên đầu vào thô với cross-entropy kỳ vọng, một <strong>loss có tính đến nhiễu</strong> (noise-aware loss):</p> \[\mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \sum_{c} \tilde p_{i,c} \log p_\theta(c \mid x_i) ,\] <p>đây chính là <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">cross-entropy</a> với mục tiêu mềm, nên các ví dụ kém chắc chắn kéo mô hình ít hơn. Các ví dụ mà mọi LF đều bỏ qua bị loại. Vì sao không dùng luôn mô hình nhãn làm bộ phân loại? Vì nó chỉ thấy các phiếu của LF. Mô hình cuối thấy toàn bộ đầu vào, nên nó khái quát hóa được cho cả những ví dụ không LF nào phủ tới, và học được những đặc trưng tương quan với nhãn mà không LF nào mã hóa. Trong thực tế, mô hình cuối thường vượt cả mô hình nhãn đã dùng để huấn luyện nó. Khi đó quy trình làm việc trở thành công việc kỹ thuật phần mềm: viết LF, xem độ phủ, độ chồng lấn và mâu thuẫn của chúng trên dữ liệu chưa gán nhãn, đo trên một tập phát triển nhỏ được gán nhãn tay, thêm hoặc sửa LF, rồi huấn luyện lại.</p> <h3 id="distant-supervision"><span class="nb-sec-num">11.5.4.5</span> Giám sát từ xa</h3> <p><strong>Giám sát từ xa</strong> (distant supervision) gán nhãn cho dữ liệu bằng cách đối chiếu nó với một nguồn tài nguyên có sẵn. Trường hợp kinh điển là trích xuất quan hệ (Mintz và cộng sự 2009): một cơ sở tri thức ghi rằng (Paris, thủ đô của, Pháp). Mọi câu nhắc tới cả Paris lẫn Pháp đều được gán nhãn là biểu đạt quan hệ “thủ đô của”. Nhiều câu không hề như vậy (“cô ấy bay từ Paris đến Lyon, Pháp”), nên các nhãn bị nhiễu, và cách sửa lại một lần nữa là học đa thực thể (multiple instance learning): coi tất cả các câu nhắc tới cặp thực thể đó là một túi và chỉ giả định rằng <strong>ít nhất một</strong> câu biểu đạt quan hệ đó. Cùng ý tưởng này được dùng để gán nhãn ảnh từ hashtag hoặc alt text, và gán nhãn âm thanh từ tiêu đề của video chứa nó. Ở quy mô web, những tín hiệu yếu này đủ để pretrain các mô hình mạnh: Mahajan và cộng sự (2018) pretrain trên hàng tỷ ảnh công khai với hashtag làm nhãn, còn <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> coi alt text của 400 triệu ảnh trên web là tín hiệu giám sát yếu cho một loss tương phản (contrastive) giữa ảnh và văn bản.</p> <h2 id="inaccurate-labels-learning-with-label-noise"><span class="nb-sec-num">11.5.5</span> Nhãn sai: học khi nhãn có nhiễu</h2> <p><a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a> trình bày nhiễu nhãn đến từ đâu, các loại nhiễu (đối xứng, phụ thuộc lớp, phụ thuộc từng mẫu), nhiễu đối xứng tác động thế nào đến các xác suất học được và đến các phép đo trên tập test, cùng các bước thực tế đầu tiên (tìm các nhãn đáng ngờ bằng dự đoán out-of-fold, gán nhãn lại). Phần này trình bày các phương pháp huấn luyện xuyên qua nhiễu thay vì làm sạch nó trước.</p> <h3 id="the-noise-transition-matrix"><span class="nb-sec-num">11.5.5.1</span> Ma trận chuyển nhiễu</h3> <p>Giả sử nhiễu phụ thuộc vào lớp thật nhưng không phụ thuộc vào đầu vào: một nhãn thuộc lớp \(i\) bị đổi thành lớp \(j\) với xác suất</p> \[T_{ij} = P(\tilde y = j \mid y = i) ,\] <p>một ma trận ngẫu nhiên theo hàng (row-stochastic) kích thước \(C \times C\) (tổng mỗi hàng bằng 1). Viết \(p(x)\) cho vector cột gồm các xác suất hậu nghiệm sạch \(P(y = i \mid x)\). Xác suất hậu nghiệm có nhiễu bằng tổng theo lớp thật:</p> \[P(\tilde y = j \mid x) = \sum_{i} P(\tilde y = j \mid y = i)\, P(y = i \mid x)\] \[= \sum_{i} T_{ij}\, p_i(x) , \qquad \text{so} \qquad \tilde p(x) = T^\top p(x) .\] <p>Một mô hình được huấn luyện bằng cross-entropy trên nhãn nhiễu sẽ học \(\tilde p(x)\) chứ không phải \(p(x)\), và nhiễu phụ thuộc lớp có thể làm dịch chuyển ranh giới quyết định (nhiễu đối xứng thì không, như đã chỉ ra trong <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a>). Lấy hai lớp với</p> \[T = \begin{pmatrix} 0.8 &amp; 0.2 \\ 0.3 &amp; 0.7 \end{pmatrix} :\] <p>lớp 0 bị gán nhãn sai 20% số lần, lớp 1 bị sai 30% số lần. Với một đầu vào có xác suất hậu nghiệm sạch \(p = (0.45, 0.55)\), lớp thật là 1, nhưng</p> \[\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) ,\] <p>nên một mô hình học theo nhãn nhiễu sẽ dự đoán lớp 0.</p> <h3 id="forward-correction"><span class="nb-sec-num">11.5.5.2</span> Hiệu chỉnh xuôi</h3> <p>Nếu biết \(T\), hãy đưa nó vào mô hình (Patrini và cộng sự 2017). Gọi đầu ra của mạng là \(\hat p_\theta(x) = \mathrm{softmax}(f_\theta(x))\), được hiểu là xác suất hậu nghiệm <strong>sạch</strong>, và huấn luyện trên nhãn nhiễu với</p> \[\ell_{\rightarrow}(x, \tilde y) = -\log \big(T^\top \hat p_\theta(x)\big)_{\tilde y} .\] <p>Dự đoán nhãn nhiễu của mô hình là \(T^\top \hat p_\theta(x)\). Cross-entropy, tính theo kỳ vọng trên \(\tilde y\), đạt cực tiểu khi phân phối dự đoán bằng phân phối thật (<a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">bất đẳng thức Gibbs</a>):</p> \[T^\top \hat p_\theta(x) = \tilde p(x) = T^\top p(x) .\] <p>Nếu \(T\) khả nghịch, nhân cả hai vế với \((T^\top)^{-1}\):</p> \[\hat p_\theta(x) = p(x) .\] <p>Vậy đầu ra softmax khôi phục được xác suất hậu nghiệm sạch, dù mô hình chỉ thấy nhãn nhiễu. Trong ví dụ trên, mô hình sẽ trả về \((0.45, 0.55)\) và dự đoán lớp 1. Khi kiểm tra, dùng trực tiếp \(\hat p_\theta\), không cần \(T\).</p> <p>Cách thay thế, <strong>hiệu chỉnh ngược</strong> (backward correction), thì đánh lại trọng số cho vector loss: với \(\boldsymbol{\ell}(x)\) là vector loss ứng với từng nhãn có thể có, dùng \((T^{-1} \boldsymbol{\ell}(x))_{\tilde y}\). Cách này không chệch, vì kỳ vọng của nó theo nhãn nhiễu khi biết lớp thật \(y\) là \(\sum_j T_{yj} (T^{-1} \boldsymbol{\ell})_j = (T T^{-1} \boldsymbol{\ell})_y = \ell_y\), nhưng \(T^{-1}\) có các phần tử âm, nên từng loss riêng lẻ có thể âm và phương sai cao; hiệu chỉnh xuôi thường huấn luyện tốt hơn.</p> <p><strong>Ước lượng \(T\).</strong> Nếu có một tập con nhỏ sạch, đếm xem các nhãn thật trong đó biến thành nhãn nhiễu như thế nào. Nếu không có, dùng <strong>điểm neo</strong> (anchor point): một đầu vào \(x\) chắc chắn thuộc lớp \(i\) có \(p(x) = e_i\), nên \(\tilde p(x) = T^\top e_i\) chính là hàng \(i\) của \(T\). Huấn luyện một mô hình trên nhãn nhiễu, với mỗi lớp lấy ví dụ có xác suất dự đoán cao nhất cho lớp đó làm điểm neo, rồi đọc ra hàng tương ứng. Điểm yếu của toàn bộ cách tiếp cận này là giả định nhiễu không phụ thuộc vào \(x\); nhiễu thật lại tập trung ở những đầu vào khó và mơ hồ.</p> <h3 id="robust-losses"><span class="nb-sec-num">11.5.5.3</span> Loss bền vững với nhiễu</h3> <p>Một hướng khác là thay đổi hàm loss để nhãn sai gây ít thiệt hại hơn. Ta gọi một loss là <strong>đối xứng</strong> nếu tổng của nó trên mọi nhãn có thể có là một hằng số, \(\sum_{k=1}^{C} \ell(f(x), k) = A\). Dưới nhiễu đối xứng với tỷ lệ \(\eta\) (nhãn được giữ nguyên với xác suất \(1 - \eta\) và bị đổi sang mỗi lớp trong \(C - 1\) lớp còn lại với xác suất \(\eta / (C - 1)\)), loss nhiễu kỳ vọng với lớp thật \(y\) là</p> \[\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k)\] \[= (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \big(A - \ell(f, y)\big)\] \[= \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .\] <p>Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là \(\eta &lt; (C - 1)/C\), nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, \(\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)\), là đối xứng với \(A = 2(C - 1)\). Cross-entropy thì không: \(-\log \hat p_k\) không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. <strong>Cross-entropy tổng quát</strong> (generalised cross-entropy, Zhang và Sabuncu 2018) nội suy giữa hai thứ:</p> \[\ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 &lt; q \le 1 .\] <p>Khi \(q \to 0\), nó tiến tới \(-\log \hat p_y\) (cross-entropy); với \(q = 1\), nó là \(1 - \hat p_y\) (MAE, sai khác một hệ số 2). Gradient của nó là \(-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)\): gradient của cross-entropy được nhân trọng số \(\hat p_y^{\,q}\), nên những ví dụ mà mô hình gán xác suất thấp cho nhãn đã cho, tức những ví dụ nhiều khả năng bị gán nhãn sai, bị giảm trọng số.</p> <h3 id="early-learning-memorisation-and-small-loss-selection"><span class="nb-sec-num">11.5.5.4</span> Học sớm, học thuộc và chọn mẫu loss nhỏ</h3> <p>Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn ngẫu nhiên (Zhang và cộng sự 2017), nên nếu huấn luyện đủ lâu, chúng cũng sẽ học thuộc cả những nhãn sai. Nhưng chúng không học mọi thứ cùng một lúc. Arpit và cộng sự (2017) chỉ ra rằng mạng trước tiên khớp những khuôn mẫu đơn giản chung cho nhiều ví dụ, rồi mới học thuộc từng ngoại lệ riêng lẻ. Với nhãn nhiễu, điều này tạo ra một đường cong đặc trưng: độ chính xác trên tập test sạch tăng lên trong giai đoạn <strong>học sớm</strong> (early learning), đạt đỉnh, rồi giảm xuống khi mạng bắt đầu khớp các nhãn sai. Có ba hệ quả thực tế:</p> <ul> <li> <strong>Dừng sớm</strong> (early stopping) dựa trên một tập validation sạch (hoặc sạch hơn) sẽ bắt được đỉnh.</li> <li> <strong>Chọn mẫu loss nhỏ</strong> (small-loss selection). Trong giai đoạn học sớm, các ví dụ bị gán nhãn sai có loss cao, vì mô hình dự đoán lớp thật và mâu thuẫn với nhãn. Chỉ huấn luyện trên phần ví dụ có loss nhỏ nhất trong mỗi batch sẽ lọc được phần lớn chúng. <strong>Co-teaching</strong> (Han và cộng sự 2018) huấn luyện hai mạng; mỗi mạng chọn các ví dụ loss nhỏ của mình cho mạng <strong>kia</strong> học, để hai mạng không tự củng cố lỗi chọn của chính mình, và tỷ lệ giữ lại được giảm dần từ 100% xuống \(1 - \hat\eta\) với tỷ lệ nhiễu ước lượng \(\hat\eta\).</li> <li> <strong>Giữ ví dụ, bỏ nhãn.</strong> DivideMix (Li và cộng sự 2020) khớp một hỗn hợp Gauss hai thành phần lên loss của từng ví dụ để tách ví dụ sạch khỏi ví dụ nhiễu, sau đó coi các ví dụ nhiễu là <strong>chưa gán nhãn</strong> và huấn luyện bằng một phương pháp bán giám sát (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a>): nhãn sai trở thành nhãn không đầy đủ. Chính quy hóa học sớm (early-learning regularisation) kéo các dự đoán về phía trung bình trượt của chính chúng từ giai đoạn đầu huấn luyện để chống lại việc học thuộc.</li> </ul> <h2 id="positive-unlabelled-learning"><span class="nb-sec-num">11.5.6</span> Học từ dữ liệu dương và chưa gán nhãn</h2> <p>Đôi khi chỉ có một lớp được gán nhãn. Người dùng đánh dấu những trang họ thích nhưng không bao giờ đánh dấu những trang họ không thích; một cơ sở dữ liệu liệt kê các vụ gian lận đã biết nhưng các giao dịch còn lại chưa được xác minh là sạch; một khảo sát sinh thái ghi lại nơi đã thấy một loài, chứ không ghi nơi loài đó vắng mặt. Ta có một tập ví dụ dương có nhãn và một tập lớn chưa gán nhãn chứa cả ví dụ dương lẫn âm. Coi mọi ví dụ chưa gán nhãn là âm sẽ làm bộ phân loại bị chệch: các ví dụ dương ẩn trong đó bị huấn luyện như ví dụ âm, nên mô hình đánh giá thấp lớp dương ở mọi nơi.</p> <h3 id="the-unbiased-pu-risk"><span class="nb-sec-num">11.5.6.1</span> Rủi ro PU không chệch</h3> <p>Gọi \(\pi = P(y = +1)\) là xác suất tiên nghiệm của lớp, giả sử đã biết hoặc đã được ước lượng. Viết \(\mathbb{E}_P\), \(\mathbb{E}_N\) và \(\mathbb{E}_U\) cho kỳ vọng theo phân phối của lớp dương, lớp âm và dữ liệu chưa gán nhãn (phân phối biên). Rủi ro mà ta sẽ cực tiểu nếu có đủ nhãn là</p> \[R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .\] <p>Số hạng âm cần ví dụ âm, thứ ta không có. Nhưng phân phối biên là hỗn hợp của hai lớp, \(p(x) = \pi\, p_P(x) + (1 - \pi)\, p_N(x)\), nên với mọi hàm \(g\):</p> \[\mathbb{E}_U[g(x)] = \pi\, \mathbb{E}_P[g(x)] + (1 - \pi)\, \mathbb{E}_N[g(x)]\] \[(1 - \pi)\, \mathbb{E}_N[g(x)] = \mathbb{E}_U[g(x)] - \pi\, \mathbb{E}_P[g(x)] .\] <p>Áp dụng với \(g(x) = \ell(f(x), -1)\) rồi thay vào:</p> \[R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + \mathbb{E}_U\big[\ell(f(x), -1)\big] - \pi\, \mathbb{E}_P\big[\ell(f(x), -1)\big] .\] <p>Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là <strong>rủi ro PU không chệch</strong> (du Plessis, Niu và Sugiyama). Số hạng cuối là phần hiệu chỉnh: nó trừ đi đóng góp của các ví dụ dương ẩn trong tập chưa gán nhãn, những ví dụ mà số hạng giữa đã coi nhầm là âm. Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định <strong>SCAR</strong> (selected completely at random, được chọn hoàn toàn ngẫu nhiên); nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn thì phần hiệu chỉnh sẽ sai.</p> <h3 id="nnpu-keep-the-negative-part-non-negative"><span class="nb-sec-num">11.5.6.2</span> nnPU: giữ phần âm không âm</h3> <p>Với một mô hình linh hoạt, bộ ước lượng không chệch bị overfitting theo một kiểu dễ nhận ra. Tổ hợp \(\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]\) ước lượng \((1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]\), một đại lượng không bao giờ âm. Trên một mẫu hữu hạn, mạng có thể làm nó âm bằng cách gán điểm dương rất cao cho các ví dụ dương trong tập huấn luyện: loss của chúng ứng với nhãn \(-1\) tăng lên, số hạng bị trừ tăng nhanh hơn số hạng chưa gán nhãn, và rủi ro ước lượng tụt xuống dưới 0 trong khi bộ phân loại thì tệ đi. <strong>nnPU</strong> (Kiryo và cộng sự 2017) chặn nó lại:</p> \[\hat R_{\text{nn}}(f) = \pi\, \hat{\mathbb{E}}_P\big[\ell(f, +1)\big] + \max\Big(0,\; \hat{\mathbb{E}}_U\big[\ell(f, -1)\big] - \pi\, \hat{\mathbb{E}}_P\big[\ell(f, -1)\big]\Big) ,\] <p>và khi biểu thức trong ngoặc bị âm trên một mini-batch, nó thực hiện một bước gradient đẩy biểu thức đó tăng trở lại thay vì giảm tiếp. Nhờ vậy học PU hoạt động được với mạng sâu.</p> <p>Một cách cổ điển đơn giản hơn (Elkan và Noto 2008) là huấn luyện một bộ phân loại \(g(x) \approx P(s = 1 \mid x)\) để tách ví dụ có nhãn khỏi ví dụ chưa có nhãn, trong đó \(s = 1\) nghĩa là “có nhãn”. Dưới giả định SCAR, một ví dụ dương được gán nhãn với xác suất không đổi \(c = P(s = 1 \mid y = +1)\) bất kể \(x\), còn ví dụ âm không bao giờ được gán nhãn, nên \(P(s = 1 \mid x) = c\, P(y = +1 \mid x)\). Do đó \(P(y = +1 \mid x) = g(x) / c\), và \(c\) được ước lượng bằng trung bình của \(g\) trên các ví dụ dương có nhãn được giữ riêng.</p> <h2 id="partial-labels"><span class="nb-sec-num">11.5.7</span> Nhãn một phần</h2> <p>Trong học với <strong>nhãn một phần</strong> (partial label), mỗi ví dụ đi kèm một tập nhãn ứng viên, trong đó đúng một nhãn là đúng. Một bức ảnh trong bài báo có chú thích ghi ba cái tên, và khuôn mặt thuộc về một trong ba người đó; một người gán nhãn phân vân giữa hai giống chó thì đánh dấu cả hai. Loss tự nhiên là cực đại hóa xác suất của cả tập, \(-\log \sum_{c \in S_i} p_\theta(c \mid x_i)\) với tập ứng viên \(S_i\): mô hình có thể dồn xác suất vào bất kỳ ứng viên nào, và qua nhiều ví dụ, ứng viên nhất quán sẽ thắng, vì một cái tên sai chỉ tình cờ xuất hiện cùng khuôn mặt này. Các phương pháp lũy tiến sau đó đánh lại trọng số cho các ứng viên theo dự đoán hiện tại của mô hình, một dạng tự huấn luyện (self-training).</p> <h2 id="choosing-a-strategy"><span class="nb-sec-num">11.5.8</span> Chọn chiến lược</h2> <p>Với một bài toán mới có nhãn yếu, đây là thứ tự câu hỏi nên đặt ra trong thực tế:</p> <ol> <li> <strong>Có mô hình pretrain nào tốt không?</strong> Một backbone mạnh, được huấn luyện tự giám sát hoặc trên dữ liệu web, giúp giảm số lượng nhãn cần có và yêu cầu về độ sạch của chúng; hãy bắt đầu bằng một linear probe hoặc fine-tuning trên bất cứ nhãn sạch nào đang có (<a class="wikilink" href="/vi/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a>).</li> <li> <strong>Lấy một tập sạch nhỏ trước.</strong> Vài trăm ví dụ được gán nhãn cẩn thận, giữ riêng cho validation và kiểm tra, là thứ mà mọi phương pháp ở đây đều cần: để ước lượng độ chính xác của LF hoặc ma trận chuyển, để chọn điểm dừng sớm, và để biết liệu có gì hoạt động hay không. Nhãn validation bị nhiễu sẽ che giấu đúng những vấn đề bạn đang chống lại (<a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a>).</li> <li> <strong>Chọn phương pháp hợp với kiểu nhãn yếu.</strong> Nhiều ví dụ chưa gán nhãn: học bán giám sát hoặc học chủ động. Nhãn thô: học đa thực thể, định vị kiểu CAM. Có kiến thức chuyên gia nhưng không có nhãn: hàm gán nhãn và mô hình nhãn. Nhãn có nhiễu: huấn luyện bền vững với nhiễu (chọn mẫu loss nhỏ, GCE, hiệu chỉnh xuôi với \(T\) ước lượng), và sửa tay những nhãn tệ nhất. Chỉ có ví dụ dương: học PU với một ước lượng của xác suất tiên nghiệm.</li> <li> <strong>Kiểm tra các giả định.</strong> Tính độc lập có điều kiện của các LF, nhiễu phụ thuộc lớp chứ không phụ thuộc từng mẫu, SCAR cho học PU, giả định cụm (cluster assumption) cho học bán giám sát: mỗi phương pháp chính xác khi giả định của nó đúng, và có thể thất bại âm thầm khi không đúng.</li> <li> <strong>Báo cáo chi phí.</strong> Số nhãn gán tay được dùng ở bất kỳ đâu (kể cả để tinh chỉnh) là một phần của kết quả.</li> </ol> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/1711.10160" rel="external nofollow noopener" target="_blank">Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision</a>: mô hình nhãn, mô hình cuối và các nghiên cứu người dùng về quy trình làm việc với hàm gán nhãn.</li> <li>Zhou, “A Brief Introduction to Weakly Supervised Learning” (National Science Review, 2018): cách phân loại không đầy đủ / thô / sai lệch, cùng các phương pháp cổ điển cho từng loại.</li> <li>Patrini et al., “Making Deep Neural Networks Robust to Label Noise: a Loss Correction Approach” (CVPR 2017): hiệu chỉnh xuôi và ngược, và cách ước lượng ma trận chuyển bằng điểm neo.</li> <li>Han et al., “Co-teaching” (NeurIPS 2018) và Zhang and Sabuncu, “Generalized Cross Entropy Loss” (NeurIPS 2018): chọn mẫu loss nhỏ và hàm loss bền vững ở trên.</li> <li>Kiryo et al., “Positive-Unlabeled Learning with Non-Negative Risk Estimator” (NeurIPS 2017): rủi ro PU không chệch và cách sửa nnPU.</li> <li>Zhou et al., “Learning Deep Features for Discriminative Localization” (CVPR 2016): bản đồ kích hoạt lớp.</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: Quyển 1, chương về học với ít ví dụ có nhãn (bao gồm giám sát yếu).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/limited-labels/active-learning/">Active Learning</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/limited-labels/active-learning/"><span>← bài trước</span>Active Learning</a> <a class="nb-next" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/"><span>bài sau →</span>Multiple Instance Learning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

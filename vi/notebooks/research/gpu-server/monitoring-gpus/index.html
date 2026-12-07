@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Theo dõi GPU · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Theo dõi GPU · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/monitoring-gpus/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Theo dõi GPU · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Monitoring GPUs · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Monitoring GPUs · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/monitoring-gpus/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Monitoring GPUs · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Theo dõi GPU",
+        "headline": "Monitoring GPUs",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/gpu-server/monitoring-gpus/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/monitoring-gpus/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/monitoring-gpus/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/monitoring-gpus/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/gpu-server">Làm việc trên server GPU</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.4.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Theo dõi GPU</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/monitoring-gpus/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/monitoring-gpus/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#monitoring</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.1</span><a href="#where-the-numbers-come-from">Các con số đến từ đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2</span><a href="#reading-nvidia-smi-field-by-field">Đọc nvidia-smi, từng trường một</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.1</span><a href="#the-header-line">Dòng tiêu đề</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.2</span><a href="#the-per-gpu-block">Khối thông tin của từng GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.3</span><a href="#the-process-table">Bảng tiến trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.3</span><a href="#gpu-util-is-not-percent-of-flops">GPU-Util không phải là “phần trăm FLOPs”</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4</span><a href="#watching-over-time">Theo dõi theo thời gian</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4.1</span><a href="#logging-gpu-metrics-to-a-csv">Ghi số liệu GPU ra file CSV</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.5</span><a href="#who-is-using-this-gpu">Ai đang dùng GPU này?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.6</span><a href="#cuda_visible_devices-choosing-gpus">CUDA_VISIBLE_DEVICES: chọn GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7</span><a href="#memory-that-does-not-come-back">Bộ nhớ không được trả lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.1</span><a href="#pytorchs-caching-allocator">Bộ cấp phát có cache của PyTorch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.2</span><a href="#leftover-processes">Tiến trình còn sót lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.8</span><a href="#sharing-a-server-politely">Dùng chung server một cách lịch sự</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.9</span><a href="#low-utilization-where-the-time-goes">Utilization thấp: thời gian đi đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.10</span><a href="#a-first-look-at-the-pytorch-profiler">Làm quen với PyTorch profiler</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.11</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một giờ GPU là khoản đắt nhất trong ngân sách nghiên cứu, và một GPU có thể bận rộn mà chẳng làm được việc gì có ích. Đọc đúng nvidia-smi cho bạn biết một card có đang trống không, ai đang giữ nó, job của bạn có dùng nó hiệu quả không, và vì sao bộ nhớ không được trả lại sau khi chương trình bị crash. Chỉ vài phút theo dõi thường đủ để tìm ra mức tăng tốc 2–3 lần đang ẩn trong data loader.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernel và trình biên dịch</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a></p> <h2 id="where-the-numbers-come-from"><span class="nb-sec-num">4.3.1</span> Các con số đến từ đâu</h2> <p>Mọi con số trong bài này đều đến từ <strong>driver NVIDIA</strong>. Driver giữ các bộ đếm cho từng GPU: đã cấp phát bao nhiêu bộ nhớ, kernel chạy thường xuyên đến mức nào, card đang tiêu thụ bao nhiêu điện. Một library tên là <strong>NVML</strong> (NVIDIA Management Library) đọc các bộ đếm đó, còn <code class="language-plaintext highlighter-rouge">nvidia-smi</code> (“system management interface”) là một chương trình dòng lệnh nhỏ chạy trên NVML. nvtop, gpustat, DCGM và các bảng GPU của Weights &amp; Biases đều đọc cùng những bộ đếm NVML này. Vì vậy khi đã hiểu các trường của nvidia-smi, bạn sẽ hiểu được tất cả các công cụ kia.</p> <p>Từ đó rút ra hai hệ quả. Thứ nhất, nvidia-smi biết về <strong>thiết bị và tiến trình</strong> (process), chứ không biết gì về mô hình của bạn: nó không thể cho bạn biết lớp (layer) nào chạy chậm. Muốn biết điều đó, bạn cần một profiler (phần cuối bài). Thứ hai, nvidia-smi nói chuyện trực tiếp với driver, nên nó bỏ qua biến <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> mà chương trình Python của bạn tuân theo. Sự lệch nhau này gây ra rất nhiều nhầm lẫn, và có hẳn một phần riêng ở dưới.</p> <h2 id="reading-nvidia-smi-field-by-field"><span class="nb-sec-num">4.3.2</span> Đọc nvidia-smi, từng trường một</h2> <p>Mở một terminal trên server và chạy lệnh này, không cần tham số:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/monitoring-gpus/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/monitoring-gpus/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/monitoring-gpus/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/gpu-server">Working on a GPU server</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.4.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Monitoring GPUs</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/monitoring-gpus/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/monitoring-gpus/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#monitoring</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.1</span><a href="#where-the-numbers-come-from">Các con số đến từ đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2</span><a href="#reading-nvidia-smi-field-by-field">Đọc nvidia-smi, từng trường một</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.1</span><a href="#the-header-line">Dòng tiêu đề</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.2</span><a href="#the-per-gpu-block">Khối thông tin của từng GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.2.3</span><a href="#the-process-table">Bảng tiến trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.3</span><a href="#gpu-util-is-not-percent-of-flops">GPU-Util không phải là “phần trăm FLOPs”</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4</span><a href="#watching-over-time">Theo dõi theo thời gian</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.4.1</span><a href="#logging-gpu-metrics-to-a-csv">Ghi số liệu GPU ra file CSV</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.5</span><a href="#who-is-using-this-gpu">Ai đang dùng GPU này?</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.6</span><a href="#cuda_visible_devices-choosing-gpus">CUDA_VISIBLE_DEVICES: chọn GPU</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7</span><a href="#memory-that-does-not-come-back">Bộ nhớ không được trả lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.1</span><a href="#pytorchs-caching-allocator">Bộ cấp phát có cache của PyTorch</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.3.7.2</span><a href="#leftover-processes">Tiến trình còn sót lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.8</span><a href="#sharing-a-server-politely">Dùng chung server một cách lịch sự</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.9</span><a href="#low-utilization-where-the-time-goes">Utilization thấp: thời gian đi đâu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.10</span><a href="#a-first-look-at-the-pytorch-profiler">Làm quen với PyTorch profiler</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.3.11</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Một giờ GPU là khoản đắt nhất trong ngân sách nghiên cứu, và một GPU có thể bận rộn mà chẳng làm được việc gì có ích. Đọc đúng nvidia-smi cho bạn biết một card có đang trống không, ai đang giữ nó, job của bạn có dùng nó hiệu quả không, và vì sao bộ nhớ không được trả lại sau khi chương trình bị crash. Chỉ vài phút theo dõi thường đủ để tìm ra mức tăng tốc 2–3 lần đang ẩn trong data loader.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> · <a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a> · <a class="wikilink" href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a></p> <h2 id="where-the-numbers-come-from"><span class="nb-sec-num">4.3.1</span> Các con số đến từ đâu</h2> <p>Mọi con số trong bài này đều đến từ <strong>driver NVIDIA</strong>. Driver giữ các bộ đếm cho từng GPU: đã cấp phát bao nhiêu bộ nhớ, kernel chạy thường xuyên đến mức nào, card đang tiêu thụ bao nhiêu điện. Một library tên là <strong>NVML</strong> (NVIDIA Management Library) đọc các bộ đếm đó, còn <code class="language-plaintext highlighter-rouge">nvidia-smi</code> (“system management interface”) là một chương trình dòng lệnh nhỏ chạy trên NVML. nvtop, gpustat, DCGM và các bảng GPU của Weights &amp; Biases đều đọc cùng những bộ đếm NVML này. Vì vậy khi đã hiểu các trường của nvidia-smi, bạn sẽ hiểu được tất cả các công cụ kia.</p> <p>Từ đó rút ra hai hệ quả. Thứ nhất, nvidia-smi biết về <strong>thiết bị và tiến trình</strong> (process), chứ không biết gì về mô hình của bạn: nó không thể cho bạn biết lớp (layer) nào chạy chậm. Muốn biết điều đó, bạn cần một profiler (phần cuối bài). Thứ hai, nvidia-smi nói chuyện trực tiếp với driver, nên nó bỏ qua biến <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> mà chương trình Python của bạn tuân theo. Sự lệch nhau này gây ra rất nhiều nhầm lẫn, và có hẳn một phần riêng ở dưới.</p> <h2 id="reading-nvidia-smi-field-by-field"><span class="nb-sec-num">4.3.2</span> Đọc nvidia-smi, từng trường một</h2> <p>Mở một terminal trên server và chạy lệnh này, không cần tham số:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi
 </code></pre></div></div> <p>Output dưới đây là ví dụ từ một server có hai card A100 80GB SXM, một card đang bận và một card rảnh (con số của bạn sẽ khác):</p> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>+-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 550.54.15              Driver Version: 550.54.15      CUDA Version: 12.4     |
 |-----------------------------------------+------------------------+----------------------+
@@ -46,7 +46,7 @@
 |=========================================================================================|
 |    0   N/A  N/A    123456      C   python                                      71224MiB |
 +-----------------------------------------------------------------------------------------+
-</code></pre></div></div> <h3 id="the-header-line"><span class="nb-sec-num">4.3.2.1</span> Dòng tiêu đề</h3> <ul> <li> <strong>Driver Version</strong> là phiên bản driver kernel NVIDIA được cài trên máy. Chỉ quản trị viên mới thay đổi được nó.</li> <li> <strong>CUDA Version</strong> <em>không phải</em> là bản CUDA bạn đang dùng. Đó là phiên bản CUDA mới nhất mà driver này chạy được. PyTorch của bạn có thể đi kèm một bản CUDA cũ hơn, và như thế không sao cả; bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a> giải thích quy tắc này.</li> </ul> <h3 id="the-per-gpu-block"><span class="nb-sec-num">4.3.2.2</span> Khối thông tin của từng GPU</h3> <p>Mỗi GPU có ba dòng. Đi từ trái sang phải, từ trên xuống dưới:</p> <ul> <li> <strong>GPU</strong> là chỉ số (0, 1, …) theo thứ tự bus PCI. <strong>Name</strong> là tên model. <strong>Bus-Id</strong> là địa chỉ PCI của card; đây là định danh duy nhất không bao giờ thay đổi, rất có ích khi các chỉ số bị đánh số lại.</li> <li> <strong>Persistence-M</strong> (persistence mode, chế độ duy trì). Bình thường, khi không có chương trình nào dùng GPU, driver sẽ giải phóng trạng thái của nó, và chương trình kế tiếp phải chờ một giây hoặc hơn để driver thiết lập lại. Khi persistence mode <strong>On</strong>, driver giữ GPU luôn ở trạng thái đã khởi tạo. Server thường bật chế độ này lúc khởi động máy (qua daemon <code class="language-plaintext highlighter-rouge">nvidia-persistenced</code>); bạn không cần đụng tới.</li> <li> <strong>Disp.A</strong> cho biết có màn hình nào được gắn vào không. Trên server thì là Off.</li> <li> <strong>Volatile Uncorr. ECC</strong> đếm số lỗi bộ nhớ <em>không sửa được</em> kể từ khi driver được nạp. Bộ nhớ ECC (error-correcting code, mã sửa lỗi) phát hiện và sửa được lỗi lật một bit; lỗi không sửa được nghĩa là dữ liệu đã bị hỏng. Card trung tâm dữ liệu (A100, H100) bật ECC; card workstation thường hiện Off hoặc N/A. Ở đây mà khác 0 là phần cứng có vấn đề: hãy báo quản trị viên và đừng tin các kết quả tính trên card đó.</li> <li> <strong>Fan</strong> là N/A trên các card trung tâm dữ liệu làm mát thụ động (quạt của server làm mát cho chúng). <strong>Temp</strong> là nhiệt độ của chip GPU. Khi card quá nóng, nó tự hạ xung nhịp để bảo vệ mình, và job của bạn chạy chậm đi mà không có thông báo lỗi nào. <code class="language-plaintext highlighter-rouge">nvidia-smi -q -d TEMPERATURE</code> in ra các ngưỡng nhiệt mà card của bạn bắt đầu giảm tốc và tự tắt.</li> <li> <strong>Perf</strong> là trạng thái hiệu năng, từ P0 (hiệu năng tối đa) đến P8 hoặc P12 (rảnh, xung nhịp thấp). GPU đang làm việc sẽ ở P0. GPU rảnh ở P8 là bình thường.</li> <li> <strong>Pwr:Usage/Cap</strong> là công suất điện đang tiêu thụ và giới hạn công suất. Đây là tín hiệu “có thật sự đang làm việc không” đáng tin hơn GPU-Util: các phép nhân ma trận dày đặc trên Tensor Core khiến card tiêu thụ gần sát giới hạn (A100 SXM là card 400 W), trong khi một GPU “dùng 100%” với các kernel nhỏ hoặc bị giới hạn bởi bộ nhớ thì tiêu thụ ít hơn nhiều.</li> <li> <strong>Memory-Usage</strong> là lượng bộ nhớ thiết bị đang dùng trên tổng số, tính bằng MiB (1 MiB = 2²⁰ byte, nên 81920 MiB = 80 GiB). Con số này tính mọi thứ mà mọi tiến trình đã giữ chỗ, kể cả cache của PyTorch (xem bên dưới), nên nó chỉ là cận trên của lượng bộ nhớ mà các tensor của bạn thực sự cần.</li> <li> <strong>GPU-Util</strong> được giải thích trong một phần riêng, vì đây là con số bị đọc sai nhiều nhất trên màn hình.</li> <li> <strong>Compute M.</strong> (compute mode, chế độ tính toán). <em>Default</em> cho phép nhiều tiến trình dùng chung GPU. <em>Exclusive_Process</em> chỉ cho phép một tiến trình mỗi lúc; một số cluster đặt chế độ này để các job không giẫm chân nhau.</li> <li> <strong>MIG M.</strong> là chế độ Multi-Instance GPU. A100 và H100 có thể được chia bằng phần cứng thành tối đa bảy GPU nhỏ hơn, tách biệt nhau, mỗi GPU có bộ nhớ và SM riêng. Nếu MIG là <em>Enabled</em>, <code class="language-plaintext highlighter-rouge">nvidia-smi -L</code> sẽ liệt kê các instance, mỗi cái có một ID bắt đầu bằng <code class="language-plaintext highlighter-rouge">MIG-</code>, và bạn chọn một instance bằng <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=MIG-...</code>. Card workstation (A5000, A6000) không hỗ trợ MIG.</li> </ul> <h3 id="the-process-table"><span class="nb-sec-num">4.3.2.3</span> Bảng tiến trình</h3> <p>Bảng ở dưới cùng liệt kê mọi tiến trình đang giữ bộ nhớ trên một GPU: chỉ số GPU, <strong>PID</strong> (mã tiến trình, xem <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a>), loại (<strong>C</strong> = compute, tức CUDA; <strong>G</strong> = đồ họa), tên chương trình và lượng bộ nhớ nó đang giữ. GI và CI là ID của các instance MIG (N/A nếu không dùng MIG). Bảng này <em>không</em> cho biết người dùng là ai. Bên trong một container, bảng này thường trống hoặc hiện PID của máy chủ host, vì container có không gian tên tiến trình (process namespace) riêng.</p> <h2 id="gpu-util-is-not-percent-of-flops"><span class="nb-sec-num">4.3.3</span> GPU-Util không phải là “phần trăm FLOPs”</h2> <p>NVIDIA định nghĩa GPU-Util là phần trăm thời gian, trong chu kỳ lấy mẫu gần nhất (từ 1/6 s đến 1 s tùy card), mà <strong>có ít nhất một kernel đang chạy</strong> trên GPU. Chỉ có vậy thôi. Nó không quan tâm kernel đó dùng bao nhiêu SM của GPU (streaming multiprocessor, các nhân của GPU; xem <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a>), cũng không quan tâm kernel đang tính toán hay đang chờ bộ nhớ.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="Ba dòng thời gian của GPU: huấn luyện tốt, bị data loader bỏ đói, và kernel rất nhỏ; GPU-Util đều báo 100 phần trăm cho trường hợp huấn luyện tốt và trường hợp kernel nhỏ"> <text class="ts" x="170" y="16">tỉ lệ SM bận trong một giây →</text> <text class="tb" x="470" y="16">nvidia-smi</text> <text class="tb" x="565" y="16">SM bận</text> <text class="tb" x="10" y="50">Huấn luyện tốt</text> <text class="ts" x="10" y="66">kernel lớn nối tiếp nhau</text> <rect class="fm" x="170" y="30" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="34.4" width="86.8" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="259.6" y="34.4" width="92.4" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="354.8" y="34.4" width="92.4" height="39.6"></rect> <line class="ax" x1="170" y1="74" x2="450" y2="74"></line> <text class="t" x="470" y="56">≈ 100%</text> <text class="t" x="565" y="56">≈ 90%</text> <text class="tb" x="10" y="122">Đói dữ liệu</text> <text class="ts" x="10" y="138">GPU chờ từng batch</text> <rect class="fm" x="170" y="102" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="268.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="366.0" y="106.4" width="28.0" height="39.6"></rect> <line class="ax" x1="170" y1="146" x2="450" y2="146"></line> <text class="t" x="470" y="128">≈ 30%</text> <text class="t" x="565" y="128">≈ 27%</text> <text class="tb" x="10" y="194">Kernel rất nhỏ</text> <text class="ts" x="10" y="210">mỗi lúc một kernel nhỏ</text> <rect class="fm" x="170" y="174" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="184.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="198.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="212.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="226.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="240.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="254.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="268.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="282.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="296.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="310.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="324.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="338.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="352.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="366.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="380.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="394.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="408.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="422.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="436.6" y="212.7" width="12.9" height="5.3"></rect> <line class="ax" x1="170" y1="218" x2="450" y2="218"></line> <text class="t" x="470" y="200">≈ 100%</text> <text class="t" x="565" y="200">≈ 12%</text> <text class="ts" x="170" y="234">0 s</text> <text class="ts" x="436" y="234">1 s</text> </svg> <figcaption>Hình 1. GPU-Util chỉ hỏi "có kernel nào đang chạy không?" trong mỗi lần lấy mẫu. Một GPU bị đói dữ liệu có những khoảng trống và con số thấp, rất dễ nhận ra. Một GPU chạy hết kernel nhỏ này đến kernel nhỏ khác thì báo 100% dù phần lớn SM của nó đang ngồi không (chiều cao phần màu xanh = tỉ lệ SM đang được dùng).</figcaption> </figure> <p>Vì vậy chỉ nên đọc GPU-Util theo một chiều:</p> <ul> <li> <strong>GPU-Util thấp là một báo động đáng tin.</strong> Nếu nó đứng ở 30%, GPU rảnh 70% thời gian, gần như luôn là do đang chờ dữ liệu hoặc chờ CPU. Đây là vấn đề hay gặp nhất và cũng dễ sửa nhất (xem phần “Utilization thấp” ở dưới).</li> <li> <strong>GPU-Util cao không chứng minh là hiệu quả.</strong> Một vòng lặp suy luận (inference) với batch size 1, một mô hình có nhiều lớp rất nhỏ, hay một kernel bị giới hạn bởi bộ nhớ đều có thể hiện 100%. Với người chỉ nhìn con số phần trăm, hàng đầu và hàng cuối của Hình 1 trông giống hệt nhau.</li> </ul> <p>Thước đo trung thực cho việc huấn luyện dùng phần cứng tốt đến đâu là <strong>MFU</strong> (model FLOPs utilization): số FLOPs mỗi giây mà mô hình của bạn cần, chia cho đỉnh của GPU. Với Transformer, huấn luyện tốn khoảng 6 FLOPs cho mỗi tham số trên mỗi token (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a>). Giả sử mô hình 1.3 tỉ tham số của bạn huấn luyện với tốc độ 12,000 token/s trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16 dày đặc):</p> \[6 \times 1.3 \times 10^{9} \times 12{,}000 = 9.36 \times 10^{13} \text{ FLOP/s} = 93.6 \text{ TFLOP/s}\] \[\text{MFU} = 93.6 / 312 = 30\%\] <p>Với lần chạy này, nvidia-smi sẽ hiện gần 100%. Một lần huấn luyện mô hình lớn được tối ưu tốt thường đạt khoảng 40–60% MFU; bài <a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a> có số liệu đỉnh của các card khác. Nằm giữa GPU-Util và MFU là hai tín hiệu dễ xem: <strong>công suất điện</strong> gần giới hạn, và <strong>xung nhịp SM</strong> ở mức boost bình thường (không bị hạ vì nhiệt hay vì giới hạn công suất).</p> <p>Nếu cluster của bạn chạy NVIDIA <strong>DCGM</strong> (Data Center GPU Manager), nó cung cấp các bộ đếm chi tiết hơn, chẳng hạn tỉ lệ SM đang hoạt động và tỉ lệ chu kỳ mà Tensor Core bận. Hãy hỏi quản trị viên xem có dashboard không; nó trả lời thẳng câu hỏi “job của mình có dùng Tensor Core không?”.</p> <h2 id="watching-over-time"><span class="nb-sec-num">4.3.4</span> Theo dõi theo thời gian</h2> <p>Một ảnh chụp đơn lẻ không nói được nhiều. Có ba cách để theo dõi liên tục:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>watch <span class="nt">-n</span> 1 nvidia-smi          <span class="c"># chạy lại nvidia-smi mỗi giây, toàn màn hình; Ctrl-C để thoát</span>
+</code></pre></div></div> <h3 id="the-header-line"><span class="nb-sec-num">4.3.2.1</span> Dòng tiêu đề</h3> <ul> <li> <strong>Driver Version</strong> là phiên bản driver kernel NVIDIA được cài trên máy. Chỉ quản trị viên mới thay đổi được nó.</li> <li> <strong>CUDA Version</strong> <em>không phải</em> là bản CUDA bạn đang dùng. Đó là phiên bản CUDA mới nhất mà driver này chạy được. PyTorch của bạn có thể đi kèm một bản CUDA cũ hơn, và như thế không sao cả; bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> giải thích quy tắc này.</li> </ul> <h3 id="the-per-gpu-block"><span class="nb-sec-num">4.3.2.2</span> Khối thông tin của từng GPU</h3> <p>Mỗi GPU có ba dòng. Đi từ trái sang phải, từ trên xuống dưới:</p> <ul> <li> <strong>GPU</strong> là chỉ số (0, 1, …) theo thứ tự bus PCI. <strong>Name</strong> là tên model. <strong>Bus-Id</strong> là địa chỉ PCI của card; đây là định danh duy nhất không bao giờ thay đổi, rất có ích khi các chỉ số bị đánh số lại.</li> <li> <strong>Persistence-M</strong> (persistence mode, chế độ duy trì). Bình thường, khi không có chương trình nào dùng GPU, driver sẽ giải phóng trạng thái của nó, và chương trình kế tiếp phải chờ một giây hoặc hơn để driver thiết lập lại. Khi persistence mode <strong>On</strong>, driver giữ GPU luôn ở trạng thái đã khởi tạo. Server thường bật chế độ này lúc khởi động máy (qua daemon <code class="language-plaintext highlighter-rouge">nvidia-persistenced</code>); bạn không cần đụng tới.</li> <li> <strong>Disp.A</strong> cho biết có màn hình nào được gắn vào không. Trên server thì là Off.</li> <li> <strong>Volatile Uncorr. ECC</strong> đếm số lỗi bộ nhớ <em>không sửa được</em> kể từ khi driver được nạp. Bộ nhớ ECC (error-correcting code, mã sửa lỗi) phát hiện và sửa được lỗi lật một bit; lỗi không sửa được nghĩa là dữ liệu đã bị hỏng. Card trung tâm dữ liệu (A100, H100) bật ECC; card workstation thường hiện Off hoặc N/A. Ở đây mà khác 0 là phần cứng có vấn đề: hãy báo quản trị viên và đừng tin các kết quả tính trên card đó.</li> <li> <strong>Fan</strong> là N/A trên các card trung tâm dữ liệu làm mát thụ động (quạt của server làm mát cho chúng). <strong>Temp</strong> là nhiệt độ của chip GPU. Khi card quá nóng, nó tự hạ xung nhịp để bảo vệ mình, và job của bạn chạy chậm đi mà không có thông báo lỗi nào. <code class="language-plaintext highlighter-rouge">nvidia-smi -q -d TEMPERATURE</code> in ra các ngưỡng nhiệt mà card của bạn bắt đầu giảm tốc và tự tắt.</li> <li> <strong>Perf</strong> là trạng thái hiệu năng, từ P0 (hiệu năng tối đa) đến P8 hoặc P12 (rảnh, xung nhịp thấp). GPU đang làm việc sẽ ở P0. GPU rảnh ở P8 là bình thường.</li> <li> <strong>Pwr:Usage/Cap</strong> là công suất điện đang tiêu thụ và giới hạn công suất. Đây là tín hiệu “có thật sự đang làm việc không” đáng tin hơn GPU-Util: các phép nhân ma trận dày đặc trên Tensor Core khiến card tiêu thụ gần sát giới hạn (A100 SXM là card 400 W), trong khi một GPU “dùng 100%” với các kernel nhỏ hoặc bị giới hạn bởi bộ nhớ thì tiêu thụ ít hơn nhiều.</li> <li> <strong>Memory-Usage</strong> là lượng bộ nhớ thiết bị đang dùng trên tổng số, tính bằng MiB (1 MiB = 2²⁰ byte, nên 81920 MiB = 80 GiB). Con số này tính mọi thứ mà mọi tiến trình đã giữ chỗ, kể cả cache của PyTorch (xem bên dưới), nên nó chỉ là cận trên của lượng bộ nhớ mà các tensor của bạn thực sự cần.</li> <li> <strong>GPU-Util</strong> được giải thích trong một phần riêng, vì đây là con số bị đọc sai nhiều nhất trên màn hình.</li> <li> <strong>Compute M.</strong> (compute mode, chế độ tính toán). <em>Default</em> cho phép nhiều tiến trình dùng chung GPU. <em>Exclusive_Process</em> chỉ cho phép một tiến trình mỗi lúc; một số cluster đặt chế độ này để các job không giẫm chân nhau.</li> <li> <strong>MIG M.</strong> là chế độ Multi-Instance GPU. A100 và H100 có thể được chia bằng phần cứng thành tối đa bảy GPU nhỏ hơn, tách biệt nhau, mỗi GPU có bộ nhớ và SM riêng. Nếu MIG là <em>Enabled</em>, <code class="language-plaintext highlighter-rouge">nvidia-smi -L</code> sẽ liệt kê các instance, mỗi cái có một ID bắt đầu bằng <code class="language-plaintext highlighter-rouge">MIG-</code>, và bạn chọn một instance bằng <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=MIG-...</code>. Card workstation (A5000, A6000) không hỗ trợ MIG.</li> </ul> <h3 id="the-process-table"><span class="nb-sec-num">4.3.2.3</span> Bảng tiến trình</h3> <p>Bảng ở dưới cùng liệt kê mọi tiến trình đang giữ bộ nhớ trên một GPU: chỉ số GPU, <strong>PID</strong> (mã tiến trình, xem <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a>), loại (<strong>C</strong> = compute, tức CUDA; <strong>G</strong> = đồ họa), tên chương trình và lượng bộ nhớ nó đang giữ. GI và CI là ID của các instance MIG (N/A nếu không dùng MIG). Bảng này <em>không</em> cho biết người dùng là ai. Bên trong một container, bảng này thường trống hoặc hiện PID của máy chủ host, vì container có không gian tên tiến trình (process namespace) riêng.</p> <h2 id="gpu-util-is-not-percent-of-flops"><span class="nb-sec-num">4.3.3</span> GPU-Util không phải là “phần trăm FLOPs”</h2> <p>NVIDIA định nghĩa GPU-Util là phần trăm thời gian, trong chu kỳ lấy mẫu gần nhất (từ 1/6 s đến 1 s tùy card), mà <strong>có ít nhất một kernel đang chạy</strong> trên GPU. Chỉ có vậy thôi. Nó không quan tâm kernel đó dùng bao nhiêu SM của GPU (streaming multiprocessor, các nhân của GPU; xem <a class="wikilink" href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a>), cũng không quan tâm kernel đang tính toán hay đang chờ bộ nhớ.</p> <figure class="nb-fig"> <svg viewbox="0 0 640 250" width="640" role="img" aria-label="Ba dòng thời gian của GPU: huấn luyện tốt, bị data loader bỏ đói, và kernel rất nhỏ; GPU-Util đều báo 100 phần trăm cho trường hợp huấn luyện tốt và trường hợp kernel nhỏ"> <text class="ts" x="170" y="16">tỉ lệ SM bận trong một giây →</text> <text class="tb" x="470" y="16">nvidia-smi</text> <text class="tb" x="565" y="16">SM bận</text> <text class="tb" x="10" y="50">Huấn luyện tốt</text> <text class="ts" x="10" y="66">kernel lớn nối tiếp nhau</text> <rect class="fm" x="170" y="30" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="34.4" width="86.8" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="259.6" y="34.4" width="92.4" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="354.8" y="34.4" width="92.4" height="39.6"></rect> <line class="ax" x1="170" y1="74" x2="450" y2="74"></line> <text class="t" x="470" y="56">≈ 100%</text> <text class="t" x="565" y="56">≈ 90%</text> <text class="tb" x="10" y="122">Đói dữ liệu</text> <text class="ts" x="10" y="138">GPU chờ từng batch</text> <rect class="fm" x="170" y="102" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="268.0" y="106.4" width="28.0" height="39.6"></rect> <rect class="f1" fill-opacity="0.7" x="366.0" y="106.4" width="28.0" height="39.6"></rect> <line class="ax" x1="170" y1="146" x2="450" y2="146"></line> <text class="t" x="470" y="128">≈ 30%</text> <text class="t" x="565" y="128">≈ 27%</text> <text class="tb" x="10" y="194">Kernel rất nhỏ</text> <text class="ts" x="10" y="210">mỗi lúc một kernel nhỏ</text> <rect class="fm" x="170" y="174" width="280" height="44"></rect> <rect class="f1" fill-opacity="0.7" x="170.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="184.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="198.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="212.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="226.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="240.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="254.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="268.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="282.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="296.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="310.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="324.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="338.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="352.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="366.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="380.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="394.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="408.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="422.6" y="212.7" width="12.9" height="5.3"></rect> <rect class="f1" fill-opacity="0.7" x="436.6" y="212.7" width="12.9" height="5.3"></rect> <line class="ax" x1="170" y1="218" x2="450" y2="218"></line> <text class="t" x="470" y="200">≈ 100%</text> <text class="t" x="565" y="200">≈ 12%</text> <text class="ts" x="170" y="234">0 s</text> <text class="ts" x="436" y="234">1 s</text> </svg> <figcaption>Hình 1. GPU-Util chỉ hỏi "có kernel nào đang chạy không?" trong mỗi lần lấy mẫu. Một GPU bị đói dữ liệu có những khoảng trống và con số thấp, rất dễ nhận ra. Một GPU chạy hết kernel nhỏ này đến kernel nhỏ khác thì báo 100% dù phần lớn SM của nó đang ngồi không (chiều cao phần màu xanh = tỉ lệ SM đang được dùng).</figcaption> </figure> <p>Vì vậy chỉ nên đọc GPU-Util theo một chiều:</p> <ul> <li> <strong>GPU-Util thấp là một báo động đáng tin.</strong> Nếu nó đứng ở 30%, GPU rảnh 70% thời gian, gần như luôn là do đang chờ dữ liệu hoặc chờ CPU. Đây là vấn đề hay gặp nhất và cũng dễ sửa nhất (xem phần “Utilization thấp” ở dưới).</li> <li> <strong>GPU-Util cao không chứng minh là hiệu quả.</strong> Một vòng lặp suy luận (inference) với batch size 1, một mô hình có nhiều lớp rất nhỏ, hay một kernel bị giới hạn bởi bộ nhớ đều có thể hiện 100%. Với người chỉ nhìn con số phần trăm, hàng đầu và hàng cuối của Hình 1 trông giống hệt nhau.</li> </ul> <p>Thước đo trung thực cho việc huấn luyện dùng phần cứng tốt đến đâu là <strong>MFU</strong> (model FLOPs utilization): số FLOPs mỗi giây mà mô hình của bạn cần, chia cho đỉnh của GPU. Với Transformer, huấn luyện tốn khoảng 6 FLOPs cho mỗi tham số trên mỗi token (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>). Giả sử mô hình 1.3 tỉ tham số của bạn huấn luyện với tốc độ 12,000 token/s trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16 dày đặc):</p> \[6 \times 1.3 \times 10^{9} \times 12{,}000 = 9.36 \times 10^{13} \text{ FLOP/s} = 93.6 \text{ TFLOP/s}\] \[\text{MFU} = 93.6 / 312 = 30\%\] <p>Với lần chạy này, nvidia-smi sẽ hiện gần 100%. Một lần huấn luyện mô hình lớn được tối ưu tốt thường đạt khoảng 40–60% MFU; bài <a class="wikilink" href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a> có số liệu đỉnh của các card khác. Nằm giữa GPU-Util và MFU là hai tín hiệu dễ xem: <strong>công suất điện</strong> gần giới hạn, và <strong>xung nhịp SM</strong> ở mức boost bình thường (không bị hạ vì nhiệt hay vì giới hạn công suất).</p> <p>Nếu cluster của bạn chạy NVIDIA <strong>DCGM</strong> (Data Center GPU Manager), nó cung cấp các bộ đếm chi tiết hơn, chẳng hạn tỉ lệ SM đang hoạt động và tỉ lệ chu kỳ mà Tensor Core bận. Hãy hỏi quản trị viên xem có dashboard không; nó trả lời thẳng câu hỏi “job của mình có dùng Tensor Core không?”.</p> <h2 id="watching-over-time"><span class="nb-sec-num">4.3.4</span> Theo dõi theo thời gian</h2> <p>Một ảnh chụp đơn lẻ không nói được nhiều. Có ba cách để theo dõi liên tục:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>watch <span class="nt">-n</span> 1 nvidia-smi          <span class="c"># chạy lại nvidia-smi mỗi giây, toàn màn hình; Ctrl-C để thoát</span>
 nvidia-smi <span class="nt">-l</span> 1                <span class="c"># vòng lặp riêng của nvidia-smi: in một bảng mới mỗi giây</span>
 nvidia-smi dmon                <span class="c"># mỗi GPU một dòng gọn mỗi giây: công suất, nhiệt độ, SM %, bộ nhớ %, xung nhịp</span>
 </code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">watch</code> là công cụ đa dụng: nó chạy lại bất kỳ lệnh nào sau mỗi <em>n</em> giây và vẽ lại màn hình, nên <code class="language-plaintext highlighter-rouge">watch -n 2 'df -h /data'</code> cũng dùng được. <code class="language-plaintext highlighter-rouge">dmon</code> (“device monitor”) là tốt nhất trong ba cách để nhận ra quy luật, vì mỗi giây là một dòng mới và bạn thấy lịch sử trôi qua trước mắt. <code class="language-plaintext highlighter-rouge">nvidia-smi pmon</code> làm việc tương tự cho từng tiến trình.</p> <p>Các công cụ dễ chịu hơn (không bắt buộc): <strong>nvtop</strong> vẽ biểu đồ trực tiếp kiểu htop về utilization và bộ nhớ của từng GPU, và liệt kê các tiến trình <em>kèm người dùng</em>; trên Ubuntu đời mới nó có trong kho phần mềm chuẩn (<code class="language-plaintext highlighter-rouge">sudo apt install nvtop</code>, hoặc nhờ quản trị viên). <strong>gpustat</strong> (<code class="language-plaintext highlighter-rouge">pip install gpustat</code>, rồi <code class="language-plaintext highlighter-rouge">gpustat -i 1</code>) in mỗi GPU một dòng có màu, kèm người dùng và bộ nhớ của từng tiến trình. Cả hai đều đọc NVML, nên hiện cùng những con số đó.</p> <h3 id="logging-gpu-metrics-to-a-csv"><span class="nb-sec-num">4.3.4.1</span> Ghi số liệu GPU ra file CSV</h3> <p>Với một lần chạy dài, bạn sẽ muốn có một log để sau này vẽ cạnh đường cong loss. <code class="language-plaintext highlighter-rouge">--query-gpu</code> chọn các trường, còn <code class="language-plaintext highlighter-rouge">--format=csv</code> làm cho output dễ đọc bằng máy:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>timestamp,index,utilization.gpu,utilization.memory,memory.used,power.draw,temperature.gpu,clocks.sm <span class="se">\</span>
@@ -67,28 +67,28 @@ ps <span class="nt">-o</span> <span class="nv">user</span><span class="o">=</spa
   | <span class="k">while </span><span class="nv">IFS</span><span class="o">=</span><span class="s1">', '</span> <span class="nb">read</span> <span class="nt">-r</span> pid mem<span class="p">;</span> <span class="k">do
       </span><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$mem</span><span class="s2"> MiB  </span><span class="si">$(</span>ps <span class="nt">-o</span> <span class="nv">user</span><span class="o">=</span>,etime<span class="o">=</span>,args<span class="o">=</span> <span class="nt">-p</span> <span class="s2">"</span><span class="nv">$pid</span><span class="s2">"</span><span class="si">)</span><span class="s2">"</span>
     <span class="k">done</span>
-</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">IFS=', '</code> bảo <code class="language-plaintext highlighter-rouge">read</code> tách mỗi dòng tại dấu phẩy và dấu cách, nên <code class="language-plaintext highlighter-rouge">pid</code> và <code class="language-plaintext highlighter-rouge">mem</code> nhận hai cột tương ứng (bài <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a> giải thích pipe và <code class="language-plaintext highlighter-rouge">while read</code>). Thêm hai cách nữa để tìm ai đang dùng GPU:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvtop                          <span class="c"># hiện thẳng cột USER</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">IFS=', '</code> bảo <code class="language-plaintext highlighter-rouge">read</code> tách mỗi dòng tại dấu phẩy và dấu cách, nên <code class="language-plaintext highlighter-rouge">pid</code> và <code class="language-plaintext highlighter-rouge">mem</code> nhận hai cột tương ứng (bài <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a> giải thích pipe và <code class="language-plaintext highlighter-rouge">while read</code>). Thêm hai cách nữa để tìm ai đang dùng GPU:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvtop                          <span class="c"># hiện thẳng cột USER</span>
 fuser <span class="nt">-v</span> /dev/nvidia<span class="k">*</span>          <span class="c"># mọi tiến trình đang mở một file thiết bị GPU</span>
 </code></pre></div></div> <p>Mọi chương trình CUDA đều mở các file thiết bị <code class="language-plaintext highlighter-rouge">/dev/nvidia0</code>, <code class="language-plaintext highlighter-rouge">/dev/nvidia1</code>, … và <code class="language-plaintext highlighter-rouge">/dev/nvidiactl</code>. <code class="language-plaintext highlighter-rouge">fuser -v</code> liệt kê ai đang giữ chúng, nhờ vậy bắt được cả những tiến trình mà nvidia-smi không hiện (ví dụ từ một container). Nếu không có quyền root, cách này chỉ cho bạn thấy tiến trình của chính mình, vì các file đang mở của người dùng khác là riêng tư.</p> <h2 id="cuda_visible_devices-choosing-gpus"><span class="nb-sec-num">4.3.6</span> CUDA_VISIBLE_DEVICES: chọn GPU</h2> <p>Mặc định, một chương trình CUDA thấy mọi GPU trên máy, và PyTorch đặt tensor của bạn lên GPU 0 nếu không được bảo khác. Trên server dùng chung, GPU 0 thường là của người khác. Biến môi trường <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> giới hạn những GPU mà CUDA runtime cho tiến trình của bạn nhìn thấy:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>2 python train.py          <span class="c"># chỉ nhìn thấy GPU vật lý số 2</span>
 <span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>2,3 torchrun <span class="nt">--nproc_per_node</span><span class="o">=</span>2 train.py
 <span class="nb">export </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span>1                   <span class="c"># áp dụng cho mọi lệnh sau đó trong shell này</span>
 <span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span> python eval.py            <span class="c"># để trống: không có GPU nào (buộc chạy trên CPU)</span>
-</code></pre></div></div> <p>(Biến môi trường là một thiết lập dạng tên=giá trị mà một tiến trình truyền lại cho các chương trình nó khởi động; bài <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> có nói về chúng.) Bốn điều sau về biến này sẽ tiết kiệm cho bạn hàng giờ:</p> <ol> <li> <strong>Các GPU nhìn thấy được đánh số lại từ 0.</strong> Với <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2,3</code>, <code class="language-plaintext highlighter-rouge">cuda:0</code> trong chương trình của bạn là GPU vật lý 2 và <code class="language-plaintext highlighter-rouge">cuda:1</code> là GPU vật lý 3. Code nào viết cứng <code class="language-plaintext highlighter-rouge">cuda:2</code> giờ sẽ báo lỗi “invalid device ordinal”. Hãy viết <code class="language-plaintext highlighter-rouge">cuda</code> hoặc <code class="language-plaintext highlighter-rouge">cuda:0</code> và chọn GPU từ bên ngoài.</li> <li> <strong>nvidia-smi bỏ qua biến này.</strong> nvidia-smi luôn hiện chỉ số vật lý. Tiến trình của bạn chạy trên “cuda:0” sẽ hiện dưới GPU 2.</li> <li> <strong>Thứ tự mặc định có thể không khớp với nvidia-smi.</strong> Mặc định CUDA đánh số GPU nhanh nhất trước, còn nvidia-smi đánh số theo thứ tự bus PCI. Trên server có nhiều loại card khác nhau, hai cách đánh số có thể lệch nhau. Đặt <code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code> (chẳng hạn trong <code class="language-plaintext highlighter-rouge">~/.bashrc</code>) để cả hai dùng chung một cách đánh số.</li> <li> <strong>Phải đặt biến trước khi CUDA khởi động.</strong> Gán <code class="language-plaintext highlighter-rouge">os.environ["CUDA_VISIBLE_DEVICES"]</code> bên trong Python chỉ có tác dụng nếu làm trước lần gọi CUDA đầu tiên (trước khi bất cứ thứ gì đụng tới <code class="language-plaintext highlighter-rouge">torch.cuda</code>). Đặt nó trên dòng lệnh thì an toàn hơn.</li> </ol> <p>Một thói quen nhỏ giúp tự động chọn GPU trống nhất:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">gpu</span><span class="o">=</span><span class="si">$(</span>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>index,memory.used <span class="nt">--format</span><span class="o">=</span>csv,noheader,nounits <span class="se">\</span>
+</code></pre></div></div> <p>(Biến môi trường là một thiết lập dạng tên=giá trị mà một tiến trình truyền lại cho các chương trình nó khởi động; bài <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> có nói về chúng.) Bốn điều sau về biến này sẽ tiết kiệm cho bạn hàng giờ:</p> <ol> <li> <strong>Các GPU nhìn thấy được đánh số lại từ 0.</strong> Với <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2,3</code>, <code class="language-plaintext highlighter-rouge">cuda:0</code> trong chương trình của bạn là GPU vật lý 2 và <code class="language-plaintext highlighter-rouge">cuda:1</code> là GPU vật lý 3. Code nào viết cứng <code class="language-plaintext highlighter-rouge">cuda:2</code> giờ sẽ báo lỗi “invalid device ordinal”. Hãy viết <code class="language-plaintext highlighter-rouge">cuda</code> hoặc <code class="language-plaintext highlighter-rouge">cuda:0</code> và chọn GPU từ bên ngoài.</li> <li> <strong>nvidia-smi bỏ qua biến này.</strong> nvidia-smi luôn hiện chỉ số vật lý. Tiến trình của bạn chạy trên “cuda:0” sẽ hiện dưới GPU 2.</li> <li> <strong>Thứ tự mặc định có thể không khớp với nvidia-smi.</strong> Mặc định CUDA đánh số GPU nhanh nhất trước, còn nvidia-smi đánh số theo thứ tự bus PCI. Trên server có nhiều loại card khác nhau, hai cách đánh số có thể lệch nhau. Đặt <code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code> (chẳng hạn trong <code class="language-plaintext highlighter-rouge">~/.bashrc</code>) để cả hai dùng chung một cách đánh số.</li> <li> <strong>Phải đặt biến trước khi CUDA khởi động.</strong> Gán <code class="language-plaintext highlighter-rouge">os.environ["CUDA_VISIBLE_DEVICES"]</code> bên trong Python chỉ có tác dụng nếu làm trước lần gọi CUDA đầu tiên (trước khi bất cứ thứ gì đụng tới <code class="language-plaintext highlighter-rouge">torch.cuda</code>). Đặt nó trên dòng lệnh thì an toàn hơn.</li> </ol> <p>Một thói quen nhỏ giúp tự động chọn GPU trống nhất:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">gpu</span><span class="o">=</span><span class="si">$(</span>nvidia-smi <span class="nt">--query-gpu</span><span class="o">=</span>index,memory.used <span class="nt">--format</span><span class="o">=</span>csv,noheader,nounits <span class="se">\</span>
       | <span class="nb">sort</span> <span class="nt">-t</span>, <span class="nt">-k2</span> <span class="nt">-n</span> | <span class="nb">head</span> <span class="nt">-n</span> 1 | <span class="nb">cut</span> <span class="nt">-d</span>, <span class="nt">-f1</span><span class="si">)</span>
 <span class="nb">echo</span> <span class="s2">"using GPU </span><span class="nv">$gpu</span><span class="s2">"</span>
 <span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="nv">$gpu</span> python train.py
-</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">sort -t, -k2 -n</code> sắp xếp các dòng theo giá trị số của trường thứ hai (tách bằng dấu phẩy, tức bộ nhớ đang dùng), <code class="language-plaintext highlighter-rouge">head -n 1</code> giữ lại GPU dùng ít nhất, và <code class="language-plaintext highlighter-rouge">cut -d, -f1</code> lấy chỉ số của nó. Trên cluster có bộ lập lịch thì bạn không bao giờ làm việc này: Slurm tự đặt <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> thành các GPU nó đã cấp cho job của bạn (<a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a>).</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Hiển thị các GPU và các tiến trình đang chạy trên chúng.","hint":"nvidia-smi","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi\\s*$"},{"type":"output_contains","text":"48213"}]},{"prompt":"GPU 1 đang bận. Hãy tìm xem ai là chủ tiến trình trên đó và nó đã chạy bao lâu.","hint":"ps -o user,pid,etime,cmd -p 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b"},{"type":"output_contains","text":"bob"}]},{"prompt":"In chỉ số, bộ nhớ đang dùng và utilization của mọi GPU dưới dạng CSV.","hint":"nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv","check":[{"type":"command_matches","regex":"--query-gpu=\\S*memory\\.used"},{"type":"command_matches","regex":"--query-gpu=\\S*utilization\\.gpu"},{"type":"command_matches","regex":"--format=csv"}]},{"prompt":"Chỉ cho các chương trình bạn chạy từ shell này nhìn thấy GPU đang trống.","hint":"export CUDA_VISIBLE_DEVICES=0","check":{"type":"env","name":"CUDA_VISIBLE_DEVICES","value":"0"}},{"prompt":"Kiểm tra bằng PyTorch xem giờ nó thấy bao nhiêu GPU, và là GPU nào.","hint":"python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\"","check":[{"type":"command_matches","regex":"^\\s*python3?\\s+-c"},{"type":"output_contains","text":"1 NVIDIA"}]},{"prompt":"Thử dừng tiến trình trên GPU 1.","hint":"kill 48213","check":[{"type":"command_matches","regex":"^\\s*kill\\b.*48213"},{"type":"output_contains","text":"Operation not permitted"}]}]}'></div> <figcaption>Thử xem: một server dùng chung mô phỏng có hai GPU, một GPU đang bị người dùng khác chiếm. Theo dõi nó bằng nvidia-smi, gpustat hoặc watch -n 1 nvidia-smi (Ctrl-C để dừng), rồi chọn GPU trống cho việc của bạn.</figcaption> </figure> <h2 id="memory-that-does-not-come-back"><span class="nb-sec-num">4.3.7</span> Bộ nhớ không được trả lại</h2> <h3 id="pytorchs-caching-allocator"><span class="nb-sec-num">4.3.7.1</span> Bộ cấp phát có cache của PyTorch</h3> <p>Xin driver cấp bộ nhớ GPU (<code class="language-plaintext highlighter-rouge">cudaMalloc</code>) là thao tác chậm và có thể buộc GPU phải đồng bộ. Vì vậy PyTorch giữ lại bộ nhớ đã dùng trong một <strong>cache</strong>: khi một tensor được giải phóng, khối bộ nhớ của nó vẫn được tiến trình của bạn giữ chỗ, và được dùng lại cho tensor tiếp theo có kích thước tương tự. Đó là lý do nvidia-smi cho thấy tiến trình của bạn giữ, chẳng hạn, 60 GB trong khi các tensor đang sống chỉ cần 35 GB. Ngoài ra, mỗi tiến trình còn tốn một phần cố định cho <strong>CUDA context</strong> (trạng thái driver dành cho tiến trình đó, cộng với các kernel đã nạp), thường vài trăm MB trên mỗi GPU mà nó đụng tới.</p> <p>PyTorch cho bạn biết con số thật được chia ra sao:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">sort -t, -k2 -n</code> sắp xếp các dòng theo giá trị số của trường thứ hai (tách bằng dấu phẩy, tức bộ nhớ đang dùng), <code class="language-plaintext highlighter-rouge">head -n 1</code> giữ lại GPU dùng ít nhất, và <code class="language-plaintext highlighter-rouge">cut -d, -f1</code> lấy chỉ số của nó. Trên cluster có bộ lập lịch thì bạn không bao giờ làm việc này: Slurm tự đặt <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code> thành các GPU nó đã cấp cho job của bạn (<a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>).</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Hiển thị các GPU và các tiến trình đang chạy trên chúng.","hint":"nvidia-smi","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi\\s*$"},{"type":"output_contains","text":"48213"}]},{"prompt":"GPU 1 đang bận. Hãy tìm xem ai là chủ tiến trình trên đó và nó đã chạy bao lâu.","hint":"ps -o user,pid,etime,cmd -p 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b"},{"type":"output_contains","text":"bob"}]},{"prompt":"In chỉ số, bộ nhớ đang dùng và utilization của mọi GPU dưới dạng CSV.","hint":"nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv","check":[{"type":"command_matches","regex":"--query-gpu=\\S*memory\\.used"},{"type":"command_matches","regex":"--query-gpu=\\S*utilization\\.gpu"},{"type":"command_matches","regex":"--format=csv"}]},{"prompt":"Chỉ cho các chương trình bạn chạy từ shell này nhìn thấy GPU đang trống.","hint":"export CUDA_VISIBLE_DEVICES=0","check":{"type":"env","name":"CUDA_VISIBLE_DEVICES","value":"0"}},{"prompt":"Kiểm tra bằng PyTorch xem giờ nó thấy bao nhiêu GPU, và là GPU nào.","hint":"python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\"","check":[{"type":"command_matches","regex":"^\\s*python3?\\s+-c"},{"type":"output_contains","text":"1 NVIDIA"}]},{"prompt":"Thử dừng tiến trình trên GPU 1.","hint":"kill 48213","check":[{"type":"command_matches","regex":"^\\s*kill\\b.*48213"},{"type":"output_contains","text":"Operation not permitted"}]}]}'></div> <figcaption>Thử xem: một server dùng chung mô phỏng có hai GPU, một GPU đang bị người dùng khác chiếm. Theo dõi nó bằng nvidia-smi, gpustat hoặc watch -n 1 nvidia-smi (Ctrl-C để dừng), rồi chọn GPU trống cho việc của bạn.</figcaption> </figure> <h2 id="memory-that-does-not-come-back"><span class="nb-sec-num">4.3.7</span> Bộ nhớ không được trả lại</h2> <h3 id="pytorchs-caching-allocator"><span class="nb-sec-num">4.3.7.1</span> Bộ cấp phát có cache của PyTorch</h3> <p>Xin driver cấp bộ nhớ GPU (<code class="language-plaintext highlighter-rouge">cudaMalloc</code>) là thao tác chậm và có thể buộc GPU phải đồng bộ. Vì vậy PyTorch giữ lại bộ nhớ đã dùng trong một <strong>cache</strong>: khi một tensor được giải phóng, khối bộ nhớ của nó vẫn được tiến trình của bạn giữ chỗ, và được dùng lại cho tensor tiếp theo có kích thước tương tự. Đó là lý do nvidia-smi cho thấy tiến trình của bạn giữ, chẳng hạn, 60 GB trong khi các tensor đang sống chỉ cần 35 GB. Ngoài ra, mỗi tiến trình còn tốn một phần cố định cho <strong>CUDA context</strong> (trạng thái driver dành cho tiến trình đó, cộng với các kernel đã nạp), thường vài trăm MB trên mỗi GPU mà nó đụng tới.</p> <p>PyTorch cho bạn biết con số thật được chia ra sao:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">torch</span>
 <span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_allocated</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB in live tensors</span><span class="sh">"</span><span class="p">)</span>
 <span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_reserved</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB reserved by the cache (what nvidia-smi sees, minus the context)</span><span class="sh">"</span><span class="p">)</span>
 <span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">max_memory_allocated</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">,</span> <span class="sh">"</span><span class="s">GiB peak of live tensors so far</span><span class="sh">"</span><span class="p">)</span>
 <span class="nf">print</span><span class="p">(</span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">memory_summary</span><span class="p">())</span>   <span class="c1"># một bảng dài: cấp phát, cache, phân mảnh
 </span><span class="n">torch</span><span class="p">.</span><span class="n">cuda</span><span class="p">.</span><span class="nf">empty_cache</span><span class="p">()</span>             <span class="c1"># trả các khối trong cache không dùng đến về cho driver
-</span></code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">empty_cache()</code> chỉ giải phóng các khối không có tensor nào dùng. Nó không giải phóng các tensor bạn vẫn đang tham chiếu tới, và nó làm các lần cấp phát sau chậm hơn, nên đừng gọi nó trong vòng lặp huấn luyện. Công dụng thật của nó là trong Jupyter notebook: sau <code class="language-plaintext highlighter-rouge">del model</code> và <code class="language-plaintext highlighter-rouge">import gc; gc.collect()</code>, nó trả bộ nhớ lại để tiến trình khác dùng được. Một Jupyter kernel đã đụng tới CUDA sẽ giữ context và cache của nó cho đến khi bạn khởi động lại kernel. Đây là cách phổ biến nhất để “đánh mất” một GPU trên server dùng chung.</p> <p>Khi gặp lỗi <code class="language-plaintext highlighter-rouge">CUDA out of memory</code>, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu và bao nhiêu là <em>đã giữ chỗ nhưng chưa cấp phát</em>. Nếu phần đã giữ chỗ nhưng chưa cấp phát lớn, bộ nhớ đang bị phân mảnh thành các khối sai kích thước; đặt <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> trước khi chạy thường giúp được. Nếu không thì bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a>, <a class="wikilink" href="/vi/notebooks/systems/scaling/activation-checkpointing/">Activation checkpointing</a>, hoặc chia nhỏ (sharding) với <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO và FSDP</a>.</p> <h3 id="leftover-processes"><span class="nb-sec-num">4.3.7.2</span> Tiến trình còn sót lại</h3> <p>Bạn nhấn Ctrl-C với một job nhiều GPU, terminal đã trả lại dấu nhắc, nhưng nvidia-smi vẫn cho thấy bộ nhớ đang bị dùng. Thường là vẫn còn vài <strong>tiến trình con đang chạy</strong>: một rank của job <code class="language-plaintext highlighter-rouge">torchrun</code> không nhận được tín hiệu, hoặc một tiến trình bị kẹt khi chờ một phép collective. Hãy tìm và dừng chúng:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv,noheader   <span class="c"># những PID nào vẫn giữ bộ nhớ</span>
+</span></code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">empty_cache()</code> chỉ giải phóng các khối không có tensor nào dùng. Nó không giải phóng các tensor bạn vẫn đang tham chiếu tới, và nó làm các lần cấp phát sau chậm hơn, nên đừng gọi nó trong vòng lặp huấn luyện. Công dụng thật của nó là trong Jupyter notebook: sau <code class="language-plaintext highlighter-rouge">del model</code> và <code class="language-plaintext highlighter-rouge">import gc; gc.collect()</code>, nó trả bộ nhớ lại để tiến trình khác dùng được. Một Jupyter kernel đã đụng tới CUDA sẽ giữ context và cache của nó cho đến khi bạn khởi động lại kernel. Đây là cách phổ biến nhất để “đánh mất” một GPU trên server dùng chung.</p> <p>Khi gặp lỗi <code class="language-plaintext highlighter-rouge">CUDA out of memory</code>, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu và bao nhiêu là <em>đã giữ chỗ nhưng chưa cấp phát</em>. Nếu phần đã giữ chỗ nhưng chưa cấp phát lớn, bộ nhớ đang bị phân mảnh thành các khối sai kích thước; đặt <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> trước khi chạy thường giúp được. Nếu không thì bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, <a class="wikilink" href="/vi/notebooks/systems/scaling/activation-checkpointing/">Activation Checkpointing</a>, hoặc chia nhỏ (sharding) với <a class="wikilink" href="/vi/notebooks/systems/scaling/zero-fsdp/">ZeRO and FSDP</a>.</p> <h3 id="leftover-processes"><span class="nb-sec-num">4.3.7.2</span> Tiến trình còn sót lại</h3> <p>Bạn nhấn Ctrl-C với một job nhiều GPU, terminal đã trả lại dấu nhắc, nhưng nvidia-smi vẫn cho thấy bộ nhớ đang bị dùng. Thường là vẫn còn vài <strong>tiến trình con đang chạy</strong>: một rank của job <code class="language-plaintext highlighter-rouge">torchrun</code> không nhận được tín hiệu, hoặc một tiến trình bị kẹt khi chờ một phép collective. Hãy tìm và dừng chúng:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>nvidia-smi <span class="nt">--query-compute-apps</span><span class="o">=</span>pid,used_memory <span class="nt">--format</span><span class="o">=</span>csv,noheader   <span class="c"># những PID nào vẫn giữ bộ nhớ</span>
 ps <span class="nt">-o</span> pid,ppid,stat,etime,args <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span> | <span class="nb">grep</span> <span class="nt">-i</span> python             <span class="c"># các tiến trình python của bạn, kèm PID cha và trạng thái</span>
 <span class="nb">kill </span>123456                    <span class="c"># SIGTERM: yêu cầu lịch sự, cho tiến trình dọn dẹp</span>
 <span class="nb">kill</span> <span class="nt">-9</span> 123456                 <span class="c"># SIGKILL: chỉ dùng khi nó lờ SIGTERM; không dọn dẹp được</span>
 pkill <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span> <span class="nt">-f</span> train.py   <span class="c"># mọi tiến trình của bạn có dòng lệnh chứa train.py</span>
-</code></pre></div></div> <p>Hãy kiểm tra mẫu của <code class="language-plaintext highlighter-rouge">pkill</code> bằng <code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code> trước: <code class="language-plaintext highlighter-rouge">-f</code> khớp ở bất kỳ đâu trong dòng lệnh, nên một mẫu ngắn có thể khớp nhiều hơn bạn muốn. Đừng bao giờ <code class="language-plaintext highlighter-rouge">kill</code> tiến trình của người khác, kể cả khi bạn có quyền; hãy nhắn cho họ hoặc cho quản trị viên. Bài <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a> giải thích về tín hiệu (signal) và cột <code class="language-plaintext highlighter-rouge">stat</code>.</p> <p>Một <strong>zombie</strong> thực sự (trạng thái <code class="language-plaintext highlighter-rouge">Z</code> trong <code class="language-plaintext highlighter-rouge">ps</code>) đã kết thúc và đã trả bộ nhớ GPU; chỉ còn lại mục của nó trong bảng tiến trình, chờ tiến trình cha đọc mã thoát. Nếu bộ nhớ vẫn bị giữ mà không có tiến trình nào được liệt kê ở đâu cả, thủ phạm thường là một tiến trình trong container khác, hoặc một tiến trình bị kẹt trong kernel hệ điều hành (trạng thái <code class="language-plaintext highlighter-rouge">D</code>). Biện pháp cuối cùng là <code class="language-plaintext highlighter-rouge">nvidia-smi --gpu-reset -i 2</code> (chỉ root, và chỉ khi không có gì đang dùng GPU đó) hoặc khởi động lại máy: đó là việc của quản trị viên.</p> <h2 id="sharing-a-server-politely"><span class="nb-sec-num">4.3.8</span> Dùng chung server một cách lịch sự</h2> <p>Một server GPU dùng chung vận hành dựa trên lòng tin. Vài thói quen sau giúp nó chạy ổn:</p> <ul> <li> <strong>Nhìn trước khi chạy</strong>: xem nvidia-smi hoặc nvtop, rồi chọn GPU đang trống và cố định chúng bằng <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code>. Đừng bao giờ mặc định chạy trên “tất cả GPU”.</li> <li> <strong>Chỉ lấy những gì mình dùng.</strong> Mặc định JAX giữ trước 75% bộ nhớ của mỗi GPU nhìn thấy được (đặt <code class="language-plaintext highlighter-rouge">XLA_PYTHON_CLIENT_PREALLOCATE=false</code> để tắt), còn TensorFlow mặc định chiếm gần hết, nên chỉ một phép thử nhỏ cũng có thể khóa cả một card. Trong PyTorch, <code class="language-plaintext highlighter-rouge">torch.cuda.set_per_process_memory_fraction(0.5)</code> giới hạn phần của bạn nếu buộc phải chạy chung card với người khác.</li> <li> <strong>Xong việc thì trả lại.</strong> Tắt các Jupyter kernel đang rảnh; đừng để một phiên tương tác giữ GPU qua đêm.</li> <li> <strong>Để ý cả CPU và ổ đĩa.</strong> Bốn job, mỗi job một data loader 32 worker, sẽ làm CPU của mọi người bị đói; dùng <code class="language-plaintext highlighter-rouge">nice</code> cho các bước tiền xử lý nặng CPU; đừng để tập dữ liệu trong <code class="language-plaintext highlighter-rouge">/tmp</code> hay trên ổ home dùng chung, trừ khi đó là chỗ mọi người đã thống nhất.</li> <li> <strong>Theo quy định của nơi bạn làm việc</strong>: một bảng đăng ký, một kênh chat, hoặc một bộ lập lịch. Nếu cluster dùng Slurm, đừng bao giờ chạy job trên các node mà không thông qua nó.</li> </ul> <h2 id="low-utilization-where-the-time-goes"><span class="nb-sec-num">4.3.9</span> Utilization thấp: thời gian đi đâu</h2> <p>GPU-Util thấp, hoặc nhảy qua lại giữa 0% và 100%? GPU đang phải chờ. Có ba nghi phạm thường gặp, và một thí nghiệm có thể tách chúng ra: đo riêng thời gian cho <strong>dữ liệu</strong> và cho <strong>tính toán</strong> ở mỗi bước.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">time</span><span class="p">,</span> <span class="n">torch</span>
+</code></pre></div></div> <p>Hãy kiểm tra mẫu của <code class="language-plaintext highlighter-rouge">pkill</code> bằng <code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code> trước: <code class="language-plaintext highlighter-rouge">-f</code> khớp ở bất kỳ đâu trong dòng lệnh, nên một mẫu ngắn có thể khớp nhiều hơn bạn muốn. Đừng bao giờ <code class="language-plaintext highlighter-rouge">kill</code> tiến trình của người khác, kể cả khi bạn có quyền; hãy nhắn cho họ hoặc cho quản trị viên. Bài <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a> giải thích về tín hiệu (signal) và cột <code class="language-plaintext highlighter-rouge">stat</code>.</p> <p>Một <strong>zombie</strong> thực sự (trạng thái <code class="language-plaintext highlighter-rouge">Z</code> trong <code class="language-plaintext highlighter-rouge">ps</code>) đã kết thúc và đã trả bộ nhớ GPU; chỉ còn lại mục của nó trong bảng tiến trình, chờ tiến trình cha đọc mã thoát. Nếu bộ nhớ vẫn bị giữ mà không có tiến trình nào được liệt kê ở đâu cả, thủ phạm thường là một tiến trình trong container khác, hoặc một tiến trình bị kẹt trong kernel hệ điều hành (trạng thái <code class="language-plaintext highlighter-rouge">D</code>). Biện pháp cuối cùng là <code class="language-plaintext highlighter-rouge">nvidia-smi --gpu-reset -i 2</code> (chỉ root, và chỉ khi không có gì đang dùng GPU đó) hoặc khởi động lại máy: đó là việc của quản trị viên.</p> <h2 id="sharing-a-server-politely"><span class="nb-sec-num">4.3.8</span> Dùng chung server một cách lịch sự</h2> <p>Một server GPU dùng chung vận hành dựa trên lòng tin. Vài thói quen sau giúp nó chạy ổn:</p> <ul> <li> <strong>Nhìn trước khi chạy</strong>: xem nvidia-smi hoặc nvtop, rồi chọn GPU đang trống và cố định chúng bằng <code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES</code>. Đừng bao giờ mặc định chạy trên “tất cả GPU”.</li> <li> <strong>Chỉ lấy những gì mình dùng.</strong> Mặc định JAX giữ trước 75% bộ nhớ của mỗi GPU nhìn thấy được (đặt <code class="language-plaintext highlighter-rouge">XLA_PYTHON_CLIENT_PREALLOCATE=false</code> để tắt), còn TensorFlow mặc định chiếm gần hết, nên chỉ một phép thử nhỏ cũng có thể khóa cả một card. Trong PyTorch, <code class="language-plaintext highlighter-rouge">torch.cuda.set_per_process_memory_fraction(0.5)</code> giới hạn phần của bạn nếu buộc phải chạy chung card với người khác.</li> <li> <strong>Xong việc thì trả lại.</strong> Tắt các Jupyter kernel đang rảnh; đừng để một phiên tương tác giữ GPU qua đêm.</li> <li> <strong>Để ý cả CPU và ổ đĩa.</strong> Bốn job, mỗi job một data loader 32 worker, sẽ làm CPU của mọi người bị đói; dùng <code class="language-plaintext highlighter-rouge">nice</code> cho các bước tiền xử lý nặng CPU; đừng để tập dữ liệu trong <code class="language-plaintext highlighter-rouge">/tmp</code> hay trên ổ home dùng chung, trừ khi đó là chỗ mọi người đã thống nhất.</li> <li> <strong>Theo quy định của nơi bạn làm việc</strong>: một bảng đăng ký, một kênh chat, hoặc một bộ lập lịch. Nếu cluster dùng Slurm, đừng bao giờ chạy job trên các node mà không thông qua nó.</li> </ul> <h2 id="low-utilization-where-the-time-goes"><span class="nb-sec-num">4.3.9</span> Utilization thấp: thời gian đi đâu</h2> <p>GPU-Util thấp, hoặc nhảy qua lại giữa 0% và 100%? GPU đang phải chờ. Có ba nghi phạm thường gặp, và một thí nghiệm có thể tách chúng ra: đo riêng thời gian cho <strong>dữ liệu</strong> và cho <strong>tính toán</strong> ở mỗi bước.</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">time</span><span class="p">,</span> <span class="n">torch</span>
 
 <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="nf">perf_counter</span><span class="p">()</span>
 <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="ow">in</span> <span class="nf">enumerate</span><span class="p">(</span><span class="n">loader</span><span class="p">):</span>
@@ -107,7 +107,7 @@ pkill <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER
 </span>    <span class="n">persistent_workers</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>  <span class="c1"># giữ worker sống giữa các epoch thay vì khởi động lại
 </span>    <span class="n">prefetch_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>        <span class="c1"># số batch mỗi worker chuẩn bị trước (cần num_workers &gt; 0)
 </span><span class="p">)</span>
-</code></pre></div></div> <ul> <li> <strong>Giới hạn bởi CPU</strong>: tăng <code class="language-plaintext highlighter-rouge">num_workers</code> (tới số nhân bạn được phép dùng; <code class="language-plaintext highlighter-rouge">nproc</code> in ra con số này), dùng augmentation rẻ hơn, giải mã ở độ phân giải thấp hơn, chuyển augmentation lên GPU, hoặc tiền xử lý một lần rồi lưu kết quả (ví dụ ảnh đã đổi kích thước, đặc trưng (feature) đã trích sẵn, hoặc các tile của một ảnh whole-slide thay vì lần nào cũng đọc cả slide).</li> <li> <strong>Giới hạn bởi I/O</strong>: nhiều file nhỏ trên hệ thống file mạng thì chậm; hãy gói chúng thành một vài file lớn (các shard tar của WebDataset, HDF5, LMDB), hoặc chép tập dữ liệu vào SSD cục bộ của node khi job bắt đầu.</li> <li> <strong>Chi phí sao chép</strong>: <code class="language-plaintext highlighter-rouge">pin_memory=True</code> cùng với <code class="language-plaintext highlighter-rouge">.cuda(non_blocking=True)</code> cho phép việc chép từ host sang thiết bị chạy chồng lên việc tính toán (bài <a class="wikilink" href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe và các kết nối giữa GPU</a> giải thích vì sao pinned memory nhanh hơn).</li> <li> <strong>Kernel nhỏ</strong> (GPU-Util cao nhưng vẫn chậm): batch lớn hơn, <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a>, <code class="language-plaintext highlighter-rouge">torch.compile</code> và CUDA graphs (<a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernel và trình biên dịch</a>).</li> </ul> <h2 id="a-first-look-at-the-pytorch-profiler"><span class="nb-sec-num">4.3.10</span> Làm quen với PyTorch profiler</h2> <p>Khi cách đo thời gian đơn giản chưa đủ, <strong>PyTorch profiler</strong> ghi lại mọi toán tử (operator) trên CPU và mọi kernel trên GPU trong vài bước:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">torch.profiler</span> <span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
+</code></pre></div></div> <ul> <li> <strong>Giới hạn bởi CPU</strong>: tăng <code class="language-plaintext highlighter-rouge">num_workers</code> (tới số nhân bạn được phép dùng; <code class="language-plaintext highlighter-rouge">nproc</code> in ra con số này), dùng augmentation rẻ hơn, giải mã ở độ phân giải thấp hơn, chuyển augmentation lên GPU, hoặc tiền xử lý một lần rồi lưu kết quả (ví dụ ảnh đã đổi kích thước, đặc trưng (feature) đã trích sẵn, hoặc các tile của một ảnh whole-slide thay vì lần nào cũng đọc cả slide).</li> <li> <strong>Giới hạn bởi I/O</strong>: nhiều file nhỏ trên hệ thống file mạng thì chậm; hãy gói chúng thành một vài file lớn (các shard tar của WebDataset, HDF5, LMDB), hoặc chép tập dữ liệu vào SSD cục bộ của node khi job bắt đầu.</li> <li> <strong>Chi phí sao chép</strong>: <code class="language-plaintext highlighter-rouge">pin_memory=True</code> cùng với <code class="language-plaintext highlighter-rouge">.cuda(non_blocking=True)</code> cho phép việc chép từ host sang thiết bị chạy chồng lên việc tính toán (bài <a class="wikilink" href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a> giải thích vì sao pinned memory nhanh hơn).</li> <li> <strong>Kernel nhỏ</strong> (GPU-Util cao nhưng vẫn chậm): batch lớn hơn, <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a>, <code class="language-plaintext highlighter-rouge">torch.compile</code> và CUDA graphs (<a class="wikilink" href="/vi/notebooks/systems/hardware/kernels-compilers/">Kernels and Compilers</a>).</li> </ul> <h2 id="a-first-look-at-the-pytorch-profiler"><span class="nb-sec-num">4.3.10</span> Làm quen với PyTorch profiler</h2> <p>Khi cách đo thời gian đơn giản chưa đủ, <strong>PyTorch profiler</strong> ghi lại mọi toán tử (operator) trên CPU và mọi kernel trên GPU trong vài bước:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="n">torch.profiler</span> <span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
 
 <span class="k">with</span> <span class="nf">profile</span><span class="p">(</span>
     <span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="p">.</span><span class="n">CPU</span><span class="p">,</span> <span class="n">ProfilerActivity</span><span class="p">.</span><span class="n">CUDA</span><span class="p">],</span>
@@ -121,7 +121,7 @@ pkill <span class="nt">-u</span> <span class="s2">"</span><span class="nv">$USER
             <span class="k">break</span>
 
 <span class="nf">print</span><span class="p">(</span><span class="n">prof</span><span class="p">.</span><span class="nf">key_averages</span><span class="p">().</span><span class="nf">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="sh">"</span><span class="s">cuda_time_total</span><span class="sh">"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
-</code></pre></div></div> <p>Bảng này liệt kê các toán tử tốn nhiều thời gian GPU nhất: trong một Transformer khỏe mạnh, các hàng đầu là phép nhân ma trận (<code class="language-plaintext highlighter-rouge">aten::mm</code>, <code class="language-plaintext highlighter-rouge">aten::addmm</code>, <code class="language-plaintext highlighter-rouge">aten::bmm</code>) và attention. File <code class="language-plaintext highlighter-rouge">trace.json</code> là một dòng thời gian (timeline): chép nó về laptop (<code class="language-plaintext highlighter-rouge">scp</code> hoặc <code class="language-plaintext highlighter-rouge">rsync</code>, <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a>) rồi mở ở ui.perfetto.dev hoặc <code class="language-plaintext highlighter-rouge">chrome://tracing</code>. Hãy tìm ba thứ:</p> <ul> <li> <strong>Khoảng trống trên hàng GPU</strong>: GPU đang rảnh. Nếu trong khoảng trống đó hàng CPU hiện <code class="language-plaintext highlighter-rouge">enumerate(DataLoader)...__next__</code>, thủ phạm là data loader.</li> <li> <strong>Một dãy dài các kernel rất nhỏ</strong>: bị giới hạn bởi chi phí phụ (overhead-bound); gộp kernel (fusion) và biên dịch sẽ giúp ích.</li> <li> <strong>Những lời gọi <code class="language-plaintext highlighter-rouge">cudaStreamSynchronize</code> hay memcpy bất ngờ</strong>: có thứ gì đó buộc CPU chờ GPU, thường là một <code class="language-plaintext highlighter-rouge">.item()</code>, <code class="language-plaintext highlighter-rouge">.cpu()</code> hay <code class="language-plaintext highlighter-rouge">print(loss)</code> bên trong vòng lặp. Hãy ghi log loss sau mỗi <em>n</em> bước thay vì mỗi bước.</li> </ul> <p>Hình 2 là trace thật của một bước huấn luyện song song dữ liệu, có kèm chú thích.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="Một trace của PyTorch profiler mở trong trình xem dòng thời gian. Phía trên: hai luồng CPU, một luồng chạy lượt forward và một luồng chạy lượt backward, đang khởi chạy các kernel. Phía dưới: các hàng của GPU 0 gồm SM efficiency, utilization, một stream tính toán và hai stream truyền thông. Các mũi tên cho thấy CPU khởi chạy kernel đi trước GPU; phép all-reduce gradient chạy chồng lên phần tính backward, và ở cuối, stream tính toán ngồi không trong khi một kernel NCCL all-reduce cuối cùng đang chạy." width="680" loading="lazy"> <figcaption>Hình 2. Một bước huấn luyện của một lần chạy song song dữ liệu trong trình xem trace. Các luồng CPU (phía trên) chạy trước và đưa kernel vào hàng đợi một cách bất đồng bộ; các hàng GPU (phía dưới) cho thấy lúc công việc thực sự được thực thi. Tính toán (stream 7) và all-reduce gradient (stream 32 và 40) chạy chồng lên nhau trong lượt backward, nhưng ở cuối, stream tính toán ngồi không gần một giây trong khi lần all-reduce cuối hoàn tất: một khoảng trống trên hàng GPU, gây ra bởi truyền thông chứ không phải bởi data loader. <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Profiling GPU compute and communication". Apache-2.0.</span></figcaption> </figure> <p>Để phân tích sâu hơn, <strong>Nsight Systems</strong> của NVIDIA (<code class="language-plaintext highlighter-rouge">nsys profile python train.py</code>) ghi lại một dòng thời gian tương tự cho toàn bộ tiến trình, kể cả phần truyền thông NCCL.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">4.3.11</span> Tóm tắt nhanh</h2> <p>Đây là những lệnh trong bài mà bạn sẽ dùng thường xuyên nhất.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi</code></td> <td>ảnh chụp mọi GPU và mọi tiến trình đang giữ bộ nhớ GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">watch -n 1 nvidia-smi</code></td> <td>làm mới ảnh chụp đó mỗi giây</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi dmon</code></td> <td>mỗi GPU một dòng mỗi giây: công suất, nhiệt độ, hoạt động của SM và bộ nhớ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -L</code></td> <td>liệt kê các GPU (và instance MIG) kèm UUID</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv -l 5</code></td> <td>ghi các trường đã chọn ra CSV mỗi 5 s</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-compute-apps=pid,used_memory --format=csv</code></td> <td>PID và bộ nhớ của các tiến trình GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --help-query-gpu</code></td> <td>mọi trường truy vấn được và ý nghĩa của chúng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -q -d PERFORMANCE</code></td> <td>vì sao xung nhịp bị hạ (công suất, nhiệt)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code></td> <td>các GPU được nối với nhau thế nào (NVLink, PCIe)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ps -o user=,etime=,args= -p PID</code></td> <td>ai sở hữu một tiến trình, nó đã chạy bao lâu, lệnh của nó</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>các tiến trình của bạn đang mở GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvtop</code></td> <td>biểu đồ trực tiếp cho từng GPU kèm người dùng (cài thêm nếu muốn)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2 python train.py</code></td> <td>chỉ chạy trên GPU vật lý 2 (được thấy là cuda:0)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code></td> <td>cho cách đánh số của CUDA khớp với nvidia-smi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.memory_summary()</code></td> <td>góc nhìn riêng của PyTorch: tensor đang sống so với cache</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.max_memory_allocated()</code></td> <td>bộ nhớ đỉnh của các tensor đang sống (để chọn batch size)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code></td> <td>giảm lỗi hết bộ nhớ do phân mảnh</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code></td> <td>liệt kê các tiến trình khớp mẫu của bạn trước khi kill</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html" rel="external nofollow noopener" target="_blank">nvidia-smi documentation (NVIDIA)</a>: mô tả chính thức của mọi trường, gồm cả định nghĩa chính xác của GPU-Util và các tùy chọn truy vấn.</li> <li> <a href="https://pytorch.org/docs/stable/notes/cuda.html" rel="external nofollow noopener" target="_blank">PyTorch CUDA semantics</a>: các phần về thực thi bất đồng bộ, quản lý bộ nhớ và bộ cấp phát có cache, và <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF</code>.</li> <li> <a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" rel="external nofollow noopener" target="_blank">PyTorch profiler recipe</a>: hướng dẫn ngắn về <code class="language-plaintext highlighter-rouge">torch.profiler</code>, bảng key averages và cách xuất trace.</li> <li> <a href="https://pytorch.org/docs/stable/data.html" rel="external nofollow noopener" target="_blank">PyTorch data loading (torch.utils.data)</a>: <code class="language-plaintext highlighter-rouge">num_workers</code>, <code class="language-plaintext highlighter-rouge">pin_memory</code>, <code class="language-plaintext highlighter-rouge">persistent_workers</code> và <code class="language-plaintext highlighter-rouge">prefetch_factor</code> làm gì.</li> <li> <a href="https://github.com/Syllo/nvtop" rel="external nofollow noopener" target="_blank">nvtop on GitHub</a>: cách cài đặt và ý nghĩa các biểu đồ của nó.</li> <li> <a href="https://horace.io/brrr_intro.html" rel="external nofollow noopener" target="_blank">Horace He, Making Deep Learning Go Brrrr From First Principles</a>: vì sao một GPU có thể bận mà vẫn chậm (công việc bị giới hạn bởi bộ nhớ và bởi chi phí phụ), đúng điều mà GPU-Util không thể cho thấy.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></li> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debug quá trình huấn luyện</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">GPU hoạt động như thế nào</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe và các kết nối giữa GPU</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">So sánh các GPU</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/gpu-server/tmux/"><span>← bài trước</span>tmux và các job chạy lâu</a> <a class="nb-next" href="/vi/notebooks/research/gpu-server/cuda-environments/"><span>bài sau →</span>CUDA, driver và môi trường Python</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+</code></pre></div></div> <p>Bảng này liệt kê các toán tử tốn nhiều thời gian GPU nhất: trong một Transformer khỏe mạnh, các hàng đầu là phép nhân ma trận (<code class="language-plaintext highlighter-rouge">aten::mm</code>, <code class="language-plaintext highlighter-rouge">aten::addmm</code>, <code class="language-plaintext highlighter-rouge">aten::bmm</code>) và attention. File <code class="language-plaintext highlighter-rouge">trace.json</code> là một dòng thời gian (timeline): chép nó về laptop (<code class="language-plaintext highlighter-rouge">scp</code> hoặc <code class="language-plaintext highlighter-rouge">rsync</code>, <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a>) rồi mở ở ui.perfetto.dev hoặc <code class="language-plaintext highlighter-rouge">chrome://tracing</code>. Hãy tìm ba thứ:</p> <ul> <li> <strong>Khoảng trống trên hàng GPU</strong>: GPU đang rảnh. Nếu trong khoảng trống đó hàng CPU hiện <code class="language-plaintext highlighter-rouge">enumerate(DataLoader)...__next__</code>, thủ phạm là data loader.</li> <li> <strong>Một dãy dài các kernel rất nhỏ</strong>: bị giới hạn bởi chi phí phụ (overhead-bound); gộp kernel (fusion) và biên dịch sẽ giúp ích.</li> <li> <strong>Những lời gọi <code class="language-plaintext highlighter-rouge">cudaStreamSynchronize</code> hay memcpy bất ngờ</strong>: có thứ gì đó buộc CPU chờ GPU, thường là một <code class="language-plaintext highlighter-rouge">.item()</code>, <code class="language-plaintext highlighter-rouge">.cpu()</code> hay <code class="language-plaintext highlighter-rouge">print(loss)</code> bên trong vòng lặp. Hãy ghi log loss sau mỗi <em>n</em> bước thay vì mỗi bước.</li> </ul> <p>Hình 2 là trace thật của một bước huấn luyện song song dữ liệu, có kèm chú thích.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/monitoring-gpus-profiler-trace.png" alt="Một trace của PyTorch profiler mở trong trình xem dòng thời gian. Phía trên: hai luồng CPU, một luồng chạy lượt forward và một luồng chạy lượt backward, đang khởi chạy các kernel. Phía dưới: các hàng của GPU 0 gồm SM efficiency, utilization, một stream tính toán và hai stream truyền thông. Các mũi tên cho thấy CPU khởi chạy kernel đi trước GPU; phép all-reduce gradient chạy chồng lên phần tính backward, và ở cuối, stream tính toán ngồi không trong khi một kernel NCCL all-reduce cuối cùng đang chạy." width="680" loading="lazy"> <figcaption>Hình 2. Một bước huấn luyện của một lần chạy song song dữ liệu trong trình xem trace. Các luồng CPU (phía trên) chạy trước và đưa kernel vào hàng đợi một cách bất đồng bộ; các hàng GPU (phía dưới) cho thấy lúc công việc thực sự được thực thi. Tính toán (stream 7) và all-reduce gradient (stream 32 và 40) chạy chồng lên nhau trong lượt backward, nhưng ở cuối, stream tính toán ngồi không gần một giây trong khi lần all-reduce cuối hoàn tất: một khoảng trống trên hàng GPU, gây ra bởi truyền thông chứ không phải bởi data loader. <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" rel="external nofollow noopener" target="_blank">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Profiling GPU compute and communication". Apache-2.0.</span></figcaption> </figure> <p>Để phân tích sâu hơn, <strong>Nsight Systems</strong> của NVIDIA (<code class="language-plaintext highlighter-rouge">nsys profile python train.py</code>) ghi lại một dòng thời gian tương tự cho toàn bộ tiến trình, kể cả phần truyền thông NCCL.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">4.3.11</span> Tóm tắt nhanh</h2> <p>Đây là những lệnh trong bài mà bạn sẽ dùng thường xuyên nhất.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi</code></td> <td>ảnh chụp mọi GPU và mọi tiến trình đang giữ bộ nhớ GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">watch -n 1 nvidia-smi</code></td> <td>làm mới ảnh chụp đó mỗi giây</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi dmon</code></td> <td>mỗi GPU một dòng mỗi giây: công suất, nhiệt độ, hoạt động của SM và bộ nhớ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -L</code></td> <td>liệt kê các GPU (và instance MIG) kèm UUID</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv -l 5</code></td> <td>ghi các trường đã chọn ra CSV mỗi 5 s</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --query-compute-apps=pid,used_memory --format=csv</code></td> <td>PID và bộ nhớ của các tiến trình GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi --help-query-gpu</code></td> <td>mọi trường truy vấn được và ý nghĩa của chúng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi -q -d PERFORMANCE</code></td> <td>vì sao xung nhịp bị hạ (công suất, nhiệt)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvidia-smi topo -m</code></td> <td>các GPU được nối với nhau thế nào (NVLink, PCIe)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ps -o user=,etime=,args= -p PID</code></td> <td>ai sở hữu một tiến trình, nó đã chạy bao lâu, lệnh của nó</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>các tiến trình của bạn đang mở GPU</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nvtop</code></td> <td>biểu đồ trực tiếp cho từng GPU kèm người dùng (cài thêm nếu muốn)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">CUDA_VISIBLE_DEVICES=2 python train.py</code></td> <td>chỉ chạy trên GPU vật lý 2 (được thấy là cuda:0)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">export CUDA_DEVICE_ORDER=PCI_BUS_ID</code></td> <td>cho cách đánh số của CUDA khớp với nvidia-smi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.memory_summary()</code></td> <td>góc nhìn riêng của PyTorch: tensor đang sống so với cache</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">torch.cuda.max_memory_allocated()</code></td> <td>bộ nhớ đỉnh của các tensor đang sống (để chọn batch size)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code></td> <td>giảm lỗi hết bộ nhớ do phân mảnh</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -u "$USER" -af train.py</code></td> <td>liệt kê các tiến trình khớp mẫu của bạn trước khi kill</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://docs.nvidia.com/deploy/nvidia-smi/index.html" rel="external nofollow noopener" target="_blank">nvidia-smi documentation (NVIDIA)</a>: mô tả chính thức của mọi trường, gồm cả định nghĩa chính xác của GPU-Util và các tùy chọn truy vấn.</li> <li> <a href="https://pytorch.org/docs/stable/notes/cuda.html" rel="external nofollow noopener" target="_blank">PyTorch CUDA semantics</a>: các phần về thực thi bất đồng bộ, quản lý bộ nhớ và bộ cấp phát có cache, và <code class="language-plaintext highlighter-rouge">PYTORCH_CUDA_ALLOC_CONF</code>.</li> <li> <a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html" rel="external nofollow noopener" target="_blank">PyTorch profiler recipe</a>: hướng dẫn ngắn về <code class="language-plaintext highlighter-rouge">torch.profiler</code>, bảng key averages và cách xuất trace.</li> <li> <a href="https://pytorch.org/docs/stable/data.html" rel="external nofollow noopener" target="_blank">PyTorch data loading (torch.utils.data)</a>: <code class="language-plaintext highlighter-rouge">num_workers</code>, <code class="language-plaintext highlighter-rouge">pin_memory</code>, <code class="language-plaintext highlighter-rouge">persistent_workers</code> và <code class="language-plaintext highlighter-rouge">prefetch_factor</code> làm gì.</li> <li> <a href="https://github.com/Syllo/nvtop" rel="external nofollow noopener" target="_blank">nvtop on GitHub</a>: cách cài đặt và ý nghĩa các biểu đồ của nó.</li> <li> <a href="https://horace.io/brrr_intro.html" rel="external nofollow noopener" target="_blank">Horace He, Making Deep Learning Go Brrrr From First Principles</a>: vì sao một GPU có thể bận mà vẫn chậm (công việc bị giới hạn bởi bộ nhớ và bởi chi phí phụ), đúng điều mà GPU-Util không thể cho thấy.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/systems/hardware/comparing-gpus/">Comparing GPUs</a></li> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/vi/notebooks/research/experiments/debugging-training/">Debugging Training</a></li> <li><a href="/vi/notebooks/systems/hardware/gpu-architecture/">How a GPU Works</a></li> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/vi/notebooks/systems/hardware/interconnects/">NVLink, PCIe and Interconnects</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/gpu-server/tmux/"><span>← bài trước</span>tmux and Long-Running Jobs</a> <a class="nb-next" href="/vi/notebooks/research/gpu-server/cuda-environments/"><span>bài sau →</span>CUDA, Drivers and Python Environments</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -854,38 +854,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -894,88 +894,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -984,13 +984,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -999,18 +999,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -1019,68 +1019,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -1089,98 +1089,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1189,13 +1189,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1204,48 +1204,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1254,23 +1254,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1279,13 +1279,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1294,93 +1294,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1389,73 +1389,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1464,8 +1464,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1474,18 +1474,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

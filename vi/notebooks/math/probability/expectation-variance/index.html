@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Kỳ vọng và phương sai · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Kỳ vọng và phương sai · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/probability/expectation-variance/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Kỳ vọng và phương sai · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Expectation and Variance · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Expectation and Variance · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/math/probability/expectation-variance/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Expectation and Variance · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Kỳ vọng và phương sai",
+        "headline": "Expectation and Variance",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/math/probability/expectation-variance/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/probability/expectation-variance/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/probability/expectation-variance/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/probability/expectation-variance/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#math">Toán học</a> / <a href="/vi/notebooks/#math/probability">Xác suất và thống kê</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ I.3.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Kỳ vọng và phương sai</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/probability/expectation-variance/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/probability/expectation-variance/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#probability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.1</span><a href="#balance-point-and-spread">Điểm cân bằng và độ phân tán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2</span><a href="#defining-mean-and-variance">Định nghĩa kỳ vọng và phương sai</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2.1</span><a href="#two-dice-with-the-same-mean">Hai viên xúc xắc có cùng giá trị trung bình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3</span><a href="#linearity-of-expectation">Tính tuyến tính của kỳ vọng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.4</span><a href="#variance-of-a-sum">Phương sai của một tổng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5</span><a href="#averaging-shrinks-noise">Lấy trung bình làm giảm nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5.1</span><a href="#why-the-sample-variance-divides-by-n--1">Vì sao phương sai mẫu chia cho n − 1</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.6</span><a href="#why-weight-initialization-divides-by-the-fan-in">Vì sao khởi tạo trọng số lại chia cho fan-in</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.7</span><a href="#covariance-matrices">Ma trận hiệp phương sai</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.8</span><a href="#expectations-across-ml">Kỳ vọng ở khắp nơi trong học máy</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Hàm loss khi huấn luyện là một kỳ vọng (loss trung bình trên phân phối dữ liệu), còn gradient của một mini-batch là một ước lượng có nhiễu của kỳ vọng đó. Phương sai cho biết nhiễu đến mức nào: nó giải thích vì sao batch lớn hơn cho quá trình huấn luyện mượt hơn, vì sao ta chuẩn hóa các activation, và sự đánh đổi độ chệch–phương sai (bias–variance tradeoff) trong khả năng tổng quát hóa.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">Tích vô hướng và chuẩn</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a> · <a class="wikilink" href="/vi/notebooks/math/probability/monte-carlo/">Lấy mẫu và Monte Carlo</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Gradient descent ngẫu nhiên (SGD)</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting và khả năng tổng quát hóa</a></p> <h2 id="balance-point-and-spread"><span class="nb-sec-num">3.2.1</span> Điểm cân bằng và độ phân tán</h2> <ul> <li> <strong>Kỳ vọng</strong> (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình về lâu dài của rất nhiều lần rút ngẫu nhiên độc lập.</li> <li> <strong>Phương sai</strong> (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, <strong>độ lệch chuẩn</strong> (standard deviation) \(\sigma\), có cùng đơn vị với dữ liệu — “khoảng cách điển hình tới giá trị trung bình”.</li> </ul> <p>Hai phân phối có thể có cùng giá trị trung bình nhưng độ phân tán rất khác nhau (Hình 1).</p> <h2 id="defining-mean-and-variance"><span class="nb-sec-num">3.2.2</span> Định nghĩa kỳ vọng và phương sai</h2> <p>Với biến ngẫu nhiên rời rạc, kỳ vọng là trung bình có trọng số theo xác suất (một <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">tích vô hướng</a> giữa các giá trị và các xác suất); với biến liên tục, nó là một tích phân:</p> \[\mathbb{E}[X] = \sum_x x\, p(x) \qquad \text{or} \qquad \mathbb{E}[X] = \int x\, p(x)\, dx .\] <p>Tổng quát hơn, \(\mathbb{E}[g(X)] = \sum_x g(x)\, p(x)\): lấy trọng số cho mỗi giá trị của \(g\) theo khả năng xảy ra của đầu vào tương ứng. <strong>Phương sai</strong> là kỳ vọng của bình phương khoảng cách tới giá trị trung bình \(\mu = \mathbb{E}[X]\), và <strong>độ lệch chuẩn</strong> là căn bậc hai của nó:</p> \[\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big], \qquad \sigma = \sqrt{\operatorname{Var}(X)} .\] <p>Vì sao dùng bình phương khoảng cách mà không dùng trị tuyệt đối? Bình phương giúp các phép biến đổi đại số gọn gàng: như các mục bên dưới sẽ cho thấy, phương sai của các biến độc lập chỉ việc cộng lại với nhau, và không có thước đo độ phân tán thông dụng nào khác làm được như vậy.</p> <p>Để tính phương sai, khai triển bình phương và dùng tính tuyến tính (chứng minh ở bên dưới):</p> \[\mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}\big[X^2 - 2\mu X + \mu^2\big]\] \[= \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2\] \[= \mathbb{E}[X^2] - \mu^2 .\] <p>“Trung bình của bình phương trừ bình phương của trung bình.” Vì phương sai không thể âm, điều này cũng chứng minh \(\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2\). Tổng quát hơn, \(\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])\) trừ khi \(g\) tuyến tính, và với \(g(x) = x^2\), phần chênh lệch đúng bằng phương sai.</p> <h3 id="two-dice-with-the-same-mean"><span class="nb-sec-num">3.2.2.1</span> Hai viên xúc xắc có cùng giá trị trung bình</h3> <figure class="nb-fig"> <svg viewbox="0 0 560 245" width="560" role="img" aria-label="Hai phân phối có cùng giá trị trung bình 3.5 nhưng độ phân tán khác nhau"> <line class="ax" x1="20" y1="190" x2="244" y2="190"></line> <rect class="f1" x="26" y="140" width="26" height="50"></rect> <text class="ts tc" x="39" y="136">1/6</text> <text class="ts tc" x="39" y="204">1</text> <rect class="f1" x="62" y="140" width="26" height="50"></rect> <text class="ts tc" x="75" y="136">1/6</text> <text class="ts tc" x="75" y="204">2</text> <rect class="f1" x="98" y="140" width="26" height="50"></rect> <text class="ts tc" x="111" y="136">1/6</text> <text class="ts tc" x="111" y="204">3</text> <rect class="f1" x="134" y="140" width="26" height="50"></rect> <text class="ts tc" x="147" y="136">1/6</text> <text class="ts tc" x="147" y="204">4</text> <rect class="f1" x="170" y="140" width="26" height="50"></rect> <text class="ts tc" x="183" y="136">1/6</text> <text class="ts tc" x="183" y="204">5</text> <rect class="f1" x="206" y="140" width="26" height="50"></rect> <text class="ts tc" x="219" y="136">1/6</text> <text class="ts tc" x="219" y="204">6</text> <line class="c2 thick dash" x1="129" y1="50" x2="129" y2="190"></line> <text class="f2" x="129" y="44" font-size="12" text-anchor="middle">E[X] = 3.5</text> <line class="c3 thick" x1="67.5" y1="220" x2="190.5" y2="220"></line> <line class="c3 thick" x1="67.5" y1="215" x2="67.5" y2="225"></line> <line class="c3 thick" x1="190.5" y1="215" x2="190.5" y2="225"></line> <text class="f3" x="129" y="238" font-size="12" text-anchor="middle">±σ, σ = 1.71</text> <text class="tb" x="20" y="20">Xúc xắc đều: Var = 35/12 ≈ 2.92</text> <line class="ax" x1="300" y1="190" x2="524" y2="190"></line> <text class="ts tc" x="319" y="204">1</text> <rect class="f1" x="342" y="160" width="26" height="30"></rect> <text class="ts tc" x="355" y="156">.1</text> <text class="ts tc" x="355" y="204">2</text> <rect class="f1" x="378" y="70" width="26" height="120"></rect> <text class="ts tc" x="391" y="66">.4</text> <text class="ts tc" x="391" y="204">3</text> <rect class="f1" x="414" y="70" width="26" height="120"></rect> <text class="ts tc" x="427" y="66">.4</text> <text class="ts tc" x="427" y="204">4</text> <rect class="f1" x="450" y="160" width="26" height="30"></rect> <text class="ts tc" x="463" y="156">.1</text> <text class="ts tc" x="463" y="204">5</text> <text class="ts tc" x="499" y="204">6</text> <line class="c2 thick dash" x1="409" y1="50" x2="409" y2="190"></line> <text class="f2" x="409" y="44" font-size="12" text-anchor="middle">E[X] = 3.5</text> <line class="c3 thick" x1="380" y1="220" x2="438" y2="220"></line> <line class="c3 thick" x1="380" y1="215" x2="380" y2="225"></line> <line class="c3 thick" x1="438" y1="215" x2="438" y2="225"></line> <text class="f3" x="409" y="238" font-size="12" text-anchor="middle">±σ, σ = 0.81</text> <text class="tb" x="300" y="20">Xúc xắc nhọn: Var = 0.65</text> </svg> <figcaption>Hình 1. Hai viên xúc xắc có cùng giá trị trung bình 3.5. Viên xúc xắc cân đối rải xác suất đều cho mọi mặt (σ ≈ 1.71); viên xúc xắc "nhọn" dồn 80% xác suất vào hai mặt 3 và 4 (σ ≈ 0.81). Các thanh màu xanh lá biểu diễn một độ lệch chuẩn về mỗi phía của giá trị trung bình.</figcaption> </figure> <p><strong>Xúc xắc cân đối.</strong> \(p(x) = 1/6\) với \(x = 1, \dots, 6\).</p> <ol> <li>Giá trị trung bình: \(\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5\) — một giá trị mà viên xúc xắc không bao giờ gieo ra được.</li> <li>Mô-men bậc hai: \(\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17\).</li> <li>Phương sai: \(91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92\), nên \(\sigma \approx 1.71\).</li> </ol> <p><strong>Xúc xắc nhọn.</strong> \(P(2) = P(5) = 0.1\), \(P(3) = P(4) = 0.4\).</p> <ol> <li>Giá trị trung bình: \(0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5\).</li> <li>\(\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9\), nên \(\operatorname{Var} = 12.9 - 12.25 = 0.65\) và \(\sigma \approx 0.81\).</li> </ol> <p>Kỳ vọng và phương sai trả lời hai câu hỏi khác nhau về một phép đo: nó tập trung quanh đâu, và một lần đo riêng lẻ có thể lệch xa đến mức nào. Hình 2 tách bạch hai điều này bằng dữ liệu thật. Khi biết giá trị đúng, khoảng cách giữa giá trị trung bình và giá trị đúng là <strong>độ chệch</strong> (bias), còn phương sai là phần nhiễu quanh giá trị trung bình; một phép đo có thể tốt về mặt này nhưng tệ về mặt kia.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/expectation-variance-peer-graders.png" alt="Ba histogram điểm G do ba người chấm chéo cho, trục ngang là điểm từ khoảng 30 đến 105, trục dọc là xác suất, và một vạch dọc màu đen tại điểm đúng là 70. Người chấm A: histogram rộng, tâm gần 70, trải từ khoảng 35 đến 100. Người chấm B: histogram hẹp, tâm đúng 70, gần như toàn bộ xác suất nằm giữa 65 và 75. Người chấm C: histogram hẹp tương tự, nhưng tâm gần 55, lệch xa về bên trái điểm đúng." width="680" loading="lazy"> <figcaption>Hình 2. Phân phối điểm mà ba kiểu người chấm chéo cho trong một khóa học trực tuyến lớn, so với điểm đúng là 70 (vạch đen). Người chấm A đúng về trung bình nhưng có phương sai lớn; người chấm B đúng về trung bình và có phương sai nhỏ; người chấm C cũng có phương sai nhỏ, nhưng giá trị trung bình thấp hơn khoảng 15 điểm. Phương sai nhỏ không làm cho C chính xác: lấy trung bình thật nhiều điểm của C vẫn hội tụ về một giá trị sai. <span class="nb-credit">Nguồn: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/variance/" rel="external nofollow noopener" target="_blank">Probability for Computer Scientists</a>, "Variance".</span></figcaption> </figure> <h2 id="linearity-of-expectation"><span class="nb-sec-num">3.2.3</span> Tính tuyến tính của kỳ vọng</h2> <p><strong>Mệnh đề:</strong> \(\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c\) với <em>mọi</em> \(X, Y\), dù chúng có phụ thuộc nhau hay không.</p> <p>Chứng minh cho trường hợp tổng chỉ cần phân phối đồng thời \(p(x, y)\) và phép lấy phân phối biên (xem <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a>):</p> \[\mathbb{E}[X + Y] = \sum_{x, y} (x + y)\, p(x, y)\] \[= \sum_x x \sum_y p(x, y) \; + \; \sum_y y \sum_x p(x, y)\] \[= \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .\] <p>Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là \(3.5 + 3.5 = 7\) — không cần liệt kê 36 kết cục.</p> <p>Các hằng số cũng được đưa ra ngoài tổng theo cách tương tự. Ta không hề dùng đến tính độc lập, và chính điều đó làm cho tính tuyến tính mạnh đến vậy.</p> <p><strong>Ví dụ.</strong> Xáo trộn \(n\) chiếc mũ rồi trả lại ngẫu nhiên cho chủ của chúng. Trung bình có bao nhiêu người nhận lại đúng mũ của mình? Đặt \(I_k = 1\) nếu người thứ \(k\) nhận đúng mũ của mình, ngược lại bằng 0. Mỗi biến có \(\mathbb{E}[I_k] = P(\text{own hat}) = 1/n\). Các \(I_k\) phụ thuộc nhau, nhưng tính tuyến tính không quan tâm điều đó:</p> \[\mathbb{E}\Big[\sum_{k=1}^n I_k\Big] = \sum_{k=1}^n \frac1n = 1 ,\] <p>với mọi \(n\). Viết một số đếm thành tổng các biến chỉ thị (indicator) rồi lấy kỳ vọng từng số hạng là một mẹo kinh điển.</p> <h2 id="variance-of-a-sum"><span class="nb-sec-num">3.2.4</span> Phương sai của một tổng</h2> <p>Phương sai <em>không</em> tuyến tính. Đặt \(A = X - \mu_X\) và \(B = Y - \mu_Y\) là các biến đã trừ trung bình. Tổng \(X + Y\) trừ đi trung bình của nó bằng \(A + B\), nên</p> \[\operatorname{Var}(X + Y) = \mathbb{E}\big[(A + B)^2\big] = \mathbb{E}[A^2] + \mathbb{E}[B^2] + 2\,\mathbb{E}[AB]\] \[= \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).\] <p><strong>Hiệp phương sai</strong> (covariance) \(\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y\) dương khi \(X\) và \(Y\) có xu hướng cùng lớn hơn trung bình của chúng, và âm khi một biến có xu hướng lớn hơn trung bình trong lúc biến kia nhỏ hơn.</p> <p>Cũng cách trừ trung bình đó cho ta quy tắc co giãn. \(aX + c\) trừ đi trung bình của nó bằng \(a(X - \mu)\), nên \(\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)\). Dịch chuyển không làm thay đổi độ phân tán; nhân với \(a\) làm độ lệch chuẩn nhân lên \(\lvert a \rvert\) lần.</p> <p><strong>Vì sao tính độc lập triệt tiêu số hạng chéo.</strong> Nếu \(p(x, y) = p(x)\,p(y)\), tổng kép tách được thành tích:</p> \[\mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .\] <p>Vậy \(\operatorname{Cov}(X, Y) = 0\) và <strong>phương sai của các biến độc lập cộng được với nhau</strong>: \(\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)\). Độ lệch chuẩn thì không cộng được. Chúng kết hợp như các cạnh góc vuông của một tam giác vuông, \(\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}\), vì các sai số độc lập triệt tiêu nhau một phần.</p> <p>Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra được tính độc lập. Lấy \(X\) phân phối đều trên \(\{-1, 0, 1\}\) và \(Y = X^2\). Khi đó \(\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]\), nên hiệp phương sai bằng 0, nhưng \(Y\) lại hoàn toàn được xác định bởi \(X\). Hiệp phương sai chỉ nhìn thấy mối liên hệ <em>tuyến tính</em>.</p> <p>Với nhiều biến, khai triển tương tự cho \(\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)\): \(n\) phương sai nằm trên đường chéo và \(n(n - 1)\) hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.</p> <h2 id="averaging-shrinks-noise"><span class="nb-sec-num">3.2.5</span> Lấy trung bình làm giảm nhiễu</h2> <p>Cho \(X_1, \dots, X_n\) là các bản sao độc lập của \(X\) (trung bình \(\mu\), phương sai \(\sigma^2\)) và \(\bar X = \frac1n \sum_i X_i\). Theo tính tuyến tính, \(\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu\). Theo quy tắc co giãn rồi đến tính cộng được,</p> \[\operatorname{Var}(\bar X) = \frac{1}{n^2} \operatorname{Var}\Big(\sum_i X_i\Big) = \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n} .\] <p>Độ lệch chuẩn giảm theo \(\sigma / \sqrt{n}\): 100 mẫu cho nhiễu nhỏ hơn 10 lần, và muốn giảm thêm 10 lần nữa thì phải tốn 10,000 mẫu. Quy luật \(1/\sqrt{n}\) này chi phối gradient của mini-batch, các ước lượng Monte Carlo và các thanh sai số trên điểm benchmark. Khi các mẫu tương quan với nhau (dữ liệu bị trùng lặp, các khung hình video liên tiếp), các số hạng hiệp phương sai không mất đi và việc lấy trung bình giúp ít hơn.</p> <p>Với xúc xắc: trung bình của 4 lần gieo xúc xắc cân đối vẫn có giá trị trung bình 3.5 nhưng phương sai chỉ còn \((35/12)/4 = 35/48 \approx 0.73\). Trung bình của 100 lần gieo có \(\sigma \approx 1.71/10 = 0.17\). Đây chính là lý do một mini-batch 100 mẫu cho gradient ít nhiễu hơn khoảng 10 lần so với một mẫu đơn lẻ.</p> <h3 id="why-the-sample-variance-divides-by-n--1"><span class="nb-sec-num">3.2.5.1</span> Vì sao phương sai mẫu chia cho n − 1</h3> <p>Khi làm việc với dữ liệu, bạn không biết \(\mu\), nên phải đo độ phân tán quanh trung bình mẫu \(\bar X\). Tách \(X_i - \bar X = (X_i - \mu) - (\bar X - \mu)\), khai triển bình phương, và dùng \(\sum_i (X_i - \mu) = n(\bar X - \mu)\):</p> \[\sum_i (X_i - \bar X)^2 = \sum_i (X_i - \mu)^2 - 2(\bar X - \mu) \cdot n(\bar X - \mu) + n(\bar X - \mu)^2\] \[= \sum_i (X_i - \mu)^2 - n(\bar X - \mu)^2 .\] <p>Lấy kỳ vọng. Tổng thứ nhất có kỳ vọng \(n\sigma^2\); số hạng thứ hai có kỳ vọng \(n \cdot \sigma^2/n = \sigma^2\) (theo mục trước). Vậy</p> \[\mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .\] <p>Theo cách tính, \(\bar X\) luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn thực tế. Chia cho \(n - 1\) thay vì \(n\) sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a> chia cho \(n\), nên nhỏ hơn đúng một hệ số \((n-1)/n\).</p> <p>Trong code: <code class="language-plaintext highlighter-rouge">np.var</code> của NumPy mặc định chia cho \(n\), còn <code class="language-plaintext highlighter-rouge">torch.var</code> của PyTorch chia cho \(n - 1\).</p> <h2 id="why-weight-initialization-divides-by-the-fan-in"><span class="nb-sec-num">3.2.6</span> Vì sao khởi tạo trọng số lại chia cho fan-in</h2> <p>Một nơ-ron tính \(z = \sum_{i=1}^{n} w_i x_i\) trên \(n\) đầu vào. Lúc khởi tạo, các trọng số \(w_i\) độc lập với nhau, có trung bình 0 và phương sai \(s^2\), và độc lập với các đầu vào. Khi đó:</p> <ol> <li>Mỗi số hạng có trung bình \(\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0\) và phương sai \(\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]\).</li> <li>Các số hạng không tương quan với nhau (với \(i \ne j\), \(\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0\)), nên phương sai của chúng cộng lại: \(\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]\).</li> <li>Với \(n = 512\) và \(s = 1\), mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Sau vài lớp, các activation bị tràn số.</li> <li>Chọn \(s^2 = 1/n\) sẽ giữ \(\operatorname{Var}(z) = \mathbb{E}[x^2]\), bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. ReLU đưa một nửa đầu vào đối xứng về 0, làm \(\mathbb{E}[x^2]\) giảm một nửa, nên khởi tạo He dùng \(s^2 = 2/n\) để bù lại.</li> </ol> <p>Cách đếm tương tự giải thích hệ số \(1/\sqrt{d_k}\) trong <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a>: tích vô hướng của hai vector ngẫu nhiên \(d_k\) chiều, với các thành phần độc lập có phương sai 1, có phương sai \(d_k\), và chia cho \(\sqrt{d_k}\) đưa nó về lại 1.</p> <h2 id="covariance-matrices"><span class="nb-sec-num">3.2.7</span> Ma trận hiệp phương sai</h2> <p>Với một vector ngẫu nhiên \(\mathbf{X} \in \mathbb{R}^d\) có trung bình \(\boldsymbol\mu\), <strong>ma trận hiệp phương sai</strong> (covariance matrix) gom tất cả các hiệp phương sai từng cặp, \(\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)\), hay viết gọn trong một công thức \(\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]\). Đường chéo chứa phương sai của từng tọa độ.</p> <p>Nó dùng để làm gì? Nó cho biết phương sai theo <strong>mọi hướng</strong> cùng một lúc. Chiếu lên một vector \(\mathbf{w}\): hình chiếu \(\mathbf{w}^\top \mathbf{X}\) là một số ngẫu nhiên bình thường, và</p> \[\operatorname{Var}(\mathbf{w}^\top \mathbf{X}) = \mathbb{E}\big[\big(\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)\big)^2\big] = \mathbb{E}\big[\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top \mathbf{w}\big] = \mathbf{w}^\top \Sigma\, \mathbf{w} .\] <p>Có hai hệ quả. Thứ nhất, \(\mathbf{w}^\top \Sigma \mathbf{w} \ge 0\) với mọi \(\mathbf{w}\) (vì nó là một phương sai), nên \(\Sigma\) là ma trận đối xứng nửa xác định dương. Thứ hai, hướng đơn vị có độ phân tán lớn nhất là hướng làm cực đại \(\mathbf{w}^\top \Sigma \mathbf{w}\); đó là <a class="wikilink" href="/vi/notebooks/math/linear-algebra/eigenvalues/">vector riêng</a> ứng với trị riêng lớn nhất của \(\Sigma\), và độ phân tán theo hướng đó chính là trị riêng lớn nhất. Đây là thứ mà <a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a> tính, và cũng là hình học đằng sau các đường đồng mức hình elip của <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">phân phối Gauss</a> nhiều chiều.</p> <h2 id="expectations-across-ml"><span class="nb-sec-num">3.2.8</span> Kỳ vọng ở khắp nơi trong học máy</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a>: đại lượng ta thực sự muốn cực tiểu là loss kỳ vọng \(\mathbb{E}_{(x, y)}[\ell(f(x), y)]\); loss trên tập huấn luyện là trung bình mẫu của nó.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Gradient descent ngẫu nhiên (SGD)</a>: gradient của một mini-batch là một ước lượng không chệch của gradient đầy đủ, với phương sai \(\propto 1/B\) khi batch size là \(B\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Đánh đổi độ chệch–phương sai</a>: sai số kỳ vọng trên tập test tách thành độ chệch², phương sai và nhiễu.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a>: cách khởi tạo trọng số được chọn sao cho phương sai của các activation giữ gần như không đổi qua các lớp; batch norm và layer norm co giãn các activation về trung bình 0, phương sai 1.</li> <li> <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> cũng là một kỳ vọng: độ bất ngờ trung bình \(\mathbb{E}[-\log p(X)]\).</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: các phần về kỳ vọng và phương sai, và về tổng các biến ngẫu nhiên.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 6, mục về các thống kê tóm tắt và tính độc lập (trung bình, hiệp phương sai, tổng các biến ngẫu nhiên).</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chương 3, mục 3.8 (Expectation, Variance and Covariance).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>: chương 2, mục 2.2 (Assessing Model Accuracy), về đánh đổi độ chệch–phương sai.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a></li> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Chuỗi Taylor</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a></li> <li><a href="/vi/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Gradient descent ngẫu nhiên (SGD)</a></li> <li><a href="/vi/notebooks/ml/foundations/what-is-machine-learning/">Học máy là gì</a></li> <li><a href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Lấy mẫu và Monte Carlo</a></li> <li><a href="/vi/notebooks/ml/optimization/momentum-adam/">Momentum và Adam</a></li> <li><a href="/vi/notebooks/ml/foundations/generalization/">Overfitting và khả năng tổng quát hóa</a></li> <li><a href="/vi/notebooks/ml/unsupervised/k-means/">Phân cụm k-means</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Phân tích thành phần chính (PCA)</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy gradient</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/q-learning/">Q-learning</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/">Quá trình quyết định Markov (MDP)</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a></li> <li><a href="/vi/notebooks/ml/llms/evaluating-llms/">Đánh giá LLM</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Ước lượng hợp lý cực đại và ước lượng MAP</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/probability/random-variables/"><span>← bài trước</span>Biến ngẫu nhiên và phân phối</a> <a class="nb-next" href="/vi/notebooks/math/probability/bayes-theorem/"><span>bài sau →</span>Định lý Bayes</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/math/probability/expectation-variance/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/math/probability/expectation-variance/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/math/probability/expectation-variance/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#math">Mathematics</a> / <a href="/vi/notebooks/#math/probability">Probability and statistics</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ I.3.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Expectation and Variance</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/math/probability/expectation-variance/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/math/probability/expectation-variance/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#probability</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.1</span><a href="#balance-point-and-spread">Điểm cân bằng và độ phân tán</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2</span><a href="#defining-mean-and-variance">Định nghĩa kỳ vọng và phương sai</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.2.1</span><a href="#two-dice-with-the-same-mean">Hai viên xúc xắc có cùng giá trị trung bình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.3</span><a href="#linearity-of-expectation">Tính tuyến tính của kỳ vọng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.4</span><a href="#variance-of-a-sum">Phương sai của một tổng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5</span><a href="#averaging-shrinks-noise">Lấy trung bình làm giảm nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.2.5.1</span><a href="#why-the-sample-variance-divides-by-n--1">Vì sao phương sai mẫu chia cho n − 1</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.6</span><a href="#why-weight-initialization-divides-by-the-fan-in">Vì sao khởi tạo trọng số lại chia cho fan-in</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.7</span><a href="#covariance-matrices">Ma trận hiệp phương sai</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.2.8</span><a href="#expectations-across-ml">Kỳ vọng có mặt khắp nơi trong học máy</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Loss huấn luyện là một kỳ vọng (loss trung bình trên phân phối dữ liệu), còn gradient tính trên một mini-batch là một ước lượng có nhiễu của kỳ vọng đó. Phương sai cho biết nhiễu nhiều hay ít: nó giải thích vì sao batch lớn hơn giúp huấn luyện mượt hơn, vì sao ta chuẩn hóa các activation, và sự đánh đổi độ chệch–phương sai (bias–variance tradeoff) trong khả năng tổng quát hóa.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">Dot Product and Norms</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/vi/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> · <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></p> <h2 id="balance-point-and-spread"><span class="nb-sec-num">3.2.1</span> Điểm cân bằng và độ phân tán</h2> <ul> <li> <strong>Kỳ vọng</strong> (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình khi ta lấy mẫu độc lập rất nhiều lần.</li> <li> <strong>Phương sai</strong> (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, <strong>độ lệch chuẩn</strong> (standard deviation) \(\sigma\), có cùng đơn vị với dữ liệu — “khoảng cách điển hình tới giá trị trung bình”.</li> </ul> <p>Hai phân phối có thể có cùng giá trị trung bình nhưng độ phân tán rất khác nhau (Hình 1).</p> <h2 id="defining-mean-and-variance"><span class="nb-sec-num">3.2.2</span> Định nghĩa kỳ vọng và phương sai</h2> <p>Với biến ngẫu nhiên rời rạc, kỳ vọng là trung bình có trọng số theo xác suất (một <a class="wikilink" href="/vi/notebooks/math/linear-algebra/dot-product/">tích vô hướng</a> giữa các giá trị và các xác suất); với biến liên tục, nó là một tích phân:</p> \[\mathbb{E}[X] = \sum_x x\, p(x) \qquad \text{or} \qquad \mathbb{E}[X] = \int x\, p(x)\, dx .\] <p>Tổng quát hơn, \(\mathbb{E}[g(X)] = \sum_x g(x)\, p(x)\): mỗi giá trị của \(g\) được nhân với xác suất của đầu vào tương ứng. <strong>Phương sai</strong> là kỳ vọng của bình phương khoảng cách tới giá trị trung bình \(\mu = \mathbb{E}[X]\), và <strong>độ lệch chuẩn</strong> là căn bậc hai của nó:</p> \[\operatorname{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big], \qquad \sigma = \sqrt{\operatorname{Var}(X)} .\] <p>Vì sao dùng bình phương khoảng cách mà không dùng trị tuyệt đối? Bình phương làm cho các phép biến đổi đại số gọn gàng: như các mục bên dưới sẽ cho thấy, phương sai của các biến độc lập chỉ việc cộng lại với nhau, điều mà không thước đo độ phân tán thông dụng nào khác có được.</p> <p>Để tính phương sai, khai triển bình phương và dùng tính tuyến tính (chứng minh ở bên dưới):</p> \[\mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}\big[X^2 - 2\mu X + \mu^2\big]\] \[= \mathbb{E}[X^2] - 2\mu\,\mathbb{E}[X] + \mu^2\] \[= \mathbb{E}[X^2] - \mu^2 .\] <p>“Trung bình của bình phương trừ bình phương của trung bình.” Vì phương sai không thể âm, điều này cũng chứng minh \(\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2\). Tổng quát hơn, \(\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])\) trừ khi \(g\) tuyến tính, và với \(g(x) = x^2\), phần chênh lệch đúng bằng phương sai.</p> <h3 id="two-dice-with-the-same-mean"><span class="nb-sec-num">3.2.2.1</span> Hai viên xúc xắc có cùng giá trị trung bình</h3> <figure class="nb-fig"> <svg viewbox="0 0 560 245" width="560" role="img" aria-label="Hai phân phối có cùng giá trị trung bình 3.5 nhưng độ phân tán khác nhau"> <line class="ax" x1="20" y1="190" x2="244" y2="190"></line> <rect class="f1" x="26" y="140" width="26" height="50"></rect> <text class="ts tc" x="39" y="136">1/6</text> <text class="ts tc" x="39" y="204">1</text> <rect class="f1" x="62" y="140" width="26" height="50"></rect> <text class="ts tc" x="75" y="136">1/6</text> <text class="ts tc" x="75" y="204">2</text> <rect class="f1" x="98" y="140" width="26" height="50"></rect> <text class="ts tc" x="111" y="136">1/6</text> <text class="ts tc" x="111" y="204">3</text> <rect class="f1" x="134" y="140" width="26" height="50"></rect> <text class="ts tc" x="147" y="136">1/6</text> <text class="ts tc" x="147" y="204">4</text> <rect class="f1" x="170" y="140" width="26" height="50"></rect> <text class="ts tc" x="183" y="136">1/6</text> <text class="ts tc" x="183" y="204">5</text> <rect class="f1" x="206" y="140" width="26" height="50"></rect> <text class="ts tc" x="219" y="136">1/6</text> <text class="ts tc" x="219" y="204">6</text> <line class="c2 thick dash" x1="129" y1="50" x2="129" y2="190"></line> <text class="f2" x="129" y="44" font-size="12" text-anchor="middle">E[X] = 3.5</text> <line class="c3 thick" x1="67.5" y1="220" x2="190.5" y2="220"></line> <line class="c3 thick" x1="67.5" y1="215" x2="67.5" y2="225"></line> <line class="c3 thick" x1="190.5" y1="215" x2="190.5" y2="225"></line> <text class="f3" x="129" y="238" font-size="12" text-anchor="middle">±σ, σ = 1.71</text> <text class="tb" x="20" y="20">Xúc xắc đều: Var = 35/12 ≈ 2.92</text> <line class="ax" x1="300" y1="190" x2="524" y2="190"></line> <text class="ts tc" x="319" y="204">1</text> <rect class="f1" x="342" y="160" width="26" height="30"></rect> <text class="ts tc" x="355" y="156">.1</text> <text class="ts tc" x="355" y="204">2</text> <rect class="f1" x="378" y="70" width="26" height="120"></rect> <text class="ts tc" x="391" y="66">.4</text> <text class="ts tc" x="391" y="204">3</text> <rect class="f1" x="414" y="70" width="26" height="120"></rect> <text class="ts tc" x="427" y="66">.4</text> <text class="ts tc" x="427" y="204">4</text> <rect class="f1" x="450" y="160" width="26" height="30"></rect> <text class="ts tc" x="463" y="156">.1</text> <text class="ts tc" x="463" y="204">5</text> <text class="ts tc" x="499" y="204">6</text> <line class="c2 thick dash" x1="409" y1="50" x2="409" y2="190"></line> <text class="f2" x="409" y="44" font-size="12" text-anchor="middle">E[X] = 3.5</text> <line class="c3 thick" x1="380" y1="220" x2="438" y2="220"></line> <line class="c3 thick" x1="380" y1="215" x2="380" y2="225"></line> <line class="c3 thick" x1="438" y1="215" x2="438" y2="225"></line> <text class="f3" x="409" y="238" font-size="12" text-anchor="middle">±σ, σ = 0.81</text> <text class="tb" x="300" y="20">Xúc xắc nhọn: Var = 0.65</text> </svg> <figcaption>Hình 1. Hai viên xúc xắc có cùng giá trị trung bình 3.5. Viên xúc xắc cân đối rải xác suất đều cho mọi mặt (σ ≈ 1.71); viên xúc xắc "nhọn" dồn 80% xác suất vào hai mặt 3 và 4 (σ ≈ 0.81). Các thanh màu xanh lá biểu diễn một độ lệch chuẩn về mỗi phía của giá trị trung bình.</figcaption> </figure> <p><strong>Xúc xắc cân đối.</strong> \(p(x) = 1/6\) với \(x = 1, \dots, 6\).</p> <ol> <li>Giá trị trung bình: \(\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5\) — một giá trị mà viên xúc xắc không bao giờ gieo ra được.</li> <li>Mô-men bậc hai: \(\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17\).</li> <li>Phương sai: \(91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92\), nên \(\sigma \approx 1.71\).</li> </ol> <p><strong>Xúc xắc nhọn.</strong> \(P(2) = P(5) = 0.1\), \(P(3) = P(4) = 0.4\).</p> <ol> <li>Giá trị trung bình: \(0.1 \cdot 2 + 0.4 \cdot 3 + 0.4 \cdot 4 + 0.1 \cdot 5 = 0.2 + 1.2 + 1.6 + 0.5 = 3.5\).</li> <li>\(\mathbb{E}[X^2] = 0.4 + 3.6 + 6.4 + 2.5 = 12.9\), nên \(\operatorname{Var} = 12.9 - 12.25 = 0.65\) và \(\sigma \approx 0.81\).</li> </ol> <p>Kỳ vọng và phương sai trả lời hai câu hỏi khác nhau về một phép đo: kết quả tập trung quanh đâu, và một lần đo riêng lẻ có thể lệch xa đến mức nào. Hình 2 tách riêng hai điều này trên dữ liệu thật. Khi biết giá trị đúng, khoảng cách giữa giá trị trung bình và giá trị đúng là <strong>độ chệch</strong> (bias), còn phương sai là phần nhiễu quanh giá trị trung bình; một phép đo có thể tốt ở mặt này nhưng tệ ở mặt kia.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/expectation-variance-peer-graders.png" alt="Ba histogram điểm G do ba người chấm chéo cho, trục ngang là điểm từ khoảng 30 đến 105, trục dọc là xác suất, và một vạch dọc màu đen tại điểm đúng là 70. Người chấm A: histogram rộng, tâm gần 70, trải từ khoảng 35 đến 100. Người chấm B: histogram hẹp, tâm đúng 70, gần như toàn bộ xác suất nằm giữa 65 và 75. Người chấm C: histogram hẹp tương tự, nhưng tâm gần 55, lệch xa về bên trái điểm đúng." width="680" loading="lazy"> <figcaption>Hình 2. Phân phối điểm mà ba kiểu người chấm chéo cho trong một khóa học trực tuyến lớn, so với điểm đúng là 70 (vạch đen). Người chấm A đúng về trung bình nhưng có phương sai lớn; người chấm B đúng về trung bình và có phương sai nhỏ; người chấm C cũng có phương sai nhỏ, nhưng giá trị trung bình thấp hơn khoảng 15 điểm. Phương sai nhỏ không làm cho C chính xác: lấy trung bình thật nhiều điểm của C vẫn hội tụ về một giá trị sai. <span class="nb-credit">Nguồn: Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/variance/" rel="external nofollow noopener" target="_blank">Probability for Computer Scientists</a>, "Variance".</span></figcaption> </figure> <h2 id="linearity-of-expectation"><span class="nb-sec-num">3.2.3</span> Tính tuyến tính của kỳ vọng</h2> <p><strong>Mệnh đề:</strong> \(\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c\) với <em>mọi</em> \(X, Y\), dù chúng có phụ thuộc nhau hay không.</p> <p>Chứng minh cho tổng hai biến chỉ cần phân phối đồng thời \(p(x, y)\) và phép lấy phân phối biên (xem <a class="wikilink" href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a>):</p> \[\mathbb{E}[X + Y] = \sum_{x, y} (x + y)\, p(x, y)\] \[= \sum_x x \sum_y p(x, y) \; + \; \sum_y y \sum_x p(x, y)\] \[= \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .\] <p>Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là \(3.5 + 3.5 = 7\) — không cần liệt kê 36 kết cục.</p> <p>Các hằng số cũng được đưa ra ngoài tổng theo cách tương tự. Chứng minh không hề cần đến tính độc lập, và chính điều đó làm cho tính tuyến tính mạnh đến vậy.</p> <p><strong>Ví dụ.</strong> Xáo trộn \(n\) chiếc mũ rồi trả lại ngẫu nhiên cho chủ của chúng. Trung bình có bao nhiêu người nhận lại đúng mũ của mình? Đặt \(I_k = 1\) nếu người thứ \(k\) nhận đúng mũ của mình, ngược lại bằng 0. Mỗi biến có \(\mathbb{E}[I_k] = P(\text{own hat}) = 1/n\). Các \(I_k\) phụ thuộc nhau, nhưng tính tuyến tính không cần quan tâm đến điều đó:</p> \[\mathbb{E}\Big[\sum_{k=1}^n I_k\Big] = \sum_{k=1}^n \frac1n = 1 ,\] <p>với mọi \(n\). Viết một số đếm thành tổng các biến chỉ thị (indicator) rồi lấy kỳ vọng từng số hạng là một mẹo kinh điển.</p> <h2 id="variance-of-a-sum"><span class="nb-sec-num">3.2.4</span> Phương sai của một tổng</h2> <p>Phương sai <em>không</em> tuyến tính. Đặt \(A = X - \mu_X\) và \(B = Y - \mu_Y\) là các biến đã trừ trung bình. Tổng \(X + Y\) trừ đi trung bình của nó bằng \(A + B\), nên</p> \[\operatorname{Var}(X + Y) = \mathbb{E}\big[(A + B)^2\big] = \mathbb{E}[A^2] + \mathbb{E}[B^2] + 2\,\mathbb{E}[AB]\] \[= \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).\] <p><strong>Hiệp phương sai</strong> (covariance) \(\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y\) dương khi \(X\) và \(Y\) có xu hướng cùng lớn hơn trung bình của chúng, và âm khi một biến có xu hướng lớn hơn trung bình trong lúc biến kia nhỏ hơn.</p> <p>Cũng cách trừ trung bình đó cho ta quy tắc nhân với hằng số. \(aX + c\) trừ đi trung bình của nó bằng \(a(X - \mu)\), nên \(\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)\). Cộng thêm một hằng số (dịch chuyển) không làm thay đổi độ phân tán; nhân với \(a\) thì độ lệch chuẩn nhân lên \(\lvert a \rvert\) lần.</p> <p><strong>Vì sao tính độc lập triệt tiêu số hạng chéo.</strong> Nếu \(p(x, y) = p(x)\,p(y)\), tổng kép tách được thành tích:</p> \[\mathbb{E}[XY] = \sum_{x, y} x y\, p(x)\, p(y) = \Big(\sum_x x\, p(x)\Big)\Big(\sum_y y\, p(y)\Big) = \mu_X \mu_Y .\] <p>Vậy \(\operatorname{Cov}(X, Y) = 0\) và <strong>phương sai của các biến độc lập cộng được với nhau</strong>: \(\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)\). Độ lệch chuẩn thì không cộng được. Chúng kết hợp như các cạnh góc vuông của một tam giác vuông, \(\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}\), vì các sai số độc lập triệt tiêu nhau một phần.</p> <p>Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra được tính độc lập. Lấy \(X\) phân phối đều trên \(\{-1, 0, 1\}\) và \(Y = X^2\). Khi đó \(\mathbb{E}[XY] = \mathbb{E}[X^3] = 0 = \mathbb{E}[X]\,\mathbb{E}[Y]\), nên hiệp phương sai bằng 0, nhưng \(Y\) lại hoàn toàn được xác định bởi \(X\). Hiệp phương sai chỉ nhìn thấy mối liên hệ <em>tuyến tính</em>.</p> <p>Với nhiều biến, khai triển tương tự cho \(\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)\): \(n\) phương sai nằm trên đường chéo và \(n(n - 1)\) hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.</p> <h2 id="averaging-shrinks-noise"><span class="nb-sec-num">3.2.5</span> Lấy trung bình làm giảm nhiễu</h2> <p>Cho \(X_1, \dots, X_n\) là các bản sao độc lập của \(X\) (trung bình \(\mu\), phương sai \(\sigma^2\)) và \(\bar X = \frac1n \sum_i X_i\). Theo tính tuyến tính, \(\mathbb{E}[\bar X] = \frac1n \cdot n\mu = \mu\). Theo quy tắc nhân với hằng số rồi đến tính cộng được của phương sai,</p> \[\operatorname{Var}(\bar X) = \frac{1}{n^2} \operatorname{Var}\Big(\sum_i X_i\Big) = \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n} .\] <p>Độ lệch chuẩn giảm theo \(\sigma / \sqrt{n}\): 100 mẫu cho nhiễu nhỏ hơn 10 lần, còn muốn giảm thêm 10 lần nữa thì cần tới 10,000 mẫu. Quy luật \(1/\sqrt{n}\) này chi phối gradient của mini-batch, các ước lượng Monte Carlo và các thanh sai số trên điểm benchmark. Khi các mẫu tương quan với nhau (dữ liệu bị trùng lặp, các khung hình video liên tiếp), các số hạng hiệp phương sai không bằng 0 và việc lấy trung bình giúp ít hơn.</p> <p>Với xúc xắc: trung bình của 4 lần gieo xúc xắc cân đối vẫn có giá trị trung bình 3.5 nhưng phương sai chỉ còn \((35/12)/4 = 35/48 \approx 0.73\). Trung bình của 100 lần gieo có \(\sigma \approx 1.71/10 = 0.17\). Đây chính là lý do một mini-batch 100 mẫu cho gradient ít nhiễu hơn khoảng 10 lần so với một mẫu đơn lẻ.</p> <h3 id="why-the-sample-variance-divides-by-n--1"><span class="nb-sec-num">3.2.5.1</span> Vì sao phương sai mẫu chia cho n − 1</h3> <p>Khi làm việc với dữ liệu, bạn không biết \(\mu\), nên phải đo độ phân tán quanh trung bình mẫu \(\bar X\). Tách \(X_i - \bar X = (X_i - \mu) - (\bar X - \mu)\), khai triển bình phương, và dùng \(\sum_i (X_i - \mu) = n(\bar X - \mu)\):</p> \[\sum_i (X_i - \bar X)^2 = \sum_i (X_i - \mu)^2 - 2(\bar X - \mu) \cdot n(\bar X - \mu) + n(\bar X - \mu)^2\] \[= \sum_i (X_i - \mu)^2 - n(\bar X - \mu)^2 .\] <p>Lấy kỳ vọng. Tổng thứ nhất có kỳ vọng \(n\sigma^2\); số hạng thứ hai có kỳ vọng \(n \cdot \sigma^2/n = \sigma^2\) (theo mục trước). Vậy</p> \[\mathbb{E}\Big[\sum_i (X_i - \bar X)^2\Big] = (n - 1)\,\sigma^2 .\] <p>Do được tính từ chính dữ liệu, \(\bar X\) luôn nằm ở giữa dữ liệu, nên khoảng cách tới nó trung bình hơi nhỏ hơn khoảng cách tới trung bình thật. Chia cho \(n - 1\) thay vì \(n\) sẽ loại bỏ độ chệch này. Phương sai theo ước lượng hợp lý cực đại trong <a class="wikilink" href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a> chia cho \(n\), nên nhỏ hơn đúng một hệ số \((n-1)/n\).</p> <p>Trong code: <code class="language-plaintext highlighter-rouge">np.var</code> của NumPy mặc định chia cho \(n\), còn <code class="language-plaintext highlighter-rouge">torch.var</code> của PyTorch chia cho \(n - 1\).</p> <h2 id="why-weight-initialization-divides-by-the-fan-in"><span class="nb-sec-num">3.2.6</span> Vì sao khởi tạo trọng số lại chia cho fan-in</h2> <p>Một nơ-ron tính \(z = \sum_{i=1}^{n} w_i x_i\) trên \(n\) đầu vào. Lúc khởi tạo, các trọng số \(w_i\) độc lập với nhau, có trung bình 0 và phương sai \(s^2\), và độc lập với các đầu vào. Khi đó:</p> <ol> <li>Mỗi số hạng có trung bình \(\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0\) và phương sai \(\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]\).</li> <li>Các số hạng không tương quan với nhau (với \(i \ne j\), \(\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0\)), nên phương sai của chúng cộng lại: \(\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]\).</li> <li>Với \(n = 512\) và \(s = 1\), mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Sau vài lớp, các activation lớn tới mức tràn số (overflow).</li> <li>Chọn \(s^2 = 1/n\) sẽ giữ \(\operatorname{Var}(z) = \mathbb{E}[x^2]\), bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. Với đầu vào đối xứng quanh 0, ReLU đưa một nửa giá trị về 0, làm \(\mathbb{E}[x^2]\) giảm một nửa, nên He initialization dùng \(s^2 = 2/n\) để bù lại.</li> </ol> <p>Cách đếm tương tự giải thích hệ số \(1/\sqrt{d_k}\) trong <a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">Attention</a>: tích vô hướng của hai vector ngẫu nhiên \(d_k\) chiều, với các thành phần độc lập có phương sai 1, có phương sai \(d_k\), và chia cho \(\sqrt{d_k}\) đưa nó về lại 1.</p> <h2 id="covariance-matrices"><span class="nb-sec-num">3.2.7</span> Ma trận hiệp phương sai</h2> <p>Với một vector ngẫu nhiên \(\mathbf{X} \in \mathbb{R}^d\) có trung bình \(\boldsymbol\mu\), <strong>ma trận hiệp phương sai</strong> (covariance matrix) gom tất cả các hiệp phương sai từng cặp, \(\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)\), hay viết gọn trong một công thức \(\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]\). Đường chéo chứa phương sai của từng tọa độ.</p> <p>Nó dùng để làm gì? Nó cho biết phương sai theo <strong>mọi hướng</strong> cùng một lúc. Chiếu lên một vector \(\mathbf{w}\): hình chiếu \(\mathbf{w}^\top \mathbf{X}\) chỉ là một biến ngẫu nhiên một chiều thông thường, và</p> \[\operatorname{Var}(\mathbf{w}^\top \mathbf{X}) = \mathbb{E}\big[\big(\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)\big)^2\big] = \mathbb{E}\big[\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top \mathbf{w}\big] = \mathbf{w}^\top \Sigma\, \mathbf{w} .\] <p>Có hai hệ quả. Thứ nhất, \(\mathbf{w}^\top \Sigma \mathbf{w} \ge 0\) với mọi \(\mathbf{w}\) (vì nó là một phương sai), nên \(\Sigma\) là ma trận đối xứng nửa xác định dương. Thứ hai, hướng đơn vị có độ phân tán lớn nhất là hướng làm cực đại \(\mathbf{w}^\top \Sigma \mathbf{w}\); đó là <a class="wikilink" href="/vi/notebooks/math/linear-algebra/eigenvalues/">vector riêng</a> ứng với trị riêng lớn nhất của \(\Sigma\), và độ phân tán theo hướng đó chính là trị riêng lớn nhất. Đây là thứ mà <a class="wikilink" href="/vi/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a> tính, và cũng là hình học đằng sau các đường đồng mức hình elip của <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">phân phối Gauss</a> nhiều chiều.</p> <h2 id="expectations-across-ml"><span class="nb-sec-num">3.2.8</span> Kỳ vọng có mặt khắp nơi trong học máy</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a>: đại lượng ta thực sự muốn cực tiểu là loss kỳ vọng \(\mathbb{E}_{(x, y)}[\ell(f(x), y)]\); loss trên tập huấn luyện là trung bình mẫu của nó.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a>: gradient của một mini-batch là một ước lượng không chệch của gradient đầy đủ, với phương sai \(\propto 1/B\) khi batch size là \(B\).</li> <li> <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Đánh đổi độ chệch–phương sai</a>: sai số kỳ vọng trên tập test tách thành độ chệch², phương sai và nhiễu.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a>: cách khởi tạo trọng số được chọn sao cho phương sai của các activation giữ gần như không đổi qua các lớp; batch norm và layer norm chuẩn hóa các activation về trung bình 0, phương sai 1.</li> <li> <a class="wikilink" href="/vi/notebooks/math/information-theory/entropy/">Entropy</a> cũng là một kỳ vọng: độ bất ngờ trung bình \(\mathbb{E}[-\log p(X)]\).</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/" rel="external nofollow noopener" target="_blank">CS109 course reader (Chris Piech)</a>: các phần về kỳ vọng và phương sai, và về tổng các biến ngẫu nhiên.</li> <li> <a href="https://mml-book.github.io/" rel="external nofollow noopener" target="_blank">Mathematics for Machine Learning</a>: chương 6, mục về các thống kê tóm tắt và tính độc lập (trung bình, hiệp phương sai, tổng các biến ngẫu nhiên).</li> <li> <a href="https://www.deeplearningbook.org/" rel="external nofollow noopener" target="_blank">Deep Learning book</a>: chương 3, mục 3.8 (Expectation, Variance and Covariance).</li> <li> <a href="https://www.statlearning.com/" rel="external nofollow noopener" target="_blank">An Introduction to Statistical Learning</a>: chương 2, mục 2.2 (Assessing Model Accuracy), về đánh đổi độ chệch–phương sai.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/math/information-theory/entropy/">Entropy</a></li> <li><a href="/vi/notebooks/ml/llms/evaluating-llms/">Evaluating LLMs</a></li> <li><a href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a></li> <li><a href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a></li> <li><a href="/vi/notebooks/ml/unsupervised/k-means/">k-Means Clustering</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/">Markov Decision Processes</a></li> <li><a href="/vi/notebooks/math/probability/maximum-likelihood/">Maximum Likelihood and MAP Estimation</a></li> <li><a href="/vi/notebooks/ml/optimization/momentum-adam/">Momentum and Adam</a></li> <li><a href="/vi/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a></li> <li><a href="/vi/notebooks/ml/unsupervised/pca/">Principal Component Analysis</a></li> <li><a href="/vi/notebooks/ml/reinforcement-learning/q-learning/">Q-Learning</a></li> <li><a href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Regularization</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a></li> <li><a href="/vi/notebooks/ml/optimization/stochastic-gradient-descent/">Stochastic Gradient Descent</a></li> <li><a href="/vi/notebooks/math/calculus/taylor-series/">Taylor Series</a></li> <li><a href="/vi/notebooks/ml/foundations/what-is-machine-learning/">What Is Machine Learning</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/math/probability/random-variables/"><span>← bài trước</span>Random Variables and Distributions</a> <a class="nb-next" href="/vi/notebooks/math/probability/bayes-theorem/"><span>bài sau →</span>Bayes' Theorem</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

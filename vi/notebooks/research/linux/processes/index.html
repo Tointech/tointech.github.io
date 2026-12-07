@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Tiến trình và tài nguyên · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Tiến trình và tài nguyên · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/linux/processes/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Tiến trình và tài nguyên · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Processes and Resources · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Processes and Resources · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/linux/processes/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Processes and Resources · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Tiến trình và tài nguyên",
+        "headline": "Processes and Resources",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/linux/processes/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/linux/processes/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/linux/processes/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/linux/processes/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/linux">Linux và dòng lệnh</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.3.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Tiến trình và tài nguyên</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/linux/processes/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/linux/processes/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#linux</span><span class="nb-tag">#processes</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1</span><a href="#what-a-process-is">Tiến trình là gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1.1</span><a href="#the-process-tree">Cây tiến trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.2</span><a href="#seeing-processes-ps-pgrep-top-and-htop">Xem các tiến trình: ps, pgrep, top và htop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.3</span><a href="#foreground-background-and-job-control">Tiền cảnh, hậu cảnh và điều khiển job</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4</span><a href="#signals-how-processes-are-told-to-stop">Tín hiệu: cách bảo tiến trình dừng lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4.1</span><a href="#why-your-job-dies-when-you-log-out">Vì sao job chết khi bạn đăng xuất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.5</span><a href="#exit-codes">Mã thoát</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.6</span><a href="#memory-ram-the-page-cache-and-the-oom-killer">Bộ nhớ: RAM, page cache và OOM killer</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.7</span><a href="#cpu-cores-load-and-being-nice">CPU: lõi, tải và cư xử nhã nhặn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.8</span><a href="#disk-space-inodes-and-who-is-using-it">Ổ đĩa: dung lượng, inode và ai đang dùng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.9</span><a href="#zombies-orphans-and-gpu-memory-that-will-not-go-away">Zombie, tiến trình mồ côi và bộ nhớ GPU không chịu giải phóng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.10</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Job huấn luyện của bạn là một tiến trình, các worker của data loader cũng là tiến trình, và mọi thứ khác đang tranh nhau CPU, RAM, ổ đĩa và GPU của server cũng vậy. Phần lớn những lỗi khó hiểu trên một GPU server thực chất là chuyện về tiến trình: job chết khi laptop của bạn chuyển sang chế độ ngủ (một tín hiệu hang-up), lần chạy biến mất mà không để lại traceback (OOM killer, mã thoát 137), bộ nhớ GPU vẫn bị chiếm sau khi bạn đã bấm Ctrl-C (một worker mồ côi). Khi đã hiểu tiến trình là gì và kernel giao tiếp với nó ra sao, những bí ẩn này trở thành một lần chẩn đoán mất hai phút.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a> · <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></p> <h2 id="what-a-process-is"><span class="nb-sec-num">3.3.1</span> Tiến trình là gì</h2> <p>Chương trình là một file trên đĩa (<code class="language-plaintext highlighter-rouge">/usr/bin/python3</code>). <strong>Tiến trình</strong> (process) là một lần chạy cụ thể của chương trình đó: bản ghi mà kernel giữ về một chương trình đang thực thi. Chạy <code class="language-plaintext highlighter-rouge">python train.py</code> trong ba terminal, bạn có một chương trình và ba tiến trình. Với mỗi tiến trình, kernel lưu:</p> <ul> <li>một <strong>PID</strong>, con số định danh tiến trình trong lúc nó chạy;</li> <li>một <strong>tiến trình cha</strong> (PPID của nó): tiến trình đã khởi động nó. Shell của bạn là cha của mọi lệnh bạn gõ;</li> <li>một <strong>chủ sở hữu</strong>: người dùng mà tiến trình chạy dưới danh nghĩa, quyết định nó được động tới những file nào;</li> <li> <strong>bộ nhớ</strong> riêng: code, dữ liệu, vùng heap nơi chứa các tensor trên CPU;</li> <li>một <strong>môi trường</strong> (environment): bản sao các biến môi trường của tiến trình cha tại thời điểm nó khởi động (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a>);</li> <li>một <strong>thư mục làm việc hiện tại</strong> và một bảng các <strong>file descriptor đang mở</strong> (stdin, stdout, stderr, các file đang mở, socket; xem <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a>);</li> <li>một <strong>trạng thái</strong>: đang chạy, đang ngủ (chờ một điều gì đó), bị dừng, hoặc đã kết thúc.</li> </ul> <p>Tiến trình mới được tạo qua hai bước. Tiến trình cha gọi <code class="language-plaintext highlighter-rouge">fork()</code> để tạo ra một bản sao gần như y hệt chính nó, rồi tiến trình con gọi <code class="language-plaintext highlighter-rouge">exec()</code> để thay chương trình của mình bằng chương trình mới. Đó là lý do tiến trình con thừa hưởng môi trường, thư mục làm việc và các file đang mở của tiến trình cha, và cũng là lý do tiến trình con không bao giờ thay đổi được môi trường của tiến trình cha: nó chỉ có một bản sao.</p> <p>Tất cả những thứ này đều xem được trong <code class="language-plaintext highlighter-rouge">/proc/&lt;PID&gt;/</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$BASHPID</span><span class="s2">"</span>             <span class="c"># PID của shell hiện tại</span>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/linux/processes/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/linux/processes/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/linux/processes/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/linux">Linux and the command line</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.3.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Processes and Resources</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/linux/processes/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/linux/processes/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#linux</span><span class="nb-tag">#processes</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1</span><a href="#what-a-process-is">Tiến trình là gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.1.1</span><a href="#the-process-tree">Cây tiến trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.2</span><a href="#seeing-processes-ps-pgrep-top-and-htop">Xem các tiến trình: ps, pgrep, top và htop</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.3</span><a href="#foreground-background-and-job-control">Tiền cảnh, hậu cảnh và điều khiển job</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4</span><a href="#signals-how-processes-are-told-to-stop">Tín hiệu: cách bảo tiến trình dừng lại</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.3.4.1</span><a href="#why-your-job-dies-when-you-log-out">Vì sao job chết khi bạn đăng xuất</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.5</span><a href="#exit-codes">Mã thoát</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.6</span><a href="#memory-ram-the-page-cache-and-the-oom-killer">Bộ nhớ: RAM, page cache và OOM killer</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.7</span><a href="#cpu-cores-load-and-being-nice">CPU: lõi, tải và cư xử nhã nhặn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.8</span><a href="#disk-space-inodes-and-who-is-using-it">Ổ đĩa: dung lượng, inode và ai đang dùng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.9</span><a href="#zombies-orphans-and-gpu-memory-that-will-not-go-away">Zombie, tiến trình mồ côi và bộ nhớ GPU không chịu giải phóng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.3.10</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Job huấn luyện của bạn là một tiến trình, các worker của data loader cũng là tiến trình, và mọi thứ khác đang tranh nhau CPU, RAM, ổ đĩa và GPU của server cũng vậy. Phần lớn những lỗi khó hiểu trên một GPU server thực chất là chuyện về tiến trình: job chết khi laptop của bạn chuyển sang chế độ ngủ (một tín hiệu hang-up), lần chạy biến mất mà không để lại traceback (OOM killer, mã thoát 137), bộ nhớ GPU vẫn bị chiếm sau khi bạn đã bấm Ctrl-C (một worker mồ côi). Khi đã hiểu tiến trình là gì và kernel giao tiếp với nó ra sao, những bí ẩn này trở thành một lần chẩn đoán mất hai phút.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></p> <h2 id="what-a-process-is"><span class="nb-sec-num">3.3.1</span> Tiến trình là gì</h2> <p>Chương trình là một file trên đĩa (<code class="language-plaintext highlighter-rouge">/usr/bin/python3</code>). <strong>Tiến trình</strong> (process) là một lần chạy cụ thể của chương trình đó: bản ghi mà kernel giữ về một chương trình đang thực thi. Chạy <code class="language-plaintext highlighter-rouge">python train.py</code> trong ba terminal, bạn có một chương trình và ba tiến trình. Với mỗi tiến trình, kernel lưu:</p> <ul> <li>một <strong>PID</strong>, con số định danh tiến trình trong lúc nó chạy;</li> <li>một <strong>tiến trình cha</strong> (PPID của nó): tiến trình đã khởi động nó. Shell của bạn là cha của mọi lệnh bạn gõ;</li> <li>một <strong>chủ sở hữu</strong>: người dùng mà tiến trình chạy dưới danh nghĩa, quyết định nó được động tới những file nào;</li> <li> <strong>bộ nhớ</strong> riêng: code, dữ liệu, vùng heap nơi chứa các tensor trên CPU;</li> <li>một <strong>môi trường</strong> (environment): bản sao các biến môi trường của tiến trình cha tại thời điểm nó khởi động (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>);</li> <li>một <strong>thư mục làm việc hiện tại</strong> và một bảng các <strong>file descriptor đang mở</strong> (stdin, stdout, stderr, các file đang mở, socket; xem <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a>);</li> <li>một <strong>trạng thái</strong>: đang chạy, đang ngủ (chờ một điều gì đó), bị dừng, hoặc đã kết thúc.</li> </ul> <p>Tiến trình mới được tạo qua hai bước. Tiến trình cha gọi <code class="language-plaintext highlighter-rouge">fork()</code> để tạo ra một bản sao gần như y hệt chính nó, rồi tiến trình con gọi <code class="language-plaintext highlighter-rouge">exec()</code> để thay chương trình của mình bằng chương trình mới. Đó là lý do tiến trình con thừa hưởng môi trường, thư mục làm việc và các file đang mở của tiến trình cha, và cũng là lý do tiến trình con không bao giờ thay đổi được môi trường của tiến trình cha: nó chỉ có một bản sao.</p> <p>Tất cả những thứ này đều xem được trong <code class="language-plaintext highlighter-rouge">/proc/&lt;PID&gt;/</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s2">"</span><span class="nv">$BASHPID</span><span class="s2">"</span>             <span class="c"># PID của shell hiện tại</span>
 <span class="nb">ls</span> <span class="nt">-l</span> /proc/self/cwd         <span class="c"># thư mục làm việc của tiến trình đang đọc nó</span>
 <span class="nb">tr</span> <span class="s1">'\0'</span> <span class="s1">'\n'</span> &lt; /proc/12345/environ   <span class="c"># môi trường của tiến trình 12345 (nếu nó là của bạn)</span>
 <span class="nb">ls</span> <span class="nt">-l</span> /proc/12345/fd         <span class="c"># các file nó đang mở, ví dụ file log nó đang ghi</span>
@@ -31,7 +31,7 @@ ps <span class="nt">-ef</span> <span class="nt">--forest</span>           <span 
 </code></pre></div></div> <h2 id="seeing-processes-ps-pgrep-top-and-htop"><span class="nb-sec-num">3.3.2</span> Xem các tiến trình: ps, pgrep, top và htop</h2> <p><code class="language-plaintext highlighter-rouge">ps</code> chụp một ảnh tức thời. Hai cách dùng kinh điển:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps aux                    <span class="c"># mọi tiến trình trên máy, các cột theo kiểu BSD</span>
 ps <span class="nt">-u</span> alice <span class="nt">-o</span> pid,ppid,stat,etime,%cpu,%mem,rss,cmd   <span class="c"># các tiến trình của bạn, với các cột bạn chọn</span>
 pgrep <span class="nt">-a</span> <span class="nt">-u</span> alice python  <span class="c"># PID và dòng lệnh của các tiến trình python của bạn</span>
-</code></pre></div></div> <p>Ý nghĩa các cột của <code class="language-plaintext highlighter-rouge">ps aux</code>:</p> <table> <thead> <tr> <th>Cột</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td>USER, PID</td> <td>chủ sở hữu và mã tiến trình</td> </tr> <tr> <td>%CPU</td> <td>mức dùng CPU; có thể vượt 100 với tiến trình đa luồng (400 nghĩa là bốn lõi đang bận)</td> </tr> <tr> <td>%MEM, RSS</td> <td>tỉ lệ và lượng (tính bằng KiB) RAM vật lý mà nó dùng</td> </tr> <tr> <td>VSZ</td> <td>kích thước bộ nhớ ảo: không gian địa chỉ đã đặt trước, phần lớn không phải bộ nhớ thật</td> </tr> <tr> <td>TTY</td> <td>terminal mà nó gắn vào; <code class="language-plaintext highlighter-rouge">?</code> nghĩa là không có (một daemon, hoặc một job trong một session đã tách ra)</td> </tr> <tr> <td>STAT</td> <td>trạng thái: R đang chạy, S đang ngủ, D chờ không thể ngắt (thường là I/O đĩa hoặc mạng), T bị dừng, Z zombie</td> </tr> <tr> <td>START, TIME</td> <td>thời điểm bắt đầu; tổng thời gian CPU đã dùng</td> </tr> <tr> <td>COMMAND</td> <td>dòng lệnh</td> </tr> </tbody> </table> <p><code class="language-plaintext highlighter-rouge">top</code> là phiên bản trực tiếp, cứ vài giây làm mới một lần. Bên trong nó, <code class="language-plaintext highlighter-rouge">P</code> sắp theo CPU, <code class="language-plaintext highlighter-rouge">M</code> theo bộ nhớ, <code class="language-plaintext highlighter-rouge">1</code> hiện riêng từng lõi, <code class="language-plaintext highlighter-rouge">u</code> lọc theo người dùng, <code class="language-plaintext highlighter-rouge">c</code> hiện đầy đủ dòng lệnh, và <code class="language-plaintext highlighter-rouge">q</code> để thoát. Phần đầu hiện thời gian máy đã chạy (uptime), load average, số tác vụ theo trạng thái, thời gian CPU chia ra user, system, chờ I/O (<code class="language-plaintext highlighter-rouge">wa</code>) và nhàn rỗi, cùng với bộ nhớ. <strong>htop</strong> (không bắt buộc, thường được cài sẵn) hiện cùng thông tin đó với thanh cho từng lõi, chế độ xem dạng cây (F5), hỗ trợ chuột và tìm kiếm (F3); <strong>btop</strong> là một lựa chọn đẹp mắt hơn. Với GPU, các công cụ tương ứng là <code class="language-plaintext highlighter-rouge">nvidia-smi</code> và <code class="language-plaintext highlighter-rouge">nvtop</code> (<a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a>).</p> <h2 id="foreground-background-and-job-control"><span class="nb-sec-num">3.3.3</span> Tiền cảnh, hậu cảnh và điều khiển job</h2> <p>Khi bạn chạy một lệnh, shell chờ đến khi lệnh đó xong: lệnh đang ở <strong>tiền cảnh</strong> (foreground) và chiếm bàn phím. Thêm <code class="language-plaintext highlighter-rouge">&amp;</code> vào cuối, shell sẽ chạy lệnh ở <strong>hậu cảnh</strong> (background) và trả lại dấu nhắc cho bạn ngay. Shell đánh số các lệnh nó đã khởi động, gọi là các <strong>job</strong>.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python preprocess.py <span class="o">&gt;</span> prep.log 2&gt;&amp;1 &amp;   <span class="c"># chạy ở hậu cảnh; in ra ví dụ [1] 48213 (job 1, PID 48213)</span>
+</code></pre></div></div> <p>Ý nghĩa các cột của <code class="language-plaintext highlighter-rouge">ps aux</code>:</p> <table> <thead> <tr> <th>Cột</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td>USER, PID</td> <td>chủ sở hữu và mã tiến trình</td> </tr> <tr> <td>%CPU</td> <td>mức dùng CPU; có thể vượt 100 với tiến trình đa luồng (400 nghĩa là bốn lõi đang bận)</td> </tr> <tr> <td>%MEM, RSS</td> <td>tỉ lệ và lượng (tính bằng KiB) RAM vật lý mà nó dùng</td> </tr> <tr> <td>VSZ</td> <td>kích thước bộ nhớ ảo: không gian địa chỉ đã đặt trước, phần lớn không phải bộ nhớ thật</td> </tr> <tr> <td>TTY</td> <td>terminal mà nó gắn vào; <code class="language-plaintext highlighter-rouge">?</code> nghĩa là không có (một daemon, hoặc một job trong một session đã tách ra)</td> </tr> <tr> <td>STAT</td> <td>trạng thái: R đang chạy, S đang ngủ, D chờ không thể ngắt (thường là I/O đĩa hoặc mạng), T bị dừng, Z zombie</td> </tr> <tr> <td>START, TIME</td> <td>thời điểm bắt đầu; tổng thời gian CPU đã dùng</td> </tr> <tr> <td>COMMAND</td> <td>dòng lệnh</td> </tr> </tbody> </table> <p><code class="language-plaintext highlighter-rouge">top</code> là phiên bản trực tiếp, cứ vài giây làm mới một lần. Bên trong nó, <code class="language-plaintext highlighter-rouge">P</code> sắp theo CPU, <code class="language-plaintext highlighter-rouge">M</code> theo bộ nhớ, <code class="language-plaintext highlighter-rouge">1</code> hiện riêng từng lõi, <code class="language-plaintext highlighter-rouge">u</code> lọc theo người dùng, <code class="language-plaintext highlighter-rouge">c</code> hiện đầy đủ dòng lệnh, và <code class="language-plaintext highlighter-rouge">q</code> để thoát. Phần đầu hiện thời gian máy đã chạy (uptime), load average, số tác vụ theo trạng thái, thời gian CPU chia ra user, system, chờ I/O (<code class="language-plaintext highlighter-rouge">wa</code>) và nhàn rỗi, cùng với bộ nhớ. <strong>htop</strong> (không bắt buộc, thường được cài sẵn) hiện cùng thông tin đó với thanh cho từng lõi, chế độ xem dạng cây (F5), hỗ trợ chuột và tìm kiếm (F3); <strong>btop</strong> là một lựa chọn đẹp mắt hơn. Với GPU, các công cụ tương ứng là <code class="language-plaintext highlighter-rouge">nvidia-smi</code> và <code class="language-plaintext highlighter-rouge">nvtop</code> (<a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a>).</p> <h2 id="foreground-background-and-job-control"><span class="nb-sec-num">3.3.3</span> Tiền cảnh, hậu cảnh và điều khiển job</h2> <p>Khi bạn chạy một lệnh, shell chờ đến khi lệnh đó xong: lệnh đang ở <strong>tiền cảnh</strong> (foreground) và chiếm bàn phím. Thêm <code class="language-plaintext highlighter-rouge">&amp;</code> vào cuối, shell sẽ chạy lệnh ở <strong>hậu cảnh</strong> (background) và trả lại dấu nhắc cho bạn ngay. Shell đánh số các lệnh nó đã khởi động, gọi là các <strong>job</strong>.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python preprocess.py <span class="o">&gt;</span> prep.log 2&gt;&amp;1 &amp;   <span class="c"># chạy ở hậu cảnh; in ra ví dụ [1] 48213 (job 1, PID 48213)</span>
 <span class="nb">jobs</span> <span class="nt">-l</span>                                   <span class="c"># liệt kê các job của shell này kèm PID</span>
 <span class="nb">fg</span> %1                                     <span class="c"># đưa job 1 lên tiền cảnh</span>
 <span class="c"># bấm Ctrl-Z                              # tạm dừng job ở tiền cảnh (nó bị dừng, không chết)</span>
@@ -55,26 +55,26 @@ pkill <span class="nt">-u</span> alice <span class="nt">-f</span> <span class="s
     <span class="k">if</span> <span class="n">stop</span><span class="p">:</span>
         <span class="nf">save_checkpoint</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>      <span class="c1"># thoát gọn gàng; sau này chạy tiếp từ đây
 </span>        <span class="k">break</span>
-</code></pre></div></div> <p><a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a> xây dựng mẫu “lưu checkpoint rồi xếp hàng lại” (checkpoint-and-requeue) dựa trên cơ chế này.</p> <h3 id="why-your-job-dies-when-you-log-out"><span class="nb-sec-num">3.3.4.1</span> Vì sao job chết khi bạn đăng xuất</h3> <p>Khi kết nối SSH đóng lại, vì bất kỳ lý do gì (bạn gõ <code class="language-plaintext highlighter-rouge">exit</code>, Wi-Fi rớt, laptop chuyển sang chế độ ngủ), <code class="language-plaintext highlighter-rouge">sshd</code> đóng terminal giả (pseudo-terminal). Kernel khi đó gửi <strong>SIGHUP</strong> (“hang-up”, tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng. Hành động mặc định của SIGHUP là kết thúc. Lần huấn luyện kéo dài ba ngày mà bạn khởi động bằng <code class="language-plaintext highlighter-rouge">python train.py &amp;</code> chết theo kết nối.</p> <p>Ngay cả một job sống sót qua SIGHUP vẫn có thể chết sau đó: stdout và stderr của nó vẫn trỏ vào terminal đã đóng, và lệnh <code class="language-plaintext highlighter-rouge">print</code> tiếp theo sẽ thất bại với lỗi I/O. Các cách khắc phục, từ yếu nhất đến tốt nhất:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nohup </span>python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &amp;   <span class="c"># nohup: bỏ qua SIGHUP; tự chuyển hướng output</span>
+</code></pre></div></div> <p><a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a> xây dựng mẫu “lưu checkpoint rồi xếp hàng lại” (checkpoint-and-requeue) dựa trên cơ chế này.</p> <h3 id="why-your-job-dies-when-you-log-out"><span class="nb-sec-num">3.3.4.1</span> Vì sao job chết khi bạn đăng xuất</h3> <p>Khi kết nối SSH đóng lại, vì bất kỳ lý do gì (bạn gõ <code class="language-plaintext highlighter-rouge">exit</code>, Wi-Fi rớt, laptop chuyển sang chế độ ngủ), <code class="language-plaintext highlighter-rouge">sshd</code> đóng terminal giả (pseudo-terminal). Kernel khi đó gửi <strong>SIGHUP</strong> (“hang-up”, tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng. Hành động mặc định của SIGHUP là kết thúc. Lần huấn luyện kéo dài ba ngày mà bạn khởi động bằng <code class="language-plaintext highlighter-rouge">python train.py &amp;</code> chết theo kết nối.</p> <p>Ngay cả một job sống sót qua SIGHUP vẫn có thể chết sau đó: stdout và stderr của nó vẫn trỏ vào terminal đã đóng, và lệnh <code class="language-plaintext highlighter-rouge">print</code> tiếp theo sẽ thất bại với lỗi I/O. Các cách khắc phục, từ yếu nhất đến tốt nhất:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nohup </span>python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &amp;   <span class="c"># nohup: bỏ qua SIGHUP; tự chuyển hướng output</span>
 python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &amp;         <span class="c"># khởi động bình thường ...</span>
 <span class="nb">disown</span> %1                                  <span class="c"># ... rồi gỡ job 1 khỏi bảng job của shell: không SIGHUP nào được gửi</span>
 setsid python train.py <span class="o">&gt;</span> train.log 2&gt;&amp;1 &lt; /dev/null &amp;   <span class="c"># chạy trong một phiên hoàn toàn mới, tách khỏi terminal</span>
-</code></pre></div></div> <p>Mỗi cách trên đều giữ cho job sống nhưng không để lại cho bạn terminal nào để xem; bạn theo dõi nó bằng <code class="language-plaintext highlighter-rouge">tail -f train.log</code>. Công cụ tốt hơn là một terminal multiplexer: <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> giữ chính terminal sống trên server, nên bạn có thể tách ra, đăng xuất, rồi sau đó gắn lại vào đúng màn hình cũ. Trên cluster, scheduler chạy job mà không cần terminal nào cả (<a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a>). Một số ít hệ thống được cấu hình (qua thiết lập <code class="language-plaintext highlighter-rouge">KillUserProcesses</code> của systemd) để kill mọi tiến trình của người dùng khi đăng xuất, điều này vô hiệu hóa mọi cách ở trên; mặc định của Ubuntu không làm vậy, và nếu job của bạn vẫn chết, hãy hỏi quản trị viên.</p> <h2 id="exit-codes"><span class="nb-sec-num">3.3.5</span> Mã thoát</h2> <p>Mọi tiến trình đều kết thúc với một <strong>trạng thái thoát</strong> (exit status), một số từ 0 đến 255. Số 0 nghĩa là thành công; mọi số khác là thất bại, với ý nghĩa tùy chương trình. Shell lưu trạng thái của lệnh cuối cùng trong biến <code class="language-plaintext highlighter-rouge">$?</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-c</span> <span class="s1">'import torch'</span><span class="p">;</span> <span class="nb">echo</span> <span class="nv">$?</span>     <span class="c"># 0 nếu import thành công, 1 nếu có exception</span>
+</code></pre></div></div> <p>Mỗi cách trên đều giữ cho job sống nhưng không để lại cho bạn terminal nào để xem; bạn theo dõi nó bằng <code class="language-plaintext highlighter-rouge">tail -f train.log</code>. Công cụ tốt hơn là một terminal multiplexer: <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> giữ chính terminal sống trên server, nên bạn có thể tách ra, đăng xuất, rồi sau đó gắn lại vào đúng màn hình cũ. Trên cluster, scheduler chạy job mà không cần terminal nào cả (<a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a>). Một số ít hệ thống được cấu hình (qua thiết lập <code class="language-plaintext highlighter-rouge">KillUserProcesses</code> của systemd) để kill mọi tiến trình của người dùng khi đăng xuất, điều này vô hiệu hóa mọi cách ở trên; mặc định của Ubuntu không làm vậy, và nếu job của bạn vẫn chết, hãy hỏi quản trị viên.</p> <h2 id="exit-codes"><span class="nb-sec-num">3.3.5</span> Mã thoát</h2> <p>Mọi tiến trình đều kết thúc với một <strong>trạng thái thoát</strong> (exit status), một số từ 0 đến 255. Số 0 nghĩa là thành công; mọi số khác là thất bại, với ý nghĩa tùy chương trình. Shell lưu trạng thái của lệnh cuối cùng trong biến <code class="language-plaintext highlighter-rouge">$?</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-c</span> <span class="s1">'import torch'</span><span class="p">;</span> <span class="nb">echo</span> <span class="nv">$?</span>     <span class="c"># 0 nếu import thành công, 1 nếu có exception</span>
 <span class="nb">ls</span> /nonexistent<span class="p">;</span> <span class="nb">echo</span> <span class="nv">$?</span>              <span class="c"># 2: mã của ls cho một lỗi nghiêm trọng</span>
 </code></pre></div></div> <p>Một số giá trị có ý nghĩa chuẩn:</p> <table> <thead> <tr> <th>Trạng thái</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td>0</td> <td>thành công</td> </tr> <tr> <td>1</td> <td>lỗi chung (một exception Python không được bắt cho ra 1)</td> </tr> <tr> <td>2</td> <td>lỗi cách dùng, với nhiều công cụ</td> </tr> <tr> <td>126 / 127</td> <td>tìm thấy nhưng không thực thi được / không tìm thấy lệnh</td> </tr> <tr> <td>128 + n</td> <td>bị kill bởi tín hiệu n: 130 = SIGINT (Ctrl-C), 137 = SIGKILL, 143 = SIGTERM</td> </tr> </tbody> </table> <p><strong>137 mà không có traceback gần như luôn có nghĩa là tiến trình bị kill bằng SIGKILL</strong>, và nếu bạn không gửi nó thì nhiều khả năng OOM killer đã làm (phần tiếp theo). Mã thoát chính là thứ mà toán tử <code class="language-plaintext highlighter-rouge">&amp;&amp;</code> (“và”) của shell và toán tử “hoặc” viết bằng hai dấu gạch đứng kiểm tra:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python train.py <span class="o">&amp;&amp;</span> python eval.py       <span class="c"># chỉ đánh giá nếu huấn luyện thoát với mã 0</span>
 ./make_data.sh <span class="o">||</span> <span class="nb">echo</span> <span class="s1">'data step failed'</span>   <span class="c"># chỉ chạy vế phải nếu vế trái thất bại</span>
-</code></pre></div></div> <p>Trong một pipeline, <code class="language-plaintext highlighter-rouge">$?</code> chỉ là trạng thái của lệnh cuối cùng; <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> giới thiệu <code class="language-plaintext highlighter-rouge">set -o pipefail</code> để khắc phục điều đó trong script.</p> <h2 id="memory-ram-the-page-cache-and-the-oom-killer"><span class="nb-sec-num">3.3.6</span> Bộ nhớ: RAM, page cache và OOM killer</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>free <span class="nt">-h</span>
+</code></pre></div></div> <p>Trong một pipeline, <code class="language-plaintext highlighter-rouge">$?</code> chỉ là trạng thái của lệnh cuối cùng; <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> giới thiệu <code class="language-plaintext highlighter-rouge">set -o pipefail</code> để khắc phục điều đó trong script.</p> <h2 id="memory-ram-the-page-cache-and-the-oom-killer"><span class="nb-sec-num">3.3.6</span> Bộ nhớ: RAM, page cache và OOM killer</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>free <span class="nt">-h</span>
 </code></pre></div></div> <div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>               total        used        free      shared  buff/cache   available
 Mem:           503Gi        61Gi       180Gi        12Gi       262Gi       430Gi
 Swap:          8.0Gi       0.5Gi       7.5Gi
 </code></pre></div></div> <p>Hãy đọc cột <strong>available</strong>, đừng đọc “free”. Linux dùng phần RAM đang rảnh làm <strong>page cache</strong> cho các file bạn vừa đọc (<code class="language-plaintext highlighter-rouge">buff/cache</code>): ở epoch thứ hai, một tập dữ liệu vừa đủ nằm trong RAM sẽ được đọc từ bộ nhớ chứ không phải từ đĩa. Bộ nhớ cache này được trả lại ngay khi các chương trình cần, nên trên bất kỳ server khỏe mạnh nào, “free” đều thấp, còn “available” mới là khoảng trống thật. <strong>Swap</strong> là dung lượng đĩa dùng làm bộ nhớ dự phòng khi RAM tràn; một máy đang swap liên tục sẽ trở nên rất chậm với tất cả mọi người.</p> <p>Với mỗi tiến trình, có hai con số được báo cáo:</p> <ul> <li> <strong>RSS</strong> (resident set size) là lượng RAM vật lý tiến trình đang dùng ngay lúc này. Đây là con số quan trọng.</li> <li> <strong>VSZ</strong> hay VIRT là không gian địa chỉ ảo mà nó đã đặt trước. Con số này có thể cực lớn mà chẳng nói lên điều gì: một tiến trình PyTorch đã khởi tạo CUDA thường hiện hàng chục hoặc hàng trăm GB bộ nhớ ảo, vì driver CUDA đặt trước một dải địa chỉ lớn. Hãy bỏ qua nó.</li> </ul> <p>Khi RAM và swap cạn kiệt, <strong>OOM killer</strong> (bộ diệt tiến trình khi hết bộ nhớ) của kernel chọn một tiến trình (thường là tiến trình lớn nhất) và gửi cho nó SIGKILL. Không có traceback Python nào, vì Python không bao giờ được chạy thêm lần nào nữa. Bằng chứng duy nhất là trạng thái thoát 137 và một dòng trong log của kernel:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dmesg <span class="nt">-T</span> | <span class="nb">grep</span> <span class="nt">-i</span> <span class="nt">-E</span> <span class="s1">'out of memory|killed process'</span>   <span class="c"># có thể cần sudo trên Ubuntu bản mới</span>
 journalctl <span class="nt">-k</span> <span class="nt">--since</span> <span class="s1">'1 hour ago'</span> | <span class="nb">grep</span> <span class="nt">-i</span> oom       <span class="c"># cùng log kernel đó, xem qua systemd</span>
-</code></pre></div></div> <p>Các nguyên nhân thường gặp khi huấn luyện: quá nhiều worker của data loader, mỗi worker giữ một bản sao riêng của một list Python lớn chứa tên file hay annotation (việc đếm tham chiếu chạm vào các đối tượng, nên vùng nhớ mà fork chia sẻ dần dần bị sao chép ra cho từng worker); tập dữ liệu được cache trong RAM ở mỗi worker; một vòng lặp đánh giá giữ lại mọi tensor dự đoán trên CPU. Hãy theo dõi RSS tăng lên bằng <code class="language-plaintext highlighter-rouge">htop</code> hoặc <code class="language-plaintext highlighter-rouge">ps -o rss</code>, và trong PyTorch, hãy lưu metadata lớn dưới dạng mảng NumPy thay vì list các đối tượng Python. Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung <code class="language-plaintext highlighter-rouge">/dev/shm</code>, nơi các worker chuyển batch cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo “bus error” hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với <code class="language-plaintext highlighter-rouge">--shm-size</code> lớn hơn (<a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a>).</p> <h2 id="cpu-cores-load-and-being-nice"><span class="nb-sec-num">3.3.7</span> CPU: lõi, tải và cư xử nhã nhặn</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nproc</span>                     <span class="c"># số lõi CPU logic bạn được dùng, ví dụ 64</span>
+</code></pre></div></div> <p>Các nguyên nhân thường gặp khi huấn luyện: quá nhiều worker của data loader, mỗi worker giữ một bản sao riêng của một list Python lớn chứa tên file hay annotation (việc đếm tham chiếu chạm vào các đối tượng, nên vùng nhớ mà fork chia sẻ dần dần bị sao chép ra cho từng worker); tập dữ liệu được cache trong RAM ở mỗi worker; một vòng lặp đánh giá giữ lại mọi tensor dự đoán trên CPU. Hãy theo dõi RSS tăng lên bằng <code class="language-plaintext highlighter-rouge">htop</code> hoặc <code class="language-plaintext highlighter-rouge">ps -o rss</code>, và trong PyTorch, hãy lưu metadata lớn dưới dạng mảng NumPy thay vì list các đối tượng Python. Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung <code class="language-plaintext highlighter-rouge">/dev/shm</code>, nơi các worker chuyển batch cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo “bus error” hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với <code class="language-plaintext highlighter-rouge">--shm-size</code> lớn hơn (<a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a>).</p> <h2 id="cpu-cores-load-and-being-nice"><span class="nb-sec-num">3.3.7</span> CPU: lõi, tải và cư xử nhã nhặn</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nproc</span>                     <span class="c"># số lõi CPU logic bạn được dùng, ví dụ 64</span>
 <span class="nb">uptime</span>                    <span class="c"># ... load average: 23.10, 18.52, 12.07</span>
 </code></pre></div></div> <p><strong>Load average</strong> (tải trung bình) là số tiến trình trung bình đang chạy hoặc đang chờ được chạy (trên Linux, tính cả các tiến trình đang chờ I/O không thể ngắt) trong 1, 5 và 15 phút gần nhất. Hãy so nó với <code class="language-plaintext highlighter-rouge">nproc</code>: tải 23 trên 64 lõi nghĩa là còn dư sức; tải 130 trên 64 lõi nghĩa là tiến trình nào cũng đang phải chờ tới lượt, và việc nạp dữ liệu trong job huấn luyện của tất cả mọi người sẽ chậm đi.</p> <p>Có hai nguyên nhân gây quá tải CPU đặc thù của ML:</p> <ul> <li> <strong>Quá nhiều luồng (thread oversubscription).</strong> PyTorch, NumPy và OpenCV mỗi thư viện đều khởi tạo một nhóm luồng (thread pool) với số luồng bằng toàn bộ số lõi. Tám worker của data loader, mỗi worker khởi động 64 luồng trên một máy 64 lõi, sẽ tranh nhau các lõi và chạy chậm hơn so với khi mỗi worker chỉ có một luồng. Hãy đặt <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code> (và <code class="language-plaintext highlighter-rouge">torch.set_num_threads</code>) thành một số nhỏ cho mỗi tiến trình; cũng vì lý do này mà <code class="language-plaintext highlighter-rouge">torchrun</code> đặt <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS=1</code> khi nó khởi động nhiều tiến trình và bạn chưa tự đặt biến này.</li> <li> <strong>Quá nhiều worker trên một máy dùng chung.</strong> <code class="language-plaintext highlighter-rouge">num_workers=32</code> cho mỗi GPU trên một máy tám GPU được bốn người dùng chung sẽ là 1,024 tiến trình.</li> </ul> <p>Để cư xử chu đáo với các việc chạy nền như tiền xử lý, hãy hạ độ ưu tiên của chúng:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">nice</span> <span class="nt">-n</span> 19 python preprocess.py         <span class="c"># chạy với độ ưu tiên CPU thấp nhất (người dùng thường: niceness từ 0 đến 19)</span>
 renice <span class="nt">-n</span> 10 <span class="nt">-p</span> 48213                   <span class="c"># làm một tiến trình đang chạy "nhã nhặn" hơn</span>
 ionice <span class="nt">-c</span> 3 rsync <span class="nt">-a</span> src/ dst/          <span class="c"># chỉ dùng I/O đĩa khi đĩa đang rảnh (tùy vào I/O scheduler)</span>
-</code></pre></div></div> <p>Tiến trình “nice” vẫn dùng trọn các CPU đang rảnh; chúng chỉ nhường khi người khác cần. Người dùng thường có thể tăng niceness nhưng không thể hạ nó xuống lại.</p> <p>Cả hai hiệu ứng đều dễ đo bằng vài tiến trình ngắn được ghim vào các lõi chọn sẵn bằng <code class="language-plaintext highlighter-rouge">taskset</code> (Hình 2).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/processes-nice-threads.png" alt="Hai panel. a: phần của một lõi mà một vòng lặp bận ở mức niceness n nhận được khi tranh với một vòng lặp ở niceness 0, với n từ 0 đến 19; các điểm đo nằm trên đường cong mà trọng số của bộ lập lịch Linux dự đoán, từ 50% ở n=0, qua 24.5% ở n=5 và 9.7% ở n=10, xuống 1.5% ở n=19; khi chạy một mình trên lõi, vòng lặp nice-19 nhận được 98%. b: thời gian để 4 tiến trình NumPy trên 4 lõi hoàn thành cùng một loạt phép nhân ma trận, theo số luồng BLAS mỗi tiến trình từ 1 đến 32; 0.54 s với một luồng mỗi tiến trình, 1.7 s với hai luồng, rồi khoảng 19 đến 21 s từ bốn luồng mỗi tiến trình (tổng cộng 16 luồng) trở lên." loading="lazy"> <figcaption>Hình 2. Niceness và số luồng, đo trên CPU của máy chủ với các tiến trình được ghim vào một lõi (a) hoặc bốn lõi (b). (a) Hai vòng lặp bận chia nhau một lõi trong 3 s, vòng thứ hai ở mức niceness n. Bộ lập lịch của Linux gán cho mỗi tiến trình một trọng số giảm khoảng 1.25× với mỗi mức nice, và phần CPU đo được nằm đúng trên đường cong mà các trọng số đó dự đoán: 24.5% ở nice 5, 9.7% ở nice 10, 1.5% ở nice 19. Khi chạy một mình trên lõi, vòng lặp nice-19 vẫn nhận được 98%: niceness chỉ có tác dụng khi có cạnh tranh. (b) Bốn tiến trình làm cùng các phép nhân ma trận NumPy trên bốn lõi. Với một luồng BLAS mỗi tiến trình (một luồng mỗi lõi), chúng xong trong 0.54 s; với hai luồng mỗi tiến trình, 1.7 s; từ bốn luồng mỗi tiến trình (16 luồng trên 4 lõi) là khoảng 19 đến 21 s, chậm hơn tới 40×, và thời gian CPU tăng từ 2.2 s lên 75 đến 85 s, vì các luồng thừa quay vòng tại chỗ trong lúc chờ nhau. Đó là lý do nên đặt <code>OMP_NUM_THREADS</code> cho từng tiến trình. <span class="nb-credit">Hình vẽ riêng cho sổ tay này (đo trên CPU của máy chủ).</span></figcaption> </figure> <h2 id="disk-space-inodes-and-who-is-using-it"><span class="nb-sec-num">3.3.8</span> Ổ đĩa: dung lượng, inode và ai đang dùng</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>                     <span class="c"># dung lượng trống của từng hệ thống file</span>
+</code></pre></div></div> <p>Tiến trình “nice” vẫn dùng trọn các CPU đang rảnh; chúng chỉ nhường khi người khác cần. Người dùng thường có thể tăng niceness nhưng không thể hạ nó xuống lại.</p> <p>Cả hai hiệu ứng đều dễ đo bằng vài tiến trình ngắn được ghim vào các lõi chọn sẵn bằng <code class="language-plaintext highlighter-rouge">taskset</code> (Hình 2).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/processes-nice-threads.png" alt="Hai panel. a: phần của một lõi mà một vòng lặp bận ở mức niceness n nhận được khi tranh với một vòng lặp ở niceness 0, với n từ 0 đến 19; các điểm đo nằm trên đường cong mà trọng số của bộ lập lịch Linux dự đoán, từ 50% ở n=0, qua 24.5% ở n=5 và 9.7% ở n=10, xuống 1.5% ở n=19; khi chạy một mình trên lõi, vòng lặp nice-19 nhận được 98%. b: thời gian để 4 tiến trình NumPy trên 4 lõi hoàn thành cùng một loạt phép nhân ma trận, theo số luồng BLAS mỗi tiến trình từ 1 đến 32; 0.54 s với một luồng mỗi tiến trình, 1.7 s với hai luồng, rồi khoảng 19 đến 21 s từ bốn luồng mỗi tiến trình (tổng cộng 16 luồng) trở lên." loading="lazy"> <figcaption>Hình 2. Niceness và số luồng, đo trên CPU của máy chủ với các tiến trình được ghim vào một lõi (a) hoặc bốn lõi (b). (a) Hai vòng lặp bận chia nhau một lõi trong 3 s, vòng thứ hai ở mức niceness n. Bộ lập lịch của Linux gán cho mỗi tiến trình một trọng số giảm khoảng 1.25× với mỗi mức nice, và phần CPU đo được nằm đúng trên đường cong mà các trọng số đó dự đoán: 24.5% ở nice 5, 9.7% ở nice 10, 1.5% ở nice 19. Khi chạy một mình trên lõi, vòng lặp nice-19 vẫn nhận được 98%: niceness chỉ có tác dụng khi có cạnh tranh. (b) Bốn tiến trình làm cùng các phép nhân ma trận NumPy trên bốn lõi. Với một luồng BLAS mỗi tiến trình (một luồng mỗi lõi), chúng xong trong 0.54 s; với hai luồng mỗi tiến trình, 1.7 s; từ bốn luồng mỗi tiến trình (16 luồng trên 4 lõi) là khoảng 19 đến 21 s, chậm hơn tới 40×, và thời gian CPU tăng từ 2.2 s lên 75 đến 85 s, vì các luồng thừa quay vòng tại chỗ trong lúc chờ nhau. Đó là lý do nên đặt <code>OMP_NUM_THREADS</code> cho từng tiến trình. <span class="nb-credit">Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption> </figure> <h2 id="disk-space-inodes-and-who-is-using-it"><span class="nb-sec-num">3.3.8</span> Ổ đĩa: dung lượng, inode và ai đang dùng</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">df</span> <span class="nt">-h</span>                     <span class="c"># dung lượng trống của từng hệ thống file</span>
 <span class="nb">df</span> <span class="nt">-i</span>                     <span class="c"># số inode trống của từng hệ thống file</span>
 <span class="nb">du</span> <span class="nt">-sh</span> ~/runs             <span class="c"># tổng kích thước một thư mục</span>
 <span class="nb">du</span> <span class="nt">-sh</span> <span class="nt">--</span> <span class="k">*</span> | <span class="nb">sort</span> <span class="nt">-h</span>     <span class="c"># kích thước của mọi thứ ở đây, từ nhỏ đến lớn</span>
@@ -84,7 +84,7 @@ ps <span class="nt">-o</span> pid,ppid,user,etime,cmd <span class="nt">-p</span>
 fuser <span class="nt">-v</span> /dev/nvidia<span class="k">*</span>                                          <span class="c"># mọi tiến trình đang mở một thiết bị GPU</span>
 lsof /dev/nvidia0                                              <span class="c"># tương tự, cho GPU 0</span>
 pkill <span class="nt">-u</span> alice <span class="nt">-f</span> train.py                                     <span class="c"># rồi gửi SIGTERM tới những tiến trình còn sót của bạn; chỉ dùng -9 khi cần</span>
-</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">fuser</code> và <code class="language-plaintext highlighter-rouge">lsof</code> bắt được những tiến trình mà <code class="language-plaintext highlighter-rouge">nvidia-smi</code> không liệt kê, chẳng hạn các worker mồ côi đã mở thiết bị, và cả bên trong container, nơi <code class="language-plaintext highlighter-rouge">nvidia-smi</code> không ánh xạ được PID. Bạn chỉ có thể gửi tín hiệu tới tiến trình của chính mình; nếu một tiến trình mồ côi của người khác đang giữ GPU, hãy nhắn cho họ hoặc cho quản trị viên. Một tiến trình kẹt ở trạng thái <code class="language-plaintext highlighter-rouge">D</code> (chờ không thể ngắt, ví dụ khi một hệ thống file mạng bị treo) sẽ phớt lờ cả SIGKILL cho tới khi I/O trả về. <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> tiếp tục với phía GPU.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Liệt kê mọi tiến trình trên máy, kèm chủ sở hữu và mức dùng tài nguyên.","hint":"ps aux","check":[{"type":"command_matches","regex":"^\\s*ps\\s+(aux|-ef|-e)"},{"type":"output_contains","text":"48213"}]},{"prompt":"Hiện các GPU. PID nào đang dùng GPU 1?","hint":"nvidia-smi, rồi đọc bảng Processes ở phía dưới","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi"},{"type":"output_contains","text":"48213"}]},{"prompt":"Tiến trình đó của ai? Lọc ps aux theo PID của nó.","hint":"ps aux | grep 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b.*\\|\\s*grep"},{"type":"output_contains","text":"bob "}]},{"prompt":"Còn bao nhiêu bộ nhớ khả dụng? Hiện bằng đơn vị dễ đọc.","hint":"free -h (xem cột available)","check":{"type":"command_matches","regex":"^\\s*free\\s+-h"}},{"prompt":"Hệ thống file nào sắp đầy nhất?","hint":"df -h (xem cột Use%)","check":{"type":"command_matches","regex":"^\\s*df\\s+-h"}}]}'></div> <figcaption>Thử xem: một GPU server dùng chung được mô phỏng. Hãy tìm xem ai đang dùng GPU 1, và còn lại bao nhiêu bộ nhớ và dung lượng đĩa.</figcaption> </figure> <h2 id="cheat-sheet"><span class="nb-sec-num">3.3.10</span> Tóm tắt nhanh</h2> <p>Các lệnh trong bài, để tra cứu nhanh.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ps -u alice -o pid,stat,etime,rss,cmd</code></td> <td>các tiến trình của bạn với trạng thái, thời gian chạy và bộ nhớ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -a -f pattern</code></td> <td>PID và dòng lệnh khớp mẫu (xem trước khi pkill)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pstree -p alice</code></td> <td>các tiến trình của bạn dạng cây</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">top</code>, <code class="language-plaintext highlighter-rouge">htop</code> </td> <td>xem trực tiếp; sắp theo CPU (P) hoặc bộ nhớ (M)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cmd &amp;</code>, <code class="language-plaintext highlighter-rouge">jobs</code>, <code class="language-plaintext highlighter-rouge">fg</code>, <code class="language-plaintext highlighter-rouge">bg</code>, Ctrl-Z</td> <td>điều khiển job trong một shell</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill PID</code></td> <td>SIGTERM: yêu cầu thoát gọn gàng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill -9 PID</code></td> <td>SIGKILL: không dọn dẹp; phương án cuối cùng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nohup cmd &gt; log 2&gt;&amp;1 &amp;</code></td> <td>sống qua lần đăng xuất mà không có terminal (tmux tốt hơn)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo $?</code></td> <td>trạng thái thoát của lệnh cuối cùng (137 = bị kill bằng SIGKILL)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">free -h</code></td> <td>RAM; đọc cột available</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">dmesg -T</code> rồi grep tìm killed process</td> <td>tìm nạn nhân của OOM killer</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nproc</code>, <code class="language-plaintext highlighter-rouge">uptime</code> </td> <td>số lõi và load average</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nice -n 19 cmd</code>, <code class="language-plaintext highlighter-rouge">ionice -c 3 cmd</code> </td> <td>chạy nhã nhặn với độ ưu tiên thấp</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">df -i</code> </td> <td>dung lượng đĩa và inode</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">du -sh -- *</code> pipe vào <code class="language-plaintext highlighter-rouge">sort -h</code> </td> <td>cái gì đang chiếm chỗ ở đây</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">lsof +L1</code></td> <td>các file đã xóa nhưng vẫn đang bị giữ mở</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>mọi tiến trình đang mở một GPU</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: bài giảng “Command-line Environment” trình bày điều khiển job, tín hiệu và terminal multiplexer.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: chương “Processes” (ps, top, jobs, tín hiệu, kill).</li> <li> <code class="language-plaintext highlighter-rouge">man 7 signal</code> liệt kê mọi tín hiệu kèm số hiệu và hành động mặc định trên hệ thống của bạn; <code class="language-plaintext highlighter-rouge">man ps</code> giải thích tất cả các mã STAT.</li> <li> <code class="language-plaintext highlighter-rouge">man proc</code> giải thích mọi file trong <code class="language-plaintext highlighter-rouge">/proc</code>, gồm cả <code class="language-plaintext highlighter-rouge">status</code>, <code class="language-plaintext highlighter-rouge">fd</code> và <code class="language-plaintext highlighter-rouge">environ</code>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/linux/pipes-text/"><span>← bài trước</span>Pipe và xử lý văn bản</a> <a class="nb-next" href="/vi/notebooks/research/linux/users-scripts/"><span>bài sau →</span>Người dùng, quyền truy cập và script</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">fuser</code> và <code class="language-plaintext highlighter-rouge">lsof</code> bắt được những tiến trình mà <code class="language-plaintext highlighter-rouge">nvidia-smi</code> không liệt kê, chẳng hạn các worker mồ côi đã mở thiết bị, và cả bên trong container, nơi <code class="language-plaintext highlighter-rouge">nvidia-smi</code> không ánh xạ được PID. Bạn chỉ có thể gửi tín hiệu tới tiến trình của chính mình; nếu một tiến trình mồ côi của người khác đang giữ GPU, hãy nhắn cho họ hoặc cho quản trị viên. Một tiến trình kẹt ở trạng thái <code class="language-plaintext highlighter-rouge">D</code> (chờ không thể ngắt, ví dụ khi một hệ thống file mạng bị treo) sẽ phớt lờ cả SIGKILL cho tới khi I/O trả về. <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> tiếp tục với phía GPU.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"Liệt kê mọi tiến trình trên máy, kèm chủ sở hữu và mức dùng tài nguyên.","hint":"ps aux","check":[{"type":"command_matches","regex":"^\\s*ps\\s+(aux|-ef|-e)"},{"type":"output_contains","text":"48213"}]},{"prompt":"Hiện các GPU. PID nào đang dùng GPU 1?","hint":"nvidia-smi, rồi đọc bảng Processes ở phía dưới","check":[{"type":"command_matches","regex":"^\\s*nvidia-smi"},{"type":"output_contains","text":"48213"}]},{"prompt":"Tiến trình đó của ai? Lọc ps aux theo PID của nó.","hint":"ps aux | grep 48213","check":[{"type":"command_matches","regex":"^\\s*ps\\b.*\\|\\s*grep"},{"type":"output_contains","text":"bob "}]},{"prompt":"Còn bao nhiêu bộ nhớ khả dụng? Hiện bằng đơn vị dễ đọc.","hint":"free -h (xem cột available)","check":{"type":"command_matches","regex":"^\\s*free\\s+-h"}},{"prompt":"Hệ thống file nào sắp đầy nhất?","hint":"df -h (xem cột Use%)","check":{"type":"command_matches","regex":"^\\s*df\\s+-h"}}]}'></div> <figcaption>Thử xem: một GPU server dùng chung được mô phỏng. Hãy tìm xem ai đang dùng GPU 1, và còn lại bao nhiêu bộ nhớ và dung lượng đĩa.</figcaption> </figure> <h2 id="cheat-sheet"><span class="nb-sec-num">3.3.10</span> Tóm tắt nhanh</h2> <p>Các lệnh trong bài, để tra cứu nhanh.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ps -u alice -o pid,stat,etime,rss,cmd</code></td> <td>các tiến trình của bạn với trạng thái, thời gian chạy và bộ nhớ</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pgrep -a -f pattern</code></td> <td>PID và dòng lệnh khớp mẫu (xem trước khi pkill)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">pstree -p alice</code></td> <td>các tiến trình của bạn dạng cây</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">top</code>, <code class="language-plaintext highlighter-rouge">htop</code> </td> <td>xem trực tiếp; sắp theo CPU (P) hoặc bộ nhớ (M)</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cmd &amp;</code>, <code class="language-plaintext highlighter-rouge">jobs</code>, <code class="language-plaintext highlighter-rouge">fg</code>, <code class="language-plaintext highlighter-rouge">bg</code>, Ctrl-Z</td> <td>điều khiển job trong một shell</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill PID</code></td> <td>SIGTERM: yêu cầu thoát gọn gàng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">kill -9 PID</code></td> <td>SIGKILL: không dọn dẹp; phương án cuối cùng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">nohup cmd &gt; log 2&gt;&amp;1 &amp;</code></td> <td>sống qua lần đăng xuất mà không có terminal (tmux tốt hơn)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo $?</code></td> <td>trạng thái thoát của lệnh cuối cùng (137 = bị kill bằng SIGKILL)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">free -h</code></td> <td>RAM; đọc cột available</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">dmesg -T</code> rồi grep tìm killed process</td> <td>tìm nạn nhân của OOM killer</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nproc</code>, <code class="language-plaintext highlighter-rouge">uptime</code> </td> <td>số lõi và load average</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">nice -n 19 cmd</code>, <code class="language-plaintext highlighter-rouge">ionice -c 3 cmd</code> </td> <td>chạy nhã nhặn với độ ưu tiên thấp</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">df -i</code> </td> <td>dung lượng đĩa và inode</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">du -sh -- *</code> pipe vào <code class="language-plaintext highlighter-rouge">sort -h</code> </td> <td>cái gì đang chiếm chỗ ở đây</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">lsof +L1</code></td> <td>các file đã xóa nhưng vẫn đang bị giữ mở</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fuser -v /dev/nvidia*</code></td> <td>mọi tiến trình đang mở một GPU</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: bài giảng “Command-line Environment” trình bày điều khiển job, tín hiệu và terminal multiplexer.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: chương “Processes” (ps, top, jobs, tín hiệu, kill).</li> <li> <code class="language-plaintext highlighter-rouge">man 7 signal</code> liệt kê mọi tín hiệu kèm số hiệu và hành động mặc định trên hệ thống của bạn; <code class="language-plaintext highlighter-rouge">man ps</code> giải thích tất cả các mã STAT.</li> <li> <code class="language-plaintext highlighter-rouge">man proc</code> giải thích mọi file trong <code class="language-plaintext highlighter-rouge">/proc</code>, gồm cả <code class="language-plaintext highlighter-rouge">status</code>, <code class="language-plaintext highlighter-rouge">fd</code> và <code class="language-plaintext highlighter-rouge">environ</code>.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/linux/pipes-text/"><span>← bài trước</span>Pipes and Text Processing</a> <a class="nb-next" href="/vi/notebooks/research/linux/users-scripts/"><span>bài sau →</span>Users, Permissions and Scripts</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -817,38 +817,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -857,88 +857,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -947,13 +947,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -962,18 +962,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -982,68 +982,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -1052,98 +1052,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1152,13 +1152,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1167,48 +1167,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1217,23 +1217,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1242,13 +1242,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1257,93 +1257,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1352,73 +1352,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1427,8 +1427,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1437,18 +1437,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

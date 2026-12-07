@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Shell và hệ thống file · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Shell và hệ thống file · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/linux/shell-filesystem/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Shell và hệ thống file · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>The Shell and the Filesystem · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="The Shell and the Filesystem · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/linux/shell-filesystem/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="The Shell and the Filesystem · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Shell và hệ thống file",
+        "headline": "The Shell and the Filesystem",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/linux/shell-filesystem/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/linux/shell-filesystem/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/linux/shell-filesystem/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/linux/shell-filesystem/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/linux">Linux và dòng lệnh</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.3.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Shell và hệ thống file</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/linux/shell-filesystem/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/linux/shell-filesystem/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#linux</span><span class="nb-tag">#shell</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.1</span><a href="#terminal-shell-and-tty">Terminal, shell và TTY</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.2</span><a href="#the-prompt-and-the-anatomy-of-a-command">Dấu nhắc và cấu tạo của một lệnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.3</span><a href="#getting-help-without-leaving-the-terminal">Xem trợ giúp mà không rời terminal</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4</span><a href="#one-tree-the-linux-directory-layout">Một cây duy nhất: cấu trúc thư mục của Linux</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4.1</span><a href="#mounts-one-tree-many-disks">Mount: một cây, nhiều ổ đĩa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.5</span><a href="#paths-where-you-are-and-how-to-name-a-file">Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6</span><a href="#looking-around-ls-and-what-it-prints">Nhìn quanh: ls và những gì nó in ra</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6.1</span><a href="#symbolic-links">Liên kết tượng trưng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.7</span><a href="#creating-copying-moving-and-deleting">Tạo, sao chép, di chuyển và xóa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.8</span><a href="#finding-files">Tìm file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9</span><a href="#what-the-shell-does-to-your-line-before-running-it">Shell làm gì với dòng lệnh của bạn trước khi chạy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.1</span><a href="#globbing">Globbing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.2</span><a href="#quoting-and-why-spaces-in-names-hurt">Dấu nháy, và vì sao dấu cách trong tên file gây rắc rối</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.10</span><a href="#path-how-the-shell-finds-a-program">PATH: cách shell tìm một chương trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.11</span><a href="#startup-files-bashrc-and-bash_profile">Các file khởi động: .bashrc và .bash_profile</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.12</span><a href="#history-completion-and-keyboard-shortcuts">Lịch sử, tự động hoàn thành và phím tắt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.13</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell sẽ giống như một danh sách bùa chú: câu thì linh nghiệm, câu thì thất bại vì những lý do bạn không nhìn thấy. Thực ra không phải vậy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ “command not found” cho tới một file bạn không xóa được vì tên của nó có dấu cách.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> không cần gì, đây là bài mở đầu của <a class="wikilink" href="/vi/notebooks/research/research-practice/">Thực hành</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a> · <a class="wikilink" href="/vi/notebooks/research/tools/vim/">Vim</a></p> <p>Hãy mở một terminal ngay bây giờ và gõ theo. Mọi thứ ở đây đều chạy được trong bash trên một server Ubuntu thông thường; những chỗ ít ỏi mà macOS (mặc định dùng zsh) khác biệt đều được chỉ ra.</p> <h2 id="terminal-shell-and-tty"><span class="nb-sec-num">3.1.1</span> Terminal, shell và TTY</h2> <p>Khi bạn gõ <code class="language-plaintext highlighter-rouge">ls</code> và thấy một danh sách file, có ba chương trình khác nhau cùng tham gia, và tên gọi của chúng thường bị nhầm lẫn với nhau.</p> <ul> <li> <strong>Trình giả lập terminal</strong> (terminal emulator) là cửa sổ: GNOME Terminal, iTerm2, Windows Terminal, bảng terminal trong VS Code. Nó vẽ ký tự và biến các phím bạn bấm thành byte. Nó không biết gì về file hay lệnh.</li> <li> <strong>TTY</strong> (từ chữ “teletypewriter”, máy điện báo đánh chữ) là một thiết bị bên trong kernel, nối terminal với các chương trình. Ngày nay nó gần như luôn là một <em>terminal giả</em> (pseudo-terminal), tức một cặp thiết bị ảo; đầu phía chương trình hiện ra như một file, ví dụ <code class="language-plaintext highlighter-rouge">/dev/pts/3</code>. TTY cũng tự làm một ít việc: nó hiện lại những gì bạn gõ, cho phép bạn xóa bằng Backspace trước khi bấm Enter, và biến Ctrl-C thành một tín hiệu để dừng chương trình đang chạy (tín hiệu là chủ đề của <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a>).</li> <li> <strong>Shell</strong> là một chương trình bình thường, thường là <code class="language-plaintext highlighter-rouge">bash</code> (<code class="language-plaintext highlighter-rouge">zsh</code> trên macOS). Nó đọc một dòng từ TTY, hiểu xem bạn muốn gì, khởi động các chương trình bạn yêu cầu, chờ chúng chạy xong, rồi in ra một dấu nhắc mới.</li> </ul> <p>Khi bạn đăng nhập vào server bằng SSH, chuỗi này dài hơn nhưng vẫn giữ nguyên hình dạng: terminal trên máy bạn nói chuyện với <code class="language-plaintext highlighter-rouge">ssh</code> client, kết nối mã hóa đi tới <code class="language-plaintext highlighter-rouge">sshd</code> server, và <code class="language-plaintext highlighter-rouge">sshd</code> tạo một terminal giả trên server rồi khởi động shell của bạn gắn vào terminal đó (Hình 1).</p> <figure class="nb-fig"> <svg viewbox="0 0 620 200" width="620" role="img" aria-label="Bàn phím tới trình giả lập terminal tới ssh, qua mạng tới sshd, một terminal giả và bash, bash khởi động các chương trình như python và ls"> <rect class="fm" x="10" y="20" width="250" height="170" rx="8"></rect> <text class="ts" x="20" y="38">laptop của bạn</text> <rect class="fm" x="300" y="20" width="310" height="170" rx="8"></rect> <text class="ts" x="310" y="38">gpu-server</text> <rect class="fb" x="25" y="55" width="105" height="44" rx="5"></rect> <rect class="c1" x="25" y="55" width="105" height="44" rx="5"></rect> <text class="t tc" x="77.5" y="75">terminal</text> <text class="ts tc" x="77.5" y="90">cửa sổ, phím</text> <rect class="fb" x="150" y="55" width="95" height="44" rx="5"></rect> <rect class="c1" x="150" y="55" width="95" height="44" rx="5"></rect> <text class="t tc" x="197.5" y="75">ssh</text> <text class="ts tc" x="197.5" y="90">client</text> <line class="ax" x1="130" y1="77" x2="150" y2="77"></line> <line class="c2 thick dash" x1="245" y1="77" x2="315" y2="77"></line> <text class="ts tc" x="280" y="70">mạng</text> <rect class="fb" x="315" y="55" width="80" height="44" rx="5"></rect> <rect class="c1" x="315" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="355" y="75">sshd</text> <text class="ts tc" x="355" y="90">server</text> <rect class="fb" x="415" y="55" width="85" height="44" rx="5"></rect> <rect class="c3" x="415" y="55" width="85" height="44" rx="5"></rect> <text class="t tc" x="457.5" y="75">TTY</text> <text class="ts tc" x="457.5" y="90">/dev/pts/3</text> <rect class="fb" x="520" y="55" width="80" height="44" rx="5"></rect> <rect class="c2" x="520" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="560" y="75">bash</text> <text class="ts tc" x="560" y="90">shell</text> <line class="ax" x1="395" y1="77" x2="415" y2="77"></line> <line class="ax" x1="500" y1="77" x2="520" y2="77"></line> <line class="ax" x1="545" y1="99" x2="470" y2="135"></line> <line class="ax" x1="575" y1="99" x2="575" y2="135"></line> <rect class="fb" x="420" y="135" width="100" height="36" rx="5"></rect> <rect class="cm" x="420" y="135" width="100" height="36" rx="5"></rect> <text class="t tc" x="470" y="158">python train.py</text> <rect class="fb" x="540" y="135" width="60" height="36" rx="5"></rect> <rect class="cm" x="540" y="135" width="60" height="36" rx="5"></rect> <text class="t tc" x="570" y="158">ls</text> <text class="ts" x="25" y="130">Trên máy bạn, chuỗi chỉ là</text> <text class="ts" x="25" y="146">terminal → TTY → shell.</text> <text class="ts" x="25" y="170">Qua SSH, TTY nằm trên server.</text> </svg> <figcaption>Hình 1. Những gì nằm giữa bàn phím của bạn và một chương trình đang chạy. Shell khởi động mỗi lệnh thành một tiến trình con, nối với cùng TTY đó. Nếu mạng bị ngắt, sshd đóng TTY, và shell cùng các tiến trình con của nó nhận một tín hiệu hang-up (gác máy); đó là lý do <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> ra đời.</figcaption> </figure> <p>Bạn có thể nhìn thấy các thành phần này ngay từ dấu nhắc:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tty</span>              <span class="c"># shell này đang gắn với TTY nào, ví dụ /dev/pts/3</span>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/linux/shell-filesystem/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/linux/shell-filesystem/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/linux/shell-filesystem/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/linux">Linux and the command line</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.3.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">The Shell and the Filesystem</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/linux/shell-filesystem/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/linux/shell-filesystem/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#linux</span><span class="nb-tag">#shell</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.1</span><a href="#terminal-shell-and-tty">Terminal, shell và TTY</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.2</span><a href="#the-prompt-and-the-anatomy-of-a-command">Dấu nhắc và cấu tạo của một lệnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.3</span><a href="#getting-help-without-leaving-the-terminal">Xem trợ giúp mà không rời terminal</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4</span><a href="#one-tree-the-linux-directory-layout">Một cây duy nhất: cấu trúc thư mục của Linux</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.4.1</span><a href="#mounts-one-tree-many-disks">Mount: một cây, nhiều ổ đĩa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.5</span><a href="#paths-where-you-are-and-how-to-name-a-file">Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6</span><a href="#looking-around-ls-and-what-it-prints">Nhìn quanh: ls và những gì nó in ra</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.6.1</span><a href="#symbolic-links">Liên kết tượng trưng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.7</span><a href="#creating-copying-moving-and-deleting">Tạo, sao chép, di chuyển và xóa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.8</span><a href="#finding-files">Tìm file</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9</span><a href="#what-the-shell-does-to-your-line-before-running-it">Shell làm gì với dòng lệnh của bạn trước khi chạy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.1</span><a href="#globbing">Globbing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">3.1.9.2</span><a href="#quoting-and-why-spaces-in-names-hurt">Dấu nháy, và vì sao dấu cách trong tên file gây rắc rối</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.10</span><a href="#path-how-the-shell-finds-a-program">PATH: cách shell tìm một chương trình</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.11</span><a href="#startup-files-bashrc-and-bash_profile">Các file khởi động: .bashrc và .bash_profile</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.12</span><a href="#history-completion-and-keyboard-shortcuts">Lịch sử, tự động hoàn thành và phím tắt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">3.1.13</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell sẽ giống như một danh sách bùa chú: câu thì linh nghiệm, câu thì thất bại vì những lý do bạn không nhìn thấy. Thực ra không phải vậy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ “command not found” cho tới một file bạn không xóa được vì tên của nó có dấu cách.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> không cần gì, đây là bài mở đầu của <a class="wikilink" href="/vi/notebooks/research/research-practice/">Practice</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a> · <a class="wikilink" href="/vi/notebooks/research/tools/vim/">Vim</a></p> <p>Hãy mở một terminal ngay bây giờ và gõ theo. Mọi thứ ở đây đều chạy được trong bash trên một server Ubuntu thông thường; những chỗ ít ỏi mà macOS (mặc định dùng zsh) khác biệt đều được chỉ ra.</p> <h2 id="terminal-shell-and-tty"><span class="nb-sec-num">3.1.1</span> Terminal, shell và TTY</h2> <p>Khi bạn gõ <code class="language-plaintext highlighter-rouge">ls</code> và thấy một danh sách file, có ba chương trình khác nhau cùng tham gia, và tên gọi của chúng thường bị nhầm lẫn với nhau.</p> <ul> <li> <strong>Trình giả lập terminal</strong> (terminal emulator) là cửa sổ: GNOME Terminal, iTerm2, Windows Terminal, bảng terminal trong VS Code. Nó vẽ ký tự và biến các phím bạn bấm thành byte. Nó không biết gì về file hay lệnh.</li> <li> <strong>TTY</strong> (từ chữ “teletypewriter”, máy điện báo đánh chữ) là một thiết bị bên trong kernel, nối terminal với các chương trình. Ngày nay nó gần như luôn là một <em>terminal giả</em> (pseudo-terminal), tức một cặp thiết bị ảo; đầu phía chương trình hiện ra như một file, ví dụ <code class="language-plaintext highlighter-rouge">/dev/pts/3</code>. TTY cũng tự làm một ít việc: nó hiện lại những gì bạn gõ, cho phép bạn xóa bằng Backspace trước khi bấm Enter, và biến Ctrl-C thành một tín hiệu để dừng chương trình đang chạy (tín hiệu là chủ đề của <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a>).</li> <li> <strong>Shell</strong> là một chương trình bình thường, thường là <code class="language-plaintext highlighter-rouge">bash</code> (<code class="language-plaintext highlighter-rouge">zsh</code> trên macOS). Nó đọc một dòng từ TTY, hiểu xem bạn muốn gì, khởi động các chương trình bạn yêu cầu, chờ chúng chạy xong, rồi in ra một dấu nhắc mới.</li> </ul> <p>Khi bạn đăng nhập vào server bằng SSH, chuỗi này dài hơn nhưng vẫn giữ nguyên hình dạng: terminal trên máy bạn nói chuyện với <code class="language-plaintext highlighter-rouge">ssh</code> client, kết nối mã hóa đi tới <code class="language-plaintext highlighter-rouge">sshd</code> server, và <code class="language-plaintext highlighter-rouge">sshd</code> tạo một terminal giả trên server rồi khởi động shell của bạn gắn vào terminal đó (Hình 1).</p> <figure class="nb-fig"> <svg viewbox="0 0 620 200" width="620" role="img" aria-label="Bàn phím tới trình giả lập terminal tới ssh, qua mạng tới sshd, một terminal giả và bash, bash khởi động các chương trình như python và ls"> <rect class="fm" x="10" y="20" width="250" height="170" rx="8"></rect> <text class="ts" x="20" y="38">laptop của bạn</text> <rect class="fm" x="300" y="20" width="310" height="170" rx="8"></rect> <text class="ts" x="310" y="38">gpu-server</text> <rect class="fb" x="25" y="55" width="105" height="44" rx="5"></rect> <rect class="c1" x="25" y="55" width="105" height="44" rx="5"></rect> <text class="t tc" x="77.5" y="75">terminal</text> <text class="ts tc" x="77.5" y="90">cửa sổ, phím</text> <rect class="fb" x="150" y="55" width="95" height="44" rx="5"></rect> <rect class="c1" x="150" y="55" width="95" height="44" rx="5"></rect> <text class="t tc" x="197.5" y="75">ssh</text> <text class="ts tc" x="197.5" y="90">client</text> <line class="ax" x1="130" y1="77" x2="150" y2="77"></line> <line class="c2 thick dash" x1="245" y1="77" x2="315" y2="77"></line> <text class="ts tc" x="280" y="70">mạng</text> <rect class="fb" x="315" y="55" width="80" height="44" rx="5"></rect> <rect class="c1" x="315" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="355" y="75">sshd</text> <text class="ts tc" x="355" y="90">server</text> <rect class="fb" x="415" y="55" width="85" height="44" rx="5"></rect> <rect class="c3" x="415" y="55" width="85" height="44" rx="5"></rect> <text class="t tc" x="457.5" y="75">TTY</text> <text class="ts tc" x="457.5" y="90">/dev/pts/3</text> <rect class="fb" x="520" y="55" width="80" height="44" rx="5"></rect> <rect class="c2" x="520" y="55" width="80" height="44" rx="5"></rect> <text class="t tc" x="560" y="75">bash</text> <text class="ts tc" x="560" y="90">shell</text> <line class="ax" x1="395" y1="77" x2="415" y2="77"></line> <line class="ax" x1="500" y1="77" x2="520" y2="77"></line> <line class="ax" x1="545" y1="99" x2="470" y2="135"></line> <line class="ax" x1="575" y1="99" x2="575" y2="135"></line> <rect class="fb" x="420" y="135" width="100" height="36" rx="5"></rect> <rect class="cm" x="420" y="135" width="100" height="36" rx="5"></rect> <text class="t tc" x="470" y="158">python train.py</text> <rect class="fb" x="540" y="135" width="60" height="36" rx="5"></rect> <rect class="cm" x="540" y="135" width="60" height="36" rx="5"></rect> <text class="t tc" x="570" y="158">ls</text> <text class="ts" x="25" y="130">Trên máy bạn, chuỗi chỉ là</text> <text class="ts" x="25" y="146">terminal → TTY → shell.</text> <text class="ts" x="25" y="170">Qua SSH, TTY nằm trên server.</text> </svg> <figcaption>Hình 1. Những gì nằm giữa bàn phím của bạn và một chương trình đang chạy. Shell khởi động mỗi lệnh thành một tiến trình con, nối với cùng TTY đó. Nếu mạng bị ngắt, sshd đóng TTY, và shell cùng các tiến trình con của nó nhận một tín hiệu hang-up (gác máy); đó là lý do <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> ra đời.</figcaption> </figure> <p>Bạn có thể nhìn thấy các thành phần này ngay từ dấu nhắc:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tty</span>              <span class="c"># shell này đang gắn với TTY nào, ví dụ /dev/pts/3</span>
 <span class="nb">echo</span> <span class="s2">"</span><span class="nv">$SHELL</span><span class="s2">"</span>    <span class="c"># shell đăng nhập của bạn, ví dụ /bin/bash</span>
 <span class="nb">echo</span> <span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span>        <span class="c"># shell bạn thực sự đang chạy lúc này (bash, -bash hoặc zsh)</span>
 </code></pre></div></div> <p>Một dấu gạch ngang ở đầu, như trong <code class="language-plaintext highlighter-rouge">-bash</code>, nghĩa là <em>login shell</em> (shell đăng nhập), tức shell đầu tiên của một phiên. Sự phân biệt này quyết định file khởi động nào được đọc (xem phần về các file khởi động bên dưới).</p> <h2 id="the-prompt-and-the-anatomy-of-a-command"><span class="nb-sec-num">3.1.2</span> Dấu nhắc và cấu tạo của một lệnh</h2> <p>Một dấu nhắc Ubuntu điển hình trông như <code class="language-plaintext highlighter-rouge">alice@gpu01:~/projects/mil$</code>. Nó cho biết người dùng (<code class="language-plaintext highlighter-rouge">alice</code>), tên máy (<code class="language-plaintext highlighter-rouge">gpu01</code>), thư mục hiện tại (<code class="language-plaintext highlighter-rouge">~/projects/mil</code>, trong đó <code class="language-plaintext highlighter-rouge">~</code> là thư mục home của bạn) và một dấu <code class="language-plaintext highlighter-rouge">$</code>, dấu này đổi thành <code class="language-plaintext highlighter-rouge">#</code> khi bạn là root, tức quản trị viên. Đọc dấu nhắc trước khi bấm Enter giúp bạn tránh lỗi kinh điển: chạy trên laptop một lệnh vốn định chạy trên server, hoặc ngược lại.</p> <p>Một dòng lệnh có ngữ pháp cố định:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-l</span> <span class="nt">-h</span> <span class="nt">--sort</span><span class="o">=</span><span class="nb">time</span> /data/runs
@@ -40,7 +40,7 @@ tldr <span class="nb">tar</span>          <span class="c"># tiện ích thêm, k
 findmnt          <span class="c"># như trên nhưng dạng cây, kèm loại (ext4, xfs, nfs, tmpfs ...)</span>
 lsblk            <span class="c"># các ổ đĩa vật lý và phân vùng của chúng</span>
 <span class="nb">df</span> <span class="nt">-h</span> <span class="nb">.</span>          <span class="c"># thư mục hiện tại nằm trên ổ nào</span>
-</code></pre></div></div> <p>Đây là kiến thức thực dụng. Đọc một triệu file ảnh nhỏ từ thư mục home trên NFS có thể khiến GPU “đói” dữ liệu, vì mỗi lần mở file là một lượt đi về qua mạng; chép tập dữ liệu một lần sang ổ NVMe cục bộ (thường được mount ở chỗ như <code class="language-plaintext highlighter-rouge">/scratch</code> hay <code class="language-plaintext highlighter-rouge">/mnt/nvme</code>, hãy hỏi quản trị viên) có thể làm mỗi epoch nhanh hơn vài lần. <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> chỉ cách nhận ra một job đang phải chờ dữ liệu.</p> <p>Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng file chứ không theo từng byte. Hình 2 cho thấy cây file thực tế lệch đến mức nào và cái giá phải trả.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Ba panel. a: histogram kích thước file trên thang log cho 5,792 file của một bản checkout CPython, đỉnh nằm ngay trên 4 KiB, với một đường nét đứt ở kích thước block 4 KiB; trung vị 4.7 KiB, 47% số file nhỏ hơn 4 KiB. b: tỉ lệ tích lũy của số file và của số byte theo kích thước file; đường của số file đi lên ở bên trái rất xa so với đường của số byte, nên một nửa số file nhỏ nhất chỉ chứa 3.0% số byte; kích thước biểu kiến 130 MB, thành 144 MB khi mỗi file được làm tròn lên thành các block 4 KiB đầy đủ. c: thông lượng đọc và ghi trên thang log cho 64 MiB dữ liệu chia thành các file từ 1 KiB đến 64 MiB; tốc độ đọc tăng từ 48 MiB/s với 65,536 file 1 KiB lên khoảng 7,700 đến 9,800 MiB/s với file từ 1 MiB trở lên, tốc độ ghi từ 14 MiB/s lên khoảng 1,050 MiB/s." loading="lazy"> <figcaption>Hình 2. Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ. (a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB. (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file. (c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn khoảng 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn. <span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734 ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho sổ tay này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption> </figure> <h2 id="paths-where-you-are-and-how-to-name-a-file"><span class="nb-sec-num">3.1.5</span> Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào</h2> <p>Mỗi tiến trình đều có một <em>thư mục làm việc hiện tại</em>. Đường dẫn bắt đầu bằng <code class="language-plaintext highlighter-rouge">/</code> là đường dẫn <strong>tuyệt đối</strong>, và trỏ tới cùng một file dù bạn đang ở đâu. Mọi đường dẫn khác là <strong>tương đối</strong> so với thư mục hiện tại.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                      <span class="c"># in ra thư mục làm việc, ví dụ /home/alice/projects/mil</span>
+</code></pre></div></div> <p>Đây là kiến thức thực dụng. Đọc một triệu file ảnh nhỏ từ thư mục home trên NFS có thể khiến GPU “đói” dữ liệu, vì mỗi lần mở file là một lượt đi về qua mạng; chép tập dữ liệu một lần sang ổ NVMe cục bộ (thường được mount ở chỗ như <code class="language-plaintext highlighter-rouge">/scratch</code> hay <code class="language-plaintext highlighter-rouge">/mnt/nvme</code>, hãy hỏi quản trị viên) có thể làm mỗi epoch nhanh hơn vài lần. <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> chỉ cách nhận ra một job đang phải chờ dữ liệu.</p> <p>Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng file chứ không theo từng byte. Hình 2 cho thấy cây file thực tế lệch đến mức nào và cái giá phải trả.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Ba panel. a: histogram kích thước file trên thang log cho 5,792 file của một bản checkout CPython, đỉnh nằm ngay trên 4 KiB, với một đường nét đứt ở kích thước block 4 KiB; trung vị 4.7 KiB, 47% số file nhỏ hơn 4 KiB. b: tỉ lệ tích lũy của số file và của số byte theo kích thước file; đường của số file đi lên ở bên trái rất xa so với đường của số byte, nên một nửa số file nhỏ nhất chỉ chứa 3.0% số byte; kích thước biểu kiến 130 MB, thành 144 MB khi mỗi file được làm tròn lên thành các block 4 KiB đầy đủ. c: thông lượng đọc và ghi trên thang log cho 64 MiB dữ liệu chia thành các file từ 1 KiB đến 64 MiB; tốc độ đọc tăng từ 48 MiB/s với 65,536 file 1 KiB lên khoảng 7,700 đến 9,800 MiB/s với file từ 1 MiB trở lên, tốc độ ghi từ 14 MiB/s lên khoảng 1,050 MiB/s." loading="lazy"> <figcaption>Hình 2. Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ. (a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB. (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file. (c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn khoảng 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn. <span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734 ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption> </figure> <h2 id="paths-where-you-are-and-how-to-name-a-file"><span class="nb-sec-num">3.1.5</span> Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào</h2> <p>Mỗi tiến trình đều có một <em>thư mục làm việc hiện tại</em>. Đường dẫn bắt đầu bằng <code class="language-plaintext highlighter-rouge">/</code> là đường dẫn <strong>tuyệt đối</strong>, và trỏ tới cùng một file dù bạn đang ở đâu. Mọi đường dẫn khác là <strong>tương đối</strong> so với thư mục hiện tại.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                      <span class="c"># in ra thư mục làm việc, ví dụ /home/alice/projects/mil</span>
 <span class="nb">cd</span> /data/datasets        <span class="c"># đường dẫn tuyệt đối</span>
 <span class="nb">cd</span> ../runs               <span class="c"># tương đối: .. là thư mục cha, . là thư mục này</span>
 <span class="nb">cd</span> ~                     <span class="c"># về home; gõ cd không thôi cũng vậy</span>
@@ -55,7 +55,7 @@ drwxr-xr-x  8 alice alice 4096 Dec  6 10:15 .git
 lrwxrwxrwx  1 alice alice   26 Dec  6 10:15 data -&gt; /mnt/shared/datasets/imagenet
 -rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
 drwxr-xr-x  2 alice alice 4096 Dec  5 18:40 configs
-</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">-l</code> cho định dạng dài, <code class="language-plaintext highlighter-rouge">-a</code> hiện cả file ẩn (tên bắt đầu bằng dấu chấm). Mỗi dòng đọc từ trái sang phải như sau:</p> <ol> <li>Loại (<code class="language-plaintext highlighter-rouge">d</code> thư mục, <code class="language-plaintext highlighter-rouge">-</code> file thường, <code class="language-plaintext highlighter-rouge">l</code> liên kết tượng trưng) và chín bit quyền <code class="language-plaintext highlighter-rouge">rwxr-xr-x</code> cho chủ sở hữu, nhóm và những người khác (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> giải mã chúng).</li> <li>Số hard link, hiếm khi quan trọng.</li> <li>Chủ sở hữu và nhóm.</li> <li>Kích thước tính bằng byte (<code class="language-plaintext highlighter-rouge">ls -lh</code> in ra <code class="language-plaintext highlighter-rouge">7.2K</code>; với thư mục, đây là kích thước của danh sách mục bên trong, không phải của nội dung; muốn biết điều đó hãy dùng <code class="language-plaintext highlighter-rouge">du -sh dir</code>).</li> <li>Thời điểm sửa đổi gần nhất, rồi đến tên.</li> </ol> <p>Các biến thể hữu ích: <code class="language-plaintext highlighter-rouge">ls -lt</code> sắp mới nhất lên đầu (checkpoint nào được ghi gần đây nhất?), <code class="language-plaintext highlighter-rouge">ls -ltr</code> đặt file mới nhất ở cuối, đúng chỗ bạn nhìn thấy, <code class="language-plaintext highlighter-rouge">ls -lS</code> sắp theo kích thước.</p> <h3 id="symbolic-links"><span class="nb-sec-num">3.1.6.1</span> Liên kết tượng trưng</h3> <p>Dòng <code class="language-plaintext highlighter-rouge">data -&gt; /mnt/shared/datasets/imagenet</code> là một <strong>liên kết tượng trưng</strong> (symbolic link, symlink): một file rất nhỏ chứa một đường dẫn. Chương trình nào mở <code class="language-plaintext highlighter-rouge">data/train/img_0001.jpg</code> sẽ được chuyển tới vị trí thật. Đây là cách chuẩn để giữ một tập dữ liệu dùng chung lớn ở một chỗ mà vẫn có thư mục <code class="language-plaintext highlighter-rouge">data/</code> trong mỗi dự án:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ln</span> <span class="nt">-s</span> /mnt/shared/datasets/imagenet data   <span class="c"># tạo liên kết "data" trỏ tới tập dữ liệu (đích trước, tên liên kết sau)</span>
+</code></pre></div></div> <p><code class="language-plaintext highlighter-rouge">-l</code> cho định dạng dài, <code class="language-plaintext highlighter-rouge">-a</code> hiện cả file ẩn (tên bắt đầu bằng dấu chấm). Mỗi dòng đọc từ trái sang phải như sau:</p> <ol> <li>Loại (<code class="language-plaintext highlighter-rouge">d</code> thư mục, <code class="language-plaintext highlighter-rouge">-</code> file thường, <code class="language-plaintext highlighter-rouge">l</code> liên kết tượng trưng) và chín bit quyền <code class="language-plaintext highlighter-rouge">rwxr-xr-x</code> cho chủ sở hữu, nhóm và những người khác (<a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> giải mã chúng).</li> <li>Số hard link, hiếm khi quan trọng.</li> <li>Chủ sở hữu và nhóm.</li> <li>Kích thước tính bằng byte (<code class="language-plaintext highlighter-rouge">ls -lh</code> in ra <code class="language-plaintext highlighter-rouge">7.2K</code>; với thư mục, đây là kích thước của danh sách mục bên trong, không phải của nội dung; muốn biết điều đó hãy dùng <code class="language-plaintext highlighter-rouge">du -sh dir</code>).</li> <li>Thời điểm sửa đổi gần nhất, rồi đến tên.</li> </ol> <p>Các biến thể hữu ích: <code class="language-plaintext highlighter-rouge">ls -lt</code> sắp mới nhất lên đầu (checkpoint nào được ghi gần đây nhất?), <code class="language-plaintext highlighter-rouge">ls -ltr</code> đặt file mới nhất ở cuối, đúng chỗ bạn nhìn thấy, <code class="language-plaintext highlighter-rouge">ls -lS</code> sắp theo kích thước.</p> <h3 id="symbolic-links"><span class="nb-sec-num">3.1.6.1</span> Liên kết tượng trưng</h3> <p>Dòng <code class="language-plaintext highlighter-rouge">data -&gt; /mnt/shared/datasets/imagenet</code> là một <strong>liên kết tượng trưng</strong> (symbolic link, symlink): một file rất nhỏ chứa một đường dẫn. Chương trình nào mở <code class="language-plaintext highlighter-rouge">data/train/img_0001.jpg</code> sẽ được chuyển tới vị trí thật. Đây là cách chuẩn để giữ một tập dữ liệu dùng chung lớn ở một chỗ mà vẫn có thư mục <code class="language-plaintext highlighter-rouge">data/</code> trong mỗi dự án:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ln</span> <span class="nt">-s</span> /mnt/shared/datasets/imagenet data   <span class="c"># tạo liên kết "data" trỏ tới tập dữ liệu (đích trước, tên liên kết sau)</span>
 <span class="nb">readlink</span> <span class="nt">-f</span> data                       <span class="c"># nó thực sự trỏ tới đâu</span>
 </code></pre></div></div> <p>Xóa liên kết (<code class="language-plaintext highlighter-rouge">rm data</code>, không có dấu gạch chéo ở cuối) chỉ xóa liên kết, không xóa tập dữ liệu.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"In ra thư mục bạn đang đứng.","hint":"pwd (print working directory, in thư mục làm việc)","check":{"type":"command_matches","regex":"^\\s*pwd\\s*$"}},{"prompt":"Liệt kê mọi thứ trong thư mục home, kể cả file ẩn, ở định dạng dài.","hint":"ls -la","check":[{"type":"command_matches","regex":"^\\s*ls\\s+(-la|-al|-l\\s+-a|-a\\s+-l)\\b"},{"type":"output_contains","text":".bashrc"}]},{"prompt":"Đi vào dự án vit, nằm trong projects.","hint":"cd projects/vit (Tab giúp gõ nốt tên)","check":{"type":"cwd","path":"~/projects/vit"}},{"prompt":"Thư mục home của bạn có một liên kết tên data. Hãy tìm xem nó trỏ tới đâu.","hint":"ls -l ~/data hoặc readlink ~/data","check":{"type":"output_contains","text":"/mnt/shared/datasets/cifar10"}},{"prompt":"Trong dự án vit, tạo runs/exp1 chỉ bằng một lệnh (runs chưa tồn tại).","hint":"mkdir -p runs/exp1 (-p tạo luôn thư mục cha còn thiếu)","check":{"type":"exists","path":"~/projects/vit/runs/exp1","kind":"dir"}},{"prompt":"Tìm mọi file .py trong thư mục home của bạn.","hint":"find ~ -name \"*.py\" (đặt mẫu trong dấu nháy để shell không khai triển nó)","check":[{"type":"command_matches","regex":"^\\s*find\\b"},{"type":"output_contains","text":"train.py"}]}]}'></div> <figcaption>Thử xem: một shell luyện tập trên một máy mô phỏng, phía sau không có gì thật cả. Hãy làm lần lượt các bài tập, hoặc gõ help để xem các lệnh có sẵn. Phím mũi tên lên/xuống gọi lại các dòng trước đó, và Tab giúp gõ nốt tên.</figcaption> </figure> <h2 id="creating-copying-moving-and-deleting"><span class="nb-sec-num">3.1.7</span> Tạo, sao chép, di chuyển và xóa</h2> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> runs/2026-12-06/seed0   <span class="c"># tạo thư mục và mọi thư mục cha còn thiếu; không báo lỗi nếu đã có</span>
 <span class="nb">cp </span>config.yaml runs/2026-12-06/  <span class="c"># chép một file vào một thư mục</span>
@@ -63,7 +63,7 @@ drwxr-xr-x  2 alice alice 4096 Dec  5 18:40 configs
 <span class="nb">mv </span>old_name.py new_name.py       <span class="c"># đổi tên (hoặc di chuyển) một file; ghi đè lên đích mà không hỏi</span>
 <span class="nb">rm </span>notes.txt                     <span class="c"># xóa một file</span>
 <span class="nb">rm</span> <span class="nt">-r</span> old_run/                   <span class="c"># xóa một thư mục và mọi thứ bên trong</span>
-</code></pre></div></div> <p><strong>Không có thùng rác.</strong> <code class="language-plaintext highlighter-rouge">rm</code> gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). <code class="language-plaintext highlighter-rouge">rm -rf</code> thêm chế độ “force”: không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến hay một glob được khai triển thành thứ bạn không ngờ tới, chẳng hạn <code class="language-plaintext highlighter-rouge">rm -rf "$OUTDIR"/</code> khi <code class="language-plaintext highlighter-rouge">OUTDIR</code> tình cờ rỗng, và lệnh trở thành <code class="language-plaintext highlighter-rouge">rm -rf /</code>. Những thói quen an toàn:</p> <ul> <li>Chạy <code class="language-plaintext highlighter-rouge">ls</code> với đúng những đối số đó trước, rồi bấm mũi tên lên và thay <code class="language-plaintext highlighter-rouge">ls</code> bằng <code class="language-plaintext highlighter-rouge">rm</code>.</li> <li>Dùng <code class="language-plaintext highlighter-rouge">rm -i</code> (hỏi với từng file) hoặc <code class="language-plaintext highlighter-rouge">rm -I</code> (hỏi một lần nếu nhiều hơn ba file) khi xóa theo mẫu.</li> <li>Đừng bao giờ đặt <code class="language-plaintext highlighter-rouge">rm -rf</code> với một biến chưa được kiểm tra trong script; <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> giới thiệu <code class="language-plaintext highlighter-rouge">set -u</code> và cách chặn <code class="language-plaintext highlighter-rouge">"${OUTDIR:?}"</code>.</li> <li> <code class="language-plaintext highlighter-rouge">mv</code> và <code class="language-plaintext highlighter-rouge">cp</code> cũng ghi đè một cách lặng lẽ; <code class="language-plaintext highlighter-rouge">-i</code> khiến chúng hỏi trước, <code class="language-plaintext highlighter-rouge">-n</code> khiến chúng không bao giờ ghi đè.</li> </ul> <h2 id="finding-files"><span class="nb-sec-num">3.1.8</span> Tìm file</h2> <p><code class="language-plaintext highlighter-rouge">find</code> đi qua cả một cây thư mục và kiểm tra từng mục theo các điều kiện:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="nb">.</span> <span class="nt">-name</span> <span class="s1">'*.py'</span>                       <span class="c"># mọi file Python bên dưới chỗ này (nhớ đặt mẫu trong dấu nháy!)</span>
+</code></pre></div></div> <p><strong>Không có thùng rác.</strong> <code class="language-plaintext highlighter-rouge">rm</code> gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). <code class="language-plaintext highlighter-rouge">rm -rf</code> thêm chế độ “force”: không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến hay một glob được khai triển thành thứ bạn không ngờ tới, chẳng hạn <code class="language-plaintext highlighter-rouge">rm -rf "$OUTDIR"/</code> khi <code class="language-plaintext highlighter-rouge">OUTDIR</code> tình cờ rỗng, và lệnh trở thành <code class="language-plaintext highlighter-rouge">rm -rf /</code>. Những thói quen an toàn:</p> <ul> <li>Chạy <code class="language-plaintext highlighter-rouge">ls</code> với đúng những đối số đó trước, rồi bấm mũi tên lên và thay <code class="language-plaintext highlighter-rouge">ls</code> bằng <code class="language-plaintext highlighter-rouge">rm</code>.</li> <li>Dùng <code class="language-plaintext highlighter-rouge">rm -i</code> (hỏi với từng file) hoặc <code class="language-plaintext highlighter-rouge">rm -I</code> (hỏi một lần nếu nhiều hơn ba file) khi xóa theo mẫu.</li> <li>Đừng bao giờ đặt <code class="language-plaintext highlighter-rouge">rm -rf</code> với một biến chưa được kiểm tra trong script; <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> giới thiệu <code class="language-plaintext highlighter-rouge">set -u</code> và cách chặn <code class="language-plaintext highlighter-rouge">"${OUTDIR:?}"</code>.</li> <li> <code class="language-plaintext highlighter-rouge">mv</code> và <code class="language-plaintext highlighter-rouge">cp</code> cũng ghi đè một cách lặng lẽ; <code class="language-plaintext highlighter-rouge">-i</code> khiến chúng hỏi trước, <code class="language-plaintext highlighter-rouge">-n</code> khiến chúng không bao giờ ghi đè.</li> </ul> <h2 id="finding-files"><span class="nb-sec-num">3.1.8</span> Tìm file</h2> <p><code class="language-plaintext highlighter-rouge">find</code> đi qua cả một cây thư mục và kiểm tra từng mục theo các điều kiện:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="nb">.</span> <span class="nt">-name</span> <span class="s1">'*.py'</span>                       <span class="c"># mọi file Python bên dưới chỗ này (nhớ đặt mẫu trong dấu nháy!)</span>
 find ~/runs <span class="nt">-name</span> <span class="s1">'*.ckpt'</span> <span class="nt">-size</span> +1G      <span class="c"># các checkpoint lớn hơn 1 GiB</span>
 find ~/runs <span class="nt">-name</span> <span class="s1">'*.ckpt'</span> <span class="nt">-mtime</span> +30     <span class="c"># các checkpoint sửa lần cuối cách đây hơn 30 ngày</span>
 find <span class="nb">.</span> <span class="nt">-maxdepth</span> 2 <span class="nt">-type</span> d <span class="nt">-name</span> <span class="s1">'wandb'</span>  <span class="c"># chỉ thư mục, sâu tối đa hai cấp</span>
@@ -84,7 +84,7 @@ find /data/crops <span class="nt">-type</span> f <span class="nt">-name</span> <
 which python        <span class="c"># python đầu tiên trên PATH</span>
 <span class="nb">type</span> <span class="nt">-a</span> python      <span class="c"># mọi python trên PATH, theo thứ tự tìm kiếm, cùng các alias</span>
 <span class="nb">command</span> <span class="nt">-v</span> nvcc     <span class="c"># in đường dẫn nếu nvcc tồn tại, không in gì nếu không (tốt cho script)</span>
-</code></pre></div></div> <p>Thứ tự là tất cả. Kích hoạt một môi trường conda hay một virtual environment thực chất là đặt thư mục <code class="language-plaintext highlighter-rouge">bin</code> của môi trường đó lên <em>đầu</em> <code class="language-plaintext highlighter-rouge">PATH</code>, để <code class="language-plaintext highlighter-rouge">python</code> và <code class="language-plaintext highlighter-rouge">pip</code> của nó được ưu tiên (<a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a>). Khi <code class="language-plaintext highlighter-rouge">pip install</code> cài một package vào đâu đó mà <code class="language-plaintext highlighter-rouge">python</code> lại không import được, thì <code class="language-plaintext highlighter-rouge">which python</code> và <code class="language-plaintext highlighter-rouge">which pip</code> thường trỏ tới hai chỗ khác nhau. Để thêm công cụ của riêng bạn:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.local/bin
+</code></pre></div></div> <p>Thứ tự là tất cả. Kích hoạt một môi trường conda hay một virtual environment thực chất là đặt thư mục <code class="language-plaintext highlighter-rouge">bin</code> của môi trường đó lên <em>đầu</em> <code class="language-plaintext highlighter-rouge">PATH</code>, để <code class="language-plaintext highlighter-rouge">python</code> và <code class="language-plaintext highlighter-rouge">pip</code> của nó được ưu tiên (<a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a>). Khi <code class="language-plaintext highlighter-rouge">pip install</code> cài một package vào đâu đó mà <code class="language-plaintext highlighter-rouge">python</code> lại không import được, thì <code class="language-plaintext highlighter-rouge">which python</code> và <code class="language-plaintext highlighter-rouge">which pip</code> thường trỏ tới hai chỗ khác nhau. Để thêm công cụ của riêng bạn:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.local/bin
 <span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>   <span class="c"># thêm vào đầu; đặt dòng này trong ~/.bashrc để giữ lại lâu dài</span>
 </code></pre></div></div> <p>Thư mục hiện tại không nằm trong <code class="language-plaintext highlighter-rouge">PATH</code> (cố ý như vậy: nếu không, một file độc hại tên <code class="language-plaintext highlighter-rouge">ls</code> trong một thư mục dùng chung sẽ chạy dưới quyền của bạn). Đó là lý do bạn chạy một script trong thư mục hiện tại bằng <code class="language-plaintext highlighter-rouge">./run.sh</code>. Sau khi cài một chương trình mới vào một thư mục vốn đã nằm trong đường tìm kiếm, bash có thể vẫn nhớ vị trí cũ; <code class="language-plaintext highlighter-rouge">hash -r</code> xóa bộ nhớ đó.</p> <h2 id="startup-files-bashrc-and-bash_profile"><span class="nb-sec-num">3.1.11</span> Các file khởi động: .bashrc và .bash_profile</h2> <p>Các file có tên bắt đầu bằng dấu chấm (dotfile) trong thư mục home dùng để cấu hình các công cụ của bạn. Bash đọc hai loại file khởi động, và loại nào được chạy tùy vào kiểu shell:</p> <ul> <li> <strong>Login shell</strong> (shell đầu tiên sau khi đăng nhập SSH, hiện là <code class="language-plaintext highlighter-rouge">-bash</code>) đọc <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>, hoặc nếu file đó không có thì <code class="language-plaintext highlighter-rouge">~/.bash_login</code>, nếu không nữa thì <code class="language-plaintext highlighter-rouge">~/.profile</code>. Ubuntu tạo sẵn <code class="language-plaintext highlighter-rouge">~/.profile</code>.</li> <li> <strong>Shell tương tác không phải login shell</strong> (một window tmux mới, một tab terminal mới trên máy desktop, khi gõ <code class="language-plaintext highlighter-rouge">bash</code>) đọc <code class="language-plaintext highlighter-rouge">~/.bashrc</code>.</li> </ul> <p>Trên Ubuntu, <code class="language-plaintext highlighter-rouge">~/.profile</code> có nạp (source) <code class="language-plaintext highlighter-rouge">~/.bashrc</code>, nên trong thực tế bạn đặt mọi thứ vào <code class="language-plaintext highlighter-rouge">~/.bashrc</code>. Nếu bạn tự tạo một file <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>, bash sẽ thôi đọc <code class="language-plaintext highlighter-rouge">~/.profile</code>, và <code class="language-plaintext highlighter-rouge">~/.bashrc</code> của bạn lặng lẽ không được nạp khi đăng nhập nữa; cách sửa là thêm một dòng vào <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">[</span> <span class="nt">-f</span> ~/.bashrc <span class="o">]</span> <span class="o">&amp;&amp;</span> <span class="nb">.</span> ~/.bashrc   <span class="c"># nạp cả .bashrc từ login shell</span>
 </code></pre></div></div> <p>Trên macOS, shell mặc định là zsh, và zsh đọc <code class="language-plaintext highlighter-rouge">~/.zshrc</code> cho các shell tương tác.</p> <p>Vài dòng đáng có trong <code class="language-plaintext highlighter-rouge">~/.bashrc</code>:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">alias </span><span class="nv">ll</span><span class="o">=</span><span class="s1">'ls -lh'</span>                     <span class="c"># alias là một lối tắt bằng chữ cho một lệnh</span>
@@ -95,7 +95,7 @@ which python        <span class="c"># python đầu tiên trên PATH</span>
 <span class="o">!!</span>                     <span class="c"># lặp lại lệnh vừa chạy (sudo !! chạy lại nó với quyền root)</span>
 <span class="o">!</span><span class="nv">$ </span>                    <span class="c"># đối số cuối cùng của lệnh trước, ví dụ cd !$ sau mkdir</span>
 <span class="o">!</span>512                   <span class="c"># chạy lại lệnh số 512 trong lịch sử</span>
-</code></pre></div></div> <p><strong>Ctrl-R</strong> là phím tắt hữu ích nhất: bấm nó, gõ một đoạn bất kỳ (<code class="language-plaintext highlighter-rouge">torchrun</code>), và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào <code class="language-plaintext highlighter-rouge">~/.bash_history</code> khi shell thoát. File <code class="language-plaintext highlighter-rouge">~/.bashrc</code> mặc định của Ubuntu đặt <code class="language-plaintext highlighter-rouge">HISTCONTROL=ignoreboth</code>, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại, một cách đơn giản để giữ token bạn vừa dán vào khỏi bị ghi vào file lịch sử.</p> <p><strong>Tab</strong> tự động hoàn thành tên lệnh, tên file, và với nhiều chương trình còn hoàn thành cả tùy chọn và lệnh con (gõ <code class="language-plaintext highlighter-rouge">git che</code> rồi Tab sẽ được <code class="language-plaintext highlighter-rouge">git checkout</code>). Bấm Tab hai lần để liệt kê mọi khả năng. Gõ vài chữ cái rồi bấm Tab nhanh hơn gõ hết, và tránh gõ sai những tên checkpoint dài.</p> <p>Các phím tắt sửa dòng lệnh có nguồn gốc từ Emacs và dùng được trong bash, zsh, dấu nhắc của Python và nhiều chương trình khác. Những phím hữu ích nhất được liệt kê dưới đây.</p> <table> <thead> <tr> <th>Phím</th> <th>Tác dụng</th> </tr> </thead> <tbody> <tr> <td>Ctrl-A / Ctrl-E</td> <td>nhảy về đầu / cuối dòng</td> </tr> <tr> <td>Alt-B / Alt-F</td> <td>lùi / tiến một từ</td> </tr> <tr> <td>Ctrl-W</td> <td>xóa từ đứng trước con trỏ</td> </tr> <tr> <td>Ctrl-U / Ctrl-K</td> <td>cắt từ con trỏ tới đầu / cuối dòng</td> </tr> <tr> <td>Ctrl-Y</td> <td>dán lại thứ vừa cắt</td> </tr> <tr> <td>Alt-.</td> <td>chèn đối số cuối cùng của lệnh trước (bấm tiếp để lấy các lệnh cũ hơn)</td> </tr> <tr> <td>Ctrl-L</td> <td>xóa màn hình (giữ lại dòng hiện tại)</td> </tr> <tr> <td>Ctrl-C</td> <td>ngắt chương trình đang chạy, hoặc bỏ dòng đang gõ</td> </tr> <tr> <td>Ctrl-D</td> <td>hết đầu vào; ở dấu nhắc trống thì thoát shell</td> </tr> <tr> <td>Ctrl-S / Ctrl-Q</td> <td>đóng băng / bỏ đóng băng output của terminal (nếu màn hình có vẻ bị treo, thử Ctrl-Q)</td> </tr> </tbody> </table> <p>Trên các terminal của macOS, các phím tắt với Alt cần bật “Use Option as Meta key” trong phần cài đặt của terminal.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.1.13</span> Tóm tắt nhanh</h2> <p>Các lệnh trong bài mà bạn sẽ dùng hằng ngày.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">pwd</code></td> <td>in ra thư mục hiện tại</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cd dir</code>, <code class="language-plaintext highlighter-rouge">cd ..</code>, <code class="language-plaintext highlighter-rouge">cd -</code>, <code class="language-plaintext highlighter-rouge">cd</code> </td> <td>đổi thư mục; thư mục cha; thư mục trước đó; home</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -lah</code></td> <td>liệt kê mọi thứ, định dạng dài, kích thước dễ đọc</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -ltr</code></td> <td>liệt kê theo thời điểm sửa đổi, mới nhất ở cuối</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mkdir -p a/b/c</code></td> <td>tạo các thư mục lồng nhau</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cp -r src dst</code></td> <td>chép cả thư mục, đệ quy</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mv a b</code></td> <td>đổi tên hoặc di chuyển (ghi đè không báo)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rm -r dir</code></td> <td>xóa vĩnh viễn cả một cây thư mục (kiểm tra bằng <code class="language-plaintext highlighter-rouge">ls</code> trước)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ln -s target name</code></td> <td>tạo một liên kết tượng trưng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">find . -name '*.pt' -size +1G</code></td> <td>tìm file theo tên và kích thước</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">findmnt</code> </td> <td>các ổ đĩa đã mount và dung lượng trống</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">man cmd</code>, <code class="language-plaintext highlighter-rouge">cmd --help</code>, <code class="language-plaintext highlighter-rouge">help builtin</code> </td> <td>tài liệu</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">type -a cmd</code>, <code class="language-plaintext highlighter-rouge">which cmd</code> </td> <td>cái gì sẽ chạy khi bạn gõ <code class="language-plaintext highlighter-rouge">cmd</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo "$PATH"</code></td> <td>đường tìm kiếm chương trình</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">source ~/.bashrc</code></td> <td>nạp lại cấu hình shell</td> </tr> <tr> <td>Ctrl-R</td> <td>tìm trong lịch sử lệnh</td> </tr> <tr> <td>Tab, Tab Tab</td> <td>hoàn thành, liệt kê các khả năng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo *.log</code></td> <td>xem trước một glob khai triển thành gì</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: các bài giảng “Course overview + the shell” và “Shell Tools and Scripting”, ngắn gọn, thực tế, có bài tập.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: một cuốn sách miễn phí; Phần 1 (“Learning the Shell”) trình bày kỹ cách di chuyển giữa các thư mục, cây file, khai triển và dấu nháy.</li> <li> <code class="language-plaintext highlighter-rouge">man bash</code>: dài, nhưng các mục EXPANSION và QUOTING là tài liệu tham khảo chuẩn mực cho mọi thứ trong phần “Shell làm gì với dòng lệnh của bạn trước khi chạy”.</li> <li> <code class="language-plaintext highlighter-rouge">man hier</code>: ý nghĩa chuẩn của từng thư mục cấp cao nhất trên chính hệ thống của bạn.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/linux/pipes-text/">Pipe và xử lý văn bản</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH và máy chủ từ xa</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/data-reliability/interpretability/"><span>← bài trước</span>Khả năng diễn giải mô hình</a> <a class="nb-next" href="/vi/notebooks/research/linux/pipes-text/"><span>bài sau →</span>Pipe và xử lý văn bản</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+</code></pre></div></div> <p><strong>Ctrl-R</strong> là phím tắt hữu ích nhất: bấm nó, gõ một đoạn bất kỳ (<code class="language-plaintext highlighter-rouge">torchrun</code>), và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào <code class="language-plaintext highlighter-rouge">~/.bash_history</code> khi shell thoát. File <code class="language-plaintext highlighter-rouge">~/.bashrc</code> mặc định của Ubuntu đặt <code class="language-plaintext highlighter-rouge">HISTCONTROL=ignoreboth</code>, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại, một cách đơn giản để giữ token bạn vừa dán vào khỏi bị ghi vào file lịch sử.</p> <p><strong>Tab</strong> tự động hoàn thành tên lệnh, tên file, và với nhiều chương trình còn hoàn thành cả tùy chọn và lệnh con (gõ <code class="language-plaintext highlighter-rouge">git che</code> rồi Tab sẽ được <code class="language-plaintext highlighter-rouge">git checkout</code>). Bấm Tab hai lần để liệt kê mọi khả năng. Gõ vài chữ cái rồi bấm Tab nhanh hơn gõ hết, và tránh gõ sai những tên checkpoint dài.</p> <p>Các phím tắt sửa dòng lệnh có nguồn gốc từ Emacs và dùng được trong bash, zsh, dấu nhắc của Python và nhiều chương trình khác. Những phím hữu ích nhất được liệt kê dưới đây.</p> <table> <thead> <tr> <th>Phím</th> <th>Tác dụng</th> </tr> </thead> <tbody> <tr> <td>Ctrl-A / Ctrl-E</td> <td>nhảy về đầu / cuối dòng</td> </tr> <tr> <td>Alt-B / Alt-F</td> <td>lùi / tiến một từ</td> </tr> <tr> <td>Ctrl-W</td> <td>xóa từ đứng trước con trỏ</td> </tr> <tr> <td>Ctrl-U / Ctrl-K</td> <td>cắt từ con trỏ tới đầu / cuối dòng</td> </tr> <tr> <td>Ctrl-Y</td> <td>dán lại thứ vừa cắt</td> </tr> <tr> <td>Alt-.</td> <td>chèn đối số cuối cùng của lệnh trước (bấm tiếp để lấy các lệnh cũ hơn)</td> </tr> <tr> <td>Ctrl-L</td> <td>xóa màn hình (giữ lại dòng hiện tại)</td> </tr> <tr> <td>Ctrl-C</td> <td>ngắt chương trình đang chạy, hoặc bỏ dòng đang gõ</td> </tr> <tr> <td>Ctrl-D</td> <td>hết đầu vào; ở dấu nhắc trống thì thoát shell</td> </tr> <tr> <td>Ctrl-S / Ctrl-Q</td> <td>đóng băng / bỏ đóng băng output của terminal (nếu màn hình có vẻ bị treo, thử Ctrl-Q)</td> </tr> </tbody> </table> <p>Trên các terminal của macOS, các phím tắt với Alt cần bật “Use Option as Meta key” trong phần cài đặt của terminal.</p> <h2 id="cheat-sheet"><span class="nb-sec-num">3.1.13</span> Tóm tắt nhanh</h2> <p>Các lệnh trong bài mà bạn sẽ dùng hằng ngày.</p> <table> <thead> <tr> <th>Lệnh</th> <th>Ý nghĩa</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">pwd</code></td> <td>in ra thư mục hiện tại</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">cd dir</code>, <code class="language-plaintext highlighter-rouge">cd ..</code>, <code class="language-plaintext highlighter-rouge">cd -</code>, <code class="language-plaintext highlighter-rouge">cd</code> </td> <td>đổi thư mục; thư mục cha; thư mục trước đó; home</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -lah</code></td> <td>liệt kê mọi thứ, định dạng dài, kích thước dễ đọc</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ls -ltr</code></td> <td>liệt kê theo thời điểm sửa đổi, mới nhất ở cuối</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mkdir -p a/b/c</code></td> <td>tạo các thư mục lồng nhau</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">cp -r src dst</code></td> <td>chép cả thư mục, đệ quy</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">mv a b</code></td> <td>đổi tên hoặc di chuyển (ghi đè không báo)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rm -r dir</code></td> <td>xóa vĩnh viễn cả một cây thư mục (kiểm tra bằng <code class="language-plaintext highlighter-rouge">ls</code> trước)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ln -s target name</code></td> <td>tạo một liên kết tượng trưng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">find . -name '*.pt' -size +1G</code></td> <td>tìm file theo tên và kích thước</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">df -h</code>, <code class="language-plaintext highlighter-rouge">findmnt</code> </td> <td>các ổ đĩa đã mount và dung lượng trống</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">man cmd</code>, <code class="language-plaintext highlighter-rouge">cmd --help</code>, <code class="language-plaintext highlighter-rouge">help builtin</code> </td> <td>tài liệu</td> </tr> <tr> <td> <code class="language-plaintext highlighter-rouge">type -a cmd</code>, <code class="language-plaintext highlighter-rouge">which cmd</code> </td> <td>cái gì sẽ chạy khi bạn gõ <code class="language-plaintext highlighter-rouge">cmd</code> </td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo "$PATH"</code></td> <td>đường tìm kiếm chương trình</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">source ~/.bashrc</code></td> <td>nạp lại cấu hình shell</td> </tr> <tr> <td>Ctrl-R</td> <td>tìm trong lịch sử lệnh</td> </tr> <tr> <td>Tab, Tab Tab</td> <td>hoàn thành, liệt kê các khả năng</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">echo *.log</code></td> <td>xem trước một glob khai triển thành gì</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education (MIT)</a>: các bài giảng “Course overview + the shell” và “Shell Tools and Scripting”, ngắn gọn, thực tế, có bài tập.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">William Shotts, The Linux Command Line</a>: một cuốn sách miễn phí; Phần 1 (“Learning the Shell”) trình bày kỹ cách di chuyển giữa các thư mục, cây file, khai triển và dấu nháy.</li> <li> <code class="language-plaintext highlighter-rouge">man bash</code>: dài, nhưng các mục EXPANSION và QUOTING là tài liệu tham khảo chuẩn mực cho mọi thứ trong phần “Shell làm gì với dòng lệnh của bạn trước khi chạy”.</li> <li> <code class="language-plaintext highlighter-rouge">man hier</code>: ý nghĩa chuẩn của từng thư mục cấp cao nhất trên chính hệ thống của bạn.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/vi/notebooks/research/linux/pipes-text/">Pipes and Text Processing</a></li> <li><a href="/vi/notebooks/research/linux/processes/">Processes and Resources</a></li> <li><a href="/vi/notebooks/research/gpu-server/ssh/">SSH and Remote Servers</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/data-reliability/interpretability/"><span>← bài trước</span>Interpretability</a> <a class="nb-next" href="/vi/notebooks/research/linux/pipes-text/"><span>bài sau →</span>Pipes and Text Processing</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -828,38 +828,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -868,88 +868,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -958,13 +958,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -973,18 +973,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -993,68 +993,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -1063,98 +1063,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1163,13 +1163,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1178,48 +1178,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1228,23 +1228,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1253,13 +1253,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1268,93 +1268,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1363,73 +1363,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1438,8 +1438,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1448,18 +1448,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

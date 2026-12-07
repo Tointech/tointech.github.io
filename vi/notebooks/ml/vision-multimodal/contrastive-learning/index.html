@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Học tương phản · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Học tương phản · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/vision-multimodal/contrastive-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Học tương phản · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Contrastive Learning · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Contrastive Learning · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/vision-multimodal/contrastive-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Contrastive Learning · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Học tương phản",
+        "headline": "Contrastive Learning",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/vision-multimodal/contrastive-learning/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/vision-multimodal/contrastive-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/vision-multimodal/contrastive-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/vision-multimodal/contrastive-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/vision-multimodal">Thị giác và đa phương thức</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.10.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Học tương phản</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/vision-multimodal/contrastive-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/vision-multimodal/contrastive-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#self-supervised</span><span class="nb-tag">#representation-learning</span> </p> <p class="nb-index-tags"> <a class="nb-index-tag" href="/vi/notebooks/ml/foundations/loss-functions/" title="Bài này thuộc mục Hàm mất mát"><i class="fa-solid fa-book-open fa-xs"></i> Hàm mất mát</a> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.1</span><a href="#find-the-partner-positives-and-negatives">Tìm cặp: mẫu dương và mẫu âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.2</span><a href="#infonce-is-softmax-classification">InfoNCE là bài toán phân loại bằng softmax</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.3</span><a href="#a-three-image-batch-by-hand">Tính tay một batch ba ảnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.4</span><a href="#temperature">Nhiệt độ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.5</span><a href="#infonce-bounds-mutual-information">InfoNCE là cận dưới của thông tin tương hỗ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.6</span><a href="#batch-size-why-more-negatives-help">Kích thước batch: vì sao nhiều mẫu âm lại có ích</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.7</span><a href="#the-simclr-recipe">Công thức của SimCLR</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.8</span><a href="#shortcuts-and-false-negatives">Lối tắt và mẫu âm giả</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.9</span><a href="#beyond-simclr-queues-and-teachers">Xa hơn SimCLR: hàng đợi và mạng thầy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.10</span><a href="#contrastive-encoders-in-later-chapters">Encoder tương phản trong các chương sau</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhãn rất đắt (một chuyên gia có thể mất vài phút cho mỗi ảnh), còn ảnh chưa gán nhãn thì gần như miễn phí. Học tương phản (contrastive learning) huấn luyện một encoder mà không cần nhãn nào: làm cho hai view của cùng một ảnh nằm gần nhau trong không gian embedding, còn view của các ảnh khác nhau thì nằm xa nhau. Loss đứng sau nó, InfoNCE, thực chất chỉ là softmax cross-entropy trên các độ tương đồng, và chính loss này huấn luyện <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>, các dense retriever và nhiều encoder ảnh tự giám sát.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Hàm mất mát</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Độ tương đồng cosine</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-entropy và KL divergence</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/embeddings/">Embedding</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/mutual-information/">Thông tin tương hỗ</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/rag/">Sinh văn bản tăng cường truy xuất (RAG)</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a></p> <h2 id="find-the-partner-positives-and-negatives"><span class="nb-sec-num">10.2.1</span> Tìm cặp: mẫu dương và mẫu âm</h2> <p>Hãy đưa cho ai đó xem hai bức ảnh: một con chó được cắt sát, và cũng con chó đó nhưng chụp xa hơn, màu sắc bị lệch đi. Họ nói ngay “cùng một con chó”, vì họ bỏ qua cách cắt và màu sắc, chỉ nhìn vào điều quan trọng. Học tương phản biến việc này thành một trò chơi cho mạng nơ-ron: trong một batch gồm các ảnh đã qua biến đổi tăng cường (augmentation), <strong>với mỗi view, hãy tìm ra view cùng cặp với nó trong số tất cả các view còn lại</strong>. Muốn thắng, encoder phải giữ lại những gì vẫn còn sau augmentation (hình dạng, kết cấu bề mặt, danh tính của vật thể) và bỏ đi những gì không còn (vị trí cắt chính xác, ám màu).</p> <p>View cùng cặp đó là <strong>mẫu dương (positive)</strong>; mọi ảnh khác trong batch là <strong>mẫu âm (negative)</strong>. Nếu chỉ kéo các mẫu dương lại gần nhau, mọi thứ sẽ sụp về một điểm duy nhất; chính các mẫu âm giữ cho không gian embedding được trải rộng ra.</p> <h2 id="infonce-is-softmax-classification"><span class="nb-sec-num">10.2.2</span> InfoNCE là bài toán phân loại bằng softmax</h2> <p>Một encoder \(f\) (ResNet hoặc <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">ViT</a>) cho ra biểu diễn \(h = f(x)\); một projection head nhỏ dạng MLP \(g\) cho ra \(z = g(h)\), được chuẩn hóa về độ dài bằng 1. Độ tương đồng dùng ở đây là cosine similarity, \(\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)\).</p> <p><strong>InfoNCE như một bài toán phân loại.</strong> Lấy một mẫu neo (anchor) \(q\), mẫu dương của nó \(k^+\) và \(K\) mẫu âm \(k_1, \dots, k_K\). Biến các độ tương đồng thành logit bằng một <strong>nhiệt độ (temperature)</strong> \(\tau\), \(s_k = \mathrm{sim}(q, k)/\tau\), rồi hỏi: “trong \(K+1\) ứng viên, đâu là mẫu dương?” Đó là một bài toán phân loại \((K+1)\) lớp, nên ta dùng <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> cộng với <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a>, với mẫu dương là lớp đúng:</p> \[\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathrm{sim}(q, k^+)/\tau)}{\exp(\mathrm{sim}(q, k^+)/\tau) + \sum_{i=1}^{K} \exp(\mathrm{sim}(q, k_i)/\tau)} .\] <p>Gradient của nó chính là gradient quen thuộc của softmax, “dự đoán trừ giá trị đúng”, chia cho \(\tau\):</p> \[\frac{\partial \mathcal{L}}{\partial\, \mathrm{sim}(q, k)} = \frac{p_k - \mathbb{1}[k = k^+]}{\tau}, \qquad p_k = \mathrm{softmax}(s)_k .\] <p>Vậy mỗi mẫu âm bị đẩy ra xa theo tỉ lệ với phần xác suất mà nó “giành” được: <strong>mẫu âm khó (hard negative)</strong>, tức giống nhưng sai, nhận phần lớn gradient.</p> <h2 id="a-three-image-batch-by-hand"><span class="nb-sec-num">10.2.3</span> Tính tay một batch ba ảnh</h2> <p>Ba ảnh (chó, mèo, hổ), mỗi ảnh hai view. Hàng là view 1, cột là view 2; đường chéo chứa các mẫu dương. Các cosine similarity:</p> \[S = \begin{pmatrix} 0.9 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.8 &amp; 0.4 \\ 0.0 &amp; 0.5 &amp; 0.7 \end{pmatrix}, \qquad \tau = 0.5 \;\Rightarrow\; S/\tau = \begin{pmatrix} 1.8 &amp; 0.4 &amp; 0.2 \\ 0.6 &amp; 1.6 &amp; 0.8 \\ 0.0 &amp; 1.0 &amp; 1.4 \end{pmatrix} .\] <p>(Để đơn giản, mẫu âm ở đây chỉ là view 2 của các ảnh khác, giống như trong <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>; SimCLR đầy đủ còn dùng cả các mẫu âm cùng view.)</p> <ol> <li> <strong>Lấy mũ từng hàng.</strong> chó: \((6.050, 1.492, 1.221)\), tổng 8.763. mèo: \((1.822, 4.953, 2.226)\), tổng 9.001. hổ: \((1.000, 2.718, 4.055)\), tổng 7.774.</li> <li> <strong>Softmax.</strong> chó: \((0.690, 0.170, 0.139)\); mèo: \((0.202, 0.550, 0.247)\); hổ: \((0.129, 0.350, 0.522)\).</li> <li> <strong>Loss của mỗi hàng</strong> \(= -\log p_{\text{positive}}\): chó \(-\log 0.690 = 0.371\), mèo \(0.597\), hổ \(0.651\). Trung bình \(\mathcal{L} = 0.540\), thấp hơn hẳn mức đoán ngẫu nhiên \(\log 3 = 1.099\).</li> <li> <strong>Gradient của hàng mèo</strong> theo các độ tương đồng của nó, \((p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)\): tăng ô mèo–mèo, và đẩy mạnh nhất vào view của hổ (0.495), mẫu âm dễ nhầm nhất.</li> </ol> <h2 id="temperature"><span class="nb-sec-num">10.2.4</span> Nhiệt độ</h2> <p>Cosine nằm trong \([-1, 1]\), nên logit nằm trong \([-1/\tau, 1/\tau]\). Với \(\tau = 1\), softmax không bao giờ tự tin được; \(\tau\) nhỏ làm softmax nhọn hơn và dồn gradient vào các mẫu âm khó nhất. Nhưng nhỏ quá thì huấn luyện mất ổn định và tách quá mức cả những ảnh thật sự giống nhau. SimCLR thấy các giá trị khoảng 0.1 đến 0.5 cho kết quả tốt; <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> thì học luôn \(\tau\).</p> <p>Trong ví dụ trên, cùng ma trận \(S\) nhưng với \(\tau = 0.1\) cho loss từng hàng là \((0.001, 0.025, 0.128)\), trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp. Với \(\tau = 1\), trung bình là 0.776 và ngay cả hàng chó dễ dàng vẫn giữ loss 0.666.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div> <figcaption>Thử xem: ví dụ tính tay ở trên dưới dạng widget. Kéo nhiệt độ từ 0.5 xuống 0.1 và quan sát hàng chó và hàng mèo gần như thành one-hot, trong khi hàng hổ, với mẫu âm khó của nó, giữ phần lớn loss.</figcaption> </figure> <h2 id="infonce-bounds-mutual-information"><span class="nb-sec-num">10.2.5</span> InfoNCE là cận dưới của thông tin tương hỗ</h2> <p>Vì sao có cái tên này, và loss này ước lượng cái gì? Ở mức ngẫu nhiên (mọi độ tương đồng bằng nhau), loss bằng \(\log(K+1)\). Van den Oord và cộng sự đã chỉ ra rằng \(I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}\), nên cực tiểu hóa loss chính là cực đại hóa một cận dưới của <a class="wikilink" href="/vi/notebooks/math/information-theory/mutual-information/">Thông tin tương hỗ</a> giữa hai view; càng nhiều mẫu âm thì cận này có thể càng cao.</p> <h2 id="batch-size-why-more-negatives-help"><span class="nb-sec-num">10.2.6</span> Kích thước batch: vì sao nhiều mẫu âm lại có ích</h2> <p>Có hai lý do, cả hai đều kiểm tra được bằng con số. Thứ nhất, nhiệm vụ trở nên khó hơn và cho nhiều thông tin hơn: loss ở mức ngẫu nhiên, cũng là trần của cận thông tin tương hỗ, bằng \(\log(K+1)\); con số này là 5.55 nats với một batch cho \(K = 255\) mẫu âm, nhưng là 9.70 nats với batch 8192 ảnh của SimCLR (\(K = 2N - 2 = 16{,}382\)). Thứ hai, gradient chủ yếu đến từ các mẫu âm khó, mà chúng thì hiếm: nếu cứ 1,000 ảnh mới có 1 ảnh thật sự dễ gây nhầm với một anchor cho trước, thì một batch có 255 mẫu âm trung bình chỉ chứa 0.26 ảnh như vậy, còn batch có 16,382 mẫu âm chứa khoảng 16 ảnh. Batch nhỏ gần như toàn mẫu âm dễ, với gradient gần bằng không. Cái giá phải trả là bộ nhớ để chứa activation của encoder cho cả batch; đó là lý do MoCo (bên dưới) giữ một hàng đợi các embedding cũ thay vì dùng batch lớn.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Biểu đồ cột nhóm thể hiện độ chính xác top-1 (50 đến 70 phần trăm) theo số epoch huấn luyện từ 100 đến 1000, mỗi nhóm có sáu cột ứng với kích thước batch từ 256 đến 8192. Ở 100 epoch, độ chính xác tăng từ khoảng 57.5 với batch 256 lên khoảng 64.8 với batch 8192; ở 1000 epoch, mọi kích thước batch đều nằm trong khoảng 67 đến 69." width="560" loading="lazy"> <figcaption>Hình 1. Kích thước batch trong SimCLR: độ chính xác top-1 khi đánh giá tuyến tính (linear evaluation) trên ImageNet (ResNet-50) với batch từ 256 đến 8192 và từ 100 đến 1000 epoch huấn luyện. Batch lớn hơn, tức nhiều mẫu âm hơn cho mỗi anchor, có ích nhất khi huấn luyện ngắn (khoảng 57.5% so với 64.8% ở 100 epoch); khi huấn luyện lâu hơn, khoảng cách thu hẹp lại, vì nhiều epoch hơn cũng cho mỗi ảnh gặp nhiều mẫu âm hơn. <span class="nb-credit">Nguồn: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption> </figure> <p>Một hệ quả: đừng so sánh loss giữa các kích thước batch hay các nhiệt độ khác nhau. Mức ngẫu nhiên \(\log(K+1)\) thay đổi theo \(K\); hãy so sánh độ chính xác của linear probe thay vào đó.</p> <p>Khi huấn luyện batch lớn trên nhiều GPU, ta phải gom embedding từ mọi thiết bị để mỗi anchor thấy được tất cả các mẫu âm (<a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Giao tiếp tập thể</a>).</p> <h2 id="the-simclr-recipe"><span class="nb-sec-num">10.2.7</span> Công thức của SimCLR</h2> <p><strong>NT-Xent.</strong> Trong SimCLR, một batch \(N\) ảnh cho ra \(2N\) view đã augmentation. Với một cặp dương \((i, j)\), toàn bộ \(2N - 2\) view còn lại là mẫu âm:</p> \[\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k=1}^{2N} \mathbb{1}[k \ne i]\, \exp(\mathrm{sim}(z_i, z_k)/\tau)}, \qquad \mathcal{L} = \frac{1}{2N} \sum_{\text{pairs}} \big(\ell_{i,j} + \ell_{j,i}\big) .\] <figure class="nb-fig"> <svg viewbox="0 0 620 220" width="620" role="img" aria-label="SimCLR: một ảnh, hai phép augmentation ngẫu nhiên, encoder f và projection g dùng chung, hai đầu ra được kéo lại gần nhau"> <rect class="fm" x="20" y="90" width="60" height="40"></rect><text class="t tc" x="50" y="115">x</text> <line class="ax" x1="80" y1="100" x2="128" y2="55"></line><path class="ax" d="M120,56 L128,55 L125,63"></path> <line class="ax" x1="80" y1="120" x2="128" y2="165"></line><path class="ax" d="M125,157 L128,165 L120,164"></path> <text class="ts" x="76" y="70">t ~ T</text><text class="ts" x="76" y="160">t′ ~ T</text> <rect class="cm" x="132" y="35" width="70" height="40"></rect><text class="t tc" x="167" y="60">view x̃ᵢ</text> <rect class="cm" x="132" y="145" width="70" height="40"></rect><text class="t tc" x="167" y="170">view x̃ⱼ</text> <line class="ax" x1="202" y1="55" x2="234" y2="55"></line><path class="ax" d="M227,51 L234,55 L227,59"></path> <line class="ax" x1="202" y1="165" x2="234" y2="165"></line><path class="ax" d="M227,161 L234,165 L227,169"></path> <rect class="fm" x="238" y="35" width="70" height="40"></rect><text class="t tc" x="273" y="60">f (enc.)</text> <rect class="fm" x="238" y="145" width="70" height="40"></rect><text class="t tc" x="273" y="170">f (enc.)</text> <text class="ts tc" x="273" y="113">chung trọng số</text> <line class="ax" x1="308" y1="55" x2="350" y2="55"></line><path class="ax" d="M343,51 L350,55 L343,59"></path><text class="ts tc" x="328" y="48">hᵢ</text> <line class="ax" x1="308" y1="165" x2="350" y2="165"></line><path class="ax" d="M343,161 L350,165 L343,169"></path><text class="ts tc" x="328" y="158">hⱼ</text> <rect class="fm" x="354" y="35" width="70" height="40"></rect><text class="t tc" x="389" y="60">g (head)</text> <rect class="fm" x="354" y="145" width="70" height="40"></rect><text class="t tc" x="389" y="170">g (head)</text> <line class="ax" x1="424" y1="55" x2="456" y2="55"></line><path class="ax" d="M449,51 L456,55 L449,59"></path> <line class="ax" x1="424" y1="165" x2="456" y2="165"></line><path class="ax" d="M449,161 L456,165 L449,169"></path> <circle class="f1" cx="466" cy="55" r="6"></circle><text class="t" x="478" y="60">zᵢ</text> <circle class="f1" cx="466" cy="165" r="6"></circle><text class="t" x="478" y="170">zⱼ</text> <line class="c3 thick" x1="466" y1="66" x2="466" y2="154"></line> <path class="c3 thick" d="M461,74 L466,66 L471,74 M461,146 L466,154 L471,146"></path> <text class="ts" x="478" y="104">kéo lại gần</text><text class="ts" x="478" y="119">(cặp dương)</text> <text class="ts" x="20" y="210">Mọi view khác trong batch là mẫu âm: đẩy zᵢ ra xa 2N − 2 điểm đó.</text> </svg> <figcaption>Hình 2. Công thức của SimCLR. Hai phép augmentation ngẫu nhiên của cùng một ảnh đi qua cùng một encoder f và cùng một projection head g; loss kéo hai đầu ra lại gần nhau và đẩy chúng ra xa mọi view khác trong batch. Sau khi huấn luyện, g bị bỏ đi và h = f(x) là biểu diễn được dùng.</figcaption> </figure> <p><strong>Điều gì làm SimCLR hiệu quả.</strong> (1) Augmentation mạnh: cắt ngẫu nhiên rồi đổi kích thước kèm lật ảnh, làm nhiễu màu (colour jitter), chuyển ngẫu nhiên sang ảnh xám, làm mờ Gauss; cặp quyết định là <em>cắt cộng với làm méo màu</em>, vì nếu không làm méo màu thì chỉ cần so histogram màu là đã ghép được các view. (2) Projection head phi tuyến: loss được áp lên \(z\), nhưng \(h\) (trước head) mới là biểu diễn tốt hơn cho các tác vụ phía sau, nên head bị bỏ đi. (3) Nhiều mẫu âm: batch hàng nghìn ảnh (tới 8192 trong bài báo). Chất lượng được đo bằng một <strong>linear probe</strong>: đóng băng \(f\), chỉ huấn luyện một bộ phân loại tuyến tính đặt bên trên.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Mười phiên bản của một bức ảnh chú chó trên bãi cỏ: (a) ảnh gốc, (b) cắt và đổi kích thước, (c) cắt, đổi kích thước và lật, (d) bỏ màu thành ảnh xám, (e) nhiễu màu, (f) xoay, (g) cutout bằng một ô vuông xám, (h) nhiễu Gauss, (i) làm mờ Gauss, (j) lọc cạnh Sobel." width="640" loading="lazy"> <figcaption>Hình 3. Các phép augmentation được khảo sát cho SimCLR, áp lên cùng một ảnh. Hai lần rút ngẫu nhiên từ một họ phép biến đổi như vậy cho ra hai view của một cặp dương, mà encoder phải ánh xạ về gần nhau; vì vậy những gì augmentation làm thay đổi (vị trí, tỉ lệ, màu sắc) chính là những gì biểu diễn học cách bỏ qua. Công thức cuối cùng chỉ dùng cắt kèm lật và đổi kích thước, làm méo màu và làm mờ. <span class="nb-credit">Nguồn: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 4. Ảnh gốc của Von.grzanka, CC BY.</span></figcaption> </figure> <p>Vậy đừng dùng đầu ra của projection cho các tác vụ phía sau: \(z\) được tinh chỉnh để bất biến với augmentation nên đã mất bớt thông tin; hãy dùng \(h\).</p> <h2 id="shortcuts-and-false-negatives"><span class="nb-sec-num">10.2.8</span> Lối tắt và mẫu âm giả</h2> <ul> <li> <strong>Mẫu âm giả (false negative).</strong> Hai ảnh khác nhau của cùng một lớp (hoặc hai khung hình gần như giống hệt nhau trong một video) vẫn bị coi là mẫu âm và bị đẩy ra xa nhau; điều này hay gặp ở dữ liệu có nhiều mẫu trông na ná nhau, như khung hình video, ảnh vệ tinh hay ảnh y khoa.</li> <li> <strong>Lối tắt (shortcut).</strong> Nếu có một dấu hiệu rẻ tiền đủ để nhận ra view cùng cặp (histogram màu, watermark của máy ảnh, thống kê batch norm bị rò rỉ trong cùng một thiết bị), mạng sẽ học dấu hiệu đó thay vì nội dung. Vì lý do này, SimCLR dùng làm méo màu và batch norm được đồng bộ giữa các thiết bị.</li> </ul> <h2 id="beyond-simclr-queues-and-teachers"><span class="nb-sec-num">10.2.9</span> Xa hơn SimCLR: hàng đợi và mạng thầy</h2> <p>Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm: MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ; BYOL và DINO bỏ hẳn mẫu âm và tránh sụp đổ nhờ một mạng thầy (teacher network).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Sơ đồ: x-query đi qua một encoder để thành q; các key x0, x1, x2 và nhiều key khác đi qua một momentum encoder để thành k0, k1, k2 được giữ trong một hàng đợi; q và các key gặp nhau ở một phép tính độ tương đồng đưa vào contrastive loss, chỉ có mũi tên gradient ở phía query." width="320" loading="lazy"> <figcaption>Hình 4. MoCo. Query (một view của một ảnh) đi qua encoder đang được huấn luyện. Các key, gồm mẫu dương cùng cặp với nó và rất nhiều mẫu âm, đến từ một momentum encoder, tức một trung bình trượt cập nhật chậm của query encoder và không nhận gradient; các key được giữ trong một hàng đợi trải dài qua nhiều batch trước đó. Hàng đợi cho ta nhiều mẫu âm mà không cần batch khổng lồ, còn encoder cập nhật chậm giữ cho các key trong hàng đợi vẫn so sánh được với nhau. <span class="nb-credit">Nguồn: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722" rel="external nofollow noopener" target="_blank">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption> </figure> <h2 id="contrastive-encoders-in-later-chapters"><span class="nb-sec-num">10.2.10</span> Encoder tương phản trong các chương sau</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> là InfoNCE trong đó hai “view” là một bức ảnh và chú thích của nó, áp dụng theo cả hai chiều.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Mô hình thị giác–ngôn ngữ</a> thường bắt đầu từ một encoder ảnh được huấn luyện bằng học tương phản.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a> cần một embedding cho mỗi instance; khi các instance là các mảnh (patch) của những ảnh rất lớn, các encoder tự giám sát được huấn luyện trên hàng triệu patch chưa gán nhãn cùng lĩnh vực (bằng học tương phản hoặc thầy–trò) thường cho kết quả tốt hơn đặc trưng ImageNet.</li> <li>Các retriever trong <a class="wikilink" href="/vi/notebooks/ml/llms/rag/">Sinh văn bản tăng cường truy xuất (RAG)</a> được huấn luyện theo cùng cách: một câu hỏi và đoạn văn liên quan là cặp dương, các đoạn văn khác trong batch là mẫu âm.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">Chen et al., A Simple Framework for Contrastive Learning (SimCLR)</a>: Hình 2 và Mục 2.1 trình bày khung phương pháp và NT-Xent; các thí nghiệm ablation về augmentation và projection head là phần hay nhất.</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: bài “Contrastive Representation Learning” tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: Quyển 1, chương về học với ít mẫu có nhãn (học tự giám sát và học tương phản).</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n</a>: bài giảng về học tự giám sát (pretext task, các phương pháp tương phản).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/architectures/embeddings/">Embedding</a></li> <li><a href="/vi/notebooks/ml/limited-labels/transfer-learning/">Học chuyển giao</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Khả năng diễn giải mô hình</a></li> <li><a href="/vi/notebooks/ml/supervised/support-vector-machines/">Máy vector hỗ trợ (SVM)</a></li> <li><a href="/vi/notebooks/math/linear-algebra/svd/">Phân tích giá trị kỳ dị (SVD)</a></li> <li><a href="/vi/notebooks/ml/llms/rag/">Sinh văn bản tăng cường truy xuất (RAG)</a></li> <li><a href="/vi/notebooks/math/information-theory/mutual-information/">Thông tin tương hỗ</a></li> <li><a href="/vi/notebooks/ml/optimization/convexity/">Tính lồi</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Độ tương đồng cosine</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/"><span>← bài trước</span>Vision Transformer</a> <a class="nb-next" href="/vi/notebooks/ml/vision-multimodal/clip/"><span>bài sau →</span>CLIP</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/vision-multimodal/contrastive-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/vision-multimodal/contrastive-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/vision-multimodal/contrastive-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/vision-multimodal">Vision and multimodal</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.10.2</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Contrastive Learning</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/vision-multimodal/contrastive-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/vision-multimodal/contrastive-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#self-supervised</span><span class="nb-tag">#representation-learning</span> </p> <p class="nb-index-tags"> <a class="nb-index-tag" href="/vi/notebooks/ml/foundations/loss-functions/" title="Bài này thuộc mục Loss Functions"><i class="fa-solid fa-book-open fa-xs"></i> Loss Functions</a> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.1</span><a href="#find-the-partner-positives-and-negatives">Tìm cặp: mẫu dương và mẫu âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.2</span><a href="#infonce-is-softmax-classification">InfoNCE là bài toán phân loại bằng softmax</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.3</span><a href="#a-three-image-batch-by-hand">Tính tay một batch ba ảnh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.4</span><a href="#temperature">Nhiệt độ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.5</span><a href="#infonce-bounds-mutual-information">InfoNCE là cận dưới của thông tin tương hỗ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.6</span><a href="#batch-size-why-more-negatives-help">Kích thước batch: vì sao nhiều mẫu âm lại có ích</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.7</span><a href="#the-simclr-recipe">Công thức của SimCLR</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.8</span><a href="#shortcuts-and-false-negatives">Lối tắt và mẫu âm giả</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.9</span><a href="#beyond-simclr-queues-and-teachers">Xa hơn SimCLR: hàng đợi và mạng thầy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">10.2.10</span><a href="#contrastive-encoders-in-later-chapters">Encoder tương phản trong các chương sau</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Nhãn rất đắt (một chuyên gia có thể mất vài phút cho mỗi ảnh), còn ảnh chưa gán nhãn thì gần như miễn phí. Học tương phản (contrastive learning) huấn luyện một encoder mà không cần nhãn nào: làm cho hai view của cùng một ảnh nằm gần nhau trong không gian embedding, còn view của các ảnh khác nhau thì nằm xa nhau. Loss đứng sau nó, InfoNCE, thực chất chỉ là softmax cross-entropy trên các độ tương đồng, và chính loss này huấn luyện <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>, các dense retriever và nhiều encoder ảnh tự giám sát.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/foundations/loss-functions/">Loss Functions</a> · <a class="wikilink" href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a> · <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-Entropy and KL Divergence</a> · <a class="wikilink" href="/vi/notebooks/ml/architectures/embeddings/">Embeddings</a> · <a class="wikilink" href="/vi/notebooks/math/information-theory/mutual-information/">Mutual Information</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> · <a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Collective Communication</a></p> <h2 id="find-the-partner-positives-and-negatives"><span class="nb-sec-num">10.2.1</span> Tìm cặp: mẫu dương và mẫu âm</h2> <p>Hãy đưa cho ai đó xem hai bức ảnh: một con chó được cắt sát, và cũng con chó đó nhưng chụp xa hơn, màu sắc bị lệch đi. Họ nói ngay “cùng một con chó”, vì họ bỏ qua cách cắt và màu sắc, chỉ nhìn vào điều quan trọng. Học tương phản biến việc này thành một trò chơi cho mạng nơ-ron: trong một batch gồm các ảnh đã qua biến đổi tăng cường (augmentation), <strong>với mỗi view, hãy tìm ra view cùng cặp với nó trong số tất cả các view còn lại</strong>. Muốn thắng, encoder phải giữ lại những gì vẫn còn sau augmentation (hình dạng, kết cấu bề mặt, danh tính của vật thể) và bỏ đi những gì không còn (vị trí cắt chính xác, ám màu).</p> <p>View cùng cặp đó là <strong>mẫu dương (positive)</strong>; mọi ảnh khác trong batch là <strong>mẫu âm (negative)</strong>. Nếu chỉ kéo các mẫu dương lại gần nhau, mọi thứ sẽ sụp về một điểm duy nhất; chính các mẫu âm giữ cho không gian embedding được trải rộng ra.</p> <h2 id="infonce-is-softmax-classification"><span class="nb-sec-num">10.2.2</span> InfoNCE là bài toán phân loại bằng softmax</h2> <p>Một encoder \(f\) (ResNet hoặc <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">ViT</a>) cho ra biểu diễn \(h = f(x)\); một projection head nhỏ dạng MLP \(g\) cho ra \(z = g(h)\), được chuẩn hóa về độ dài bằng 1. Độ tương đồng dùng ở đây là cosine similarity, \(\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)\).</p> <p><strong>InfoNCE như một bài toán phân loại.</strong> Lấy một mẫu neo (anchor) \(q\), mẫu dương của nó \(k^+\) và \(K\) mẫu âm \(k_1, \dots, k_K\). Biến các độ tương đồng thành logit bằng một <strong>nhiệt độ (temperature)</strong> \(\tau\), \(s_k = \mathrm{sim}(q, k)/\tau\), rồi hỏi: “trong \(K+1\) ứng viên, đâu là mẫu dương?” Đó là một bài toán phân loại \((K+1)\) lớp, nên ta dùng <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a> cộng với <a class="wikilink" href="/vi/notebooks/math/information-theory/cross-entropy/">Cross-Entropy</a>, với mẫu dương là lớp đúng:</p> \[\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathrm{sim}(q, k^+)/\tau)}{\exp(\mathrm{sim}(q, k^+)/\tau) + \sum_{i=1}^{K} \exp(\mathrm{sim}(q, k_i)/\tau)} .\] <p>Gradient của nó chính là gradient quen thuộc của softmax, “dự đoán trừ giá trị đúng”, chia cho \(\tau\):</p> \[\frac{\partial \mathcal{L}}{\partial\, \mathrm{sim}(q, k)} = \frac{p_k - \mathbb{1}[k = k^+]}{\tau}, \qquad p_k = \mathrm{softmax}(s)_k .\] <p>Vậy mỗi mẫu âm bị đẩy ra xa theo tỉ lệ với phần xác suất mà nó “giành” được: <strong>mẫu âm khó (hard negative)</strong>, tức giống nhưng sai, nhận phần lớn gradient.</p> <h2 id="a-three-image-batch-by-hand"><span class="nb-sec-num">10.2.3</span> Tính tay một batch ba ảnh</h2> <p>Ba ảnh (chó, mèo, hổ), mỗi ảnh hai view. Hàng là view 1, cột là view 2; đường chéo chứa các mẫu dương. Các cosine similarity:</p> \[S = \begin{pmatrix} 0.9 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.8 &amp; 0.4 \\ 0.0 &amp; 0.5 &amp; 0.7 \end{pmatrix}, \qquad \tau = 0.5 \;\Rightarrow\; S/\tau = \begin{pmatrix} 1.8 &amp; 0.4 &amp; 0.2 \\ 0.6 &amp; 1.6 &amp; 0.8 \\ 0.0 &amp; 1.0 &amp; 1.4 \end{pmatrix} .\] <p>(Để đơn giản, mẫu âm ở đây chỉ là view 2 của các ảnh khác, giống như trong <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>; SimCLR đầy đủ còn dùng cả các mẫu âm cùng view.)</p> <ol> <li> <strong>Lấy mũ từng hàng.</strong> chó: \((6.050, 1.492, 1.221)\), tổng 8.763. mèo: \((1.822, 4.953, 2.226)\), tổng 9.001. hổ: \((1.000, 2.718, 4.055)\), tổng 7.774.</li> <li> <strong>Softmax.</strong> chó: \((0.690, 0.170, 0.139)\); mèo: \((0.202, 0.550, 0.247)\); hổ: \((0.129, 0.350, 0.522)\).</li> <li> <strong>Loss của mỗi hàng</strong> \(= -\log p_{\text{positive}}\): chó \(-\log 0.690 = 0.371\), mèo \(0.597\), hổ \(0.651\). Trung bình \(\mathcal{L} = 0.540\), thấp hơn hẳn mức đoán ngẫu nhiên \(\log 3 = 1.099\).</li> <li> <strong>Gradient của hàng mèo</strong> theo các độ tương đồng của nó, \((p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)\): tăng ô mèo–mèo, và đẩy mạnh nhất vào view của hổ (0.495), mẫu âm dễ nhầm nhất.</li> </ol> <h2 id="temperature"><span class="nb-sec-num">10.2.4</span> Nhiệt độ</h2> <p>Cosine nằm trong \([-1, 1]\), nên logit nằm trong \([-1/\tau, 1/\tau]\). Với \(\tau = 1\), softmax không bao giờ tự tin được; \(\tau\) nhỏ làm softmax nhọn hơn và dồn gradient vào các mẫu âm khó nhất. Nhưng nhỏ quá thì huấn luyện mất ổn định và tách quá mức cả những ảnh thật sự giống nhau. SimCLR thấy các giá trị khoảng 0.1 đến 0.5 cho kết quả tốt; <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> thì học luôn \(\tau\).</p> <p>Trong ví dụ trên, cùng ma trận \(S\) nhưng với \(\tau = 0.1\) cho loss từng hàng là \((0.001, 0.025, 0.128)\), trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp. Với \(\tau = 1\), trung bình là 0.776 và ngay cả hàng chó dễ dàng vẫn giữ loss 0.666.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div> <figcaption>Thử xem: ví dụ tính tay ở trên dưới dạng widget. Kéo nhiệt độ từ 0.5 xuống 0.1 và quan sát hàng chó và hàng mèo gần như thành one-hot, trong khi hàng hổ, với mẫu âm khó của nó, giữ phần lớn loss.</figcaption> </figure> <h2 id="infonce-bounds-mutual-information"><span class="nb-sec-num">10.2.5</span> InfoNCE là cận dưới của thông tin tương hỗ</h2> <p>Vì sao có cái tên này, và loss này ước lượng cái gì? Ở mức ngẫu nhiên (mọi độ tương đồng bằng nhau), loss bằng \(\log(K+1)\). Van den Oord và cộng sự đã chỉ ra rằng \(I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}\), nên cực tiểu hóa loss chính là cực đại hóa một cận dưới của <a class="wikilink" href="/vi/notebooks/math/information-theory/mutual-information/">Mutual Information</a> giữa hai view; càng nhiều mẫu âm thì cận này có thể càng cao.</p> <h2 id="batch-size-why-more-negatives-help"><span class="nb-sec-num">10.2.6</span> Kích thước batch: vì sao nhiều mẫu âm lại có ích</h2> <p>Có hai lý do, cả hai đều kiểm tra được bằng con số. Thứ nhất, nhiệm vụ trở nên khó hơn và cho nhiều thông tin hơn: loss ở mức ngẫu nhiên, cũng là trần của cận thông tin tương hỗ, bằng \(\log(K+1)\); con số này là 5.55 nats với một batch cho \(K = 255\) mẫu âm, nhưng là 9.70 nats với batch 8192 ảnh của SimCLR (\(K = 2N - 2 = 16{,}382\)). Thứ hai, gradient chủ yếu đến từ các mẫu âm khó, mà chúng thì hiếm: nếu cứ 1,000 ảnh mới có 1 ảnh thật sự dễ gây nhầm với một anchor cho trước, thì một batch có 255 mẫu âm trung bình chỉ chứa 0.26 ảnh như vậy, còn batch có 16,382 mẫu âm chứa khoảng 16 ảnh. Batch nhỏ gần như toàn mẫu âm dễ, với gradient gần bằng không. Cái giá phải trả là bộ nhớ để chứa activation của encoder cho cả batch; đó là lý do MoCo (bên dưới) giữ một hàng đợi các embedding cũ thay vì dùng batch lớn.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Biểu đồ cột nhóm thể hiện độ chính xác top-1 (50 đến 70 phần trăm) theo số epoch huấn luyện từ 100 đến 1000, mỗi nhóm có sáu cột ứng với kích thước batch từ 256 đến 8192. Ở 100 epoch, độ chính xác tăng từ khoảng 57.5 với batch 256 lên khoảng 64.8 với batch 8192; ở 1000 epoch, mọi kích thước batch đều nằm trong khoảng 67 đến 69." width="560" loading="lazy"> <figcaption>Hình 1. Kích thước batch trong SimCLR: độ chính xác top-1 khi đánh giá tuyến tính (linear evaluation) trên ImageNet (ResNet-50) với batch từ 256 đến 8192 và từ 100 đến 1000 epoch huấn luyện. Batch lớn hơn, tức nhiều mẫu âm hơn cho mỗi anchor, có ích nhất khi huấn luyện ngắn (khoảng 57.5% so với 64.8% ở 100 epoch); khi huấn luyện lâu hơn, khoảng cách thu hẹp lại, vì nhiều epoch hơn cũng cho mỗi ảnh gặp nhiều mẫu âm hơn. <span class="nb-credit">Nguồn: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption> </figure> <p>Một hệ quả: đừng so sánh loss giữa các kích thước batch hay các nhiệt độ khác nhau. Mức ngẫu nhiên \(\log(K+1)\) thay đổi theo \(K\); hãy so sánh độ chính xác của linear probe thay vào đó.</p> <p>Khi huấn luyện batch lớn trên nhiều GPU, ta phải gom embedding từ mọi thiết bị để mỗi anchor thấy được tất cả các mẫu âm (<a class="wikilink" href="/vi/notebooks/systems/scaling/collective-communication/">Collective Communication</a>).</p> <h2 id="the-simclr-recipe"><span class="nb-sec-num">10.2.7</span> Công thức của SimCLR</h2> <p><strong>NT-Xent.</strong> Trong SimCLR, một batch \(N\) ảnh cho ra \(2N\) view đã augmentation. Với một cặp dương \((i, j)\), toàn bộ \(2N - 2\) view còn lại là mẫu âm:</p> \[\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k=1}^{2N} \mathbb{1}[k \ne i]\, \exp(\mathrm{sim}(z_i, z_k)/\tau)}, \qquad \mathcal{L} = \frac{1}{2N} \sum_{\text{pairs}} \big(\ell_{i,j} + \ell_{j,i}\big) .\] <figure class="nb-fig"> <svg viewbox="0 0 620 220" width="620" role="img" aria-label="SimCLR: một ảnh, hai phép augmentation ngẫu nhiên, encoder f và projection g dùng chung, hai đầu ra được kéo lại gần nhau"> <rect class="fm" x="20" y="90" width="60" height="40"></rect><text class="t tc" x="50" y="115">x</text> <line class="ax" x1="80" y1="100" x2="128" y2="55"></line><path class="ax" d="M120,56 L128,55 L125,63"></path> <line class="ax" x1="80" y1="120" x2="128" y2="165"></line><path class="ax" d="M125,157 L128,165 L120,164"></path> <text class="ts" x="76" y="70">t ~ T</text><text class="ts" x="76" y="160">t′ ~ T</text> <rect class="cm" x="132" y="35" width="70" height="40"></rect><text class="t tc" x="167" y="60">view x̃ᵢ</text> <rect class="cm" x="132" y="145" width="70" height="40"></rect><text class="t tc" x="167" y="170">view x̃ⱼ</text> <line class="ax" x1="202" y1="55" x2="234" y2="55"></line><path class="ax" d="M227,51 L234,55 L227,59"></path> <line class="ax" x1="202" y1="165" x2="234" y2="165"></line><path class="ax" d="M227,161 L234,165 L227,169"></path> <rect class="fm" x="238" y="35" width="70" height="40"></rect><text class="t tc" x="273" y="60">f (enc.)</text> <rect class="fm" x="238" y="145" width="70" height="40"></rect><text class="t tc" x="273" y="170">f (enc.)</text> <text class="ts tc" x="273" y="113">chung trọng số</text> <line class="ax" x1="308" y1="55" x2="350" y2="55"></line><path class="ax" d="M343,51 L350,55 L343,59"></path><text class="ts tc" x="328" y="48">hᵢ</text> <line class="ax" x1="308" y1="165" x2="350" y2="165"></line><path class="ax" d="M343,161 L350,165 L343,169"></path><text class="ts tc" x="328" y="158">hⱼ</text> <rect class="fm" x="354" y="35" width="70" height="40"></rect><text class="t tc" x="389" y="60">g (head)</text> <rect class="fm" x="354" y="145" width="70" height="40"></rect><text class="t tc" x="389" y="170">g (head)</text> <line class="ax" x1="424" y1="55" x2="456" y2="55"></line><path class="ax" d="M449,51 L456,55 L449,59"></path> <line class="ax" x1="424" y1="165" x2="456" y2="165"></line><path class="ax" d="M449,161 L456,165 L449,169"></path> <circle class="f1" cx="466" cy="55" r="6"></circle><text class="t" x="478" y="60">zᵢ</text> <circle class="f1" cx="466" cy="165" r="6"></circle><text class="t" x="478" y="170">zⱼ</text> <line class="c3 thick" x1="466" y1="66" x2="466" y2="154"></line> <path class="c3 thick" d="M461,74 L466,66 L471,74 M461,146 L466,154 L471,146"></path> <text class="ts" x="478" y="104">kéo lại gần</text><text class="ts" x="478" y="119">(cặp dương)</text> <text class="ts" x="20" y="210">Mọi view khác trong batch là mẫu âm: đẩy zᵢ ra xa 2N − 2 điểm đó.</text> </svg> <figcaption>Hình 2. Công thức của SimCLR. Hai phép augmentation ngẫu nhiên của cùng một ảnh đi qua cùng một encoder f và cùng một projection head g; loss kéo hai đầu ra lại gần nhau và đẩy chúng ra xa mọi view khác trong batch. Sau khi huấn luyện, g bị bỏ đi và h = f(x) là biểu diễn được dùng.</figcaption> </figure> <p><strong>Điều gì làm SimCLR hiệu quả.</strong> (1) Augmentation mạnh: cắt ngẫu nhiên rồi đổi kích thước kèm lật ảnh, làm nhiễu màu (colour jitter), chuyển ngẫu nhiên sang ảnh xám, làm mờ Gauss; cặp quyết định là <em>cắt cộng với làm méo màu</em>, vì nếu không làm méo màu thì chỉ cần so histogram màu là đã ghép được các view. (2) Projection head phi tuyến: loss được áp lên \(z\), nhưng \(h\) (trước head) mới là biểu diễn tốt hơn cho các tác vụ phía sau, nên head bị bỏ đi. (3) Nhiều mẫu âm: batch hàng nghìn ảnh (tới 8192 trong bài báo). Chất lượng được đo bằng một <strong>linear probe</strong>: đóng băng \(f\), chỉ huấn luyện một bộ phân loại tuyến tính đặt bên trên.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Mười phiên bản của một bức ảnh chú chó trên bãi cỏ: (a) ảnh gốc, (b) cắt và đổi kích thước, (c) cắt, đổi kích thước và lật, (d) bỏ màu thành ảnh xám, (e) nhiễu màu, (f) xoay, (g) cutout bằng một ô vuông xám, (h) nhiễu Gauss, (i) làm mờ Gauss, (j) lọc cạnh Sobel." width="640" loading="lazy"> <figcaption>Hình 3. Các phép augmentation được khảo sát cho SimCLR, áp lên cùng một ảnh. Hai lần rút ngẫu nhiên từ một họ phép biến đổi như vậy cho ra hai view của một cặp dương, mà encoder phải ánh xạ về gần nhau; vì vậy những gì augmentation làm thay đổi (vị trí, tỉ lệ, màu sắc) chính là những gì biểu diễn học cách bỏ qua. Công thức cuối cùng chỉ dùng cắt kèm lật và đổi kích thước, làm méo màu và làm mờ. <span class="nb-credit">Nguồn: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 4. Ảnh gốc của Von.grzanka, CC BY.</span></figcaption> </figure> <p>Vậy đừng dùng đầu ra của projection cho các tác vụ phía sau: \(z\) được tinh chỉnh để bất biến với augmentation nên đã mất bớt thông tin; hãy dùng \(h\).</p> <h2 id="shortcuts-and-false-negatives"><span class="nb-sec-num">10.2.8</span> Lối tắt và mẫu âm giả</h2> <ul> <li> <strong>Mẫu âm giả (false negative).</strong> Hai ảnh khác nhau của cùng một lớp (hoặc hai khung hình gần như giống hệt nhau trong một video) vẫn bị coi là mẫu âm và bị đẩy ra xa nhau; điều này hay gặp ở dữ liệu có nhiều mẫu trông na ná nhau, như khung hình video, ảnh vệ tinh hay ảnh y khoa.</li> <li> <strong>Lối tắt (shortcut).</strong> Nếu có một dấu hiệu rẻ tiền đủ để nhận ra view cùng cặp (histogram màu, watermark của máy ảnh, thống kê batch norm bị rò rỉ trong cùng một thiết bị), mạng sẽ học dấu hiệu đó thay vì nội dung. Vì lý do này, SimCLR dùng làm méo màu và batch norm được đồng bộ giữa các thiết bị.</li> </ul> <h2 id="beyond-simclr-queues-and-teachers"><span class="nb-sec-num">10.2.9</span> Xa hơn SimCLR: hàng đợi và mạng thầy</h2> <p>Các họ phương pháp khác giữ nguyên ý tưởng nhưng thay đổi cách lấy mẫu âm: MoCo giữ một hàng đợi (queue) các embedding cũ, sinh ra từ một encoder được cập nhật chậm, thay vì dùng một batch khổng lồ; BYOL và DINO bỏ hẳn mẫu âm và tránh sụp đổ nhờ một mạng thầy (teacher network).</p> <figure class="nb-fig"> <img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Sơ đồ: x-query đi qua một encoder để thành q; các key x0, x1, x2 và nhiều key khác đi qua một momentum encoder để thành k0, k1, k2 được giữ trong một hàng đợi; q và các key gặp nhau ở một phép tính độ tương đồng đưa vào contrastive loss, chỉ có mũi tên gradient ở phía query." width="320" loading="lazy"> <figcaption>Hình 4. MoCo. Query (một view của một ảnh) đi qua encoder đang được huấn luyện. Các key, gồm mẫu dương cùng cặp với nó và rất nhiều mẫu âm, đến từ một momentum encoder, tức một trung bình trượt cập nhật chậm của query encoder và không nhận gradient; các key được giữ trong một hàng đợi trải dài qua nhiều batch trước đó. Hàng đợi cho ta nhiều mẫu âm mà không cần batch khổng lồ, còn encoder cập nhật chậm giữ cho các key trong hàng đợi vẫn so sánh được với nhau. <span class="nb-credit">Nguồn: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722" rel="external nofollow noopener" target="_blank">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption> </figure> <h2 id="contrastive-encoders-in-later-chapters"><span class="nb-sec-num">10.2.10</span> Encoder tương phản trong các chương sau</h2> <ul> <li> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> là InfoNCE trong đó hai “view” là một bức ảnh và chú thích của nó, áp dụng theo cả hai chiều.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/">Vision-Language Models</a> thường bắt đầu từ một encoder ảnh được huấn luyện bằng học tương phản.</li> <li> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a> cần một embedding cho mỗi instance; khi các instance là các mảnh (patch) của những ảnh rất lớn, các encoder tự giám sát được huấn luyện trên hàng triệu patch chưa gán nhãn cùng lĩnh vực (bằng học tương phản hoặc thầy–trò) thường cho kết quả tốt hơn đặc trưng ImageNet.</li> <li>Các retriever trong <a class="wikilink" href="/vi/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a> được huấn luyện theo cùng cách: một câu hỏi và đoạn văn liên quan là cặp dương, các đoạn văn khác trong batch là mẫu âm.</li> </ul> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://arxiv.org/abs/2002.05709" rel="external nofollow noopener" target="_blank">Chen et al., A Simple Framework for Contrastive Learning (SimCLR)</a>: Hình 2 và Mục 2.1 trình bày khung phương pháp và NT-Xent; các thí nghiệm ablation về augmentation và projection head là phần hay nhất.</li> <li> <a href="https://lilianweng.github.io/" rel="external nofollow noopener" target="_blank">Lilian Weng, Lil’Log</a>: bài “Contrastive Representation Learning” tổng quan các loss (triplet, NCE, InfoNCE) và các phương pháp (SimCLR, MoCo, BYOL, CLIP).</li> <li> <a href="https://probml.github.io/pml-book/" rel="external nofollow noopener" target="_blank">Probabilistic Machine Learning (Murphy)</a>: Quyển 1, chương về học với ít mẫu có nhãn (học tự giám sát và học tương phản).</li> <li> <a href="https://cs231n.github.io/" rel="external nofollow noopener" target="_blank">CS231n</a>: bài giảng về học tự giám sát (pretext task, các phương pháp tương phản).</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/optimization/convexity/">Convexity</a></li> <li><a href="/vi/notebooks/math/linear-algebra/cosine-similarity/">Cosine Similarity</a></li> <li><a href="/vi/notebooks/ml/architectures/embeddings/">Embeddings</a></li> <li><a href="/vi/notebooks/research/data-reliability/interpretability/">Interpretability</a></li> <li><a href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></li> <li><a href="/vi/notebooks/math/information-theory/mutual-information/">Mutual Information</a></li> <li><a href="/vi/notebooks/ml/foundations/regularization/">Regularization</a></li> <li><a href="/vi/notebooks/ml/llms/rag/">Retrieval-Augmented Generation</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/vi/notebooks/math/linear-algebra/svd/">Singular Value Decomposition</a></li> <li><a href="/vi/notebooks/ml/supervised/support-vector-machines/">Support Vector Machines</a></li> <li><a href="/vi/notebooks/ml/limited-labels/transfer-learning/">Transfer Learning</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/"><span>← bài trước</span>Vision Transformer</a> <a class="nb-next" href="/vi/notebooks/ml/vision-multimodal/clip/"><span>bài sau →</span>CLIP</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

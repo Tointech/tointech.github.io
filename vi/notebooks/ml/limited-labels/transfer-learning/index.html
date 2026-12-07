@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Học chuyển giao · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Học chuyển giao · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/transfer-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Học chuyển giao · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Transfer Learning · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Transfer Learning · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/limited-labels/transfer-learning/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Transfer Learning · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Học chuyển giao",
+        "headline": "Transfer Learning",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/transfer-learning/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/transfer-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/transfer-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/transfer-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/limited-labels">Học khi có ít nhãn</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.11.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Học chuyển giao</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/transfer-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/transfer-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#limited-labels</span><span class="nb-tag">#transfer</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.1</span><a href="#reusing-what-another-task-learned">Dùng lại những gì một bài toán khác đã học</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2</span><a href="#why-pretrained-features-transfer">Vì sao đặc trưng đã pretrain chuyển giao được</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2.1</span><a href="#general-early-specific-late">Lớp đầu tổng quát, lớp cuối chuyên biệt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2.2</span><a href="#what-makes-a-backbone-good-to-transfer">Điều gì làm một backbone chuyển giao tốt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3</span><a href="#the-options-what-to-freeze-what-to-train">Các lựa chọn: đóng băng phần nào, huấn luyện phần nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.1</span><a href="#feature-extraction-and-linear-probing">Trích xuất đặc trưng và linear probing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.2</span><a href="#full-fine-tuning">Fine-tune toàn bộ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.3</span><a href="#partial-fine-tuning">Fine-tune một phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.4</span><a href="#lp-ft-why-a-random-head-distorts-the-features">LP-FT: vì sao một head ngẫu nhiên làm méo đặc trưng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.5</span><a href="#parameter-efficient-fine-tuning">Fine-tune tiết kiệm tham số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.4</span><a href="#linear-probe-versus-full-fine-tune-of-a-vit-b16-in-numbers">Linear probe so với fine-tune toàn bộ một ViT-B/16, bằng con số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5</span><a href="#a-recipe-for-fine-tuning">Công thức thực hành cho fine-tune</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.1</span><a href="#learning-rates-small-for-the-backbone-smaller-for-early-layers">Learning rate: nhỏ cho backbone, nhỏ hơn nữa cho các lớp đầu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.2</span><a href="#warmup">Warmup</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.3</span><a href="#batchnorm-with-small-batches">BatchNorm với batch nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.4</span><a href="#inputs-must-look-like-pretraining-inputs">Đầu vào phải giống đầu vào lúc pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.5</span><a href="#catastrophic-forgetting-and-regularizing-toward-the-pretrained-weights">Quên thảm khốc và chính quy hóa về phía trọng số đã pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6</span><a href="#how-much-data-you-need-and-when-not-to-transfer">Cần bao nhiêu dữ liệu, và khi nào không nên chuyển giao</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.1</span><a href="#learning-curves">Đường cong học</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.2</span><a href="#when-training-from-scratch-wins">Khi nào huấn luyện từ đầu thắng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.3</span><a href="#negative-transfer">Chuyển giao âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.7</span><a href="#choosing-a-pretrained-model">Chọn một mô hình đã pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.8</span><a href="#relation-to-domain-adaptation-and-foundation-models">Liên hệ với thích nghi miền và mô hình nền tảng</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Hầu như không ai huấn luyện một mô hình thị giác hay ngôn ngữ từ trọng số ngẫu nhiên cho một bài toán chỉ có vài nghìn nhãn. Người ta bắt đầu từ một mạng đã được pretrain trên một tập dữ liệu lớn rồi điều chỉnh nó cho bài toán mới: hoặc đóng băng mạng và học một bộ phân loại trên các đặc trưng của nó, hoặc fine-tune một phần hay toàn bộ trọng số. Làm tốt việc này chủ yếu là chọn đúng vài thứ (đóng băng phần nào, dùng learning rate bao nhiêu, giữ đầu vào nhất quán với lúc pretrain ra sao). Làm sai thì có thể mất nhiều accuracy hơn bất kỳ thay đổi kiến trúc nào.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting và khả năng tổng quát hóa</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Khởi tạo và chuẩn hóa</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Học tương phản</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/pretraining-scaling/">Pretraining và scaling law</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-tuning và LoRA</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/active-learning/">Học chủ động (Active Learning)</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Dịch chuyển phân phối</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Học đa thể hiện (Multiple Instance Learning)</a></p> <h2 id="reusing-what-another-task-learned"><span class="nb-sec-num">11.1.1</span> Dùng lại những gì một bài toán khác đã học</h2> <p>Giả sử bạn cần xếp 3000 ảnh sản phẩm đã gán nhãn vào 20 danh mục, hoặc phân loại tin nhắn khách hàng theo ý định từ 5000 ví dụ có nhãn. Một ViT-B/16 có khoảng 86 triệu tham số. Nếu huấn luyện từ đầu trên 3000 ảnh, nó sẽ học thuộc lòng chúng và tổng quát hóa kém (<a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting và khả năng tổng quát hóa</a>). Thế nhưng cùng mạng đó, nếu đã được pretrain trên hàng triệu ảnh thông thường, thì đã biết tính ra cạnh, kết cấu bề mặt, các bộ phận của vật thể và đặc trưng của cả vật thể. Bài toán đích chỉ cần một cách <em>kết hợp</em> mới của các đặc trưng này, chứ không cần đặc trưng mới.</p> <p><strong>Học chuyển giao (transfer learning)</strong> biến ý tưởng này thành một khung làm việc rõ ràng. Một bài toán <em>nguồn</em> (source) có nhiều dữ liệu (phân loại có giám sát trên một tập dữ liệu lớn, <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">học tự giám sát</a> kiểu <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">contrastive</a> hoặc dự đoán phần bị che, dự đoán token tiếp theo cho <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Mô hình ngôn ngữ</a>) cho ra bộ tham số \(\phi_0\). Bài toán <em>đích</em> (target) có một tập nhỏ có nhãn \(\{(x_i, y_i)\}_{i=1}^{n}\). Ta viết mô hình gồm một backbone \(g_\phi\) biến đầu vào thành một vector đặc trưng \(z = g_\phi(x) \in \mathbb{R}^{d}\), theo sau là một head \(h_W(z) = W z + b\) cho ra các logit đưa vào <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a>. Head của bài toán nguồn không dùng được (các lớp của nó không khớp), nên bài toán đích cần một head mới. Câu hỏi là nên làm gì với \(\phi\).</p> <h2 id="why-pretrained-features-transfer"><span class="nb-sec-num">11.1.2</span> Vì sao đặc trưng đã pretrain chuyển giao được</h2> <h3 id="general-early-specific-late"><span class="nb-sec-num">11.1.2.1</span> Lớp đầu tổng quát, lớp cuối chuyên biệt</h3> <p>Lớp đầu tiên của hầu hết mọi mạng xử lý ảnh, khi huấn luyện trên ảnh tự nhiên, đều học ra những bộ lọc giống nhau: cạnh theo các hướng, đốm màu, các mẫu giống bộ lọc Gabor. Chúng xuất hiện bất kể tập dữ liệu và hàm mất mát là gì, nên chúng mang tính <em>tổng quát</em>. Các lớp cuối thì buộc phải <em>chuyên biệt</em>: chúng tách đúng các lớp của bài toán nguồn.</p> <p>Yosinski, Clune, Bengio và Lipson (2014) đã đo xem sự chuyển tiếp này xảy ra ở đâu. Họ chia các lớp của ImageNet thành hai nửa A và B, huấn luyện một mạng tích chập trên mỗi nửa, rồi dựng các mạng cho bài toán B có \(n\) lớp đầu sao chép từ mạng A, phần còn lại huấn luyện lại. Các kết quả chính, với mạng 8 lớp đó:</p> <ul> <li>Khi các lớp sao chép bị <strong>đóng băng</strong>, kết quả trên B gần như không đổi nếu chỉ chép một hai lớp đầu, và giảm dần khi chép thêm nhiều lớp: đặc trưng càng sâu càng gắn chặt với A.</li> <li>Một phần sự sụt giảm ở các lớp giữa không do tính chuyên biệt mà do <strong>đồng thích nghi mong manh (fragile co-adaptation)</strong>: ngay cả khi đóng băng \(n\) lớp đầu của chính mạng đã huấn luyện trên B rồi huấn luyện lại phần còn lại, kết quả vẫn giảm nếu điểm cắt nằm ở giữa. Lý do là các lớp kề nhau đã được tinh chỉnh để khớp với nhau, và nửa trên không học lại được phần việc của mình ở chỗ nối.</li> <li>Chuyển giao kém hơn khi A và B ít giống nhau (chia thành lớp vật thể nhân tạo và lớp vật thể tự nhiên).</li> <li>Khi các lớp sao chép được <strong>fine-tune</strong> thay vì đóng băng, mạng chuyển giao tổng quát hóa <em>tốt hơn</em> một chút so với mạng chỉ huấn luyện trên B, dù B có rất nhiều dữ liệu.</li> </ul> <p>Bức tranh cần nhớ: các lớp đầu dùng lại được cho nhiều việc, các lớp sau càng lúc càng gắn với bài toán nguồn, và fine-tune lấy lại được phần lớn những gì bị mất khi đóng băng. Tính chuyên biệt bắt đầu ở lớp nào thì còn tùy kiến trúc, mục tiêu pretrain và khoảng cách giữa hai bài toán.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-yosinski-layers.svg" alt="Accuracy top-1, từ 0.54 đến 0.65, theo lớp n nơi mạng bị cắt và huấn luyện lại, từ 0 đến 7. Một đường ngang màu đen ở khoảng 0.625 là mạng gốc huấn luyện trên B. Đường tự chuyển giao có đóng băng (xanh đậm) chùng xuống khoảng 0.59 tại n=5 rồi hồi lại ở n=7, vùng tô ghi 'kết quả giảm do đồng thích nghi mong manh'. Đường chuyển giao từ A có đóng băng (đỏ) giảm đều xuống khoảng 0.54 tại n=7, phần giảm thêm được tô và ghi 'kết quả giảm do tính chuyên biệt của biểu diễn'. Đường tự chuyển giao có fine-tune (xanh nhạt) nằm sát đường gốc ('fine-tune khôi phục các tương tác đồng thích nghi'), và đường chuyển giao có fine-tune (đỏ nhạt) nằm trên đường gốc ở khoảng 0.64 ('chuyển giao + fine-tune cải thiện tổng quát hóa')." width="600" loading="lazy"> <figcaption>Hình 1. Thí nghiệm của Yosinski và cộng sự: accuracy trên bài toán B khi chép n lớp đầu (từ một mạng huấn luyện trên chính B, màu xanh, hoặc trên bài toán A không trùng lớp, màu đỏ) rồi huấn luyện lại phần còn lại. Đường đậm giữ các lớp sao chép đóng băng, đường nhạt fine-tune chúng. Chỗ trũng của đường xanh ở các lớp giữa là do đồng thích nghi, phần giảm thêm của đường đỏ ở các lớp sâu là do tính chuyên biệt, còn chuyển giao từ A có fine-tune luôn nằm trên đường gốc ở mọi n. <span class="nb-credit">Nguồn: Yosinski et al. (2014), <a href="https://arxiv.org/abs/1411.1792" rel="external nofollow noopener" target="_blank">How transferable are features in deep neural networks?</a>, Fig. 2 (bottom).</span></figcaption> </figure> <h3 id="what-makes-a-backbone-good-to-transfer"><span class="nb-sec-num">11.1.2.2</span> Điều gì làm một backbone chuyển giao tốt</h3> <p>Đặc trưng chuyển giao tốt khi dữ liệu nguồn bao phủ được những biến thiên mà bài toán đích cần. Mô hình được pretrain trên dữ liệu nhiều hơn và đa dạng hơn thì chuyển giao tốt hơn, và mô hình lớn hơn thường cũng vậy. Kornblith, Shlens và Le (2019) thấy rằng accuracy trên ImageNet dự đoán rất sát accuracy khi chuyển giao sang nhiều tập dữ liệu đích, nhất là khi có fine-tune. Pretrain tự giám sát và pretrain trên cặp ảnh–văn bản (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>) không ràng buộc đặc trưng vào một tập nhãn cố định, nên thường là điểm xuất phát tốt hơn khi các lớp đích khác xa các lớp nguồn.</p> <h2 id="the-options-what-to-freeze-what-to-train"><span class="nb-sec-num">11.1.3</span> Các lựa chọn: đóng băng phần nào, huấn luyện phần nào</h2> <p>Hình 2 cho thấy các lựa chọn phổ biến cho một mạng gồm một lớp embedding, một chồng các block và một head.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 320" width="600" role="img" aria-label="Những phần nào của một mạng đã pretrain được huấn luyện hay đóng băng trong từng cách chuyển giao"> <text class="ts tc" x="209" y="30">embedding</text> <text class="ts tc" x="293" y="30">block đầu</text> <text class="ts tc" x="377" y="30">block giữa</text> <text class="ts tc" x="461" y="30">block cuối</text> <text class="ts tc" x="545" y="30">head</text> <text class="t" x="10" y="61">Linear probe</text> <rect class="fm" x="170" y="44" width="78" height="26"></rect> <rect class="fm" x="254" y="44" width="78" height="26"></rect> <rect class="fm" x="338" y="44" width="78" height="26"></rect> <rect class="fm" x="422" y="44" width="78" height="26"></rect> <rect class="f2" x="506" y="44" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="95">Fine-tune một phần</text> <rect class="fm" x="170" y="78" width="78" height="26"></rect> <rect class="fm" x="254" y="78" width="78" height="26"></rect> <rect class="f1" x="338" y="78" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="78" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="78" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="129">Fine-tune toàn bộ</text> <rect class="f1" x="170" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="254" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="338" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="112" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="163">Full FT + LLRD</text> <rect class="f1" x="170" y="146" width="78" height="26" fill-opacity="0.2"></rect> <rect class="f1" x="254" y="146" width="78" height="26" fill-opacity="0.4"></rect> <rect class="f1" x="338" y="146" width="78" height="26" fill-opacity="0.55"></rect> <rect class="f1" x="422" y="146" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="146" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="197">LP-FT, bước 1</text> <rect class="fm" x="170" y="180" width="78" height="26"></rect> <rect class="fm" x="254" y="180" width="78" height="26"></rect> <rect class="fm" x="338" y="180" width="78" height="26"></rect> <rect class="fm" x="422" y="180" width="78" height="26"></rect> <rect class="f2" x="506" y="180" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="231">LP-FT, bước 2</text> <rect class="f1" x="170" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="254" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="338" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="506" y="214" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="265">LoRA / adapter</text> <rect class="fm" x="170" y="248" width="78" height="26"></rect> <rect class="f3" x="232" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="254" y="248" width="78" height="26"></rect> <rect class="f3" x="316" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="338" y="248" width="78" height="26"></rect> <rect class="f3" x="400" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="422" y="248" width="78" height="26"></rect> <rect class="f3" x="484" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="f2" x="506" y="248" width="78" height="26" fill-opacity="0.75"></rect> <rect class="fm" x="10" y="296" width="14" height="14"></rect> <text class="ts" x="29" y="307">đóng băng</text> <rect class="f1" x="84.2" y="296" width="14" height="14" fill-opacity="0.75"></rect> <text class="ts" x="103.2" y="307">huấn luyện</text> <rect class="f1" x="164.60000000000002" y="296" width="14" height="14" fill-opacity="0.3"></rect> <text class="ts" x="183.60000000000002" y="307">huấn luyện, LR nhỏ hơn</text> <rect class="f2" x="319.40000000000003" y="296" width="14" height="14" fill-opacity="0.75"></rect> <text class="ts" x="338.40000000000003" y="307">head mới</text> <rect class="f3" x="406.0" y="296" width="14" height="14" fill-opacity="0.85"></rect> <text class="ts" x="425.0" y="307">adapter nhỏ được huấn luyện</text> </svg> <figcaption>Hình 2. Các cách chuyển giao, từ rẻ nhất (trên cùng) đến linh hoạt nhất. Với một tập nhãn mới, head luôn là head mới. LLRD (layer-wise learning-rate decay) là giảm learning rate theo lớp: các lớp càng gần đầu vào thì learning rate càng nhỏ. LP-FT huấn luyện head trước trong khi đóng băng backbone, sau đó fine-tune toàn bộ, bắt đầu từ head đã học đó.</figcaption> </figure> <h3 id="feature-extraction-and-linear-probing"><span class="nb-sec-num">11.1.3.1</span> Trích xuất đặc trưng và linear probing</h3> <p>Đóng băng \(\phi = \phi_0\), tính \(z_i = g_{\phi_0}(x_i)\) một lần cho mỗi ví dụ huấn luyện, rồi học một bộ phân loại tuyến tính trên các đặc trưng đã lưu sẵn:</p> \[\min_{W, b} \; \frac{1}{n} \sum_{i=1}^{n} -\log \mathrm{softmax}(W z_i + b)_{y_i} \;+\; \frac{\lambda}{2} \lVert W \rVert_F^2 .\] <p>Đây chính là <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Hồi quy logistic</a> đa lớp trên đầu vào cố định: bài toán lồi, chạy nhanh, chỉ có một siêu tham số \(\lambda\) cần chỉnh trên tập validation. Khi dùng cách này để <em>đo</em> chất lượng của biểu diễn, người ta gọi nó là <strong>linear probe</strong>. Một bộ phân loại <a class="wikilink" href="/vi/notebooks/ml/supervised/k-nearest-neighbors/">k láng giềng gần nhất (kNN)</a> trên cùng các đặc trưng là lựa chọn thay thế phổ biến, không cần huấn luyện gì cả. Linear probing không điều chỉnh được đặc trưng, nên nó hụt hơi khi bài toán đích phụ thuộc vào những chi tiết mà đặc trưng đã pretrain bỏ qua (phân biệt tinh giữa các lớp trông rất giống nhau, một loại ảnh chụp khác hẳn). Điểm mạnh của nó: ít nguy cơ overfitting, chỉ tốn vài phút tính toán, và backbone được giữ nguyên.</p> <h3 id="full-fine-tuning"><span class="nb-sec-num">11.1.3.2</span> Fine-tune toàn bộ</h3> <p>Khởi tạo \(\phi = \phi_0\), khởi tạo \(W\) ngẫu nhiên (hoặc bằng 0), rồi huấn luyện toàn bộ trên loss của bài toán đích với learning rate nhỏ. Khi có từ vài nghìn ví dụ trở lên và miền dữ liệu đích không quá gần miền nguồn, fine-tune toàn bộ thường là cách cho accuracy cao nhất. Cái giá là mỗi bước cần một lượt backward đầy đủ, và mỗi bài toán cần lưu một bản sao đầy đủ của trọng số.</p> <h3 id="partial-fine-tuning"><span class="nb-sec-num">11.1.3.3</span> Fine-tune một phần</h3> <p>Đóng băng \(k\) block đầu và huấn luyện phần còn lại. Cách này đi theo đúng bức tranh từ tổng quát đến chuyên biệt: giữ nguyên các lớp tổng quát, điều chỉnh các lớp chuyên biệt. Nó tiết kiệm bộ nhớ (phần bị đóng băng không cần gradient hay trạng thái optimizer, và không cần lưu activation bên dưới lớp thấp nhất được huấn luyện) và giảm overfitting. Rất ít dữ liệu thì đóng băng nhiều hơn; nhiều dữ liệu hơn hoặc miền đích ở xa thì đóng băng ít hơn. Một phiên bản mềm hơn của cùng ý tưởng là giảm learning rate theo lớp, được mô tả trong công thức thực hành bên dưới.</p> <h3 id="lp-ft-why-a-random-head-distorts-the-features"><span class="nb-sec-num">11.1.3.4</span> LP-FT: vì sao một head ngẫu nhiên làm méo đặc trưng</h3> <p>Fine-tune toàn bộ khi head còn ngẫu nhiên có một cái giá khó thấy. Kumar, Raghunathan, Jones, Ma và Liang (2022) nhận thấy fine-tune toàn bộ thường thắng linear probing trên phân phối đích, nhưng có thể <em>thua</em> linear probing trên các phân phối kiểm tra đã bị dịch chuyển. Họ giải thích nguyên nhân bằng một mô hình đơn giản.</p> <p>Lấy một backbone tuyến tính \(g_B(x) = Bx\) với \(B \in \mathbb{R}^{k \times d}\) và một head cho ra số vô hướng \(v \in \mathbb{R}^{k}\), tức là dự đoán \(f(x) = v^\top B x\), huấn luyện với loss bình phương \(L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2\). Gradient theo \(B\) là</p> \[\nabla_B L = \sum_{i=1}^{n} (v^\top B x_i - y_i)\, v\, x_i^\top .\] <p>Mỗi số hạng là một tích ngoài với một đầu vào huấn luyện \(x_i^\top\) nào đó. Vì vậy cập nhật của \(B\) chỉ thay đổi cách \(B\) tác động lên không gian sinh \(S\) của các đầu vào huấn luyện. Với mọi hướng \(u\) trực giao với \(S\), ta có \(\nabla_B L \, u = 0\), nên \(Bu\) giữ nguyên đúng giá trị đã pretrain. Giờ hãy theo dõi quá trình huấn luyện:</p> <ol> <li>Head khởi đầu ngẫu nhiên nên các phần dư \(v^\top B x_i - y_i\) lớn, và \(B\) thay đổi nhiều, nhưng chỉ dọc theo \(S\).</li> <li>Head và các đặc trưng bên trong \(S\) cùng thích nghi với nhau để khớp dữ liệu huấn luyện.</li> <li>Một đầu vào kiểm tra có thành phần nằm ngoài \(S\) (một đầu vào từ phân phối đã dịch chuyển) sẽ đi qua những đặc trưng chưa từng được cập nhật cho nó, rồi qua một head đã được khớp với những đặc trưng <em>đã thay đổi</em>. Đặc trưng trong và ngoài \(S\) giờ không còn nhất quán: đặc trưng đã pretrain bị <strong>méo (distorted)</strong>.</li> </ol> <p>Nếu ngược lại head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, thì phần dư ngay từ đầu đã nhỏ, \(B\) thay đổi ít hơn, và độ lệch giữa hai phần cũng nhỏ hơn. Đó là <strong>LP-FT</strong>: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong thí nghiệm của họ, LP-FT giữ được phần lớn accuracy trong phân phối của fine-tune, đồng thời lấy lại được nhiều độ bền vững trước dịch chuyển của linear probing. Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Phía trên: các sơ đồ mạng nhỏ cho bước pretrain, (a) fine-tune với head khởi tạo ngẫu nhiên và lan truyền ngược qua mọi lớp, (b) linear probing với đặc trưng đóng băng và lan truyền ngược dừng ở head, và (c) LP-FT, trong đó head của probe được dùng để khởi tạo một lần fine-tune toàn bộ. Phía dưới: bảng accuracy trung bình trên 10 dịch chuyển phân phối. Trong phân phối: fine-tune 85.1%, linear probing 82.9%, LP-FT 85.7%. Ngoài phân phối: fine-tune 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy"> <figcaption>Hình 3. Ba cách huấn luyện một head mới trên đặc trưng đã pretrain, và accuracy trung bình của chúng trên 10 benchmark có dịch chuyển phân phối. Fine-tune từ head ngẫu nhiên thắng trong phân phối (85.1% so với 82.9%) nhưng thua ngoài phân phối (59.3% so với 66.2%), đúng như lập luận về sự méo đặc trưng dự đoán; LP-FT, bắt đầu fine-tune từ probe đã huấn luyện, tốt nhất ở cả hai hàng. <span class="nb-credit">Nguồn: Kumar et al. (2022), <a href="https://arxiv.org/abs/2202.10054" rel="external nofollow noopener" target="_blank">Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <h3 id="parameter-efficient-fine-tuning"><span class="nb-sec-num">11.1.3.5</span> Fine-tune tiết kiệm tham số</h3> <p>Một cách trung gian là đóng băng backbone nhưng thêm vào bên trong nó một số ít tham số có thể huấn luyện: cập nhật hạng thấp (LoRA), adapter, prompt token hoặc prefix token. Các cách này đạt accuracy gần với fine-tune toàn bộ mà chỉ huấn luyện một phần nhỏ số tham số, và mỗi bài toán chỉ cần lưu một file nhỏ. Chi tiết, kể cả lý do vì sao hạng thấp là đủ và cách tính bộ nhớ, có trong bài <a class="wikilink" href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-tuning và LoRA</a>.</p> <h2 id="linear-probe-versus-full-fine-tune-of-a-vit-b16-in-numbers"><span class="nb-sec-num">11.1.4</span> Linear probe so với fine-tune toàn bộ một ViT-B/16, bằng con số</h2> <p>Lấy một ViT-B/16 (khoảng 86M tham số, độ rộng \(d = 768\), 12 block) và một bài toán đích có \(n = 10{,}000\) ảnh thuộc 10 lớp, kích thước 224×224 pixel. Mỗi ảnh thành \(14 \times 14 = 196\) patch cộng thêm một token [CLS], tức \(T = 197\) token (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a>).</p> <p><strong>Chi phí forward cho mỗi ảnh.</strong> Các phép nhân ma trận tốn khoảng 2 FLOP cho mỗi tham số trên mỗi token (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs và bộ nhớ của Transformer</a>); phần tính điểm attention và tổng có trọng số cộng thêm khoảng \(4 T^2 d\) cho mỗi lớp:</p> \[2 \times 86 \times 10^{6} \times 197 \approx 33.9 \text{ GFLOPs}, \qquad 12 \times 4 \times 197^2 \times 768 \approx 1.4 \text{ GFLOPs},\] <p>tổng cộng khoảng 35 GFLOP cho một lượt forward.</p> <p><strong>Linear probe.</strong> Mỗi ảnh cần một lượt forward để lưu đặc trưng: \(10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}\) FLOP. Head có \(768 \times 10 + 10 = 7{,}690\) tham số, và chi phí huấn luyện nó trên đặc trưng đã lưu là không đáng kể. Bộ nhớ chỉ cần chứa trọng số ở chế độ suy luận (khoảng 172 MB ở bf16).</p> <p><strong>Fine-tune toàn bộ trong 20 epoch.</strong> Một bước huấn luyện tốn khoảng 3 lượt forward (lượt backward tốn khoảng gấp đôi forward). Tổng cộng: \(10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}\) FLOP, gấp 60 lần linear probe. Trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16), giả sử hiệu suất sử dụng 40%, việc này mất chừng 3 phút, so với vài giây để trích xuất đặc trưng. Khác biệt lớn hơn nằm ở bộ nhớ: với <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Huấn luyện mixed precision</a> và <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a>, mỗi tham số tốn khoảng 16 byte, nên 86M tham số cần khoảng 1.4 GB cho trọng số, gradient và trạng thái optimizer, chưa kể activation của mọi lớp cho mọi ảnh trong batch.</p> <p><strong>Số tham số trên mỗi ví dụ.</strong> Fine-tune toàn bộ cập nhật 8600 tham số cho mỗi ví dụ huấn luyện; probe thì chưa tới một. Đó là lý do probe hiếm khi overfitting, và cũng là lý do fine-tune trên dữ liệu nhỏ cần sự cẩn thận được mô tả ở phần sau. (Có một điểm trừ: lưu sẵn đặc trưng thì không dùng được tăng cường dữ liệu (data augmentation), trong khi fine-tune thì dùng được.)</p> <p>Ở quy mô này cả hai cách đều rẻ. Phép so sánh trở nên quan trọng khi backbone có từ 1B tham số trở lên, khi có nhiều bài toán, hoặc khi bạn phải thử nhiều backbone ứng viên.</p> <h2 id="a-recipe-for-fine-tuning"><span class="nb-sec-num">11.1.5</span> Công thức thực hành cho fine-tune</h2> <h3 id="learning-rates-small-for-the-backbone-smaller-for-early-layers"><span class="nb-sec-num">11.1.5.1</span> Learning rate: nhỏ cho backbone, nhỏ hơn nữa cho các lớp đầu</h3> <p>Trọng số đã pretrain vốn đã tốt; một learning rate hợp với huấn luyện từ đầu sẽ phá hỏng chúng chỉ trong vài trăm bước đầu tiên. Learning rate khi fine-tune thường nhỏ hơn lúc pretrain từ 10 đến 100 lần, và head mới thường được dùng learning rate lớn hơn backbone, vì nó bắt đầu từ con số không.</p> <p><strong>Giảm learning rate theo lớp (layer-wise learning-rate decay, LLRD)</strong> chia mức này thành nhiều bậc. Với \(L\) block đánh số từ phía đầu vào, block \(l\) nhận</p> \[\eta_l = \eta \, \gamma^{\,L - l}, \qquad 0 &lt; \gamma &lt; 1 ,\] <p>nghĩa là block trên cùng học với \(\eta\), và mỗi block bên dưới nhỏ hơn block trên nó một hệ số \(\gamma\). Với một ViT 12 block và \(\gamma = 0.75\), block ở giữa (dưới đỉnh 6 block) nhận \(0.75^6 \approx 0.18\,\eta\) và lớp embedding (dưới đỉnh 12 block) nhận \(0.75^{12} \approx 0.03\,\eta\); với \(\gamma = 0.65\) các con số này là \(0.075\,\eta\) và \(0.006\,\eta\). Giá trị khoảng 0.65 đến 0.75 là phổ biến khi fine-tune các ViT pretrain tự giám sát. LLRD là phiên bản liên tục của “đóng băng các lớp đầu”: lớp tổng quát thay đổi ít, lớp chuyên biệt thay đổi nhiều hơn. Hãy chỉnh \(\eta\) và \(\gamma\) trên tập validation (<a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Tinh chỉnh siêu tham số</a>).</p> <h3 id="warmup"><span class="nb-sec-num">11.1.5.2</span> Warmup</h3> <p>Ở bước 0, head còn ngẫu nhiên nên gradient của nó lớn và nhiễu; ước lượng moment bậc hai của <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a> cũng chỉ dựa trên rất ít bước. Một đoạn warmup tuyến tính ngắn (vài phần trăm thời gian huấn luyện) giúp những cập nhật đầu tiên này không làm hỏng backbone. LP-FT cũng giải quyết phần lớn vấn đề này nhờ bắt đầu từ một head đã huấn luyện.</p> <h3 id="batchnorm-with-small-batches"><span class="nb-sec-num">11.1.5.3</span> BatchNorm với batch nhỏ</h3> <p>Các lớp <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Batch Normalization</a> mang theo trung bình và phương sai tích lũy (running statistics) được ước lượng lúc pretrain với batch lớn. Fine-tune với batch 8 gặp hai vấn đề: thống kê batch tính từ 8 ví dụ rất nhiễu, và các trung bình tích lũy bị ghi đè bằng ước lượng từ một tập nhỏ, có thể không đại diện. Các cách khắc phục thường gặp:</p> <ul> <li>Để các lớp BatchNorm ở <strong>chế độ eval</strong> trong lúc fine-tune: dùng thống kê đã lưu từ lúc pretrain, có thể vẫn huấn luyện hệ số co giãn và dịch chuyển (affine). Đây là lựa chọn thông thường khi batch nhỏ và khi ảnh đích giống ảnh nguồn.</li> <li>Chỉ để chế độ train khi batch đủ lớn (vài chục ví dụ trở lên) và thống kê của dữ liệu đích thật sự khác, để việc ước lượng thống kê mới là đáng làm.</li> <li>Cộng dồn gradient (gradient accumulation) không giúp được: nó làm batch hiệu dụng của gradient lớn hơn, nhưng BatchNorm vẫn nhìn từng micro-batch riêng lẻ.</li> </ul> <p>Layer normalization, loại mà Transformer dùng, chuẩn hóa từng ví dụ riêng và không có thống kê tích lũy, nên không gặp những vấn đề này.</p> <h3 id="inputs-must-look-like-pretraining-inputs"><span class="nb-sec-num">11.1.5.4</span> Đầu vào phải giống đầu vào lúc pretrain</h3> <p>Đặc trưng chỉ có giá trị với đầu vào được xử lý đúng như lúc pretrain. Hãy dùng cùng cách chuẩn hóa theo từng kênh (một backbone chuẩn hóa theo ImageNet mà nhận pixel chưa chuẩn hóa trong \([0, 1]\) sẽ gặp đầu vào có thống kê nó chưa từng thấy), cùng thứ tự kênh màu (RGB hay BGR), cùng tokenizer với văn bản (<a class="wikilink" href="/vi/notebooks/ml/llms/tokenization/">Tokenization</a>), và độ phân giải tương tự.</p> <p>Dù vậy, thay đổi độ phân giải vẫn là chuyện thường gặp: fine-tune ở độ phân giải cao hơn thường có lợi. Một CNN nhận được ảnh với mọi kích thước. Một ViT thì giữ nguyên kích thước patch, nên lưới token thay đổi: ở 384×384 với patch 16 pixel, lưới có \(24 \times 24 = 576\) patch thay vì \(14 \times 14 = 196\). Mỗi position embedding đã học gắn với một ô của lưới (<a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a>), nên lưới \(14 \times 14\) các embedding được sắp lại thành một ảnh và co giãn thành \(24 \times 24\) bằng nội suy 2D (thường là bicubic); embedding của [CLS] giữ nguyên. Sau đó mô hình cần được fine-tune thêm một chút ở độ phân giải mới, với số token gấp khoảng \(577/197 \approx 2.9\) lần và chi phí attention gấp \(8.6\) lần.</p> <h3 id="catastrophic-forgetting-and-regularizing-toward-the-pretrained-weights"><span class="nb-sec-num">11.1.5.5</span> Quên thảm khốc và chính quy hóa về phía trọng số đã pretrain</h3> <p>Fine-tune trên một bài toán hẹp có thể xóa đi chính thứ làm cho backbone tổng quát: accuracy trên bài toán nguồn và độ bền vững trước dịch chuyển đều giảm khi trọng số trôi đi xa. Hiện tượng này gọi là <strong>quên thảm khốc (catastrophic forgetting)</strong>. Nó quan trọng khi mô hình còn phải hoạt động tốt ngoài phạm vi dữ liệu fine-tune. Ba cách khắc phục rẻ:</p> <ul> <li> <strong>Ít bước hơn, bước nhỏ hơn</strong>: learning rate thấp hơn, LLRD, dừng sớm (early stopping), đóng băng một phần, các phương pháp tiết kiệm tham số.</li> <li> <strong>L2-SP</strong> (Li, Grandvalet và Davoine, 2018): thay weight decay thông thường, vốn kéo trọng số về 0, bằng một lực kéo về điểm xuất phát,</li> </ul> \[\mathcal{L}(\phi, W) = \mathcal{L}_{\text{task}}(\phi, W) + \frac{\alpha}{2} \lVert \phi - \phi_0 \rVert^2 + \frac{\beta}{2} \lVert W \rVert^2 .\] <p>Weight decay về 0 (<a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Chính quy hóa</a>) chủ động phá hủy thông tin đã pretrain; số hạng L2-SP chỉ cản trọng số đi xa khỏi nó. Head mới, vốn không có giá trị pretrain, vẫn dùng weight decay thông thường.</p> <ul> <li> <strong>Nội suy trọng số</strong>: lấy trung bình trọng số đã pretrain và trọng số đã fine-tune, \(\phi_\lambda = (1 - \lambda)\phi_0 + \lambda \phi_{\text{ft}}\), rồi chọn \(\lambda\) trên dữ liệu validation. Wortsman và cộng sự (2022, WiSE-FT) cho thấy với các mô hình zero-shot như CLIP, cách này có thể tăng độ bền vững trước dịch chuyển mà chỉ mất rất ít trên phân phối đích.</li> </ul> <h2 id="how-much-data-you-need-and-when-not-to-transfer"><span class="nb-sec-num">11.1.6</span> Cần bao nhiêu dữ liệu, và khi nào không nên chuyển giao</h2> <h3 id="learning-curves"><span class="nb-sec-num">11.1.6.1</span> Đường cong học</h3> <p>Hãy vẽ accuracy trên bài toán đích theo số ví dụ có nhãn cho ba chiến lược (đây là một bức tranh minh họa, thường gặp chứ không phải lúc nào cũng đúng):</p> <ul> <li>Với vài chục đến vài trăm ví dụ mỗi lớp, <strong>linear probe</strong> rất khó bị đánh bại. Fine-tune có quá nhiều tham số tự do so với lượng tín hiệu, còn huấn luyện từ đầu thì thất bại.</li> <li>Với vài nghìn ví dụ, <strong>fine-tune toàn bộ hoặc một phần</strong> thường vượt qua probe, và vượt càng nhiều khi miền đích càng xa miền nguồn.</li> <li>Với tập dữ liệu đích rất lớn, khoảng cách giữa fine-tune và <strong>huấn luyện từ đầu</strong> thu hẹp lại. He, Girshick và Dollár (2019) đã huấn luyện các bộ phát hiện vật thể trên COCO (khoảng 118 nghìn ảnh) từ đầu và, khi có đủ số vòng lặp huấn luyện cùng một cách chuẩn hóa chạy được với batch nhỏ, đã bắt kịp các mô hình pretrain trên ImageNet; pretrain chủ yếu giúp hội tụ nhanh hơn. Khi họ cắt tập huấn luyện xuống một phần nhỏ, các mô hình huấn luyện từ đầu bị overfitting và tụt lại phía sau.</li> </ul> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="AP bounding-box trên COCO, từ 0 đến 45, theo số vòng lặp huấn luyện, từ 0 đến 5.4 nhân 10 mũ 5, cho Mask R-CNN với backbone ResNet-50 FPN và GroupNorm, khởi tạo ngẫu nhiên (tím) và pretrain trên ImageNet (xám), với nhiều lịch learning rate khác nhau. Mỗi lịch có một bước nhảy AP tại chỗ learning rate giảm. Một đường dọc gần 1.8 nhân 10 mũ 5 đánh dấu lịch fine-tune thông thường, tại đó mô hình pretrain đạt khoảng 40 AP còn khởi tạo ngẫu nhiên khoảng 37. Với lịch dài hơn, khởi tạo ngẫu nhiên đạt khoảng 41 AP, bằng mô hình pretrain." width="480" loading="lazy"> <figcaption>Hình 4. Accuracy phát hiện vật thể trên toàn bộ tập huấn luyện COCO của một bộ phát hiện khởi tạo ngẫu nhiên (tím) và một bộ phát hiện pretrain trên ImageNet (xám), với các lịch learning rate dài dần; AP nhảy lên tại chỗ learning rate được giảm. Ở lịch fine-tune thông thường (đường dọc), pretrain dẫn trước rõ ràng; với số vòng lặp gấp khoảng ba lần, huấn luyện từ đầu bắt kịp. <span class="nb-credit">Nguồn: He, Girshick &amp; Dollár (2019), <a href="https://arxiv.org/abs/1811.08883" rel="external nofollow noopener" target="_blank">Rethinking ImageNet Pre-training</a>, Fig. 1.</span></figcaption> </figure> <p>Như vậy pretrain có giá trị nhất đúng vào lúc nhãn khan hiếm, và ít giá trị nhất khi tập dữ liệu đích lớn và bạn đủ sức huấn luyện lâu.</p> <h3 id="when-training-from-scratch-wins"><span class="nb-sec-num">11.1.6.2</span> Khi nào huấn luyện từ đầu thắng</h3> <ul> <li>Đầu vào không giống bất cứ thứ gì có lúc pretrain: spectrogram, các dải phổ của ảnh vệ tinh đa phổ, chuỗi thời gian từ cảm biến, độ phân giải khác hẳn. Khi đó các đặc trưng “tổng quát” ở lớp đầu có thể không còn áp dụng được.</li> <li>Tập dữ liệu đích đủ lớn để dữ liệu tự dạy ra đặc trưng.</li> <li>Ràng buộc kiến trúc loại trừ các backbone sẵn có (một mô hình tí hon cho vi điều khiển, số kênh đầu vào bất thường). Ngay cả khi đó, <a class="wikilink" href="/vi/notebooks/ml/llms/distillation/">Chưng cất tri thức</a> từ một mô hình lớn đã pretrain vẫn có thể chuyển kiến thức của nó sang một mô hình nhỏ.</li> </ul> <h3 id="negative-transfer"><span class="nb-sec-num">11.1.6.3</span> Chuyển giao âm</h3> <p>Chuyển giao có thể gây hại: một mô hình đã pretrain có thể cho kết quả kém hơn một mô hình huấn luyện từ đầu trên cùng dữ liệu đích. Hiện tượng này gọi là <strong>chuyển giao âm (negative transfer)</strong>. Nó xảy ra khi nguồn và đích khác nhau đến mức đặc trưng đã pretrain đẩy quá trình tối ưu theo một hướng vô ích, hoặc khi dữ liệu nguồn mang một độ chệch (một đặc trưng đi tắt, một tương quan giả) mà mô hình đích thừa hưởng. Khi hai miền khác nhau nhiều, hãy luôn so với một baseline huấn luyện từ đầu, và đánh giá trên dữ liệu phản ánh đúng lúc triển khai thực tế.</p> <h2 id="choosing-a-pretrained-model"><span class="nb-sec-num">11.1.7</span> Chọn một mô hình đã pretrain</h2> <ul> <li> <strong>Cùng miền hay tổng quát.</strong> Một backbone được pretrain trên dữ liệu thuộc miền đích (ảnh viễn thám, văn bản khoa học, mã nguồn) thường thắng một backbone tổng quát cùng kích thước, vì đặc trưng của nó đã mã hóa đúng những biến thiên cần thiết. Nhưng một backbone tổng quát lớn hơn nhiều hoặc được huấn luyện trên nhiều dữ liệu hơn nhiều vẫn có thể thắng. Câu trả lời đáng tin duy nhất là so sánh trên tập validation của chính bạn.</li> <li> <strong>Kích thước.</strong> Backbone lớn hơn thường chuyển giao tốt hơn và cần ít nhãn hơn để đạt cùng accuracy, nhưng tốn hơn khi fine-tune và khi phục vụ (serving). Nếu ngân sách triển khai đã cố định, hãy so sánh ở đúng ngân sách đó, hoặc fine-tune một mô hình lớn rồi chưng cất (distil) nó.</li> <li> <strong>Mục tiêu pretrain.</strong> Đặc trưng học có giám sát gắn chặt với nhãn nguồn; đặc trưng tự giám sát và ảnh–văn bản (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>) tổng quát hơn. Đặc trưng từ masked image modelling thường cần fine-tune mới phát huy hết sức, còn đặc trưng contrastive và ảnh–văn bản thường mạnh hơn khi dùng linear probe.</li> <li> <strong>Sàng lọc nhiều ứng viên.</strong> Linear probe (hoặc kNN trên đặc trưng đóng băng) là cách rẻ để xếp hạng các backbone ứng viên, nhưng thứ hạng khi fine-tune toàn bộ có thể khác. Hãy lọc danh sách ngắn bằng probe, rồi fine-tune hai ba ứng viên đứng đầu. Báo cáo phép so sánh với nhiều seed lặp lại (<a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Thí nghiệm và thống kê</a>).</li> <li> <strong>Các chi tiết thực tế.</strong> Độ phân giải và số kênh đầu vào, các hằng số chuẩn hóa, giấy phép (licence), và liệu dữ liệu pretrain có thể trùng với tập test của bạn hay không (một dạng rò rỉ dữ liệu; <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Chất lượng dữ liệu</a>).</li> </ul> <h2 id="relation-to-domain-adaptation-and-foundation-models"><span class="nb-sec-num">11.1.8</span> Liên hệ với thích nghi miền và mô hình nền tảng</h2> <p>Học chuyển giao giả định có dữ liệu đích được gán nhãn. <strong>Thích nghi miền (domain adaptation)</strong> là bối cảnh liên quan, trong đó bài toán giữ nguyên nhưng phân phối đầu vào thay đổi, và miền đích có ít hoặc không có nhãn: một mô hình huấn luyện trên ảnh từ một máy ảnh phải chạy được trên ảnh từ máy khác, một mô hình phân tích cảm xúc huấn luyện trên đánh giá sản phẩm phải chạy được trên đánh giá phim. Các phương pháp của nó (đánh trọng số theo mức quan trọng, căn chỉnh phân phối đặc trưng, thích nghi lúc kiểm tra) được trình bày trong bài <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Dịch chuyển phân phối</a>. Trong thực tế, hai hướng này kết hợp với nhau: pretrain rộng, fine-tune trên miền nguồn có nhãn, rồi thích nghi sang miền đích bằng dữ liệu không nhãn của nó, thường dùng <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a>.</p> <p>Các mô hình pretrain rất lớn, thường gọi là <strong>mô hình nền tảng (foundation model)</strong>, đẩy chuyển giao đến giới hạn. <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> phân loại được vào những lớp mới mà không cần huấn luyện gì trên bài toán đích (zero-shot), bằng cách biến tên lớp thành trọng số của bộ phân loại; thêm một linear probe hoặc fine-tune lên trên thường cải thiện thêm. <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Mô hình ngôn ngữ</a> được điều chỉnh bằng prompt (<a class="wikilink" href="/vi/notebooks/ml/llms/in-context-learning/">Học trong ngữ cảnh và prompting</a>), fine-tune tiết kiệm tham số, hoặc fine-tune toàn bộ, theo thứ tự chi phí tăng dần và mức độ thay đổi hành vi tăng dần. Nấc thang vẫn giống như ở Hình 2: bắt đầu với lựa chọn rẻ nhất có khả năng hiệu quả (zero-shot, rồi linear probe), và chỉ đi xuống nấc tiếp theo khi accuracy trên tập validation cho thấy cần thiết.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://cs231n.github.io/transfer-learning/" rel="external nofollow noopener" target="_blank">CS231n, Transfer Learning</a>: bài giảng ngắn về trích xuất đặc trưng so với fine-tune, và nên dùng cách nào tùy theo kích thước tập dữ liệu và mức độ giống nhau.</li> <li> <a href="https://arxiv.org/abs/1411.1792" rel="external nofollow noopener" target="_blank">Yosinski et al., How transferable are features in deep neural networks?</a>: các thí nghiệm chuyển giao từng lớp trên hai nửa của ImageNet.</li> <li> <a href="https://arxiv.org/abs/2202.10054" rel="external nofollow noopener" target="_blank">Kumar et al., Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution</a>: lập luận về sự méo đặc trưng và LP-FT.</li> <li> <a href="https://arxiv.org/abs/1811.08883" rel="external nofollow noopener" target="_blank">He, Girshick and Dollár, Rethinking ImageNet Pre-training</a>: khi nào huấn luyện từ đầu bắt kịp.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: mục “Fine-Tuning” trong chương Computer Vision, có kèm code.</li> <li>Li, Grandvalet và Davoine, “Explicit Inductive Bias for Transfer Learning with Convolutional Networks” (L2-SP), và Kornblith, Shlens và Le, “Do Better ImageNet Models Transfer Better?”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/limited-labels/weak-supervision/">Giám sát yếu</a></li> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Học bán giám sát</a></li> <li><a href="/vi/notebooks/ml/limited-labels/active-learning/">Học chủ động (Active Learning)</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Học tự giám sát</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/"><span>← bài trước</span>Mô hình thị giác–ngôn ngữ</a> <a class="nb-next" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/"><span>bài sau →</span>Học tự giám sát</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/limited-labels/transfer-learning/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/limited-labels/transfer-learning/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/limited-labels/transfer-learning/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/limited-labels">Learning with limited labels</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.11.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Transfer Learning</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/limited-labels/transfer-learning/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/limited-labels/transfer-learning/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#limited-labels</span><span class="nb-tag">#transfer</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.1</span><a href="#reusing-what-another-task-learned">Dùng lại những gì một bài toán khác đã học</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2</span><a href="#why-pretrained-features-transfer">Vì sao đặc trưng đã pretrain chuyển giao được</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2.1</span><a href="#general-early-specific-late">Lớp đầu tổng quát, lớp cuối chuyên biệt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.2.2</span><a href="#what-makes-a-backbone-good-to-transfer">Điều gì làm một backbone chuyển giao tốt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3</span><a href="#the-options-what-to-freeze-what-to-train">Các lựa chọn: đóng băng phần nào, huấn luyện phần nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.1</span><a href="#feature-extraction-and-linear-probing">Trích xuất đặc trưng và linear probing</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.2</span><a href="#full-fine-tuning">Fine-tune toàn bộ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.3</span><a href="#partial-fine-tuning">Fine-tune một phần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.4</span><a href="#lp-ft-why-a-random-head-distorts-the-features">LP-FT: vì sao một head ngẫu nhiên làm méo đặc trưng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.3.5</span><a href="#parameter-efficient-fine-tuning">Fine-tune tiết kiệm tham số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.4</span><a href="#linear-probe-versus-full-fine-tune-of-a-vit-b16-in-numbers">Linear probe so với fine-tune toàn bộ một ViT-B/16, bằng con số</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5</span><a href="#a-recipe-for-fine-tuning">Công thức thực hành cho fine-tune</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.1</span><a href="#learning-rates-small-for-the-backbone-smaller-for-early-layers">Learning rate: nhỏ cho backbone, nhỏ hơn nữa cho các lớp đầu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.2</span><a href="#warmup">Warmup</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.3</span><a href="#batchnorm-with-small-batches">BatchNorm với batch nhỏ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.4</span><a href="#inputs-must-look-like-pretraining-inputs">Đầu vào phải giống đầu vào lúc pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.5.5</span><a href="#catastrophic-forgetting-and-regularizing-toward-the-pretrained-weights">Quên thảm khốc và chính quy hóa về phía trọng số đã pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6</span><a href="#how-much-data-you-need-and-when-not-to-transfer">Cần bao nhiêu dữ liệu, và khi nào không nên chuyển giao</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.1</span><a href="#learning-curves">Đường cong học</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.2</span><a href="#when-training-from-scratch-wins">Khi nào huấn luyện từ đầu thắng</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">11.1.6.3</span><a href="#negative-transfer">Chuyển giao âm</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.7</span><a href="#choosing-a-pretrained-model">Chọn một mô hình đã pretrain</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">11.1.8</span><a href="#relation-to-domain-adaptation-and-foundation-models">Liên hệ với thích nghi miền và mô hình nền tảng</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Hầu như không ai huấn luyện một mô hình thị giác hay ngôn ngữ từ trọng số ngẫu nhiên cho một bài toán chỉ có vài nghìn nhãn. Người ta bắt đầu từ một mạng đã được pretrain trên một tập dữ liệu lớn rồi điều chỉnh nó cho bài toán mới: hoặc đóng băng mạng và học một bộ phân loại trên các đặc trưng của nó, hoặc fine-tune một phần hay toàn bộ trọng số. Làm tốt việc này chủ yếu là chọn đúng vài thứ (đóng băng phần nào, dùng learning rate bao nhiêu, giữ đầu vào nhất quán với lúc pretrain ra sao). Làm sai thì có thể mất nhiều accuracy hơn bất kỳ thay đổi kiến trúc nào.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a> · <a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Regularization</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Initialization and Normalization</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">Contrastive Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/pretraining-scaling/">Pretraining and Scaling Laws</a> · <a class="wikilink" href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/active-learning/">Active Learning</a> · <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a> · <a class="wikilink" href="/vi/notebooks/ml/limited-labels/multiple-instance-learning/">Multiple Instance Learning</a></p> <h2 id="reusing-what-another-task-learned"><span class="nb-sec-num">11.1.1</span> Dùng lại những gì một bài toán khác đã học</h2> <p>Giả sử bạn cần xếp 3000 ảnh sản phẩm đã gán nhãn vào 20 danh mục, hoặc phân loại tin nhắn khách hàng theo ý định từ 5000 ví dụ có nhãn. Một ViT-B/16 có khoảng 86 triệu tham số. Nếu huấn luyện từ đầu trên 3000 ảnh, nó sẽ học thuộc lòng chúng và tổng quát hóa kém (<a class="wikilink" href="/vi/notebooks/ml/foundations/generalization/">Overfitting and Generalization</a>). Thế nhưng cùng mạng đó, nếu đã được pretrain trên hàng triệu ảnh thông thường, thì đã biết tính ra cạnh, kết cấu bề mặt, các bộ phận của vật thể và đặc trưng của cả vật thể. Bài toán đích chỉ cần một cách <em>kết hợp</em> mới của các đặc trưng này, chứ không cần đặc trưng mới.</p> <p><strong>Học chuyển giao (transfer learning)</strong> biến ý tưởng này thành một khung làm việc rõ ràng. Một bài toán <em>nguồn</em> (source) có nhiều dữ liệu (phân loại có giám sát trên một tập dữ liệu lớn, <a class="wikilink" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">học tự giám sát</a> kiểu <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/contrastive-learning/">contrastive</a> hoặc dự đoán phần bị che, dự đoán token tiếp theo cho <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Language Models</a>) cho ra bộ tham số \(\phi_0\). Bài toán <em>đích</em> (target) có một tập nhỏ có nhãn \(\{(x_i, y_i)\}_{i=1}^{n}\). Ta viết mô hình gồm một backbone \(g_\phi\) biến đầu vào thành một vector đặc trưng \(z = g_\phi(x) \in \mathbb{R}^{d}\), theo sau là một head \(h_W(z) = W z + b\) cho ra các logit đưa vào <a class="wikilink" href="/vi/notebooks/ml/supervised/softmax/">Softmax</a>. Head của bài toán nguồn không dùng được (các lớp của nó không khớp), nên bài toán đích cần một head mới. Câu hỏi là nên làm gì với \(\phi\).</p> <h2 id="why-pretrained-features-transfer"><span class="nb-sec-num">11.1.2</span> Vì sao đặc trưng đã pretrain chuyển giao được</h2> <h3 id="general-early-specific-late"><span class="nb-sec-num">11.1.2.1</span> Lớp đầu tổng quát, lớp cuối chuyên biệt</h3> <p>Lớp đầu tiên của hầu hết mọi mạng xử lý ảnh, khi huấn luyện trên ảnh tự nhiên, đều học ra những bộ lọc giống nhau: cạnh theo các hướng, đốm màu, các mẫu giống bộ lọc Gabor. Chúng xuất hiện bất kể tập dữ liệu và hàm mất mát là gì, nên chúng mang tính <em>tổng quát</em>. Các lớp cuối thì buộc phải <em>chuyên biệt</em>: chúng tách đúng các lớp của bài toán nguồn.</p> <p>Yosinski, Clune, Bengio và Lipson (2014) đã đo xem sự chuyển tiếp này xảy ra ở đâu. Họ chia các lớp của ImageNet thành hai nửa A và B, huấn luyện một mạng tích chập trên mỗi nửa, rồi dựng các mạng cho bài toán B có \(n\) lớp đầu sao chép từ mạng A, phần còn lại huấn luyện lại. Các kết quả chính, với mạng 8 lớp đó:</p> <ul> <li>Khi các lớp sao chép bị <strong>đóng băng</strong>, kết quả trên B gần như không đổi nếu chỉ chép một hai lớp đầu, và giảm dần khi chép thêm nhiều lớp: đặc trưng càng sâu càng gắn chặt với A.</li> <li>Một phần sự sụt giảm ở các lớp giữa không do tính chuyên biệt mà do <strong>đồng thích nghi mong manh (fragile co-adaptation)</strong>: ngay cả khi đóng băng \(n\) lớp đầu của chính mạng đã huấn luyện trên B rồi huấn luyện lại phần còn lại, kết quả vẫn giảm nếu điểm cắt nằm ở giữa. Lý do là các lớp kề nhau đã được tinh chỉnh để khớp với nhau, và nửa trên không học lại được phần việc của mình ở chỗ nối.</li> <li>Chuyển giao kém hơn khi A và B ít giống nhau (chia thành lớp vật thể nhân tạo và lớp vật thể tự nhiên).</li> <li>Khi các lớp sao chép được <strong>fine-tune</strong> thay vì đóng băng, mạng chuyển giao tổng quát hóa <em>tốt hơn</em> một chút so với mạng chỉ huấn luyện trên B, dù B có rất nhiều dữ liệu.</li> </ul> <p>Bức tranh cần nhớ: các lớp đầu dùng lại được cho nhiều việc, các lớp sau càng lúc càng gắn với bài toán nguồn, và fine-tune lấy lại được phần lớn những gì bị mất khi đóng băng. Tính chuyên biệt bắt đầu ở lớp nào thì còn tùy kiến trúc, mục tiêu pretrain và khoảng cách giữa hai bài toán.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-yosinski-layers.svg" alt="Accuracy top-1, từ 0.54 đến 0.65, theo lớp n nơi mạng bị cắt và huấn luyện lại, từ 0 đến 7. Một đường ngang màu đen ở khoảng 0.625 là mạng gốc huấn luyện trên B. Đường tự chuyển giao có đóng băng (xanh đậm) chùng xuống khoảng 0.59 tại n=5 rồi hồi lại ở n=7, vùng tô ghi 'kết quả giảm do đồng thích nghi mong manh'. Đường chuyển giao từ A có đóng băng (đỏ) giảm đều xuống khoảng 0.54 tại n=7, phần giảm thêm được tô và ghi 'kết quả giảm do tính chuyên biệt của biểu diễn'. Đường tự chuyển giao có fine-tune (xanh nhạt) nằm sát đường gốc ('fine-tune khôi phục các tương tác đồng thích nghi'), và đường chuyển giao có fine-tune (đỏ nhạt) nằm trên đường gốc ở khoảng 0.64 ('chuyển giao + fine-tune cải thiện tổng quát hóa')." width="600" loading="lazy"> <figcaption>Hình 1. Thí nghiệm của Yosinski và cộng sự: accuracy trên bài toán B khi chép n lớp đầu (từ một mạng huấn luyện trên chính B, màu xanh, hoặc trên bài toán A không trùng lớp, màu đỏ) rồi huấn luyện lại phần còn lại. Đường đậm giữ các lớp sao chép đóng băng, đường nhạt fine-tune chúng. Chỗ trũng của đường xanh ở các lớp giữa là do đồng thích nghi, phần giảm thêm của đường đỏ ở các lớp sâu là do tính chuyên biệt, còn chuyển giao từ A có fine-tune luôn nằm trên đường gốc ở mọi n. <span class="nb-credit">Nguồn: Yosinski et al. (2014), <a href="https://arxiv.org/abs/1411.1792" rel="external nofollow noopener" target="_blank">How transferable are features in deep neural networks?</a>, Fig. 2 (bottom).</span></figcaption> </figure> <h3 id="what-makes-a-backbone-good-to-transfer"><span class="nb-sec-num">11.1.2.2</span> Điều gì làm một backbone chuyển giao tốt</h3> <p>Đặc trưng chuyển giao tốt khi dữ liệu nguồn bao phủ được những biến thiên mà bài toán đích cần. Mô hình được pretrain trên dữ liệu nhiều hơn và đa dạng hơn thì chuyển giao tốt hơn, và mô hình lớn hơn thường cũng vậy. Kornblith, Shlens và Le (2019) thấy rằng accuracy trên ImageNet dự đoán rất sát accuracy khi chuyển giao sang nhiều tập dữ liệu đích, nhất là khi có fine-tune. Pretrain tự giám sát và pretrain trên cặp ảnh–văn bản (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>) không ràng buộc đặc trưng vào một tập nhãn cố định, nên thường là điểm xuất phát tốt hơn khi các lớp đích khác xa các lớp nguồn.</p> <h2 id="the-options-what-to-freeze-what-to-train"><span class="nb-sec-num">11.1.3</span> Các lựa chọn: đóng băng phần nào, huấn luyện phần nào</h2> <p>Hình 2 cho thấy các lựa chọn phổ biến cho một mạng gồm một lớp embedding, một chồng các block và một head.</p> <figure class="nb-fig"> <svg viewbox="0 0 600 320" width="600" role="img" aria-label="Những phần nào của một mạng đã pretrain được huấn luyện hay đóng băng trong từng cách chuyển giao"> <text class="ts tc" x="209" y="30">embedding</text> <text class="ts tc" x="293" y="30">block đầu</text> <text class="ts tc" x="377" y="30">block giữa</text> <text class="ts tc" x="461" y="30">block cuối</text> <text class="ts tc" x="545" y="30">head</text> <text class="t" x="10" y="61">Linear probe</text> <rect class="fm" x="170" y="44" width="78" height="26"></rect> <rect class="fm" x="254" y="44" width="78" height="26"></rect> <rect class="fm" x="338" y="44" width="78" height="26"></rect> <rect class="fm" x="422" y="44" width="78" height="26"></rect> <rect class="f2" x="506" y="44" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="95">Fine-tune một phần</text> <rect class="fm" x="170" y="78" width="78" height="26"></rect> <rect class="fm" x="254" y="78" width="78" height="26"></rect> <rect class="f1" x="338" y="78" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="78" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="78" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="129">Fine-tune toàn bộ</text> <rect class="f1" x="170" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="254" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="338" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="112" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="112" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="163">Full FT + LLRD</text> <rect class="f1" x="170" y="146" width="78" height="26" fill-opacity="0.2"></rect> <rect class="f1" x="254" y="146" width="78" height="26" fill-opacity="0.4"></rect> <rect class="f1" x="338" y="146" width="78" height="26" fill-opacity="0.55"></rect> <rect class="f1" x="422" y="146" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f2" x="506" y="146" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="197">LP-FT, bước 1</text> <rect class="fm" x="170" y="180" width="78" height="26"></rect> <rect class="fm" x="254" y="180" width="78" height="26"></rect> <rect class="fm" x="338" y="180" width="78" height="26"></rect> <rect class="fm" x="422" y="180" width="78" height="26"></rect> <rect class="f2" x="506" y="180" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="231">LP-FT, bước 2</text> <rect class="f1" x="170" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="254" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="338" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="422" y="214" width="78" height="26" fill-opacity="0.75"></rect> <rect class="f1" x="506" y="214" width="78" height="26" fill-opacity="0.75"></rect> <text class="t" x="10" y="265">LoRA / adapter</text> <rect class="fm" x="170" y="248" width="78" height="26"></rect> <rect class="f3" x="232" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="254" y="248" width="78" height="26"></rect> <rect class="f3" x="316" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="338" y="248" width="78" height="26"></rect> <rect class="f3" x="400" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="fm" x="422" y="248" width="78" height="26"></rect> <rect class="f3" x="484" y="253" width="10" height="16" fill-opacity="0.85"></rect> <rect class="f2" x="506" y="248" width="78" height="26" fill-opacity="0.75"></rect> <rect class="fm" x="10" y="296" width="14" height="14"></rect> <text class="ts" x="29" y="307">đóng băng</text> <rect class="f1" x="84.2" y="296" width="14" height="14" fill-opacity="0.75"></rect> <text class="ts" x="103.2" y="307">huấn luyện</text> <rect class="f1" x="164.60000000000002" y="296" width="14" height="14" fill-opacity="0.3"></rect> <text class="ts" x="183.60000000000002" y="307">huấn luyện, LR nhỏ hơn</text> <rect class="f2" x="319.40000000000003" y="296" width="14" height="14" fill-opacity="0.75"></rect> <text class="ts" x="338.40000000000003" y="307">head mới</text> <rect class="f3" x="406.0" y="296" width="14" height="14" fill-opacity="0.85"></rect> <text class="ts" x="425.0" y="307">adapter nhỏ được huấn luyện</text> </svg> <figcaption>Hình 2. Các cách chuyển giao, từ rẻ nhất (trên cùng) đến linh hoạt nhất. Với một tập nhãn mới, head luôn là head mới. LLRD (layer-wise learning-rate decay) là giảm learning rate theo lớp: các lớp càng gần đầu vào thì learning rate càng nhỏ. LP-FT huấn luyện head trước trong khi đóng băng backbone, sau đó fine-tune toàn bộ, bắt đầu từ head đã học đó.</figcaption> </figure> <h3 id="feature-extraction-and-linear-probing"><span class="nb-sec-num">11.1.3.1</span> Trích xuất đặc trưng và linear probing</h3> <p>Đóng băng \(\phi = \phi_0\), tính \(z_i = g_{\phi_0}(x_i)\) một lần cho mỗi ví dụ huấn luyện, rồi học một bộ phân loại tuyến tính trên các đặc trưng đã lưu sẵn:</p> \[\min_{W, b} \; \frac{1}{n} \sum_{i=1}^{n} -\log \mathrm{softmax}(W z_i + b)_{y_i} \;+\; \frac{\lambda}{2} \lVert W \rVert_F^2 .\] <p>Đây chính là <a class="wikilink" href="/vi/notebooks/ml/supervised/logistic-regression/">Logistic Regression</a> đa lớp trên đầu vào cố định: bài toán lồi, chạy nhanh, chỉ có một siêu tham số \(\lambda\) cần chỉnh trên tập validation. Khi dùng cách này để <em>đo</em> chất lượng của biểu diễn, người ta gọi nó là <strong>linear probe</strong>. Một bộ phân loại <a class="wikilink" href="/vi/notebooks/ml/supervised/k-nearest-neighbors/">k-Nearest Neighbors</a> trên cùng các đặc trưng là lựa chọn thay thế phổ biến, không cần huấn luyện gì cả. Linear probing không điều chỉnh được đặc trưng, nên nó hụt hơi khi bài toán đích phụ thuộc vào những chi tiết mà đặc trưng đã pretrain bỏ qua (phân biệt tinh giữa các lớp trông rất giống nhau, một loại ảnh chụp khác hẳn). Điểm mạnh của nó: ít nguy cơ overfitting, chỉ tốn vài phút tính toán, và backbone được giữ nguyên.</p> <h3 id="full-fine-tuning"><span class="nb-sec-num">11.1.3.2</span> Fine-tune toàn bộ</h3> <p>Khởi tạo \(\phi = \phi_0\), khởi tạo \(W\) ngẫu nhiên (hoặc bằng 0), rồi huấn luyện toàn bộ trên loss của bài toán đích với learning rate nhỏ. Khi có từ vài nghìn ví dụ trở lên và miền dữ liệu đích không quá gần miền nguồn, fine-tune toàn bộ thường là cách cho accuracy cao nhất. Cái giá là mỗi bước cần một lượt backward đầy đủ, và mỗi bài toán cần lưu một bản sao đầy đủ của trọng số.</p> <h3 id="partial-fine-tuning"><span class="nb-sec-num">11.1.3.3</span> Fine-tune một phần</h3> <p>Đóng băng \(k\) block đầu và huấn luyện phần còn lại. Cách này đi theo đúng bức tranh từ tổng quát đến chuyên biệt: giữ nguyên các lớp tổng quát, điều chỉnh các lớp chuyên biệt. Nó tiết kiệm bộ nhớ (phần bị đóng băng không cần gradient hay trạng thái optimizer, và không cần lưu activation bên dưới lớp thấp nhất được huấn luyện) và giảm overfitting. Rất ít dữ liệu thì đóng băng nhiều hơn; nhiều dữ liệu hơn hoặc miền đích ở xa thì đóng băng ít hơn. Một phiên bản mềm hơn của cùng ý tưởng là giảm learning rate theo lớp, được mô tả trong công thức thực hành bên dưới.</p> <h3 id="lp-ft-why-a-random-head-distorts-the-features"><span class="nb-sec-num">11.1.3.4</span> LP-FT: vì sao một head ngẫu nhiên làm méo đặc trưng</h3> <p>Fine-tune toàn bộ khi head còn ngẫu nhiên có một cái giá khó thấy. Kumar, Raghunathan, Jones, Ma và Liang (2022) nhận thấy fine-tune toàn bộ thường thắng linear probing trên phân phối đích, nhưng có thể <em>thua</em> linear probing trên các phân phối kiểm tra đã bị dịch chuyển. Họ giải thích nguyên nhân bằng một mô hình đơn giản.</p> <p>Lấy một backbone tuyến tính \(g_B(x) = Bx\) với \(B \in \mathbb{R}^{k \times d}\) và một head cho ra số vô hướng \(v \in \mathbb{R}^{k}\), tức là dự đoán \(f(x) = v^\top B x\), huấn luyện với loss bình phương \(L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2\). Gradient theo \(B\) là</p> \[\nabla_B L = \sum_{i=1}^{n} (v^\top B x_i - y_i)\, v\, x_i^\top .\] <p>Mỗi số hạng là một tích ngoài với một đầu vào huấn luyện \(x_i^\top\) nào đó. Vì vậy cập nhật của \(B\) chỉ thay đổi cách \(B\) tác động lên không gian sinh \(S\) của các đầu vào huấn luyện. Với mọi hướng \(u\) trực giao với \(S\), ta có \(\nabla_B L \, u = 0\), nên \(Bu\) giữ nguyên đúng giá trị đã pretrain. Giờ hãy theo dõi quá trình huấn luyện:</p> <ol> <li>Head khởi đầu ngẫu nhiên nên các phần dư \(v^\top B x_i - y_i\) lớn, và \(B\) thay đổi nhiều, nhưng chỉ dọc theo \(S\).</li> <li>Head và các đặc trưng bên trong \(S\) cùng thích nghi với nhau để khớp dữ liệu huấn luyện.</li> <li>Một đầu vào kiểm tra có thành phần nằm ngoài \(S\) (một đầu vào từ phân phối đã dịch chuyển) sẽ đi qua những đặc trưng chưa từng được cập nhật cho nó, rồi qua một head đã được khớp với những đặc trưng <em>đã thay đổi</em>. Đặc trưng trong và ngoài \(S\) giờ không còn nhất quán: đặc trưng đã pretrain bị <strong>méo (distorted)</strong>.</li> </ol> <p>Nếu ngược lại head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, thì phần dư ngay từ đầu đã nhỏ, \(B\) thay đổi ít hơn, và độ lệch giữa hai phần cũng nhỏ hơn. Đó là <strong>LP-FT</strong>: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong thí nghiệm của họ, LP-FT giữ được phần lớn accuracy trong phân phối của fine-tune, đồng thời lấy lại được nhiều độ bền vững trước dịch chuyển của linear probing. Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Phía trên: các sơ đồ mạng nhỏ cho bước pretrain, (a) fine-tune với head khởi tạo ngẫu nhiên và lan truyền ngược qua mọi lớp, (b) linear probing với đặc trưng đóng băng và lan truyền ngược dừng ở head, và (c) LP-FT, trong đó head của probe được dùng để khởi tạo một lần fine-tune toàn bộ. Phía dưới: bảng accuracy trung bình trên 10 dịch chuyển phân phối. Trong phân phối: fine-tune 85.1%, linear probing 82.9%, LP-FT 85.7%. Ngoài phân phối: fine-tune 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy"> <figcaption>Hình 3. Ba cách huấn luyện một head mới trên đặc trưng đã pretrain, và accuracy trung bình của chúng trên 10 benchmark có dịch chuyển phân phối. Fine-tune từ head ngẫu nhiên thắng trong phân phối (85.1% so với 82.9%) nhưng thua ngoài phân phối (59.3% so với 66.2%), đúng như lập luận về sự méo đặc trưng dự đoán; LP-FT, bắt đầu fine-tune từ probe đã huấn luyện, tốt nhất ở cả hai hàng. <span class="nb-credit">Nguồn: Kumar et al. (2022), <a href="https://arxiv.org/abs/2202.10054" rel="external nofollow noopener" target="_blank">Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution</a>, Fig. 1. CC BY 4.0.</span></figcaption> </figure> <h3 id="parameter-efficient-fine-tuning"><span class="nb-sec-num">11.1.3.5</span> Fine-tune tiết kiệm tham số</h3> <p>Một cách trung gian là đóng băng backbone nhưng thêm vào bên trong nó một số ít tham số có thể huấn luyện: cập nhật hạng thấp (LoRA), adapter, prompt token hoặc prefix token. Các cách này đạt accuracy gần với fine-tune toàn bộ mà chỉ huấn luyện một phần nhỏ số tham số, và mỗi bài toán chỉ cần lưu một file nhỏ. Chi tiết, kể cả lý do vì sao hạng thấp là đủ và cách tính bộ nhớ, có trong bài <a class="wikilink" href="/vi/notebooks/ml/llms/fine-tuning-lora/">Fine-Tuning and LoRA</a>.</p> <h2 id="linear-probe-versus-full-fine-tune-of-a-vit-b16-in-numbers"><span class="nb-sec-num">11.1.4</span> Linear probe so với fine-tune toàn bộ một ViT-B/16, bằng con số</h2> <p>Lấy một ViT-B/16 (khoảng 86M tham số, độ rộng \(d = 768\), 12 block) và một bài toán đích có \(n = 10{,}000\) ảnh thuộc 10 lớp, kích thước 224×224 pixel. Mỗi ảnh thành \(14 \times 14 = 196\) patch cộng thêm một token [CLS], tức \(T = 197\) token (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a>).</p> <p><strong>Chi phí forward cho mỗi ảnh.</strong> Các phép nhân ma trận tốn khoảng 2 FLOP cho mỗi tham số trên mỗi token (<a class="wikilink" href="/vi/notebooks/systems/scaling/transformer-flops-memory/">FLOPs and Memory of a Transformer</a>); phần tính điểm attention và tổng có trọng số cộng thêm khoảng \(4 T^2 d\) cho mỗi lớp:</p> \[2 \times 86 \times 10^{6} \times 197 \approx 33.9 \text{ GFLOPs}, \qquad 12 \times 4 \times 197^2 \times 768 \approx 1.4 \text{ GFLOPs},\] <p>tổng cộng khoảng 35 GFLOP cho một lượt forward.</p> <p><strong>Linear probe.</strong> Mỗi ảnh cần một lượt forward để lưu đặc trưng: \(10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}\) FLOP. Head có \(768 \times 10 + 10 = 7{,}690\) tham số, và chi phí huấn luyện nó trên đặc trưng đã lưu là không đáng kể. Bộ nhớ chỉ cần chứa trọng số ở chế độ suy luận (khoảng 172 MB ở bf16).</p> <p><strong>Fine-tune toàn bộ trong 20 epoch.</strong> Một bước huấn luyện tốn khoảng 3 lượt forward (lượt backward tốn khoảng gấp đôi forward). Tổng cộng: \(10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}\) FLOP, gấp 60 lần linear probe. Trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16), giả sử hiệu suất sử dụng 40%, việc này mất chừng 3 phút, so với vài giây để trích xuất đặc trưng. Khác biệt lớn hơn nằm ở bộ nhớ: với <a class="wikilink" href="/vi/notebooks/systems/numbers/mixed-precision/">Mixed-Precision Training</a> và <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a>, mỗi tham số tốn khoảng 16 byte, nên 86M tham số cần khoảng 1.4 GB cho trọng số, gradient và trạng thái optimizer, chưa kể activation của mọi lớp cho mọi ảnh trong batch.</p> <p><strong>Số tham số trên mỗi ví dụ.</strong> Fine-tune toàn bộ cập nhật 8600 tham số cho mỗi ví dụ huấn luyện; probe thì chưa tới một. Đó là lý do probe hiếm khi overfitting, và cũng là lý do fine-tune trên dữ liệu nhỏ cần sự cẩn thận được mô tả ở phần sau. (Có một điểm trừ: lưu sẵn đặc trưng thì không dùng được tăng cường dữ liệu (data augmentation), trong khi fine-tune thì dùng được.)</p> <p>Ở quy mô này cả hai cách đều rẻ. Phép so sánh trở nên quan trọng khi backbone có từ 1B tham số trở lên, khi có nhiều bài toán, hoặc khi bạn phải thử nhiều backbone ứng viên.</p> <h2 id="a-recipe-for-fine-tuning"><span class="nb-sec-num">11.1.5</span> Công thức thực hành cho fine-tune</h2> <h3 id="learning-rates-small-for-the-backbone-smaller-for-early-layers"><span class="nb-sec-num">11.1.5.1</span> Learning rate: nhỏ cho backbone, nhỏ hơn nữa cho các lớp đầu</h3> <p>Trọng số đã pretrain vốn đã tốt; một learning rate hợp với huấn luyện từ đầu sẽ phá hỏng chúng chỉ trong vài trăm bước đầu tiên. Learning rate khi fine-tune thường nhỏ hơn lúc pretrain từ 10 đến 100 lần, và head mới thường được dùng learning rate lớn hơn backbone, vì nó bắt đầu từ con số không.</p> <p><strong>Giảm learning rate theo lớp (layer-wise learning-rate decay, LLRD)</strong> chia mức này thành nhiều bậc. Với \(L\) block đánh số từ phía đầu vào, block \(l\) nhận</p> \[\eta_l = \eta \, \gamma^{\,L - l}, \qquad 0 &lt; \gamma &lt; 1 ,\] <p>nghĩa là block trên cùng học với \(\eta\), và mỗi block bên dưới nhỏ hơn block trên nó một hệ số \(\gamma\). Với một ViT 12 block và \(\gamma = 0.75\), block ở giữa (dưới đỉnh 6 block) nhận \(0.75^6 \approx 0.18\,\eta\) và lớp embedding (dưới đỉnh 12 block) nhận \(0.75^{12} \approx 0.03\,\eta\); với \(\gamma = 0.65\) các con số này là \(0.075\,\eta\) và \(0.006\,\eta\). Giá trị khoảng 0.65 đến 0.75 là phổ biến khi fine-tune các ViT pretrain tự giám sát. LLRD là phiên bản liên tục của “đóng băng các lớp đầu”: lớp tổng quát thay đổi ít, lớp chuyên biệt thay đổi nhiều hơn. Hãy chỉnh \(\eta\) và \(\gamma\) trên tập validation (<a class="wikilink" href="/vi/notebooks/research/experiments/hyperparameter-tuning/">Hyperparameter Tuning</a>).</p> <h3 id="warmup"><span class="nb-sec-num">11.1.5.2</span> Warmup</h3> <p>Ở bước 0, head còn ngẫu nhiên nên gradient của nó lớn và nhiễu; ước lượng moment bậc hai của <a class="wikilink" href="/vi/notebooks/ml/optimization/momentum-adam/">Adam</a> cũng chỉ dựa trên rất ít bước. Một đoạn warmup tuyến tính ngắn (vài phần trăm thời gian huấn luyện) giúp những cập nhật đầu tiên này không làm hỏng backbone. LP-FT cũng giải quyết phần lớn vấn đề này nhờ bắt đầu từ một head đã huấn luyện.</p> <h3 id="batchnorm-with-small-batches"><span class="nb-sec-num">11.1.5.3</span> BatchNorm với batch nhỏ</h3> <p>Các lớp <a class="wikilink" href="/vi/notebooks/ml/deep-learning/normalization/">Batch Normalization</a> mang theo trung bình và phương sai tích lũy (running statistics) được ước lượng lúc pretrain với batch lớn. Fine-tune với batch 8 gặp hai vấn đề: thống kê batch tính từ 8 ví dụ rất nhiễu, và các trung bình tích lũy bị ghi đè bằng ước lượng từ một tập nhỏ, có thể không đại diện. Các cách khắc phục thường gặp:</p> <ul> <li>Để các lớp BatchNorm ở <strong>chế độ eval</strong> trong lúc fine-tune: dùng thống kê đã lưu từ lúc pretrain, có thể vẫn huấn luyện hệ số co giãn và dịch chuyển (affine). Đây là lựa chọn thông thường khi batch nhỏ và khi ảnh đích giống ảnh nguồn.</li> <li>Chỉ để chế độ train khi batch đủ lớn (vài chục ví dụ trở lên) và thống kê của dữ liệu đích thật sự khác, để việc ước lượng thống kê mới là đáng làm.</li> <li>Cộng dồn gradient (gradient accumulation) không giúp được: nó làm batch hiệu dụng của gradient lớn hơn, nhưng BatchNorm vẫn nhìn từng micro-batch riêng lẻ.</li> </ul> <p>Layer normalization, loại mà Transformer dùng, chuẩn hóa từng ví dụ riêng và không có thống kê tích lũy, nên không gặp những vấn đề này.</p> <h3 id="inputs-must-look-like-pretraining-inputs"><span class="nb-sec-num">11.1.5.4</span> Đầu vào phải giống đầu vào lúc pretrain</h3> <p>Đặc trưng chỉ có giá trị với đầu vào được xử lý đúng như lúc pretrain. Hãy dùng cùng cách chuẩn hóa theo từng kênh (một backbone chuẩn hóa theo ImageNet mà nhận pixel chưa chuẩn hóa trong \([0, 1]\) sẽ gặp đầu vào có thống kê nó chưa từng thấy), cùng thứ tự kênh màu (RGB hay BGR), cùng tokenizer với văn bản (<a class="wikilink" href="/vi/notebooks/ml/llms/tokenization/">Tokenization</a>), và độ phân giải tương tự.</p> <p>Dù vậy, thay đổi độ phân giải vẫn là chuyện thường gặp: fine-tune ở độ phân giải cao hơn thường có lợi. Một CNN nhận được ảnh với mọi kích thước. Một ViT thì giữ nguyên kích thước patch, nên lưới token thay đổi: ở 384×384 với patch 16 pixel, lưới có \(24 \times 24 = 576\) patch thay vì \(14 \times 14 = 196\). Mỗi position embedding đã học gắn với một ô của lưới (<a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a>), nên lưới \(14 \times 14\) các embedding được sắp lại thành một ảnh và co giãn thành \(24 \times 24\) bằng nội suy 2D (thường là bicubic); embedding của [CLS] giữ nguyên. Sau đó mô hình cần được fine-tune thêm một chút ở độ phân giải mới, với số token gấp khoảng \(577/197 \approx 2.9\) lần và chi phí attention gấp \(8.6\) lần.</p> <h3 id="catastrophic-forgetting-and-regularizing-toward-the-pretrained-weights"><span class="nb-sec-num">11.1.5.5</span> Quên thảm khốc và chính quy hóa về phía trọng số đã pretrain</h3> <p>Fine-tune trên một bài toán hẹp có thể xóa đi chính thứ làm cho backbone tổng quát: accuracy trên bài toán nguồn và độ bền vững trước dịch chuyển đều giảm khi trọng số trôi đi xa. Hiện tượng này gọi là <strong>quên thảm khốc (catastrophic forgetting)</strong>. Nó quan trọng khi mô hình còn phải hoạt động tốt ngoài phạm vi dữ liệu fine-tune. Ba cách khắc phục rẻ:</p> <ul> <li> <strong>Ít bước hơn, bước nhỏ hơn</strong>: learning rate thấp hơn, LLRD, dừng sớm (early stopping), đóng băng một phần, các phương pháp tiết kiệm tham số.</li> <li> <strong>L2-SP</strong> (Li, Grandvalet và Davoine, 2018): thay weight decay thông thường, vốn kéo trọng số về 0, bằng một lực kéo về điểm xuất phát,</li> </ul> \[\mathcal{L}(\phi, W) = \mathcal{L}_{\text{task}}(\phi, W) + \frac{\alpha}{2} \lVert \phi - \phi_0 \rVert^2 + \frac{\beta}{2} \lVert W \rVert^2 .\] <p>Weight decay về 0 (<a class="wikilink" href="/vi/notebooks/ml/foundations/regularization/">Regularization</a>) chủ động phá hủy thông tin đã pretrain; số hạng L2-SP chỉ cản trọng số đi xa khỏi nó. Head mới, vốn không có giá trị pretrain, vẫn dùng weight decay thông thường.</p> <ul> <li> <strong>Nội suy trọng số</strong>: lấy trung bình trọng số đã pretrain và trọng số đã fine-tune, \(\phi_\lambda = (1 - \lambda)\phi_0 + \lambda \phi_{\text{ft}}\), rồi chọn \(\lambda\) trên dữ liệu validation. Wortsman và cộng sự (2022, WiSE-FT) cho thấy với các mô hình zero-shot như CLIP, cách này có thể tăng độ bền vững trước dịch chuyển mà chỉ mất rất ít trên phân phối đích.</li> </ul> <h2 id="how-much-data-you-need-and-when-not-to-transfer"><span class="nb-sec-num">11.1.6</span> Cần bao nhiêu dữ liệu, và khi nào không nên chuyển giao</h2> <h3 id="learning-curves"><span class="nb-sec-num">11.1.6.1</span> Đường cong học</h3> <p>Hãy vẽ accuracy trên bài toán đích theo số ví dụ có nhãn cho ba chiến lược (đây là một bức tranh minh họa, thường gặp chứ không phải lúc nào cũng đúng):</p> <ul> <li>Với vài chục đến vài trăm ví dụ mỗi lớp, <strong>linear probe</strong> rất khó bị đánh bại. Fine-tune có quá nhiều tham số tự do so với lượng tín hiệu, còn huấn luyện từ đầu thì thất bại.</li> <li>Với vài nghìn ví dụ, <strong>fine-tune toàn bộ hoặc một phần</strong> thường vượt qua probe, và vượt càng nhiều khi miền đích càng xa miền nguồn.</li> <li>Với tập dữ liệu đích rất lớn, khoảng cách giữa fine-tune và <strong>huấn luyện từ đầu</strong> thu hẹp lại. He, Girshick và Dollár (2019) đã huấn luyện các bộ phát hiện vật thể trên COCO (khoảng 118 nghìn ảnh) từ đầu và, khi có đủ số vòng lặp huấn luyện cùng một cách chuẩn hóa chạy được với batch nhỏ, đã bắt kịp các mô hình pretrain trên ImageNet; pretrain chủ yếu giúp hội tụ nhanh hơn. Khi họ cắt tập huấn luyện xuống một phần nhỏ, các mô hình huấn luyện từ đầu bị overfitting và tụt lại phía sau.</li> </ul> <figure class="nb-fig"> <img src="/assets/img/notebook/transfer-learning-pretraining-vs-scratch.svg" alt="AP bounding-box trên COCO, từ 0 đến 45, theo số vòng lặp huấn luyện, từ 0 đến 5.4 nhân 10 mũ 5, cho Mask R-CNN với backbone ResNet-50 FPN và GroupNorm, khởi tạo ngẫu nhiên (tím) và pretrain trên ImageNet (xám), với nhiều lịch learning rate khác nhau. Mỗi lịch có một bước nhảy AP tại chỗ learning rate giảm. Một đường dọc gần 1.8 nhân 10 mũ 5 đánh dấu lịch fine-tune thông thường, tại đó mô hình pretrain đạt khoảng 40 AP còn khởi tạo ngẫu nhiên khoảng 37. Với lịch dài hơn, khởi tạo ngẫu nhiên đạt khoảng 41 AP, bằng mô hình pretrain." width="480" loading="lazy"> <figcaption>Hình 4. Accuracy phát hiện vật thể trên toàn bộ tập huấn luyện COCO của một bộ phát hiện khởi tạo ngẫu nhiên (tím) và một bộ phát hiện pretrain trên ImageNet (xám), với các lịch learning rate dài dần; AP nhảy lên tại chỗ learning rate được giảm. Ở lịch fine-tune thông thường (đường dọc), pretrain dẫn trước rõ ràng; với số vòng lặp gấp khoảng ba lần, huấn luyện từ đầu bắt kịp. <span class="nb-credit">Nguồn: He, Girshick &amp; Dollár (2019), <a href="https://arxiv.org/abs/1811.08883" rel="external nofollow noopener" target="_blank">Rethinking ImageNet Pre-training</a>, Fig. 1.</span></figcaption> </figure> <p>Như vậy pretrain có giá trị nhất đúng vào lúc nhãn khan hiếm, và ít giá trị nhất khi tập dữ liệu đích lớn và bạn đủ sức huấn luyện lâu.</p> <h3 id="when-training-from-scratch-wins"><span class="nb-sec-num">11.1.6.2</span> Khi nào huấn luyện từ đầu thắng</h3> <ul> <li>Đầu vào không giống bất cứ thứ gì có lúc pretrain: spectrogram, các dải phổ của ảnh vệ tinh đa phổ, chuỗi thời gian từ cảm biến, độ phân giải khác hẳn. Khi đó các đặc trưng “tổng quát” ở lớp đầu có thể không còn áp dụng được.</li> <li>Tập dữ liệu đích đủ lớn để dữ liệu tự dạy ra đặc trưng.</li> <li>Ràng buộc kiến trúc loại trừ các backbone sẵn có (một mô hình tí hon cho vi điều khiển, số kênh đầu vào bất thường). Ngay cả khi đó, <a class="wikilink" href="/vi/notebooks/ml/llms/distillation/">Knowledge Distillation</a> từ một mô hình lớn đã pretrain vẫn có thể chuyển kiến thức của nó sang một mô hình nhỏ.</li> </ul> <h3 id="negative-transfer"><span class="nb-sec-num">11.1.6.3</span> Chuyển giao âm</h3> <p>Chuyển giao có thể gây hại: một mô hình đã pretrain có thể cho kết quả kém hơn một mô hình huấn luyện từ đầu trên cùng dữ liệu đích. Hiện tượng này gọi là <strong>chuyển giao âm (negative transfer)</strong>. Nó xảy ra khi nguồn và đích khác nhau đến mức đặc trưng đã pretrain đẩy quá trình tối ưu theo một hướng vô ích, hoặc khi dữ liệu nguồn mang một độ chệch (một đặc trưng đi tắt, một tương quan giả) mà mô hình đích thừa hưởng. Khi hai miền khác nhau nhiều, hãy luôn so với một baseline huấn luyện từ đầu, và đánh giá trên dữ liệu phản ánh đúng lúc triển khai thực tế.</p> <h2 id="choosing-a-pretrained-model"><span class="nb-sec-num">11.1.7</span> Chọn một mô hình đã pretrain</h2> <ul> <li> <strong>Cùng miền hay tổng quát.</strong> Một backbone được pretrain trên dữ liệu thuộc miền đích (ảnh viễn thám, văn bản khoa học, mã nguồn) thường thắng một backbone tổng quát cùng kích thước, vì đặc trưng của nó đã mã hóa đúng những biến thiên cần thiết. Nhưng một backbone tổng quát lớn hơn nhiều hoặc được huấn luyện trên nhiều dữ liệu hơn nhiều vẫn có thể thắng. Câu trả lời đáng tin duy nhất là so sánh trên tập validation của chính bạn.</li> <li> <strong>Kích thước.</strong> Backbone lớn hơn thường chuyển giao tốt hơn và cần ít nhãn hơn để đạt cùng accuracy, nhưng tốn hơn khi fine-tune và khi phục vụ (serving). Nếu ngân sách triển khai đã cố định, hãy so sánh ở đúng ngân sách đó, hoặc fine-tune một mô hình lớn rồi chưng cất (distil) nó.</li> <li> <strong>Mục tiêu pretrain.</strong> Đặc trưng học có giám sát gắn chặt với nhãn nguồn; đặc trưng tự giám sát và ảnh–văn bản (<a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>) tổng quát hơn. Đặc trưng từ masked image modelling thường cần fine-tune mới phát huy hết sức, còn đặc trưng contrastive và ảnh–văn bản thường mạnh hơn khi dùng linear probe.</li> <li> <strong>Sàng lọc nhiều ứng viên.</strong> Linear probe (hoặc kNN trên đặc trưng đóng băng) là cách rẻ để xếp hạng các backbone ứng viên, nhưng thứ hạng khi fine-tune toàn bộ có thể khác. Hãy lọc danh sách ngắn bằng probe, rồi fine-tune hai ba ứng viên đứng đầu. Báo cáo phép so sánh với nhiều seed lặp lại (<a class="wikilink" href="/vi/notebooks/research/experiments/experiments-statistics/">Experiments and Statistics</a>).</li> <li> <strong>Các chi tiết thực tế.</strong> Độ phân giải và số kênh đầu vào, các hằng số chuẩn hóa, giấy phép (licence), và liệu dữ liệu pretrain có thể trùng với tập test của bạn hay không (một dạng rò rỉ dữ liệu; <a class="wikilink" href="/vi/notebooks/research/data-reliability/data-quality/">Data Quality</a>).</li> </ul> <h2 id="relation-to-domain-adaptation-and-foundation-models"><span class="nb-sec-num">11.1.8</span> Liên hệ với thích nghi miền và mô hình nền tảng</h2> <p>Học chuyển giao giả định có dữ liệu đích được gán nhãn. <strong>Thích nghi miền (domain adaptation)</strong> là bối cảnh liên quan, trong đó bài toán giữ nguyên nhưng phân phối đầu vào thay đổi, và miền đích có ít hoặc không có nhãn: một mô hình huấn luyện trên ảnh từ một máy ảnh phải chạy được trên ảnh từ máy khác, một mô hình phân tích cảm xúc huấn luyện trên đánh giá sản phẩm phải chạy được trên đánh giá phim. Các phương pháp của nó (đánh trọng số theo mức quan trọng, căn chỉnh phân phối đặc trưng, thích nghi lúc kiểm tra) được trình bày trong bài <a class="wikilink" href="/vi/notebooks/research/data-reliability/distribution-shift/">Distribution Shift</a>. Trong thực tế, hai hướng này kết hợp với nhau: pretrain rộng, fine-tune trên miền nguồn có nhãn, rồi thích nghi sang miền đích bằng dữ liệu không nhãn của nó, thường dùng <a class="wikilink" href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a>.</p> <p>Các mô hình pretrain rất lớn, thường gọi là <strong>mô hình nền tảng (foundation model)</strong>, đẩy chuyển giao đến giới hạn. <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a> phân loại được vào những lớp mới mà không cần huấn luyện gì trên bài toán đích (zero-shot), bằng cách biến tên lớp thành trọng số của bộ phân loại; thêm một linear probe hoặc fine-tune lên trên thường cải thiện thêm. <a class="wikilink" href="/vi/notebooks/ml/llms/language-models/">Language Models</a> được điều chỉnh bằng prompt (<a class="wikilink" href="/vi/notebooks/ml/llms/in-context-learning/">In-Context Learning and Prompting</a>), fine-tune tiết kiệm tham số, hoặc fine-tune toàn bộ, theo thứ tự chi phí tăng dần và mức độ thay đổi hành vi tăng dần. Nấc thang vẫn giống như ở Hình 2: bắt đầu với lựa chọn rẻ nhất có khả năng hiệu quả (zero-shot, rồi linear probe), và chỉ đi xuống nấc tiếp theo khi accuracy trên tập validation cho thấy cần thiết.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://cs231n.github.io/transfer-learning/" rel="external nofollow noopener" target="_blank">CS231n, Transfer Learning</a>: bài giảng ngắn về trích xuất đặc trưng so với fine-tune, và nên dùng cách nào tùy theo kích thước tập dữ liệu và mức độ giống nhau.</li> <li> <a href="https://arxiv.org/abs/1411.1792" rel="external nofollow noopener" target="_blank">Yosinski et al., How transferable are features in deep neural networks?</a>: các thí nghiệm chuyển giao từng lớp trên hai nửa của ImageNet.</li> <li> <a href="https://arxiv.org/abs/2202.10054" rel="external nofollow noopener" target="_blank">Kumar et al., Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution</a>: lập luận về sự méo đặc trưng và LP-FT.</li> <li> <a href="https://arxiv.org/abs/1811.08883" rel="external nofollow noopener" target="_blank">He, Girshick and Dollár, Rethinking ImageNet Pre-training</a>: khi nào huấn luyện từ đầu bắt kịp.</li> <li> <a href="https://d2l.ai/" rel="external nofollow noopener" target="_blank">Dive into Deep Learning</a>: mục “Fine-Tuning” trong chương Computer Vision, có kèm code.</li> <li>Li, Grandvalet và Davoine, “Explicit Inductive Bias for Transfer Learning with Convolutional Networks” (L2-SP), và Kornblith, Shlens và Le, “Do Better ImageNet Models Transfer Better?”.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/limited-labels/active-learning/">Active Learning</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/limited-labels/self-supervised-learning/">Self-Supervised Learning</a></li> <li><a href="/vi/notebooks/ml/limited-labels/semi-supervised-learning/">Semi-Supervised Learning</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a></li> <li><a href="/vi/notebooks/ml/limited-labels/weak-supervision/">Weak Supervision</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/vision-multimodal/vision-language-models/"><span>← bài trước</span>Vision-Language Models</a> <a class="nb-next" href="/vi/notebooks/ml/limited-labels/self-supervised-learning/"><span>bài sau →</span>Self-Supervised Learning</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

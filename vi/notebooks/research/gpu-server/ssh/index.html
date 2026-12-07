@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>SSH và máy chủ từ xa · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="SSH và máy chủ từ xa · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/ssh/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="SSH và máy chủ từ xa · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>SSH and Remote Servers · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="SSH and Remote Servers · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/research/gpu-server/ssh/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="SSH and Remote Servers · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "SSH và máy chủ từ xa",
+        "headline": "SSH and Remote Servers",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,10 +22,10 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/research/gpu-server/ssh/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/ssh/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/ssh/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/ssh/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#research">Thực hành</a> / <a href="/vi/notebooks/#research/gpu-server">Làm việc trên server GPU</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ IV.4.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">SSH và máy chủ từ xa</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/ssh/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/ssh/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#ssh</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.1</span><a href="#what-ssh-actually-is">SSH thực chất là gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2</span><a href="#keys-instead-of-passwords">Dùng key thay cho mật khẩu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.1</span><a href="#how-key-authentication-works">Xác thực bằng key hoạt động thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.2</span><a href="#making-a-key-and-installing-it">Tạo key và cài lên server</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.3</span><a href="#the-agent-type-the-passphrase-once">Agent: chỉ gõ passphrase một lần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.4</span><a href="#permissions-that-sshd-insists-on">Quyền truy cập mà sshd đòi hỏi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3</span><a href="#the-config-file-short-names-and-jumps">File config: tên ngắn và bước nhảy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.1</span><a href="#why-proxyjump">Vì sao dùng ProxyJump</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.2</span><a href="#reusing-one-connection-optional">Dùng lại một kết nối (tùy chọn)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4</span><a href="#port-forwarding-for-jupyter-and-tensorboard">Chuyển tiếp cổng cho Jupyter và TensorBoard</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4.1</span><a href="#local-forwarding-with--l">Chuyển tiếp cục bộ với -L</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5</span><a href="#copying-files-scp-rsync-sshfs">Chép file: scp, rsync, sshfs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.1</span><a href="#scp-for-one-off-copies">scp cho những lần chép lẻ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.2</span><a href="#rsync-for-anything-bigger">rsync cho mọi thứ lớn hơn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.3</span><a href="#sshfs-mount-a-remote-directory">sshfs: mount một thư mục ở máy xa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.6</span><a href="#vs-code-remote-ssh">VS Code Remote-SSH</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7</span><a href="#keeping-connections-alive-and-recovering-from-errors">Giữ kết nối sống và xử lý lỗi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.1</span><a href="#dropped-connections">Kết nối bị rớt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.2</span><a href="#reading-ssh-errors">Đọc lỗi SSH</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.8</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> GPU bạn dùng để huấn luyện gần như không bao giờ nằm dưới gầm bàn của bạn. Mọi thao tác với chúng, từ gõ một lệnh, mở Jupyter đến chép một tập dữ liệu, đều đi qua một kết nối được mã hóa: SSH. Thiết lập cẩn thận một lần (dùng key thay cho mật khẩu, một file config với tên máy ngắn gọn, nhảy qua gateway, một đường hầm cho Jupyter và TensorBoard, rsync để chép file) thì server ở xa sẽ dùng thuận tay như máy mình. Thiết lập ẩu thì bạn sẽ gõ mật khẩu hai mươi lần mỗi ngày và mất việc đang làm mỗi khi rớt kết nối.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Tiến trình và tài nguyên</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, driver và môi trường Python</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></p> <h2 id="what-ssh-actually-is"><span class="nb-sec-num">4.1.1</span> SSH thực chất là gì</h2> <p>Khi bạn gõ <code class="language-plaintext highlighter-rouge">ssh alice@gpu-server</code>, có hai chương trình nói chuyện với nhau. Trên laptop, <strong>client</strong> <code class="language-plaintext highlighter-rouge">ssh</code> mở một kết nối TCP tới cổng 22 của server. Trên server, một chương trình chạy thường trực, gọi là <strong>daemon</strong> <code class="language-plaintext highlighter-rouge">sshd</code>, đang lắng nghe ở cổng đó. Hai bên thỏa thuận một khóa mã hóa mới (trao đổi khóa Diffie-Hellman: cả hai cùng tính ra một bí mật chung mà không bao giờ phải gửi nó đi), và từ đó mọi byte qua lại đều được mã hóa và được kiểm tra xem có bị sửa trên đường đi hay không.</p> <p>Trước khi làm được gì có ích, phải trả lời xong hai câu hỏi:</p> <ol> <li> <p><strong>Đây có đúng là server mình muốn vào không?</strong> Server chứng minh danh tính bằng <em>host key</em> của nó. Lần đầu kết nối, client của bạn chưa từng thấy key này nên sẽ hỏi:</p> <div class="language-text highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>The authenticity of host 'gpu-server (10.0.0.5)' can't be established.
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/research/gpu-server/ssh/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/research/gpu-server/ssh/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/research/gpu-server/ssh/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#research">Practice</a> / <a href="/vi/notebooks/#research/gpu-server">Working on a GPU server</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ IV.4.1</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">SSH and Remote Servers</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/research/gpu-server/ssh/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/research/gpu-server/ssh/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#gpu-server</span><span class="nb-tag">#ssh</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.1</span><a href="#what-ssh-actually-is">SSH thực chất là gì</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2</span><a href="#keys-instead-of-passwords">Dùng key thay cho mật khẩu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.1</span><a href="#how-key-authentication-works">Xác thực bằng key hoạt động thế nào</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.2</span><a href="#making-a-key-and-installing-it">Tạo key và cài lên server</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.3</span><a href="#the-agent-type-the-passphrase-once">Agent: chỉ gõ passphrase một lần</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.2.4</span><a href="#permissions-that-sshd-insists-on">Quyền truy cập mà sshd đòi hỏi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3</span><a href="#the-config-file-short-names-and-jumps">File config: tên ngắn và bước nhảy</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.1</span><a href="#why-proxyjump">Vì sao dùng ProxyJump</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.3.2</span><a href="#reusing-one-connection-optional">Dùng lại một kết nối (tùy chọn)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4</span><a href="#port-forwarding-for-jupyter-and-tensorboard">Chuyển tiếp cổng cho Jupyter và TensorBoard</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.4.1</span><a href="#local-forwarding-with--l">Chuyển tiếp cục bộ với -L</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5</span><a href="#copying-files-scp-rsync-sshfs">Chép file: scp, rsync, sshfs</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.1</span><a href="#scp-for-one-off-copies">scp cho những lần chép lẻ</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.2</span><a href="#rsync-for-anything-bigger">rsync cho mọi thứ lớn hơn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.5.3</span><a href="#sshfs-mount-a-remote-directory">sshfs: mount một thư mục ở máy xa</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.6</span><a href="#vs-code-remote-ssh">VS Code Remote-SSH</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7</span><a href="#keeping-connections-alive-and-recovering-from-errors">Giữ kết nối sống và xử lý lỗi</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.1</span><a href="#dropped-connections">Kết nối bị rớt</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">4.1.7.2</span><a href="#reading-ssh-errors">Đọc lỗi SSH</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">4.1.8</span><a href="#cheat-sheet">Tóm tắt nhanh</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> GPU bạn dùng để huấn luyện gần như không bao giờ nằm dưới gầm bàn của bạn. Mọi thao tác với chúng, từ gõ một lệnh, mở Jupyter đến chép một tập dữ liệu, đều đi qua một kết nối được mã hóa: SSH. Thiết lập cẩn thận một lần (dùng key thay cho mật khẩu, một file config với tên máy ngắn gọn, nhảy qua gateway, một đường hầm cho Jupyter và TensorBoard, rsync để chép file) thì server ở xa sẽ dùng thuận tay như máy mình. Thiết lập ẩu thì bạn sẽ gõ mật khẩu hai mươi lần mỗi ngày và mất việc đang làm mỗi khi rớt kết nối.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a> · <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a> · <a class="wikilink" href="/vi/notebooks/research/linux/processes/">Processes and Resources</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/cuda-environments/">CUDA, Drivers and Python Environments</a> · <a class="wikilink" href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></p> <h2 id="what-ssh-actually-is"><span class="nb-sec-num">4.1.1</span> SSH thực chất là gì</h2> <p>Khi bạn gõ <code class="language-plaintext highlighter-rouge">ssh alice@gpu-server</code>, có hai chương trình nói chuyện với nhau. Trên laptop, <strong>client</strong> <code class="language-plaintext highlighter-rouge">ssh</code> mở một kết nối TCP tới cổng 22 của server. Trên server, một chương trình chạy thường trực, gọi là <strong>daemon</strong> <code class="language-plaintext highlighter-rouge">sshd</code>, đang lắng nghe ở cổng đó. Hai bên thỏa thuận một khóa mã hóa mới (trao đổi khóa Diffie-Hellman: cả hai cùng tính ra một bí mật chung mà không bao giờ phải gửi nó đi), và từ đó mọi byte qua lại đều được mã hóa và được kiểm tra xem có bị sửa trên đường đi hay không.</p> <p>Trước khi làm được gì có ích, phải trả lời xong hai câu hỏi:</p> <ol> <li> <p><strong>Đây có đúng là server mình muốn vào không?</strong> Server chứng minh danh tính bằng <em>host key</em> của nó. Lần đầu kết nối, client của bạn chưa từng thấy key này nên sẽ hỏi:</p> <div class="language-text highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>The authenticity of host 'gpu-server (10.0.0.5)' can't be established.
 ED25519 key fingerprint is SHA256:3f9k...
 Are you sure you want to continue connecting (yes/no/[fingerprint])?
-</code></pre></div> </div> <p>Trả lời <code class="language-plaintext highlighter-rouge">yes</code> thì key được lưu vào <code class="language-plaintext highlighter-rouge">~/.ssh/known_hosts</code>. Mọi lần kết nối sau, client sẽ đối chiếu server với key đã lưu này. Cách làm này gọi là “tin ở lần dùng đầu” (trust on first use): nếu quản trị viên có công bố fingerprint, hãy so sánh cho chắc.</p> </li> <li> <p><strong>Bạn có được phép vào không?</strong> Bạn chứng minh mình là ai bằng mật khẩu, hoặc tốt hơn nhiều, bằng một <strong>cặp key</strong> (key pair).</p> </li> </ol> <p>Khi cả hai việc đã xong, <code class="language-plaintext highlighter-rouge">sshd</code> khởi động một tiến trình (process) cho phiên làm việc của bạn trên server: đó là login shell của bạn (thường là bash), gắn với một <em>pseudo-terminal</em>, tức một thiết bị terminal giả mà <code class="language-plaintext highlighter-rouge">sshd</code> nối vào kênh mã hóa. Những gì bạn gõ được gửi tới shell đó; những gì chương trình in ra được gửi ngược về. Shell này là tiến trình con của <code class="language-plaintext highlighter-rouge">sshd</code>. Chi tiết này sẽ rất quan trọng trong bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a>: khi kết nối đứt, shell và mọi thứ được khởi động từ nó đều nhận lệnh “ngắt máy” (hang up).</p> <p>Cùng một kênh mã hóa đó có thể chở nhiều thứ hơn một terminal: chép file (scp, rsync, sftp), chuyển tiếp cổng mạng (mở Jupyter trên trình duyệt của laptop), và server từ xa của VS Code. Bên dưới, tất cả đều là cùng một kết nối SSH.</p> <h2 id="keys-instead-of-passwords"><span class="nb-sec-num">4.1.2</span> Dùng key thay cho mật khẩu</h2> <h3 id="how-key-authentication-works"><span class="nb-sec-num">4.1.2.1</span> Xác thực bằng key hoạt động thế nào</h3> <p>Một cặp key gồm hai file. <strong>Private key</strong> (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó. <strong>Public key</strong> (khóa công khai) thì cho ai xem cũng được. Bạn đặt public key lên server, trong file <code class="language-plaintext highlighter-rouge">~/.ssh/authorized_keys</code>. Khi bạn kết nối, server đưa ra một thử thách, client của bạn ký vào đó bằng private key, và server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ, và bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán) và còn tiện hơn (không phải gõ gì cả).</p> <h3 id="making-a-key-and-installing-it"><span class="nb-sec-num">4.1.2.2</span> Tạo key và cài lên server</h3> <p>Chạy các lệnh sau trên <strong>laptop</strong>, không phải trên server:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> ed25519 <span class="nt">-C</span> <span class="s2">"alice laptop"</span>      <span class="c"># tạo cặp key; ed25519 là loại mặc định hiện nay</span>
+</code></pre></div> </div> <p>Trả lời <code class="language-plaintext highlighter-rouge">yes</code> thì key được lưu vào <code class="language-plaintext highlighter-rouge">~/.ssh/known_hosts</code>. Mọi lần kết nối sau, client sẽ đối chiếu server với key đã lưu này. Cách làm này gọi là “tin ở lần dùng đầu” (trust on first use): nếu quản trị viên có công bố fingerprint, hãy so sánh cho chắc.</p> </li> <li> <p><strong>Bạn có được phép vào không?</strong> Bạn chứng minh mình là ai bằng mật khẩu, hoặc tốt hơn nhiều, bằng một <strong>cặp key</strong> (key pair).</p> </li> </ol> <p>Khi cả hai việc đã xong, <code class="language-plaintext highlighter-rouge">sshd</code> khởi động một tiến trình (process) cho phiên làm việc của bạn trên server: đó là login shell của bạn (thường là bash), gắn với một <em>pseudo-terminal</em>, tức một thiết bị terminal giả mà <code class="language-plaintext highlighter-rouge">sshd</code> nối vào kênh mã hóa. Những gì bạn gõ được gửi tới shell đó; những gì chương trình in ra được gửi ngược về. Shell này là tiến trình con của <code class="language-plaintext highlighter-rouge">sshd</code>. Chi tiết này sẽ rất quan trọng trong bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>: khi kết nối đứt, shell và mọi thứ được khởi động từ nó đều nhận lệnh “ngắt máy” (hang up).</p> <p>Cùng một kênh mã hóa đó có thể chở nhiều thứ hơn một terminal: chép file (scp, rsync, sftp), chuyển tiếp cổng mạng (mở Jupyter trên trình duyệt của laptop), và server từ xa của VS Code. Bên dưới, tất cả đều là cùng một kết nối SSH.</p> <h2 id="keys-instead-of-passwords"><span class="nb-sec-num">4.1.2</span> Dùng key thay cho mật khẩu</h2> <h3 id="how-key-authentication-works"><span class="nb-sec-num">4.1.2.1</span> Xác thực bằng key hoạt động thế nào</h3> <p>Một cặp key gồm hai file. <strong>Private key</strong> (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó. <strong>Public key</strong> (khóa công khai) thì cho ai xem cũng được. Bạn đặt public key lên server, trong file <code class="language-plaintext highlighter-rouge">~/.ssh/authorized_keys</code>. Khi bạn kết nối, server đưa ra một thử thách, client của bạn ký vào đó bằng private key, và server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ, và bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán) và còn tiện hơn (không phải gõ gì cả).</p> <h3 id="making-a-key-and-installing-it"><span class="nb-sec-num">4.1.2.2</span> Tạo key và cài lên server</h3> <p>Chạy các lệnh sau trên <strong>laptop</strong>, không phải trên server:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> ed25519 <span class="nt">-C</span> <span class="s2">"alice laptop"</span>      <span class="c"># tạo cặp key; ed25519 là loại mặc định hiện nay</span>
 <span class="nb">ls</span> <span class="nt">-l</span> ~/.ssh/                                <span class="c"># id_ed25519 (private) và id_ed25519.pub (public)</span>
 ssh-copy-id <span class="nt">-i</span> ~/.ssh/id_ed25519.pub alice@gpu-server   <span class="c"># thêm public key vào authorized_keys của server</span>
 ssh alice@gpu-server                         <span class="c"># giờ sẽ đăng nhập được mà không cần mật khẩu tài khoản</span>
@@ -36,7 +36,7 @@ ssh-add <span class="nt">-l</span>                    <span class="c"># liệt k
 <span class="nb">chmod </span>600 ~/.ssh/authorized_keys    <span class="c"># chỉ bạn đọc và ghi được</span>
 <span class="nb">chmod </span>600 ~/.ssh/id_ed25519         <span class="c"># private key: chỉ mình bạn (trên laptop)</span>
 <span class="nb">chmod </span>644 ~/.ssh/id_ed25519.pub     <span class="c"># public key thì cho đọc cũng được</span>
-</code></pre></div></div> <p>Bản thân thư mục home của bạn cũng không được để nhóm hay người khác ghi vào (<code class="language-plaintext highlighter-rouge">chmod go-w ~</code>). Ý nghĩa của các con số này được giải thích trong bài <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a>.</p> <h2 id="the-config-file-short-names-and-jumps"><span class="nb-sec-num">4.1.3</span> File config: tên ngắn và bước nhảy</h2> <p>Lần nào cũng gõ <code class="language-plaintext highlighter-rouge">ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5</code> thì rất dễ sai. File <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> trên laptop cho mỗi server một tên ngắn và ghi nhớ các tùy chọn. Mọi công cụ dựa trên SSH (scp, rsync, VS Code, git) đều đọc file này.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># ~/.ssh/config trên laptop</span>
+</code></pre></div></div> <p>Bản thân thư mục home của bạn cũng không được để nhóm hay người khác ghi vào (<code class="language-plaintext highlighter-rouge">chmod go-w ~</code>). Ý nghĩa của các con số này được giải thích trong bài <a class="wikilink" href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a>.</p> <h2 id="the-config-file-short-names-and-jumps"><span class="nb-sec-num">4.1.3</span> File config: tên ngắn và bước nhảy</h2> <p>Lần nào cũng gõ <code class="language-plaintext highlighter-rouge">ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5</code> thì rất dễ sai. File <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> trên laptop cho mỗi server một tên ngắn và ghi nhớ các tùy chọn. Mọi công cụ dựa trên SSH (scp, rsync, VS Code, git) đều đọc file này.</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># ~/.ssh/config trên laptop</span>
 Host gateway
     HostName gateway.example.edu
     User alice
@@ -81,7 +81,7 @@ rsync <span class="nt">-avP</span> gpu01:~/project/runs/ ./runs/      <span clas
 </code></pre></div></div> <p>Ý nghĩa các cờ: <code class="language-plaintext highlighter-rouge">-a</code> (archive) chép đệ quy và giữ nguyên quyền, mốc thời gian và symbolic link; <code class="language-plaintext highlighter-rouge">-v</code> liệt kê các file; <code class="language-plaintext highlighter-rouge">-P</code> hiện tiến độ và giữ lại các file mới chép dở để lần chạy lại có thể chép tiếp. Thêm <code class="language-plaintext highlighter-rouge">-z</code> để nén khi đường truyền chậm (nhưng nó tốn CPU vô ích với ảnh hay checkpoint vốn đã được nén).</p> <p><strong>Dấu gạch chéo ở cuối rất quan trọng.</strong> <code class="language-plaintext highlighter-rouge">rsync -a data/ dest/</code> chép <em>nội dung</em> của <code class="language-plaintext highlighter-rouge">data</code> vào <code class="language-plaintext highlighter-rouge">dest</code>. <code class="language-plaintext highlighter-rouge">rsync -a data dest/</code> thì tạo ra <code class="language-plaintext highlighter-rouge">dest/data</code>. Khi phân vân, hãy thêm <code class="language-plaintext highlighter-rouge">--dry-run</code> để chạy thử trước.</p> <p><strong><code class="language-plaintext highlighter-rouge">--delete</code> có thể xóa mất dữ liệu.</strong> Nó xóa những file ở đích mà nguồn không có, biến đích thành bản sao y hệt nguồn. Lỡ đảo ngược nguồn và đích thì nó sẽ xóa kết quả của bạn. Luôn chạy nó với <code class="language-plaintext highlighter-rouge">--dry-run</code> một lần và đọc kỹ danh sách.</p> <h3 id="sshfs-mount-a-remote-directory"><span class="nb-sec-num">4.1.5.3</span> sshfs: mount một thư mục ở máy xa</h3> <p><code class="language-plaintext highlighter-rouge">sshfs</code> (cần cài trước; trên macOS cần thêm macFUSE) làm cho một thư mục ở máy xa hiện ra như một thư mục trên máy mình, nhờ đó trình soạn thảo hay trình xem ảnh cục bộ có thể mở file ở máy xa:</p> <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/mnt/gpu01
 sshfs gpu01:/home/alice/project ~/mnt/gpu01   <span class="c"># mount</span>
 fusermount <span class="nt">-u</span> ~/mnt/gpu01                     <span class="c"># unmount trên Linux (trên macOS dùng umount)</span>
-</code></pre></div></div> <p>Mỗi lần truy cập file đều thành một lượt đi-về qua mạng, nên cách này ổn khi xem biểu đồ và log, nhưng rất tệ cho dữ liệu huấn luyện hay khi chạy <code class="language-plaintext highlighter-rouge">git status</code> trên một repository lớn. Đừng bao giờ cho job huấn luyện đọc dữ liệu từ một thư mục mount bằng sshfs.</p> <h2 id="vs-code-remote-ssh"><span class="nb-sec-num">4.1.6</span> VS Code Remote-SSH</h2> <p>Extension <strong>Remote-SSH</strong> của VS Code đọc file <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> của bạn, kết nối tới một máy, cài một VS Code server nhỏ vào <code class="language-plaintext highlighter-rouge">~/.vscode-server</code> trên máy xa, rồi chạy language server, extension Python và các terminal <em>ở đó</em>. Cửa sổ trình soạn thảo trên laptop chỉ là phần hiển thị. Bạn sửa file ở máy xa nhanh như sửa file trên máy mình, còn trình thông dịch Python, linting và debug đều dùng môi trường của server.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/ssh-vscode-remote-architecture.png" alt="Hai khối. Bên trái, Local OS: VS Code chứa hai khối Theme/UI Extension. Bên phải, Remote Machine / VM: VS Code Server chứa hai khối Workspace Extension, có mũi tên tới Source Code, Terminal Processes, Running Application và Debugger. Một mũi tên ghi SSH Tunnel nối VS Code cục bộ với VS Code Server." width="600" loading="lazy"> <figcaption>Hình 2. Các thành phần của Remote-SSH chạy ở đâu. Chỉ có cửa sổ và các extension thuần giao diện (theme, phím tắt) ở lại trên laptop; VS Code server, các extension của workspace (Python, linter, debugger), các file, các terminal và chương trình đang chạy đều nằm trên máy xa, được nối tới qua một đường hầm SSH duy nhất. <span class="nb-credit">Nguồn: Microsoft, <a href="https://code.visualstudio.com/docs/remote/ssh" rel="external nofollow noopener" target="_blank">Remote Development using SSH</a>, tài liệu Visual Studio Code. CC BY 3.0 US.</span></figcaption> </figure> <p>Những điều cần biết:</p> <ul> <li>Nó cần đúng phần thiết lập SSH chạy tốt như ở trên (key, ProxyJump). Nếu <code class="language-plaintext highlighter-rouge">ssh gpu01</code> chạy được trong terminal thì VS Code cũng sẽ chạy được.</li> <li>VS Code server và các extension của nó chiếm vài trăm MB trong thư mục home, và có thể làm đầy hạn mức (quota) home nhỏ. Chúng cũng để lại các tiến trình chạy trên server; trên login node dùng chung, hãy đóng cửa sổ khi làm xong.</li> <li>Terminal của VS Code không phải chỗ an toàn cho một lần huấn luyện kéo dài 3 ngày: nó sẽ kết thúc khi cửa sổ hoặc kết nối bị đóng đủ lâu. Hãy khởi động job dài trong tmux hoặc qua bộ lập lịch, rồi theo dõi chúng từ VS Code.</li> </ul> <h2 id="keeping-connections-alive-and-recovering-from-errors"><span class="nb-sec-num">4.1.7</span> Giữ kết nối sống và xử lý lỗi</h2> <h3 id="dropped-connections"><span class="nb-sec-num">4.1.7.1</span> Kết nối bị rớt</h3> <p>Đổi Wi-Fi, laptop ngủ, hay router NAT quên mất các kết nối đang rảnh đều có thể giết phiên SSH. <code class="language-plaintext highlighter-rouge">ServerAliveInterval 60</code> trong file config khiến client gửi một tín hiệu keep-alive nhỏ mỗi phút. Nhờ đó router không cắt kết nối đang rảnh, và một kết nối đã chết sẽ bị phát hiện trong khoảng ba phút thay vì treo mãi. Với kết nối thật sự di động (trên tàu, chuyển mạng liên tục), <code class="language-plaintext highlighter-rouge">mosh</code> là một lựa chọn thay thế (không bắt buộc) chịu được việc đổi địa chỉ IP.</p> <p>Một phiên bị đơ (mạng đã chết, terminal không phản hồi nữa) có thể được tắt từ phía client bằng chuỗi thoát (escape sequence): nhấn Enter, rồi <code class="language-plaintext highlighter-rouge">~</code>, rồi <code class="language-plaintext highlighter-rouge">.</code>. Client sẽ đóng ngay lập tức.</p> <p>Bất cứ thứ gì đang chạy trong shell đó đều đã nhận tín hiệu hangup. Cách chữa không phải là một kết nối tốt hơn, mà là chạy công việc bên trong tmux: xem bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a>.</p> <h3 id="reading-ssh-errors"><span class="nb-sec-num">4.1.7.2</span> Đọc lỗi SSH</h3> <p>Hầu hết vấn đề sẽ rõ ra khi bật chế độ chi tiết: <code class="language-plaintext highlighter-rouge">ssh -v gpu01</code> in ra từng bước (đã áp dụng config nào, đã đưa ra những key nào, server trả lời gì). Các thông báo thường gặp:</p> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">Permission denied (publickey)</code></strong>: server không chấp nhận key nào được đưa ra. Hãy kiểm tra public key đã có trong <code class="language-plaintext highlighter-rouge">authorized_keys</code> của server chưa, quyền truy cập có đúng như trên không, và trong output của <code class="language-plaintext highlighter-rouge">ssh -v</code> thì file key nào thực sự đã được đưa ra.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: UNPROTECTED PRIVATE KEY FILE!</code></strong>: private key của bạn đang để người khác đọc được; ssh từ chối dùng nó. Sửa bằng <code class="language-plaintext highlighter-rouge">chmod 600 ~/.ssh/id_ed25519</code>.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></strong>: host key của server khác với key đã lưu trong <code class="language-plaintext highlighter-rouge">known_hosts</code>. Thường là do máy vừa được cài lại; hiếm hơn, có ai đó đang chặn bắt kết nối. Hãy nhờ quản trị viên xác nhận, rồi xóa mục cũ bằng <code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code> (hoặc địa chỉ IP) và kết nối lại. Đừng xóa nguyên cả file <code class="language-plaintext highlighter-rouge">known_hosts</code>.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Too many authentication failures</code></strong>: agent đã đưa ra quá nhiều key và server dừng lại khi chạm giới hạn. Thêm <code class="language-plaintext highlighter-rouge">IdentitiesOnly yes</code> vào khối config của máy đó để chỉ thử đúng <code class="language-plaintext highlighter-rouge">IdentityFile</code> đã ghi.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Connection timed out</code></strong> so với <strong><code class="language-plaintext highlighter-rouge">Connection refused</code></strong>: timeout nghĩa là không có gì trả lời cả (sai địa chỉ, bị tường lửa chặn, hoặc bạn cần đi qua gateway hay VPN); refused nghĩa là máy có trả lời nhưng không có gì lắng nghe ở cổng đó (sshd không chạy, hoặc dùng cổng khác).</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">4.1.8</span> Tóm tắt nhanh</h2> <p>Các lệnh dưới đây bao gần hết công việc SSH hằng ngày; tên máy lấy theo file config ở trên.</p> <table> <thead> <tr> <th>lệnh</th> <th>tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -t ed25519</code></td> <td>tạo cặp key (nhớ đặt passphrase)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-copy-id gpu01</code></td> <td>cài public key của bạn lên server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-add ~/.ssh/id_ed25519</code></td> <td>mở khóa key trong agent, mỗi phiên một lần</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01</code></td> <td>đăng nhập theo mục trong file config</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -J alice@gateway alice@10.0.0.5</code></td> <td>nhảy qua gateway mà không cần file config</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -v gpu01</code></td> <td>chế độ chi tiết: xem vì sao đăng nhập thất bại</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -N -L 8888:localhost:8888 gpu01</code></td> <td>chỉ mở đường hầm: cổng 8888 ở máy xa tới cổng 8888 trên laptop</td> </tr> <tr> <td>Enter rồi <code class="language-plaintext highlighter-rouge">~.</code> </td> <td>tắt một phiên bị đơ từ phía client</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scp file gpu01:~/dir/</code></td> <td>chép một file lên server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP src/ gpu01:~/dst/</code></td> <td>chép một thư mục, chép tiếp được khi bị ngắt và chỉ gửi phần thay đổi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP --dry-run ...</code></td> <td>xem trước rsync sẽ thay đổi những gì</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sshfs gpu01:/path ~/mnt/gpu01</code></td> <td>mount một thư mục ở máy xa vào máy mình</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fusermount -u ~/mnt/gpu01</code></td> <td>unmount thư mục đó (Linux)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code></td> <td>quên host key đã thay đổi (sau khi đã xác nhận)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chmod 700 ~/.ssh</code></td> <td>sửa quyền thư mục theo yêu cầu của sshd</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01 nvidia-smi</code></td> <td>chạy một lệnh trên máy xa rồi quay về</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education</a>: bài giảng “Command-line Environment” nói về SSH key, file config, chuyển tiếp cổng và chép file, có kèm bài tập.</li> <li> <a href="https://www.openssh.com/manual.html" rel="external nofollow noopener" target="_blank">OpenSSH manual pages</a>: tài liệu tra cứu cho <code class="language-plaintext highlighter-rouge">ssh</code>, <code class="language-plaintext highlighter-rouge">ssh_config</code> (mọi tùy chọn config ở trên), <code class="language-plaintext highlighter-rouge">ssh-keygen</code> và <code class="language-plaintext highlighter-rouge">sshd</code>. Trên máy: <code class="language-plaintext highlighter-rouge">man ssh_config</code>.</li> <li> <a href="https://code.visualstudio.com/docs/remote/ssh" rel="external nofollow noopener" target="_blank">VS Code: Remote Development using SSH</a>: cách thiết lập và xử lý sự cố cho Remote-SSH.</li> <li> <code class="language-plaintext highlighter-rouge">man rsync</code>: các phần nói về dấu gạch chéo ở cuối và về <code class="language-plaintext highlighter-rouge">--delete</code> đáng đọc qua một lần.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">The Linux Command Line (William Shotts)</a>: sách miễn phí; chương về mạng giới thiệu ssh, scp và sftp.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Bộ lập lịch job và Slurm</a></li> <li><a href="/vi/notebooks/research/tools/git-cli/">Git trên dòng lệnh</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Người dùng, quyền truy cập và script</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">Shell và hệ thống file</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Theo dõi GPU</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux và các job chạy lâu</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/linux/users-scripts/"><span>← bài trước</span>Người dùng, quyền truy cập và script</a> <a class="nb-next" href="/vi/notebooks/research/gpu-server/tmux/"><span>bài sau →</span>tmux và các job chạy lâu</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+</code></pre></div></div> <p>Mỗi lần truy cập file đều thành một lượt đi-về qua mạng, nên cách này ổn khi xem biểu đồ và log, nhưng rất tệ cho dữ liệu huấn luyện hay khi chạy <code class="language-plaintext highlighter-rouge">git status</code> trên một repository lớn. Đừng bao giờ cho job huấn luyện đọc dữ liệu từ một thư mục mount bằng sshfs.</p> <h2 id="vs-code-remote-ssh"><span class="nb-sec-num">4.1.6</span> VS Code Remote-SSH</h2> <p>Extension <strong>Remote-SSH</strong> của VS Code đọc file <code class="language-plaintext highlighter-rouge">~/.ssh/config</code> của bạn, kết nối tới một máy, cài một VS Code server nhỏ vào <code class="language-plaintext highlighter-rouge">~/.vscode-server</code> trên máy xa, rồi chạy language server, extension Python và các terminal <em>ở đó</em>. Cửa sổ trình soạn thảo trên laptop chỉ là phần hiển thị. Bạn sửa file ở máy xa nhanh như sửa file trên máy mình, còn trình thông dịch Python, linting và debug đều dùng môi trường của server.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/ssh-vscode-remote-architecture.png" alt="Hai khối. Bên trái, Local OS: VS Code chứa hai khối Theme/UI Extension. Bên phải, Remote Machine / VM: VS Code Server chứa hai khối Workspace Extension, có mũi tên tới Source Code, Terminal Processes, Running Application và Debugger. Một mũi tên ghi SSH Tunnel nối VS Code cục bộ với VS Code Server." width="600" loading="lazy"> <figcaption>Hình 2. Các thành phần của Remote-SSH chạy ở đâu. Chỉ có cửa sổ và các extension thuần giao diện (theme, phím tắt) ở lại trên laptop; VS Code server, các extension của workspace (Python, linter, debugger), các file, các terminal và chương trình đang chạy đều nằm trên máy xa, được nối tới qua một đường hầm SSH duy nhất. <span class="nb-credit">Nguồn: Microsoft, <a href="https://code.visualstudio.com/docs/remote/ssh" rel="external nofollow noopener" target="_blank">Remote Development using SSH</a>, tài liệu Visual Studio Code. CC BY 3.0 US.</span></figcaption> </figure> <p>Những điều cần biết:</p> <ul> <li>Nó cần đúng phần thiết lập SSH chạy tốt như ở trên (key, ProxyJump). Nếu <code class="language-plaintext highlighter-rouge">ssh gpu01</code> chạy được trong terminal thì VS Code cũng sẽ chạy được.</li> <li>VS Code server và các extension của nó chiếm vài trăm MB trong thư mục home, và có thể làm đầy hạn mức (quota) home nhỏ. Chúng cũng để lại các tiến trình chạy trên server; trên login node dùng chung, hãy đóng cửa sổ khi làm xong.</li> <li>Terminal của VS Code không phải chỗ an toàn cho một lần huấn luyện kéo dài 3 ngày: nó sẽ kết thúc khi cửa sổ hoặc kết nối bị đóng đủ lâu. Hãy khởi động job dài trong tmux hoặc qua bộ lập lịch, rồi theo dõi chúng từ VS Code.</li> </ul> <h2 id="keeping-connections-alive-and-recovering-from-errors"><span class="nb-sec-num">4.1.7</span> Giữ kết nối sống và xử lý lỗi</h2> <h3 id="dropped-connections"><span class="nb-sec-num">4.1.7.1</span> Kết nối bị rớt</h3> <p>Đổi Wi-Fi, laptop ngủ, hay router NAT quên mất các kết nối đang rảnh đều có thể giết phiên SSH. <code class="language-plaintext highlighter-rouge">ServerAliveInterval 60</code> trong file config khiến client gửi một tín hiệu keep-alive nhỏ mỗi phút. Nhờ đó router không cắt kết nối đang rảnh, và một kết nối đã chết sẽ bị phát hiện trong khoảng ba phút thay vì treo mãi. Với kết nối thật sự di động (trên tàu, chuyển mạng liên tục), <code class="language-plaintext highlighter-rouge">mosh</code> là một lựa chọn thay thế (không bắt buộc) chịu được việc đổi địa chỉ IP.</p> <p>Một phiên bị đơ (mạng đã chết, terminal không phản hồi nữa) có thể được tắt từ phía client bằng chuỗi thoát (escape sequence): nhấn Enter, rồi <code class="language-plaintext highlighter-rouge">~</code>, rồi <code class="language-plaintext highlighter-rouge">.</code>. Client sẽ đóng ngay lập tức.</p> <p>Bất cứ thứ gì đang chạy trong shell đó đều đã nhận tín hiệu hangup. Cách chữa không phải là một kết nối tốt hơn, mà là chạy công việc bên trong tmux: xem bài <a class="wikilink" href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a>.</p> <h3 id="reading-ssh-errors"><span class="nb-sec-num">4.1.7.2</span> Đọc lỗi SSH</h3> <p>Hầu hết vấn đề sẽ rõ ra khi bật chế độ chi tiết: <code class="language-plaintext highlighter-rouge">ssh -v gpu01</code> in ra từng bước (đã áp dụng config nào, đã đưa ra những key nào, server trả lời gì). Các thông báo thường gặp:</p> <ul> <li> <strong><code class="language-plaintext highlighter-rouge">Permission denied (publickey)</code></strong>: server không chấp nhận key nào được đưa ra. Hãy kiểm tra public key đã có trong <code class="language-plaintext highlighter-rouge">authorized_keys</code> của server chưa, quyền truy cập có đúng như trên không, và trong output của <code class="language-plaintext highlighter-rouge">ssh -v</code> thì file key nào thực sự đã được đưa ra.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: UNPROTECTED PRIVATE KEY FILE!</code></strong>: private key của bạn đang để người khác đọc được; ssh từ chối dùng nó. Sửa bằng <code class="language-plaintext highlighter-rouge">chmod 600 ~/.ssh/id_ed25519</code>.</li> <li> <strong><code class="language-plaintext highlighter-rouge">WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></strong>: host key của server khác với key đã lưu trong <code class="language-plaintext highlighter-rouge">known_hosts</code>. Thường là do máy vừa được cài lại; hiếm hơn, có ai đó đang chặn bắt kết nối. Hãy nhờ quản trị viên xác nhận, rồi xóa mục cũ bằng <code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code> (hoặc địa chỉ IP) và kết nối lại. Đừng xóa nguyên cả file <code class="language-plaintext highlighter-rouge">known_hosts</code>.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Too many authentication failures</code></strong>: agent đã đưa ra quá nhiều key và server dừng lại khi chạm giới hạn. Thêm <code class="language-plaintext highlighter-rouge">IdentitiesOnly yes</code> vào khối config của máy đó để chỉ thử đúng <code class="language-plaintext highlighter-rouge">IdentityFile</code> đã ghi.</li> <li> <strong><code class="language-plaintext highlighter-rouge">Connection timed out</code></strong> so với <strong><code class="language-plaintext highlighter-rouge">Connection refused</code></strong>: timeout nghĩa là không có gì trả lời cả (sai địa chỉ, bị tường lửa chặn, hoặc bạn cần đi qua gateway hay VPN); refused nghĩa là máy có trả lời nhưng không có gì lắng nghe ở cổng đó (sshd không chạy, hoặc dùng cổng khác).</li> </ul> <h2 id="cheat-sheet"><span class="nb-sec-num">4.1.8</span> Tóm tắt nhanh</h2> <p>Các lệnh dưới đây bao gần hết công việc SSH hằng ngày; tên máy lấy theo file config ở trên.</p> <table> <thead> <tr> <th>lệnh</th> <th>tác dụng</th> </tr> </thead> <tbody> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -t ed25519</code></td> <td>tạo cặp key (nhớ đặt passphrase)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-copy-id gpu01</code></td> <td>cài public key của bạn lên server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-add ~/.ssh/id_ed25519</code></td> <td>mở khóa key trong agent, mỗi phiên một lần</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01</code></td> <td>đăng nhập theo mục trong file config</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -J alice@gateway alice@10.0.0.5</code></td> <td>nhảy qua gateway mà không cần file config</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -v gpu01</code></td> <td>chế độ chi tiết: xem vì sao đăng nhập thất bại</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh -N -L 8888:localhost:8888 gpu01</code></td> <td>chỉ mở đường hầm: cổng 8888 ở máy xa tới cổng 8888 trên laptop</td> </tr> <tr> <td>Enter rồi <code class="language-plaintext highlighter-rouge">~.</code> </td> <td>tắt một phiên bị đơ từ phía client</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">scp file gpu01:~/dir/</code></td> <td>chép một file lên server</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP src/ gpu01:~/dst/</code></td> <td>chép một thư mục, chép tiếp được khi bị ngắt và chỉ gửi phần thay đổi</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">rsync -avP --dry-run ...</code></td> <td>xem trước rsync sẽ thay đổi những gì</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">sshfs gpu01:/path ~/mnt/gpu01</code></td> <td>mount một thư mục ở máy xa vào máy mình</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">fusermount -u ~/mnt/gpu01</code></td> <td>unmount thư mục đó (Linux)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh-keygen -R gpu01</code></td> <td>quên host key đã thay đổi (sau khi đã xác nhận)</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">chmod 700 ~/.ssh</code></td> <td>sửa quyền thư mục theo yêu cầu của sshd</td> </tr> <tr> <td><code class="language-plaintext highlighter-rouge">ssh gpu01 nvidia-smi</code></td> <td>chạy một lệnh trên máy xa rồi quay về</td> </tr> </tbody> </table> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://missing.csail.mit.edu/" rel="external nofollow noopener" target="_blank">The Missing Semester of Your CS Education</a>: bài giảng “Command-line Environment” nói về SSH key, file config, chuyển tiếp cổng và chép file, có kèm bài tập.</li> <li> <a href="https://www.openssh.com/manual.html" rel="external nofollow noopener" target="_blank">OpenSSH manual pages</a>: tài liệu tra cứu cho <code class="language-plaintext highlighter-rouge">ssh</code>, <code class="language-plaintext highlighter-rouge">ssh_config</code> (mọi tùy chọn config ở trên), <code class="language-plaintext highlighter-rouge">ssh-keygen</code> và <code class="language-plaintext highlighter-rouge">sshd</code>. Trên máy: <code class="language-plaintext highlighter-rouge">man ssh_config</code>.</li> <li> <a href="https://code.visualstudio.com/docs/remote/ssh" rel="external nofollow noopener" target="_blank">VS Code: Remote Development using SSH</a>: cách thiết lập và xử lý sự cố cho Remote-SSH.</li> <li> <code class="language-plaintext highlighter-rouge">man rsync</code>: các phần nói về dấu gạch chéo ở cuối và về <code class="language-plaintext highlighter-rouge">--delete</code> đáng đọc qua một lần.</li> <li> <a href="https://linuxcommand.org/tlcl.php" rel="external nofollow noopener" target="_blank">The Linux Command Line (William Shotts)</a>: sách miễn phí; chương về mạng giới thiệu ssh, scp và sftp.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/research/tools/git-cli/">Git on the Command Line</a></li> <li><a href="/vi/notebooks/research/gpu-server/slurm/">Job Schedulers and Slurm</a></li> <li><a href="/vi/notebooks/research/gpu-server/monitoring-gpus/">Monitoring GPUs</a></li> <li><a href="/vi/notebooks/research/linux/shell-filesystem/">The Shell and the Filesystem</a></li> <li><a href="/vi/notebooks/research/gpu-server/tmux/">tmux and Long-Running Jobs</a></li> <li><a href="/vi/notebooks/research/linux/users-scripts/">Users, Permissions and Scripts</a></li> <li><a href="/vi/notebooks/research/tools/vim/">Vim</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/research/linux/users-scripts/"><span>← bài trước</span>Users, Permissions and Scripts</a> <a class="nb-next" href="/vi/notebooks/research/gpu-server/tmux/"><span>bài sau →</span>tmux and Long-Running Jobs</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -814,38 +814,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -854,88 +854,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -944,13 +944,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -959,18 +959,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -979,68 +979,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -1049,98 +1049,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1149,13 +1149,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1164,48 +1164,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1214,23 +1214,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1239,13 +1239,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1254,93 +1254,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1349,73 +1349,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1424,8 +1424,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1434,18 +1434,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";

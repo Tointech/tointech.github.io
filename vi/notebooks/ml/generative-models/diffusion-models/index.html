@@ -1,4 +1,4 @@
-<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Mô hình khuếch tán (Diffusion Models) · Sổ tay AI</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="Sổ tay AI"> <meta property="og:type" content="website"> <meta property="og:title" content="Mô hình khuếch tán (Diffusion Models) · Sổ tay AI"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/generative-models/diffusion-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Mô hình khuếch tán (Diffusion Models) · Sổ tay AI"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
+<!DOCTYPE html> <html lang="vi"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title>Diffusion Models · AI Notebook</title> <meta name="author" content="Anh-Thu Le"> <meta name="description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="keywords" content="Anh-Thu Le, Thu Le, PhD student, VinUniversity, VISHC, medical AI, computational pathology, vision-language models, reasoning, AI agents"> <meta property="og:site_name" content="AI Notebook"> <meta property="og:type" content="website"> <meta property="og:title" content="Diffusion Models · AI Notebook"> <meta property="og:url" content="https://tointech.github.io/vi/notebooks/ml/generative-models/diffusion-models/"> <meta property="og:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta property="og:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <meta property="og:locale" content="vi_VN"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Diffusion Models · AI Notebook"> <meta name="twitter:description" content="Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models. "> <meta name="twitter:image" content="https://tointech.github.io/assets/img/prof_pic.jpg"> <script type="application/ld+json">
     {
         "author":
         {
@@ -9,7 +9,7 @@
         "@type": "WebSite",
         "description": "Anh-Thu Le (Thu Le) is a Ph.D. student in Computer Science at the VinUni-Illinois Smart Health Center (VISHC), VinUniversity, working on medical AI, computational pathology, and vision-language models.
 ",
-        "headline": "Mô hình khuếch tán (Diffusion Models)",
+        "headline": "Diffusion Models",
         
         "sameAs": ["https://github.com/Tointech","https://scholar.google.com/citations?user=fvfSFboAAAAJ","https://www.linkedin.com/in/leanhthunk"],
         
@@ -22,7 +22,7 @@
   }
 </style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8F%94%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://tointech.github.io/vi/notebooks/ml/generative-models/diffusion-models/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/generative-models/diffusion-models/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/generative-models/diffusion-models/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Sổ tay</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">trang chủ</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">toán học</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">học máy</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">hệ thống</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">thực hành</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/generative-models/diffusion-models/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">sổ tay</a> / <a href="/vi/notebooks/#ml">Học máy</a> / <a href="/vi/notebooks/#ml/generative-models">Mô hình sinh</a> </span> <span class="nb-book-num" title="Số mục trong sổ tay">§ II.7.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Mô hình khuếch tán (Diffusion Models)</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/generative-models/diffusion-models/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/generative-models/diffusion-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#deep-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.1</span><a href="#generating-by-denoising">Sinh dữ liệu bằng cách khử nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.2</span><a href="#the-forward-process-adding-noise">Quá trình thuận: thêm nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.2.1</span><a href="#jumping-to-any-step-in-closed-form">Nhảy thẳng tới bước bất kỳ bằng công thức tường minh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.3</span><a href="#the-reverse-process-learning-to-denoise">Quá trình ngược: học cách khử nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4</span><a href="#why-the-loss-is-just-noise-prediction">Vì sao loss chỉ là đoán nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4.1</span><a href="#a-vae-with-many-latent-layers">Một VAE với rất nhiều lớp biến ẩn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4.2</span><a href="#from-means-to-noise">Từ kỳ vọng sang nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5</span><a href="#sampling">Lấy mẫu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5.1</span><a href="#ancestral-sampling-ddpm">Ancestral sampling (DDPM)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5.2</span><a href="#ddim-fewer-deterministic-steps">DDIM: ít bước hơn, tất định</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.6</span><a href="#the-score-function-view">Góc nhìn hàm score</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.7</span><a href="#conditioning-and-classifier-free-guidance">Điều kiện hóa và classifier-free guidance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.8</span><a href="#architecture-and-latent-diffusion">Kiến trúc và latent diffusion</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Mô hình khuếch tán (diffusion model) sinh ảnh, âm thanh và video bằng cách học cách gỡ bỏ nhiễu: bắt đầu từ nhiễu Gauss thuần túy rồi khử nhiễu từng bước cho đến khi hiện ra một mẫu. Mô hình được huấn luyện bằng một loss hồi quy đơn giản và ổn định (đoán phần nhiễu đã được thêm vào), không phải chơi trò đối kháng như <a class="wikilink" href="/vi/notebooks/ml/generative-models/gans/">GAN</a> và không bị nhòe như <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a>. Đây là nền tảng của Stable Diffusion, DALL·E 3, Imagen và phần lớn các mô hình video hiện nay.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Mạng nơ-ron</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/gans/">Mạng đối nghịch tạo sinh (GAN)</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a> · <a class="wikilink" href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy gradient</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></p> <h2 id="generating-by-denoising"><span class="nb-sec-num">7.3.1</span> Sinh dữ liệu bằng cách khử nhiễu</h2> <p>Phá hỏng một bức ảnh thì rất dễ: thêm một chút nhiễu Gauss, rồi thêm chút nữa, và sau đủ nhiều bước thì bức ảnh chẳng còn lại gì ngoài một mẫu từ \(\mathcal{N}(0, I)\). Mỗi bước chỉ thay đổi bức ảnh một chút, nên mỗi bước cũng phải dễ <em>đảo ngược</em> một cách gần đúng: cho một ảnh hơi nhiễu, hãy đoán một ảnh sạch hơn một chút. <strong>Mô hình khuếch tán</strong> dùng một mạng nơ-ron để học đúng một bước đảo ngược nhỏ đó. Khi sinh dữ liệu, nó bắt đầu từ nhiễu thuần túy và áp dụng bước này hàng trăm lần.</p> <p>Ý tưởng này chia một bài toán khó (biến nhiễu thành ảnh chỉ trong một lần, như generator của GAN phải làm) thành nhiều bài toán dễ (gỡ bớt một ít nhiễu), mỗi bài toán được huấn luyện bằng hồi quy thông thường. Nó là hậu duệ trực tiếp của denoising autoencoder (<a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a>): mạng nơ-ron là một bộ khử nhiễu, được huấn luyện cùng lúc trên mọi mức nhiễu.</p> <h2 id="the-forward-process-adding-noise"><span class="nb-sec-num">7.3.2</span> Quá trình thuận: thêm nhiễu</h2> <p>Chọn trước số bước \(T\) (DDPM, mô hình năm 2020 của Ho, Jain và Abbeel đã đưa cách tiếp cận này vào thực tế, dùng \(T = 1000\)) và một <strong>lịch nhiễu (noise schedule)</strong> \(\beta_1, \dots, \beta_T\) gồm các phương sai nhỏ. Bắt đầu từ một điểm dữ liệu \(x_0\), mỗi bước là</p> \[q(x_t \mid x_{t-1}) = \mathcal{N}\big( \sqrt{1 - \beta_t} \, x_{t-1}, \; \beta_t I \big), \qquad \text{i.e.} \qquad x_t = \sqrt{1 - \beta_t} \, x_{t-1} + \sqrt{\beta_t} \, \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, I) .\] <p><strong>Vì sao phải co lại theo hệ số \(\sqrt{1 - \beta_t}\)?</strong> Để giữ phương sai không đổi. Nếu \(x_{t-1}\) có phương sai bằng 1 trên mỗi tọa độ thì</p> \[\mathrm{Var}(x_t) = (1 - \beta_t) \cdot 1 + \beta_t = 1 .\] <p>Nếu không có hệ số co, phương sai sẽ tăng lên sau mỗi bước. Có hệ số co, tín hiệu mờ dần trong khi tổng độ lớn vẫn giữ nguyên, và điểm cuối đúng là một phân phối <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian</a> chuẩn.</p> <h3 id="jumping-to-any-step-in-closed-form"><span class="nb-sec-num">7.3.2.1</span> Nhảy thẳng tới bước bất kỳ bằng công thức tường minh</h3> <p>Khi huấn luyện, ta cần các mẫu nhiễu \(x_t\) tại những \(t\) ngẫu nhiên, và nếu lần nào cũng mô phỏng \(t\) bước thì sẽ rất chậm. May mắn là các bước có thể gộp lại với nhau. Đặt \(\alpha_t = 1 - \beta_t\) và thực hiện hai bước:</p> \[x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t\] \[= \sqrt{\alpha_t} \big( \sqrt{\alpha_{t-1}} \, x_{t-2} + \sqrt{1 - \alpha_{t-1}} \, \epsilon_{t-1} \big) + \sqrt{1 - \alpha_t} \, \epsilon_t\] \[= \sqrt{\alpha_t \alpha_{t-1}} \, x_{t-2} + \Big( \sqrt{\alpha_t (1 - \alpha_{t-1})} \, \epsilon_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t \Big) .\] <p>Phần trong ngoặc là tổng của hai biến Gauss độc lập có kỳ vọng 0, nên nó cũng là Gauss, với phương sai \(\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}\). Quy nạp tiếp, với \(\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s\), ta được</p> \[x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .\] <p>Như vậy \(x_t\) là một tổ hợp có trọng số của dữ liệu sạch và một vector nhiễu mới, với tổng bình phương các trọng số bằng 1. Chỉ một con số \(\bar{\alpha}_t\) cho biết tỉ lệ phương sai tín hiệu còn lại. Với lịch tuyến tính của DDPM (\(\beta_t\) đi từ \(10^{-4}\) đến \(0.02\)), \(\bar{\alpha}_t\) xấp xỉ \(0.90\) tại \(t = 100\), \(0.52\) tại \(t = 250\), \(0.079\) tại \(t = 500\) và \(4 \times 10^{-5}\) tại \(t = 1000\): đến cuối, hệ số của tín hiệu \(\sqrt{\bar{\alpha}_T} \approx 0.006\) là không đáng kể.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="diffusion" data-config='{"schedule":"linear","t":200}'></div> <figcaption>Thử xem: quá trình thuận trên tập dữ liệu hai nửa vầng trăng (two moons) 2 chiều, mỗi điểm được dời tới √ᾱ_t·x₀ + √(1−ᾱ_t)·ε. Kéo t từ 0 đến 1000, hai vầng trăng tan dần thành một phân phối Gauss chuẩn. Với lịch tuyến tính, hình dạng gần như biến mất ở t ≈ 500 (ᾱ ≈ 0.08); chuyển sang lịch cosine (ᾱ ≈ 0.49 tại t = 500) thì tín hiệu bị xóa đều hơn qua các bước.</figcaption> </figure> <p><strong>Lịch cosine</strong> (Nichol và Dhariwal, 2021) định nghĩa trực tiếp \(\bar{\alpha}_t\) là bình phương của cosine theo \(t/T\) (cộng thêm một độ lệch nhỏ), nên nó giảm chậm ở cả hai đầu. Lịch tuyến tính lãng phí nhiều bước cuối cho những ảnh vốn đã là nhiễu thuần túy; lịch cosine dùng các bước đó hữu ích hơn, điều này quan trọng nhất với ảnh kích thước nhỏ.</p> <h2 id="the-reverse-process-learning-to-denoise"><span class="nb-sec-num">7.3.3</span> Quá trình ngược: học cách khử nhiễu</h2> <p>Để sinh dữ liệu, ta cần các bước ngược \(q(x_{t-1} \mid x_t)\). Các bước này phụ thuộc vào toàn bộ phân phối dữ liệu (những ảnh nào có thể đã tạo ra ảnh nhiễu này?) và không tính được. Có hai sự thật giúp ta vẫn học được chúng.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-ddpm-chain.png" alt="Một chuỗi các nút từ x_T bên trái qua x_t và x_{t-1} đến x_0 bên phải, nối bằng các mũi tên hướng sang phải. Mũi tên từ x_t đến x_{t-1} ghi p_theta(x_{t-1} khi biết x_t); một mũi tên nét đứt quay ngược từ x_{t-1} về x_t ghi q(x_t khi biết x_{t-1}). Các ảnh nhỏ dưới x_T, x_{t-1} và x_0 lần lượt là nhiễu thuần túy, một khuôn mặt bị nhiễu và một ảnh chụp khuôn mặt rõ nét." width="680" loading="lazy"> <figcaption>Hình 1. Khuếch tán như một chuỗi biến ẩn, từ nhiễu thuần túy x_T (trái) đến dữ liệu x_0 (phải). Bước thuận q(x_t | x_{t−1}) (nét đứt) thêm một chút nhiễu và là cố định; việc sinh dữ liệu chạy bước ngược đã học p_θ(x_{t−1} | x_t) (nét liền) từ nhiễu ra ảnh. Các ảnh nhỏ cho thấy cùng một ảnh tại ba điểm của chuỗi. <span class="nb-credit">Nguồn: Ho, Jain và Abbeel (2020), <a href="https://arxiv.org/abs/2006.11239" rel="external nofollow noopener" target="_blank">Denoising Diffusion Probabilistic Models</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Bước nhỏ thì bước ngược gần như Gauss.</strong> Khi \(\beta_t\) nhỏ, bước ngược gần với một phân phối Gauss, nên mô hình có thể có dạng</p> \[p_\theta(x_{t-1} \mid x_t) = \mathcal{N}\big( \mu_\theta(x_t, t), \; \sigma_t^2 I \big) ,\] <p>trong đó một mạng nơ-ron tính kỳ vọng, còn phương sai \(\sigma_t^2\) là cố định (DDPM dùng \(\sigma_t^2 = \beta_t\)).</p> <p><strong>Nếu biết \(x_0\) thì bước ngược được biết chính xác.</strong> Nếu ta điều kiện hóa thêm trên ảnh sạch, áp dụng quy tắc Bayes cho các phân phối Gauss (<a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Định lý Bayes</a>, <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a>) cho ra một phân phối Gauss</p> \[q(x_{t-1} \mid x_t, x_0) = \mathcal{N}\big( \tilde{\mu}_t(x_t, x_0), \; \tilde{\beta}_t I \big), \qquad \tilde{\mu}_t = \frac{\sqrt{\bar{\alpha}_{t-1}} \, \beta_t}{1 - \bar{\alpha}_t} \, x_0 + \frac{\sqrt{\alpha_t} \, (1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t} \, x_t ,\] <p>với \(\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)\). Kỳ vọng hậu nghiệm (posterior mean) là trung bình có trọng số giữa nơi ta xuất phát (\(x_0\)) và nơi ta đang đứng (\(x_t\)). Trong lúc huấn luyện ta <em>có</em> \(x_0\), nên công thức này cho ta mục tiêu chính xác.</p> <h2 id="why-the-loss-is-just-noise-prediction"><span class="nb-sec-num">7.3.4</span> Vì sao loss chỉ là đoán nhiễu</h2> <h3 id="a-vae-with-many-latent-layers"><span class="nb-sec-num">7.3.4.1</span> Một VAE với rất nhiều lớp biến ẩn</h3> <p>Mô hình khuếch tán là một mô hình biến ẩn với các biến ẩn (latent) \(x_1, \dots, x_T\), giống một <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> phân tầng, chỉ khác là “encoder” \(q\) được cố định (nó chỉ thêm nhiễu) và chỉ có decoder \(p_\theta\) được học. Cùng lập luận bất đẳng thức Jensen như trong <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a> cho ta một ELBO, và sau khi nhóm lại các số hạng, nó trở thành tổng của một KL cho mỗi bước:</p> \[-\log p_\theta(x_0) \le \sum_{t=2}^{T} \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) \Big] + \text{(terms for } t = 1 \text{ and } t = T) .\] <p>Số hạng \(t = T\) so sánh \(q(x_T \mid x_0)\) với \(\mathcal{N}(0, I)\) và không chứa tham số nào; số hạng \(t = 1\) là một số hạng tái tạo nhỏ. Mỗi số hạng ở giữa là KL giữa hai phân phối Gauss <strong>có phương sai cố định</strong>, và nó rút gọn thành bình phương khoảng cách giữa hai kỳ vọng:</p> \[\mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .\] <p>Vậy mỗi bước là một bài toán hồi quy: đoán kỳ vọng hậu nghiệm.</p> <h3 id="from-means-to-noise"><span class="nb-sec-num">7.3.4.2</span> Từ kỳ vọng sang nhiễu</h3> <p>Viết lại mục tiêu theo nhiễu. Từ công thức tường minh, \(x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}\). Thay vào \(\tilde{\mu}_t\) và rút gọn (các hệ số của \(x_t\) gộp lại nhờ \(\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}\)):</p> \[\tilde{\mu}_t = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon \right) .\] <p>Mạng nơ-ron nhìn thấy \(x_t\), nên ẩn số duy nhất trong mục tiêu này là \(\epsilon\). Ta chọn cùng dạng đó cho mô hình, với một mạng \(\epsilon_\theta\) đoán nhiễu:</p> \[\mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .\] <p>Khi đó hiệu hai kỳ vọng tỉ lệ với \(\epsilon - \epsilon_\theta\), và mỗi số hạng KL trở thành sai số đoán nhiễu có trọng số. Ho và cộng sự nhận thấy rằng <strong>bỏ đi các trọng số</strong> cho chất lượng mẫu tốt hơn, và từ đó có loss đơn giản nổi tiếng:</p> \[L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .\] <p><strong>Một bước huấn luyện:</strong> lấy một điểm dữ liệu \(x_0\); rút \(t\) đều từ \(\{1, \dots, T\}\) và \(\epsilon \sim \mathcal{N}(0, I)\); tạo \(x_t\) chỉ bằng một dòng; bảo mạng đoán \(\epsilon\) từ \((x_t, t)\); cập nhật một bước gradient trên sai số bình phương. Không có đối thủ, không có chuỗi lấy mẫu lúc huấn luyện, không có phân phối hậu nghiệm nào cần xấp xỉ. Sự đơn giản đó, cùng với độ ổn định mà nó mang lại, là một phần lớn lý do khiến khuếch tán chiến thắng.</p> <p>Đoán \(\epsilon\) chỉ là một trong vài mục tiêu tương đương: đoán \(x_0\) hoặc “vận tốc” \(v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0\) cũng mang cùng thông tin (khi đã biết \(x_t\), biết một đại lượng là suy ra được các đại lượng còn lại). Tuy nhiên, lựa chọn này thay đổi cách sai số được đánh trọng số qua các mức nhiễu, và các mô hình khác nhau dùng các mục tiêu khác nhau.</p> <h2 id="sampling"><span class="nb-sec-num">7.3.5</span> Lấy mẫu</h2> <h3 id="ancestral-sampling-ddpm"><span class="nb-sec-num">7.3.5.1</span> Ancestral sampling (DDPM)</h3> <p>Bắt đầu từ \(x_T \sim \mathcal{N}(0, I)\) và với \(t = T, \dots, 1\), rút mẫu từ bước ngược đã học:</p> \[x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) + \sigma_t z, \qquad z \sim \mathcal{N}(0, I)\] <p>(ở bước cuối thì không thêm nhiễu). Mỗi bước gỡ đi một ít phần nhiễu đã đoán và bơm vào một lượng nhiễu mới nhỏ hơn. Vấn đề nằm ở chi phí: 1,000 lần chạy mạng cho mỗi mẫu, so với chỉ một lần ở GAN.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Bên trái, một bản đồ nhiệt mật độ theo giá trị từ −3 đến 3 (trục ngang) và theo bước từ z_100 ở dưới cùng đến x ở trên cùng, với vài đường sáng gấp khúc đi từ dưới lên trên và ba điểm được đánh dấu z*_20, z*_10 và z*_3 trên một đường. Bên phải, ba biểu đồ tại các bước 3, 10 và 20, mỗi biểu đồ có một đường cong hẹp màu cam và một đường cong hẹp màu lục lam gần như trùng nhau gần điểm được đánh dấu, phía trên các đường cong biên rộng và thấp." width="640" loading="lazy"> <figcaption>Hình 2. Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100. (a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học. (b) Tại ba điểm z_t* trên một đường, phân phối ngược đã học Pr(z_{t−1} | z_t*) (cam) gần như trùng với phân phối thật q(z_{t−1} | z_t*) (lục lam), và cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t. <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption> </figure> <h3 id="ddim-fewer-deterministic-steps"><span class="nb-sec-num">7.3.5.2</span> DDIM: ít bước hơn, tất định</h3> <p>DDIM (Song, Meng và Ermon, 2020) nhận xét rằng loss huấn luyện chỉ liên quan đến các phân phối biên \(q(x_t \mid x_0)\), chứ không liên quan đến chuỗi từng bước, nên những quá trình ngược khác có cùng phân phối biên vẫn dùng được cùng một mạng đã huấn luyện. Phiên bản tất định của nó, tại mỗi bước:</p> <ol> <li>ước lượng ảnh sạch từ nhiễu đã đoán, \(\hat{x}_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon_\theta \big) / \sqrt{\bar{\alpha}_t}\);</li> <li>nhảy về một bước sớm hơn \(s &lt; t\) bằng cách thêm nhiễu trở lại vào ước lượng đó với <em>chính</em> phần nhiễu đã đoán, \(x_s = \sqrt{\bar{\alpha}_s} \, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_s} \, \epsilon_\theta\).</li> </ol> <p>Vì \(s\) có thể nhỏ hơn \(t\) rất nhiều, chỉ 20 đến 50 bước thường đã cho mẫu tốt. Và vì không thêm nhiễu mới, ánh xạ từ \(x_T\) đến ảnh là tất định: cùng một nhiễu xuất phát cho cùng một ảnh, và các nhiễu gần nhau cho các ảnh giống nhau.</p> <h2 id="the-score-function-view"><span class="nb-sec-num">7.3.6</span> Góc nhìn hàm score</h2> <p>Có một cách thứ hai để hiểu \(\epsilon_\theta\) học được gì. <strong>Score</strong> của một mật độ là gradient của log mật độ đó, \(\nabla_x \log p(x)\): một trường vector chỉ về phía những vùng có xác suất cao hơn. Với phân phối thêm nhiễu,</p> \[\nabla_{x_t} \log q(x_t \mid x_0) = -\frac{x_t - \sqrt{\bar{\alpha}_t} \, x_0}{1 - \bar{\alpha}_t} = -\frac{\epsilon}{\sqrt{1 - \bar{\alpha}_t}} .\] <p>Vậy phần nhiễu, sau khi đổi tỉ lệ, <em>chính là</em> một score: nó chỉ từ ảnh sạch tới ảnh nhiễu, và chiều ngược lại của nó chỉ đường quay về. Lấy trung bình trên mọi \(x_0\) có thể đã tạo ra \(x_t\) (đó chính là việc một bài toán hồi quy sai số bình phương làm), mạng đã huấn luyện ước lượng score của toàn bộ phân phối dữ liệu nhiễu:</p> \[\epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .\] <p>Đây là <strong>denoising score matching</strong>, và nó nối mô hình khuếch tán với các mô hình dựa trên score (Song và Ermon): lấy mẫu nghĩa là đi theo score lên dốc từ nhiễu, có thêm một chút nhiễu (động lực học Langevin), trong khi mức nhiễu được hạ dần. Trong giới hạn thời gian liên tục, quá trình thuận trở thành một phương trình vi phân ngẫu nhiên (SDE), và tồn tại một ODE tất định có cùng các phân phối biên (ODE “probability flow”) mà DDIM là một cách rời rạc hóa của nó. Nhiều mô hình mới hơn (kể cả <strong>flow matching</strong> và rectified flow) huấn luyện mạng để đoán trực tiếp vận tốc của một ODE như vậy; công thức huấn luyện vẫn là bài toán hồi quy trên các mẫu nhiễu như cũ.</p> <h2 id="conditioning-and-classifier-free-guidance"><span class="nb-sec-num">7.3.7</span> Điều kiện hóa và classifier-free guidance</h2> <p>Để sinh ảnh từ một prompt văn bản \(c\), ta đưa prompt cho mạng như một đầu vào phụ, \(\epsilon_\theta(x_t, t, c)\). Một text encoder biến prompt thành một dãy vector token, và bộ khử nhiễu đọc chúng qua cross-<a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">attention</a> (đặc trưng ảnh là query, token văn bản là key và value). Các phiên bản đầu của Stable Diffusion dùng text encoder của <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>; Imagen dùng một mô hình ngôn ngữ lớn đã pretraining (T5).</p> <p>Chỉ điều kiện hóa thôi thì mẫu sinh ra chỉ bám prompt một cách lỏng lẻo. <strong>Classifier-free guidance</strong> (Ho và Salimans) huấn luyện một mạng duy nhất cả khi có và khi không có điều kiện (thay \(c\) bằng một prompt rỗng \(\varnothing\) cho một tỉ lệ ngẫu nhiên các mẫu huấn luyện, ví dụ 10%), rồi lúc lấy mẫu thì ngoại suy ra xa khỏi dự đoán không điều kiện:</p> \[\hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .\] <p>Với \(w = 1\), đây là lấy mẫu có điều kiện thông thường; \(w &gt; 1\) đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán. Theo ngôn ngữ score, hiệu này bằng \(\nabla \log p(c \mid x_t)\) nhân một hằng số (theo <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Định lý Bayes</a>, \(\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}\)), nên guidance làm mẫu sinh ra dồn về những ảnh khớp mạnh với prompt, đổi độ đa dạng lấy độ trung thành. Hệ số thường dùng cho sinh ảnh từ văn bản lớn hơn 1 khá nhiều (mặc định của Stable Diffusion là 7.5); cách này làm chi phí mỗi bước tăng gấp đôi, vì cần cả hai dự đoán.</p> <h2 id="architecture-and-latent-diffusion"><span class="nb-sec-num">7.3.8</span> Kiến trúc và latent diffusion</h2> <p>Bộ khử nhiễu phải ánh xạ một ảnh thành một ảnh cùng kích thước, nên lựa chọn kinh điển là <strong>U-Net</strong> (<a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a>): một encoder–decoder tích chập có skip connection giữa các tầng cùng độ phân giải, các <a class="wikilink" href="/vi/notebooks/ml/deep-learning/residual-connections/">khối residual</a>, self-attention ở độ phân giải thấp, và bước thời gian \(t\) được đưa vào dưới dạng một embedding (hình sin, như trong <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a>) điều chỉnh mọi khối. Các mô hình mới hơn thay U-Net bằng một Transformer chạy trên các mảnh ảnh (patch), gọi là Diffusion Transformer (DiT), và nó mở rộng quy mô giống một <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a>.</p> <p>Chạy hàng trăm bước trên ảnh ở độ phân giải đầy đủ rất tốn kém. <strong>Latent diffusion</strong> (nền tảng của Stable Diffusion) trước hết huấn luyện một autoencoder nén ảnh 512×512×3 thành một latent 64×64×4, ít hơn 48 lần số con số (<a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a>), rồi chạy toàn bộ quá trình khuếch tán trong không gian latent đó; decoder chỉ biến latent cuối cùng thành điểm ảnh một lần. Autoencoder loại bỏ những chi tiết mắt người không nhận ra, còn mô hình khuếch tán dồn năng lực vào nội dung và bố cục.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-latent-diffusion.png" alt="Sơ đồ kiến trúc gồm ba vùng. Không gian điểm ảnh (đỏ): một encoder E ánh xạ x thành latent z, và một decoder D ánh xạ latent trở lại thành x-ngã. Không gian latent (xanh lá): một quá trình khuếch tán đưa z tới z_T, và một U-Net khử nhiễu epsilon_theta với các khối cross-attention Q, K, V và các skip connection ánh xạ z_T thành z_{T-1}, lặp lại T−1 lần. Điều kiện (xám): bản đồ ngữ nghĩa, văn bản, biểu diễn hoặc ảnh đi qua một encoder tau_theta, đầu ra của nó đưa vào các khối cross-attention hoặc được nối vào đầu vào." width="600" loading="lazy"> <figcaption>Hình 3. Latent diffusion. Một encoder ℰ nén ảnh x thành latent z; quá trình thuận và U-Net khử nhiễu ε_θ làm việc hoàn toàn trên latent, và decoder 𝒟 chỉ biến latent cuối cùng thành điểm ảnh một lần. Các đầu vào điều kiện (văn bản, bản đồ ngữ nghĩa, ảnh) được mã hóa bởi τ_θ và đi vào U-Net qua cross-attention (các khối Q/KV) hoặc bằng cách nối vào đầu vào. <span class="nb-credit">Nguồn: Rombach et al. (2021), <a href="https://arxiv.org/abs/2112.10752" rel="external nofollow noopener" target="_blank">High-Resolution Image Synthesis with Latent Diffusion Models</a>, Fig. 3.</span></figcaption> </figure> <p>Mô hình khuếch tán cũng liên quan đến học tăng cường, chủ đề của chương tiếp theo. Chuỗi các bước khử nhiễu có thể được xem như một dãy hành động, nhờ đó một mô hình đã huấn luyện có thể được fine-tuning bằng <a class="wikilink" href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy gradient</a> để tối đa hóa một phần thưởng (điểm thẩm mỹ, mức khớp với prompt). Mô hình khuếch tán cũng được dùng trong robot học để mô hình hóa các phân phối hành động nhiều mode.</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/" rel="external nofollow noopener" target="_blank">Lilian Weng, “What are Diffusion Models?”</a>: quá trình thuận và ngược, cách suy ra loss, DDIM và guidance.</li> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models</a>: bài giảng và ghi chép về mô hình dựa trên score và mô hình khuếch tán.</li> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: chương về mô hình khuếch tán, suy ra từng bước kèm hình minh họa.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoder và VAE</a></li> <li><a href="/vi/notebooks/math/probability/random-variables/">Biến ngẫu nhiên và phân phối</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Kết nối tắt</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Lấy mẫu và Monte Carlo</a></li> <li><a href="/vi/notebooks/ml/architectures/positional-encoding/">Mã hóa vị trí</a></li> <li><a href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Mô hình hỗn hợp Gauss và thuật toán EM</a></li> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Mạng nơ-ron tích chập</a></li> <li><a href="/vi/notebooks/ml/generative-models/gans/">Mạng đối nghịch tạo sinh (GAN)</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Phân phối Gauss</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/generative-models/gans/"><span>← bài trước</span>Mạng đối nghịch tạo sinh (GAN)</a> <a class="nb-next" href="/vi/notebooks/ml/generative-models/flow-matching/"><span>bài sau →</span>Flow Matching</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
+  </script> <link rel="alternate" hreflang="vi" href="https://tointech.github.io/vi/notebooks/ml/generative-models/diffusion-models/"><link rel="alternate" hreflang="en" href="https://tointech.github.io/notebooks/ml/generative-models/diffusion-models/"></head> <body class="notebook-book fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title nbk-brand" href="/vi/notebooks/"> <svg class="nb-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path></svg> <span class="font-weight-bold">Notebook</span> </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/">home</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/math/math/">mathematics</a> </li> <li class="nav-item active"> <a class="nav-link" href="/vi/notebooks/ml/machine-learning/">machine learning</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/systems/ai-systems/">systems</a> </li> <li class="nav-item "> <a class="nav-link" href="/vi/notebooks/research/research-practice/">practice</a> </li> <li class="nav-item nb-lang-switch"> <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ"> <a class="nb-lang-opt" href="/notebooks/ml/generative-models/diffusion-models/" hreflang="en" lang="en" title="Read in English" data-lang-switch>EN</a> <span class="nb-lang-opt active" aria-current="true">VI</span> </span> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> </header> <div class="container mt-5" role="main"> <div class="post notebook-note"> <nav class="nb-crumbs"> <span> <a href="/vi/notebooks/">notebook</a> / <a href="/vi/notebooks/#ml">Machine Learning</a> / <a href="/vi/notebooks/#ml/generative-models">Generative models</a> </span> <span class="nb-book-num" title="Số mục trong notebook">§ II.7.3</span> </nav> <header class="post-header"> <div class="nb-title-row"> <h1 class="post-title">Diffusion Models</h1> <button type="button" class="nb-review" data-review-toggle="/vi/notebooks/ml/generative-models/diffusion-models/" aria-pressed="false" title="cây: bạn đã đọc (lưu trong trình duyệt này)"> <span class="nb-review-box" aria-hidden="true"></span> <span class="nb-review-label">Đánh dấu đã đọc</span> </button> </div> <p class="nb-meta"> <span title="lá: đã viết" data-review-url="/vi/notebooks/ml/generative-models/diffusion-models/"><span class="nb-toc-status">🍃</span> <span class="nb-status-name">lá</span></span> · cập nhật 06/12/2026 <span class="nb-tag">#generative-models</span><span class="nb-tag">#deep-learning</span> </p> </header> <nav class="nb-toc nb-page-toc" aria-label="Mục lục của bài"><h2>Mục lục</h2><ol class="nb-toc-list"><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.1</span><a href="#generating-by-denoising">Sinh dữ liệu bằng cách khử nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.2</span><a href="#the-forward-process-adding-noise">Quá trình thuận: thêm nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.2.1</span><a href="#jumping-to-any-step-in-closed-form">Nhảy thẳng tới bước bất kỳ bằng công thức tường minh</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.3</span><a href="#the-reverse-process-learning-to-denoise">Quá trình ngược: học cách khử nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4</span><a href="#why-the-loss-is-just-noise-prediction">Vì sao loss chỉ là đoán nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4.1</span><a href="#a-vae-with-many-latent-layers">Một VAE với rất nhiều lớp biến ẩn</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.4.2</span><a href="#from-means-to-noise">Từ kỳ vọng sang nhiễu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5</span><a href="#sampling">Lấy mẫu</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5.1</span><a href="#ancestral-sampling-ddpm">Ancestral sampling (DDPM)</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l3"><div class="nb-toc-row"><span class="nb-toc-num">7.3.5.2</span><a href="#ddim-fewer-deterministic-steps">DDIM: ít bước hơn, tất định</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.6</span><a href="#the-score-function-view">Góc nhìn hàm score</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.7</span><a href="#conditioning-and-classifier-free-guidance">Điều kiện hóa và classifier-free guidance</a><span class="nb-toc-dots"></span></div></li><li class="nb-toc-l2"><div class="nb-toc-row"><span class="nb-toc-num">7.3.8</span><a href="#architecture-and-latent-diffusion">Kiến trúc và latent diffusion</a><span class="nb-toc-dots"></span></div></li></ol></nav> <article class="post-content"> <blockquote> <p><strong>Vì sao quan trọng?</strong> Diffusion model (mô hình khuếch tán) sinh ảnh, âm thanh và video bằng cách học cách gỡ bỏ nhiễu: bắt đầu từ nhiễu Gauss thuần túy rồi khử nhiễu từng bước cho đến khi hiện ra một mẫu. Mô hình được huấn luyện bằng một loss hồi quy đơn giản và ổn định (đoán phần nhiễu đã được thêm vào), không phải chơi trò đối kháng như <a class="wikilink" href="/vi/notebooks/ml/generative-models/gans/">GAN</a> và không bị nhòe như <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a>. Đây là nền tảng của Stable Diffusion, DALL·E 3, Imagen và phần lớn các mô hình video hiện nay.</p> </blockquote> <p class="nb-path"><strong>Cần biết trước:</strong> <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a> · <a class="wikilink" href="/vi/notebooks/ml/deep-learning/neural-networks/">Neural Networks</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> · <a class="wikilink" href="/vi/notebooks/ml/generative-models/gans/">Generative Adversarial Networks</a><br><strong>Đọc tiếp:</strong> <a class="wikilink" href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a> · <a class="wikilink" href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> · <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></p> <h2 id="generating-by-denoising"><span class="nb-sec-num">7.3.1</span> Sinh dữ liệu bằng cách khử nhiễu</h2> <p>Phá hỏng một bức ảnh thì rất dễ: thêm một chút nhiễu Gauss, rồi thêm chút nữa, và sau đủ nhiều bước thì bức ảnh chẳng còn lại gì ngoài một mẫu từ \(\mathcal{N}(0, I)\). Mỗi bước chỉ thay đổi bức ảnh một chút, nên mỗi bước cũng phải dễ <em>đảo ngược</em> một cách gần đúng: cho một ảnh hơi nhiễu, hãy đoán một ảnh sạch hơn một chút. <strong>Diffusion model</strong> dùng một mạng nơ-ron để học đúng một bước đảo ngược nhỏ đó. Khi sinh dữ liệu, nó bắt đầu từ nhiễu thuần túy và áp dụng bước này hàng trăm lần.</p> <p>Ý tưởng này chia một bài toán khó (biến nhiễu thành ảnh chỉ trong một lần, như generator của GAN phải làm) thành nhiều bài toán dễ (gỡ bớt một ít nhiễu), mỗi bài toán được huấn luyện bằng hồi quy thông thường. Nó là hậu duệ trực tiếp của denoising autoencoder (<a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>): mạng nơ-ron là một bộ khử nhiễu, được huấn luyện cùng lúc trên mọi mức nhiễu.</p> <h2 id="the-forward-process-adding-noise"><span class="nb-sec-num">7.3.2</span> Quá trình thuận: thêm nhiễu</h2> <p>Chọn trước số bước \(T\) (DDPM, mô hình năm 2020 của Ho, Jain và Abbeel đã đưa cách tiếp cận này vào thực tế, dùng \(T = 1000\)) và một <strong>lịch nhiễu (noise schedule)</strong> \(\beta_1, \dots, \beta_T\) gồm các phương sai nhỏ. Bắt đầu từ một điểm dữ liệu \(x_0\), mỗi bước là</p> \[q(x_t \mid x_{t-1}) = \mathcal{N}\big( \sqrt{1 - \beta_t} \, x_{t-1}, \; \beta_t I \big), \qquad \text{i.e.} \qquad x_t = \sqrt{1 - \beta_t} \, x_{t-1} + \sqrt{\beta_t} \, \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, I) .\] <p><strong>Vì sao phải co lại theo hệ số \(\sqrt{1 - \beta_t}\)?</strong> Để giữ phương sai không đổi. Nếu \(x_{t-1}\) có phương sai bằng 1 trên mỗi tọa độ thì</p> \[\mathrm{Var}(x_t) = (1 - \beta_t) \cdot 1 + \beta_t = 1 .\] <p>Nếu không có hệ số co, phương sai sẽ tăng lên sau mỗi bước. Có hệ số co, tín hiệu mờ dần trong khi tổng độ lớn vẫn giữ nguyên, và điểm cuối đúng là một phân phối <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian</a> chuẩn.</p> <h3 id="jumping-to-any-step-in-closed-form"><span class="nb-sec-num">7.3.2.1</span> Nhảy thẳng tới bước bất kỳ bằng công thức tường minh</h3> <p>Khi huấn luyện, ta cần các mẫu nhiễu \(x_t\) tại những \(t\) ngẫu nhiên, và nếu lần nào cũng mô phỏng \(t\) bước thì sẽ rất chậm. May mắn là các bước có thể gộp lại với nhau. Đặt \(\alpha_t = 1 - \beta_t\) và thực hiện hai bước:</p> \[x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t\] \[= \sqrt{\alpha_t} \big( \sqrt{\alpha_{t-1}} \, x_{t-2} + \sqrt{1 - \alpha_{t-1}} \, \epsilon_{t-1} \big) + \sqrt{1 - \alpha_t} \, \epsilon_t\] \[= \sqrt{\alpha_t \alpha_{t-1}} \, x_{t-2} + \Big( \sqrt{\alpha_t (1 - \alpha_{t-1})} \, \epsilon_{t-1} + \sqrt{1 - \alpha_t} \, \epsilon_t \Big) .\] <p>Phần trong ngoặc là tổng của hai biến Gauss độc lập có kỳ vọng 0, nên nó cũng là Gauss, với phương sai \(\alpha_t (1 - \alpha_{t-1}) + (1 - \alpha_t) = 1 - \alpha_t \alpha_{t-1}\). Quy nạp tiếp, với \(\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s\), ta được</p> \[x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .\] <p>Như vậy \(x_t\) là một tổ hợp có trọng số của dữ liệu sạch và một vector nhiễu mới, với tổng bình phương các trọng số bằng 1. Chỉ một con số \(\bar{\alpha}_t\) cho biết tỉ lệ phương sai tín hiệu còn lại. Với lịch tuyến tính của DDPM (\(\beta_t\) đi từ \(10^{-4}\) đến \(0.02\)), \(\bar{\alpha}_t\) xấp xỉ \(0.90\) tại \(t = 100\), \(0.52\) tại \(t = 250\), \(0.079\) tại \(t = 500\) và \(4 \times 10^{-5}\) tại \(t = 1000\): đến cuối, hệ số của tín hiệu \(\sqrt{\bar{\alpha}_T} \approx 0.006\) là không đáng kể.</p> <figure class="nb-fig"> <div class="nb-widget" data-widget="diffusion" data-config='{"schedule":"linear","t":200}'></div> <figcaption>Thử xem: quá trình thuận trên tập dữ liệu hai nửa vầng trăng (two moons) 2 chiều, mỗi điểm được dời tới √ᾱ_t·x₀ + √(1−ᾱ_t)·ε. Kéo t từ 0 đến 1000, hai vầng trăng tan dần thành một phân phối Gauss chuẩn. Với lịch tuyến tính, hình dạng gần như biến mất ở t ≈ 500 (ᾱ ≈ 0.08); chuyển sang lịch cosine (ᾱ ≈ 0.49 tại t = 500) thì tín hiệu bị xóa đều hơn qua các bước.</figcaption> </figure> <p><strong>Lịch cosine</strong> (Nichol và Dhariwal, 2021) định nghĩa trực tiếp \(\bar{\alpha}_t\) là bình phương của cosine theo \(t/T\) (cộng thêm một độ lệch nhỏ), nên nó giảm chậm ở cả hai đầu. Lịch tuyến tính lãng phí nhiều bước cuối cho những ảnh vốn đã là nhiễu thuần túy; lịch cosine dùng các bước đó hữu ích hơn, điều này quan trọng nhất với ảnh kích thước nhỏ.</p> <h2 id="the-reverse-process-learning-to-denoise"><span class="nb-sec-num">7.3.3</span> Quá trình ngược: học cách khử nhiễu</h2> <p>Để sinh dữ liệu, ta cần các bước ngược \(q(x_{t-1} \mid x_t)\). Các bước này phụ thuộc vào toàn bộ phân phối dữ liệu (những ảnh nào có thể đã tạo ra ảnh nhiễu này?) và không tính được. Có hai điều giúp ta vẫn học được chúng.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-ddpm-chain.png" alt="Một chuỗi các nút từ x_T bên trái qua x_t và x_{t-1} đến x_0 bên phải, nối bằng các mũi tên hướng sang phải. Mũi tên từ x_t đến x_{t-1} ghi p_theta(x_{t-1} khi biết x_t); một mũi tên nét đứt quay ngược từ x_{t-1} về x_t ghi q(x_t khi biết x_{t-1}). Các ảnh nhỏ dưới x_T, x_{t-1} và x_0 lần lượt là nhiễu thuần túy, một khuôn mặt bị nhiễu và một ảnh chụp khuôn mặt rõ nét." width="680" loading="lazy"> <figcaption>Hình 1. Diffusion như một chuỗi biến ẩn, từ nhiễu thuần túy x_T (trái) đến dữ liệu x_0 (phải). Bước thuận q(x_t | x_{t−1}) (nét đứt) thêm một chút nhiễu và là cố định; việc sinh dữ liệu chạy bước ngược đã học p_θ(x_{t−1} | x_t) (nét liền) từ nhiễu ra ảnh. Các ảnh nhỏ cho thấy cùng một ảnh tại ba điểm của chuỗi. <span class="nb-credit">Nguồn: Ho, Jain và Abbeel (2020), <a href="https://arxiv.org/abs/2006.11239" rel="external nofollow noopener" target="_blank">Denoising Diffusion Probabilistic Models</a>, Fig. 2.</span></figcaption> </figure> <p><strong>Bước nhỏ thì bước ngược gần như Gauss.</strong> Khi \(\beta_t\) nhỏ, bước ngược gần với một phân phối Gauss, nên mô hình có thể có dạng</p> \[p_\theta(x_{t-1} \mid x_t) = \mathcal{N}\big( \mu_\theta(x_t, t), \; \sigma_t^2 I \big) ,\] <p>trong đó một mạng nơ-ron tính kỳ vọng, còn phương sai \(\sigma_t^2\) là cố định (DDPM dùng \(\sigma_t^2 = \beta_t\)).</p> <p><strong>Nếu biết \(x_0\) thì bước ngược được biết chính xác.</strong> Nếu biết thêm ảnh sạch (lấy điều kiện theo nó), áp dụng quy tắc Bayes cho các phân phối Gauss (<a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>, <a class="wikilink" href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a>) cho ra một phân phối Gauss</p> \[q(x_{t-1} \mid x_t, x_0) = \mathcal{N}\big( \tilde{\mu}_t(x_t, x_0), \; \tilde{\beta}_t I \big), \qquad \tilde{\mu}_t = \frac{\sqrt{\bar{\alpha}_{t-1}} \, \beta_t}{1 - \bar{\alpha}_t} \, x_0 + \frac{\sqrt{\alpha_t} \, (1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t} \, x_t ,\] <p>với \(\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)\). Kỳ vọng hậu nghiệm (posterior mean) là trung bình có trọng số giữa nơi ta xuất phát (\(x_0\)) và nơi ta đang đứng (\(x_t\)). Trong lúc huấn luyện ta <em>có</em> \(x_0\), nên công thức này cho ta mục tiêu chính xác.</p> <h2 id="why-the-loss-is-just-noise-prediction"><span class="nb-sec-num">7.3.4</span> Vì sao loss chỉ là đoán nhiễu</h2> <h3 id="a-vae-with-many-latent-layers"><span class="nb-sec-num">7.3.4.1</span> Một VAE với rất nhiều lớp biến ẩn</h3> <p>Diffusion model là một mô hình biến ẩn với các biến ẩn (latent) \(x_1, \dots, x_T\), giống một <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">VAE</a> phân tầng, chỉ khác là “encoder” \(q\) được cố định (nó chỉ thêm nhiễu) và chỉ có decoder \(p_\theta\) được học. Cùng lập luận bất đẳng thức Jensen như trong <a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a> cho ta một ELBO, và sau khi nhóm lại các số hạng, nó trở thành tổng của một KL cho mỗi bước:</p> \[-\log p_\theta(x_0) \le \sum_{t=2}^{T} \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) \Big] + \text{(terms for } t = 1 \text{ and } t = T) .\] <p>Số hạng \(t = T\) so sánh \(q(x_T \mid x_0)\) với \(\mathcal{N}(0, I)\) và không chứa tham số nào; số hạng \(t = 1\) là một số hạng tái tạo nhỏ. Mỗi số hạng ở giữa là KL giữa hai phân phối Gauss <strong>có phương sai cố định</strong>, và nó rút gọn thành bình phương khoảng cách giữa hai kỳ vọng:</p> \[\mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .\] <p>Vậy mỗi bước là một bài toán hồi quy: đoán kỳ vọng hậu nghiệm.</p> <h3 id="from-means-to-noise"><span class="nb-sec-num">7.3.4.2</span> Từ kỳ vọng sang nhiễu</h3> <p>Viết lại mục tiêu theo nhiễu. Từ công thức tường minh, \(x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}\). Thay vào \(\tilde{\mu}_t\) và rút gọn (các hệ số của \(x_t\) gộp lại nhờ \(\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}\)):</p> \[\tilde{\mu}_t = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon \right) .\] <p>Mạng nơ-ron nhìn thấy \(x_t\), nên ẩn số duy nhất trong mục tiêu này là \(\epsilon\). Ta chọn cùng dạng đó cho mô hình, với một mạng \(\epsilon_\theta\) đoán nhiễu:</p> \[\mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .\] <p>Khi đó hiệu hai kỳ vọng tỉ lệ với \(\epsilon - \epsilon_\theta\), và mỗi số hạng KL trở thành sai số đoán nhiễu có trọng số. Ho và cộng sự nhận thấy rằng <strong>bỏ đi các trọng số</strong> cho chất lượng mẫu tốt hơn, và từ đó có loss đơn giản nổi tiếng:</p> \[L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .\] <p><strong>Một bước huấn luyện:</strong> lấy một điểm dữ liệu \(x_0\); rút \(t\) đều từ \(\{1, \dots, T\}\) và \(\epsilon \sim \mathcal{N}(0, I)\); tạo \(x_t\) chỉ bằng một dòng; bảo mạng đoán \(\epsilon\) từ \((x_t, t)\); cập nhật một bước gradient trên sai số bình phương. Không có mạng đối kháng, không phải chạy chuỗi lấy mẫu lúc huấn luyện, không có phân phối hậu nghiệm nào cần xấp xỉ. Sự đơn giản đó, cùng với độ ổn định mà nó mang lại, là một phần lớn lý do khiến diffusion thắng thế.</p> <p>Đoán \(\epsilon\) chỉ là một trong vài mục tiêu tương đương: đoán \(x_0\) hoặc “vận tốc” \(v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0\) cũng mang cùng thông tin (khi đã biết \(x_t\), biết một đại lượng là suy ra được các đại lượng còn lại). Tuy nhiên, lựa chọn này thay đổi cách sai số được đánh trọng số qua các mức nhiễu, và các mô hình khác nhau dùng các mục tiêu khác nhau.</p> <h2 id="sampling"><span class="nb-sec-num">7.3.5</span> Lấy mẫu</h2> <h3 id="ancestral-sampling-ddpm"><span class="nb-sec-num">7.3.5.1</span> Ancestral sampling (DDPM)</h3> <p>Bắt đầu từ \(x_T \sim \mathcal{N}(0, I)\) và với \(t = T, \dots, 1\), rút mẫu từ bước ngược đã học:</p> \[x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) + \sigma_t z, \qquad z \sim \mathcal{N}(0, I)\] <p>(ở bước cuối thì không thêm nhiễu). Mỗi bước gỡ đi một phần nhiễu đã đoán rồi thêm vào một lượng nhiễu mới nhỏ hơn. Vấn đề nằm ở chi phí: 1,000 lần chạy mạng cho mỗi mẫu, so với chỉ một lần ở GAN.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-learned-reverse.png" alt="Bên trái, một bản đồ nhiệt mật độ theo giá trị từ −3 đến 3 (trục ngang) và theo bước từ z_100 ở dưới cùng đến x ở trên cùng, với vài đường sáng gấp khúc đi từ dưới lên trên và ba điểm được đánh dấu z*_20, z*_10 và z*_3 trên một đường. Bên phải, ba biểu đồ tại các bước 3, 10 và 20, mỗi biểu đồ có một đường cong hẹp màu cam và một đường cong hẹp màu lục lam gần như trùng nhau gần điểm được đánh dấu, phía trên các đường cong biên rộng và thấp." width="640" loading="lazy"> <figcaption>Hình 2. Ancestral sampling với một mô hình đã huấn luyện trên dữ liệu 1 chiều, T = 100. (a) Bản đồ nhiệt là mật độ biên của mô hình tại mỗi bước (nhiễu z_100 ở dưới, dữ liệu x ở trên); các đường sáng là các đường lấy mẫu, mỗi đường xuất phát từ một mẫu chuẩn tắc rồi đi lên nhờ rút mẫu lặp lại từ bước ngược đã học. (b) Tại ba điểm z_t* trên một đường, phân phối ngược đã học Pr(z_{t−1} | z_t*) (cam) gần như trùng với phân phối thật q(z_{t−1} | z_t*) (lục lam), và cả hai đều hẹp hơn nhiều so với phân phối biên: mỗi bước chỉ gỡ đi một ít nhiễu. Sách viết z_t cho đại lượng mà bài này gọi là x_t. <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption> </figure> <h3 id="ddim-fewer-deterministic-steps"><span class="nb-sec-num">7.3.5.2</span> DDIM: ít bước hơn, tất định</h3> <p>DDIM (Song, Meng và Ermon, 2020) nhận xét rằng loss huấn luyện chỉ liên quan đến các phân phối biên \(q(x_t \mid x_0)\), chứ không liên quan đến chuỗi từng bước, nên những quá trình ngược khác có cùng phân phối biên vẫn dùng được cùng một mạng đã huấn luyện. Phiên bản tất định của nó, tại mỗi bước:</p> <ol> <li>ước lượng ảnh sạch từ nhiễu đã đoán, \(\hat{x}_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon_\theta \big) / \sqrt{\bar{\alpha}_t}\);</li> <li>nhảy về một bước sớm hơn \(s &lt; t\) bằng cách thêm nhiễu trở lại vào ước lượng đó với <em>chính</em> phần nhiễu đã đoán, \(x_s = \sqrt{\bar{\alpha}_s} \, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_s} \, \epsilon_\theta\).</li> </ol> <p>Vì \(s\) có thể nhỏ hơn \(t\) rất nhiều, chỉ 20 đến 50 bước thường đã cho mẫu tốt. Và vì không thêm nhiễu mới, ánh xạ từ \(x_T\) đến ảnh là tất định: cùng một nhiễu xuất phát cho cùng một ảnh, và các nhiễu gần nhau cho các ảnh giống nhau.</p> <h2 id="the-score-function-view"><span class="nb-sec-num">7.3.6</span> Góc nhìn hàm score</h2> <p>Có một cách thứ hai để hiểu \(\epsilon_\theta\) học được gì. <strong>Score</strong> của một mật độ là gradient của log mật độ đó, \(\nabla_x \log p(x)\): một trường vector chỉ về phía những vùng có xác suất cao hơn. Với phân phối thêm nhiễu,</p> \[\nabla_{x_t} \log q(x_t \mid x_0) = -\frac{x_t - \sqrt{\bar{\alpha}_t} \, x_0}{1 - \bar{\alpha}_t} = -\frac{\epsilon}{\sqrt{1 - \bar{\alpha}_t}} .\] <p>Vậy phần nhiễu, sau khi đổi tỉ lệ, <em>chính là</em> một score: nó chỉ từ ảnh sạch tới ảnh nhiễu, và chiều ngược lại của nó chỉ đường quay về. Lấy trung bình trên mọi \(x_0\) có thể đã tạo ra \(x_t\) (đó chính là việc một bài toán hồi quy sai số bình phương làm), mạng đã huấn luyện ước lượng score của toàn bộ phân phối dữ liệu nhiễu:</p> \[\epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .\] <p>Đây là <strong>denoising score matching</strong>, và nó nối diffusion model với các score-based model (Song và Ermon): lấy mẫu nghĩa là đi theo score lên dốc từ nhiễu, có thêm một chút nhiễu (Langevin dynamics), trong khi mức nhiễu được hạ dần. Trong giới hạn thời gian liên tục, quá trình thuận trở thành một phương trình vi phân ngẫu nhiên (SDE), và tồn tại một ODE tất định có cùng các phân phối biên (ODE “probability flow”) mà DDIM là một cách rời rạc hóa của nó. Nhiều mô hình mới hơn (kể cả <strong>flow matching</strong> và rectified flow) huấn luyện mạng để đoán trực tiếp vận tốc của một ODE như vậy; công thức huấn luyện vẫn là bài toán hồi quy trên các mẫu nhiễu như cũ.</p> <h2 id="conditioning-and-classifier-free-guidance"><span class="nb-sec-num">7.3.7</span> Điều kiện hóa và classifier-free guidance</h2> <p>Để sinh ảnh từ một prompt văn bản \(c\), ta đưa prompt cho mạng như một đầu vào phụ, \(\epsilon_\theta(x_t, t, c)\). Một text encoder biến prompt thành một dãy vector token, và bộ khử nhiễu đọc chúng qua cross-<a class="wikilink" href="/vi/notebooks/ml/architectures/attention/">attention</a> (đặc trưng ảnh là query, token văn bản là key và value). Các phiên bản đầu của Stable Diffusion dùng text encoder của <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a>; Imagen dùng một mô hình ngôn ngữ lớn đã pretraining (T5).</p> <p>Nếu chỉ đưa điều kiện vào như vậy, mẫu sinh ra bám prompt khá lỏng lẻo. <strong>Classifier-free guidance</strong> (Ho và Salimans) huấn luyện một mạng duy nhất cả khi có và khi không có điều kiện (thay \(c\) bằng một prompt rỗng \(\varnothing\) cho một tỉ lệ ngẫu nhiên các mẫu huấn luyện, ví dụ 10%), rồi lúc lấy mẫu thì ngoại suy ra xa khỏi dự đoán không điều kiện:</p> \[\hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .\] <p>Với \(w = 1\), đây là lấy mẫu có điều kiện thông thường; \(w &gt; 1\) đẩy mạnh hơn theo hướng mà prompt làm thay đổi dự đoán. Theo ngôn ngữ score, hiệu này bằng \(\nabla \log p(c \mid x_t)\) nhân một hằng số (theo <a class="wikilink" href="/vi/notebooks/math/probability/bayes-theorem/">Bayes’ Theorem</a>, \(\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}\)), nên guidance làm mẫu sinh ra dồn về những ảnh khớp mạnh với prompt, chấp nhận giảm độ đa dạng để bám prompt sát hơn. Hệ số thường dùng cho sinh ảnh từ văn bản lớn hơn 1 khá nhiều (mặc định của Stable Diffusion là 7.5); cách này làm chi phí mỗi bước tăng gấp đôi, vì cần cả hai dự đoán.</p> <h2 id="architecture-and-latent-diffusion"><span class="nb-sec-num">7.3.8</span> Kiến trúc và latent diffusion</h2> <p>Bộ khử nhiễu phải ánh xạ một ảnh thành một ảnh cùng kích thước, nên lựa chọn kinh điển là <strong>U-Net</strong> (<a class="wikilink" href="/vi/notebooks/ml/architectures/convolutional-networks/">CNN</a>): một encoder–decoder tích chập có skip connection giữa các tầng cùng độ phân giải, các <a class="wikilink" href="/vi/notebooks/ml/deep-learning/residual-connections/">khối residual</a>, self-attention ở độ phân giải thấp, và bước thời gian \(t\) được đưa vào dưới dạng một embedding (hình sin, như trong <a class="wikilink" href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a>) điều chỉnh mọi khối. Các mô hình mới hơn thay U-Net bằng một Transformer chạy trên các mảnh ảnh (patch), gọi là Diffusion Transformer (DiT), và nó mở rộng quy mô giống một <a class="wikilink" href="/vi/notebooks/ml/vision-multimodal/vision-transformer/">Vision Transformer</a>.</p> <p>Chạy hàng trăm bước trên ảnh ở độ phân giải đầy đủ rất tốn kém. <strong>Latent diffusion</strong> (nền tảng của Stable Diffusion) trước hết huấn luyện một autoencoder nén ảnh 512×512×3 thành một latent 64×64×4, ít hơn 48 lần số con số (<a class="wikilink" href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a>), rồi chạy toàn bộ quá trình diffusion trong không gian latent đó; decoder chỉ biến latent cuối cùng thành điểm ảnh một lần. Autoencoder loại bỏ những chi tiết mắt người không nhận ra, còn diffusion model dồn năng lực vào nội dung và bố cục.</p> <figure class="nb-fig"> <img src="/assets/img/notebook/diffusion-models-latent-diffusion.png" alt="Sơ đồ kiến trúc gồm ba vùng. Không gian điểm ảnh (đỏ): một encoder E ánh xạ x thành latent z, và một decoder D ánh xạ latent trở lại thành x-ngã. Không gian latent (xanh lá): một quá trình diffusion đưa z tới z_T, và một U-Net khử nhiễu epsilon_theta với các khối cross-attention Q, K, V và các skip connection ánh xạ z_T thành z_{T-1}, lặp lại T−1 lần. Điều kiện (xám): bản đồ ngữ nghĩa, văn bản, biểu diễn hoặc ảnh đi qua một encoder tau_theta, đầu ra của nó đưa vào các khối cross-attention hoặc được nối vào đầu vào." width="600" loading="lazy"> <figcaption>Hình 3. Latent diffusion. Một encoder ℰ nén ảnh x thành latent z; quá trình thuận và U-Net khử nhiễu ε_θ làm việc hoàn toàn trên latent, và decoder 𝒟 chỉ biến latent cuối cùng thành điểm ảnh một lần. Các đầu vào điều kiện (văn bản, bản đồ ngữ nghĩa, ảnh) được mã hóa bởi τ_θ và đi vào U-Net qua cross-attention (các khối Q/KV) hoặc bằng cách nối vào đầu vào. <span class="nb-credit">Nguồn: Rombach et al. (2021), <a href="https://arxiv.org/abs/2112.10752" rel="external nofollow noopener" target="_blank">High-Resolution Image Synthesis with Latent Diffusion Models</a>, Fig. 3.</span></figcaption> </figure> <p>Diffusion còn liên quan đến reinforcement learning (học tăng cường), chủ đề của chương tiếp theo. Chuỗi các bước khử nhiễu có thể được xem như một dãy hành động, nhờ đó một mô hình đã huấn luyện có thể được fine-tuning bằng <a class="wikilink" href="/vi/notebooks/ml/reinforcement-learning/policy-gradients/">Policy Gradients</a> để tối đa hóa một phần thưởng (điểm thẩm mỹ, mức khớp với prompt). Diffusion model cũng được dùng trong robotics để mô hình hóa các phân phối hành động đa mode (multimodal).</p> <h2 id="learn-more">Tìm hiểu thêm</h2> <ul> <li> <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/" rel="external nofollow noopener" target="_blank">Lilian Weng, “What are Diffusion Models?”</a>: quá trình thuận và ngược, cách suy ra loss, DDIM và guidance.</li> <li> <a href="https://deepgenerativemodels.github.io/" rel="external nofollow noopener" target="_blank">CS236 Deep Generative Models</a>: bài giảng và ghi chép về score-based model và diffusion model.</li> <li> <a href="https://udlbook.github.io/udlbook/" rel="external nofollow noopener" target="_blank">Understanding Deep Learning (Prince)</a>: chương về diffusion model, suy ra từng bước kèm hình minh họa.</li> </ul> </article> <section class="nb-backlinks"> <h2>Được nhắc đến trong</h2> <ul> <li><a href="/vi/notebooks/ml/architectures/attention/">Attention</a></li> <li><a href="/vi/notebooks/ml/generative-models/autoencoders/">Autoencoders and VAEs</a></li> <li><a href="/vi/notebooks/ml/vision-multimodal/clip/">CLIP</a></li> <li><a href="/vi/notebooks/ml/architectures/convolutional-networks/">Convolutional Neural Networks</a></li> <li><a href="/vi/notebooks/ml/generative-models/flow-matching/">Flow Matching</a></li> <li><a href="/vi/notebooks/math/probability/gaussian-distribution/">Gaussian Distribution</a></li> <li><a href="/vi/notebooks/ml/unsupervised/gaussian-mixtures/">Gaussian Mixture Models and EM</a></li> <li><a href="/vi/notebooks/ml/generative-models/gans/">Generative Adversarial Networks</a></li> <li><a href="/vi/notebooks/ml/architectures/positional-encoding/">Positional Encoding</a></li> <li><a href="/vi/notebooks/math/probability/random-variables/">Random Variables and Distributions</a></li> <li><a href="/vi/notebooks/ml/deep-learning/residual-connections/">Residual Connections</a></li> <li><a href="/vi/notebooks/math/probability/monte-carlo/">Sampling and Monte Carlo</a></li> <li><a href="/vi/notebooks/ml/architectures/transformer/">Transformer</a></li> </ul> </section> <nav class="nb-pager" aria-label="Bài trước và bài sau"> <a class="nb-prev" href="/vi/notebooks/ml/generative-models/gans/"><span>← bài trước</span>Generative Adversarial Networks</a> <a class="nb-next" href="/vi/notebooks/ml/generative-models/flow-matching/"><span>bài sau →</span>Flow Matching</a> </nav> </div> <script defer src="/assets/js/notebook-review.js"></script> <script defer src="/assets/js/notebook-widgets-vi-core.js"></script> <script defer src="/assets/js/notebook-widgets-vi-math.js"></script> <script defer src="/assets/js/notebook-widgets-vi-ml.js"></script> <script defer src="/assets/js/notebook-widgets-vi-dl.js"></script> <script defer src="/assets/js/notebook-widgets-vi-systems.js"></script> <script defer src="/assets/js/notebook-widgets-vi-handson.js"></script> <script defer src="/assets/js/notebook-widgets-vi-terminal.js"></script> <script defer src="/assets/js/notebook-widgets.js"></script> <script defer src="/assets/js/notebook-widgets-math.js"></script> <script defer src="/assets/js/notebook-widgets-ml.js"></script> <script defer src="/assets/js/notebook-widgets-dl.js"></script> <script defer src="/assets/js/notebook-widgets-systems.js"></script> <script defer src="/assets/js/notebook-widgets-handson.js"></script> <script defer src="/assets/js/notebook-widgets-terminal.js"></script> </div> <script>
   window.alFolio = {
     compatBootstrap: false
   };
@@ -755,38 +755,38 @@ ninja.data = [{
           description: "",
           section: "Notebooks",handler: () => {
               window.location.href = "/notebooks/systems/scaling/zero-fsdp/";
-            },},{id: "notebooks_vi-quy-tắc-chuỗi",
-          title: 'Quy tắc chuỗi',
+            },},{id: "notebooks_vi-chain-rule",
+          title: 'Chain Rule',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/chain-rule/";
-            },},{id: "notebooks_vi-tối-ưu-có-ràng-buộc-và-nhân-tử-lagrange",
-          title: 'Tối ưu có ràng buộc và nhân tử Lagrange',
+            },},{id: "notebooks_vi-constrained-optimization-and-lagrange-multipliers",
+          title: 'Constrained Optimization and Lagrange Multipliers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/constrained-optimization/";
-            },},{id: "notebooks_vi-đạo-hàm",
-          title: 'Đạo hàm',
+            },},{id: "notebooks_vi-derivatives",
+          title: 'Derivatives',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/derivatives/";
-            },},{id: "notebooks_vi-đạo-hàm-riêng-và-gradient",
-          title: 'Đạo hàm riêng và gradient',
+            },},{id: "notebooks_vi-partial-derivatives-and-gradients",
+          title: 'Partial Derivatives and Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/gradients/";
-            },},{id: "notebooks_vi-jacobian-hessian-và-giải-tích-ma-trận",
-          title: 'Jacobian, Hessian và giải tích ma trận',
+            },},{id: "notebooks_vi-jacobian-hessian-and-matrix-calculus",
+          title: 'Jacobian, Hessian and Matrix Calculus',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/jacobian-hessian/";
-            },},{id: "notebooks_vi-chuỗi-taylor",
-          title: 'Chuỗi Taylor',
+            },},{id: "notebooks_vi-taylor-series",
+          title: 'Taylor Series',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/calculus/taylor-series/";
-            },},{id: "notebooks_vi-cross-entropy-và-kl-divergence",
-          title: 'Cross-entropy và KL divergence',
+            },},{id: "notebooks_vi-cross-entropy-and-kl-divergence",
+          title: 'Cross-Entropy and KL Divergence',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/cross-entropy/";
@@ -795,88 +795,88 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/entropy/";
-            },},{id: "notebooks_vi-thông-tin-tương-hỗ",
-          title: 'Thông tin tương hỗ',
+            },},{id: "notebooks_vi-mutual-information",
+          title: 'Mutual Information',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/information-theory/mutual-information/";
-            },},{id: "notebooks_vi-độ-tương-đồng-cosine",
-          title: 'Độ tương đồng cosine',
+            },},{id: "notebooks_vi-cosine-similarity",
+          title: 'Cosine Similarity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/cosine-similarity/";
-            },},{id: "notebooks_vi-các-thước-đo-khoảng-cách",
-          title: 'Các thước đo khoảng cách',
+            },},{id: "notebooks_vi-distance-measures",
+          title: 'Distance Measures',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/distance-measures/";
-            },},{id: "notebooks_vi-tích-vô-hướng-và-chuẩn",
-          title: 'Tích vô hướng và chuẩn',
+            },},{id: "notebooks_vi-dot-product-and-norms",
+          title: 'Dot Product and Norms',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/dot-product/";
-            },},{id: "notebooks_vi-trị-riêng-và-vector-riêng",
-          title: 'Trị riêng và vector riêng',
+            },},{id: "notebooks_vi-eigenvalues-and-eigenvectors",
+          title: 'Eigenvalues and Eigenvectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/eigenvalues/";
-            },},{id: "notebooks_vi-khoảng-cách-euclid",
-          title: 'Khoảng cách Euclid',
+            },},{id: "notebooks_vi-euclidean-distance",
+          title: 'Euclidean Distance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/euclidean-distance/";
-            },},{id: "notebooks_vi-ma-trận",
-          title: 'Ma trận',
+            },},{id: "notebooks_vi-matrices",
+          title: 'Matrices',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/matrices/";
-            },},{id: "notebooks_vi-không-gian-sinh-cơ-sở-và-hạng",
-          title: 'Không gian sinh, cơ sở và hạng',
+            },},{id: "notebooks_vi-span-basis-and-rank",
+          title: 'Span, Basis and Rank',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/span-basis-rank/";
-            },},{id: "notebooks_vi-phân-tích-giá-trị-kỳ-dị-svd",
-          title: 'Phân tích giá trị kỳ dị (SVD)',
+            },},{id: "notebooks_vi-singular-value-decomposition",
+          title: 'Singular Value Decomposition',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/svd/";
-            },},{id: "notebooks_vi-vector",
-          title: 'Vector',
+            },},{id: "notebooks_vi-vectors",
+          title: 'Vectors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/linear-algebra/vectors/";
-            },},{id: "notebooks_vi-toán-học",
-          title: 'Toán học',
+            },},{id: "notebooks_vi-mathematics",
+          title: 'Mathematics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/math/";
-            },},{id: "notebooks_vi-định-lý-bayes",
-          title: 'Định lý Bayes',
+            },},{id: "notebooks_vi-bayes-39-theorem",
+          title: 'Bayes&amp;#39; Theorem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/bayes-theorem/";
-            },},{id: "notebooks_vi-kỳ-vọng-và-phương-sai",
-          title: 'Kỳ vọng và phương sai',
+            },},{id: "notebooks_vi-expectation-and-variance",
+          title: 'Expectation and Variance',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/expectation-variance/";
-            },},{id: "notebooks_vi-phân-phối-gauss",
-          title: 'Phân phối Gauss',
+            },},{id: "notebooks_vi-gaussian-distribution",
+          title: 'Gaussian Distribution',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/gaussian-distribution/";
-            },},{id: "notebooks_vi-ước-lượng-hợp-lý-cực-đại-và-ước-lượng-map",
-          title: 'Ước lượng hợp lý cực đại và ước lượng MAP',
+            },},{id: "notebooks_vi-maximum-likelihood-and-map-estimation",
+          title: 'Maximum Likelihood and MAP Estimation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/maximum-likelihood/";
-            },},{id: "notebooks_vi-lấy-mẫu-và-monte-carlo",
-          title: 'Lấy mẫu và Monte Carlo',
+            },},{id: "notebooks_vi-sampling-and-monte-carlo",
+          title: 'Sampling and Monte Carlo',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/monte-carlo/";
-            },},{id: "notebooks_vi-biến-ngẫu-nhiên-và-phân-phối",
-          title: 'Biến ngẫu nhiên và phân phối',
+            },},{id: "notebooks_vi-random-variables-and-distributions",
+          title: 'Random Variables and Distributions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/math/probability/random-variables/";
@@ -885,13 +885,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/attention/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-tích-chập",
-          title: 'Mạng nơ-ron tích chập',
+            },},{id: "notebooks_vi-convolutional-neural-networks",
+          title: 'Convolutional Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/convolutional-networks/";
-            },},{id: "notebooks_vi-embedding",
-          title: 'Embedding',
+            },},{id: "notebooks_vi-embeddings",
+          title: 'Embeddings',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/embeddings/";
@@ -900,18 +900,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/mixture-of-experts/";
-            },},{id: "notebooks_vi-mã-hóa-vị-trí",
-          title: 'Mã hóa vị trí',
+            },},{id: "notebooks_vi-positional-encoding",
+          title: 'Positional Encoding',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/positional-encoding/";
-            },},{id: "notebooks_vi-mạng-nơ-ron-hồi-quy",
-          title: 'Mạng nơ-ron hồi quy',
+            },},{id: "notebooks_vi-recurrent-neural-networks",
+          title: 'Recurrent Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/recurrent-networks/";
-            },},{id: "notebooks_vi-mô-hình-không-gian-trạng-thái",
-          title: 'Mô hình không gian trạng thái',
+            },},{id: "notebooks_vi-state-space-models",
+          title: 'State-Space Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/state-space-models/";
@@ -920,68 +920,68 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/architectures/transformer/";
-            },},{id: "notebooks_vi-hàm-kích-hoạt",
-          title: 'Hàm kích hoạt',
+            },},{id: "notebooks_vi-activation-functions",
+          title: 'Activation Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/activation-functions/";
-            },},{id: "notebooks_vi-lan-truyền-ngược",
-          title: 'Lan truyền ngược',
+            },},{id: "notebooks_vi-backpropagation",
+          title: 'Backpropagation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/backpropagation/";
-            },},{id: "notebooks_vi-mạng-nơ-ron",
-          title: 'Mạng nơ-ron',
+            },},{id: "notebooks_vi-neural-networks",
+          title: 'Neural Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/neural-networks/";
-            },},{id: "notebooks_vi-khởi-tạo-và-chuẩn-hóa",
-          title: 'Khởi tạo và chuẩn hóa',
+            },},{id: "notebooks_vi-initialization-and-normalization",
+          title: 'Initialization and Normalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/normalization/";
-            },},{id: "notebooks_vi-kết-nối-tắt",
-          title: 'Kết nối tắt',
+            },},{id: "notebooks_vi-residual-connections",
+          title: 'Residual Connections',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/deep-learning/residual-connections/";
-            },},{id: "notebooks_vi-các-thước-đo-đánh-giá",
-          title: 'Các thước đo đánh giá',
+            },},{id: "notebooks_vi-evaluation-metrics",
+          title: 'Evaluation Metrics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/evaluation-metrics/";
-            },},{id: "notebooks_vi-overfitting-và-khả-năng-tổng-quát-hóa",
-          title: 'Overfitting và khả năng tổng quát hóa',
+            },},{id: "notebooks_vi-overfitting-and-generalization",
+          title: 'Overfitting and Generalization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/generalization/";
-            },},{id: "notebooks_vi-hàm-mất-mát",
-          title: 'Hàm mất mát',
+            },},{id: "notebooks_vi-loss-functions",
+          title: 'Loss Functions',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/loss-functions/";
-            },},{id: "notebooks_vi-chính-quy-hóa",
-          title: 'Chính quy hóa',
+            },},{id: "notebooks_vi-regularization",
+          title: 'Regularization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/regularization/";
-            },},{id: "notebooks_vi-tập-huấn-luyện-validation-và-test",
-          title: 'Tập huấn luyện, validation và test',
+            },},{id: "notebooks_vi-train-validation-and-test-sets",
+          title: 'Train, Validation and Test Sets',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/train-validation-test/";
-            },},{id: "notebooks_vi-học-máy-là-gì",
-          title: 'Học máy là gì',
+            },},{id: "notebooks_vi-what-is-machine-learning",
+          title: 'What Is Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/foundations/what-is-machine-learning/";
-            },},{id: "notebooks_vi-autoencoder-và-vae",
-          title: 'Autoencoder và VAE',
+            },},{id: "notebooks_vi-autoencoders-and-vaes",
+          title: 'Autoencoders and VAEs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/autoencoders/";
-            },},{id: "notebooks_vi-mô-hình-khuếch-tán-diffusion-models",
-          title: 'Mô hình khuếch tán (Diffusion Models)',
+            },},{id: "notebooks_vi-diffusion-models",
+          title: 'Diffusion Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/diffusion-models/";
@@ -990,98 +990,98 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/flow-matching/";
-            },},{id: "notebooks_vi-mạng-đối-nghịch-tạo-sinh-gan",
-          title: 'Mạng đối nghịch tạo sinh (GAN)',
+            },},{id: "notebooks_vi-generative-adversarial-networks",
+          title: 'Generative Adversarial Networks',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/generative-models/gans/";
-            },},{id: "notebooks_vi-học-chủ-động-active-learning",
-          title: 'Học chủ động (Active Learning)',
+            },},{id: "notebooks_vi-active-learning",
+          title: 'Active Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/active-learning/";
-            },},{id: "notebooks_vi-học-đa-thể-hiện-multiple-instance-learning",
-          title: 'Học đa thể hiện (Multiple Instance Learning)',
+            },},{id: "notebooks_vi-multiple-instance-learning",
+          title: 'Multiple Instance Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/multiple-instance-learning/";
-            },},{id: "notebooks_vi-học-tự-giám-sát",
-          title: 'Học tự giám sát',
+            },},{id: "notebooks_vi-self-supervised-learning",
+          title: 'Self-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/self-supervised-learning/";
-            },},{id: "notebooks_vi-học-bán-giám-sát",
-          title: 'Học bán giám sát',
+            },},{id: "notebooks_vi-semi-supervised-learning",
+          title: 'Semi-Supervised Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/semi-supervised-learning/";
-            },},{id: "notebooks_vi-học-chuyển-giao",
-          title: 'Học chuyển giao',
+            },},{id: "notebooks_vi-transfer-learning",
+          title: 'Transfer Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/transfer-learning/";
-            },},{id: "notebooks_vi-giám-sát-yếu",
-          title: 'Giám sát yếu',
+            },},{id: "notebooks_vi-weak-supervision",
+          title: 'Weak Supervision',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/limited-labels/weak-supervision/";
-            },},{id: "notebooks_vi-agent-llm-và-sử-dụng-công-cụ",
-          title: 'Agent LLM và sử dụng công cụ',
+            },},{id: "notebooks_vi-llm-agents-and-tool-use",
+          title: 'LLM Agents and Tool Use',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/agents/";
-            },},{id: "notebooks_vi-giải-mã-và-lấy-mẫu",
-          title: 'Giải mã và lấy mẫu',
+            },},{id: "notebooks_vi-decoding-and-sampling",
+          title: 'Decoding and Sampling',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/decoding/";
-            },},{id: "notebooks_vi-chưng-cất-tri-thức",
-          title: 'Chưng cất tri thức',
+            },},{id: "notebooks_vi-knowledge-distillation",
+          title: 'Knowledge Distillation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/distillation/";
-            },},{id: "notebooks_vi-đánh-giá-llm",
-          title: 'Đánh giá LLM',
+            },},{id: "notebooks_vi-evaluating-llms",
+          title: 'Evaluating LLMs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/evaluating-llms/";
-            },},{id: "notebooks_vi-fine-tuning-và-lora",
-          title: 'Fine-tuning và LoRA',
+            },},{id: "notebooks_vi-fine-tuning-and-lora",
+          title: 'Fine-Tuning and LoRA',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/fine-tuning-lora/";
-            },},{id: "notebooks_vi-học-trong-ngữ-cảnh-và-prompting",
-          title: 'Học trong ngữ cảnh và prompting',
+            },},{id: "notebooks_vi-in-context-learning-and-prompting",
+          title: 'In-Context Learning and Prompting',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/in-context-learning/";
-            },},{id: "notebooks_vi-mô-hình-ngôn-ngữ",
-          title: 'Mô hình ngôn ngữ',
+            },},{id: "notebooks_vi-language-models",
+          title: 'Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/language-models/";
-            },},{id: "notebooks_vi-ngữ-cảnh-dài",
-          title: 'Ngữ cảnh dài',
+            },},{id: "notebooks_vi-long-context",
+          title: 'Long Context',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/long-context/";
-            },},{id: "notebooks_vi-pretraining-và-scaling-law",
-          title: 'Pretraining và scaling law',
+            },},{id: "notebooks_vi-pretraining-and-scaling-laws",
+          title: 'Pretraining and Scaling Laws',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/pretraining-scaling/";
-            },},{id: "notebooks_vi-sinh-văn-bản-tăng-cường-truy-xuất-rag",
-          title: 'Sinh văn bản tăng cường truy xuất (RAG)',
+            },},{id: "notebooks_vi-retrieval-augmented-generation",
+          title: 'Retrieval-Augmented Generation',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rag/";
-            },},{id: "notebooks_vi-suy-luận-và-chain-of-thought",
-          title: 'Suy luận và Chain-of-Thought',
+            },},{id: "notebooks_vi-reasoning-and-chain-of-thought",
+          title: 'Reasoning and Chain-of-Thought',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/reasoning/";
-            },},{id: "notebooks_vi-rlhf-và-dpo",
-          title: 'RLHF và DPO',
+            },},{id: "notebooks_vi-rlhf-and-dpo",
+          title: 'RLHF and DPO',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/rlhf-dpo/";
@@ -1090,13 +1090,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/llms/tokenization/";
-            },},{id: "notebooks_vi-học-máy",
-          title: 'Học máy',
+            },},{id: "notebooks_vi-machine-learning",
+          title: 'Machine Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/machine-learning/";
-            },},{id: "notebooks_vi-tính-lồi",
-          title: 'Tính lồi',
+            },},{id: "notebooks_vi-convexity",
+          title: 'Convexity',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/convexity/";
@@ -1105,48 +1105,48 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/gradient-descent/";
-            },},{id: "notebooks_vi-momentum-và-adam",
-          title: 'Momentum và Adam',
+            },},{id: "notebooks_vi-momentum-and-adam",
+          title: 'Momentum and Adam',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/momentum-adam/";
-            },},{id: "notebooks_vi-gradient-descent-ngẫu-nhiên-sgd",
-          title: 'Gradient descent ngẫu nhiên (SGD)',
+            },},{id: "notebooks_vi-stochastic-gradient-descent",
+          title: 'Stochastic Gradient Descent',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/optimization/stochastic-gradient-descent/";
-            },},{id: "notebooks_vi-quá-trình-quyết-định-markov-mdp",
-          title: 'Quá trình quyết định Markov (MDP)',
+            },},{id: "notebooks_vi-markov-decision-processes",
+          title: 'Markov Decision Processes',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/markov-decision-processes/";
-            },},{id: "notebooks_vi-policy-gradient",
-          title: 'Policy gradient',
+            },},{id: "notebooks_vi-policy-gradients",
+          title: 'Policy Gradients',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/policy-gradients/";
             },},{id: "notebooks_vi-q-learning",
-          title: 'Q-learning',
+          title: 'Q-Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/reinforcement-learning/q-learning/";
-            },},{id: "notebooks_vi-cây-quyết-định-và-mô-hình-tổ-hợp",
-          title: 'Cây quyết định và mô hình tổ hợp',
+            },},{id: "notebooks_vi-decision-trees-and-ensembles",
+          title: 'Decision Trees and Ensembles',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/decision-trees/";
-            },},{id: "notebooks_vi-k-láng-giềng-gần-nhất-knn",
-          title: 'k láng giềng gần nhất (kNN)',
+            },},{id: "notebooks_vi-k-nearest-neighbors",
+          title: 'k-Nearest Neighbors',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/k-nearest-neighbors/";
-            },},{id: "notebooks_vi-hồi-quy-tuyến-tính",
-          title: 'Hồi quy tuyến tính',
+            },},{id: "notebooks_vi-linear-regression",
+          title: 'Linear Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/linear-regression/";
-            },},{id: "notebooks_vi-hồi-quy-logistic",
-          title: 'Hồi quy logistic',
+            },},{id: "notebooks_vi-logistic-regression",
+          title: 'Logistic Regression',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/logistic-regression/";
@@ -1155,23 +1155,23 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/softmax/";
-            },},{id: "notebooks_vi-máy-vector-hỗ-trợ-svm",
-          title: 'Máy vector hỗ trợ (SVM)',
+            },},{id: "notebooks_vi-support-vector-machines",
+          title: 'Support Vector Machines',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/supervised/support-vector-machines/";
-            },},{id: "notebooks_vi-mô-hình-hỗn-hợp-gauss-và-thuật-toán-em",
-          title: 'Mô hình hỗn hợp Gauss và thuật toán EM',
+            },},{id: "notebooks_vi-gaussian-mixture-models-and-em",
+          title: 'Gaussian Mixture Models and EM',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/gaussian-mixtures/";
-            },},{id: "notebooks_vi-phân-cụm-k-means",
-          title: 'Phân cụm k-means',
+            },},{id: "notebooks_vi-k-means-clustering",
+          title: 'k-Means Clustering',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/k-means/";
-            },},{id: "notebooks_vi-phân-tích-thành-phần-chính-pca",
-          title: 'Phân tích thành phần chính (PCA)',
+            },},{id: "notebooks_vi-principal-component-analysis",
+          title: 'Principal Component Analysis',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/unsupervised/pca/";
@@ -1180,13 +1180,13 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/clip/";
-            },},{id: "notebooks_vi-học-tương-phản",
-          title: 'Học tương phản',
+            },},{id: "notebooks_vi-contrastive-learning",
+          title: 'Contrastive Learning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/contrastive-learning/";
-            },},{id: "notebooks_vi-mô-hình-thị-giác-ngôn-ngữ",
-          title: 'Mô hình thị giác–ngôn ngữ',
+            },},{id: "notebooks_vi-vision-language-models",
+          title: 'Vision-Language Models',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-language-models/";
@@ -1195,93 +1195,93 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/ml/vision-multimodal/vision-transformer/";
-            },},{id: "notebooks_vi-hiệu-chuẩn-và-độ-bất-định",
-          title: 'Hiệu chuẩn và độ bất định',
+            },},{id: "notebooks_vi-calibration-and-uncertainty",
+          title: 'Calibration and Uncertainty',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/calibration-uncertainty/";
-            },},{id: "notebooks_vi-chất-lượng-dữ-liệu",
-          title: 'Chất lượng dữ liệu',
+            },},{id: "notebooks_vi-data-quality",
+          title: 'Data Quality',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/data-quality/";
-            },},{id: "notebooks_vi-dịch-chuyển-phân-phối",
-          title: 'Dịch chuyển phân phối',
+            },},{id: "notebooks_vi-distribution-shift",
+          title: 'Distribution Shift',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/distribution-shift/";
-            },},{id: "notebooks_vi-khả-năng-diễn-giải-mô-hình",
-          title: 'Khả năng diễn giải mô hình',
+            },},{id: "notebooks_vi-interpretability",
+          title: 'Interpretability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/data-reliability/interpretability/";
-            },},{id: "notebooks_vi-debug-quá-trình-huấn-luyện",
-          title: 'Debug quá trình huấn luyện',
+            },},{id: "notebooks_vi-debugging-training",
+          title: 'Debugging Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/debugging-training/";
-            },},{id: "notebooks_vi-thí-nghiệm-và-thống-kê",
-          title: 'Thí nghiệm và thống kê',
+            },},{id: "notebooks_vi-experiments-and-statistics",
+          title: 'Experiments and Statistics',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/experiments-statistics/";
-            },},{id: "notebooks_vi-tinh-chỉnh-siêu-tham-số",
-          title: 'Tinh chỉnh siêu tham số',
+            },},{id: "notebooks_vi-hyperparameter-tuning",
+          title: 'Hyperparameter Tuning',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/experiments/hyperparameter-tuning/";
-            },},{id: "notebooks_vi-cuda-driver-và-môi-trường-python",
-          title: 'CUDA, driver và môi trường Python',
+            },},{id: "notebooks_vi-cuda-drivers-and-python-environments",
+          title: 'CUDA, Drivers and Python Environments',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/cuda-environments/";
-            },},{id: "notebooks_vi-theo-dõi-gpu",
-          title: 'Theo dõi GPU',
+            },},{id: "notebooks_vi-monitoring-gpus",
+          title: 'Monitoring GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/monitoring-gpus/";
-            },},{id: "notebooks_vi-bộ-lập-lịch-job-và-slurm",
-          title: 'Bộ lập lịch job và Slurm',
+            },},{id: "notebooks_vi-job-schedulers-and-slurm",
+          title: 'Job Schedulers and Slurm',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/slurm/";
-            },},{id: "notebooks_vi-ssh-và-máy-chủ-từ-xa",
-          title: 'SSH và máy chủ từ xa',
+            },},{id: "notebooks_vi-ssh-and-remote-servers",
+          title: 'SSH and Remote Servers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/ssh/";
-            },},{id: "notebooks_vi-tmux-và-các-job-chạy-lâu",
-          title: 'tmux và các job chạy lâu',
+            },},{id: "notebooks_vi-tmux-and-long-running-jobs",
+          title: 'tmux and Long-Running Jobs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/gpu-server/tmux/";
-            },},{id: "notebooks_vi-pipe-và-xử-lý-văn-bản",
-          title: 'Pipe và xử lý văn bản',
+            },},{id: "notebooks_vi-pipes-and-text-processing",
+          title: 'Pipes and Text Processing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/pipes-text/";
-            },},{id: "notebooks_vi-tiến-trình-và-tài-nguyên",
-          title: 'Tiến trình và tài nguyên',
+            },},{id: "notebooks_vi-processes-and-resources",
+          title: 'Processes and Resources',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/processes/";
-            },},{id: "notebooks_vi-shell-và-hệ-thống-file",
-          title: 'Shell và hệ thống file',
+            },},{id: "notebooks_vi-the-shell-and-the-filesystem",
+          title: 'The Shell and the Filesystem',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/shell-filesystem/";
-            },},{id: "notebooks_vi-người-dùng-quyền-truy-cập-và-script",
-          title: 'Người dùng, quyền truy cập và script',
+            },},{id: "notebooks_vi-users-permissions-and-scripts",
+          title: 'Users, Permissions and Scripts',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/linux/users-scripts/";
-            },},{id: "notebooks_vi-thực-hành",
-          title: 'Thực hành',
+            },},{id: "notebooks_vi-practice",
+          title: 'Practice',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/research-practice/";
-            },},{id: "notebooks_vi-git-trên-dòng-lệnh",
-          title: 'Git trên dòng lệnh',
+            },},{id: "notebooks_vi-git-on-the-command-line",
+          title: 'Git on the Command Line',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/git-cli/";
@@ -1290,73 +1290,73 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/research/tools/vim/";
-            },},{id: "notebooks_vi-hệ-thống",
-          title: 'Hệ thống',
+            },},{id: "notebooks_vi-systems",
+          title: 'Systems',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/ai-systems/";
-            },},{id: "notebooks_vi-so-sánh-các-gpu",
-          title: 'So sánh các GPU',
+            },},{id: "notebooks_vi-comparing-gpus",
+          title: 'Comparing GPUs',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/comparing-gpus/";
-            },},{id: "notebooks_vi-gpu-hoạt-động-như-thế-nào",
-          title: 'GPU hoạt động như thế nào',
+            },},{id: "notebooks_vi-how-a-gpu-works",
+          title: 'How a GPU Works',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/gpu-architecture/";
-            },},{id: "notebooks_vi-nvlink-pcie-và-các-kết-nối-giữa-gpu",
-          title: 'NVLink, PCIe và các kết nối giữa GPU',
+            },},{id: "notebooks_vi-nvlink-pcie-and-interconnects",
+          title: 'NVLink, PCIe and Interconnects',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/interconnects/";
-            },},{id: "notebooks_vi-kernel-và-trình-biên-dịch",
-          title: 'Kernel và trình biên dịch',
+            },},{id: "notebooks_vi-kernels-and-compilers",
+          title: 'Kernels and Compilers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/kernels-compilers/";
-            },},{id: "notebooks_vi-phân-cấp-bộ-nhớ-và-băng-thông",
-          title: 'Phân cấp bộ nhớ và băng thông',
+            },},{id: "notebooks_vi-memory-hierarchy-and-bandwidth",
+          title: 'Memory Hierarchy and Bandwidth',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/memory-hierarchy/";
-            },},{id: "notebooks_vi-cường-độ-số-học-và-mô-hình-roofline",
-          title: 'Cường độ số học và mô hình Roofline',
+            },},{id: "notebooks_vi-arithmetic-intensity-and-the-roofline-model",
+          title: 'Arithmetic Intensity and the Roofline Model',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/hardware/roofline-model/";
-            },},{id: "notebooks_vi-số-dấu-phẩy-động",
-          title: 'Số dấu phẩy động',
+            },},{id: "notebooks_vi-floating-point-numbers",
+          title: 'Floating-Point Numbers',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/floating-point/";
-            },},{id: "notebooks_vi-huấn-luyện-mixed-precision",
-          title: 'Huấn luyện mixed precision',
+            },},{id: "notebooks_vi-mixed-precision-training",
+          title: 'Mixed-Precision Training',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/mixed-precision/";
-            },},{id: "notebooks_vi-ổn-định-số-học",
-          title: 'Ổn định số học',
+            },},{id: "notebooks_vi-numerical-stability",
+          title: 'Numerical Stability',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/numerical-stability/";
-            },},{id: "notebooks_vi-lượng-tử-hóa",
-          title: 'Lượng tử hóa',
+            },},{id: "notebooks_vi-quantization",
+          title: 'Quantization',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/numbers/quantization/";
             },},{id: "notebooks_vi-activation-checkpointing",
-          title: 'Activation checkpointing',
+          title: 'Activation Checkpointing',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/activation-checkpointing/";
-            },},{id: "notebooks_vi-giao-tiếp-tập-thể",
-          title: 'Giao tiếp tập thể',
+            },},{id: "notebooks_vi-collective-communication",
+          title: 'Collective Communication',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/collective-communication/";
-            },},{id: "notebooks_vi-song-song-dữ-liệu",
-          title: 'Song song dữ liệu',
+            },},{id: "notebooks_vi-data-parallelism",
+          title: 'Data Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/data-parallelism/";
@@ -1365,8 +1365,8 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/flashattention/";
-            },},{id: "notebooks_vi-phục-vụ-suy-luận-inference-serving",
-          title: 'Phục vụ suy luận (Inference Serving)',
+            },},{id: "notebooks_vi-inference-serving",
+          title: 'Inference Serving',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/inference-serving/";
@@ -1375,18 +1375,18 @@ ninja.data = [{
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/kv-cache/";
-            },},{id: "notebooks_vi-song-song-tensor-và-pipeline-tensor-and-pipeline-parallelism",
-          title: 'Song song tensor và pipeline (Tensor and Pipeline Parallelism)',
+            },},{id: "notebooks_vi-tensor-and-pipeline-parallelism",
+          title: 'Tensor and Pipeline Parallelism',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/model-parallelism/";
-            },},{id: "notebooks_vi-flops-và-bộ-nhớ-của-transformer",
-          title: 'FLOPs và bộ nhớ của Transformer',
+            },},{id: "notebooks_vi-flops-and-memory-of-a-transformer",
+          title: 'FLOPs and Memory of a Transformer',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/transformer-flops-memory/";
-            },},{id: "notebooks_vi-zero-và-fsdp",
-          title: 'ZeRO và FSDP',
+            },},{id: "notebooks_vi-zero-and-fsdp",
+          title: 'ZeRO and FSDP',
           description: "",
           section: "Notebooks_vi",handler: () => {
               window.location.href = "/vi/notebooks/systems/scaling/zero-fsdp/";
