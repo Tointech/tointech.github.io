@@ -1,5 +1,5 @@
 ---
-title: Các thước đo đánh giá
+title: Evaluation Metrics
 status: leaf
 updated: 2026-12-06
 order: 6
@@ -167,7 +167,7 @@ Hình 2 ghép ba phần vừa rồi lại trên một bài toán thật: quyết
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Ba panel. a: đường cong ROC của hồi quy logistic (AUC 0.977) và random forest (AUC 0.996) khi phát hiện chữ số 8 trong 899 chữ số test, cả hai đều bám sát góc trên bên trái, với ngưỡng 0.5 của hồi quy logistic được đánh dấu tại tỉ lệ dương tính thật 0.71. b: đường cong precision-recall của hồi quy logistic ở tỉ lệ mẫu dương 9.7% của tập test (average precision 0.84) và tính lại cho tỉ lệ mẫu dương 1% (average precision 0.49); tại ngưỡng 0,5, precision giảm từ 0.84 xuống 0.33. c: biểu đồ độ tin cậy; hồi quy logistic bám theo đường chéo (ECE 0.011), còn random forest nằm phía trên, mọi chữ số mà nó gán xác suất khoảng 0.5 đến 0.9 thực ra đều là số 8 (ECE 0.062)." loading="lazy">
 <figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn hồi quy logistic (AUC 0.996 so với 0.977). Tại t = 0,5, hồi quy logistic đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của hồi quy logistic. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC sẽ không nhúc nhích, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Hồi quy logistic gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0,9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại có xác suất tệ hơn, và AUC không thể cho thấy điều đó.
-<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Nhiều hơn hai lớp {#more-than-two-classes}

@@ -1,5 +1,5 @@
 ---
-title: Mô hình ngôn ngữ
+title: Language Models
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -167,7 +167,7 @@ Ta có thể đo những đại lượng này trên một mô hình thật. Hìn
 <figure class="nb-fig">
 <img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Ba ô hình về mô hình ngôn ngữ n-gram theo ký tự huấn luyện trên tiny-shakespeare. a: perplexity trên mỗi ký tự trên trục log theo n từ 1 đến 8; trên văn bản huấn luyện (xanh dương) nó giảm đều từ khoảng 26 xuống 1.9, trên văn bản giữ riêng (đỏ) nó giảm từ 28 xuống cực tiểu 5.31 tại n = 5 rồi tăng trở lại 6.5 tại n = 8. b: văn bản lấy mẫu từ các mô hình với n = 2, 4, 6 và 8; mẫu n = 2 là một mớ chữ cái lộn xộn xen vài từ thật ngắn, n = 4 cho ra định dạng kịch và phần lớn là từ thật, n = 6 và n = 8 cho ra những cụm trông đúng ngữ pháp như 'Relate your peace shall not stay longer stay'. c: biểu đồ cột độ bất ngờ tính bằng bit của từng ký tự trong dòng giữ riêng 'If you accept them, then their worth is great.' theo mô hình n = 5; dấu cách và các chữ cái bên trong những từ thông dụng gần như không tốn gì, còn các chữ cái đầu của từ accept và great cùng dấu chấm cuối câu tốn 5.4 đến 7.6 bit." loading="lazy">
 <figcaption>Hình 2. Mô hình ngôn ngữ n-gram theo ký tự trên tiny-shakespeare: 1.00 triệu ký tự (65 ký hiệu khác nhau) để đếm, 112 nghìn ký tự cuối được giữ riêng. Mỗi mô hình dự đoán ký tự tiếp theo từ n − 1 ký tự trước đó, với số đếm được làm trơn bằng nội suy Witten–Bell để các cách viết tiếp chưa gặp vẫn còn chút xác suất. (a) Perplexity trên mỗi ký tự. Mô hình unigram phân vân như khi chọn giữa 28 ký tự; bốn ký tự ngữ cảnh kéo con số này xuống 5.9. Trên văn bản giữ riêng, tốt nhất là n = 5 với 5.31 (1.67 nat, 2.41 bit mỗi ký tự); ngữ cảnh dài hơn xuất hiện quá ít để đếm cho đáng tin (đã có tới 559,503 8-gram khác nhau), nên perplexity trên văn bản giữ riêng tăng trở lại, trong khi perplexity trên văn bản huấn luyện tiếp tục giảm xuống 1.9: đây là phiên bản "đếm" của overfitting. (b) Sinh văn bản bằng cách lấy mẫu từ p(x_t | x_<t) rồi đưa kết quả trở lại làm đầu vào. Ngữ cảnh ngắn cho ra một mớ chữ cái lộn xộn; ngữ cảnh dài hơn cho ra bố cục của vở kịch, từ thật và những cụm từ đúng ngữ pháp ở phạm vi hẹp, nhưng không có nghĩa gì quá vài từ. (c) Loss là trung bình của những số hạng rất chênh lệch: theo mô hình n = 5, dấu cách và các chữ cái kết thúc một từ gần như không tốn gì, còn những chữ cái quyết định từ ngay từ đầu (chữ c đầu tiên của "accept", chữ g của "great") và dấu chấm cuối câu tốn 5.4 đến 7.6 bit. Giống như câu tính tay ở trên, thông tin nằm ở những chỗ văn bản khó đoán nhất.
-<span class="nb-credit">Dữ liệu: tiny-shakespeare (Karpathy, char-rnn, giấy phép MIT; các vở kịch của Shakespeare, phạm vi công cộng). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: tiny-shakespeare (Karpathy, char-rnn, giấy phép MIT; các vở kịch của Shakespeare, phạm vi công cộng). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Sinh văn bản, mỗi lần một token {#generating-text-one-token-at-a-time}

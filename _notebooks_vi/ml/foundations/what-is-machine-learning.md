@@ -1,5 +1,5 @@
 ---
-title: Học máy là gì
+title: What Is Machine Learning
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -101,7 +101,7 @@ Hình 2 minh họa cả hai nửa của lập luận này trên dữ liệu th�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/what-is-machine-learning-erm.png" alt="Ba panel. a: rủi ro thực nghiệm của một đường thẳng cố định trên các mẫu cỡ từ 5 đến 1000; trung bình của nó luôn nằm đúng ở rủi ro thật 0.155 kg bình phương với mọi cỡ mẫu, còn dải giữa phân vị 10 và 90 thì hẹp dần. b: với các đường thẳng khớp bằng bình phương tối thiểu trên từng mẫu, sai số huấn luyện trung bình tăng dần lên 0.155 từ phía dưới, còn rủi ro thật trung bình giảm dần xuống 0.155 từ phía trên khi mẫu lớn lên. c: hệ số chặn và độ dốc của 300 đường thẳng, mỗi đường khớp trên 10 con chim cánh cụt, nằm rải rác quanh đường tốt nhất, và của 300 đường thẳng khớp trên 100 con mỗi đường, tụ sát quanh nó, vẽ chồng lên các đường đồng mức hình tròn của rủi ro thật." loading="lazy">
 <figcaption>Hình 2. Rủi ro thực nghiệm so với rủi ro, coi toàn bộ 342 con chim cánh cụt Palmer là quần thể và dùng loss bình phương khi dự đoán cân nặng (kg) từ chiều dài vây. (a) Một đường thẳng cố định, là đường tốt nhất cho quần thể, được chấm điểm trên 3,000 mẫu ngẫu nhiên cho mỗi cỡ mẫu n. Trung bình của R̂(θ) bằng đúng rủi ro R(θ) = 0.155 kg² ở mọi n, kể cả n = 5: không chệch. Độ phân tán của nó giảm theo 1/√n: 80% mẫu ở giữa nằm trong khoảng 0.075 đến 0.246 khi n = 10, và 0.146 đến 0.164 khi n = 1,000. (b) Một đường thẳng huấn luyện bằng bình phương tối thiểu trên từng mẫu. Sai số huấn luyện của nó lạc quan quá mức (trung bình 0.124 khi n = 10) và rủi ro thật của nó tệ hơn của đường tốt nhất (0.195 khi n = 10). Cả hai chỉ tiến về 0.155 khi n tăng. (c) Các đường đã huấn luyện rơi vào đâu: 300 lần khớp trên 10 con nằm rải rác quanh đường tốt nhất trong họ, 300 lần khớp trên 100 con tụ lại gần nó. Khoảng cách tới dấu chữ thập chính là sai số ước lượng trong phép phân tách ở phần dưới.
-<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Tính tay một đường giá nhà {#fitting-a-price-line-by-hand}

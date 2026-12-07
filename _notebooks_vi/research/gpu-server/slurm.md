@@ -1,5 +1,5 @@
 ---
-title: Bộ lập lịch job và Slurm
+title: Job Schedulers and Slurm
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -159,7 +159,7 @@ Hình 2 cho thấy cả hai hiệu ứng trên một cluster mô phỏng nhỏ: 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/slurm-backfill-simulation.png" alt="Ba panel. a và b: biểu đồ Gantt của cùng 60 job trên 16 GPU trong 80 giờ, mỗi GPU một hàng, mỗi job là một thanh có màu theo số GPU nó dùng (1, 2, 4, 8 hoặc 16). Với FIFO (a) có những khoảng trắng dài trong khi hàng đợi chờ một job lớn, job cuối kết thúc ở giờ thứ 78, thời gian chờ trung bình 22,9 giờ. Với backfill (b) các job nhỏ lấp vào các khoảng trống và mọi thứ xong ở giờ thứ 64, thời gian chờ trung bình 8,9 giờ. c: thời gian chờ trung bình theo phần trăm số job xin mức tối đa 72 giờ thay vì một giới hạn trung thực; FIFO giữ ở 20,5 giờ, backfill tăng từ 7,1 giờ ở 0% lên 17,4 giờ ở 100%, và với job 1 đến 2 GPU thì từ 4,8 lên 15,6 giờ." loading="lazy">
 <figcaption>Hình 2. FIFO so với backfill trên một partition 16 GPU mô phỏng. Sáu mươi job đến ngẫu nhiên trong 36 giờ, xin từ 1 đến 16 GPU (phần lớn là 1 hoặc 2), chạy từ 15 phút đến 24 giờ (trung vị 3 giờ) và đặt <code>--time</code> bằng 1.3 lần thời gian chạy thật. (a) Vào trước, ra trước (FIFO) nghiêm ngặt: khi job ở đầu hàng đợi cần nhiều GPU hơn số đang trống, mọi job phía sau đều phải chờ, và GPU ngồi không (màu trắng). Thời gian chờ trung bình 22.9 h; job cuối kết thúc ở 78 h; GPU bận 63% thời gian. (b) Backfill trên cùng các job đó: bộ lập lịch vẫn giữ chỗ GPU cho job ở đầu hàng, nhưng cho các job phía sau chạy vào các khoảng trống khi giới hạn thời gian của chúng cho thấy chúng sẽ xong trước thời điểm đã giữ chỗ. Thời gian chờ trung bình 8.9 h; xong ở 64 h; GPU bận 75% thời gian. (c) Cùng phép so sánh, lấy trung bình trên 200 tổ hợp job ngẫu nhiên, khi ngày càng nhiều job xin mức tối đa 72 giờ của partition. Backfill chỉ tận dụng được một khoảng trống nếu giới hạn của job vừa với nó, nên thời gian chờ trung bình tăng từ 7.1 h (FIFO: 20.5 h) lên 17.4 h khi mọi job đều xin thừa, và thời gian chờ trung bình của các job 1 đến 2 GPU, chính là những job được backfill giúp nhiều nhất, tăng từ 4.8 h lên 15.6 h.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng với random seed cố định; một bộ lập lịch đơn giản hóa, không phải bản thân Slurm).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng với random seed cố định; một bộ lập lịch đơn giản hóa, không phải bản thân Slurm).</span></figcaption>
 </figure>
 
 ## Job array cho nhiều seed và các đợt quét {#job-arrays-for-seeds-and-sweeps}

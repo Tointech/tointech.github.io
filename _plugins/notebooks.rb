@@ -422,7 +422,7 @@ module Notebooks
   end
 
   # The notebook is shared on its own: on its pages the browser tab and link previews read
-  # "<note> · AI Notebook" ("<note> · Sổ tay AI" in Vietnamese) instead of "<note> | <site owner>".
+  # "<note> · AI Notebook" instead of "<note> | <site owner>" (a `vi: book_title` in _data/notebooks.yml would rename it there).
   # Each page also gets hreflang links to itself and to the same page in the other language.
   module ShareTitles
     module_function

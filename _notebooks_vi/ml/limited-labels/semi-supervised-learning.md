@@ -1,5 +1,5 @@
 ---
-title: Học bán giám sát
+title: Semi-Supervised Learning
 status: leaf
 updated: 2026-12-06
 order: 3

@@ -1,5 +1,5 @@
 ---
-title: Tối ưu có ràng buộc và nhân tử Lagrange
+title: Constrained Optimization and Lagrange Multipliers
 status: leaf
 updated: 2026-12-06
 order: 6
@@ -113,7 +113,7 @@ Các điều kiện Lagrange là điều kiện cần, không phải điều ki�
 
 ## Ba kết quả từ một phương pháp {#three-results-from-one-method}
 
-Ba sự thật được dùng khắp cuốn sổ tay này chỉ cách nhau một hàm Lagrange.
+Ba sự thật được dùng khắp cuốn notebook này chỉ cách nhau một hàm Lagrange.
 
 ### Phân phối có entropy cực đại là phân phối đều {#the-maximum-entropy-distribution-is-uniform}
 
@@ -177,7 +177,7 @@ Hình 2 kiểm tra các điều kiện này trên một bài toán khớp dữ l
 <figure class="nb-fig">
 <img src="/assets/img/notebook/constrained-optimization-penguins.png" alt="Ba ô hình. a: các đường đồng mức hình elip màu xám của một loss bình phương tối thiểu theo hai trọng số, một hình tròn màu cam bán kính 0.4 biểu diễn ràng buộc, và điểm tối ưu có ràng buộc trên mép hình tròn, nơi một đường đồng mức màu xanh dương vừa chạm đường tròn; tại điểm đó một mũi tên xanh dương (gradient của loss) chỉ vào trong hình tròn và một mũi tên cam (gradient của ràng buộc) chỉ ra ngoài, trên cùng một đường thẳng; một đường cong nét đứt đi từ gốc tọa độ qua điểm tối ưu tới điểm cực tiểu không ràng buộc nằm ngoài hình tròn. b: loss tốt nhất đạt được theo ngân sách c, giảm dốc rồi phẳng ra tại c = 0.46, với một tiếp tuyến nét đứt có độ dốc −0.62 tại c = 0.16. c: nhân tử μ từ các điều kiện KKT theo c, là một đường cong màu đen giảm từ khoảng 10 về 0 tại c = 0.46, với các chấm cam là độ dốc đo bằng số nằm đúng trên đường cong." loading="lazy">
 <figcaption>Hình 2. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer (cân nặng tính bằng kg, từ chiều dài vây và chiều dài mỏ đã chuẩn hóa, hai đại lượng có tương quan 0.66), với ràng buộc ‖w‖² ≤ c. (a) Cực tiểu không ràng buộc w = (0.68, 0.03) nằm ngoài ngân sách c = 0.16. Điểm tối ưu có ràng buộc w* = (0.37, 0.14) là nơi một đường đồng mức của L lần đầu chạm đường tròn. Tại đó ∇L và ∇h ngược chiều nhau, ∇L = −μ∇h với μ = 0.62, chính là điều kiện điểm dừng của hàm Lagrange. Đường cong nét đứt gom các điểm tối ưu ứng với mọi ngân sách. (b) Loss tốt nhất f*(c) có độ dốc −μ tại c = 0.16: tăng ngân sách lên 0.17 làm loss giảm 0.0059 kg², xấp xỉ 0.62 × 0.01. (c) Nhân tử tính từ các điều kiện KKT (màu đen) bằng −df*/dc đo được (các chấm, sai phân hữu hạn) với sai lệch không quá 2·10⁻⁷. Sau c = 0.46, tức độ lớn của nghiệm không ràng buộc, ràng buộc không còn hoạt động và điều kiện bù cho μ = 0. Nhìn theo chiều ngược lại, μ là hệ số weight decay của hồi quy ridge: chọn λ là chọn cái giá thay vì chọn ngân sách.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Đối ngẫu: chặn dưới cho đáp án {#duality-bounding-the-answer-from-below}

@@ -1,5 +1,5 @@
 ---
-title: Lượng tử hóa
+title: Quantization
 status: leaf
 updated: 2026-12-06
 order: 4
@@ -11,8 +11,8 @@ aliases: [int8, int4]
 **Cần biết trước:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Language Models]]<br>**Đọc tiếp:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
-## Làm tròn lên một cây thước có ít vạch {#rounding-onto-a-ruler-with-few-marks}
-Lượng tử hóa là **làm tròn lên một cây thước có ít vạch**. Thước int8 có 256 vạch, int4 chỉ có 16. Bạn chọn vị trí đặt thước (tỉ lệ của nó, và có thể thêm một độ dời) sao cho nó phủ được các giá trị bạn quan tâm, rồi đưa mỗi số về vạch gần nhất. Thứ được lưu là số nguyên nhỏ đó, cộng với một hệ số tỉ lệ dùng chung cho cả tensor, cả hàng hoặc cả nhóm.
+## Làm tròn theo một cây thước ít vạch {#rounding-onto-a-ruler-with-few-marks}
+Lượng tử hóa là **làm tròn theo một cây thước ít vạch**. Thước int8 có 256 vạch, int4 chỉ có 16. Bạn chọn cách đặt thước (tỉ lệ của nó, và có thể thêm một độ lệch (offset)) sao cho nó phủ được các giá trị bạn quan tâm, rồi đưa mỗi số về vạch gần nhất. Thứ được lưu là số nguyên nhỏ đó, cộng với một hệ số tỉ lệ dùng chung cho cả tensor, cả hàng hoặc cả nhóm.
 
 Trọng số của mạng nơ-ron phần lớn nhỏ và phân bố hình chuông, nên một cây thước đặt khéo sẽ mất rất ít thông tin. Kẻ thù là **giá trị ngoại lai (outlier)**: chỉ một giá trị rất lớn cũng kéo giãn cây thước đến mức mọi giá trị bình thường dồn vào cùng vài vạch (hãy thử công tắc outlier trong widget bên dưới).
 
@@ -58,9 +58,9 @@ $$
 
 Với ví dụ trên: $$s = 1.3/255 = 0.00510$$ (nấc mịn hơn 1.54 lần) và $$z = \mathrm{round}(58.85) = 59$$. Kiểm tra hai đầu: $$-0.3 \mapsto -59 + 59 = 0$$ và $$1.0 \mapsto 196 + 59 = 255$$.
 
-Zero-point được cố ý chọn là một *số nguyên*: khi đó số thực 0 ánh xạ thành $$q = z$$ và quay lại đúng bằng 0. Số 0 xuất hiện ở khắp nơi (padding, đầu ra của ReLU, các phần tử bị che), và chúng không được phép biến thành những giá trị nhỏ khác 0.
+Zero-point được cố ý chọn là một *số nguyên*: khi đó số thực 0 ánh xạ thành $$q = z$$ và quay lại đúng bằng 0. Số 0 xuất hiện ở khắp nơi (padding, đầu ra của ReLU, các vị trí bị mask), và chúng không được phép biến thành những giá trị nhỏ khác 0.
 
-Cái giá phải trả là thêm phép tính. Trong một tích vô hướng, $$\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)$$ khai triển thành tích các số nguyên cộng thêm các số hạng chéo chứa $$z$$. Vì vậy trong thực tế, trọng số thường dùng dạng đối xứng và chỉ activation đôi khi mới có zero-point.
+Cái giá phải trả là phải tính thêm. Trong một tích vô hướng, $$\sum_i s_w (q_{w,i} - z_w)\, s_x (q_{x,i} - z_x)$$ khai triển thành tích các số nguyên cộng thêm các số hạng chéo chứa $$z$$. Vì vậy trong thực tế, trọng số thường dùng dạng đối xứng và chỉ activation đôi khi mới có zero-point.
 
 ## Sai số lớn đến đâu? {#how-large-is-the-error}
 Bên trong khoảng giá trị, phép làm tròn dời mỗi giá trị đi nhiều nhất nửa nấc: $$\lvert x - \hat{x} \rvert \le s/2$$. Nếu sai số làm tròn trải đều trên $$[-s/2, s/2]$$, bình phương trung bình của nó là
@@ -97,7 +97,7 @@ $$
 y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .
 $$
 
-Tổng ở đây là một tích vô hướng thuần số nguyên, cộng dồn bằng int32 trên các [[How a GPU Works#Tensor Cores|Tensor Core]] số nguyên với tốc độ khoảng gấp đôi bf16, rồi nhân lại tỉ lệ một lần. Cách này có lợi cho các công việc bị giới hạn bởi tính toán (compute-bound) như prefill và phục vụ với batch lớn. Phần khó là activation, vì có outlier (mục tiếp theo).
+Tổng ở đây là một tích vô hướng thuần số nguyên, cộng dồn bằng int32 trên các [[How a GPU Works#Tensor Cores|Tensor Core]] số nguyên với tốc độ khoảng gấp đôi bf16, rồi nhân với hệ số tỉ lệ đúng một lần. Cách này có lợi cho các công việc bị giới hạn bởi tính toán (compute-bound) như prefill và phục vụ với batch lớn. Phần khó là activation, vì có outlier (mục tiếp theo).
 
 ## Vì sao outlier gây hại, và cách khắc phục {#why-outliers-hurt-and-the-fixes}
 Một outlier làm phình $$s$$ của mọi giá trị dùng chung hệ số tỉ lệ với nó. Thêm một outlier, $$25.4$$, vào bốn trọng số ở trên. Khi đó $$s = 25.4/127 = 0.2$$, $$q = (3,\ -7,\ 0,\ 13,\ 127)$$ và $$\hat{x} = (0.6,\ -1.4,\ 0,\ 2.6,\ 25.4)$$. Sai số tăng gấp mười (lên tới $$0.09$$), và trọng số nhỏ $$0.047$$ trở thành đúng bằng 0. Nếu dùng nhóm nhỏ hơn để outlier nằm riêng một nhóm, bốn trọng số còn lại vẫn giữ được nấc 0.02; các cách khắc phục khác ở bên dưới.
@@ -108,7 +108,7 @@ Các Transformer lớn gặp một phiên bản tệ hơn ở *activation*: khi 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/quantization-int8-accuracy-collapse.svg" alt="Biểu đồ đường của accuracy zero-shot trung bình theo kích thước mô hình OPT, từ 125M đến 175B tham số. Baseline 16 bit và LLM.int8() cùng tăng từ 0.45 lên khoảng 0.77. Baseline 8 bit đi theo chúng đến 2.7B, rồi tụt xuống 0.45 ở 6.7B và còn khoảng 0.32 từ 13B trở đi. Một vạch dọc ở 6.7B được ghi chú là sự xuất hiện của các đặc trưng outlier." width="540" loading="lazy">
-<figcaption>Hình 1. Accuracy zero-shot trung bình của các mô hình OPT trên bốn benchmark, theo kích thước mô hình. Một phương pháp 8 bit tiêu chuẩn (cam) theo kịp 16 bit (xanh lá) với các mô hình nhỏ và đổ vỡ từ 6.7B tham số, nơi các đặc trưng outlier xuất hiện; LLM.int8() (xanh dương), vốn giữ các chiều outlier ở fp16, nằm trên đường 16 bit ở mọi kích thước.
+<figcaption>Hình 1. Accuracy zero-shot trung bình của các mô hình OPT trên bốn benchmark, theo kích thước mô hình. Một phương pháp 8 bit tiêu chuẩn (cam) theo kịp 16 bit (xanh lá) với các mô hình nhỏ và sụp đổ từ 6.7B tham số, nơi các đặc trưng outlier xuất hiện; LLM.int8() (xanh dương), vốn giữ các chiều outlier ở fp16, nằm trên đường 16 bit ở mọi kích thước.
 <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -123,7 +123,7 @@ Hình 2 minh họa cách khắc phục đầu tiên: LLM.int8() tách một phé
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/quantization-llm-int8.svg" alt="Sơ đồ LLM.int8(). Một đầu vào fp16 X có hai cột outlier tô vàng và một ma trận trọng số W có hai hàng tương ứng tô vàng được tách thành hai nhánh. Nhánh trên, lượng tử hóa 8 bit theo vector, lấy các cột bình thường, tìm hằng số absmax cho mỗi hàng của X và mỗi cột của W, lượng tử hóa sang int8, thực hiện matmul int8 ra int32, rồi giải lượng tử. Nhánh dưới, phân tách 16 bit, lấy các cột outlier của X và các hàng của W rồi nhân chúng bằng fp16. Hai đầu ra fp16 được cộng lại." width="680" loading="lazy">
-<figcaption>Hình 2. LLM.int8() trên một phép nhân ma trận nhỏ XW. Các cột của X chứa outlier (vàng, các giá trị như 45 và −83) và các hàng tương ứng của W được tách ra và nhân bằng fp16 (dưới). Các giá trị bình thường còn lại (xanh dương) được lượng tử hóa với một hệ số absmax cho mỗi hàng của X (C<sub>x</sub>) và mỗi cột của W (C<sub>w</sub>), nhân bằng int8 và cộng dồn bằng int32, rồi nhân lại tỉ lệ bằng C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (trên). Tổng của hai phần là đầu ra; vì outlier chỉ nằm ở vài kênh, gần như toàn bộ công việc vẫn ở int8.
+<figcaption>Hình 2. LLM.int8() trên một phép nhân ma trận nhỏ XW. Các cột của X chứa outlier (vàng, các giá trị như 45 và −83) và các hàng tương ứng của W được tách ra và nhân bằng fp16 (dưới). Các giá trị bình thường còn lại (xanh dương) được lượng tử hóa với một hệ số absmax cho mỗi hàng của X (C<sub>x</sub>) và mỗi cột của W (C<sub>w</sub>), nhân bằng int8 và cộng dồn bằng int32, rồi nhân với hệ số tỉ lệ C<sub>x</sub> ⊗ C<sub>w</sub> / 127² (trên). Tổng của hai phần là đầu ra; vì outlier chỉ nằm ở vài kênh, gần như toàn bộ công việc vẫn ở int8.
 <span class="nb-credit">Nguồn: Dettmers et al. (2022), <a href="https://arxiv.org/abs/2208.07339">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -141,9 +141,9 @@ Với batch size 1, mỗi token sinh ra phải đọc mọi trọng số một l
 Lượng tử hóa [[KV Cache]] (key và value ở int8 hoặc fp8) thu nhỏ thứ ngốn bộ nhớ lớn còn lại khi phục vụ với context dài.
 
 ## Lượng tử hóa sau huấn luyện hay huấn luyện có tính đến lượng tử hóa {#post-training-quantization-or-quantization-aware-training}
-*Lượng tử hóa sau huấn luyện* (post-training quantization, PTQ) lượng tử hóa một mô hình đã huấn luyện xong, thường dùng một tập hiệu chuẩn nhỏ để chọn khoảng giá trị. Cách này rẻ và là cách phần lớn các LLM mở được lượng tử hóa. *Huấn luyện có tính đến lượng tử hóa* (quantization-aware training, QAT) mô phỏng phép làm tròn trong lượt lan truyền xuôi ngay khi huấn luyện (gradient được cho đi thẳng qua phép làm tròn), nhờ đó mô hình học được những trọng số chịu được việc làm tròn. Cách này tốn một lần huấn luyện và cho kết quả tốt hơn ở số bit rất thấp.
+*Lượng tử hóa sau huấn luyện* (post-training quantization, PTQ) lượng tử hóa một mô hình đã huấn luyện xong, thường dùng một tập hiệu chuẩn nhỏ để chọn khoảng giá trị. Cách này rẻ và là cách phần lớn các LLM mở được lượng tử hóa. *Huấn luyện có tính đến lượng tử hóa* (quantization-aware training, QAT) mô phỏng phép làm tròn trong forward pass ngay trong lúc huấn luyện (gradient được cho đi thẳng qua phép làm tròn), nhờ đó mô hình học được những trọng số chịu được việc làm tròn. Cách này tốn thêm một lượt huấn luyện nhưng cho kết quả tốt hơn ở số bit rất thấp.
 
-Dù dùng phương pháp nào, đừng chỉ đánh giá bằng perplexity. Perplexity thay đổi ít có thể che giấu những sụt giảm lớn hơn ở các tác vụ suy luận, toán hoặc context dài; hãy đánh giá trên chính những gì bạn quan tâm.
+Dù dùng phương pháp nào, đừng chỉ đánh giá bằng perplexity. Perplexity chỉ thay đổi chút ít vẫn có thể che giấu những sụt giảm lớn hơn ở các tác vụ suy luận, toán hoặc context dài; hãy đánh giá trên chính những gì bạn quan tâm.
 
 ## Tìm hiểu thêm {#learn-more}
 - [LLM.int8() (Dettmers et al.)](https://arxiv.org/abs/2208.07339): giải thích rõ ràng lượng tử hóa absmax/zero-point, và vì sao các đặc trưng outlier làm hỏng int8 thông thường trong các Transformer lớn.

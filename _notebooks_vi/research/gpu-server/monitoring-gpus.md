@@ -1,5 +1,5 @@
 ---
-title: Theo dõi GPU
+title: Monitoring GPUs
 status: leaf
 updated: 2026-12-06
 order: 3

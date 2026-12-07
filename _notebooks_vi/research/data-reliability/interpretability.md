@@ -1,5 +1,5 @@
 ---
-title: Khả năng diễn giải mô hình
+title: Interpretability
 status: leaf
 updated: 2026-12-06
 order: 4

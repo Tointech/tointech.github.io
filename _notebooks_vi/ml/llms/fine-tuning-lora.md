@@ -1,5 +1,5 @@
 ---
-title: Fine-tuning và LoRA
+title: Fine-Tuning and LoRA
 status: leaf
 updated: 2026-12-06
 order: 6

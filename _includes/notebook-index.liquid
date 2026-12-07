@@ -11,7 +11,7 @@
   {% assign graph = site.data.notebook_graph_vi %}
   {% assign statuses = site.data.notebooks.vi.statuses %}
   {% assign rv = site.data.notebooks.vi.read %}
-  {% assign book_title = site.data.notebooks.vi.book_title %}
+  {% assign book_title = site.data.notebooks.vi.book_title | default: book_title %}
 {% else %}
   {% assign book = site.data.notebook_book %}
   {% assign graph = site.data.notebook_graph %}

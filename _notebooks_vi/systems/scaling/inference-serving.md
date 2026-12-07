@@ -1,5 +1,5 @@
 ---
-title: Phục vụ suy luận (Inference Serving)
+title: Inference Serving
 status: leaf
 updated: 2026-12-06
 order: 9

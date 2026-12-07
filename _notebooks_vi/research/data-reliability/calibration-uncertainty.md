@@ -1,5 +1,5 @@
 ---
-title: Hiệu chuẩn và độ bất định
+title: Calibration and Uncertainty
 status: leaf
 updated: 2026-12-06
 order: 3

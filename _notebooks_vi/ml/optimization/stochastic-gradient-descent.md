@@ -1,5 +1,5 @@
 ---
-title: Gradient descent ngẫu nhiên (SGD)
+title: Stochastic Gradient Descent
 status: leaf
 updated: 2026-12-06
 order: 3
@@ -114,7 +114,7 @@ Hình 2 kiểm tra cả hai công thức, nhiễu $$\sigma^2/b$$ và quả cầu
 <figure class="nb-fig">
 <img src="/assets/img/notebook/stochastic-gradient-descent-digits.png" alt="Ba panel cho hồi quy softmax trên bộ chữ số của scikit-learn. a: đồ thị log-log của sai số bình phương trung bình của gradient mini-batch theo batch size từ 1 đến 1797, đo tại điểm tối ưu; các điểm lấy mẫu có hoàn lại nằm trên đường sigma bình phương chia b, các điểm lấy mẫu không hoàn lại đi theo một đường nét đứt cong xuống 0 tại toàn bộ tập dữ liệu. b: khoảng cách loss huấn luyện theo thang log qua 30 epoch, xuất phát từ trọng số bằng 0 với learning rate 0.2; batch size 1 (cam) giảm nhanh rồi dao động quanh 0.2, batch size 16 (xanh lá) giảm rồi dao động quanh 0.01, còn gradient descent full-batch (xanh dương) giảm chậm theo đường thẳng xuống khoảng 0.7. c: đồ thị log-log của khoảng cách loss ở trạng thái dừng theo eta chia b cho 16 lần chạy với bốn learning rate và bốn batch size; các điểm của mọi batch size nằm trên cùng một đường, eta sigma bình phương chia 4b, chỉ cong lên phía trên ở eta chia b lớn nhất." loading="lazy">
 <figcaption>Hình 2. Nhiễu mini-batch đo trên hồi quy softmax cho 1797 ảnh chữ số của scikit-learn (64 điểm ảnh cộng một hệ số tự do, phạt L2 bằng 0.01). (a) Tại điểm tối ưu W*, các gradient từng mẫu có tổng phương sai σ² = 2.60. Lấy trung bình trên 400 mini-batch ngẫu nhiên cho mỗi kích thước, sai số bình phương của ĝ bám theo σ²/b với sai lệch vài phần trăm, từ b = 1 đến b = 1797, khi lấy mẫu có hoàn lại; khi không hoàn lại, nó bám theo σ²/b · (N − b)/(N − 1) và bằng đúng 0 với full batch. (b) Sự đánh đổi trong huấn luyện, cả ba đều với η = 0.2, vẽ theo epoch (cùng lượng tính toán). Một mẫu mỗi bước tiến gần nhanh nhất nhưng sau đó dao động quanh khoảng cách loss cỡ 0.2; b = 16 ổn định quanh 0.01; gradient descent full-batch chỉ đi được 30 bước trong 30 epoch và vẫn còn ở 0.74. (c) Quả cầu nhiễu: các lần chạy xuất phát tại W* với η từ 0.05 đến 0.4 và b từ 1 đến 64. Cộng kết quả một chiều theo mọi hướng (mỗi hướng đóng góp a·v/2 = ηs²/(4b) vào loss) dự đoán loss dư ở trạng thái dừng là ησ²/(4b), bất kể độ cong; số đo của cả bốn batch size đều nằm trên đúng một đường đó, sai lệch dưới 13% với mọi lần chạy có η/b ≤ 0.025: ở bậc một, chỉ η/b là quan trọng. Ở bước lớn nhất (η = 0.4, b = 1), loss dư đo được gấp 2.8 lần dự đoán, vì ở đó cả xấp xỉ bước nhỏ lẫn giả định nhiễu không phụ thuộc W đều không còn đúng.
-<span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin và Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho sổ tay này (đo trên CPU của máy chủ).</span></figcaption>
+<span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin và Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Lịch learning rate: warmup rồi giảm dần {#learning-rate-schedules-warmup-then-decay}

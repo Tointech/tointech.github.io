@@ -1,5 +1,5 @@
 ---
-title: Học chủ động (Active Learning)
+title: Active Learning
 status: leaf
 updated: 2026-12-06
 order: 4

@@ -1,5 +1,5 @@
 ---
-title: Sinh văn bản tăng cường truy xuất (RAG)
+title: Retrieval-Augmented Generation
 status: leaf
 updated: 2026-12-06
 order: 10

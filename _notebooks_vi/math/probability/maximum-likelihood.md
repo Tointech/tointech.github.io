@@ -1,5 +1,5 @@
 ---
-title: Ước lượng hợp lý cực đại và ước lượng MAP
+title: Maximum Likelihood and MAP Estimation
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -148,7 +148,7 @@ Hình 1 áp dụng phép tính cho phân phối Gauss, lập luận về độ c
 <figure class="nb-fig">
 <img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Ba ô hình. a: các đường đồng mức của log-likelihood âm Gauss cho 123 số đo cân nặng của chim cánh cụt Gentoo, theo trung bình và độ lệch chuẩn, là các hình bầu dục lồng nhau quanh điểm cực tiểu tại trung bình 5.076 kg và độ lệch chuẩn 0.502 kg. b: likelihood của trung bình, co giãn để đỉnh bằng 1, cho 5 con đầu tiên, 20 con đầu tiên và cả 123 con; các đường cong hẹp dần khi n tăng, với sai số chuẩn 0.148, 0.099 và 0.045 kg. c: các ước lượng trung bình cập nhật dần theo số chim, trục log; trung bình mẫu (MLE) dao động trong một dải hẹp dần, còn ước lượng MAP bắt đầu gần trung bình tiên nghiệm 3.71 kg và nhập vào MLE khi có khoảng 20 con." loading="lazy">
 <figcaption>Hình 1. Ước lượng hợp lý cực đại và MAP cho phân phối Gauss, trên cân nặng của 123 con chim cánh cụt Gentoo. (a) Log-likelihood âm NLL(μ, σ) so với giá trị cực tiểu của nó. Cực tiểu nằm tại trung bình mẫu, 5.076 kg, và tại σ̂ = 0.502 kg, căn bậc hai của độ lệch bình phương trung bình (chia cho n − 1 sẽ cho 0.504). (b) Likelihood của μ sau 5 con đầu tiên, 20 con đầu tiên và cả 123 con, theo một thứ tự ngẫu nhiên. Bề rộng của nó là sai số chuẩn σ/√n, bằng 0.148, 0.099 và 0.045 kg: dữ liệu nhiều hơn khoảng 25 lần thì độ bất định giảm khoảng 3 lần. (c) Ước lượng của μ khi lần lượt có thêm chim. MLE, tức trung bình cộng dồn, lệch 0.22 kg sau con đầu tiên và luôn nằm trong dải ±2 sai số chuẩn quanh giá trị cuối cùng, dải này hẹp lại theo 1/√n. Ước lượng MAP dùng tiên nghiệm N(3.71, 0.44²) được khớp từ hai loài còn lại, vốn nhẹ hơn nhiều. Sau một con, nó là 4.39 kg, sau 5 con là 4.81, sau 20 con là 5.03, và với cả 123 con là 5.061 so với 5.076 của MLE: dữ liệu lấn át tiên nghiệm.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ### Tiên nghiệm Gauss chính là weight decay {#a-gaussian-prior-is-weight-decay}

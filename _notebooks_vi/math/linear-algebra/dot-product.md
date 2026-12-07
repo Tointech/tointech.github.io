@@ -1,5 +1,5 @@
 ---
-title: Tích vô hướng và chuẩn
+title: Dot Product and Norms
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -140,7 +140,7 @@ Hình 2c kiểm tra điều này bằng mô phỏng, bên cạnh hai đường �
 <figure class="nb-fig">
 <img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Ba ô hình. a: 12 trọng số của một mô hình hồi quy tuyến tính trên dữ liệu rượu vang theo độ mạnh của hình phạt L2 trên trục log; mọi đường cong cùng trượt êm về 0 và chỉ chạm 0 ở tận cùng bên phải. b: cùng các trọng số đó theo độ mạnh của hình phạt L1; các đường cong lần lượt chạm 0 và nằm yên ở đó, với số trọng số khác 0 là 11, 11, 6, 2 và 0 ghi dọc phía dưới; cường độ màu và proline tồn tại lâu nhất. c: đồ thị log–log độ lệch chuẩn của tích vô hướng giữa hai vector ngẫu nhiên theo số chiều từ 2 đến 2048; tích vô hướng thô nằm trên đường √d, còn tích vô hướng chia cho √d nằm ngang ở mức 1." loading="lazy">
 <figcaption>Hình 2. Chuẩn và tích vô hướng trong thực tế. (a) Dự đoán nồng độ cồn của 178 chai rượu vang từ 12 phép đo đã chuẩn hóa, với hình phạt (λ/2)‖w‖₂² cộng vào một nửa sai số bình phương trung bình. Khi λ tăng, mọi trọng số co lại một cách êm ái. Ngay cả tại λ = 1000 cũng không có trọng số nào bằng đúng 0 (nhỏ nhất là 6·10⁻⁵). Bốn trọng số được tô màu là bốn trọng số lớn nhất khi không có hình phạt: cường độ màu 0.38, proline 0.32, axit malic 0.15 và độ kiềm của tro −0.13 (% cồn trên mỗi độ lệch chuẩn). (b) Cùng dữ liệu với hình phạt λ‖w‖₁. Các trọng số lần lượt về đúng 0, và từ λ ≈ 0.2 chỉ còn lại cường độ màu và proline. (c) Với q và k có d thành phần độc lập theo phân phối chuẩn tắc (mô phỏng, 20,000 cặp cho mỗi d), độ phân tán của q·k tăng đúng như √d, từ 1.4 tại d = 2 đến 45 tại d = 2048. Chia cho √d giữ nó ở mức 1.00 với mọi số chiều, đúng là cách chia tỉ lệ dùng trong attention.
-<span class="nb-credit">Dữ liệu (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho sổ tay này (c: mô phỏng).</span></figcaption>
+<span class="nb-credit">Dữ liệu (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này (c: mô phỏng).</span></figcaption>
 </figure>
 
 ## Tìm hiểu thêm {#learn-more}

@@ -1,18 +1,18 @@
 ---
-title: Agent LLM và sử dụng công cụ
+title: LLM Agents and Tool Use
 status: leaf
 updated: 2026-12-06
 order: 12
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
 ---
-> **Vì sao quan trọng?** Một mô hình ngôn ngữ đứng một mình chỉ có thể sinh ra văn bản. Hãy trao cho nó công cụ (tìm kiếm, trình thông dịch code, API, hệ thống file) cùng một vòng lặp đưa kết quả của công cụ trở lại, và nó có thể hành động: tra cứu thông tin, chạy thí nghiệm, sửa code và tự sửa sai qua nhiều bước. Các trợ lý lập trình và agent nghiên cứu đều hoạt động theo cách này.
+> **Vì sao quan trọng?** Tự bản thân một mô hình ngôn ngữ chỉ sinh ra được văn bản. Nhưng nếu được cho thêm công cụ (tìm kiếm, trình thông dịch code, API, hệ thống file) và một vòng lặp đưa kết quả của công cụ trở lại, nó có thể hành động: tra cứu thông tin, chạy thí nghiệm, sửa code và tự sửa sai qua nhiều bước. Các trợ lý lập trình và agent nghiên cứu đều hoạt động theo cách này.
 
 **Cần biết trước:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]]
 {: .nb-path}
 
 ## Từ văn bản đến hành động {#from-text-to-actions}
-Một mô hình ngôn ngữ biến văn bản thành văn bản. Nó không tự tra được tỷ giá hôm nay, không chạy được đoạn code nó vừa viết, cũng không mở được một file. Nhưng chỉ cần một thay đổi nhỏ là nó làm được tất cả: cho phép một phần đầu ra của mô hình là **lệnh gửi cho một chương trình**, chạy các lệnh đó rồi cho mô hình xem kết quả. Lặp lại cho đến khi mô hình quyết định đã xong. Vòng lặp đó, gồm một mô hình, các công cụ và một runtime nối chúng lại với nhau, chính là một **agent**. Trợ lý lập trình sửa một repository và chạy test của nó, trợ lý nghiên cứu biết tìm kiếm và đọc tài liệu, agent điều khiển máy tính bấm qua các giao diện: tất cả đều là những trường hợp cụ thể của vòng lặp này.
+Một mô hình ngôn ngữ biến văn bản thành văn bản. Nó không tự tra được tỷ giá hôm nay, không chạy được đoạn code nó vừa viết, cũng không mở được một file. Nhưng chỉ cần một thay đổi nhỏ là nó làm được tất cả: cho phép một phần đầu ra của mô hình là **lệnh gửi cho một chương trình**, chạy các lệnh đó rồi cho mô hình xem kết quả. Lặp lại cho đến khi mô hình quyết định đã xong. Vòng lặp đó, gồm một mô hình, các công cụ và một runtime nối chúng lại với nhau, chính là một **agent**. Trợ lý lập trình sửa một repository và chạy test của nó, trợ lý nghiên cứu biết tìm kiếm và đọc tài liệu, agent dùng máy tính (computer use) tự bấm qua các giao diện: tất cả đều là những trường hợp cụ thể của vòng lặp này.
 
 ## Gọi công cụ (tool calling) {#tool-calling}
 Một **công cụ** (tool) là bất kỳ hàm nào mà runtime có thể thực thi: tìm kiếm web, trình thông dịch Python, truy vấn cơ sở dữ liệu, trình sửa file, một HTTP API. Mỗi công cụ được mô tả cho mô hình bằng một cái tên, một đoạn mô tả bằng ngôn ngữ tự nhiên và một schema cho các đối số (thường là JSON Schema). Phần mô tả này được đặt trong system prompt hoặc trong một mục riêng dành cho công cụ của [[Prompting|chat template]].
@@ -75,7 +75,7 @@ Khi muốn dùng một công cụ, mô hình không viết văn xuôi mà sinh r
 Trong hình 1, mô hình không thể so sánh $$2^{100}$$ với $$3^{63}$$ bằng cách nhẩm một cách đáng tin cậy (hai số chỉ chênh nhau khoảng 11%). Vì vậy nó đưa câu hỏi về việc so sánh $$100 \ln 2 = 69.3147$$ với $$63 \ln 3 = 69.2126$$, giao phần tính toán cho Python, rồi trả lời dựa trên kết quả quan sát được.
 
 ## Vòng lặp ReAct {#the-react-loop}
-ReAct (Yao và cộng sự, 2022) mô tả vòng lặp này một cách tường minh: ba loại văn bản xen kẽ nhau.
+ReAct (Yao và cộng sự, 2022) viết vòng lặp này ra một cách rõ ràng, thành ba loại văn bản xen kẽ nhau.
 
 - **Thought** (suy nghĩ): lập luận tự do về việc nên làm gì tiếp theo ([[Chain-of-Thought|chain-of-thought]]).
 - **Action** (hành động): một lời gọi công cụ.
@@ -90,9 +90,9 @@ Chu trình lặp lại cho đến khi hành động là "kết thúc với câu 
 </figure>
 
 ## Agent như một policy trong MDP {#the-agent-as-a-policy-in-an-mdp}
-Vòng lặp này là một [[Markov Decision Processes|quá trình quyết định Markov]] (MDP), và góc nhìn đó cho ta biết nên nghĩ thế nào về việc huấn luyện và về các thất bại:
+Vòng lặp này là một [[Markov Decision Processes|Markov decision process]] (MDP, quá trình quyết định Markov), và góc nhìn đó cho ta biết nên nghĩ thế nào về việc huấn luyện và về các thất bại:
 
-- **Trạng thái** (state): mọi thứ trong context window: system prompt, mô tả công cụ, nhiệm vụ, cùng tất cả suy nghĩ, lời gọi và quan sát cho đến lúc này. Vì toàn bộ lịch sử nằm trong trạng thái, tính chất Markov được thỏa mãn một cách hiển nhiên (còn so với môi trường thật thì agent chỉ thấy những gì công cụ trả về, nên đây là bài toán quan sát được một phần).
+- **Trạng thái** (state): mọi thứ trong context window: system prompt, mô tả công cụ, nhiệm vụ, cùng tất cả suy nghĩ, lời gọi và quan sát cho đến lúc này. Vì toàn bộ lịch sử nằm trong trạng thái, tính chất Markov tự động được thỏa mãn (còn so với môi trường thật thì agent chỉ thấy những gì công cụ trả về, nên đây là bài toán quan sát được một phần).
 - **Hành động** (action): đoạn văn bản tiếp theo được sinh ra, có thể là một suy nghĩ, một lời gọi công cụ hoặc câu trả lời cuối cùng. Ở mức chi tiết nhất, mỗi token là một hành động, giống như trong [[RLHF and DPO|RLHF]].
 - **Chuyển trạng thái** (transition): môi trường thực thi lời gọi và quan sát được nối vào. Khác với việc sinh văn bản thông thường, bước này mang tính ngẫu nhiên và nằm ngoài tầm kiểm soát của mô hình: một trang web đã thay đổi, một test lúc qua lúc trượt, một lệnh chạy lỗi.
 - **Phần thưởng** (reward): thường thưa và chỉ có ở cuối: nhiệm vụ đã được giải chưa? Các test có qua không?
@@ -102,7 +102,7 @@ Vòng lặp này là một [[Markov Decision Processes|quá trình quyết đị
 Nhiệm vụ dài nghĩa là episode dài. Nếu mỗi bước đúng một cách độc lập với xác suất $$p$$, thì một nhiệm vụ cần $$n$$ bước đúng sẽ thành công với xác suất $$p^n$$. Với $$p = 0.99$$ và $$n = 100$$, ta được $$0.99^{100} = 0.37$$; với $$p = 0.95$$, chỉ 20 bước đã còn $$0.95^{20} = 0.36$$. Độ tin cậy từng bước trông rất tốt nhưng gộp lại thì kém. Lối thoát không phải là sự hoàn hảo mà là **khả năng phục hồi**: nhận ra một test thất bại hay một thông báo lỗi và sửa nó, để một sai lầm chỉ tốn thêm vài bước chứ không làm hỏng cả episode. Đó là lý do các quan sát đến từ việc thực thi thật (trình biên dịch, test, kết quả tìm kiếm) quý đến vậy: chúng là tín hiệu báo lỗi mà mô hình có thể dựa vào để hành động.
 
 ## Lập kế hoạch, bộ nhớ và tự sửa lỗi {#planning-memory-and-self-correction}
-**Lập kế hoạch và chia nhỏ nhiệm vụ.** Với các nhiệm vụ dài, agent viết kế hoạch trước (một checklist trong ngữ cảnh hoặc trong một file), làm lần lượt theo nó và sửa lại kế hoạch khi biết thêm thông tin. Những việc phức tạp có thể được chia cho các **subagent**: mỗi subagent có ngữ cảnh mới riêng và một nhiệm vụ hẹp, rồi gửi một kết quả ngắn về cho agent điều phối (orchestrator). Cách này giữ cho mỗi ngữ cảnh nhỏ gọn và cho phép các phần độc lập chạy song song.
+**Lập kế hoạch và chia nhỏ nhiệm vụ.** Với các nhiệm vụ dài, agent viết kế hoạch trước (một checklist trong ngữ cảnh hoặc trong một file), làm lần lượt theo nó và sửa lại kế hoạch khi biết thêm thông tin. Những việc phức tạp có thể được chia cho các **subagent**: mỗi subagent có một ngữ cảnh riêng, bắt đầu từ trống, và một nhiệm vụ hẹp, rồi gửi một kết quả ngắn về cho agent điều phối (orchestrator). Cách này giữ cho mỗi ngữ cảnh nhỏ gọn và cho phép các phần độc lập chạy song song.
 
 **Bộ nhớ.** Context window là bộ nhớ làm việc: mọi thứ mô hình có thể dùng ngay lúc này. Nó sẽ đầy dần, vì mọi kết quả công cụ đều nằm lại trong đó. Agent quản lý nó bằng cách tóm tắt hoặc bỏ bớt các quan sát cũ (**nén ngữ cảnh**, compaction), bằng cách ghi chú vào file để đọc lại sau, và bằng **bộ nhớ dài hạn** đặt trong một kho lưu trữ bên ngoài, được truy vấn qua [[Retrieval-Augmented Generation|truy xuất]] (retrieval); khi đó tìm kiếm chỉ đơn giản là thêm một công cụ nữa.
 
@@ -112,14 +112,14 @@ Nhiệm vụ dài nghĩa là episode dài. Nếu mỗi bước đúng một các
 Một mô hình chat giỏi không tự động trở thành một agent giỏi. Các kỹ năng của agent được huấn luyện qua cùng những giai đoạn như các hành vi khác:
 
 - **Supervised fine-tuning trên các trajectory**: bản ghi những lần dùng công cụ thành công, do con người viết hoặc do mô hình mạnh hơn sinh ra rồi lọc lấy những lần thành công. Chúng dạy mô hình định dạng lời gọi, khi nào nên gọi và cách đọc kết quả.
-- **Học tăng cường với phần thưởng là việc hoàn thành nhiệm vụ**: cho agent chạy trong các môi trường sandbox có mục tiêu kiểm tra tự động được (một repository mà các test ẩn phải qua, một trạng thái website cần đạt tới), thưởng khi thành công, và cập nhật mô hình bằng [[Policy Gradients|policy gradient]], giống như với [[Reasoning Models|mô hình suy luận]] nhưng có công cụ trong vòng lặp. Tầm nhìn dài (long horizon) làm cho việc phân bổ công trạng (credit assignment) trở nên khó: một phần thưởng duy nhất ở cuối phải được chia cho hàng trăm hành động, và gánh nặng dồn lên các kỹ thuật giảm phương sai của phương pháp policy gradient (baseline, advantage tương đối theo nhóm).
-- **Huấn luyện theo sở thích** ([[RLHF and DPO]]) định hình những hành vi mềm hơn: hỏi lại cho rõ khi nhiệm vụ mơ hồ, không thực hiện hành động phá hủy khi chưa được cho phép.
+- **Reinforcement learning (học tăng cường) với phần thưởng là việc hoàn thành nhiệm vụ**: cho agent chạy trong các môi trường sandbox có mục tiêu kiểm tra tự động được (một repository mà các test ẩn phải qua, một trạng thái website cần đạt tới), thưởng khi thành công, và cập nhật mô hình bằng [[Policy Gradients|policy gradient]], giống như với [[Reasoning Models|reasoning model]] nhưng có công cụ trong vòng lặp. Chuỗi hành động dài (long horizon) khiến credit assignment (xác định hành động nào làm nên kết quả) trở nên khó: một phần thưởng duy nhất ở cuối phải được chia cho hàng trăm hành động, và gánh nặng dồn lên các kỹ thuật giảm phương sai của phương pháp policy gradient (baseline, advantage tương đối theo nhóm).
+- **Preference training** (huấn luyện từ các phép so sánh ưu tiên, [[RLHF and DPO]]) định hình những hành vi mềm hơn: hỏi lại cho rõ khi nhiệm vụ mơ hồ, không thực hiện hành động phá hủy khi chưa được cho phép.
 
 Các trajectory dùng công cụ cũng có thể được tạo ra mà không cần ai viết. Toolformer (Schick và cộng sự, 2023) cho mô hình tự đề xuất lời gọi công cụ ngay trong văn bản bình thường, chạy chúng, và chỉ giữ lại một lời gọi nếu kết quả của nó giúp đoán phần văn bản phía sau dễ hơn (Hình 3). Fine-tuning trên những lời gọi được giữ lại dạy cho mô hình biết khi nào một công cụ đáng để gọi.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/agents-toolformer-data.png" alt="Pipeline đi từ một tập dữ liệu cho mô hình ngôn ngữ đến một tập dữ liệu có chèn lời gọi API, qua ba bước. Văn bản đầu vào: Pittsburgh is also known as / the Steel City. Bước 1, lấy mẫu các lời gọi API: c1 = What other name is Pittsburgh known by?, c2 = Which country is Pittsburgh in?. Bước 2, thực thi chúng: r1 = Steel City, r2 = United States. Bước 3, lọc: loss khi có c1 và kết quả của nó thấp hơn khi không gọi (giữ lại, màu xanh lá), loss khi có c2 và kết quả của nó cao hơn (bỏ đi, màu đỏ). Văn bản đầu ra: Pittsburgh is also known as [QA(What ...? → Steel City)] the Steel City." width="680" loading="lazy">
-<figcaption>Hình 3. Tạo dữ liệu huấn luyện dùng công cụ bằng tự giám sát (self-supervision). Tại một vị trí trong văn bản, mô hình đề xuất các lời gọi API ứng viên (1), các lời gọi được thực thi (2), và một lời gọi chỉ được giữ lại nếu việc chèn lời gọi cùng kết quả của nó làm loss L<sub>i</sub> của mô hình trên các token tiếp theo thấp hơn cả loss khi không gọi lẫn loss khi có lời gọi nhưng không có kết quả (3). Ở đây, câu hỏi trả về "Steel City" giúp đoán được "the Steel City" nên được giữ lại; câu hỏi về quốc gia thì không giúp gì nên bị bỏ.
+<figcaption>Hình 3. Tạo dữ liệu huấn luyện dùng công cụ bằng self-supervision (tự giám sát). Tại một vị trí trong văn bản, mô hình đề xuất các lời gọi API ứng viên (1), các lời gọi được thực thi (2), và một lời gọi chỉ được giữ lại nếu việc chèn lời gọi cùng kết quả của nó làm loss L<sub>i</sub> của mô hình trên các token tiếp theo thấp hơn cả loss khi không gọi lẫn loss khi có lời gọi nhưng không có kết quả (3). Ở đây, câu hỏi trả về "Steel City" giúp đoán được "the Steel City" nên được giữ lại; câu hỏi về quốc gia thì không giúp gì nên bị bỏ.
 <span class="nb-credit">Nguồn: Schick et al. (2023), <a href="https://arxiv.org/abs/2302.04761">Toolformer: Language Models Can Teach Themselves to Use Tools</a>, Fig. 2.</span></figcaption>
 </figure>
 

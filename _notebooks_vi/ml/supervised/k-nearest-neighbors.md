@@ -1,5 +1,5 @@
 ---
-title: k láng giềng gần nhất (kNN)
+title: k-Nearest Neighbors
 status: leaf
 updated: 2026-12-06
 order: 4

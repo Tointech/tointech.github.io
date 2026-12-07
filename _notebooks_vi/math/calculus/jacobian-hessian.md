@@ -1,5 +1,5 @@
 ---
-title: "Jacobian, Hessian và giải tích ma trận"
+title: "Jacobian, Hessian and Matrix Calculus"
 status: leaf
 updated: 2026-12-06
 order: 4
@@ -221,7 +221,7 @@ Phân tích tương tự áp dụng được cho một bài hồi quy thật v�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Ba ô hình. a: 12 trị riêng của ma trận Hessian bình phương tối thiểu cho dữ liệu rượu vang, theo thang log, đã sắp xếp; với đơn vị gốc chúng giảm từ khoảng 200,000 xuống 0.016, với đặc trưng đã chuẩn hóa thì từ 9.3 xuống 0.21. b: sai số tuyệt đối của gradient descent theo ba vector riêng, theo số bước, trên thang log; các vòng tròn đo được nằm đúng trên các đường thẳng; hướng có trị riêng lớn nhất và nhỏ nhất co lại chậm với thừa số −0.96 và +0.96, hướng thứ sáu co lại nhanh với thừa số 0.74. c: phần loss vượt trên giá trị cực tiểu theo số bước, trên thang log; gradient descent lúc đầu giảm nhanh rồi giảm theo một đường thẳng chậm, luôn nằm dưới đường nét đứt của trường hợp xấu nhất; một mũi tên đánh dấu rằng phương pháp Newton tới cực tiểu sau một bước." loading="lazy">
 <figcaption>Hình 2. Ma trận Hessian của một loss bình phương tối thiểu thật: dự đoán nồng độ cồn của 178 loại rượu vang từ 12 số đo hóa học còn lại. (a) Các trị riêng của H = (2/n) XᵀX. Với đơn vị gốc, số điều kiện là 1.2·10⁷: trị riêng lớn nhất gần như hoàn toàn đến từ proline, đo bằng mg/L với giá trị hàng trăm. Sau khi chuẩn hóa từng đặc trưng, κ = 45. (b) Gradient descent trên loss đã chuẩn hóa với bước cố định tốt nhất η = 2/(λ_min + λ_max) = 0.21, với sai số w − w* viết trong hệ tọa độ vector riêng của H. Mỗi tọa độ co lại đúng theo thừa số riêng 1 − ηλᵢ của nó sau mỗi bước: −0.96 theo hướng dốc nhất (sai số đổi dấu mỗi bước), +0.96 theo hướng phẳng nhất, và +0.74 theo một hướng ở giữa, hướng này xuống dưới 10⁻⁸ trong vòng 60 bước. (c) Vì vậy loss cần 25 bước để giảm 100 lần và sau 60 bước vẫn còn cao hơn cực tiểu 1.6·10⁻⁴. Đường nét đứt là trường hợp xấu nhất ((κ − 1)/(κ + 1))²ᵗ. Một bước Newton, w = −H⁻¹∇L(0), đáp đúng vào cực tiểu, chỉ sai khác do làm tròn.
-<span class="nb-credit">Dữ liệu: Wine recognition data, Forina và cộng sự, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Wine recognition data, Forina và cộng sự, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Tìm hiểu thêm {#learn-more}

@@ -1,5 +1,5 @@
 ---
-title: Lấy mẫu và Monte Carlo
+title: Sampling and Monte Carlo
 status: leaf
 updated: 2026-12-06
 order: 6
@@ -193,7 +193,7 @@ Hình 2 đo đạc ba nhận định chính của bài này: quy luật $$1/\sqr
 <figure class="nb-fig">
 <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Ba ô hình. a: đồ thị log-log của sai số căn bậc hai trung bình bình phương của ước lượng pi bằng phi tiêu theo số mũi phi tiêu từ 10 đến 100,000; các điểm đo nằm trên đường 1.64 chia căn n, hệ số góc khớp được là âm 0.502. b: biểu đồ cột của 2,000 ước lượng P(X lớn hơn 4), mỗi ước lượng dùng 10,000 mẫu; Monte Carlo thông thường trả về 0 trong 74% số lần chạy, 10 mũ âm 4 trong 22%, 2 nhân 10 mũ âm 4 trong 4% và 3 nhân 10 mũ âm 4 trong 0.4%, trong khi mọi lần chạy importance sampling đều nằm trong phạm vi 0.24 nhân 10 mũ âm 5 quanh giá trị thật 3.17 nhân 10 mũ âm 5. c: quỹ đạo của hai chuỗi Metropolis-Hastings trên một mật độ hai đỉnh; với bước 2.5, chuỗi nhảy qua lại liên tục giữa hai đỉnh gần âm 2 và dương 2, còn với bước 0.2, nó ở gần âm 2 suốt 1,500 bước được hiển thị." loading="lazy">
 <figcaption>Hình 2. Đo sai số Monte Carlo. (a) Sai số căn bậc hai trung bình bình phương (RMSE) của ước lượng π bằng phi tiêu, qua 2,000 lần chạy độc lập ở mỗi giá trị n. Các điểm nằm đúng trên đường dự đoán 1.64/√n (tại n = 1,000, sai số đo được là 0.052, như đã tính ở trên); một đường thẳng khớp với các điểm có hệ số góc −0.502 trên trục log-log. (b) Sự kiện hiếm P(X > 4) = 3.17 × 10⁻⁵, được ước lượng 2,000 lần, mỗi lần với 10,000 mẫu. Monte Carlo thông thường chỉ có thể trả về bội số của 10⁻⁴: nó báo 0 trong 74% số lần chạy và vượt quá ba lần ở hầu hết các lần còn lại, độ lệch chuẩn tương đối là 176%. Importance sampling từ N(4, 1) có độ lệch chuẩn tương đối 2.2%, phương sai nhỏ hơn khoảng 6,600 lần, và không lần chạy nào lệch quá 0.24 × 10⁻⁵. (c) Metropolis–Hastings trên một mật độ có 30% xác suất tập trung gần −2 và 70% gần +2, cả hai chuỗi đều bắt đầu tại −2. Với bước đề xuất Gauss có độ lệch chuẩn 2.5, 37% số đề xuất được chấp nhận và chuỗi nhảy qua lại giữa hai đỉnh; qua 5,000 bước, cỡ mẫu hiệu dụng của nó khoảng 311. Với bước 0.2, 90% được chấp nhận, nhưng chuỗi chỉ bò quanh đỉnh thứ nhất trong suốt 1,500 bước được hiển thị, và 5,000 bước của nó chỉ đáng giá khoảng 4 mẫu độc lập. Tỉ lệ chấp nhận cao không phải là dấu hiệu của một bộ lấy mẫu tốt.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
 
 ## Tìm hiểu thêm {#learn-more}

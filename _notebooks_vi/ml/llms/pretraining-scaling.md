@@ -1,5 +1,5 @@
 ---
-title: Pretraining và scaling law
+title: Pretraining and Scaling Laws
 status: leaf
 updated: 2026-12-06
 order: 3

@@ -1,5 +1,5 @@
 ---
-title: Học tự giám sát
+title: Self-Supervised Learning
 status: leaf
 updated: 2026-12-07
 order: 2

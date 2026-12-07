@@ -1,5 +1,5 @@
 ---
-title: Cross-entropy và KL divergence
+title: Cross-Entropy and KL Divergence
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -88,7 +88,7 @@ Hình 1 cho thấy cả hai hiệu ứng trên một bộ phân loại thật, c
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cross-entropy-digits-iris.png" alt="Ba ô hình. a: histogram, trên trục log, của loss cross-entropy cho từng chữ số trong 1497 chữ số viết tay được giữ lại để kiểm tra; phần lớn chữ số đoán đúng có loss từ 0.0001 đến 0.1 nat, còn 83 chữ số bị phân loại sai, màu đỏ, nằm ở đầu bên phải, từ khoảng 0.7 đến 11 nat, một phần ba trong số đó vượt quá đường nét đứt tại ln 10. b: theo số bước gradient descent trên trục log, cross-entropy trên tập huấn luyện giảm gần về 0, cross-entropy trên tập test giảm tới cực tiểu gần 0.19 (có đánh dấu) rồi tăng nhẹ, còn tỉ lệ lỗi trên tập test đi ngang gần 0.06. c: histogram chiều dài cánh hoa của 150 bông iris với hai cụm tách rời, gần 1.5 cm và từ 4 đến 6 cm; một Gaussian rộng màu xanh dương khớp bằng KL xuôi trải qua cả hai cụm và khoảng trống ở giữa, còn một Gaussian hẹp màu cam khớp bằng KL ngược chỉ nằm trên cụm lớn hơn." loading="lazy">
 <figcaption>Hình 1. Cross-entropy và KL tính trên dữ liệu thật. (a) Một bộ phân loại softmax tuyến tính cho các chữ số viết tay 8×8, huấn luyện trên 300 chữ số bằng gradient descent và chấm điểm trên 1497 chữ số còn lại (tại bước mà cross-entropy trên tập test thấp nhất, 0.187 nat). Các câu trả lời đúng tốn rất ít. 83 lỗi sai (5.5% số chữ số) gánh 73% tổng loss, và lỗi tệ nhất, với q(y) = 1.5·10⁻⁵, một mình tốn 11.1 nat. (b) Không có chính quy hóa, loss huấn luyện tiếp tục giảm tới 0.004 và accuracy trên tập huấn luyện đạt 100%. Tỉ lệ lỗi trên tập test giữ trong khoảng 5.5% đến 5.8% từ bước 3,000 trở đi, trong khi cross-entropy trên tập test nhích dần lên từ 0.187 tới 0.203 nat: mô hình ngày càng tự tin hơn, điều này giúp loss ở các câu trả lời đúng nhưng làm hại loss ở các câu sai. (c) Chiều dài cánh hoa của 150 bông iris có hai cụm: setosa gần 1.5 cm và hai loài còn lại ở khoảng 3–7 cm. Lấy p là histogram đã làm trơn của dữ liệu, Gaussian q cực tiểu hóa KL(p ‖ q) (xanh dương) khớp với trung bình và độ trải của dữ liệu (3.75 cm, 1.79 cm) và phủ cả hai cụm. Điều đó đặt 17% khối xác suất của nó vào khoảng 2 đến 3 cm, nơi không có lấy một bông hoa nào. Cực tiểu hóa KL(q ‖ p) (cam) cho trung bình 4.83 cm và độ trải 0.96 cm, bám chặt vào cụm lớn hơn và bỏ qua 50 bông setosa. Mỗi cách khớp đều kém khi đo bằng thước đo của cách kia: KL(p ‖ q) bằng 0.35 với đường xanh và 1.58 nat với đường cam.
-<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak) và Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak) và Fisher's Iris data, UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ### Cực tiểu hóa cross-entropy chính là ước lượng hợp lý cực đại {#minimizing-cross-entropy-is-maximum-likelihood}
@@ -143,7 +143,7 @@ KL xuôi ưa $$q$$ trải rộng (nó phủ cả hai mode, với cái giá là c
 <figcaption>Thử xem: p có hai mode (A và C). q đang hiển thị bám vào A: KL(p ‖ q) ≈ 1.24 nat nhưng KL(q ‖ p) ≈ 0.58. Kéo q về (0.3, 0.4, 0.3) thì thứ tự đảo ngược: KL xuôi ≈ 0.42, KL ngược ≈ 0.90.</figcaption>
 </figure>
 
-## Cross-entropy và KL trong cả cuốn sổ tay {#cross-entropy-and-kl-across-the-book}
+## Cross-entropy và KL trong cả notebook {#cross-entropy-and-kl-across-the-book}
 - [[Logistic Regression]] cực tiểu hóa binary cross-entropy; hồi quy [[Softmax]] và mọi bộ phân loại dùng mạng nơ-ron cực tiểu hóa categorical cross-entropy.
 - [[Language Models]] cực tiểu hóa cross-entropy của token tiếp theo; perplexity bằng $$e^{H}$$ với $$H$$ tính bằng nat.
 - [[Autoencoders and VAEs]]: loss của VAE có một số hạng KL $$\mathrm{KL}(q(\mathbf{z} \mid \mathbf{x}) \,\Vert\, p(\mathbf{z}))$$ kéo encoder về phía phân phối tiên nghiệm (prior).

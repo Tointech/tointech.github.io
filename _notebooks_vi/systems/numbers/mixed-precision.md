@@ -1,20 +1,20 @@
 ---
-title: Huấn luyện mixed precision
+title: Mixed-Precision Training
 status: leaf
 updated: 2026-12-06
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]
 ---
-> **Vì sao quan trọng?** GPU nhân số 16 bit nhanh hơn số 32 bit nhiều lần, và activation 16 bit chỉ tốn một nửa bộ nhớ. Nhưng nếu huấn luyện hoàn toàn bằng 16 bit thì các cập nhật nhỏ và gradient nhỏ sẽ bị mất. Huấn luyện mixed precision (độ chính xác hỗn hợp) làm phần tính ma trận nặng nề bằng bf16 hoặc fp16, còn giữ vài thành phần nhạy cảm về số học ở fp32. Đây là cách mặc định để huấn luyện mọi mô hình lớn, kể cả mọi LLM hiện đại.
+> **Vì sao quan trọng?** GPU nhân số 16 bit nhanh hơn số 32 bit nhiều lần, và activation 16 bit chỉ tốn một nửa bộ nhớ. Nhưng nếu huấn luyện hoàn toàn bằng 16 bit thì các cập nhật nhỏ và gradient nhỏ sẽ bị mất. Huấn luyện mixed precision (độ chính xác hỗn hợp) làm phần tính ma trận nặng bằng bf16 hoặc fp16, còn vài phần nhạy cảm về số học thì giữ ở fp32. Đây là cách mặc định để huấn luyện mọi mô hình lớn, kể cả mọi LLM hiện đại.
 
 **Cần biết trước:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Backpropagation]] · [[Momentum and Adam]]<br>**Đọc tiếp:** [[Quantization]] · [[Tensor Cores]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Debugging Training]]
 {: .nb-path}
 
 ## Máy tính bỏ túi và cuốn sổ cái ghi bằng mực {#a-pocket-calculator-and-a-ledger-in-ink}
-Hãy hình dung một người kế toán cẩn thận: anh ấy tính nháp bằng máy tính bỏ túi, nhưng ghi sổ cái bằng mực. Rất nhiều phép tính trung gian (các phép nhân ma trận ở lượt lan truyền xuôi và ngược) chỉ cần 2–3 chữ số có nghĩa là đủ. Còn **sổ cái**, tức chính các trọng số, nơi nhận hàng triệu cập nhật rất nhỏ, thì không chịu được như vậy: trong bf16, $$1.0 + 0.001$$ bị làm tròn lại thành $$1.0$$, nên một mô hình chỉ dùng 16 bit có thể đơn giản là ngừng học.
+Hãy hình dung một người kế toán cẩn thận: anh ấy tính nháp bằng máy tính bỏ túi, nhưng ghi sổ cái bằng mực. Rất nhiều phép tính trung gian (các phép nhân ma trận ở lượt lan truyền xuôi và ngược (forward/backward pass)) chỉ cần 2–3 chữ số có nghĩa là đủ. Còn **sổ cái**, tức chính các trọng số, nơi nhận hàng triệu cập nhật rất nhỏ, thì không chịu được như vậy: trong bf16, $$1.0 + 0.001$$ bị làm tròn lại thành $$1.0$$, nên một mô hình chỉ dùng 16 bit có thể đơn giản là ngừng học.
 
-Vì thế ta giữ hai bản trọng số: một **bản chính (master copy) fp32** để nhận cập nhật, và một **bản 16 bit** để tính toán. Với fp16 còn một vấn đề thứ hai, đó là khoảng giá trị (range) quá hẹp; vấn đề này được giải quyết bằng **loss scaling** (nhân tỉ lệ cho loss).
+Vì thế ta giữ hai bản trọng số: một **bản chính (master copy) fp32** để nhận cập nhật, và một **bản 16 bit** để tính toán. Với fp16 còn một vấn đề thứ hai, đó là khoảng giá trị (range) quá hẹp; vấn đề này được giải quyết bằng **loss scaling** (nhân loss lên một hệ số).
 
 ## Một bước huấn luyện mixed precision {#one-mixed-precision-training-step}
 Một bước huấn luyện gồm (Hình 1):
@@ -23,7 +23,7 @@ Một bước huấn luyện gồm (Hình 1):
 2. Lan truyền xuôi với đầu vào 16 bit; [[How a GPU Works#Tensor Cores|Tensor Core]] cộng dồn các tích vô hướng bằng fp32. Các phép rút gọn (reduction) nhạy cảm (softmax, thống kê của bước chuẩn hóa, loss) chạy bằng fp32 ([[Numerical Stability]]).
 3. Chỉ với fp16: nhân loss với một hệ số $$S$$ (ví dụ $$2^{16}$$) trước khi lan truyền ngược. Theo [[Chain Rule|quy tắc chuỗi]], mọi gradient cũng được nhân với $$S$$, nhờ đó các gradient rất nhỏ được nâng lên vào khoảng biểu diễn được của fp16.
 4. Lan truyền ngược bằng 16 bit cho ra gradient $$S\, \nabla L$$.
-5. Chia lại (unscale) bằng fp32: $$g = (S \nabla L)/S$$. Nếu có giá trị nào là `inf`/`NaN` thì bỏ qua bước này và giảm $$S$$ đi một nửa; sau nhiều bước tốt liên tiếp (ví dụ 2000 bước) thì nhân đôi $$S$$ (**dynamic loss scaling**, nhân tỉ lệ loss động).
+5. Chia lại cho S (unscale) bằng fp32: $$g = (S \nabla L)/S$$. Nếu có giá trị nào là `inf`/`NaN` thì bỏ qua bước này và giảm $$S$$ đi một nửa; sau nhiều bước tốt liên tiếp (ví dụ 2000 bước) thì nhân đôi $$S$$ (**dynamic loss scaling**).
 6. Cập nhật trọng số chính fp32 bằng optimizer; các trạng thái của optimizer ($$m$$ và $$v$$ của [[Momentum and Adam|Adam]]) cũng ở fp32.
 
 Với **bf16**, bước 3 thường không cần: bf16 có khoảng số mũ giống fp32, nên gradient hiếm khi bị tràn dưới (underflow). Đó là lý do chính khiến bf16 thay thế fp16 khi huấn luyện mô hình lớn trên các GPU cỡ A100/H100.
@@ -70,9 +70,9 @@ Với **bf16**, bước 3 thường không cần: bf16 có khoảng số mũ gi�
 Một trọng số $$w = 1.0$$ nhận cập nhật $$5 \times 10^{-4}$$ ở mỗi bước, trong 100 bước.
 
 - Chỉ dùng bf16: khoảng cách tới số kế tiếp phía trên 1.0 là $$2^{-7} = 0.0078$$, một nửa khoảng đó là $$0.0039 > 0.0005$$, nên mọi phép cộng đều bị làm tròn về 1.0. Sau 100 bước, $$w = 1.0$$: mô hình không học được gì.
-- Có bản chính fp32: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 cho 1.0499964). Khi cast sang bf16 cho lượt lan truyền xuôi tiếp theo, nó thành 1.046875. Bản dùng để tính toán thì thô, nhưng tiến bộ học được vẫn được giữ lại.
+- Có bản chính fp32: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 cho 1.0499964). Khi cast sang bf16 cho lượt lan truyền xuôi tiếp theo, nó thành 1.046875. Bản dùng để tính toán thì thô, nhưng những gì mô hình đã học vẫn được giữ lại.
 
-Hiện tượng mất cập nhật xảy ra thật trong huấn luyện. Ở Hình 2, một mô hình nhận dạng giọng nói huấn luyện bằng số học fp16 mà không có bản chính fp32 kết thúc với loss cao hơn hẳn baseline fp32, còn lần chạy có bản chính thì khớp với baseline.
+Việc mất cập nhật xảy ra thật khi huấn luyện. Ở Hình 2, một mô hình nhận dạng giọng nói huấn luyện bằng số học fp16 mà không có bản chính fp32 kết thúc với loss cao hơn hẳn baseline fp32, còn lần chạy có bản chính thì khớp với baseline.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixed-precision-master-copy-curves.png" alt="Chi phí huấn luyện theo số epoch, từ 0 đến 20, của ba lần chạy, gồm đường huấn luyện và các điểm trên tập dev. Baseline fp32 (xanh dương) và mixed precision có bản trọng số fp32 (cam) cùng giảm xuống khoảng 5. Mixed precision không có bản trọng số fp32 (xanh lá) giảm chậm hơn và chững lại quanh 10 đến 11 trên tập huấn luyện và khoảng 8 trên tập dev." width="520" loading="lazy">
@@ -93,13 +93,13 @@ Hình 3 cho thấy vì sao điều này quan trọng trong một mạng thật: 
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mixed-precision-gradient-histogram.png" alt="Histogram độ lớn gradient của activation trên trục log2 từ âm 60 đến dương 16, với phần trăm số giá trị trên trục log. Một cột cao ở số không chiếm khoảng 64 phần trăm. Các giá trị còn lại tạo thành một cái bướu có tâm gần 2 mũ âm 28. Một vạch đỏ ở 2 mũ âm 24 đánh dấu nơi giá trị thành số không trong FP16, một vạch xanh ở 2 mũ âm 14 là điểm kết thúc của vùng denormal, và khoảng biểu diễn được kéo dài tới 2 mũ 15, không có gradient nào lớn hơn khoảng 2 mũ âm 10." width="560" loading="lazy">
-<figcaption>Hình 3. Gradient của activation thu được khi huấn luyện bộ phát hiện vật thể SSD bằng fp32, xếp theo độ lớn (log₂). Ngoài các số không tuyệt đối (cột bên trái), phần lớn giá trị nằm bên trái vạch đỏ 2⁻²⁴ và sẽ bị ép về không trong fp16, phần còn lại nằm trong vùng subnormal; không giá trị nào chạm gần đỉnh khoảng giá trị của fp16 ở 2¹⁵. Nhân loss với S = 2ᵏ sẽ dịch cả histogram sang phải k cột, vào vùng biểu diễn được.
+<figcaption>Hình 3. Gradient của activation thu được khi huấn luyện mô hình phát hiện vật thể SSD bằng fp32, xếp theo độ lớn (log₂). Ngoài các số không tuyệt đối (cột bên trái), phần lớn giá trị nằm bên trái vạch đỏ 2⁻²⁴ và sẽ bị ép về không trong fp16, phần còn lại nằm trong vùng subnormal; không giá trị nào tiến gần tới đỉnh khoảng giá trị của fp16 ở 2¹⁵. Nhân loss với S = 2ᵏ sẽ dịch cả histogram sang phải k cột, vào vùng biểu diễn được.
 <span class="nb-credit">Nguồn: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 3.</span></figcaption>
 </figure>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="loss-scaling" data-config='{"scale":1}'></div>
-<figcaption>Thử xem: một histogram minh họa độ lớn gradient (mỗi lũy thừa của hai là một cột), đặt cạnh những gì fp16 lưu được. Khi chưa nhân tỉ lệ, hơn một nửa số gradient bị ép về không. Tăng hệ số loss scale S: mọi cột dịch sang phải log₂ S; khoảng 2¹²–2¹⁶ thì gần như không còn gì bị tràn dưới, còn tới 2²⁴ thì các gradient lớn nhất tràn thành inf, và đó là tín hiệu để dynamic loss scaling giảm S một nửa. Chuyển sang bf16 thì ở hệ số nào cũng không mất gì.</figcaption>
+<figcaption>Thử xem: một histogram minh họa độ lớn gradient (mỗi lũy thừa của hai là một cột), đặt cạnh những gì fp16 lưu được. Khi chưa nhân hệ số, hơn một nửa số gradient bị ép về không. Tăng hệ số loss scale S: mọi cột dịch sang phải log₂ S; khoảng 2¹²–2¹⁶ thì gần như không còn gì bị tràn dưới, còn tới 2²⁴ thì các gradient lớn nhất tràn thành inf, và đó là tín hiệu để dynamic loss scaling giảm S một nửa. Chuyển sang bf16 thì ở hệ số nào cũng không mất gì.</figcaption>
 </figure>
 
 **bf16 không chính xác hơn fp16.** bf16 có độ chính xác thấp hơn (8 so với 11 bit có nghĩa); nó thắng nhờ khoảng giá trị rộng và ổn định, chứ không phải nhờ độ chính xác của từng giá trị.
@@ -118,11 +118,11 @@ Số byte cho mỗi tham số khi huấn luyện với [[Momentum and Adam|Adam]
 Cộng hàng nghìn số bf16 bằng bf16 sẽ mất gần hết các chữ số; softmax, các phép chuẩn hóa, loss và việc cộng dồn gradient qua các micro-batch nên làm bằng fp32.
 
 ## Xa hơn bf16: sharding, lượng tử hóa và fp8 {#beyond-bf16-sharding-quantization-and-fp8}
-- [[Data Parallelism|Song song dữ liệu]] all-reduce gradient giữa các GPU, thường bằng bf16 để giảm một nửa lượng dữ liệu truyền; ZeRO/FSDP chia nhỏ (shard) trọng số chính fp32 và trạng thái Adam, tức 12 trong 16 byte mỗi tham số ở trên.
+- [[Data Parallelism|Song song dữ liệu]] dùng all-reduce để tổng hợp gradient giữa các GPU, thường bằng bf16 để giảm một nửa lượng dữ liệu phải truyền; ZeRO/FSDP chia nhỏ (shard) trọng số chính fp32 và trạng thái Adam, tức 12 trong 16 byte mỗi tham số ở trên.
 - [[Quantization|Lượng tử hóa]] đẩy cùng ý tưởng này đi xa hơn cho suy luận: không cần bản chính, nên trọng số có thể giảm xuống int8 hoặc int4.
-- Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số tỉ lệ riêng cho từng tensor; đó là loss scaling được mở rộng cho mọi tensor.
+- Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số scale riêng cho từng tensor; về bản chất đó là loss scaling áp dụng cho mọi tensor.
 
 ## Tìm hiểu thêm {#learn-more}
-- [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): công thức gốc (trọng số chính fp32, loss scaling, cộng dồn fp32), kèm histogram gradient cho thấy vì sao cần nhân tỉ lệ.
+- [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): công thức gốc (trọng số chính fp32, loss scaling, cộng dồn fp32), kèm histogram gradient cho thấy vì sao cần loss scaling.
 - [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về huấn luyện mixed precision (fp16, bf16, fp8) và cách tính bộ nhớ.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): bài giảng về tính toán tài nguyên, nói về các định dạng số thực, bộ nhớ và mixed precision.

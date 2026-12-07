@@ -1,12 +1,12 @@
 ---
-title: Autoencoder và VAE
+title: Autoencoders and VAEs
 status: leaf
 updated: 2026-12-06
 order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
 ---
-> **Vì sao quan trọng?** Một autoencoder ép dữ liệu đi qua một nút thắt nhỏ và học cách dựng lại nó, nhờ đó thu được các đặc trưng gọn mà không cần nhãn. Autoencoder biến phân (variational autoencoder, VAE) thay nút thắt đó bằng một phân phối xác suất mà ta có thể lấy mẫu, khiến nó trở thành một mô hình sinh thực thụ với một hàm mục tiêu huấn luyện có cơ sở chặt chẽ: ELBO. ELBO xuất hiện trở lại trong [[Diffusion Models]], và không gian ẩn của VAE chính là nơi các mô hình diffusion sinh ảnh hiện đại (latent diffusion) làm việc.
+> **Vì sao quan trọng?** Một autoencoder ép dữ liệu đi qua một nút thắt nhỏ và học cách dựng lại nó, nhờ đó thu được các đặc trưng gọn mà không cần nhãn. Variational autoencoder (VAE, autoencoder biến phân) thay nút thắt đó bằng một phân phối xác suất mà ta lấy mẫu được, nhờ vậy nó trở thành một mô hình sinh thực thụ, với một hàm mục tiêu huấn luyện có cơ sở lý thuyết rõ ràng: ELBO. ELBO xuất hiện trở lại trong [[Diffusion Models]], và không gian ẩn của VAE chính là nơi các mô hình diffusion sinh ảnh hiện đại (latent diffusion) làm việc.
 
 **Cần biết trước:** [[Neural Networks]] · [[Principal Component Analysis]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[KL Divergence]]<br>**Đọc tiếp:** [[Generative Adversarial Networks]] · [[Diffusion Models]] · [[Contrastive Learning]]
 {: .nb-path}
@@ -17,7 +17,7 @@ Làm sao để một mạng học được các đặc trưng hữu ích từ �
 - một **encoder** $$f$$ ánh xạ đầu vào $$x \in \mathbb{R}^{D}$$ thành một **mã (code)** ngắn, tức vector ẩn (latent vector) $$z = f(x) \in \mathbb{R}^{k}$$, với $$k \ll D$$;
 - một **decoder** $$g$$ ánh xạ mã đó ngược trở lại, $$\hat{x} = g(z)$$.
 
-Cả hai đều là mạng nơ-ron ([[CNN|mạng tích chập]] nếu làm với ảnh), được huấn luyện cùng nhau để đầu ra khớp với đầu vào:
+Cả hai đều là mạng nơ-ron ([[CNN|CNN]] nếu làm với ảnh), được huấn luyện cùng nhau để đầu ra khớp với đầu vào:
 
 $$
 L(f, g) = \frac{1}{N} \sum_{n=1}^{N} \big\lVert x_n - g(f(x_n)) \big\rVert^2 .
@@ -26,7 +26,7 @@ $$
 Giá trị đích chính là đầu vào, nên không cần nhãn. Việc sao chép sẽ quá dễ nếu mã lớn bằng đầu vào; chính **nút thắt cổ chai (bottleneck)** $$k \ll D$$ buộc mạng phải tìm ra cấu trúc cho phép mô tả $$x$$ bằng ít con số. Một ảnh chữ số 28×28 có $$D = 784$$ pixel, nhưng tập các chữ số trông hợp lý nhỏ hơn nhiều, và một mã gồm 10 đến 30 con số đã tái tạo nó khá tốt.
 
 ### Autoencoder tuyến tính chính là PCA {#a-linear-autoencoder-is-pca}
-Cho cả hai ánh xạ là tuyến tính, $$z = W_e x$$ và $$\hat{x} = W_d z$$ với $$W_e \in \mathbb{R}^{k \times D}$$, $$W_d \in \mathbb{R}^{D \times k}$$, và dùng dữ liệu đã trừ trung bình. Khi đó $$\hat{x} = W_d W_e x$$, trong đó $$W_d W_e$$ là một ma trận $$D \times D$$ có hạng không quá $$k$$. Cực tiểu hóa sai số bình phương trên mọi ma trận như vậy chính là bài toán xấp xỉ hạng $$k$$ tốt nhất, có nghiệm là phép chiếu lên $$k$$ hướng chính đầu tiên ([[Principal Component Analysis]]). Vậy autoencoder tuyến tính tối ưu tái tạo tốt đúng bằng PCA, và decoder của nó sinh ra cùng một không gian con. (Các cột của nó không nhất thiết phải chính là các hướng chính: với mọi ma trận khả nghịch $$A$$ kích thước $$k \times k$$, cặp $$W_d A^{-1}$$, $$A W_e$$ cho cùng một tích.)
+Cho cả hai ánh xạ là tuyến tính, $$z = W_e x$$ và $$\hat{x} = W_d z$$ với $$W_e \in \mathbb{R}^{k \times D}$$, $$W_d \in \mathbb{R}^{D \times k}$$, và dùng dữ liệu đã trừ trung bình. Khi đó $$\hat{x} = W_d W_e x$$, trong đó $$W_d W_e$$ là một ma trận $$D \times D$$ có hạng không quá $$k$$. Cực tiểu hóa sai số bình phương trên mọi ma trận như vậy chính là bài toán xấp xỉ hạng $$k$$ tốt nhất, có nghiệm là phép chiếu lên $$k$$ hướng chính đầu tiên ([[Principal Component Analysis]]). Vậy autoencoder tuyến tính tối ưu tái tạo tốt đúng bằng PCA, và các cột của decoder sinh ra (span) cùng một không gian con. (Các cột của nó không nhất thiết phải chính là các hướng chính: với mọi ma trận khả nghịch $$A$$ kích thước $$k \times k$$, cặp $$W_d A^{-1}$$, $$A W_e$$ cho cùng một tích.)
 
 Như vậy, một autoencoder phi tuyến là một **PCA phi tuyến**: nó có thể khớp một mặt cong ít chiều (một *đa tạp*, manifold) đi qua dữ liệu thay vì một không gian con phẳng.
 
@@ -34,13 +34,13 @@ Như vậy, một autoencoder phi tuyến là một **PCA phi tuyến**: nó có
 Nút thắt là một cách để ngăn mạng sao chép nguyên xi. Còn những cách khác:
 
 - **Denoising autoencoder** (autoencoder khử nhiễu) làm hỏng đầu vào (thêm nhiễu, xóa bớt pixel) rồi yêu cầu mạng trả lại bản gốc sạch. Mạng phải học được dữ liệu sạch trông như thế nào. Ý tưởng này là hạt giống của [[Diffusion Models]], vốn được huấn luyện như các bộ khử nhiễu ở mọi mức nhiễu.
-- **Masked autoencoder** che đi phần lớn các patch của một ảnh (hoặc các token của một câu) rồi tái tạo chúng; dự đoán phần bị che là một mục tiêu pretraining tự giám sát mạnh cho [[Vision Transformer|ViT]], một lựa chọn thay thế cho [[Contrastive Learning]].
+- **Masked autoencoder** che đi phần lớn các patch của một ảnh (hoặc các token của một câu) rồi tái tạo chúng; dự đoán phần bị che là một mục tiêu pretraining self-supervised mạnh cho [[Vision Transformer|ViT]], một lựa chọn thay thế cho [[Contrastive Learning]].
 - **Sparse autoencoder** (autoencoder thưa) dùng một mã *rộng* kèm khoản phạt giữ cho hầu hết các phần tử bằng 0. Ngày nay chúng được dùng để phân rã activation của các mô hình ngôn ngữ thành những đặc trưng diễn giải được.
 
 ## Vì sao autoencoder không sinh được dữ liệu {#why-an-autoencoder-cannot-generate}
 Huấn luyện một autoencoder có mã 2 chiều trên ảnh chữ số rồi vẽ mã của tập huấn luyện. Bạn sẽ thấy các cụm, mỗi chữ số một vùng, với hình dạng bất thường, có khe hở giữa chúng và những vùng trống rộng. Giờ hãy chọn một điểm ngẫu nhiên $$z$$ rồi giải mã nó. Nếu $$z$$ rơi vào một khe hở, decoder chưa bao giờ được huấn luyện ở đó, và đầu ra thường là một hình mờ nhòe không ra chữ số nào.
 
-Vấn đề là không có gì trong loss quy định các mã nên nằm ở đâu. Encoder có thể đặt chúng ở bất kỳ chỗ nào, trải chúng ra, hoặc để lại lỗ hổng; điều duy nhất quan trọng là decoder đảo ngược được ánh xạ trên các mã huấn luyện. Để **sinh** dữ liệu, ta cần một không gian ẩn mà ở đó ta biết một phân phối $$p(z)$$ để lấy mẫu, và ở đó *mọi* mẫu có khả năng xảy ra đều giải mã ra một thứ trông hợp lý. Autoencoder biến phân xây dựng sẵn điều này.
+Vấn đề là không có gì trong loss quy định các mã nên nằm ở đâu. Encoder có thể đặt chúng ở bất kỳ chỗ nào, trải chúng ra, hoặc để lại lỗ hổng; điều duy nhất quan trọng là decoder đảo ngược được ánh xạ trên các mã huấn luyện. Để **sinh** dữ liệu, ta cần một không gian ẩn mà ở đó ta biết một phân phối $$p(z)$$ để lấy mẫu, và ở đó *mọi* mẫu có khả năng xảy ra đều giải mã ra một thứ trông hợp lý. Variational autoencoder được thiết kế để có sẵn tính chất này.
 
 ## VAE như một mô hình biến ẩn {#the-vae-as-a-latent-variable-model}
 VAE bắt đầu từ một câu chuyện xác suất về cách dữ liệu được tạo ra:
@@ -108,7 +108,7 @@ $$
 \log p_\theta(x) \ge \mathbb{E}_{q_\phi} \left[ \log \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \right] =: \mathrm{ELBO}(x) .
 $$
 
-Đây là **cận dưới của evidence (evidence lower bound, ELBO)** ("evidence" là một tên gọi khác của $$p(x)$$). Tách $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
+Đây là **evidence lower bound (ELBO)**, tức cận dưới của evidence ("evidence" là một tên gọi khác của $$p(x)$$). Tách $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
 
 $$
 \mathrm{ELBO}(x) = \mathbb{E}_{q_\phi} \big[ \log p_\theta(x \mid z) \big] + \mathbb{E}_{q_\phi} \left[ \log \frac{p(z)}{q_\phi(z \mid x)} \right]
@@ -137,7 +137,7 @@ nên số hạng này chính là sai số bình phương của autoencoder, nhâ
 
 **Số hạng chính quy hóa KL.** Nó kéo mọi phân phối của encoder về phía prior $$\mathcal{N}(0, I)$$: trung bình về 0, độ lệch chuẩn về 1. Đây đúng là thứ mà autoencoder thông thường còn thiếu. Các mã không thể trôi xa khỏi gốc tọa độ, và mỗi mã là một đám mờ chứ không phải một điểm, nên các đám của những ảnh huấn luyện khác nhau chồng lên nhau và lấp đầy không gian. Khi đó, một mẫu lấy từ prior thường rơi vào chỗ mà decoder đã được huấn luyện.
 
-Hai số hạng kéo theo hai hướng ngược nhau. Số hạng tái tạo muốn các mã chính xác, tách biệt rõ ràng ($$\sigma$$ nhỏ, $$\mu$$ trải rộng); số hạng KL muốn mọi mã trông giống $$\mathcal{N}(0, I)$$, tức không mang thông tin gì về $$x$$. Sự đánh đổi này được quyết định bởi phương sai $$s^2$$ của decoder, hoặc một cách tường minh bởi trọng số $$\beta$$ trên số hạng KL (gọi là **β-VAE**; $$\beta > 1$$ cho không gian ẩn trơn hơn, đôi khi tách bạch các yếu tố (disentangled) hơn, còn $$\beta < 1$$ cho bản tái tạo sắc nét hơn).
+Hai số hạng kéo theo hai hướng ngược nhau. Số hạng tái tạo muốn các mã chính xác, tách biệt rõ ràng ($$\sigma$$ nhỏ, $$\mu$$ trải rộng); số hạng KL muốn mọi mã trông giống $$\mathcal{N}(0, I)$$, tức không mang thông tin gì về $$x$$. Điểm cân bằng giữa hai bên do phương sai $$s^2$$ của decoder quyết định, hoặc được chỉnh trực tiếp bằng một trọng số $$\beta$$ trên số hạng KL (gọi là **β-VAE**; $$\beta > 1$$ cho không gian ẩn trơn hơn, đôi khi tách bạch các yếu tố (disentangled) hơn, còn $$\beta < 1$$ cho bản tái tạo sắc nét hơn).
 
 ## Số hạng KL dạng tường minh {#the-kl-term-in-closed-form}
 Với encoder Gauss có ma trận hiệp phương sai đường chéo và prior chuẩn tắc, KL tách thành tổng theo $$k$$ chiều ẩn, và mỗi số hạng tính được chính xác. Với một chiều, $$q = \mathcal{N}(\mu, \sigma^2)$$ và $$p = \mathcal{N}(0, 1)$$:
@@ -165,7 +165,7 @@ Mỗi số hạng chỉ bằng 0 khi $$\mu_j = 0$$, $$\sigma_j = 1$$. **Tính b�
 Số hạng cuối đó cũng giải thích một chi tiết khi cài đặt. Encoder dự đoán $$\log \sigma^2$$ thay vì $$\sigma$$: mọi đầu ra số thực đều là một log phương sai hợp lệ (không cần ràng buộc dương), từ đó suy ra $$\sigma = \exp(\tfrac12 \log \sigma^2)$$, và KL dùng trực tiếp $$\log \sigma^2$$ thay vì phải lấy log của một số có thể rất nhỏ.
 
 ## Thủ thuật tham số hóa lại {#the-reparameterization-trick}
-Số hạng tái tạo là một kỳ vọng theo $$z \sim q_\phi(z \mid x)$$, trong thực tế được ước lượng bằng một mẫu duy nhất cho mỗi ví dụ. Nhưng làm sao lan truyền ngược qua bước "lấy mẫu $$z$$"? Một bước lấy mẫu không có đạo hàm theo $$\phi$$ theo nghĩa thông thường: tính ngẫu nhiên và các tham số bị quấn chặt vào nhau.
+Số hạng tái tạo là một kỳ vọng theo $$z \sim q_\phi(z \mid x)$$, trong thực tế được ước lượng bằng một mẫu duy nhất cho mỗi ví dụ. Nhưng làm sao chạy backpropagation qua bước "lấy mẫu $$z$$"? Một bước lấy mẫu không có đạo hàm theo $$\phi$$ theo nghĩa thông thường: tính ngẫu nhiên và các tham số bị quấn chặt vào nhau.
 
 Hãy gỡ chúng ra. Một mẫu Gauss có thể viết thành một hàm tất định của các tham số và một nhiễu độc lập, không phụ thuộc tham số. Đó là **thủ thuật tham số hóa lại (reparameterization trick)**:
 
@@ -179,15 +179,15 @@ $$
 \nabla_\phi \, \mathbb{E}_{\epsilon} \big[ \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] = \mathbb{E}_{\epsilon} \big[ \nabla_\phi \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] .
 $$
 
-Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ và $$\sigma$$ tới $$z$$ rồi tới loss là một đồ thị khả vi bình thường, và [[Backpropagation|lan truyền ngược]] xử lý được: $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$. Cách thay thế, bộ ước lượng score-function dùng trong [[Policy Gradients]], cũng dùng được với các mẫu không khả vi nhưng có phương sai cao hơn nhiều.
+Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ và $$\sigma$$ tới $$z$$ rồi tới loss là một đồ thị khả vi bình thường, và [[Backpropagation|backpropagation]] xử lý được: $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$. Một cách khác là bộ ước lượng score-function (dùng trong [[Policy Gradients]]): nó dùng được cả với các mẫu không khả vi, nhưng phương sai cao hơn nhiều.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Hai đồ thị tính toán. Trái, Original form: các hình thoi tất định phi và x trỏ tới một hình tròn xanh ngẫu nhiên z có phân phối q của z khi biết phi và x, rồi trỏ tới f. Phải, Reparameterised form: phi, x và một hình tròn xanh ngẫu nhiên epsilon có phân phối p của epsilon trỏ tới một hình thoi tất định z bằng g của phi, x và epsilon, rồi trỏ tới f; các mũi tên đỏ ghi Backprop cho thấy gradient của f theo z được truyền tiếp về phi." width="560" loading="lazy">
-<figcaption>Hình 2. Vì sao thủ thuật này cho gradient đi qua. Trái: z là một nút ngẫu nhiên (hình tròn xanh) được rút từ q(z | φ, x), và một mẫu thì không có đạo hàm theo φ. Phải: tính ngẫu nhiên được chuyển sang một đầu vào riêng ε ~ p(ε), nên z = g(φ, x, ε) là một nút tất định (hình thoi xám) và lan truyền ngược mang ∂f/∂z tiếp về các tham số φ của encoder (màu đỏ). Với encoder Gauss, g chính là μ + σ ⊙ ε.
+<figcaption>Hình 2. Vì sao thủ thuật này cho gradient đi qua. Trái: z là một nút ngẫu nhiên (hình tròn xanh) được rút từ q(z | φ, x), và một mẫu thì không có đạo hàm theo φ. Phải: tính ngẫu nhiên được chuyển sang một đầu vào riêng ε ~ p(ε), nên z = g(φ, x, ε) là một nút tất định (hình thoi xám) và backpropagation mang ∂f/∂z tiếp về các tham số φ của encoder (màu đỏ). Với encoder Gauss, g chính là μ + σ ⊙ ε.
 <span class="nb-credit">Nguồn: Diederik P. Kingma, NIPS 2015 workshop slides, qua Lilian Weng (2018), <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>.</span></figcaption>
 </figure>
 
-Như vậy, **một bước huấn luyện** gồm: mã hóa $$x$$ thành $$(\mu, \log \sigma^2)$$; rút $$\epsilon$$; đặt $$z = \mu + \sigma \odot \epsilon$$; giải mã thành $$\hat{x}$$; loss $$=$$ sai số tái tạo $$+$$ KL dạng tường minh; lan truyền ngược vào cả hai mạng.
+Như vậy, **một bước huấn luyện** gồm: mã hóa $$x$$ thành $$(\mu, \log \sigma^2)$$; rút $$\epsilon$$; đặt $$z = \mu + \sigma \odot \epsilon$$; giải mã thành $$\hat{x}$$; loss $$=$$ sai số tái tạo $$+$$ KL dạng tường minh; chạy backpropagation qua cả hai mạng.
 
 ## VAE giỏi gì và kém gì {#what-vaes-are-good-and-bad-at}
 **Sinh dữ liệu và nội suy.** Lấy mẫu $$z \sim \mathcal{N}(0, I)$$ rồi giải mã. Vì không gian ẩn được lấp đầy một cách trơn tru, đi theo một đường thẳng giữa mã của hai ảnh sẽ giải mã ra một chuỗi biến hình dần dần từ ảnh này sang ảnh kia.
@@ -199,12 +199,12 @@ Như vậy, **một bước huấn luyện** gồm: mã hóa $$x$$ thành $$(\mu
 ## VAE bên trong các mô hình sinh hiện đại {#vaes-inside-modern-generators}
 Ngày nay, công dụng quan trọng nhất của VAE là làm **bộ nén** cho các mô hình sinh khác.
 
-- **Latent diffusion.** Phiên bản đầu tiên của Stable Diffusion huấn luyện một VAE tích chập ánh xạ một ảnh 512×512×3 thành một biểu diễn ẩn 64×64×4, từ $$786{,}432$$ con số xuống còn $$16{,}384$$ (ít hơn 48 lần), với trọng số KL nhỏ (nên nó gần với một autoencoder thường, chỉ được giữ gần prior) cộng thêm các loss cảm nhận (perceptual) và loss đối kháng (adversarial) để ảnh sắc nét. Sau đó mô hình diffusion làm việc hoàn toàn trong không gian ẩn này, rẻ hơn nhiều so với làm việc trên pixel; decoder của VAE biến biểu diễn ẩn cuối cùng thành ảnh ([[Diffusion Models]]).
+- **Latent diffusion.** Phiên bản đầu tiên của Stable Diffusion huấn luyện một VAE tích chập ánh xạ một ảnh 512×512×3 thành một biểu diễn ẩn 64×64×4, từ $$786{,}432$$ con số xuống còn $$16{,}384$$ (ít hơn 48 lần), với trọng số KL nhỏ (nên nó gần với một autoencoder thường, chỉ được giữ gần prior) cộng thêm perceptual loss và adversarial loss để ảnh sắc nét. Sau đó mô hình diffusion làm việc hoàn toàn trong không gian ẩn này, rẻ hơn nhiều so với làm việc trên pixel; decoder của VAE biến biểu diễn ẩn cuối cùng thành ảnh ([[Diffusion Models]]).
 - **Biến ẩn rời rạc.** VQ-VAE thay mã Gauss bằng chỉ số của vector gần nhất trong một codebook được học. Một ảnh trở thành một lưới các token rời rạc mà Transformer có thể mô hình hóa như văn bản ([[Language Models]]); nhiều mô hình sinh ảnh và âm thanh hoạt động theo cách này.
 
 Phép suy ra ELBO ở trên cũng là điểm khởi đầu của các mô hình diffusion, vốn có thể hiểu như một VAE với nhiều tầng biến ẩn và một encoder cố định, không được học.
 
 ## Tìm hiểu thêm {#learn-more}
-- [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): phần ghi chú về autoencoder biến phân và ELBO.
-- [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): một chuyến đi gọn gàng từ autoencoder đến VAE và các biến thể của nó.
+- [CS236 Deep Generative Models notes](https://deepgenerativemodels.github.io/): phần ghi chú về variational autoencoder và ELBO.
+- [Lilian Weng, "From Autoencoder to Beta-VAE"](https://lilianweng.github.io/posts/2018-08-12-vae/): đi gọn gàng một lượt từ autoencoder đến VAE và các biến thể của nó.
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 14 Autoencoders và chương 20 Deep Generative Models.

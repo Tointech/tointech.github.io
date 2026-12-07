@@ -1,5 +1,5 @@
 ---
-title: CUDA, driver và môi trường Python
+title: CUDA, Drivers and Python Environments
 status: leaf
 updated: 2026-12-06
 order: 4
@@ -68,7 +68,7 @@ Cái giá phải trả là dung lượng: các library đóng gói kèm này r�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cuda-environments-wheel-sizes.png" alt="Hai panel. a: các thanh ngang thể hiện dung lượng tải về của từng wheel mà pip install torch==2.5.1 lấy về trên Linux x86_64: bản thân torch 906 MB, rồi các library CUDA của nvidia gồm cudnn 665 MB, cublas 363, cufft 211, cusparse 207, nccl 189, cusolver 128, curand 56 và vài cái nhỏ, cộng thêm triton 210 MB; tổng cộng 3,00 GB, trong đó 1,88 GB là library của nvidia. b: các thanh xếp chồng cho cùng tổng đó ở mỗi bản phát hành từ 2.0 đến 2.15, chia thành wheel torch, các library nvidia và triton, mỗi thanh ghi phiên bản CUDA mà nó đóng gói kèm; tổng tăng từ 2,3 GB ở bản 2.0 (CUDA 11.7) lên khoảng 4,1 GB ở các bản 2.8 đến 2.10 (CUDA 12.8), giảm xuống 2,7 GB với các bản build CUDA 13.0 của 2.11 và đạt 3,0 GB ở bản 2.15 (CUDA 13.2)." loading="lazy">
 <figcaption>Hình 2. Những gì <code>pip install torch</code> tải về trên Linux x86_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn). (a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các library mà nó phụ thuộc, dưới dạng các package <code>nvidia-*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1. (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và khoảng 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
-<span class="nb-credit">Dữ liệu: metadata trên PyPI của các package torch, nvidia-* và triton (JSON API công khai và các file metadata của wheel), lấy ngày 6 tháng 12 năm 2026. Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption>
+<span class="nb-credit">Dữ liệu: metadata trên PyPI của các package torch, nvidia-* và triton (JSON API công khai và các file metadata của wheel), lấy ngày 6 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
 ### Ba con số phiên bản không giống nhau {#three-version-numbers-that-are-not-the-same}

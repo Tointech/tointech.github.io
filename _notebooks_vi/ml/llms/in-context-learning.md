@@ -1,5 +1,5 @@
 ---
-title: Học trong ngữ cảnh và prompting
+title: In-Context Learning and Prompting
 status: leaf
 updated: 2026-12-06
 order: 9

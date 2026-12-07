@@ -1,5 +1,5 @@
 ---
-title: Policy gradient
+title: Policy Gradients
 status: leaf
 updated: 2026-12-07
 order: 3
@@ -168,7 +168,7 @@ Hình 2 thay gradient chính xác của Hình 1 bằng ước lượng một m�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/policy-gradients-reinforce-baselines.png" alt="Ba panel. a: phần thưởng kỳ vọng qua 60 bước cập nhật REINFORCE có lấy mẫu trên bandit ba tay; với baseline giá trị, đường trung bình bám theo đường gradient chính xác lên khoảng 3.97, không có baseline thì trung bình chỉ đạt 3.72 và 10 phần trăm lần chạy tệ nhất dừng ở 2.0, với baseline 10 thì trung bình là 2.75 và 10 phần trăm tệ nhất nằm ở 1.0. b: phương sai của gradient một mẫu theo baseline trên thang log, một thung lũng có cực tiểu 0.52 tại phần thưởng trung bình 2.33, 4.15 tại baseline 0 và 39.7 tại baseline 10. c: phần trăm lần chạy bị kẹt dưới phần thưởng kỳ vọng 3 sau 100 bước cập nhật theo bước từ 0.1 đến 4; không có baseline tăng từ dưới 1 lên 63 phần trăm, baseline 10 từ 23 lên 64 phần trăm, baseline giá trị luôn ở 0." loading="lazy">
 <figcaption>Hình 2. REINFORCE có lấy mẫu trên bandit ba tay ở trên (phần thưởng 1, 2, 4; policy softmax từ θ = 0; mỗi bước cập nhật lấy mẫu một hành động; mô phỏng). (a) Phần thưởng kỳ vọng J(θ) qua 60 bước cập nhật với bước 0.5, lấy trung bình trên 500 lần chạy; các đường chấm chấm là 10% lần chạy tệ nhất. Với baseline b = r̄, các bước cập nhật nhiễu vẫn bám theo gradient chính xác của Hình 1 (trung bình 3.97 sau 60 bước). Không có baseline, trung bình chỉ đạt 3.72, vì một số lần chạy bị khóa vào hành động ở giữa (J = 2); với b = 10, trung bình là 2.75 và nhiều lần chạy bị khóa vào hành động tệ nhất. (b) Phương sai của gradient một mẫu tại policy đều, tính chính xác cho từng baseline: 4.15 tại b = 0, 0.52 tại b = r̄ = 2.33 (cực tiểu ở đây) và 39.7 tại b = 10, chính là các giá trị nêu trong bài. (c) Tỉ lệ lần chạy vẫn bị kẹt dưới J = 3 sau 100 bước cập nhật, trên 300 lần chạy mỗi điểm. Không có baseline, tỉ lệ này tăng từ 0.7% tại η = 0.1 lên 63% tại η = 4; với b = 10, nó là 23% ngay cả tại η = 0.1. Với b = r̄, không lần chạy nào bị kẹt: một hành động chỉ được đẩy lên khi nó tốt hơn trung bình, nên một mẫu xui xẻo không thể nâng hành động tệ nhất lên. Sự sụp đổ ở hai trường hợp kia chính là kiểu thất bại được bàn trong phần "Vì sao bước lớn làm hỏng policy" bên dưới.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
 
 ## Advantage và actor–critic {#advantage-and-actorcritic}

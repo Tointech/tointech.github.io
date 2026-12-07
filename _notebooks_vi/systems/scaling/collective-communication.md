@@ -1,20 +1,20 @@
 ---
-title: Giao tiếp tập thể
+title: Collective Communication
 status: leaf
 updated: 2026-12-06
 order: 2
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
 ---
-> **Vì sao quan trọng?** Ngay khi một mô hình được huấn luyện hoặc phục vụ trên nhiều hơn một GPU, các GPU phải trao đổi gradient, activation hoặc các mảnh trọng số ở mỗi bước. Chỉ một nhóm nhỏ phép toán nhóm tiêu chuẩn (all-reduce, all-gather, reduce-scatter, all-to-all) đã bao quát gần như toàn bộ việc này. Và một mô hình chi phí với hai tham số sẽ cho bạn biết một cấu hình song song sẽ bị giới hạn bởi tính toán hay bởi đường truyền giữa các GPU, cũng như nên đặt mỗi kiểu song song ở đâu.
+> **Vì sao quan trọng?** Ngay khi một mô hình được huấn luyện hoặc phục vụ trên nhiều hơn một GPU, các GPU phải trao đổi gradient, activation hoặc các mảnh trọng số ở mỗi bước. Chỉ vài phép toán tập thể (collective) tiêu chuẩn (all-reduce, all-gather, reduce-scatter, all-to-all) đã bao quát gần như toàn bộ việc này. Và một mô hình chi phí chỉ với hai tham số sẽ cho bạn biết một cấu hình song song bị giới hạn bởi tính toán hay bởi đường truyền giữa các GPU, cũng như nên đặt mỗi kiểu song song ở đâu.
 
 **Cần biết trước:** [[Memory Hierarchy and Bandwidth]] · [[NVLink, PCIe and Interconnects]]<br>**Đọc tiếp:** [[Data Parallelism]] · [[ZeRO and FSDP]] · [[Tensor and Pipeline Parallelism]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Tám GPU, một gradient {#eight-gpus-one-gradient}
-Sau lượt lan truyền ngược của huấn luyện [[Data Parallelism|song song dữ liệu]], mỗi GPU trong $$p$$ GPU giữ vector gradient riêng $$g_k$$, dài $$N$$ byte. GPU nào cũng cần tổng $$\sum_k g_k$$ (rồi chia cho $$p$$). Chúng nên lấy tổng này bằng cách nào?
+Sau backward pass của huấn luyện [[Data Parallelism|song song dữ liệu]], mỗi GPU trong $$p$$ GPU giữ vector gradient riêng $$g_k$$, dài $$N$$ byte. GPU nào cũng cần tổng $$\sum_k g_k$$ (rồi chia cho $$p$$). Chúng nên lấy tổng này bằng cách nào?
 
-Cách hiển nhiên: mọi GPU gửi gradient của mình cho GPU 0, GPU 0 cộng lại rồi gửi tổng về cho mọi GPU. Khi đó GPU 0 nhận $$(p-1)N$$ byte và gửi $$(p-1)N$$ byte, trong khi các GPU khác ngồi chơi. Với một mô hình 7B ở bf16 ($$N = 14$$ GB) trên 8 GPU, riêng GPU 0 phải nhận 98 GB. Đường truyền của nó trở thành nút thắt cổ chai, và thời gian tăng tuyến tính theo $$p$$.
+Cách hiển nhiên: mọi GPU gửi gradient của mình cho GPU 0, GPU 0 cộng lại rồi gửi tổng về cho mọi GPU. Khi đó GPU 0 nhận $$(p-1)N$$ byte và gửi $$(p-1)N$$ byte, trong khi các GPU khác ngồi không. Với một mô hình 7B ở bf16 ($$N = 14$$ GB) trên 8 GPU, riêng GPU 0 phải nhận 98 GB. Đường truyền của nó trở thành nút thắt cổ chai, và thời gian tăng tuyến tính theo $$p$$.
 
 Cách tốt hơn là để mọi GPU gửi và nhận cùng lúc, và mỗi byte đi càng ít càng tốt. Với cách này, mỗi GPU chỉ chuyển khoảng $$2N$$ byte, *bất kể* $$p$$ là bao nhiêu. Cách đó, gọi là ring all-reduce (all-reduce vòng), cùng các biến thể của nó là những gì các library như **NCCL** của NVIDIA cài đặt, và là thứ `torch.distributed` gọi đến bên dưới.
 
@@ -206,18 +206,18 @@ $$\beta$$ không phải một con số duy nhất. Một cụm A100 điển hìn
 - **NVLink bên trong một server**: khoảng 300 GB/s mỗi chiều cho mỗi GPU (tổng 600 GB/s) giữa 8 GPU của một node, đi qua NVSwitch nên mọi cặp GPU đều nối trực tiếp với nhau.
 - **Mạng giữa các server**: InfiniBand hoặc Ethernet, thường là một đường 200 Gb/s (25 GB/s) cho mỗi GPU. Chậm hơn khoảng 12 lần tính trên mỗi GPU.
 
-Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các library dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. Khoảng cách giữa hai loại đường truyền này cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với song song tensor, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao song song tensor nằm trong một node]].
+Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các library dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. Khoảng cách giữa hai loại đường truyền này cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
 
 ## Chiến lược nào dùng phép tập thể nào {#which-strategy-uses-which-collective}
 Từ góc nhìn của mạng, mỗi chiến lược song song là một mẫu hình các phép tập thể. Trong danh sách dưới đây, $$\Psi = 2N_{\text{params}}$$ là kích thước trọng số bf16, $$b \cdot s$$ là số token trong một micro-batch và $$d$$ là độ rộng mô hình.
 
-- **[[Data Parallelism|DDP]]**: một all-reduce gradient mỗi bước, khoảng $$2\Psi$$ mỗi GPU, chồng lấp với lượt lan truyền ngược theo từng bucket.
+- **[[Data Parallelism|DDP]]**: một all-reduce gradient mỗi bước, khoảng $$2\Psi$$ mỗi GPU, chồng lấp với backward pass theo từng bucket.
 - **[[Data Parallelism|ZeRO]]-1/2**: reduce-scatter gradient, all-gather trọng số đã cập nhật; vẫn là $$2\Psi$$.
-- **[[Data Parallelism|FSDP]] / ZeRO-3**: all-gather trọng số của mỗi lớp ở lượt xuôi và một lần nữa ở lượt ngược, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Các phép gather nằm trên đường găng (critical path), nên chúng được nạp trước (prefetch).
-- **Song song tensor**: hai all-reduce một activation kích thước $$b \cdot s \cdot d$$ mỗi lớp ở lượt xuôi và hai ở lượt ngược (hoặc các cặp reduce-scatter cộng all-gather khi dùng song song chuỗi). Thường xuyên và chặn luồng tính toán, nên nó ở lại trên NVLink.
-- **Song song pipeline**: không có phép tập thể nào, chỉ có các lần gửi điểm-tới-điểm một activation giữa các stage kề nhau; đủ rẻ để đi qua các server.
-- **Song song expert** (mixture of experts): một all-to-all để gửi token tới expert của chúng và một all-to-all nữa để mang kết quả về, ở mọi lớp MoE.
-- **Suy luận với song song tensor**: vẫn hai all-reduce mỗi lớp, nhưng khi giải mã, mỗi lần chỉ mang $$b \cdot d$$ con số. Với $$b = 1$$ và $$d = 8192$$ ở bf16 là 16 KB, quá nhỏ để bị giới hạn bởi băng thông: số hạng độ trễ quyết định. Một mô hình 70B với 80 lớp thực hiện 160 lần như vậy cho mỗi token; giả sử mỗi lần 20 µs thì tốn khoảng 3 ms mỗi token, một phần đáng kể trong ngân sách độ trễ của [[Inference Serving]].
+- **[[Data Parallelism|FSDP]] / ZeRO-3**: all-gather trọng số của mỗi lớp ở forward pass và một lần nữa ở backward pass, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Các phép gather nằm trên critical path (đường găng), nên chúng được nạp trước (prefetch).
+- **Tensor parallelism**: mỗi lớp có hai all-reduce trên một activation kích thước $$b \cdot s \cdot d$$ ở forward pass và hai ở backward pass (hoặc các cặp reduce-scatter + all-gather khi dùng sequence parallelism). Các phép này diễn ra thường xuyên và chặn việc tính toán, nên tensor parallelism được giữ trong phạm vi NVLink.
+- **Pipeline parallelism**: không có phép tập thể nào, chỉ có các lần gửi point-to-point một activation giữa các stage kề nhau; đủ rẻ để đi qua mạng giữa các server.
+- **Expert parallelism** (Mixture of Experts): một all-to-all để gửi token tới expert của chúng và một all-to-all nữa để mang kết quả về, ở mọi lớp MoE.
+- **Suy luận với tensor parallelism**: vẫn hai all-reduce mỗi lớp, nhưng ở bước decode, mỗi lần chỉ mang $$b \cdot d$$ con số. Với $$b = 1$$ và $$d = 8192$$ ở bf16 là 16 KB, quá nhỏ để bị giới hạn bởi băng thông: số hạng độ trễ quyết định. Một mô hình 70B với 80 lớp thực hiện 160 lần như vậy cho mỗi token; giả sử mỗi lần 20 µs thì tốn khoảng 3 ms mỗi token, một phần đáng kể trong ngân sách độ trễ của [[Inference Serving]].
 
 ## All-reduce gradient của một mô hình 7B {#all-reducing-a-7b-models-gradients}
 Lấy gradient bf16 của một mô hình 7B, $$N = 14$$ GB, trên một server 8 A100.
@@ -230,7 +230,7 @@ $$
 
 **Thời gian qua NVLink.** Với khoảng 300 GB/s mỗi chiều, số hạng băng thông là $$24.5 / 300 \approx 82$$ ms mỗi bước. Một bước huấn luyện xử lý 16K token mỗi GPU tốn vài giây tính toán ([[Data Parallelism#The cost of the all-reduce|chi phí của all-reduce]]), nên đây chỉ là vài phần trăm, ngay cả trước khi chồng lấp.
 
-**Bucket.** DDP không gửi 14 GB một lúc; nó all-reduce từng bucket 25 MB ngay khi gradient của bucket đó sẵn sàng, nhờ đó giao tiếp chồng lấp với phần còn lại của lượt ngược. Tức là $$14\ \text{GB} / 25\ \text{MB} = 560$$ lần all-reduce mỗi bước. Mỗi lần phải trả số hạng độ trễ $$2(p-1)\alpha = 14\alpha$$; giả sử $$\alpha = 5\ \mu\text{s}$$ thì là 70 µs mỗi bucket, bên cạnh số hạng băng thông $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Bucket nhỏ hơn sẽ chồng lấp tốt hơn nhưng mất nhiều thời gian hơn cho độ trễ; bucket lớn hơn thì ngược lại. Giá trị mặc định là một thỏa hiệp giữa hai số hạng của mô hình chi phí.
+**Bucket.** DDP không gửi 14 GB một lúc; nó all-reduce từng bucket 25 MB ngay khi gradient của bucket đó sẵn sàng, nhờ đó giao tiếp chồng lấp với phần còn lại của backward pass. Tức là $$14\ \text{GB} / 25\ \text{MB} = 560$$ lần all-reduce mỗi bước. Mỗi lần phải trả số hạng độ trễ $$2(p-1)\alpha = 14\alpha$$; giả sử $$\alpha = 5\ \mu\text{s}$$ thì là 70 µs mỗi bucket, bên cạnh số hạng băng thông $$1.75 \cdot 25\ \text{MB} / 300\ \text{GB/s} \approx 146\ \mu\text{s}$$. Bucket nhỏ hơn sẽ chồng lấp tốt hơn nhưng mất nhiều thời gian hơn cho độ trễ; bucket lớn hơn thì ngược lại. Giá trị mặc định là một thỏa hiệp giữa hai số hạng của mô hình chi phí.
 
 **Qua 8 server (64 GPU).** Một vòng phẳng qua cả 64 GPU chạy với tốc độ của các chặng mạng 25 GB/s: $$2 \cdot \frac{63}{64} \cdot 14 / 25 \approx 1.1$$ s. Phiên bản phân cấp:
 
@@ -242,6 +242,6 @@ Tổng cộng khoảng 0.2 s, nhanh hơn vòng phẳng khoảng 5 lần, vì ch�
 
 ## Tìm hiểu thêm {#learn-more}
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): chương về các phép tập thể và chi phí của chúng, và cách chúng xuất hiện trong mỗi chiến lược song song.
-- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về song song dữ liệu, ZeRO và song song tensor, kèm lượng giao tiếp mà mỗi cách cần.
+- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): các phần về song song dữ liệu, ZeRO và tensor parallelism, kèm lượng giao tiếp mà mỗi cách cần.
 - [CS149 Parallel Computing](https://gfxcourses.stanford.edu/cs149/): các bài giảng về chi phí giao tiếp và đồng bộ hóa trong chương trình song song.
 - [ZeRO paper (Rajbhandari et al.)](https://arxiv.org/abs/1910.02054): phân tích giao tiếp cho thấy ZeRO-1/2 tốn bằng DDP, còn ZeRO-3 tốn gấp 1.5 lần.

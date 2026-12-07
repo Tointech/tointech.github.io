@@ -1,5 +1,5 @@
 ---
-title: Các thước đo khoảng cách
+title: Distance Measures
 status: leaf
 updated: 2026-12-06
 order: 3
@@ -137,7 +137,7 @@ Hình 3 lượng hóa lưu ý thứ nhất và danh mục ở trên bằng hai t
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Ba ô hình. a: các cột nhóm thể hiện accuracy của phân loại 5 láng giềng gần nhất trên dữ liệu rượu vang với khoảng cách L1, L2, L vô cùng và cosine; trên đơn vị gốc, accuracy lần lượt là 76, 70, 69 và 84 phần trăm, sau khi chuẩn hóa là 97, 97, 92 và 96 phần trăm. b: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của chim cánh cụt Gentoo, một đám mây thuôn dài nghiêng lên; các đường tròn nét đứt màu xám đánh dấu khoảng cách Euclid 1, 2 và 3 từ tâm, các elip nghiêng màu cam đánh dấu khoảng cách Mahalanobis 1, 2 và 3; một vòng tròn đen đánh dấu điểm xa nhất theo khoảng cách Euclid, ở đầu trục dài của đám mây, và một hình vuông cam đánh dấu một điểm khác xa nhất theo khoảng cách Mahalanobis, nằm lệch sang một bên đám mây. c: một bảng 4 x 4 cho biết hai khoảng cách chọn cùng một chai rượu gần nhất với tần suất bao nhiêu: L1 và L vô cùng đồng ý với 37 phần trăm số chai, L2 và cosine với 77 phần trăm." loading="lazy">
 <figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách bỏ phiếu theo 5 chai gần nhất khác (lần lượt để riêng từng chai ra). Ở đơn vị gốc, một phép đo là proline (cỡ hàng trăm) lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này. (b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước. (c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
-<span class="nb-credit">Dữ liệu: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Khoảng cách bên trong các phương pháp ML {#distances-inside-ml-methods}

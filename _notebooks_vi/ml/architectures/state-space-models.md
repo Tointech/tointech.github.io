@@ -1,5 +1,5 @@
 ---
-title: Mô hình không gian trạng thái
+title: State-Space Models
 status: leaf
 updated: 2026-12-06
 order: 8

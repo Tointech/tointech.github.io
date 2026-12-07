@@ -1,5 +1,5 @@
 ---
-title: Pipe và xử lý văn bản
+title: Pipes and Text Processing
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -245,7 +245,7 @@ Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiề
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Ba panel. a: biểu đồ cột ngang của mười hai từ xuất hiện nhiều nhất trong tiny-shakespeare theo kết quả đếm của pipeline, đứng đầu là the (6,287), and, i và to; tổng 208,503 từ, 11,455 từ khác nhau. b: đồ thị log-log của thời gian chạy theo kích thước đầu vào từ 5.6 đến 178 MB; pipeline dùng sort và Python cùng tăng lên khoảng 14 và 12 giây, awk lên 6 giây, còn grep -c, vốn chỉ đọc file, mất 0.3 giây. c: đồ thị log-log của bộ nhớ đỉnh theo kích thước đầu vào; awk và grep giữ quanh 3 MiB, pipeline quanh 8 MiB và Python quanh 12 MiB ở mọi kích thước, trong khi sort khi được đưa một file chứa các từ (nét đứt) tăng từ khoảng 100 MiB lên 3,200 MiB." loading="lazy">
 <figcaption>Hình 2. Đếm từ trên tiny-shakespeare, lặp lại từ 5 đến 160 lần (5.6 đến 178 MB), đo trên CPU của máy chủ với 4 lõi và file đã nằm sẵn trong page cache. (a) Kết quả pipeline in ra với văn bản gốc 1.1 MB: chính là histogram trên dòng lệnh. (b) Cả ba cách đều tăng tuyến tính theo đầu vào; ở 178 MB, pipeline mất 14.2 s, script Python dùng <code>collections.Counter</code> mất 12.4 s và chương trình awk một dòng mất 6.0 s, vì awk đếm bằng bảng băm (hash table) và không bao giờ phải sắp xếp 33 triệu từ. Chỉ đọc file (<code>grep -c</code>) mất 0.3 s, nên chính khối lượng tính toán, chứ không phải ổ đĩa, quyết định tốc độ. (c) Bộ nhớ đỉnh của tiến trình lớn nhất. Các công cụ xử lý theo luồng giữ mức bộ nhớ không đổi. <code>sort</code> là chặng duy nhất phải nhìn thấy toàn bộ đầu vào trước khi in ra bất cứ thứ gì: khi đọc từ pipe, nó giữ khoảng 8 MiB và ghi 329 MB file tạm, còn khi nhận cùng các từ đó dưới dạng file, nó đặt bộ đệm theo kích thước file và lên tới 3.2 GB. Cả hai đều ổn trên một server lớn; trên máy nhỏ hoặc khi <code>/tmp</code> đã đầy, <code>sort -S</code> (kích thước bộ đệm) và <code>-T</code> (thư mục tạm) giúp đặt giới hạn.
-<span class="nb-credit">Dữ liệu: tiny-shakespeare từ repository char-rnn của Karpathy (2015, giấy phép MIT), văn bản các vở kịch của Shakespeare (phạm vi công cộng). Hình vẽ riêng cho sổ tay này (đo trên CPU của máy chủ).</span></figcaption>
+<span class="nb-credit">Dữ liệu: tiny-shakespeare từ repository char-rnn của Karpathy (2015, giấy phép MIT), văn bản các vở kịch của Shakespeare (phạm vi công cộng). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## sed: sửa một luồng {#sed-editing-a-stream}

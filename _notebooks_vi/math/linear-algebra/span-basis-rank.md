@@ -1,5 +1,5 @@
 ---
-title: Không gian sinh, cơ sở và hạng
+title: Span, Basis and Rank
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -179,7 +179,7 @@ Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma tr�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/span-basis-rank-collinearity.png" alt="Ba ô hình. a: 64 giá trị kỳ dị của ma trận dữ liệu chữ số viết tay trên thang log; 61 điểm xanh dương giảm từ từ từ khoảng 2000 xuống 1, sau đó ba điểm đỏ nằm gần 10 mũ trừ 15 hoặc bằng 0, thấp hơn nhiều so với đường nét đứt biểu thị sai số làm tròn. b: sai số bình phương trung bình của một bài hồi quy về chim cánh cụt theo một bước t rời khỏi nghiệm có chuẩn nhỏ nhất; dọc theo hướng null đường cong phẳng hoàn toàn ở mức 0.139, dọc theo trọng số của chiều dài vây thì nó là một parabol. c: biểu đồ điểm của 1000 ước lượng bootstrap cho hai trọng số hồi quy; các ước lượng bình phương tối thiểu (xanh dương) tạo thành một đám mây dài và mảnh chạy từ trên trái xuống dưới phải; các ước lượng ridge (cam) tạo thành một đám mây ngắn hơn bị kéo về phía trên trái." loading="lazy">
 <figcaption>Hình 2. Hạng và cộng tuyến trong dữ liệu thật. (a) Ma trận 1797 × 64 gồm các ảnh chữ số viết tay (mỗi hàng một ảnh, mỗi cột một điểm ảnh) có hạng 61. Ba điểm ảnh ở rìa trống trong mọi ảnh, nên các cột của chúng bằng 0 và ba giá trị kỳ dị bằng 0 nếu bỏ qua sai số làm tròn (≤ 5·10⁻¹⁵, so với giá trị lớn nhất là 2193). 61 giá trị còn lại giảm từ từ xuống 0.86, không có khoảng trống rõ rệt. (b) Khối lượng cơ thể của 342 con chim cánh cụt được hồi quy theo một hệ số chặn, các cột one-hot cho ba loài và chiều dài vây: 5 cột, hạng 4. Hướng null z = (1, −1, −1, −1, 0) có thể cộng vào trọng số mà không tốn gì. Dọc theo hướng đó, loss giữ đúng ở mức nhỏ nhất, 0.139 kg², trong khi bất kỳ hướng nào khác, chẳng hạn thay đổi trọng số của chiều dài vây, đều làm nó tăng. Đường khớp là duy nhất; các trọng số thì không. (c) Chiều dài mỏ được dự đoán từ chiều dài vây và khối lượng cơ thể (đã chuẩn hóa), hai đại lượng có tương quan 0.87, nên XᵀX/n có các trị riêng 1.87 và 0.13. Khớp lại trên 1000 mẫu bootstrap, các trọng số bình phương tối thiểu (xanh dương) dao động theo hướng gần-null (1, −1)/√2 mạnh gấp 4.3 lần so với theo hướng (1, 1)/√2. Hồi quy ridge với λ = 0.1 n (cam) thu hẹp độ dao động của cả hai trọng số từ 0.41–0.43 xuống 0.24–0.26 (độ lệch chuẩn).
-<span class="nb-credit">Dữ liệu: (a) Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b, c) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: (a) Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b, c) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Hạng thấp trong deep learning {#low-rank-in-deep-learning}

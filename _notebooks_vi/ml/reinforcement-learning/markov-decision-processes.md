@@ -1,5 +1,5 @@
 ---
-title: Quá trình quyết định Markov (MDP)
+title: Markov Decision Processes
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -239,7 +239,7 @@ Hình 2 chạy lặp giá trị đến cùng, trên một gridworld đủ lớn 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/markov-decision-processes-value-iteration.png" alt="Ba panel. a: một gridworld 5 x 7 có tường, một đích +1 và một hố −1 ở mép phải, tô màu theo giá trị sau 4 lượt quét của lặp giá trị; chỉ chín ô gần đích khác 0, với các mũi tên tham lam chỉ về phía đích. b: cùng lưới đó sau khi hội tụ, mọi ô được tô màu từ 0.30 đến 0.98, các mũi tên tạo thành đường đi tới đích tránh được hố; ô dưới cùng bên trái có giá trị 0.34. c: sai số chuẩn max theo số lượt quét trên thang log cho MDP hai trạng thái: hai đường thẳng cho gamma 0.9 và 0.99 nằm trên các cận co nét đứt tương ứng, có vòng tròn đánh dấu nơi sai số đạt 1 phần trăm ở lượt quét 44 và 458, và một đường gridworld màu xám giảm nhanh hơn nhiều." loading="lazy">
 <figcaption>Hình 2. Lặp giá trị được tính từ đầu đến cuối. (a) Một gridworld 5×7 có tường (xám đậm), một đích trị giá +1 và một hố trị giá −1, cả hai đều kết thúc episode. Giống ví dụ 2×2, một bước di chuyển thành công với xác suất 0.8 và nếu không thì agent đứng yên; γ = 0.9. Sau 4 lượt quét từ V₀ = 0, chỉ 9 ô cách đích trong vòng bốn bước mới có giá trị khác 0; các mũi tên chỉ hành động tham lam tại đó. (b) V* đã hội tụ và policy tối ưu. Các ô cạnh hố đi vòng tránh nó, và ô dưới cùng bên trái có giá trị 0.34. Policy tham lam ngừng thay đổi sau 9 lượt quét, trong khi các giá trị vẫn tiếp tục được tinh chỉnh. (c) Sai số theo chuẩn max trên MDP hai trạng thái của Hình 1. Nó nằm đúng trên cận co γᵏ‖V₀ − V*‖∞ (nét đứt) và giảm còn 1% giá trị ban đầu sau 44 lượt quét với γ = 0.9 và 458 lượt với γ = 0.99. Gridworld (xám) đạt mức đó chỉ sau 16 lượt quét vì các episode của nó có kết thúc: cận trên là trường hợp xấu nhất, ứng với những bài toán kéo dài mãi mãi.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
 ## Lặp policy (policy iteration) {#policy-iteration}

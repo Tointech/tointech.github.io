@@ -1,5 +1,5 @@
 ---
-title: Đạo hàm
+title: Derivatives
 status: leaf
 updated: 2026-12-06
 order: 1

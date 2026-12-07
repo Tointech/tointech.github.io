@@ -1,5 +1,5 @@
 ---
-title: GPU hoạt động như thế nào
+title: How a GPU Works
 status: leaf
 updated: 2026-12-06
 order: 1

@@ -18,6 +18,17 @@ note: same headings in the same order, same paragraphs, lists, figures and widge
 front-matter keys other than `title`, `tags`, `aliases`, `order`, `status`, `updated`, kramdown attribute lines such as
 `{: .nb-path}`, or in-page anchor links (`#…`).
 
+**Titles and names stay English.** A note keeps its English `title` (it is the name of the topic, and readers will meet
+it in papers and courses). Part names (Mathematics, Machine Learning, Systems, Practice), chapter names and the top bar
+stay English too.
+In the text, names of methods, algorithms, models, architectures, datasets and tools stay English: Support Vector
+Machine, k-means, Gaussian Mixture Model, PCA, GAN (generator, discriminator), diffusion model, Mixture of Experts,
+transfer learning, self-supervised learning, active learning, multiple instance learning, knowledge distillation,
+backpropagation, gradient descent, Q-learning, policy gradient, Markov decision process, Monte Carlo, RAG,
+chain-of-thought, contrastive learning, Vision Transformer, CNN, RNN, state-space model, FlashAttention, ZeRO, Slurm…
+A short Vietnamese gloss in brackets on first use is welcome when it helps: "Support Vector Machine (máy vector hỗ
+trợ)". Everyday concepts keep their Vietnamese words (đạo hàm, ma trận, xác suất, phân phối, kỳ vọng, hàm mất mát).
+
 **Wikilinks.** Keep the target exactly as written: `[[Gradient Descent]]` stays `[[Gradient Descent]]` (it shows the
 Vietnamese title of that note automatically). `[[Target|shown text]]` and `[[Target#Heading|shown text]]`: keep
 `Target#Heading`, translate only the shown text.
@@ -52,11 +63,11 @@ description after them.
 | Try it:                                   | Thử xem:                                    |
 | Figure 2                                  | Hình 2                                      |
 | Source: …                                 | Nguồn: …                                    |
-| Data: … Figure drawn for this notebook.   | Dữ liệu: … Hình vẽ riêng cho sổ tay này.    |
+| Data: … Figure drawn for this notebook.   | Dữ liệu: … Hình vẽ riêng cho notebook này.  |
 | (simulation) / (computed)                 | (mô phỏng) / (tính toán)                    |
 | (measured on a server CPU)                | (đo trên CPU của máy chủ)                   |
 | By hand. / Example. / Derivation. / Cost. | Tính tay. / Ví dụ. / Chứng minh. / Chi phí. |
-| AI Notebook                               | Sổ tay AI                                   |
+| AI Notebook                               | AI Notebook (not translated)                |
 | note (a page of this notebook)            | bài                                         |
 
 ### Terms

@@ -1,5 +1,5 @@
 ---
-title: Shell và hệ thống file
+title: The Shell and the Filesystem
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -153,7 +153,7 @@ Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng f
 <figure class="nb-fig">
 <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Ba panel. a: histogram kích thước file trên thang log cho 5,792 file của một bản checkout CPython, đỉnh nằm ngay trên 4 KiB, với một đường nét đứt ở kích thước block 4 KiB; trung vị 4.7 KiB, 47% số file nhỏ hơn 4 KiB. b: tỉ lệ tích lũy của số file và của số byte theo kích thước file; đường của số file đi lên ở bên trái rất xa so với đường của số byte, nên một nửa số file nhỏ nhất chỉ chứa 3.0% số byte; kích thước biểu kiến 130 MB, thành 144 MB khi mỗi file được làm tròn lên thành các block 4 KiB đầy đủ. c: thông lượng đọc và ghi trên thang log cho 64 MiB dữ liệu chia thành các file từ 1 KiB đến 64 MiB; tốc độ đọc tăng từ 48 MiB/s với 65,536 file 1 KiB lên khoảng 7,700 đến 9,800 MiB/s với file từ 1 MiB trở lên, tốc độ ghi từ 14 MiB/s lên khoảng 1,050 MiB/s." loading="lazy">
 <figcaption>Hình 2. Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ. (a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB. (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file. (c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn khoảng 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn.
-<span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734 ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho sổ tay này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
+<span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734 ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào {#paths-where-you-are-and-how-to-name-a-file}

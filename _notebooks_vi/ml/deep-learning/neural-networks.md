@@ -1,5 +1,5 @@
 ---
-title: Mạng nơ-ron
+title: Neural Networks
 status: leaf
 updated: 2026-12-06
 order: 1

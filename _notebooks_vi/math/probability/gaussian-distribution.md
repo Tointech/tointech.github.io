@@ -1,5 +1,5 @@
 ---
-title: Phân phối Gauss
+title: Gaussian Distribution
 status: leaf
 updated: 2026-12-06
 order: 4
@@ -245,7 +245,7 @@ Dữ liệu thật tuân theo các quy tắc này tốt đến đâu? Hình 3 kh
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Ba ô hình. a: histogram chiều dài vây của 151 con chim cánh cụt Adelie với một phân phối Gauss được khớp có trung bình 190.0 mm và độ lệch chuẩn 6.5 mm, cùng các dải một, hai và ba sigma được tô màu; 70.9%, 96.0% và 99.3% số chim nằm trong các dải đó. b: biểu đồ Q-Q của chiều dài vây đã chuẩn hóa theo các phân vị Gauss; các điểm của loài Adelie nằm trên đường chéo, còn 342 con chim cánh cụt của cả ba loài tạo thành hình chữ S lệch khỏi đường chéo. c: biểu đồ phân tán chiều dài mỏ theo độ dày mỏ của chim cánh cụt Adelie, cùng các elip của phân phối Gauss 2 chiều được khớp ở khoảng cách Mahalanobis 1, 2 và 3, chứa 36%, 88% và 99% số chim." loading="lazy">
 <figcaption>Hình 3. Khớp phân phối Gauss với số đo thật. (a) Chiều dài vây của 151 con chim cánh cụt Adelie với phân phối được khớp N(190.0, 6.5²). Các dải ±1σ, ±2σ và ±3σ chứa 70.9%, 96.0% và 99.3% số chim, gần với 68.3%, 95.4% và 99.7%. (b) Biểu đồ Q-Q sắp xếp các điểm z rồi vẽ chúng theo các phân vị mà một mẫu Gauss cùng kích thước sẽ có: dữ liệu Gauss nằm trên đường chéo. Dữ liệu của một loài thì đúng như vậy (các bậc thang là do chiều dài được ghi theo milimét tròn). Gộp cả ba loài, 342 con, cho ra hình chữ S với đuôi ngắn: hỗn hợp của ba hình chuông không phải là một hình chuông. (c) Phân phối Gauss 2 chiều được khớp với chiều dài và độ dày mỏ của loài Adelie (hệ số tương quan 0.39). Các elip ở khoảng cách Mahalanobis 1, 2 và 3 chứa 36%, 88% và 99% số chim, so với 39%, 86% và 99% của một phân phối Gauss chính xác. Trong một nhóm được xác định rõ, phân phối Gauss mô tả dữ liệu tốt; khi trộn nhiều nhóm thì không.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Phân phối Gauss trong học máy {#gaussians-across-ml}

@@ -1,5 +1,5 @@
 ---
-title: Embedding
+title: Embeddings
 status: leaf
 updated: 2026-12-07
 order: 3

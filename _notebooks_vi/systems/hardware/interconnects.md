@@ -1,5 +1,5 @@
 ---
-title: NVLink, PCIe và các kết nối giữa GPU
+title: NVLink, PCIe and Interconnects
 status: leaf
 updated: 2026-12-06
 order: 6

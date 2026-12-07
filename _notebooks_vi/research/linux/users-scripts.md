@@ -1,5 +1,5 @@
 ---
-title: Người dùng, quyền truy cập và script
+title: Users, Permissions and Scripts
 status: leaf
 updated: 2026-12-06
 order: 4

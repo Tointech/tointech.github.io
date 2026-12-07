@@ -1,5 +1,5 @@
 ---
-title: Mã hóa vị trí
+title: Positional Encoding
 status: leaf
 updated: 2026-12-07
 order: 5
@@ -70,7 +70,7 @@ Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/positional-encoding-gpt2.png" alt="Ba panel. a: bản đồ nhiệt 1024 x 1024 của độ tương đồng cosine giữa các vector vị trí học được của GPT-2, đỏ là dương và xanh là âm; một dải đỏ rộng chạy dọc đường chéo, hai bên là các dải xanh và đỏ xen kẽ uốn cong về phía các góc, với độ tương đồng xuống tới khoảng −0.9. b: cùng loại bản đồ nhiệt cho mã hóa hình sin với d = 768; một đường chéo đỏ đậm mảnh trên nền đỏ nhạt đồng đều, mọi độ tương đồng đều nằm giữa 0.16 và 1. c: ba thành phần chính đầu tiên của bảng vị trí GPT-2 vẽ theo vị trí; hai thành phần đầu là các dao động trơn khoảng ba chu kỳ rưỡi trên 1024 vị trí, lệch nhau một phần tư chu kỳ như một cặp sin và cos, còn thành phần thứ ba giảm chậm, gần như đơn điệu." loading="lazy">
 <figcaption>Hình 1. Bảng vị trí học được của GPT-2 small (1024 vị trí × 768 chiều), lấy từ bộ trọng số đã công bố, so với mã hóa hình sin cùng kích thước. (a) Độ tương đồng cosine giữa mọi cặp vector vị trí học được. Các vị trí gần nhau gần như giống hệt nhau (độ tương đồng trung bình 0.997 ở khoảng cách 1), và độ tương đồng giảm dần đều theo khoảng cách, rồi chuyển sang âm (trung bình −0.48 ở khoảng cách 300) và lại dương: một làn sóng theo khoảng cách, khá giống những gì các hàm sin tạo ra. (b) Mã hóa hình sin: nhọn ở khoảng cách 1 (0.973), sau đó là một nền phẳng, luôn dương (không cặp nào dưới 0.16), vì hàng trăm cặp tọa độ chậm hầu như không quay được bao nhiêu trên 1024 vị trí. (c) Dù mỗi vector có 768 tọa độ, chỉ ba hướng đã chiếm 90% sự biến thiên của bảng. Hai hướng đầu là các sóng trơn lệch nhau một phần tư chu kỳ, một cặp sin–cos giống loại mà công thức cài sẵn bằng tay, với tần số phù hợp cho ngữ cảnh 1024 token; hướng thứ ba thay đổi chậm trên toàn bộ phạm vi. Quá trình huấn luyện đã tự tìm lại một cách mã hóa ít chiều, giống như đồng hồ, mà không cần ai chỉ bảo.
-<span class="nb-credit">Dữ liệu: embedding vị trí của GPT-2 small (Radford et al. 2019; openai-community/gpt2, giấy phép MIT). Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption>
+<span class="nb-credit">Dữ liệu: embedding vị trí của GPT-2 small (Radford et al. 2019; openai-community/gpt2, giấy phép MIT). Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
 **Phép cộng tác động thế nào lên điểm.** Với bất kỳ cách mã hóa cộng $$p_m$$ nào, điểm attention giữa vị trí $$m$$ và $$n$$ là

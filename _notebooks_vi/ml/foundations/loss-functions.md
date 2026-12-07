@@ -1,5 +1,5 @@
 ---
-title: Hàm mất mát
+title: Loss Functions
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -144,7 +144,7 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 <figure class="nb-fig">
 <img src="/assets/img/notebook/loss-functions-robustness.png" alt="Ba panel. a: cân nặng chim cánh cụt theo chiều dài vây, trong đó 17 trên 342 giá trị cân nặng bị thay bằng giá trị tính theo pound, nằm cao hẳn so với phần còn lại; đường khớp theo loss bình phương bị kéo lên, còn đường theo trị tuyệt đối và Huber nằm chồng lên đường bình phương tối thiểu khớp trên dữ liệu sạch. b: sai số của từng đường khớp so với cân nặng thật khi tỉ lệ dòng ghi theo pound tăng từ 0 đến 30%; sai số của loss bình phương tăng từ 0.39 lên 1.61 kg, còn sai số của trị tuyệt đối và Huber luôn dưới 0.49 kg. c: độ chính xác huấn luyện của hồi quy logistic trên chữ số 3 và 8 theo số bước gradient, bắt đầu từ bộ trọng số đoán sai mọi ảnh một cách tự tin; với cross-entropy, độ chính xác vượt 90% sau 10 bước ở learning rate 1 và 2 bước ở learning rate 10, với sai số bình phương trên xác suất thì cần 106 và 13 bước." loading="lazy">
 <figcaption>Hình 2. Lựa chọn loss tác động thế nào, trên dữ liệu thật. (a) Cân nặng theo chiều dài vây của 342 con chim cánh cụt Palmer, trong đó 17 giá trị cân nặng (5%) bị thay bằng giá trị tính theo pound, mô phỏng lỗi nhập liệu. Bình phương tối thiểu bị uốn về phía các dòng sai (độ dốc 51.5 g/mm thay vì 49.7 trên dữ liệu sạch); loss trị tuyệt đối và Huber (δ = 0.5 kg) cho các đường gần như trùng với đường khớp trên dữ liệu sạch. (b) Mức hư hại khi ngày càng nhiều dòng bị sai, đo bằng RMSE của từng đường khớp so với cân nặng thật (trung bình qua 20 lần chọn ngẫu nhiên các dòng sai). Bình phương tối thiểu đi từ 0.39 kg lên 0.48 khi 5% dòng sai, 0.66 khi 10% và 1.61 khi 30%. Trị tuyệt đối luôn ở mức 0.45 trở xuống, Huber ở mức 0.48 trở xuống. (c) Hồi quy logistic phân biệt chữ số 3 với 8 trên 357 ảnh chữ số của scikit-learn, bắt đầu từ bộ trọng số gán cho lớp đúng xác suất trung bình chỉ 0.008. Với cross-entropy, độ chính xác huấn luyện vượt 90% sau 10 bước gradient ở learning rate 1 (2 bước ở learning rate 10). Sai số bình phương trên xác suất cần 106 bước (13 bước ở learning rate 10), vì gradient của nó mang thừa số p(1 − p), gần như bằng 0 với các lỗi sai tự tin.
-<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (lỗi nhập liệu là mô phỏng); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (lỗi nhập liệu là mô phỏng); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Các loss khác, và thước đo bạn báo cáo {#other-losses-and-the-metric-you-report}

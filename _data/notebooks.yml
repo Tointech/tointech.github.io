@@ -79,44 +79,6 @@ read:
 # Vietnamese edition (/vi/notebooks/, notes in _notebooks_vi/; see docs/notebook-vietnamese.md).
 # Values here replace the English ones above on Vietnamese pages; anything not listed falls back to English.
 vi:
-  book_title: Sổ tay AI
-  bar_title: Sổ tay
-  categories:
-    math:
-      label: Toán học
-      chapter_titles:
-        linear-algebra: Đại số tuyến tính
-        calculus: Giải tích
-        probability: Xác suất và thống kê
-        information-theory: Lý thuyết thông tin
-    ml:
-      label: Học máy
-      chapter_titles:
-        foundations: Nền tảng
-        supervised: Học có giám sát
-        unsupervised: Học không giám sát
-        optimization: Tối ưu hóa
-        deep-learning: Cơ bản về mạng nơ-ron
-        architectures: Kiến trúc mô hình
-        generative-models: Mô hình sinh
-        reinforcement-learning: Học tăng cường
-        llms: Mô hình ngôn ngữ lớn
-        vision-multimodal: Thị giác và đa phương thức
-        limited-labels: Học khi có ít nhãn
-    systems:
-      label: Hệ thống
-      chapter_titles:
-        numbers: Số và độ chính xác
-        hardware: Phần cứng
-        scaling: Huấn luyện và phục vụ ở quy mô lớn
-    research:
-      label: Thực hành
-      chapter_titles:
-        experiments: Chạy thí nghiệm
-        data-reliability: Dữ liệu và độ tin cậy
-        linux: Linux và dòng lệnh
-        gpu-server: Làm việc trên server GPU
-        tools: Trình soạn thảo và công cụ
   statuses:
     seed:
       icon: 🌱
@@ -179,22 +141,22 @@ ui:
     switch_title: Đọc bằng tiếng Việt
   vi:
     lang_name: Tiếng Việt
-    home: trang chủ
-    notebook: sổ tay
+    home: home
+    notebook: notebook
     contents: Mục lục
     contents_note: Mục lục của bài
-    section_number: Số mục trong sổ tay
+    section_number: Số mục trong notebook
     mark_read: Đánh dấu đã đọc
     updated: cập nhật
     date_format: "%d/%m/%Y"
     index_tag: "Bài này thuộc mục %t"
-    seed_banner: "<strong>Chưa viết.</strong> Bài này mới là dàn ý những gì sẽ trình bày; các liên kết cho thấy vị trí của nó trong sổ tay."
+    seed_banner: "<strong>Chưa viết.</strong> Bài này mới là dàn ý những gì sẽ trình bày; các liên kết cho thấy vị trí của nó trong notebook."
     in_index: Trong mục này
     linked_from: Được nhắc đến trong
     prev: ← bài trước
     next: bài sau →
     pager: Bài trước và bài sau
-    part: Phần
+    part: Part
     all_notes: Tất cả các bài
     graph: Đồ thị liên kết giữa các bài
     bigger_graph: Phóng to đồ thị

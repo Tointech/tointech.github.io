@@ -1,5 +1,5 @@
 ---
-title: Số dấu phẩy động
+title: Floating-Point Numbers
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -12,7 +12,7 @@ aliases: [Floating Point, fp32, bf16, fp16]
 {: .nb-path}
 
 ## Ký hiệu khoa học trong hệ cơ số 2 {#scientific-notation-in-base-2}
-Một số float là **ký hiệu khoa học trong hệ cơ số 2, với một số lượng chữ số cố định**. Giống như $$6.25 = 6.25 \times 10^0$$, trong hệ nhị phân ta có $$6.25 = 110.01_2 = 1.1001_2 \times 2^2$$. Máy tính lưu ba thứ:
+Một số float thực chất là **cách viết khoa học trong hệ cơ số 2, với số chữ số cố định**. Giống như $$6.25 = 6.25 \times 10^0$$, trong hệ nhị phân ta có $$6.25 = 110.01_2 = 1.1001_2 \times 2^2$$. Máy tính lưu ba thứ:
 
 - **dấu** (+ hoặc −),
 - **số mũ** (exponent, ở đây là 2): cho biết *dấu phẩy "trôi" đến đâu*, và quyết định **phạm vi** (một số có thể lớn hay nhỏ đến mức nào),
@@ -108,7 +108,7 @@ Các bước này áp dụng cho mọi định dạng; chỉ có $$k$$, $$p$$ v�
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="float-bits" data-config='{"format":"fp32","value":-6.25}'></div>
-<figcaption>Thử xem: các bit của −6.25 ở fp32, đúng như đã tính ở trên. Gõ 0.1 để thấy sai số làm tròn được bàn ở phần sau, chuyển định dạng sang bf16 rồi gõ 257 hoặc 1.001, hoặc gõ 1e-8 ở fp16. Bấm vào bất kỳ bit nào để lật nó: các bit số mũ làm giá trị nhảy theo lũy thừa của 2, còn bit mantissa cuối cùng chỉ dịch giá trị đi một khoảng cách.</figcaption>
+<figcaption>Thử xem: các bit của −6.25 ở fp32, đúng như đã tính ở trên. Gõ 0.1 để thấy sai số làm tròn được bàn ở phần sau, chuyển định dạng sang bf16 rồi gõ 257 hoặc 1.001, hoặc gõ 1e-8 ở fp16. Bấm vào bất kỳ bit nào để lật nó: các bit số mũ làm giá trị nhảy theo lũy thừa của 2, còn bit mantissa cuối cùng chỉ dịch giá trị đi đúng một khoảng cách giữa hai số float liền kề.</figcaption>
 </figure>
 
 ### Vì sao số mũ có độ lệch (bias) {#why-the-exponent-is-biased}
@@ -135,7 +135,7 @@ $$
 
 Các số dưới chuẩn lấp khoảng trống giữa 0 và số chuẩn nhỏ nhất bằng những giá trị cách đều nhau một khoảng $$2^{1-\text{bias}-p}$$: với fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$. Nếu không có chúng, bước nhảy từ 0 lên $$2^{-14}$$ sẽ lớn gấp nghìn lần khoảng cách ngay phía trên $$2^{-14}$$, và $$x - y$$ có thể bằng 0 dù $$x \ne y$$. Cái giá phải trả: số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong $$f$$ làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.
 
-Các định dạng fp8 bẻ cong những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là $$1.75 \times 2^{8} = 448$$, chứ không phải $$2^{\text{bias}+1} = 256$$ như quy tắc ở trên gợi ý. E5M2 thì theo đúng quy ước IEEE: $$1.75 \times 2^{15} = 57{,}344$$.
+Các định dạng fp8 không theo hẳn những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là $$1.75 \times 2^{8} = 448$$, chứ không phải $$2^{\text{bias}+1} = 256$$ như quy tắc ở trên gợi ý. E5M2 thì theo đúng quy ước IEEE: $$1.75 \times 2^{15} = 57{,}344$$.
 
 **Phạm vi hẹp của fp16 trong thực tế.** $$300 \times 300 = 90{,}000 > 65{,}504$$ bị tràn thành `inf`. Ở đầu kia, số dưới chuẩn nhỏ nhất của fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$, nên một gradient bằng $$10^{-8}$$, hay giá trị mặc định $$\epsilon = 10^{-8}$$ của Adam, đều bị làm tròn thành 0.
 
@@ -162,7 +162,7 @@ $$
 \frac{\lvert x - \mathrm{fl}(x) \rvert}{\lvert x \rvert} \le \frac{2^{e} \cdot 2^{-p-1}}{2^e} = 2^{-p-1} = \frac{\varepsilon}{2} .
 $$
 
-Cận này không phụ thuộc vào $$e$$: mọi số float đều mang cùng một độ chính xác *tương đối*, bất kể lớn hay nhỏ. Có hai hệ quả được dùng xuyên suốt chương này:
+Cận này không phụ thuộc vào $$e$$: mọi số float đều mang cùng một độ chính xác *tương đối*, bất kể lớn hay nhỏ. Từ đó có hai hệ quả, được dùng xuyên suốt chương này:
 
 - Mỗi phép toán số học hoạt động như kết quả chính xác nhân với $$(1 + \delta)$$, với $$\lvert \delta \rvert \le \varepsilon/2$$. [[Numerical Stability]] dùng mô hình này để xem sai số tích lũy ra sao.
 - $$1 + \delta$$ bị làm tròn về đúng 1 khi $$\delta < \varepsilon/2$$. Các bước cập nhật nhỏ hơn nhiều so với trọng số mà chúng được cộng vào sẽ biến mất (xem các mục sau).
@@ -177,14 +177,14 @@ Trong hệ nhị phân, $$0.1 = 0.0001100110011\ldots_2$$ lặp lại mãi mãi,
 ### Cập nhật bị mất và phép cộng không kết hợp {#lost-updates-and-non-associative-sums}
 Một trọng số $$w = 1.0$$ nhận một bước cập nhật $$0.001$$. Ở bf16, khoảng cách ngay trên 1 là $$\varepsilon = 2^{-7} = 0.0078125$$, mà $$0.001 < \varepsilon/2 = 0.0039$$, nên $$1.0 + 0.001$$ bị làm tròn về đúng $$1.0$$: bước cập nhật biến mất. Ở fp32, cùng phép cộng đó cho $$1.001$$. Đây là lý do [[Mixed-Precision Training]] giữ một bản sao chính (master copy) của trọng số ở fp32.
 
-Làm tròn sau mỗi phép toán còn phá vỡ các luật đại số. Phép cộng float không có tính kết hợp: ở fp32, $$(10^8 + 1) - 10^8 = 0$$ nhưng $$(10^8 - 10^8) + 1 = 1$$ (khoảng cách giữa các số float gần $$10^8$$ là 8). Vì vậy, các thứ tự rút gọn khác nhau trên GPU cho ra kết quả hơi khác nhau giữa các lần chạy.
+Làm tròn sau mỗi phép toán còn phá vỡ các luật đại số. Phép cộng float không có tính kết hợp: ở fp32, $$(10^8 + 1) - 10^8 = 0$$ nhưng $$(10^8 - 10^8) + 1 = 1$$ (khoảng cách giữa các số float gần $$10^8$$ là 8). Vì vậy trên GPU, cộng dồn (reduction) theo thứ tự khác nhau sẽ cho kết quả hơi khác nhau giữa các lần chạy.
 
 Hình 2 cho thấy các hiệu ứng làm tròn này cộng dồn lại thành gì sau rất nhiều phép toán.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng chạy khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,799 lần cộng, tổng bf16 đi ngang ở 4 sau 351 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy">
-<figcaption>Hình 2. Làm tròn tác động qua rất nhiều phép toán (tính toán). (a) Cộng 0.01 vào một tổng chạy và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 351 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,799 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000. (b) Tích vô hướng của các vector bf16 ngẫu nhiên, tính theo cách Tensor Core làm, với tổng chạy được giữ ở bf16, fp16 hoặc fp32. Sai số, so với độ lớn điển hình của tổng, đạt 8.8% ở độ dài 16,384 với bộ tích lũy bf16, 1.1% với fp16 và 1.3 × 10⁻⁶ với fp32. (c) Gradient descent (η = 0.01) cho bài toán hồi quy tuyến tính dự đoán khối lượng cơ thể từ ba số đo của 342 con chim cánh cụt. Khi trọng số được lưu ở bf16, các bước cập nhật nhỏ bị làm tròn mất: trọng số ngừng thay đổi sau khoảng 200 bước, trong khi loss vẫn cao hơn mức tối ưu 0.17 kg² (loss tối ưu là 0.15 kg², nên sai số đã tăng gấp đôi). Tính toán ở bf16 nhưng cộng các bước cập nhật vào một bản sao chính ở fp32, như trong huấn luyện mixed precision, chỉ chững lại ở mức cao hơn tối ưu khoảng 2 × 10⁻⁶ kg².
-<span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Ba khung. a: đồ thị log-log của tổng khi cộng dồn 0.01, theo số lần cộng; tổng fp32 bám theo đường chính xác tới khoảng 10,000, tổng fp16 đi ngang ở 32 sau 2,799 lần cộng, tổng bf16 đi ngang ở 4 sau 351 lần cộng. b: sai số của tích vô hướng giữa các đầu vào bf16 theo độ dài từ 16 đến 16,384 trên trục log; với bộ tích lũy bf16 sai số tăng từ 0.5 lên 9 phần trăm, với fp16 từ 0.06 lên 1.1 phần trăm, với fp32 nằm trong khoảng 1e-8 đến 1.3e-6. c: loss huấn luyện vượt mức tối ưu trên thang log qua 3000 bước gradient của hồi quy tuyến tính trên dữ liệu chim cánh cụt; trọng số fp32 giảm xuống dưới 1e-8, tính toán bf16 với trọng số chính fp32 chững lại gần 2e-6, còn trọng số lưu ở bf16 ngừng cải thiện sau khoảng 200 bước ở mức 0.17." loading="lazy">
+<figcaption>Hình 2. Tác động của làm tròn sau rất nhiều phép toán (tính toán). (a) Cộng 0.01 vào một tổng cộng dồn và làm tròn sau mỗi lần cộng. bf16 dừng ở 4 sau 351 lần cộng: tại đó khoảng cách giữa các số float là 2⁻⁵ = 0.031, và 0.01 nhỏ hơn một nửa khoảng cách này, nên mọi lần cộng tiếp theo đều bị làm tròn mất. fp16 dừng ở 32 sau 2,799 lần cộng vì cùng lý do. fp32 vẫn tiếp tục nhưng bị trôi: sau 10⁶ lần cộng, nó giữ giá trị 9,865 thay vì 10,000. (b) Tích vô hướng của các vector bf16 ngẫu nhiên, tính theo cách Tensor Core làm, với tổng cộng dồn được giữ ở bf16, fp16 hoặc fp32. Sai số, so với độ lớn điển hình của tổng, đạt 8.8% ở độ dài 16,384 với bộ tích lũy bf16, 1.1% với fp16 và 1.3 × 10⁻⁶ với fp32. (c) Gradient descent (η = 0.01) cho bài toán hồi quy tuyến tính dự đoán khối lượng cơ thể từ ba số đo của 342 con chim cánh cụt. Khi trọng số được lưu ở bf16, các bước cập nhật nhỏ bị làm tròn mất: trọng số ngừng thay đổi sau khoảng 200 bước, trong khi loss vẫn cao hơn mức tối ưu 0.17 kg² (loss tối ưu là 0.15 kg², nên sai số đã tăng gấp đôi). Tính toán ở bf16 nhưng cộng các bước cập nhật vào một bản sao chính ở fp32, như trong huấn luyện mixed precision, chỉ chững lại ở mức cao hơn tối ưu khoảng 2 × 10⁻⁶ kg².
+<span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Phạm vi hay độ chính xác: chọn định dạng nào {#range-versus-precision-choosing-a-format}
@@ -200,7 +200,7 @@ Các định dạng dùng trong deep learning, đặt cạnh nhau:
 
 Bảng này cho thấy sự đánh đổi. fp16 và bf16 đều có 16 bit, nhưng chia chúng theo cách khác nhau. Chuyển 3 bit từ mantissa sang số mũ (từ fp16 sang bf16) nâng giá trị lớn nhất từ 65,504 lên $$3.4 \times 10^{38}$$, đổi lại khoảng cách giữa các số thô hơn $$2^3 = 8$$ lần.
 
-Với huấn luyện, đây là sự đánh đổi đúng đắn. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành `inf` hoặc 0, đủ để làm hỏng cả một lần huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của [[Stochastic Gradient Descent|gradient ngẫu nhiên]]. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 ([[Mixed-Precision Training]]).
+Với huấn luyện, đây là lựa chọn đúng. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành `inf` hoặc 0, đủ để làm hỏng cả lượt huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của [[Stochastic Gradient Descent|stochastic gradient]]. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 ([[Mixed-Precision Training]]).
 
 ## Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình {#what-the-formats-mean-for-training-and-serving}
 - [[Mixed-Precision Training]] tính toán ở bf16/fp16 nhưng giữ trọng số chính ở fp32 (xem phần cập nhật bị mất ở trên), và với fp16 thì nhân loss lên (loss scaling) để các gradient nhỏ không bị tràn dưới (underflow) (xem phạm vi của fp16 ở trên).

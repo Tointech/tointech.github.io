@@ -1,5 +1,5 @@
 ---
-title: Phân cấp bộ nhớ và băng thông
+title: Memory Hierarchy and Bandwidth
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -103,7 +103,7 @@ Cả hai giới hạn đều dễ đo trên bất kỳ máy tính nào. Hình 2 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/memory-hierarchy-cpu-cliffs.png" alt="Ba khung đo trên một core CPU, có các đường nét đứt tại kích thước cache L1, L2 và L3. a: thời gian mỗi lần đọc khi dò theo con trỏ ngẫu nhiên, thang log, theo kích thước vùng dữ liệu từ 4 KB đến 1 GB; đồ thị là một chuỗi bậc thang ở 1.1 ns, 3.3 ns, 14 ns và 109 ns. b: băng thông đọc của phép cộng tuần tự theo kích thước vùng dữ liệu, 80 GB/s trong L1, khoảng 52 đến 56 GB/s trong L2 và L3, 22 GB/s từ DRAM. c: băng thông hữu ích theo bước nhảy giữa các từ 8 byte được đọc từ một mảng 256 MB, giảm từ 20 GB/s ở bước 8 xuống 3.7 GB/s ở 64 byte và khoảng 2 GB/s khi lớn hơn, sát với đường nét đứt bằng 22 GB/s nhân với phần được dùng của mỗi cache line 64 byte." loading="lazy">
 <figcaption>Hình 2. Độ trễ và băng thông đo trên một core của CPU máy chủ (mỗi core có L1 32 KB và L2 512 KB, L3 32 MB dùng chung cho 8 core). (a) Độ trễ: địa chỉ của mỗi lần đọc lấy từ kết quả lần đọc trước, theo thứ tự ngẫu nhiên, nên không có gì chạy chồng lên nhau được. Thời gian mỗi lần đọc tăng thành bậc tại từng kích thước cache, từ 1.1 ns ở L1 đến 109 ns từ DRAM, chênh nhau 100 lần. (b) Băng thông: phép cộng tuần tự phát ra các lệnh đọc độc lập, được core và bộ nạp trước (prefetcher) giữ cho luôn đang trên đường. Băng thông chỉ giảm từ 80 GB/s ở L1 xuống 22 GB/s từ DRAM, chênh 3.6 lần. Theo định luật Little, để đạt mức đó cần khoảng 22 GB/s × 109 ns ≈ 2.4 KB, tức chừng 38 cache line, đang trên đường. (c) Phiên bản CPU của coalescing (xem bên dưới): bộ nhớ luôn chuyển nguyên cả line 64 byte, nên đọc một từ 8 byte sau mỗi bước nhảy sẽ phí phần còn lại của line. Băng thông hữu ích giảm từ 20 GB/s khi đọc các từ liền nhau xuống 3.7 GB/s ở bước nhảy 64 byte, sát với đường nét đứt (tốc độ DRAM × phần được dùng của mỗi line), và xuống khoảng 2 GB/s với bước nhảy lớn hơn.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (đo trên CPU của máy chủ).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Dùng lại dữ liệu: cốt lõi của mọi thứ {#reuse-the-whole-game}

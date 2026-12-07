@@ -1,5 +1,5 @@
 ---
-title: Git trên dòng lệnh
+title: Git on the Command Line
 status: leaf
 updated: 2026-12-06
 order: 2

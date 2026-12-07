@@ -1,5 +1,5 @@
 ---
-title: Q-learning
+title: Q-Learning
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -227,7 +227,7 @@ Hình 2 chạy lại thí nghiệm đó: cả hai thuật toán với cùng bư�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/q-learning-cliff-walking.png" alt="Ba panel. a: return mỗi episode qua 500 episode cho Q-learning và SARSA với epsilon 0.1; cả hai tăng từ dưới −100 trong khoảng 100 episode, sau đó SARSA ổn định gần −27 và Q-learning gần −50 với dải dao động rộng hơn nhiều. b: hai lưới 4 x 12 với vách đá dọc hàng dưới cùng giữa điểm xuất phát và đích; đường tham lam của Q-learning chạy dọc hàng ngay trên vách đá ở cả 50 lần chạy, đường của SARSA leo lên hàng trên cùng rồi đi xuống lại. c: return trung bình trên 100 episode cuối theo epsilon từ 0 đến 0.3; cả hai bằng −13 tại epsilon 0, Q-learning giảm xuống khoảng −195 tại 0.3 trong khi SARSA chỉ giảm xuống khoảng −59." loading="lazy">
 <figcaption>Hình 2. Q-learning và SARSA trên bài toán đi dọc vách đá của Sutton và Barto (mô phỏng): −1 cho mỗi bước, −100 và bị đưa về điểm xuất phát khi bước xuống vách đá; α = 0.5, γ = 1. (a) Return trực tuyến trong lúc học với ε = 0.1, làm trơn trên 10 episode. Trên 100 episode cuối, SARSA trung bình được −27.6 mỗi episode và Q-learning được −50.2: Q-learning đi sát mép, và các hành động ngẫu nhiên cứ đẩy nó rơi xuống. (b) Các đường đi tham lam sau 500 episode. Q-learning tìm ra đường tối ưu 13 bước dọc vách đá ở cả 50 lần chạy. SARSA học một đường vòng tránh xa mép; đường tham lam phổ biến nhất của nó dài 17 bước (37 trên 50 lần chạy). (c) Khoảng chênh lệch chính là cái giá của việc khám phá. Tại ε = 0, cả hai đều đạt mức tối ưu −13; khi ε tăng, return trực tuyến của Q-learning giảm nhanh hơn nhiều (−195 tại ε = 0.3, so với −59 của SARSA). Q-learning học giá trị của policy tham lam, còn SARSA học giá trị của policy mà nó thực sự đi theo.
-<span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng).</span></figcaption>
+<span class="nb-credit">Hình vẽ riêng cho notebook này (mô phỏng).</span></figcaption>
 </figure>
 
 ## Deep Q-network {#deep-q-networks}

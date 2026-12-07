@@ -1,5 +1,5 @@
 ---
-title: Thí nghiệm và thống kê
+title: Experiments and Statistics
 status: leaf
 updated: 2026-12-06
 order: 3
@@ -232,7 +232,7 @@ Hình 2 kiểm chứng ba khẳng định của bài này (hai loại nhiễu, s
 <figure class="nb-fig">
 <img src="/assets/img/notebook/experiments-statistics-seeds.png" alt="Ba panel. a: histogram accuracy kiểm tra của một mạng nhỏ, một lần qua 200 random seed (độ lệch chuẩn 0.34 điểm) và một lần qua 200 mẫu bootstrap rút lại từ 719 ca kiểm tra cho một mô hình đã huấn luyện (độ lệch chuẩn 0.62 điểm). b: xác suất để kiểm định t không ghép cặp phát hiện được mức cải thiện 0.53 điểm với p dưới 0.05, theo số seed mỗi phương pháp; giá trị đo được tăng từ 0.08 ở 2 seed lên 0.65 ở 5, 0.89 ở 8 và 1.0 ở 20, thấp hơn xấp xỉ chuẩn khi n nhỏ. c: histogram của 5,000 p-value khi so sánh hai nhóm 5 seed của cùng một phương pháp; histogram phẳng, 4.0% p-value nhỏ hơn 0.05, và 60% các lô 20 phép so sánh có ít nhất một kết quả như vậy." loading="lazy">
 <figcaption>Hình 2. Seed, ca kiểm tra và p-value, đo thực tế. Phương pháp A là một mạng có một lớp ẩn 16 đơn vị, phương pháp B là mạng có 32 đơn vị (MLP của scikit-learn), mỗi phương pháp được huấn luyện với 200 seed trên cùng 1,078 ảnh chữ số và kiểm tra trên cùng 719 ảnh. (a) Hai loại nhiễu của phương pháp A. Qua các seed, accuracy kiểm tra có độ lệch chuẩn 0.34 điểm (trung bình 96.91%). Rút lại 719 ca kiểm tra của một mô hình đã huấn luyện cho 0.62 điểm, đúng như √(p(1 − p)/n) dự đoán (0.64). Ở đây tập test là nguồn nhiễu lớn hơn. (b) Kiểm định t Welch không ghép cặp cần bao nhiêu seed để phát hiện được ưu thế thật 0.53 điểm của B (độ lệch chuẩn theo seed 0.31), từ 2,000 thí nghiệm mô phỏng cho mỗi giá trị n, rút từ 200 lần chạy. Xấp xỉ chuẩn n ≈ 15.7σ²/δ² cho 5.3 seed để đạt lực kiểm định 80%. Lực kiểm định đo được thấp hơn khi n nhỏ, vì kiểm định t phải trả giá cho việc ước lượng σ: 0.65 ở 5 seed, 0.89 ở 8, và 0.08 ở 2. (c) Kiểm định A/A: 5,000 phép so sánh 5 seed của A với 5 seed khác của A. Các p-value trải đều, 4.0% nhỏ hơn 0.05, và trong 60% các lô 20 phép so sánh như vậy có ít nhất một phép "có ý nghĩa thống kê" (công thức 1 − 0.95²⁰ cho 64%).
-<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin và Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, bản đóng gói sẵn trong scikit-learn. Hình vẽ riêng cho sổ tay này (mô hình được huấn luyện trên CPU của máy chủ).</span></figcaption>
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin và Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, bản đóng gói sẵn trong scikit-learn. Hình vẽ riêng cho notebook này (mô hình được huấn luyện trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Dùng lại tập test {#test-set-reuse}

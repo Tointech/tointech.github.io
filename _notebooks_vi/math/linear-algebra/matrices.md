@@ -1,5 +1,5 @@
 ---
-title: Ma trận
+title: Matrices
 status: leaf
 updated: 2026-12-06
 order: 4
@@ -104,7 +104,7 @@ Hình 1 áp các ánh xạ này lên một bức ảnh. Đặt ảnh vào hình 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/matrices-photo-transforms.png" alt="Bốn ô hình cùng tỉ lệ. a: một bức ảnh ngôi chùa tháp lấp đầy hình vuông đơn vị, với một mũi tên cam dọc theo e₁ ở cạnh dưới và một mũi tên xanh dương dọc theo e₂ ở cạnh trái. b: bức ảnh sau khi áp A = [2 −1; 1 1], bị làm trượt thành một hình bình hành có các đỉnh tại 0, (2, 1), (1, 2) và (−1, 1); mũi tên cam giờ kết thúc tại (2, 1), mũi tên xanh dương tại (−1, 1). c: bức ảnh sau khi áp AB, một hình bình hành nằm bên trái gốc tọa độ với ngôi chùa bị lộn ngược và nghiêng. d: bức ảnh sau khi áp BA, một hình bình hành khác đứng thẳng bên trái gốc tọa độ, ngôi chùa nằm nghiêng. Các ô b đến d ghi chú rằng diện tích được nhân 3; hình vuông đơn vị nét đứt đánh dấu vị trí ban đầu của bức ảnh." loading="lazy">
 <figcaption>Hình 1. Các ma trận của ví dụ xuyên suốt áp lên một bức ảnh. (a) Bức ảnh lấp đầy hình vuông đơn vị; các mũi tên là e₁ (cam) và e₂ (xanh dương). (b) A đưa e₁ đến cột thứ nhất (2, 1) và e₂ đến cột thứ hai (−1, 1), và phần còn lại của bức ảnh đi theo: đường thẳng vẫn thẳng, đường song song vẫn song song, và diện tích tăng lên det A = 3 lần. (c, d) Hợp theo cả hai thứ tự. AB = [−1 −2; 1 −1] xoay bức ảnh 90° trước rồi mới áp A; BA = [−1 −1; 2 −1] áp A rồi mới xoay. Hai bức ảnh khác nhau, nên AB ≠ BA, nhưng cả hai đều có diện tích 3, vì det(AB) = det(BA) = det A · det B = 3.
-<span class="nb-credit">Ảnh: Daniel Buechele, CC BY 2.0 (ảnh mẫu china.jpg của scikit-learn). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Ảnh: Daniel Buechele, CC BY 2.0 (ảnh mẫu china.jpg của scikit-learn). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 Phép hợp cũng giải thích quy tắc nhân $$\det(AB) = \det A \cdot \det B$$: nhân diện tích với $$\det B$$ rồi với $$\det A$$ thì cũng là nhân với tích của chúng. Cả $$AB$$ và $$BA$$ ở trên đều có định thức $$3 \cdot 1 = 3$$: thứ tự làm thay đổi ánh xạ, chứ không thay đổi hệ số diện tích.

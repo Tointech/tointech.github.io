@@ -1,5 +1,5 @@
 ---
-title: Overfitting và khả năng tổng quát hóa
+title: Overfitting and Generalization
 status: leaf
 updated: 2026-12-06
 order: 3
@@ -124,7 +124,7 @@ Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường c
 <figure class="nb-fig">
 <img src="/assets/img/notebook/generalization-real-data.png" alt="Ba panel. a: sai số bình phương trung bình trên tập huấn luyện và trên dữ liệu giữ lại của các cây hồi quy dự đoán cân nặng chim cánh cụt, theo độ sâu cây từ 1 đến 12; sai số huấn luyện giảm về 0, còn sai số trên dữ liệu giữ lại thấp nhất ở độ sâu 3 rồi tăng lên. b: với cùng bài toán, sai số kiểm tra kỳ vọng của một cây, sai số của trung bình 200 cây, và phương sai giữa các tập huấn luyện, theo độ sâu; phương sai tăng từ 0.04 lên 0,12, còn sai số của mô hình trung bình giảm rồi đi ngang quanh 0.11. c: sai số phân loại trên tập test của bình phương tối thiểu chuẩn nhỏ nhất trên đặc trưng ngẫu nhiên của 150 ảnh chữ số, theo số đặc trưng trên trục log; sai số giảm xuống 0,16, tăng lên một đỉnh nhọn 0.82 tại 150 đặc trưng, rồi giảm lại còn 0.066 tại 4,000 đặc trưng." loading="lazy">
 <figcaption>Hình 3. Đo khả năng tổng quát hóa trên dữ liệu thật. (a) Cây hồi quy dự đoán cân nặng của chim cánh cụt từ chiều dài mỏ, độ dày mỏ và chiều dài vây, lấy trung bình qua 50 lần chia ngẫu nhiên 333 con thành hai nửa. MSE huấn luyện giảm sau mỗi tầng và đạt 0.001 kg² ở độ sâu 12; MSE trên dữ liệu giữ lại thấp nhất ở độ sâu 3 (0.161) rồi tăng trở lại 0.232. (b) Đo phép phân tách. Một tập test cố định gồm 111 con; 200 tập huấn luyện, mỗi tập 111 con rút từ 222 con còn lại. Phương sai của dự đoán giữa các tập huấn luyện tăng từ 0.041 ở độ sâu 1 lên 0.118 ở độ sâu 12. Trung bình của 200 cây gần như không còn phương sai, nên sai số của nó ước lượng bias² + nhiễu: giảm từ 0.193 xuống khoảng 0.11 rồi giữ nguyên. Đường màu đen, MSE kiểm tra của một cây, là tổng của hai phần, và hình chữ U của nó đến từ việc độ chệch giảm trước, phương sai tăng sau. Lấy trung bình các cây sâu làm sai số giảm một nửa (0.228 xuống 0.110), đó là ý tưởng đằng sau bagging và random forest. (c) Giảm kép. Bình phương tối thiểu chuẩn nhỏ nhất trên p đặc trưng ReLU ngẫu nhiên của 150 ảnh chữ số, kiểm tra trên 1,647 ảnh còn lại (trung bình qua 10 bộ đặc trưng ngẫu nhiên). Chữ U cổ điển chạm đáy ở 0.16 gần p = 80 và lên đỉnh 0.82 tại p = n = 150, nơi dữ liệu huấn luyện lần đầu được khớp chính xác. Qua điểm đó, sai số lại giảm, xuống 0.066 tại p = 4,000, thấp hơn nhiều so với đáy chữ U.
-<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Tìm hiểu thêm {#learn-more}

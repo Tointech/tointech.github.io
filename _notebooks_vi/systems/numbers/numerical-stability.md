@@ -1,5 +1,5 @@
 ---
-title: Ổn định số học
+title: Numerical Stability
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -227,7 +227,7 @@ Hình 3 so sánh các cách viết lại này với cách tính trực tiếp tr
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Ba ô hình. a: sai số tương đối của log(1 + x) theo x từ 1e-18 đến 1, trên trục log; công thức trực tiếp sai 100 phần trăm khi x dưới khoảng 6e-8 trong fp32 và 1e-16 trong fp64, phía trên đó sai số giảm theo u chia x, còn log1p luôn dưới đơn vị làm tròn của từng định dạng. b: sai số tương đối của phương sai khối lượng cơ thể chim cánh cụt theo một độ dời cộng vào mọi khối lượng, từ 1 đến 10 triệu gam; công thức một lượt bám theo đường số điều kiện nét đứt, lên tới hơn 100 phần trăm sai số, Welford tăng tới khoảng 0.2 phần trăm, công thức hai lượt giữ quanh 1e-7. c: loss cross-entropy cho các logit (0, m) theo m từ 0 đến 120; dạng log-sum-exp bám theo loss thật, khoảng bằng m, suốt cả dải; softmax trực tiếp thành vô cùng ở 88.8 và softmax đã dịch theo max thành vô cùng ở 104; kẹp p với 1e-8 làm loss phẳng ở 18.4." loading="lazy">
 <figcaption>Hình 3. Công thức trực tiếp so với cách viết lại ổn định (tính toán). (a) log(1 + x) tính trực tiếp và bằng log1p. Dạng trực tiếp trả về đúng 0 khi x nhỏ hơn đơn vị làm tròn u (khoảng 6 × 10⁻⁸ trong fp32, 1.1 × 10⁻¹⁶ trong fp64), và phía trên đó sai số tương đối của nó khoảng u/x: đó là sự triệt tiêu trong 1 + x. log1p luôn dưới u (trường hợp xấu nhất là 5.6 × 10⁻⁸ trong fp32). (b) Phương sai khối lượng cơ thể của 342 con chim cánh cụt (trung bình 4,202 g, độ lệch chuẩn 801 g) tính bằng fp32 sau khi cộng cùng một độ dời vào mọi khối lượng; việc này không làm đổi phương sai thật. Sai số của công thức một lượt bám theo u·(x̄² + s²)/s² (nét đứt): đó là sai số làm tròn của E[x²], bị khuếch đại vì kết quả nhỏ hơn rất nhiều. Nó vượt 10% ở độ dời 7.5 × 10⁵ g và sai tới 12 lần ở những độ dời lớn nhất. Công thức hai lượt giữ sai số trong khoảng 1.2 × 10⁻⁷ suốt cả dải; cập nhật dạng luồng của Welford giữ trong khoảng 2.5 × 10⁻³. (c) Cross-entropy cho hai logit z = (0, m) với lớp đầu là lớp đúng, trong fp32; loss thật là log(1 + eᵐ) ≈ m. Softmax sách giáo khoa bị tràn ở m = 88.8 và loss thành inf; softmax đã dịch theo max rồi lấy log trụ được tới khi p tràn dưới ở m = 104. Kẹp bằng log(p + 10⁻⁸) không bao giờ hỏng ồn ào, nhưng chặn loss ở 18.4, sai một cách lặng lẽ với mọi m lớn hơn khoảng 18. Chỉ có LSE(z) − z_y là đúng ở mọi nơi (sai số trong khoảng 5 × 10⁻⁷).
-<span class="nb-credit">Dữ liệu (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Những gì vẫn giữ ở fp32 {#what-stays-in-fp32}

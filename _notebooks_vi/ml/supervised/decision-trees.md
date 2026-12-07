@@ -1,19 +1,19 @@
 ---
-title: Cây quyết định và mô hình tổ hợp
+title: Decision Trees and Ensembles
 status: leaf
 updated: 2026-12-06
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
 ---
-> **Vì sao quan trọng?** Cây quyết định chia không gian đầu vào bằng những câu hỏi có/không đơn giản, xử lý được các loại đặc trưng lẫn lộn mà không cần chuẩn hóa thang đo, và rất dễ đọc. Khi được lấy trung bình (random forest) hoặc cộng dồn (gradient boosting), chúng vẫn là những mô hình dùng ngay được mạnh nhất cho dữ liệu dạng bảng.
+> **Vì sao quan trọng?** Decision tree (cây quyết định) chia không gian đầu vào bằng những câu hỏi có/không đơn giản, xử lý được các loại đặc trưng lẫn lộn mà không cần chuẩn hóa thang đo, và rất dễ đọc. Khi được lấy trung bình (random forest) hoặc cộng dồn (gradient boosting), chúng vẫn là những mô hình mạnh nhất cho dữ liệu dạng bảng mà gần như dùng ngay được, không cần tinh chỉnh nhiều.
 
 **Cần biết trước:** [[Entropy]] · [[Overfitting and Generalization]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Gradient Descent]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Trò chơi hai mươi câu hỏi với dữ liệu đầu vào {#twenty-questions-about-the-input}
 
-Một bác sĩ phân loại bệnh nhân cấp cứu sẽ hỏi vài câu có/không: "Nhiệt độ có trên 38 °C không? Nếu có, bệnh nhân có trên 65 tuổi không?" Mỗi câu trả lời thu hẹp các khả năng, cho đến khi quyết định trở nên rõ ràng. Một **cây quyết định (decision tree)** học một chuỗi câu hỏi như thế từ dữ liệu.
+Một bác sĩ phân loại bệnh nhân cấp cứu sẽ hỏi vài câu có/không: "Nhiệt độ có trên 38 °C không? Nếu có, bệnh nhân có trên 65 tuổi không?" Mỗi câu trả lời thu hẹp các khả năng, cho đến khi quyết định trở nên rõ ràng. Một **decision tree** (cây quyết định) học một chuỗi câu hỏi như thế từ dữ liệu.
 
 Mỗi nút trong kiểm tra một đặc trưng so với một ngưỡng, $$x_j < s$$; mỗi nhánh dẫn tới một nút khác hoặc tới một **lá (leaf)**. Để dự đoán, bắt đầu từ gốc, đi theo các câu trả lời xuống tới một lá, rồi đưa ra điều mà các mẫu huấn luyện trong lá đó cho biết: lớp chiếm đa số với bài toán phân loại, giá trị trung bình của biến mục tiêu với bài toán hồi quy (ước lượng xác suất của một lớp là tỉ lệ mẫu thuộc lớp đó trong lá).
 
@@ -89,7 +89,7 @@ Vì mỗi phép tách chỉ hỏi "$$x_j$$ có nhỏ hơn $$s$$ không?", cây k
 
 ## Chọn phép tách: độ hỗn tạp {#choosing-a-split-impurity}
 
-Tìm cây tốt nhất với một kích thước cho trước là bài toán không khả thi về mặt tính toán (nó là NP-khó), nên cây được xây dựng theo kiểu **tham lam (greedy)**: tại mỗi nút, thử mọi đặc trưng $$j$$ và mọi ngưỡng $$s$$, rồi giữ lại phép tách (split) làm cho hai nút con **thuần nhất** nhất có thể. Với một đặc trưng số, chỉ các điểm giữa của những giá trị liên tiếp sau khi sắp xếp là đáng xét, nên sau khi sắp xếp, cả $$n - 1$$ ngưỡng ứng viên có thể được chấm điểm trong một lượt duyệt.
+Tìm cây tốt nhất với một kích thước cho trước là bài toán không khả thi về mặt tính toán (nó là NP-khó), nên cây được xây dựng theo kiểu **tham lam (greedy)**: tại mỗi nút, thử mọi đặc trưng $$j$$ và mọi ngưỡng $$s$$, rồi giữ lại phép tách (split) khiến hai nút con **thuần nhất** nhất có thể. Với một đặc trưng số, chỉ các điểm giữa của những giá trị liên tiếp sau khi sắp xếp là đáng xét, nên sau khi sắp xếp, cả $$n - 1$$ ngưỡng ứng viên có thể được chấm điểm trong một lượt duyệt.
 
 Độ thuần nhất được đo bằng một hàm **độ hỗn tạp (impurity)** của các tỉ lệ lớp $$p_1, \dots, p_K$$ trong một nút:
 
@@ -129,7 +129,7 @@ Phép tách B thắng theo cả hai tiêu chí. Trong thực tế, Gini và entr
 
 ### Sao không đếm số lỗi cho đơn giản? {#why-not-just-count-mistakes}
 
-Thước đo độ hỗn tạp hiển nhiên nhất là **tỉ lệ phân loại sai** $$1 - \max_k p_k$$. Với ví dụ trên, nó thất bại: phép tách A phân loại sai $$1 + 1 = 2$$ trên 8 mẫu, phép tách B sai $$2 + 0 = 2$$ trên 8 mẫu, cùng là 0.25, và nút cha sai 4 trên 8, nên hai phép tách cho cùng một mức giảm. Thế nhưng phép tách B rõ ràng hữu ích hơn: nó tạo ra một lá thuần nhất và chỉ để lại một nút cần tinh chỉnh tiếp.
+Thước đo độ hỗn tạp hiển nhiên nhất là **tỉ lệ phân loại sai** $$1 - \max_k p_k$$. Với ví dụ trên, nó thất bại: phép tách A phân loại sai $$1 + 1 = 2$$ trên 8 mẫu, phép tách B sai $$2 + 0 = 2$$ trên 8 mẫu, cùng là 0.25, và nút cha sai 4 trên 8, nên hai phép tách cho cùng một mức giảm. Thế nhưng phép tách B rõ ràng hữu ích hơn: nó tạo ra một lá thuần nhất và chỉ còn lại một nút cần tách tiếp.
 
 Lý do nằm ở độ cong. Độ hỗn tạp có trọng số của các nút con là trung bình của $$I$$ tại tỉ lệ lớp của hai nút con, mà trung bình có trọng số của hai tỉ lệ này chính là tỉ lệ của nút cha. Nếu $$I$$ tuyến tính giữa hai điểm đó, như tỉ lệ phân loại sai ở mỗi phía của 0.5, thì trung bình bằng đúng độ hỗn tạp của nút cha, và nhiều phép tách trông như nhau, hoặc trông như vô dụng. Gini và entropy là hàm *lõm ngặt*, nên theo bất đẳng thức Jensen, bất kỳ phép tách nào làm thay đổi tỉ lệ lớp đều làm giảm độ hỗn tạp có trọng số, và những phép tách đẩy tỉ lệ về gần 0 hoặc 1 được thưởng nhiều nhất.
 
@@ -145,7 +145,7 @@ Có ba cách kiểm soát tiêu chuẩn, mỗi cách là một siêu tham số �
 
 - **Độ sâu tối đa**: một cây có độ sâu $$D$$ có nhiều nhất $$2^D$$ lá.
 - **Kích thước lá tối thiểu**: từ chối những phép tách để lại ít hơn, chẳng hạn, 5 mẫu trong một nút con.
-- **Cắt tỉa theo chi phí–độ phức tạp (cost-complexity pruning)**: xây một cây lớn $$T_0$$, rồi chọn cây con $$T$$ cực tiểu hóa
+- **Cost-complexity pruning** (cắt tỉa theo chi phí–độ phức tạp): xây một cây lớn $$T_0$$, rồi chọn cây con $$T$$ cực tiểu hóa
 
 $$
 C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,
@@ -157,9 +157,9 @@ Xây cây thật sâu rồi mới cắt tỉa hiệu quả hơn là dừng sớm
 
 ## Bagging và random forest: lấy trung bình để triệt tiêu phương sai {#bagging-and-random-forests-averaging-away-variance}
 
-Vì một cây sâu đơn lẻ có độ chệch thấp và phương sai cao, hãy lấy trung bình nhiều cây. Nếu có $$B$$ tập huấn luyện độc lập, lấy trung bình $$B$$ cây sẽ giữ nguyên độ chệch và chia phương sai cho $$B$$. Ta chỉ có một tập huấn luyện, nên **bagging** (bootstrap aggregating) giả lập các tập còn lại: rút $$B$$ **mẫu bootstrap**, mỗi mẫu gồm $$n$$ phần tử rút có hoàn lại từ $$n$$ mẫu huấn luyện; xây một cây sâu, không cắt tỉa, trên mỗi mẫu; dự đoán bằng cách lấy trung bình (hồi quy) hoặc bỏ phiếu (phân loại).
+Vì một cây sâu đơn lẻ có độ chệch thấp và phương sai cao, hãy lấy trung bình nhiều cây. Nếu có $$B$$ tập huấn luyện độc lập, lấy trung bình $$B$$ cây sẽ giữ nguyên độ chệch và chia phương sai cho $$B$$. Ta chỉ có một tập huấn luyện, nên **bagging** (bootstrap aggregating) giả lập các tập còn lại: rút $$B$$ **mẫu bootstrap** (bootstrap sample), mỗi mẫu bootstrap gồm $$n$$ điểm được rút có hoàn lại từ $$n$$ mẫu huấn luyện; xây một cây sâu, không cắt tỉa, trên mỗi mẫu; dự đoán bằng cách lấy trung bình (hồi quy) hoặc bỏ phiếu (phân loại).
 
-### Vì sao tương quan giới hạn mức lợi {#why-correlation-limits-the-gain}
+### Vì sao tương quan giữa các cây hạn chế lợi ích {#why-correlation-limits-the-gain}
 
 Các cây bootstrap không độc lập với nhau: chúng được huấn luyện trên dữ liệu chồng lấn nhau và có xu hướng chọn cùng những đặc trưng mạnh ở trên cùng. Giả sử dự đoán của mỗi cây tại một điểm có phương sai $$\sigma^2$$ và mỗi cặp cây có hệ số tương quan $$\rho$$. Phương sai của trung bình $$\bar f = \frac{1}{B} \sum_b f_b$$ là
 
@@ -175,7 +175,7 @@ $$
 = \rho\, \sigma^2 + \frac{1 - \rho}{B}\, \sigma^2 .
 $$
 
-Số hạng thứ hai biến mất khi $$B$$ tăng; số hạng thứ nhất thì không. Với $$\rho = 0.6$$, dù có vô số cây thì phương sai cũng chỉ giảm xuống $$0.6\,\sigma^2$$; với $$\rho = 0.3$$ là $$0.3\,\sigma^2$$. Thêm cây không bao giờ có hại (nó không gây overfitting) nhưng nhanh chóng hết tác dụng. Muốn đi xa hơn, phải giảm $$\rho$$.
+Số hạng thứ hai biến mất khi $$B$$ tăng; số hạng thứ nhất thì không. Với $$\rho = 0.6$$, dù có vô số cây thì phương sai cũng chỉ giảm xuống $$0.6\,\sigma^2$$; với $$\rho = 0.3$$ là $$0.3\,\sigma^2$$. Thêm cây không bao giờ có hại (nó không gây overfitting) nhưng lợi ích nhanh chóng chững lại. Muốn đi xa hơn, phải giảm $$\rho$$.
 
 **Random forest (rừng ngẫu nhiên)** giảm nó bằng cách đưa thêm yếu tố ngẫu nhiên vào mỗi phép tách: tại mỗi nút, chỉ được xét một tập con ngẫu nhiên gồm $$m$$ trong số $$d$$ đặc trưng. Giá trị mặc định thường dùng là $$m \approx \sqrt d$$ cho phân loại và $$m \approx d/3$$ cho hồi quy. Khi đó, một đặc trưng áp đảo không thể đứng đầu mọi cây nữa, nên các cây khác nhau nhiều hơn và sai số của chúng triệt tiêu nhau một phần. Từng cây tệ đi một chút, nhưng trung bình lại tốt hơn.
 
@@ -184,18 +184,18 @@ Hình 2 đặt một cây nông, một cây phát triển hết cỡ và một r
 <figure class="nb-fig">
 <img src="/assets/img/notebook/decision-trees-penguins.png" alt="Bốn panel về 342 con chim cánh cụt Palmer, vẽ theo chiều dài mỏ (trục x) và độ dày mỏ (trục y), tô màu theo loài: Adelie (cam), Chinstrap (hồng), Gentoo (xanh lá). a: một cây độ sâu 2 cắt mặt phẳng thành bốn hình chữ nhật song song với trục, ba vùng loài, với accuracy huấn luyện 0.94. b: một cây phát triển hết cỡ với 21 lá tạo ra những dải dọc mỏng và các vết khía nhỏ quanh từng điểm riêng lẻ, accuracy huấn luyện 1.00. c: một random forest gồm 300 cây có đường biên dạng bậc thang bám sát ranh giới giữa các lớp hơn, accuracy huấn luyện 1.00. d: accuracy theo độ sâu tối đa của cây từ 1 đến 12; accuracy huấn luyện (xanh dương) tăng lên 1.00, accuracy trên dữ liệu giữ lại (đỏ) chững lại quanh 0.95 từ độ sâu 4 trở đi, và một đường nét đứt đánh dấu accuracy trên dữ liệu giữ lại của rừng là 0.96, cao hơn mọi cây đơn lẻ." loading="lazy">
 <figcaption>Hình 2. Các cây và một rừng phân loại 342 con chim cánh cụt theo chiều dài và độ dày mỏ. (a) Một cây độ sâu 2: bốn hình chữ nhật, đã đúng 94% trên dữ liệu huấn luyện. (b) Khi phát triển đến lúc mọi lá đều thuần nhất, cây đạt accuracy huấn luyện 100% với 21 lá, trong đó nhiều lá là những dải mỏng chỉ tồn tại để bắt một hai điểm. (c) Một random forest gồm 300 cây bootstrap (với hai đặc trưng, mỗi phép tách chỉ được xét một đặc trưng, chọn ngẫu nhiên): nó cũng khớp hoàn hảo dữ liệu huấn luyện, nhưng đường biên của nó là trung bình của nhiều hình bậc thang khác nhau. (d) Accuracy theo độ sâu tối đa, ước lượng bằng 5-fold cross-validation lặp lại 10 lần. Accuracy huấn luyện tiếp tục tăng lên 1.00 trong khi accuracy trên dữ liệu giữ lại chững ở khoảng 0.95 (0.947 ở độ sâu 6, 0.946 khi phát triển hết cỡ); rừng đạt 0.958, tốt hơn mọi cây đơn lẻ.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ### Lỗi out-of-bag {#out-of-bag-error}
 
-Một mẫu bootstrap bỏ sót một mẫu cho trước với xác suất $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. Vì vậy mỗi mẫu bị loại khỏi khoảng một phần ba số cây, và những cây đó có thể dự đoán nó như thể nó là dữ liệu validation. Lấy trung bình các dự đoán **out-of-bag** này trên mọi mẫu cho ta một ước lượng lỗi trên tập test mà không tốn thêm chi phí, cũng không cần một tập validation riêng.
+Mỗi mẫu bootstrap bỏ sót một mẫu huấn luyện cụ thể với xác suất $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. Vì vậy mỗi mẫu bị loại khỏi khoảng một phần ba số cây, và những cây đó có thể dự đoán nó như thể nó là dữ liệu validation. Lấy trung bình các dự đoán **out-of-bag** này trên mọi mẫu cho ta một ước lượng lỗi trên tập test mà không tốn thêm chi phí, cũng không cần một tập validation riêng.
 
 ## Boosting: cộng dồn các cây, mỗi lần sửa một chút {#boosting-trees-added-up-one-correction-at-a-time}
 
 Bagging xây song song nhiều cây lớn độc lập rồi lấy trung bình để giảm phương sai. **Boosting** xây các cây nhỏ *nối tiếp nhau*, mỗi cây sửa lỗi của tổ hợp hiện có, để giảm độ chệch.
 
-Bắt đầu từ một hằng số, $$F_0(x) = \bar y$$. Ở vòng $$m$$, khớp một cây hồi quy nhỏ $$h_m$$ (độ sâu chẳng hạn từ 1 đến 6) với các **phần dư (residual)** hiện tại $$r_i = y_i - F_{m-1}(x_i)$$, rồi cộng thêm một bản đã được giảm nhẹ của nó:
+Bắt đầu từ một hằng số, $$F_0(x) = \bar y$$. Ở vòng $$m$$, khớp một cây hồi quy nhỏ $$h_m$$ (độ sâu chẳng hạn từ 1 đến 6) với các **phần dư (residual)** hiện tại $$r_i = y_i - F_{m-1}(x_i)$$, rồi cộng cây đó vào sau khi nhân với một hệ số nhỏ:
 
 $$
 F_m(x) = F_{m-1}(x) + \nu\, h_m(x),
@@ -222,11 +222,11 @@ $$
 
 Như vậy, mỗi vòng tính gradient âm tại mọi điểm huấn luyện và dịch giá trị dự đoán một bước cỡ $$\nu$$ theo hướng đó: đây chính là [[Gradient Descent]], với "tham số" là $$n$$ giá trị dự đoán. Cần đến cây vì bước đi phải là một hàm xác định ở mọi nơi, chứ không chỉ tại các điểm huấn luyện: $$h_m$$ là xấp xỉ tốt nhất có dạng cây của gradient âm. **Gradient boosting** áp dụng công thức này cho mọi loss khả vi: với loss logistic, "phần dư" trở thành $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán, đúng là tín hiệu lỗi của [[Logistic Regression]]. AdaBoost, thuật toán boosting thành công đầu tiên, hóa ra cũng chính là cơ chế này với loss mũ (exponential loss).
 
-Các library hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), cây gradient-boosted vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; mạng nơ-ron thì thắng thế trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
+Các library hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), gradient-boosted tree vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; còn mạng nơ-ron thắng trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
 
 ## Đọc hiểu một rừng {#reading-a-forest}
 
-Một rừng 500 cây thì không còn đọc được nữa. Có hai cách tóm tắt thông dụng. **Độ quan trọng dựa trên impurity** cộng dồn, cho mỗi đặc trưng, mức giảm độ hỗn tạp của mọi phép tách đã dùng nó; cách này không tốn gì nhưng thiên vị các đặc trưng có nhiều giá trị khác nhau, vì chúng cho nhiều ngưỡng ứng viên hơn. **Độ quan trọng hoán vị (permutation importance)** xáo trộn cột của một đặc trưng trong dữ liệu validation rồi đo điểm số giảm bao nhiêu; cách này chậm hơn và trung thực hơn, nhưng nó chia công lao giữa các đặc trưng tương quan với nhau, vì mô hình có thể dựa vào bản sao còn lại.
+Một rừng 500 cây thì không còn đọc được nữa. Có hai cách tóm tắt thông dụng. **Độ quan trọng dựa trên độ hỗn tạp (impurity-based importance)**: với mỗi đặc trưng, cộng mức giảm độ hỗn tạp của mọi phép tách có dùng đặc trưng đó; cách này có sẵn, không tốn thêm chi phí, nhưng thiên vị các đặc trưng có nhiều giá trị khác nhau, vì chúng cho nhiều ngưỡng ứng viên hơn. **Permutation importance** (độ quan trọng hoán vị): xáo trộn cột của một đặc trưng trong dữ liệu validation rồi đo điểm số giảm bao nhiêu; cách này chậm hơn và trung thực hơn, nhưng nó chia công lao giữa các đặc trưng tương quan với nhau, vì mô hình có thể dựa vào đặc trưng tương quan còn lại thay thế.
 
 ## Tìm hiểu thêm {#learn-more}
 

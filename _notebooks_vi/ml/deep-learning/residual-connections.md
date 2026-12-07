@@ -1,5 +1,5 @@
 ---
-title: Kết nối tắt
+title: Residual Connections
 status: leaf
 updated: 2026-12-07
 order: 5

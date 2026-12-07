@@ -1,5 +1,5 @@
 ---
-title: ZeRO và FSDP
+title: ZeRO and FSDP
 status: leaf
 updated: 2026-12-06
 order: 4

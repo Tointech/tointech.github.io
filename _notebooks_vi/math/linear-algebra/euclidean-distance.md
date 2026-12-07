@@ -1,5 +1,5 @@
 ---
-title: Khoảng cách Euclid
+title: Euclidean Distance
 status: leaf
 updated: 2026-12-06
 order: 2

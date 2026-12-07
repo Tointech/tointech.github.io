@@ -1,5 +1,5 @@
 ---
-title: Mạng nơ-ron tích chập
+title: Convolutional Neural Networks
 status: leaf
 updated: 2026-12-07
 order: 1

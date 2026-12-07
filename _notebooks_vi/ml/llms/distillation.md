@@ -1,5 +1,5 @@
 ---
-title: Chưng cất tri thức
+title: Knowledge Distillation
 status: leaf
 updated: 2026-12-06
 order: 8
@@ -80,7 +80,7 @@ Hình 1 chạy toàn bộ công thức này trên một bài toán thật cỡ n
 <figure class="nb-fig">
 <img src="/assets/img/notebook/distillation-digits.png" alt="Ba panel trên bộ chữ số viết tay của scikit-learn. a: bản đồ nhiệt 10 x 10 về đầu ra đã làm mềm trung bình của teacher ở temperature 4 cho từng chữ số thật (hàng) trên mười lớp (cột), các ô ngoài đường chéo tô các sắc xanh dương, giá trị trên đường chéo in màu xám từ 0.45 đến 0.73; các ô ngoài đường chéo đậm nhất là 8 sang 9, 1 sang 8 và 3 sang 9. b: độ chính xác kiểm tra của student theo số ảnh huấn luyện từ 20 đến 1203 trên trục log; khi học từ nhãn mềm của teacher ở T = 4 (xanh đậm), student vượt xa student học từ nhãn one-hot (đỏ) khi n nhỏ, 0.86 so với 0.67 ở 20 ảnh và 0.94 so với 0.77 ở 50 ảnh, còn nhãn mềm ở T = 1 (xanh nhạt) nằm ở giữa; mọi đường gặp nhau gần đường nét đứt của teacher ở 0.97 khi dùng toàn bộ tập huấn luyện. c: độ chính xác kiểm tra của student ở 50 ảnh theo temperature từ 1 đến 32 trên trục log, tăng từ 0.82 ở T = 1 lên khoảng 0.94 ở T = 8 rồi đi ngang, cao hơn hẳn đường one-hot ở 0.77 và thấp hơn đường nét đứt của teacher." loading="lazy">
 <figcaption>Hình 1. Đo hiệu quả chưng cất trên 1797 ảnh chữ số viết tay của scikit-learn (8 × 8 pixel), chia thành 1203 ảnh huấn luyện và 594 ảnh kiểm tra. Teacher là một MLP với 256 nơ-ron ẩn (19,210 tham số), huấn luyện trên toàn bộ 1203 ảnh huấn luyện có nhãn: độ chính xác kiểm tra 97.3%. Student có 16 nơ-ron ẩn (1,210 tham số) và được huấn luyện trên một tập con ngẫu nhiên gồm n ảnh huấn luyện, hoặc với nhãn one-hot của chúng, hoặc với đầu ra đã làm mềm của teacher bằng loss T² KL(p⁽ᵀ⁾ ‖ q⁽ᵀ⁾) (α = 0). (a) Tri thức ẩn: đầu ra trung bình của teacher ở T = 4 trên các ảnh giữ lại của từng chữ số. Xác suất mà nó đặt vào các lớp sai có cấu trúc rõ ràng: số 8 trông giống số 9 nhất (0.15), số 1 giống số 8, số 3 giống số 9. Ở T = 1, cùng teacher đó trung bình đặt 0.96 vào lớp đúng và nhiều nhất 0.05 vào bất kỳ lớp sai nào. (b) Khi có ít ví dụ, nhãn mềm giá trị hơn nhãn thường rất nhiều: với 50 ảnh, student được chưng cất đạt 93.5%, so với 77.2% khi học từ nhãn one-hot, gần bằng mức nó đạt được với 400 ảnh có nhãn (95.0%). Ở T = 1, phần lớn mức lợi này mất đi (82.1%). Với toàn bộ 1203 ảnh, cả ba hội tụ về độ chính xác của teacher. (c) Temperature khi n = 50: độ chính xác tăng từ T = 1 đến khoảng T = 8 rồi đi ngang (94.4% đến 94.7%), phù hợp với việc giới hạn temperature cao chỉ đơn thuần là khớp logit.
-<span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ### Chưng cất BERT {#distilling-bert}

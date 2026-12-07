@@ -1,5 +1,5 @@
 ---
-title: Suy luận và Chain-of-Thought
+title: Reasoning and Chain-of-Thought
 status: leaf
 updated: 2026-12-06
 order: 11

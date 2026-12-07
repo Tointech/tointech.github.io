@@ -1,5 +1,5 @@
 ---
-title: Mạng đối nghịch tạo sinh (GAN)
+title: Generative Adversarial Networks
 status: leaf
 updated: 2026-12-07
 order: 2

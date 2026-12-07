@@ -1,5 +1,5 @@
 ---
-title: Ngữ cảnh dài
+title: Long Context
 status: leaf
 updated: 2026-12-06
 order: 4

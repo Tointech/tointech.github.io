@@ -1,5 +1,5 @@
 ---
-title: Mô hình hỗn hợp Gauss và thuật toán EM
+title: Gaussian Mixture Models and EM
 status: leaf
 updated: 2026-12-06
 order: 3

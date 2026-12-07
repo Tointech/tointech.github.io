@@ -1,5 +1,5 @@
 ---
-title: Tập huấn luyện, validation và test
+title: Train, Validation and Test Sets
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -171,7 +171,7 @@ Hình 2 đo ba hiệu ứng ở trên: độ nhiễu của điểm số trên d�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/train-validation-test-holdout.png" alt="Ba panel. a: độ lệch chuẩn của accuracy đo được của một bộ phân loại chữ số theo số ví dụ giữ lại, từ 25 đến 800 trên trục log; các điểm đo giảm từ 0.067 xuống 0.008 và bám theo công thức nhị thức có hiệu chỉnh cho tập hữu hạn. b: độ lạc quan của người thắng, tức accuracy validation của mô hình được chọn trừ đi accuracy của nó trên các chữ số còn lại, theo số mô hình ứng viên từ 1 đến 40; với 100 ví dụ validation, nó tăng lên 5.5 điểm, với 400 ví dụ, nó chững lại quanh 1.5 điểm. c: histogram accuracy của kiểm định chéo 5-fold trên 200 tập dữ liệu thuần nhiễu; khi chọn đặc trưng bên trong vòng lặp, accuracy tập trung quanh 0,51, khi chọn trên toàn bộ dữ liệu, mọi tập dữ liệu đều đạt 1.00." loading="lazy">
 <figcaption>Hình 2. Dữ liệu giữ lại khi vào việc. Panel a và b dùng 40 bộ phân loại thật: hồi quy logistic trên 40 bộ ngẫu nhiên gồm 20 pixel của tập chữ số scikit-learn, mỗi bộ huấn luyện trên cùng 500 ảnh và chấm điểm trên 1,297 ảnh còn lại, với accuracy từ 0.711 đến 0.862. (a) Điểm số trên dữ liệu giữ lại nhiễu đến mức nào. Rút ngẫu nhiên n trong 1,297 chữ số, 4,000 lần, và đo accuracy của mô hình tốt nhất trên mỗi lần rút. Độ lệch chuẩn của nó tuân theo √(p(1 − p)/n): 0.033 khi n = 100, so với 0.0345 theo công thức. Khi n lớn, các lần rút trùng nhau nhiều trong tập hữu hạn nên chúng khớp nhau hơn (nét đứt: công thức khi không có hiệu chỉnh đó). (b) Đo lời nguyền của người thắng. Chia 1,297 chữ số thành một tập validation và phần còn lại, chọn ứng viên có accuracy validation tốt nhất, rồi so accuracy đó với accuracy của người thắng trên phần còn lại. Với 100 chữ số validation, người thắng tự thổi phồng mình 1.6 điểm khi chọn từ 2 ứng viên, 4.0 điểm từ 10 và 5.5 điểm từ 40. Với 400 chữ số validation, độ lạc quan luôn dưới 1.6 điểm. (c) Rò rỉ dữ liệu (mô phỏng). 200 tập dữ liệu, mỗi tập 50 mẫu với nhãn ngẫu nhiên và 10,000 đặc trưng nhiễu Gauss. Giữ lại 100 đặc trưng tương quan mạnh nhất với nhãn và chạy CV 5-fold cho hồi quy logistic. Chọn đặc trưng trên toàn bộ dữ liệu cho accuracy CV bằng 1.00 trên mọi tập dữ liệu thuần nhiễu này; chọn bên trong từng fold huấn luyện cho câu trả lời trung thực, trung bình 0.51.
-<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn; panel c là mô phỏng. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn; panel c là mô phỏng. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## CV lồng nhau và chọn mô hình ở quy mô lớn {#nested-cross-validation-and-model-selection-at-scale}

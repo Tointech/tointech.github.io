@@ -1,5 +1,5 @@
 ---
-title: Đạo hàm riêng và gradient
+title: Partial Derivatives and Gradients
 status: leaf
 updated: 2026-12-06
 order: 2
@@ -145,10 +145,10 @@ Hình 2 chạy gradient này trên dữ liệu thật. Mô hình dự đoán câ
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gradients-penguins.png" alt="Ba ô hình. a: các đường đồng mức của sai số bình phương trung bình theo hai trọng số, một trọng số cho mỗi milimét chiều dài vây và một cho mỗi milimét độ sâu mỏ, tạo thành một thung lũng rất hẹp, gần như thẳng đứng quanh điểm cực tiểu (dấu chữ thập đen); các mũi tên màu cam cho hướng gradient tại bốn điểm, mỗi mũi tên cắt các đường đồng mức theo góc vuông; một đường gradient descent màu xanh dương đi zig-zag sang trái sang phải qua thung lũng và bò chậm xuống dọc theo nó. b: độ dốc của loss theo một hướng đơn vị, vẽ theo góc giữa hướng đó và gradient; 24 phép đo sai phân hữu hạn màu cam nằm đúng trên đường cosin màu đen, cao nhất tại 0 độ, bằng 0 tại 90 và 270, thấp nhất tại 180. c: phần loss vượt trên giá trị cực tiểu, theo thang log, theo số bước gradient descent; lần chạy với đặc trưng đã chuẩn hóa giảm xuống dưới 10 mũ trừ 8 chỉ trong khoảng 15 bước, còn lần chạy với đơn vị gốc giảm theo một đường thẳng chậm và cần khoảng 250 bước để đạt 10 mũ trừ 6." loading="lazy">
 <figcaption>Hình 2. Gradient bình phương tối thiểu ∇L = (2/n) Xᵀ(Xw − y) trên 342 con chim cánh cụt Palmer, dự đoán cân nặng (kg) từ chiều dài vây và độ sâu mỏ (cả hai đã trừ trung bình, tính bằng mm). (a) Chiều dài vây biến thiên gấp bảy lần độ sâu mỏ (độ lệch chuẩn 14.0 mm và 2.0 mm), nên loss là một thung lũng hẹp với số điều kiện (condition number) 78. Gradient (màu cam, vẽ với độ dài cố định) vuông góc với các đường đồng mức và chỉ gần như thẳng ngang qua thung lũng, chứ không hướng về điểm cực tiểu. 40 bước gradient descent dội qua dội lại giữa hai vách. (b) Tại điểm cam trên cùng, độ dốc theo một hướng đơn vị u đo bằng sai phân hữu hạn bằng ‖∇L‖ cos θ = 16.5 cos θ với sai lệch không quá 2·10⁻¹⁰: dốc nhất theo hướng gradient, bằng 0 dọc đường đồng mức, âm nhất khi ngược chiều gradient. (c) Với learning rate cố định tốt nhất cho mỗi trường hợp, loss tiến đến cách cực tiểu không quá 10⁻⁶ kg² sau 256 bước khi dùng milimét gốc, nhưng chỉ sau 13 bước khi mỗi đặc trưng được chuẩn hóa (số điều kiện 3.8).
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Những gì phần còn lại của sổ tay xây trên gradient {#what-the-rest-of-the-book-builds-on-the-gradient}
+## Những gì phần còn lại của notebook xây trên gradient {#what-the-rest-of-the-book-builds-on-the-gradient}
 - [[Gradient Descent]] lặp lại $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] ước lượng $$\nabla L$$ từ một mini-batch.
 - [[Backpropagation]] là cách hiệu quả để có $$\nabla L$$ cho mọi trọng số của một mạng cùng lúc, nhờ [[Chain Rule|quy tắc chuỗi]].
 - [[Jacobian, Hessian and Matrix Calculus]]: xếp chồng gradient của nhiều đầu ra thành ma trận Jacobian; lấy gradient của gradient để có ma trận Hessian (độ cong).

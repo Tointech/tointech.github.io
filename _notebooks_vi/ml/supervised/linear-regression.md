@@ -1,5 +1,5 @@
 ---
-title: Hồi quy tuyến tính
+title: Linear Regression
 status: leaf
 updated: 2026-12-06
 order: 1
@@ -157,7 +157,7 @@ Hình 3 chạy toàn bộ quy trình trên số liệu đo thực tế.
 <figure class="nb-fig">
 <img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy">
 <figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; mỗi kilogam khối lượng cơ thể đi kèm khoảng 20 mm chiều dài vây. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng mô hình nhiễu khiến loss bình phương là lựa chọn hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu của nghiệm dạng đóng; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Nghiệm dạng đóng hay gradient descent? {#closed-form-or-gradient-descent}

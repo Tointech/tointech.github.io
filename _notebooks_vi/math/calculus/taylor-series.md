@@ -1,5 +1,5 @@
 ---
-title: Chuỗi Taylor
+title: Taylor Series
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -126,7 +126,7 @@ Hình 2 tính cả hai hiệu ứng: các tổng riêng của $$\ln(1 + x)$$ ở
 <figure class="nb-fig">
 <img src="/assets/img/notebook/taylor-series-convergence.png" alt="Ba ô hình. a: ln(1 + x) màu đen cùng các đa thức Taylor bậc 2, 5, 10 và 25 của nó quanh 0; tất cả đều bám sát đường cong trong khoảng −1 đến 1, và sau đường nét đứt tại x = 1 các bậc cao vọt lên hoặc lao xuống. b: đồ thị log–log của sai số các đa thức bậc 1 đến bậc 4 của e mũ h theo h từ 0.001 đến 1; bốn đường thẳng có độ dốc 2, 3, 4 và 5, với các chấm tại h = 0.1. c: một loss hồi quy logistic trên dữ liệu chim cánh cụt dọc theo hướng âm gradient, theo learning rate, màu đen, cùng tiếp tuyến bậc 1 đi thẳng xuống và parabol bậc 2 gần như trùng với đường cong thật; các đường chấm đánh dấu cực tiểu η* của parabol và gấp đôi giá trị đó, nơi loss quay về gần giá trị ban đầu." loading="lazy">
 <figcaption>Hình 2. Các đa thức Taylor được tính từ đầu đến cuối. (a) Bên trong bán kính hội tụ, thêm số hạng thì có ích: tại x = 0.5, đa thức bậc 25 chỉ sai 4·10⁻¹⁰. Sau x = 1, thêm số hạng lại làm tệ hơn, vì mỗi bậc tách khỏi ln(1 + x) theo một hướng riêng. (b) Với e^h, sai số bậc n giảm theo h^(n+1), một đường thẳng có độ dốc n + 1 trên trục log–log; các chấm tại h = 0.1 là các sai số trong bảng (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸). (c) Một loss thật, không phải bậc hai: hồi quy logistic dự đoán giới tính từ cân nặng và độ sâu mỏ đã chuẩn hóa của 333 con chim cánh cụt, xuất phát từ một điểm cách xa điểm tối ưu, đi dọc theo −g. Mô hình bậc 2 đặt bước tốt nhất tại η* = ‖g‖²/(gᵀHg) = 8.6, nơi loss thật giảm từ 0.574 xuống 0.249 (mô hình dự đoán 0.242). Tại 2η*, loss tăng trở lại 0.542, gần với điểm xuất phát, đúng như parabol dự đoán.
-<span class="nb-credit">Dữ liệu (c): Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này (tính toán).</span></figcaption>
+<span class="nb-credit">Dữ liệu (c): Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
 ## Nhiều biến: gradient và ma trận Hessian {#many-variables-gradient-and-hessian}

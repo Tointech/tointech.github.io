@@ -11,7 +11,7 @@
 {%- if lang == 'vi' -%}
   {%- assign front = '/vi/notebooks/' -%}
   {%- assign book = site.data.notebook_book_vi -%}
-  {%- assign bar_title = site.data.notebooks.vi.bar_title -%}
+  {%- assign bar_title = site.data.notebooks.vi.bar_title | default: site.data.notebooks.bar_title -%}
   {%- assign alt = page.alt_url | default: '/notebooks/' -%}
 {%- else -%}
   {%- assign front = '/notebooks/' -%}

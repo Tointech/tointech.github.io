@@ -1,5 +1,5 @@
 ---
-title: Đánh giá LLM
+title: Evaluating LLMs
 status: leaf
 updated: 2026-12-06
 order: 13

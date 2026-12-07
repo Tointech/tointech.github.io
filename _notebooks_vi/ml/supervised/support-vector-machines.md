@@ -1,5 +1,5 @@
 ---
-title: Máy vector hỗ trợ (SVM)
+title: Support Vector Machines
 status: leaf
 updated: 2026-12-06
 order: 5
@@ -124,7 +124,7 @@ Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có c�
 <figure class="nb-fig">
 <img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Ba ô hình vẽ các con chim cánh cụt theo chiều dài mỏ (trục x, mm) và độ sâu mỏ (trục y, mm), với biên quyết định f = 0 là đường liền, các đường lề f = ±1 là nét đứt, và các vector hỗ trợ được khoanh tròn màu đen. a: Adelie (màu cam) với Chinstrap (màu xanh dương), SVM tuyến tính với C = 0.03; một hành lang rộng chứa 84 vector hỗ trợ được khoanh tròn, nhiều điểm nằm bên trong lề. b: cùng dữ liệu với C = 100; hành lang hẹp và chỉ còn 12 vector hỗ trợ được khoanh tròn gần biên. c: Chinstrap (màu xanh dương) với Adelie và Gentoo gộp chung (màu cam), dùng kernel RBF; biên liền là một đường cong khép kín bao quanh cụm Chinstrap ở góc trên bên phải, và 53 vector hỗ trợ nằm dọc theo nó." loading="lazy">
 <figcaption>Hình 2. SVM lề mềm trên dữ liệu chim cánh cụt Palmer, các đặc trưng được chuẩn hóa trước khi khớp. (a) Adelie (−1) với Chinstrap (+1), 219 con, kernel tuyến tính với giá vi phạm rẻ, C = 0.03: hành lang giữa f = −1 và f = +1 (nét đứt) rộng 1.68 độ lệch chuẩn và có 84 điểm chạm hoặc lọt vào trong; mỗi điểm như vậy đều là một vector hỗ trợ (khoanh tròn). (b) Cùng dữ liệu với C = 100: vi phạm trở nên đắt đỏ, hành lang co lại còn 0.29 độ lệch chuẩn và chỉ còn 12 vector hỗ trợ. Biên bị nghiêng đi, nhưng cả hai thiết lập đều phân loại các con chim giữ lại để kiểm tra tốt như nhau (96% theo cross-validation 10 phần); C là một núm vặn để cân bằng độ chệch và phương sai, cần được tinh chỉnh, chứ không phải một núm chỉnh chất lượng. (c) Chinstrap với hai loài còn lại (342 con), không có đường thẳng nào tách được: kernel RBF với γ = 1 tạo một biên khép kín bao quanh cụm Chinstrap, dùng 53 vector hỗ trợ, và đạt accuracy 95% trên dữ liệu giữ lại, so với 88% của SVM tuyến tính.
-<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Bài toán đối ngẫu {#the-dual-problem}
