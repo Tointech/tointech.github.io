@@ -1,5 +1,6 @@
 ---
 title: Random Variables and Distributions
+subtitle: "Biến ngẫu nhiên và phân phối"
 status: leaf
 updated: 2026-12-06
 order: 1

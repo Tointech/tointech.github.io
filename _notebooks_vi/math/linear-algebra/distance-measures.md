@@ -1,5 +1,6 @@
 ---
 title: Distance Measures
+subtitle: "Các thước đo khoảng cách"
 status: leaf
 updated: 2026-12-06
 order: 3

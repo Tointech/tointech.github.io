@@ -1,5 +1,6 @@
 ---
 title: Eigenvalues and Eigenvectors
+subtitle: "Trị riêng và vector riêng"
 status: leaf
 updated: 2026-12-06
 order: 6

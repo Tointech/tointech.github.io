@@ -110,6 +110,7 @@
               <li data-key="{{ ch.filter }}" data-text="{{ e.text | escape }}"{% unless e.status == 'seed' %} data-review-url="{{ e.url }}"{% endunless %} class="nb-toc-row nb-depth-{{ e.depth }}{% if e.status == 'seed' %} nb-seed{% endif %}">
                 <span class="nb-toc-num">{{ e.num }}</span>
                 <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
+                {% if e.subtitle %}<span class="nb-toc-sub">{{ e.subtitle }}</span>{% endif %}
                 <span class="nb-toc-dots"></span>
                 {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
                 <span class="nb-date">{{ e.updated | date: t.date_format }}</span>

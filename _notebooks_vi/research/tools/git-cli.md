@@ -1,5 +1,6 @@
 ---
 title: Git on the Command Line
+subtitle: "Dùng Git trên dòng lệnh"
 status: leaf
 updated: 2026-12-06
 order: 2

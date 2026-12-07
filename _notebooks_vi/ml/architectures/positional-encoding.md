@@ -1,5 +1,6 @@
 ---
 title: Positional Encoding
+subtitle: "Mã hóa vị trí"
 status: leaf
 updated: 2026-12-07
 order: 5

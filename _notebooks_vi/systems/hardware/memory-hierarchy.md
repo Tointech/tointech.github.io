@@ -1,5 +1,6 @@
 ---
 title: Memory Hierarchy and Bandwidth
+subtitle: "Phân cấp bộ nhớ và băng thông"
 status: leaf
 updated: 2026-12-06
 order: 2

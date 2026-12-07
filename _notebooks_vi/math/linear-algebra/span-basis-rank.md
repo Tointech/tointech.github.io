@@ -1,5 +1,6 @@
 ---
 title: Span, Basis and Rank
+subtitle: "Không gian sinh, cơ sở và hạng"
 status: leaf
 updated: 2026-12-06
 order: 5

@@ -1,5 +1,6 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
+subtitle: "Jacobian, Hessian và giải tích ma trận"
 status: leaf
 updated: 2026-12-06
 order: 4

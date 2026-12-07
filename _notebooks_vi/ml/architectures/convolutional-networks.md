@@ -1,5 +1,6 @@
 ---
 title: Convolutional Neural Networks
+subtitle: "Mạng nơ-ron tích chập"
 status: leaf
 updated: 2026-12-07
 order: 1

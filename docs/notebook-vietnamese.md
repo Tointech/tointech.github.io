@@ -21,6 +21,9 @@ front-matter keys other than `title`, `tags`, `aliases`, `order`, `status`, `upd
 **Titles and names stay English.** A note keeps its English `title` (it is the name of the topic, and readers will meet
 it in papers and courses). Part names (Mathematics, Machine Learning, Systems, Practice), chapter names and the top bar
 stay English too.
+A note may add `subtitle: "…"` to its front matter: a short Vietnamese gloss shown under the English title (and faintly
+in the index list, where search also finds it). Add one only when it tells the reader something: "Máy vector hỗ trợ"
+under Support Vector Machines, but none under Entropy, CLIP or RLHF and DPO. No English in brackets in a subtitle.
 In the text, names of methods, algorithms, models, architectures, datasets and tools stay English: Support Vector
 Machine, k-means, Gaussian Mixture Model, PCA, GAN (generator, discriminator), diffusion model, Mixture of Experts,
 transfer learning, self-supervised learning, active learning, multiple instance learning, knowledge distillation,

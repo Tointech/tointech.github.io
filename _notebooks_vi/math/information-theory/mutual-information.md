@@ -1,5 +1,6 @@
 ---
 title: Mutual Information
+subtitle: "Thông tin tương hỗ"
 status: leaf
 updated: 2026-12-06
 order: 3

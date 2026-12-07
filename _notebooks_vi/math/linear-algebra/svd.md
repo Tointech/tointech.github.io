@@ -1,5 +1,6 @@
 ---
 title: Singular Value Decomposition
+subtitle: "Phân tích giá trị kỳ dị"
 status: leaf
 updated: 2026-12-06
 order: 7

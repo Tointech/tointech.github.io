@@ -1,5 +1,6 @@
 ---
 title: Transfer Learning
+subtitle: "Học chuyển giao"
 status: leaf
 updated: 2026-12-06
 order: 1

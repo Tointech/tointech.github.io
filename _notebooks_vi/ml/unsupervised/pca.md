@@ -1,5 +1,6 @@
 ---
 title: Principal Component Analysis
+subtitle: "Phân tích thành phần chính"
 status: leaf
 updated: 2026-12-06
 order: 2

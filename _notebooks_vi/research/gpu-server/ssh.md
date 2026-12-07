@@ -1,5 +1,6 @@
 ---
 title: SSH and Remote Servers
+subtitle: "SSH và máy chủ từ xa"
 status: leaf
 updated: 2026-12-06
 order: 1

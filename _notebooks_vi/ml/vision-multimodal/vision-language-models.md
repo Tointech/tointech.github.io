@@ -1,5 +1,6 @@
 ---
 title: Vision-Language Models
+subtitle: "Mô hình thị giác–ngôn ngữ"
 status: leaf
 updated: 2026-12-07
 order: 4

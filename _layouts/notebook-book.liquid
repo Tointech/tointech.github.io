@@ -57,15 +57,22 @@
                 {% endif %}
               {% endfor %}
               <li class="nav-item nb-lang-switch">
-                <span class="nb-lang" role="group" aria-label="Language / Ngôn ngữ">
-                  {% if lang == 'vi' %}
-                    <a class="nb-lang-opt" href="{{ alt | relative_url }}" hreflang="en" lang="en" title="{{ t.switch_title }}" data-lang-switch>EN</a>
-                    <span class="nb-lang-opt active" aria-current="true">VI</span>
-                  {% else %}
-                    <span class="nb-lang-opt active" aria-current="true">EN</span>
-                    <a class="nb-lang-opt" href="{{ alt | relative_url }}" hreflang="vi" lang="vi" title="{{ t.switch_title }}" data-lang-switch>VI</a>
-                  {% endif %}
-                </span>
+                {% if lang == 'vi' %}{% assign other = 'en' %}{% else %}{% assign other = 'vi' %}{% endif %}
+                <a
+                  class="nb-lang nb-lang-{{ lang }}"
+                  href="{{ alt | relative_url }}"
+                  hreflang="{{ other }}"
+                  title="{{ t.switch_title }}"
+                  aria-label="{{ t.switch_title }}"
+                  data-lang-switch
+                >
+                  <i class="fa-solid fa-globe nb-lang-icon" aria-hidden="true"></i>
+                  <span class="nb-lang-track" aria-hidden="true">
+                    <span class="nb-lang-thumb"></span>
+                    <span class="nb-lang-opt nb-lang-opt-en">EN</span>
+                    <span class="nb-lang-opt nb-lang-opt-vi">VI</span>
+                  </span>
+                </a>
               </li>
               {% if site.enable_darkmode %}
                 <li class="toggle-container">
@@ -88,10 +95,24 @@
 
     {% include scripts.liquid %}
     <script>
-      // EN/VI switch: keep the section the reader is on (headings have the same ids in both languages).
+      // EN/VI switch: keep the current section (#hash), slide the thumb across, then open the other language.
       document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest("[data-lang-switch]");
-        if (a && location.hash) a.href = a.href.split("#")[0] + location.hash;
+        if (!a) return;
+        if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        a.classList.add("nb-lang-going");
+        setTimeout(function () {
+          location.href = a.href;
+        }, 220);
+      });
+      // Coming back with the browser's Back button may restore the page mid-slide: undo it.
+      window.addEventListener("pageshow", function () {
+        document.querySelectorAll(".nb-lang-going").forEach(function (a) {
+          a.classList.remove("nb-lang-going");
+        });
       });
     </script>
   </body>

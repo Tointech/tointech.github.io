@@ -1,5 +1,6 @@
 ---
 title: Self-Supervised Learning
+subtitle: "Học tự giám sát"
 status: leaf
 updated: 2026-12-07
 order: 2

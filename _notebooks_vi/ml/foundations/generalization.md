@@ -1,5 +1,6 @@
 ---
 title: Overfitting and Generalization
+subtitle: "Quá khớp và khả năng tổng quát hóa"
 status: leaf
 updated: 2026-12-06
 order: 3

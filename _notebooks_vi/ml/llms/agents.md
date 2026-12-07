@@ -1,5 +1,6 @@
 ---
 title: LLM Agents and Tool Use
+subtitle: "Agent LLM và cách dùng công cụ"
 status: leaf
 updated: 2026-12-06
 order: 12

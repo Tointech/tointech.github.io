@@ -1167,39 +1167,119 @@ html[data-theme="dark"] .nb-widget {
   vertical-align: -0.2em;
 }
 
-// EN/VI language switch in the notebook top bar (_layouts/notebook-book.liquid)
+// EN/VI language switch in the notebook top bar (_layouts/notebook-book.liquid): one link to the other language,
+// drawn as a two-position toggle whose thumb slides to the new language before the page changes.
 .nb-lang-switch {
   display: flex;
   align-items: center;
-  margin-left: 0.5rem;
+  margin-left: 0.6rem;
 }
 .nb-lang {
+  --nb-lang-pad: 3px;
   display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: var(--nb-lang-pad) var(--nb-lang-pad) var(--nb-lang-pad) 0.55rem;
   border: 1px solid var(--global-divider-color);
   border-radius: 999px;
-  overflow: hidden;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1;
-}
-.nb-lang-opt {
-  padding: 0.3rem 0.55rem;
   color: var(--global-text-color-light) !important;
   text-decoration: none !important;
+  line-height: 1;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-a.nb-lang-opt:hover {
-  color: var(--global-theme-color) !important;
-  background: var(--global-divider-color);
+.nb-lang:hover,
+.nb-lang:focus-visible {
+  border-color: var(--global-theme-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-theme-color) 14%, transparent);
+  outline: none;
 }
-.nb-lang-opt.active {
+.nb-lang-icon {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  transition:
+    transform 0.4s ease,
+    color 0.2s ease;
+}
+.nb-lang:hover .nb-lang-icon {
+  color: var(--global-theme-color);
+  transform: rotate(-20deg);
+}
+.nb-lang-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--global-text-color) 6%, transparent);
+}
+.nb-lang-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  border-radius: 999px;
   background: var(--global-theme-color);
-  color: var(--global-bg-color) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--global-theme-color) 45%, transparent);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nb-lang-opt {
+  position: relative; // above the thumb
+  min-width: 1.9rem;
+  padding: 0.28rem 0.45rem;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: color 0.22s ease;
+}
+// Thumb under the current language; while leaving (.nb-lang-going) it slides to the other one.
+.nb-lang-vi .nb-lang-thumb,
+.nb-lang-en.nb-lang-going .nb-lang-thumb {
+  transform: translateX(100%);
+}
+.nb-lang-vi.nb-lang-going .nb-lang-thumb {
+  transform: none;
+}
+.nb-lang-en .nb-lang-opt-en,
+.nb-lang-vi .nb-lang-opt-vi,
+.nb-lang-en.nb-lang-going .nb-lang-opt-vi,
+.nb-lang-vi.nb-lang-going .nb-lang-opt-en {
+  color: var(--global-bg-color);
+}
+.nb-lang-en.nb-lang-going .nb-lang-opt-en,
+.nb-lang-vi.nb-lang-going .nb-lang-opt-vi {
+  color: inherit;
+}
+// Hover: the language you would switch to lights up.
+.nb-lang-vi:hover:not(.nb-lang-going) .nb-lang-opt-en,
+.nb-lang-en:hover:not(.nb-lang-going) .nb-lang-opt-vi {
+  color: var(--global-theme-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-lang,
+  .nb-lang-icon,
+  .nb-lang-thumb,
+  .nb-lang-opt {
+    transition: none;
+  }
 }
 @media (max-width: 576px) {
   .nb-lang-switch {
-    margin: 0.4rem 0;
+    margin: 0.5rem 0;
   }
+}
+
+// Optional Vietnamese gloss under the (English) title of a Vietnamese note: front matter `subtitle:`
+.nb-title-text {
+  min-width: 0;
+}
+.nb-subtitle {
+  margin: -0.2rem 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--global-text-color-light);
 }
 
 // A link from a Vietnamese note to an English note that has no translation yet
@@ -1207,4 +1287,19 @@ a.nb-lang-opt:hover {
   content: " (EN)";
   font-size: 0.75em;
   color: var(--global-text-color-light);
+}
+// The same gloss, faint, beside the title in the index list (/vi/notebooks/)
+.nb-toc-sub {
+  font-size: 0.82em;
+  color: var(--global-text-color-light);
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@media (max-width: 576px) {
+  .nb-toc-sub {
+    display: none;
+  }
 }

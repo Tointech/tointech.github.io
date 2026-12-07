@@ -1,5 +1,6 @@
 ---
 title: "Bayes' Theorem"
+subtitle: "Định lý Bayes"
 status: leaf
 updated: 2026-12-06
 order: 3

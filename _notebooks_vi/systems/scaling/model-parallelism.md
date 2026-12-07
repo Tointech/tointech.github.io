@@ -1,5 +1,6 @@
 ---
 title: Tensor and Pipeline Parallelism
+subtitle: "Song song tensor và pipeline"
 status: leaf
 updated: 2026-12-07
 order: 5

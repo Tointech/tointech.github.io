@@ -1,5 +1,6 @@
 ---
 title: Generative Adversarial Networks
+subtitle: "Mạng đối nghịch tạo sinh"
 status: leaf
 updated: 2026-12-07
 order: 2

@@ -1,5 +1,6 @@
 ---
 title: Calibration and Uncertainty
+subtitle: "Hiệu chuẩn và độ bất định"
 status: leaf
 updated: 2026-12-06
 order: 3

@@ -1,5 +1,6 @@
 ---
 title: Evaluation Metrics
+subtitle: "Các thước đo đánh giá"
 status: leaf
 updated: 2026-12-06
 order: 6

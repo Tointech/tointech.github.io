@@ -323,9 +323,9 @@ module Notebooks
       sections.flat_map do |s|
         d = s["doc"]
         twin_title = @lang == "en" ? nil : @fallback && (@fallback[File.basename(d.path, ".*").tr("-", " ")]&.data&.fetch("title", nil))
-        text = ([d.data["title"], twin_title] + Array(d.data["aliases"]) + Array(d.data["tags"])).compact.join(" ").downcase
+        text = ([d.data["title"], d.data["subtitle"], twin_title] + Array(d.data["aliases"]) + Array(d.data["tags"])).compact.join(" ").downcase
         [{
-          "title" => d.data["title"], "url" => d.url, "num" => s["num"], "depth" => depth,
+          "title" => d.data["title"], "subtitle" => d.data["subtitle"], "url" => d.url, "num" => s["num"], "depth" => depth,
           "status" => d.data["status"], "updated" => d.data["updated"], "text" => text,
         }] + flatten(s["sections"], depth + 1)
       end

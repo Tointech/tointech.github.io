@@ -1,5 +1,6 @@
 ---
 title: How a GPU Works
+subtitle: "GPU hoạt động như thế nào?"
 status: leaf
 updated: 2026-12-06
 order: 1

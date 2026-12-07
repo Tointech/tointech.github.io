@@ -1,5 +1,6 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
+subtitle: "Tối ưu có ràng buộc và nhân tử Lagrange"
 status: leaf
 updated: 2026-12-06
 order: 6

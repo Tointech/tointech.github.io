@@ -1,5 +1,6 @@
 ---
 title: tmux and Long-Running Jobs
+subtitle: "tmux và các job chạy lâu"
 status: leaf
 updated: 2026-12-06
 order: 2

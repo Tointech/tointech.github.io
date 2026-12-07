@@ -1,5 +1,6 @@
 ---
 title: CUDA, Drivers and Python Environments
+subtitle: "CUDA, driver và môi trường Python"
 status: leaf
 updated: 2026-12-06
 order: 4

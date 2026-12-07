@@ -1,5 +1,6 @@
 ---
 title: Taylor Series
+subtitle: "Chuỗi Taylor"
 status: leaf
 updated: 2026-12-06
 order: 5

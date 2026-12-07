@@ -1,5 +1,6 @@
 ---
 title: Expectation and Variance
+subtitle: "Kỳ vọng và phương sai"
 status: leaf
 updated: 2026-12-06
 order: 2

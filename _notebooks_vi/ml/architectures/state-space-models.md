@@ -1,5 +1,6 @@
 ---
 title: State-Space Models
+subtitle: "Mô hình không gian trạng thái"
 status: leaf
 updated: 2026-12-06
 order: 8

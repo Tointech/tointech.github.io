@@ -1,5 +1,6 @@
 ---
 title: Multiple Instance Learning
+subtitle: "Học đa thể hiện"
 status: leaf
 updated: 2026-12-06
 order: 6

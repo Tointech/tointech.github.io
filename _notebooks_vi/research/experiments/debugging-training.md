@@ -1,5 +1,6 @@
 ---
 title: Debugging Training
+subtitle: "Tìm lỗi khi huấn luyện"
 status: leaf
 updated: 2026-12-06
 order: 1

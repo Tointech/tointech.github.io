@@ -67,7 +67,7 @@ def main():
     errors, warns = [], []
 
     for k in set(en_fm) | set(vi_fm):
-        if k == "title":
+        if k in ("title", "subtitle"):  # subtitle: optional Vietnamese gloss under the English title
             continue
         if en_fm.get(k) != vi_fm.get(k):
             errors.append(f"front matter '{k}' differs: {en_fm.get(k)!r} -> {vi_fm.get(k)!r}")

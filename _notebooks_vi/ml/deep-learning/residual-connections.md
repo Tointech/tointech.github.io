@@ -1,5 +1,6 @@
 ---
 title: Residual Connections
+subtitle: "Kết nối tắt"
 status: leaf
 updated: 2026-12-07
 order: 5

@@ -1,5 +1,6 @@
 ---
 title: Kernels and Compilers
+subtitle: "Kernel và trình biên dịch"
 status: leaf
 updated: 2026-12-06
 order: 4

@@ -1,5 +1,6 @@
 ---
 title: Weak Supervision
+subtitle: "Giám sát yếu"
 status: leaf
 updated: 2026-12-06
 order: 5

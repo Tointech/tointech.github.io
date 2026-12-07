@@ -1,5 +1,6 @@
 ---
 title: Support Vector Machines
+subtitle: "Máy vector hỗ trợ"
 status: leaf
 updated: 2026-12-06
 order: 5

@@ -29,7 +29,10 @@ layout: notebook-book
 
   <header class="post-header">
     <div class="nb-title-row">
-      <h1 class="post-title">{{ page.title }}</h1>
+      <div class="nb-title-text">
+        <h1 class="post-title">{{ page.title }}</h1>
+        {% if page.subtitle %}<p class="nb-subtitle">{{ page.subtitle }}</p>{% endif %}
+      </div>
       {% unless page.status == 'seed' or page.hub %}
         <button type="button" class="nb-review" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
           <span class="nb-review-box" aria-hidden="true"></span>

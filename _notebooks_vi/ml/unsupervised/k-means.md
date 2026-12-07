@@ -1,5 +1,6 @@
 ---
 title: k-Means Clustering
+subtitle: "Phân cụm k-means"
 status: leaf
 updated: 2026-12-06
 order: 1

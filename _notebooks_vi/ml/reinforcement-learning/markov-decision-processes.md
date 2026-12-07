@@ -1,5 +1,6 @@
 ---
 title: Markov Decision Processes
+subtitle: "Quá trình quyết định Markov"
 status: leaf
 updated: 2026-12-06
 order: 1

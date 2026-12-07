@@ -1,5 +1,6 @@
 ---
 title: Matrices
+subtitle: "Ma trận"
 status: leaf
 updated: 2026-12-06
 order: 4

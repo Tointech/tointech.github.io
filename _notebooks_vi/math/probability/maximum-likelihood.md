@@ -1,5 +1,6 @@
 ---
 title: Maximum Likelihood and MAP Estimation
+subtitle: "Ước lượng hợp lý cực đại và ước lượng MAP"
 status: leaf
 updated: 2026-12-06
 order: 5

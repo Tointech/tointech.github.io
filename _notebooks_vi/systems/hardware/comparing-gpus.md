@@ -1,5 +1,6 @@
 ---
 title: Comparing GPUs
+subtitle: "So sánh các GPU"
 status: leaf
 updated: 2026-12-06
 order: 5

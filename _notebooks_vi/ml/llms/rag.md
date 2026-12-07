@@ -1,5 +1,6 @@
 ---
 title: Retrieval-Augmented Generation
+subtitle: "Sinh văn bản có truy xuất tài liệu"
 status: leaf
 updated: 2026-12-06
 order: 10

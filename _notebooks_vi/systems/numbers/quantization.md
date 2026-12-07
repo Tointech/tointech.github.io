@@ -1,5 +1,6 @@
 ---
 title: Quantization
+subtitle: "Lượng tử hóa"
 status: leaf
 updated: 2026-12-06
 order: 4

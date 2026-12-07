@@ -1,5 +1,6 @@
 ---
 title: Data Quality
+subtitle: "Chất lượng dữ liệu"
 status: leaf
 updated: 2026-12-06
 order: 1

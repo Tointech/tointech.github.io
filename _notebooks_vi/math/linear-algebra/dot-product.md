@@ -1,5 +1,6 @@
 ---
 title: Dot Product and Norms
+subtitle: "Tích vô hướng và chuẩn"
 status: leaf
 updated: 2026-12-06
 order: 2

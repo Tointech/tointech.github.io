@@ -1,5 +1,6 @@
 ---
 title: k-Nearest Neighbors
+subtitle: "k láng giềng gần nhất"
 status: leaf
 updated: 2026-12-06
 order: 4

@@ -1,5 +1,6 @@
 ---
 title: FLOPs and Memory of a Transformer
+subtitle: "Số FLOPs và bộ nhớ của một Transformer"
 status: leaf
 updated: 2026-12-06
 order: 1

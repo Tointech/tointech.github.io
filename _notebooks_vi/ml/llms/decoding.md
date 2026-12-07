@@ -1,5 +1,6 @@
 ---
 title: Decoding and Sampling
+subtitle: "Giải mã và lấy mẫu"
 status: leaf
 updated: 2026-12-06
 order: 5

@@ -1,5 +1,6 @@
 ---
 title: Train, Validation and Test Sets
+subtitle: "Tập huấn luyện, tập validation và tập test"
 status: leaf
 updated: 2026-12-06
 order: 5

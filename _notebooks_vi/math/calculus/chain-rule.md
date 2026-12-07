@@ -1,5 +1,6 @@
 ---
 title: Chain Rule
+subtitle: "Quy tắc chuỗi"
 status: leaf
 updated: 2026-12-06
 order: 3

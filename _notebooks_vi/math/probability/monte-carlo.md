@@ -1,5 +1,6 @@
 ---
 title: Sampling and Monte Carlo
+subtitle: "Lấy mẫu và phương pháp Monte Carlo"
 status: leaf
 updated: 2026-12-06
 order: 6

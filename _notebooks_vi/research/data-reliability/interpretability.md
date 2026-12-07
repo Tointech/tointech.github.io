@@ -1,5 +1,6 @@
 ---
 title: Interpretability
+subtitle: "Khả năng diễn giải mô hình"
 status: leaf
 updated: 2026-12-06
 order: 4

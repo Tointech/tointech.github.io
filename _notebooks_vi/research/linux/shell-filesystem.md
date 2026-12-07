@@ -1,5 +1,6 @@
 ---
 title: The Shell and the Filesystem
+subtitle: "Shell và hệ thống thư mục"
 status: leaf
 updated: 2026-12-06
 order: 1

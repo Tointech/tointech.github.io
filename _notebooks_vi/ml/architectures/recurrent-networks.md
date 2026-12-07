@@ -1,5 +1,6 @@
 ---
 title: Recurrent Neural Networks
+subtitle: "Mạng nơ-ron hồi quy"
 status: leaf
 updated: 2026-12-06
 order: 2

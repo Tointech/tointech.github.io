@@ -1,5 +1,6 @@
 ---
 title: Partial Derivatives and Gradients
+subtitle: "Đạo hàm riêng và gradient"
 status: leaf
 updated: 2026-12-06
 order: 2
