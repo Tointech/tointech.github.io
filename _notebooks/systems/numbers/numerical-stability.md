@@ -1,7 +1,7 @@
 ---
 title: Numerical Stability
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
@@ -221,6 +221,14 @@ The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ 
 **Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is about 0.0066. The one-pass formula $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, and $$\kappa \approx 2 \times 10^8 / 0.0066 \approx 3 \times 10^{10}$$. In fp32 both terms round to exactly $$100{,}000{,}000$$ and the result is 0. The two-pass formula, $$\mathbb{E}[(x - \bar x)^2]$$, subtracts the mean *before* squaring; the deviations $$(-0.1, 0, 0.1)$$ are small numbers with full relative precision, and it returns the correct 0.0066. Welford's algorithm does the same in one streaming pass.
 
 The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. `log1p(x)` and `expm1(x)` are such rewrites for $$\log(1+x)$$ and $$e^x - 1$$ at small $$x$$. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
+
+Figure 3 runs these rewrites against their naive versions over a whole range of inputs.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Three panels. a: relative error of log(1 + x) against x from 1e-18 to 1 on log axes; the direct formula is 100 percent wrong below about 6e-8 in fp32 and 1e-16 in fp64 and its error falls like u over x above that, while log1p stays below the unit roundoff of each format. b: relative error of the variance of penguin body masses against an offset added to every mass, from 1 to 10 million grams; the one-pass formula follows a dashed condition-number line up to more than 100 percent error, Welford rises to about 0.2 percent, the two-pass formula stays near 1e-7. c: cross-entropy loss for logits (0, m) against m from 0 to 120; the log-sum-exp form follows the true loss, about m, all the way; the naive softmax becomes infinite at 88.8 and the max-shifted softmax at 104; clamping p with 1e-8 flattens the loss at 18.4." loading="lazy">
+<figcaption>Figure 3. Naive formulas against their stable rewrites (computed). (a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32). (b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E[x²], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g and is off by a factor of 12 at the largest offsets. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³. (c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z_y is right everywhere (within 5 × 10⁻⁷).
+<span class="nb-credit">Data (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## What stays in fp32
 Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] runs softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16, and [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.

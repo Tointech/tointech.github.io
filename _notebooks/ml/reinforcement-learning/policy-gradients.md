@@ -163,6 +163,14 @@ But it can change the variance a lot. In the bandit at $$\pi = (1/3, 1/3, 1/3)$$
 
 A good choice is the expected return from the state, $$b(s) \approx V^\pi(s)$$, which gives the weight a clear meaning, as the next section shows. For language models, a common cheap baseline is the average reward of several responses sampled for the same prompt.
 
+Figure 2 replaces the exact gradient of Figure 1 by REINFORCE's one-sample estimate and runs it many times with three baselines.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/policy-gradients-reinforce-baselines.png" alt="Three panels. a: expected reward over 60 sampled REINFORCE updates on the three-armed bandit; with the value baseline the mean curve follows the exact-gradient curve up to about 3.97, without a baseline the mean reaches only 3.72 and the worst 10 percent of runs stay at 2.0, and with baseline 10 the mean is 2.75 and the worst 10 percent sit at 1.0. b: variance of the one-sample gradient against the baseline on a log scale, a valley with its minimum of 0.52 at the average reward 2.33, 4.15 at baseline 0 and 39.7 at baseline 10. c: percentage of runs stuck below an expected reward of 3 after 100 updates against step size from 0.1 to 4; no baseline rises from under 1 to 63 percent, baseline 10 from 23 to 64 percent, the value baseline stays at 0." loading="lazy">
+<figcaption>Figure 2. Sampled REINFORCE on the three-armed bandit above (rewards 1, 2, 4; softmax policy from θ = 0; one sampled action per update; simulated). (a) Expected reward J(θ) over 60 updates with step size 0.5, averaged over 500 runs; dotted lines show the worst 10% of runs. With the baseline b = r̄ the noisy updates track the exact gradient of Figure 1 (mean 3.97 after 60 updates). Without a baseline the mean reaches only 3.72, because some runs lock onto the middle action (J = 2); with b = 10 the mean is 2.75 and many runs lock onto the worst action. (b) The variance of the single-sample gradient at the uniform policy, computed exactly for every baseline: 4.15 at b = 0, 0.52 at b = r̄ = 2.33 (the minimum here) and 39.7 at b = 10, the values quoted in the text. (c) The share of runs still stuck below J = 3 after 100 updates, out of 300 per point. Without a baseline it grows from 0.7% at η = 0.1 to 63% at η = 4; with b = 10 it is 23% even at η = 0.1. With b = r̄ no run got stuck: an action is pushed up only when it beats the average, so one unlucky sample cannot promote the worst action. The collapse in the other two is the failure taken up in "Why big steps break the policy" below.
+<span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
+</figure>
+
 ## Advantage and actor–critic
 With $$b(s) = V^\pi(s)$$, the weight $$G_t - V^\pi(s_t)$$ is an unbiased estimate of the **advantage**
 

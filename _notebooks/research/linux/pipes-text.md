@@ -240,6 +240,14 @@ tr ',' '\t' < a.csv       # translate characters: commas to tabs
 
 `cut` splits on exactly one delimiter character, so runs of spaces confuse it; `awk` (below) splits on any run of whitespace and is usually the better choice for logs.
 
+The histogram idiom scales well beyond toy logs. Figure 2 runs a word count (`tr -cs 'A-Za-z' '\n' | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn`) on real text and measures how its time and memory grow with the input, next to a one-line awk program and a Python script that do the same job.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/pipes-text-word-count.png" alt="Three panels. a: horizontal bar chart of the twelve most frequent words in tiny-shakespeare as counted by the pipeline, led by the (6,287), and, i and to; 208,503 words, 11,455 distinct. b: log-log plot of wall time against input size from 5.6 to 178 MB; the sort pipeline and Python rise together to about 14 and 12 seconds, awk to 6 seconds, and grep -c, which only reads the file, to 0.3 seconds. c: log-log plot of peak memory against input size; awk and grep stay near 3 MiB, the pipeline near 8 MiB and Python near 12 MiB at every size, while sort given a file of words (dashed) grows from about 100 MiB to 3,200 MiB." loading="lazy">
+<figcaption>Figure 2. A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache. (a) What the pipeline prints for the original 1.1 MB text: the command-line histogram. (b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace. (c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached 3.2 GB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
+<span class="nb-credit">Data: tiny-shakespeare from Karpathy's char-rnn repository (2015, MIT licence), text of Shakespeare's plays (public domain). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
+</figure>
+
 ## sed: editing a stream
 
 `sed` applies editing commands to each line as it passes through. Nearly all everyday use is the substitute command `s/old/new/`:

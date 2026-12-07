@@ -1,7 +1,7 @@
 ---
 title: Maximum Likelihood and MAP Estimation
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
@@ -142,6 +142,14 @@ With $$\text{Beta}(2, 2)$$ and 3 heads in 3 flips: $$\hat\theta_{\text{MAP}} = (
 MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior — for the coin above, $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
 
 A prior is a modeling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
+
+Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real measurements: the body masses of Gentoo penguins. For the MAP estimate of the mean with a prior $$\mathcal{N}(\mu_0, \tau^2)$$ on $$\mu$$ and $$\sigma$$ held fixed, the same algebra as above gives a precision-weighted average, $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: the prior counts like $$\sigma^2 / \tau^2$$ extra observations at $$\mu_0$$.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Three panels. a: contour lines of the Gaussian negative log-likelihood of 123 Gentoo body masses over the mean and the standard deviation, nested ovals around the minimum at mean 5.076 kg and standard deviation 0.502 kg. b: the likelihood of the mean, scaled to peak at 1, for the first 5, 20 and all 123 birds; the curves narrow as n grows, with standard errors 0.148, 0.099 and 0.045 kg. c: running estimates of the mean against the number of birds on a log axis; the sample mean (MLE) wanders inside a shrinking band, while the MAP estimate starts near the prior mean of 3.71 kg and joins the MLE by about 20 birds." loading="lazy">
+<figcaption>Figure 1. Maximum likelihood and MAP for a Gaussian, on the body masses of 123 Gentoo penguins. (a) The negative log-likelihood NLL(μ, σ) above its minimum. The minimum sits at the sample mean, 5.076 kg, and at σ̂ = 0.502 kg, the root of the average squared deviation (dividing by n − 1 would give 0.504). (b) The likelihood of μ after the first 5, 20 and all 123 birds of a random order. Its width is the standard error σ/√n, 0.148, 0.099 and 0.045 kg: about 25 times more data for about 3 times less uncertainty. (c) The estimate of μ as birds arrive. The MLE, the running mean, starts 0.22 kg off after one bird and stays inside the band of ±2 standard errors around the final value, which shrinks like 1/√n. The MAP estimate uses a prior N(3.71, 0.44²) fitted to the other two species, which are much lighter. After one bird it is 4.39 kg, after 5 birds 4.81, after 20 birds 5.03, and with all 123 it is 5.061 against the MLE's 5.076: the data swamp the prior.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ### A Gaussian prior is weight decay
 Put a prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights $$\mathbf{w}$$: then $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. With Gaussian noise of variance $$\sigma^2$$ the NLL is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Multiply the MAP objective by $$2\sigma^2$$:

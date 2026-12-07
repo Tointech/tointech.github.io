@@ -1,7 +1,7 @@
 ---
 title: Linear Regression
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [supervised, regression]
 ---
@@ -151,6 +151,14 @@ $$
 $$
 
 Only the first term depends on $$\theta$$, and it is minus a positive constant times the sum of squares. So [[Maximum Likelihood Estimation]] of $$\theta$$ is exactly least squares, whatever $$\sigma$$ is. Maximizing over $$\sigma^2$$ as well gives $$\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2$$, the training MSE. The flip side: squared loss is the right choice when the noise is roughly Gaussian, and a poor one when it has heavy tails. Outliers pull the line hard because their errors are squared (drag a point far away in Figure 1); the robust losses in [[Loss Functions]] limit their pull.
+
+Figure 3 runs the whole recipe on real measurements.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/linear-regression-penguins.png" alt="Three panels. a: body mass against flipper length for 342 penguins with the least-squares line and orange vertical residuals. b: histogram of the residuals with a Gaussian curve of standard deviation 0.39 kg on top. c: circular contours of the squared loss over intercept and slope, with a gradient-descent path of orange dots running straight to the minimum found by the normal equations." loading="lazy">
+<figcaption>Figure 3. Least squares on 342 Palmer penguins: predict body mass from flipper length. (a) The fitted line; each kilogram of body mass comes with about 20 mm of flipper. (b) The residuals are roughly bell-shaped and centred on zero, the noise model that makes squared loss the maximum-likelihood choice. (c) The loss J(θ) over intercept and slope. With the feature standardized the bowl is round, so gradient descent heads straight for the closed-form minimum; with raw millimetres it would be a long, narrow valley.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Closed form or gradient descent?
 

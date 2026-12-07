@@ -1,7 +1,7 @@
 ---
 title: Entropy
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [information-theory]
 ---
@@ -127,6 +127,14 @@ A worked example: take the joint table of weather $$W$$ and umbrella $$U$$ from 
 3. Average: $$H(W \mid U) = 0.31 \cdot 0.771 + 0.69 \cdot 0.426 \approx 0.533$$ bits.
 4. Information gain: $$0.881 - 0.533 \approx 0.348$$ bits. Umbrellas remove about 40% of the uncertainty about the weather.
 5. Chain rule check: $$H(U) = H_2(0.31) \approx 0.893$$, and $$H(U) + H(W \mid U) \approx 1.426$$ bits, which is exactly the entropy of the four joint cells $$(0.24, 0.06, 0.07, 0.63)$$.
+
+Figure 2 measures the ideas of this note on real text: the entropy of English letters, a code built for them, and how much of the uncertainty the preceding letters remove.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/entropy-shakespeare-letters.png" alt="Three panels. a: bar chart of the probabilities of the 27 symbols (space and a to z) in Shakespeare's text, sorted: space about 0.20, e about 0.095, then t, o, a down to j, q, x, z near zero, with a dashed line at the uniform 1/27; text gives H = 4.08 bits against 4.75 for uniform. b: scatter of each symbol's Huffman codeword length against its surprise −log₂ p, close to the diagonal: space 2 bits, e 4 bits, j, q, x, z 10 bits; average length 4.13 bits against entropy 4.08. c: bits per character against the number of preceding characters k from 0 to 6; the in-sample conditional entropy falls steadily from 4.08 to 1.27, while the held-out cross-entropy falls to 2.20 at k = 4 and then rises again." loading="lazy">
+<figcaption>Figure 2. Letter statistics of 1.06 million characters of Shakespeare, lowercased, with every run of non-letters collapsed to a single space (27 symbols). (a) Space (0.197) and e (0.095) dominate and z appears 5 times in 10,000 characters. The entropy is 4.08 bits, 0.67 bits below the uniform maximum log₂ 27 = 4.75. (b) A Huffman code built from these frequencies gives each symbol a codeword about as long as its surprise: 2 bits for space, 4 for e, 10 for z. Its average length, 4.13 bits, is within 0.05 bits of the entropy, as the source coding theorem allows. (c) Conditional entropy of the next character given the previous k. Counted on the whole text (blue) it falls from 4.08 bits to 1.27 at k = 6: knowing more never increases uncertainty. Part of that drop is memorization, because long contexts are seen only a few times. The honest version (orange) builds the model on the first 90% and measures cross-entropy on the last 10% (with add-0.05 smoothing). It is lowest at k = 4, 2.20 bits per character, and rises for longer contexts that were rarely or never seen.
+<span class="nb-credit">Data: Shakespeare's plays (public domain), as compiled in Karpathy's tiny-shakespeare (char-rnn, MIT licence). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Entropy across ML
 - [[Cross-Entropy and KL Divergence]]: cross-entropy is the average surprise when you *expect* one distribution but data come from another; entropy is its lower bound.

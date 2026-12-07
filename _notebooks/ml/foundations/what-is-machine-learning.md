@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -95,6 +95,14 @@ $$
 The empirical risk is an unbiased estimate of the risk, and its error shrinks like $$1/\sqrt{n}$$: with $$n = 10{,}000$$ examples its standard deviation is 1% of the loss's own spread. This is the law of large numbers, and it is the whole justification for ERM.
 
 There is a catch. Training does not use a fixed $$\theta$$: it *searches* for the one with the smallest $$\hat{R}$$ on these very examples, so it also exploits their noise. The trained model's training error is therefore too optimistic, and how much depends on how flexible the model is. That is the subject of [[Overfitting and Generalization]].
+
+Figure 2 shows both halves of this argument on real data. It treats the 342 Palmer penguins as the whole population $$p(x, y)$$, draws training samples from it with replacement, and fits a line predicting body mass from flipper length.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/what-is-machine-learning-erm.png" alt="Three panels. a: the empirical risk of a fixed line on samples of size 5 to 1000; its mean stays on the true risk of 0.155 square kilograms at every sample size while the band between the 10th and 90th percentiles narrows. b: for lines fitted by least squares to each sample, the average training error rises toward 0.155 from below and the average true risk falls toward it from above as the sample grows. c: intercepts and slopes of 300 lines fitted on 10 penguins each, scattered widely around the best line, and of 300 lines fitted on 100 penguins each, clustered tightly around it, on top of circular contours of the true risk." loading="lazy">
+<figcaption>Figure 2. Empirical risk against risk, with all 342 Palmer penguins as the population and squared loss on body mass (kg) predicted from flipper length. (a) A fixed line, the best one for the population, scored on 3,000 random samples of each size n. The average of R̂(θ) equals the risk R(θ) = 0.155 kg² at every n, even n = 5: unbiased. Its spread shrinks like 1/√n: the middle 80% of samples runs from 0.075 to 0.246 at n = 10 and from 0.146 to 0.164 at n = 1,000. (b) A line trained by least squares on each sample. Its training error is too optimistic (0.124 on average at n = 10) and its true risk is worse than the best line's (0.195 at n = 10). Both reach 0.155 only as n grows. (c) Where the trained lines land: 300 fits on 10 birds scatter widely around the best line in the family, 300 fits on 100 birds cluster near it. The distance from the cross is the estimation error of the decomposition below.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Fitting a price line by hand
 

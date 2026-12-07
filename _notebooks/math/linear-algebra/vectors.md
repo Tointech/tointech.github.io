@@ -1,7 +1,7 @@
 ---
 title: Vectors
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [linear-algebra]
 ---
@@ -48,6 +48,14 @@ With $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$, as in the widget: $$\m
 Combining both gives a **linear combination** $$c_1 \mathbf{a} + c_2 \mathbf{b}$$ — the single most common operation in ML (a neuron computes one, a weighted average is one, a gradient step is one).
 
 A mini "model": with weights $$\mathbf{w} = (0.5, -1)$$, the linear combination $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ is what one neuron would compute on input $$\mathbf{a}$$ (before its activation).
+
+The same operations work unchanged on vectors far too long to draw. Figure 1 treats small images of handwritten digits as vectors with 64 entries each.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vectors-digits.png" alt="Three panels. a: a small 8 by 8 pixel image of a handwritten 3, and below it a bar chart of the same 64 pixel values in reading order, each between 0 and 16, in groups of eight separated by grey lines. b: top two rows, the average image of each digit class 0 to 9, each a blurry but recognisable digit, labelled with the number of images averaged (174 to 183); bottom row, five mixtures: the 3 from panel a, halfway between it and the average 3, the average 3, halfway between the average 3 and the average 8, and the average 8. c: histogram of the distances from the 3 in panel a to every other image; the other 3s (blue) sit at smaller distances, mostly 20 to 40, than the other digits (grey), mostly 40 to 60." loading="lazy">
+<figcaption>Figure 1. Vectors with 64 entries: the 1797 handwritten digits bundled with scikit-learn, 8 × 8 grey-level images. (a) An image is a list of numbers: read the pixels row by row and the 3 becomes x ∈ ℝ⁶⁴, with length ‖x‖ = 54.3. (b) Adding and scaling work entry by entry, so averages and mixtures of images are again images. Each class mean mₖ = (1/n)(x₁ + … + xₙ) is a linear combination with all weights 1/n. The bottom row moves along straight lines in ℝ⁶⁴: from x to the average 3, then to the average 8. (c) Similar things become nearby vectors. The other 3s are closer to x (median distance 32.9) than the other digits are (median 47.4), and for 98.8% of all images the nearest other image is the same digit.
+<span class="nb-credit">Data: Optical Recognition of Handwritten Digits (Alpaydin and Kaynak), UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Length and the triangle inequality
 The **length** (Euclidean norm) comes from Pythagoras:

@@ -1,7 +1,7 @@
 ---
 title: RLHF and DPO
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]

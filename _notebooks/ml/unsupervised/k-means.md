@@ -97,6 +97,14 @@ $$J$$ cannot choose $$k$$ by itself: more centres always fit better, and $$k = n
   near 1 when the point sits well inside its cluster and negative when it would fit better elsewhere. Pick the $$k$$ with the highest average silhouette.
 - **The use.** Often $$k$$ is set by what the clusters are for: 16 colours for a palette, a codebook size that fits a memory budget, segments a marketing team can act on.
 
+Figure 2 runs k-means, the elbow plot, the silhouette and both initializations on real measurements, where the "true" groups are known but never shown to the algorithm.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/k-means-penguins.png" alt="Three panels on 342 Palmer penguins clustered by four standardized measurements. a: the penguins plotted by bill length (x) and bill depth (y), coloured by k-means cluster (orange, pink, green) with marker shapes for the true species (circle Adelie, triangle Chinstrap, square Gentoo) and black crosses at the three cluster centres; the green cluster is exactly the Gentoo squares, the orange cluster is mostly Adelie circles, and the pink cluster holds the Chinstrap triangles plus a group of Adelie circles with longer bills. b: distortion J (blue, left axis) falling from 1368 at k = 1 to 566 at k = 2, 379 at k = 3 and 149 at k = 10, with the mean silhouette (red, right axis) highest at k = 2 (0.53) and falling to 0.28 at k = 10. c: cumulative distributions of the final J from 300 single runs at k = 8; k-means++ starts (blue) all finish below 200, random starts (red) spread up to about 275 with long flat steps." loading="lazy">
+<figcaption>Figure 2. k-means on 342 Palmer penguins, using bill length, bill depth, flipper length and body mass, each standardized; species labels are used only to colour the plot. (a) The best of 50 k-means++ runs with k = 3, drawn in two of the four dimensions. One cluster is exactly the 123 Gentoo; the other two split Adelie and Chinstrap with some mixing (24 Adelie join the Chinstrap cluster), so 92% of penguins sit in the cluster named after their species. (b) The elbow plot: J drops from 1368 (k = 1) to 566 (k = 2) and 379 (k = 3), then flattens without a sharp elbow. The mean silhouette prefers k = 2 (0.53, Gentoo against the rest) over the three real species (0.45): the heuristics find the most separated structure, not necessarily the one you care about. (c) Initialization at k = 8, one Lloyd run per start: with k-means++ the worst of 300 runs ends at J = 199 and 41% end within 1% of the best J found (171.0); with random data points as starts the worst ends at 275 and only 20% come within 1%.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
 ## What k-means assumes
 
 Minimizing squared Euclidean distance to a single centre builds in assumptions:

@@ -234,6 +234,14 @@ $$
 
 With $$\gamma = 0.9$$, cutting the initial error to 1% takes $$k \ge \ln 0.01 / \ln 0.9 \approx 44$$ sweeps; with $$\gamma = 0.99$$ it takes about 459. Long horizons make planning slow, which is a recurring theme in RL. The same argument (without the max) shows that iterating the Bellman *expectation* operator converges to $$V^\pi$$, which is how policies are evaluated when $$n$$ is too large for a matrix inverse.
 
+Figure 2 runs value iteration to the end, on a gridworld large enough to watch the values spread and on the two-state MDP of Figure 1.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/markov-decision-processes-value-iteration.png" alt="Three panels. a: a 5 by 7 gridworld with walls, a +1 goal and a −1 pit on the right edge, coloured by the value after 4 sweeps of value iteration; only nine cells near the goal are nonzero, with greedy arrows pointing toward the goal. b: the same grid after convergence, every cell coloured from 0.30 to 0.98 with arrows forming paths to the goal that avoid the pit; the bottom-left cell is worth 0.34. c: max-norm error against sweep number on a log scale for the two-state MDP: straight lines for gamma 0.9 and 0.99 lying on their dashed contraction bounds, with circles where the error reaches 1 percent at sweeps 44 and 458, and a grey gridworld curve that drops much faster." loading="lazy">
+<figcaption>Figure 2. Value iteration computed end to end. (a) A 5×7 gridworld with walls (dark grey), a goal worth +1 and a pit worth −1, both ending the episode. As in the 2×2 example, a move succeeds with probability 0.8 and otherwise leaves the agent in place; γ = 0.9. After 4 sweeps from V₀ = 0 only the 9 cells within four moves of the goal have a nonzero value; the arrows show the greedy action there. (b) The converged V* and the optimal policy. Cells next to the pit route around it, and the bottom-left cell is worth 0.34. The greedy policy stops changing after 9 sweeps, while the values keep being refined. (c) The max-norm error on the two-state MDP of Figure 1. It lies on the contraction bound γᵏ‖V₀ − V*‖∞ (dashed) and reaches 1% of its initial value after 44 sweeps for γ = 0.9 and 458 for γ = 0.99. The gridworld (grey) gets there in 16 sweeps because its episodes end: the bound is the worst case, met by tasks that go on forever.
+<span class="nb-credit">Figure drawn for this notebook (computed).</span></figcaption>
+</figure>
+
 ## Policy iteration
 Value iteration mixes evaluation and improvement in every sweep. **Policy iteration** separates them:
 

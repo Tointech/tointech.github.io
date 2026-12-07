@@ -1,0 +1,1567 @@
+{
+ "2.0.0": {
+  "file": "torch-2.0.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 619895084,
+  "upload": "2023-03-17",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu11",
+    "version": "11.7.99",
+    "file": "nvidia_cuda_nvrtc_cu11-11.7.99-2-py3-none-manylinux1_x86_64.whl",
+    "size": 21011023
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu11",
+    "version": "11.7.99",
+    "file": "nvidia_cuda_runtime_cu11-11.7.99-py3-none-manylinux1_x86_64.whl",
+    "size": 849253
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu11",
+    "version": "11.7.101",
+    "file": "nvidia_cuda_cupti_cu11-11.7.101-py3-none-manylinux1_x86_64.whl",
+    "size": 11845698
+   },
+   {
+    "name": "nvidia-cudnn-cu11",
+    "version": "8.5.0.96",
+    "file": "nvidia_cudnn_cu11-8.5.0.96-2-py3-none-manylinux1_x86_64.whl",
+    "size": 557141533
+   },
+   {
+    "name": "nvidia-cublas-cu11",
+    "version": "11.10.3.66",
+    "file": "nvidia_cublas_cu11-11.10.3.66-py3-none-manylinux1_x86_64.whl",
+    "size": 317097917
+   },
+   {
+    "name": "nvidia-cufft-cu11",
+    "version": "10.9.0.58",
+    "file": "nvidia_cufft_cu11-10.9.0.58-py3-none-manylinux1_x86_64.whl",
+    "size": 168405414
+   },
+   {
+    "name": "nvidia-curand-cu11",
+    "version": "10.2.10.91",
+    "file": "nvidia_curand_cu11-10.2.10.91-py3-none-manylinux1_x86_64.whl",
+    "size": 54628716
+   },
+   {
+    "name": "nvidia-cusolver-cu11",
+    "version": "11.4.0.1",
+    "file": "nvidia_cusolver_cu11-11.4.0.1-2-py3-none-manylinux1_x86_64.whl",
+    "size": 102594907
+   },
+   {
+    "name": "nvidia-cusparse-cu11",
+    "version": "11.7.4.91",
+    "file": "nvidia_cusparse_cu11-11.7.4.91-py3-none-manylinux1_x86_64.whl",
+    "size": 173182291
+   },
+   {
+    "name": "nvidia-nccl-cu11",
+    "version": "2.14.3",
+    "file": "nvidia_nccl_cu11-2.14.3-py3-none-manylinux1_x86_64.whl",
+    "size": 177099966
+   },
+   {
+    "name": "nvidia-nvtx-cu11",
+    "version": "11.7.91",
+    "file": "nvidia_nvtx_cu11-11.7.91-py3-none-manylinux1_x86_64.whl",
+    "size": 98579
+   },
+   {
+    "name": "triton",
+    "version": "2.0.0",
+    "file": "triton-2.0.0-1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 63278135
+   }
+  ]
+ },
+ "2.1.0": {
+  "file": "torch-2.1.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 670193698,
+  "upload": "2023-10-04",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_nvrtc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 23671734
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_runtime_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 823596
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_cupti_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 14109015
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "8.9.2.26",
+    "file": "nvidia_cudnn_cu12-8.9.2.26-py3-none-manylinux1_x86_64.whl",
+    "size": 731725872
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.1.3.1",
+    "file": "nvidia_cublas_cu12-12.1.3.1-py3-none-manylinux1_x86_64.whl",
+    "size": 410594774
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.0.2.54",
+    "file": "nvidia_cufft_cu12-11.0.2.54-py3-none-manylinux1_x86_64.whl",
+    "size": 121635161
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.2.106",
+    "file": "nvidia_curand_cu12-10.3.2.106-py3-none-manylinux1_x86_64.whl",
+    "size": 56467784
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.4.5.107",
+    "file": "nvidia_cusolver_cu12-11.4.5.107-py3-none-manylinux1_x86_64.whl",
+    "size": 124161928
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.1.0.106",
+    "file": "nvidia_cusparse_cu12-12.1.0.106-py3-none-manylinux1_x86_64.whl",
+    "size": 195958278
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.18.1",
+    "file": "nvidia_nccl_cu12-2.18.1-py3-none-manylinux1_x86_64.whl",
+    "size": 209797524
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_nvtx_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 99138
+   },
+   {
+    "name": "triton",
+    "version": "2.1.0",
+    "file": "triton-2.1.0-0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 89234153
+   }
+  ]
+ },
+ "2.2.0": {
+  "file": "torch-2.2.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 755522292,
+  "upload": "2024-01-30",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_nvrtc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 23671734
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_runtime_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 823596
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_cupti_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 14109015
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "8.9.2.26",
+    "file": "nvidia_cudnn_cu12-8.9.2.26-py3-none-manylinux1_x86_64.whl",
+    "size": 731725872
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.1.3.1",
+    "file": "nvidia_cublas_cu12-12.1.3.1-py3-none-manylinux1_x86_64.whl",
+    "size": 410594774
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.0.2.54",
+    "file": "nvidia_cufft_cu12-11.0.2.54-py3-none-manylinux1_x86_64.whl",
+    "size": 121635161
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.2.106",
+    "file": "nvidia_curand_cu12-10.3.2.106-py3-none-manylinux1_x86_64.whl",
+    "size": 56467784
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.4.5.107",
+    "file": "nvidia_cusolver_cu12-11.4.5.107-py3-none-manylinux1_x86_64.whl",
+    "size": 124161928
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.1.0.106",
+    "file": "nvidia_cusparse_cu12-12.1.0.106-py3-none-manylinux1_x86_64.whl",
+    "size": 195958278
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.19.3",
+    "file": "nvidia_nccl_cu12-2.19.3-py3-none-manylinux1_x86_64.whl",
+    "size": 165987969
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_nvtx_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 99138
+   },
+   {
+    "name": "triton",
+    "version": "2.2.0",
+    "file": "triton-2.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "size": 167928356
+   }
+  ]
+ },
+ "2.3.0": {
+  "file": "torch-2.3.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 779160265,
+  "upload": "2024-04-24",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_nvrtc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 23671734
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_runtime_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 823596
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_cupti_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 14109015
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "8.9.2.26",
+    "file": "nvidia_cudnn_cu12-8.9.2.26-py3-none-manylinux1_x86_64.whl",
+    "size": 731725872
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.1.3.1",
+    "file": "nvidia_cublas_cu12-12.1.3.1-py3-none-manylinux1_x86_64.whl",
+    "size": 410594774
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.0.2.54",
+    "file": "nvidia_cufft_cu12-11.0.2.54-py3-none-manylinux1_x86_64.whl",
+    "size": 121635161
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.2.106",
+    "file": "nvidia_curand_cu12-10.3.2.106-py3-none-manylinux1_x86_64.whl",
+    "size": 56467784
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.4.5.107",
+    "file": "nvidia_cusolver_cu12-11.4.5.107-py3-none-manylinux1_x86_64.whl",
+    "size": 124161928
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.1.0.106",
+    "file": "nvidia_cusparse_cu12-12.1.0.106-py3-none-manylinux1_x86_64.whl",
+    "size": 195958278
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.20.5",
+    "file": "nvidia_nccl_cu12-2.20.5-py3-none-manylinux2014_x86_64.whl",
+    "size": 176249402
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_nvtx_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 99138
+   },
+   {
+    "name": "triton",
+    "version": "2.3.0",
+    "file": "triton-2.3.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "size": 168079300
+   }
+  ]
+ },
+ "2.4.0": {
+  "file": "torch-2.4.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 797262052,
+  "upload": "2024-07-24",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_nvrtc_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 23671734
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_runtime_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 823596
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_cuda_cupti_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 14109015
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.1.0.70",
+    "file": "nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl",
+    "size": 664752741
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.1.3.1",
+    "file": "nvidia_cublas_cu12-12.1.3.1-py3-none-manylinux1_x86_64.whl",
+    "size": 410594774
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.0.2.54",
+    "file": "nvidia_cufft_cu12-11.0.2.54-py3-none-manylinux1_x86_64.whl",
+    "size": 121635161
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.2.106",
+    "file": "nvidia_curand_cu12-10.3.2.106-py3-none-manylinux1_x86_64.whl",
+    "size": 56467784
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.4.5.107",
+    "file": "nvidia_cusolver_cu12-11.4.5.107-py3-none-manylinux1_x86_64.whl",
+    "size": 124161928
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.1.0.106",
+    "file": "nvidia_cusparse_cu12-12.1.0.106-py3-none-manylinux1_x86_64.whl",
+    "size": 195958278
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.20.5",
+    "file": "nvidia_nccl_cu12-2.20.5-py3-none-manylinux2014_x86_64.whl",
+    "size": 176249402
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.1.105",
+    "file": "nvidia_nvtx_cu12-12.1.105-py3-none-manylinux1_x86_64.whl",
+    "size": 99138
+   },
+   {
+    "name": "triton",
+    "version": "3.0.0",
+    "file": "triton-3.0.0-1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 209438883
+   }
+  ]
+ },
+ "2.5.0": {
+  "file": "torch-2.5.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 906478039,
+  "upload": "2024-10-17",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 24640306
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 883737
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 13813957
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.1.0.70",
+    "file": "nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl",
+    "size": 664752741
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.4.5.8",
+    "file": "nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl",
+    "size": 363438805
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.2.1.3",
+    "file": "nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl",
+    "size": 211459117
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.5.147",
+    "file": "nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl",
+    "size": 56305206
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.6.1.9",
+    "file": "nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl",
+    "size": 127936057
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.3.1.170",
+    "file": "nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl",
+    "size": 207454763
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.21.5",
+    "file": "nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl",
+    "size": 188654414
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 99144
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 21066810
+   },
+   {
+    "name": "triton",
+    "version": "3.1.0",
+    "file": "triton-3.1.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "size": 209506424
+   }
+  ]
+ },
+ "2.6.0": {
+  "file": "torch-2.6.0-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 766715424,
+  "upload": "2025-01-29",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 24640306
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 883737
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 13813957
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.1.0.70",
+    "file": "nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl",
+    "size": 664752741
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.4.5.8",
+    "file": "nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl",
+    "size": 363438805
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.2.1.3",
+    "file": "nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl",
+    "size": 211459117
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.5.147",
+    "file": "nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl",
+    "size": 56305206
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.6.1.9",
+    "file": "nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl",
+    "size": 127936057
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.3.1.170",
+    "file": "nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl",
+    "size": 207454763
+   },
+   {
+    "name": "nvidia-cusparselt-cu12",
+    "version": "0.6.2",
+    "file": "nvidia_cusparselt_cu12-0.6.2-py3-none-manylinux2014_x86_64.whl",
+    "size": 150057751
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.21.5",
+    "file": "nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl",
+    "size": 188654414
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 99144
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 21066810
+   },
+   {
+    "name": "triton",
+    "version": "3.2.0",
+    "file": "triton-3.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "size": 253157636
+   }
+  ]
+ },
+ "2.7.0": {
+  "file": "torch-2.7.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 865183681,
+  "upload": "2025-04-23",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.6.77",
+    "file": "nvidia_cuda_nvrtc_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl",
+    "size": 23650380
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.6.77",
+    "file": "nvidia_cuda_runtime_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 897690
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.6.80",
+    "file": "nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 8917980
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.5.1.17",
+    "file": "nvidia_cudnn_cu12-9.5.1.17-py3-none-manylinux_2_28_x86_64.whl",
+    "size": 570988386
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.6.4.1",
+    "file": "nvidia_cublas_cu12-12.6.4.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 393138322
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.3.0.4",
+    "file": "nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 200221632
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.7.77",
+    "file": "nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 56279010
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.7.1.2",
+    "file": "nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 158229790
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.5.4.2",
+    "file": "nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 216561367
+   },
+   {
+    "name": "nvidia-cusparselt-cu12",
+    "version": "0.6.3",
+    "file": "nvidia_cusparselt_cu12-0.6.3-py3-none-manylinux2014_x86_64.whl",
+    "size": 156785796
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.26.2",
+    "file": "nvidia_nccl_cu12-2.26.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 201319755
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.6.77",
+    "file": "nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 89276
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.6.85",
+    "file": "nvidia_nvjitlink_cu12-12.6.85-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 19744971
+   },
+   {
+    "name": "nvidia-cufile-cu12",
+    "version": "1.11.1.6",
+    "file": "nvidia_cufile_cu12-1.11.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1142103
+   },
+   {
+    "name": "triton",
+    "version": "3.3.0",
+    "file": "triton-3.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 156528461
+   }
+  ]
+ },
+ "2.8.0": {
+  "file": "torch-2.8.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 888063640,
+  "upload": "2025-08-06",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 88040029
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 954765
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 10248621
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.10.2.21",
+    "file": "nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 706758467
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.8.4.1",
+    "file": "nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 594346921
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.3.3.83",
+    "file": "nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 193118695
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.9.90",
+    "file": "nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 63619976
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.7.3.90",
+    "file": "nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 267506905
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.5.8.93",
+    "file": "nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 288216466
+   },
+   {
+    "name": "nvidia-cusparselt-cu12",
+    "version": "0.7.1",
+    "file": "nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 287193691
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.27.3",
+    "file": "nvidia_nccl_cu12-2.27.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 322364134
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 89954
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 39254836
+   },
+   {
+    "name": "nvidia-cufile-cu12",
+    "version": "1.13.1.3",
+    "file": "nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1197834
+   },
+   {
+    "name": "triton",
+    "version": "3.4.0",
+    "file": "triton-3.4.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 155531138
+   }
+  ]
+ },
+ "2.9.0": {
+  "file": "torch-2.9.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 899815990,
+  "upload": "2025-10-15",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 88040029
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 954765
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 10248621
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.10.2.21",
+    "file": "nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 706758467
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.8.4.1",
+    "file": "nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 594346921
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.3.3.83",
+    "file": "nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 193118695
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.9.90",
+    "file": "nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 63619976
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.7.3.90",
+    "file": "nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 267506905
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.5.8.93",
+    "file": "nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 288216466
+   },
+   {
+    "name": "nvidia-cusparselt-cu12",
+    "version": "0.7.1",
+    "file": "nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 287193691
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.27.5",
+    "file": "nvidia_nccl_cu12-2.27.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 322348229
+   },
+   {
+    "name": "nvidia-nvshmem-cu12",
+    "version": "3.3.20",
+    "file": "nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 124657145
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 89954
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 39254836
+   },
+   {
+    "name": "nvidia-cufile-cu12",
+    "version": "1.13.1.3",
+    "file": "nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1197834
+   },
+   {
+    "name": "triton",
+    "version": "3.5.0",
+    "file": "triton-3.5.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 170433488
+   }
+  ]
+ },
+ "2.10.0": {
+  "file": "torch-2.10.0-3-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 915518691,
+  "upload": "2026-02-10",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 88040029
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 954765
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 10248621
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.10.2.21",
+    "file": "nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 706758467
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.8.4.1",
+    "file": "nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 594346921
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.3.3.83",
+    "file": "nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 193118695
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.9.90",
+    "file": "nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 63619976
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.7.3.90",
+    "file": "nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 267506905
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.5.8.93",
+    "file": "nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 288216466
+   },
+   {
+    "name": "nvidia-cusparselt-cu12",
+    "version": "0.7.1",
+    "file": "nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 287193691
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.27.5",
+    "file": "nvidia_nccl_cu12-2.27.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 322348229
+   },
+   {
+    "name": "nvidia-nvshmem-cu12",
+    "version": "3.4.5",
+    "file": "nvidia_nvshmem_cu12-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 139103095
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.8.90",
+    "file": "nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 89954
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.8.93",
+    "file": "nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 39254836
+   },
+   {
+    "name": "nvidia-cufile-cu12",
+    "version": "1.13.1.3",
+    "file": "nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1197834
+   },
+   {
+    "name": "triton",
+    "version": "3.6.0",
+    "file": "triton-3.6.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 188214640
+   }
+  ]
+ },
+ "2.11.0": {
+  "file": "torch-2.11.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 530604548,
+  "upload": "2026-03-23",
+  "deps": [
+   {
+    "name": "nvidia-cublas",
+    "version": "13.1.0.3",
+    "file": "nvidia_cublas-13.1.0.3-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 423133236
+   },
+   {
+    "name": "nvidia-cuda-runtime",
+    "version": "13.0.96",
+    "file": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 2243632
+   },
+   {
+    "name": "nvidia-cufft",
+    "version": "12.0.0.61",
+    "file": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 214085489
+   },
+   {
+    "name": "nvidia-cufile",
+    "version": "1.15.1.6",
+    "file": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1223672
+   },
+   {
+    "name": "nvidia-cuda-cupti",
+    "version": "13.0.85",
+    "file": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+    "size": 10715597
+   },
+   {
+    "name": "nvidia-curand",
+    "version": "10.4.0.35",
+    "file": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 59544258
+   },
+   {
+    "name": "nvidia-cusolver",
+    "version": "12.0.4.66",
+    "file": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 200941980
+   },
+   {
+    "name": "nvidia-cusparse",
+    "version": "12.6.3.3",
+    "file": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 145942937
+   },
+   {
+    "name": "nvidia-nvjitlink",
+    "version": "13.0.88",
+    "file": "nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 40713933
+   },
+   {
+    "name": "nvidia-cuda-nvrtc",
+    "version": "13.0.88",
+    "file": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 90215200
+   },
+   {
+    "name": "nvidia-nvtx",
+    "version": "13.0.85",
+    "file": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+    "size": 148047
+   },
+   {
+    "name": "nvidia-cudnn-cu13",
+    "version": "9.19.0.56",
+    "file": "nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 366066321
+   },
+   {
+    "name": "nvidia-cusparselt-cu13",
+    "version": "0.8.0",
+    "file": "nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl",
+    "size": 169884119
+   },
+   {
+    "name": "nvidia-nccl-cu13",
+    "version": "2.28.9",
+    "file": "nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl",
+    "size": 196493177
+   },
+   {
+    "name": "nvidia-nvshmem-cu13",
+    "version": "3.4.5",
+    "file": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 60412546
+   },
+   {
+    "name": "triton",
+    "version": "3.6.0",
+    "file": "triton-3.6.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 188214640
+   }
+  ]
+ },
+ "2.12.0": {
+  "file": "torch-2.12.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 532170085,
+  "upload": "2026-05-13",
+  "deps": [
+   {
+    "name": "nvidia-cuda-runtime",
+    "version": "13.0.96",
+    "file": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 2243632
+   },
+   {
+    "name": "nvidia-cufft",
+    "version": "12.0.0.61",
+    "file": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 214085489
+   },
+   {
+    "name": "nvidia-cufile",
+    "version": "1.15.1.6",
+    "file": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1223672
+   },
+   {
+    "name": "nvidia-cuda-cupti",
+    "version": "13.0.85",
+    "file": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+    "size": 10715597
+   },
+   {
+    "name": "nvidia-curand",
+    "version": "10.4.0.35",
+    "file": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 59544258
+   },
+   {
+    "name": "nvidia-cusolver",
+    "version": "12.0.4.66",
+    "file": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 200941980
+   },
+   {
+    "name": "nvidia-cusparse",
+    "version": "12.6.3.3",
+    "file": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 145942937
+   },
+   {
+    "name": "nvidia-nvjitlink",
+    "version": "13.0.88",
+    "file": "nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 40713933
+   },
+   {
+    "name": "nvidia-cuda-nvrtc",
+    "version": "13.0.88",
+    "file": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 90215200
+   },
+   {
+    "name": "nvidia-nvtx",
+    "version": "13.0.85",
+    "file": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+    "size": 148047
+   },
+   {
+    "name": "nvidia-cublas",
+    "version": "13.1.1.3",
+    "file": "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 423138758
+   },
+   {
+    "name": "nvidia-cudnn-cu13",
+    "version": "9.20.0.48",
+    "file": "nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 366173588
+   },
+   {
+    "name": "nvidia-cusparselt-cu13",
+    "version": "0.8.1",
+    "file": "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 170148586
+   },
+   {
+    "name": "nvidia-nccl-cu13",
+    "version": "2.29.7",
+    "file": "nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl",
+    "size": 205976000
+   },
+   {
+    "name": "nvidia-nvshmem-cu13",
+    "version": "3.4.5",
+    "file": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 60412546
+   },
+   {
+    "name": "triton",
+    "version": "3.7.0",
+    "file": "triton-3.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 201415942
+   }
+  ]
+ },
+ "2.13.0": {
+  "file": "torch-2.13.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 526574961,
+  "upload": "2026-07-08",
+  "deps": [
+   {
+    "name": "nvidia-cuda-runtime",
+    "version": "13.0.96",
+    "file": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 2243632
+   },
+   {
+    "name": "nvidia-cufft",
+    "version": "12.0.0.61",
+    "file": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 214085489
+   },
+   {
+    "name": "nvidia-cufile",
+    "version": "1.15.1.6",
+    "file": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1223672
+   },
+   {
+    "name": "nvidia-cuda-cupti",
+    "version": "13.0.85",
+    "file": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+    "size": 10715597
+   },
+   {
+    "name": "nvidia-curand",
+    "version": "10.4.0.35",
+    "file": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 59544258
+   },
+   {
+    "name": "nvidia-cublas",
+    "version": "13.1.1.3",
+    "file": "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 423138758
+   },
+   {
+    "name": "nvidia-cusolver",
+    "version": "12.0.4.66",
+    "file": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 200941980
+   },
+   {
+    "name": "nvidia-cusparse",
+    "version": "12.6.3.3",
+    "file": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 145942937
+   },
+   {
+    "name": "nvidia-nvjitlink",
+    "version": "13.5.37",
+    "file": "nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 46642491
+   },
+   {
+    "name": "nvidia-cuda-nvrtc",
+    "version": "13.0.88",
+    "file": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 90215200
+   },
+   {
+    "name": "nvidia-nvtx",
+    "version": "13.0.85",
+    "file": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+    "size": 148047
+   },
+   {
+    "name": "nvidia-cudnn-cu13",
+    "version": "9.20.0.48",
+    "file": "nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 366173588
+   },
+   {
+    "name": "nvidia-cusparselt-cu13",
+    "version": "0.8.1",
+    "file": "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 170148586
+   },
+   {
+    "name": "nvidia-nccl-cu13",
+    "version": "2.29.7",
+    "file": "nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl",
+    "size": 205976000
+   },
+   {
+    "name": "nvidia-nvshmem-cu13",
+    "version": "3.4.5",
+    "file": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 60412546
+   },
+   {
+    "name": "triton",
+    "version": "3.7.1",
+    "file": "triton-3.7.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 197701306
+   }
+  ]
+ },
+ "2.14.0": {
+  "file": "torch-2.14.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 554583496,
+  "upload": "2026-09-02",
+  "deps": [
+   {
+    "name": "nvidia-cuda-runtime",
+    "version": "13.0.96",
+    "file": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 2243632
+   },
+   {
+    "name": "nvidia-cufft",
+    "version": "12.0.0.61",
+    "file": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 214085489
+   },
+   {
+    "name": "nvidia-cufile",
+    "version": "1.15.1.6",
+    "file": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 1223672
+   },
+   {
+    "name": "nvidia-cuda-cupti",
+    "version": "13.0.85",
+    "file": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+    "size": 10715597
+   },
+   {
+    "name": "nvidia-curand",
+    "version": "10.4.0.35",
+    "file": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 59544258
+   },
+   {
+    "name": "nvidia-cublas",
+    "version": "13.1.1.3",
+    "file": "nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 423138758
+   },
+   {
+    "name": "nvidia-cusolver",
+    "version": "12.0.4.66",
+    "file": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 200941980
+   },
+   {
+    "name": "nvidia-cusparse",
+    "version": "12.6.3.3",
+    "file": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 145942937
+   },
+   {
+    "name": "nvidia-nvjitlink",
+    "version": "13.5.37",
+    "file": "nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 46642491
+   },
+   {
+    "name": "nvidia-cuda-nvrtc",
+    "version": "13.0.88",
+    "file": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 90215200
+   },
+   {
+    "name": "nvidia-nvtx",
+    "version": "13.0.85",
+    "file": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+    "size": 148047
+   },
+   {
+    "name": "nvidia-cudnn-cu13",
+    "version": "9.24.0.43",
+    "file": "nvidia_cudnn_cu13-9.24.0.43-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 553099438
+   },
+   {
+    "name": "nvidia-cusparselt-cu13",
+    "version": "0.8.1",
+    "file": "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 170148586
+   },
+   {
+    "name": "nvidia-nccl-cu13",
+    "version": "2.30.7",
+    "file": "nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl",
+    "size": 215965170
+   },
+   {
+    "name": "nvidia-nvshmem-cu13",
+    "version": "3.4.5",
+    "file": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 60412546
+   },
+   {
+    "name": "triton",
+    "version": "3.8.0",
+    "file": "triton-3.8.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 247945226
+   }
+  ]
+ },
+ "2.15.0": {
+  "file": "torch-2.15.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+  "size": 539136850,
+  "upload": "2026-10-28",
+  "deps": [
+   {
+    "name": "nvidia-cuda-runtime",
+    "version": "13.2.86",
+    "file": "nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 2323576
+   },
+   {
+    "name": "nvidia-cufft",
+    "version": "12.2.0.57",
+    "file": "nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 218258101
+   },
+   {
+    "name": "nvidia-cufile",
+    "version": "1.17.1.22",
+    "file": "nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 1387670
+   },
+   {
+    "name": "nvidia-cuda-cupti",
+    "version": "13.2.86",
+    "file": "nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl",
+    "size": 11988600
+   },
+   {
+    "name": "nvidia-cublas",
+    "version": "13.4.1.3",
+    "file": "nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 404870805
+   },
+   {
+    "name": "nvidia-cusolver",
+    "version": "12.2.0.11",
+    "file": "nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 227913465
+   },
+   {
+    "name": "nvidia-cusparse",
+    "version": "12.7.10.12",
+    "file": "nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 150999307
+   },
+   {
+    "name": "nvidia-nvjitlink",
+    "version": "13.5.37",
+    "file": "nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 46642491
+   },
+   {
+    "name": "nvidia-cuda-nvrtc",
+    "version": "13.2.86",
+    "file": "nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "size": 47018468
+   },
+   {
+    "name": "nvidia-nvtx",
+    "version": "13.2.86",
+    "file": "nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+    "size": 153463
+   },
+   {
+    "name": "nvidia-cudnn-cu13",
+    "version": "9.26.0.51",
+    "file": "nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl",
+    "size": 519150073
+   },
+   {
+    "name": "nvidia-cusparselt-cu13",
+    "version": "0.8.1",
+    "file": "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl",
+    "size": 170148586
+   },
+   {
+    "name": "nvidia-nccl-cu13",
+    "version": "2.30.7",
+    "file": "nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl",
+    "size": 215965170
+   },
+   {
+    "name": "nvidia-nvshmem-cu13",
+    "version": "3.7.2",
+    "file": "nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "size": 135397797
+   },
+   {
+    "name": "triton",
+    "version": "3.9.0",
+    "file": "triton-3.9.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "size": 285777556
+   }
+  ]
+ },
+ "2.5.1": {
+  "file": "torch-2.5.1-cp311-cp311-manylinux1_x86_64.whl",
+  "size": 906474467,
+  "upload": "2024-10-29",
+  "deps": [
+   {
+    "name": "nvidia-cuda-nvrtc-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 24640306
+   },
+   {
+    "name": "nvidia-cuda-runtime-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 883737
+   },
+   {
+    "name": "nvidia-cuda-cupti-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 13813957
+   },
+   {
+    "name": "nvidia-cudnn-cu12",
+    "version": "9.1.0.70",
+    "file": "nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl",
+    "size": 664752741
+   },
+   {
+    "name": "nvidia-cublas-cu12",
+    "version": "12.4.5.8",
+    "file": "nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl",
+    "size": 363438805
+   },
+   {
+    "name": "nvidia-cufft-cu12",
+    "version": "11.2.1.3",
+    "file": "nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl",
+    "size": 211459117
+   },
+   {
+    "name": "nvidia-curand-cu12",
+    "version": "10.3.5.147",
+    "file": "nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl",
+    "size": 56305206
+   },
+   {
+    "name": "nvidia-cusolver-cu12",
+    "version": "11.6.1.9",
+    "file": "nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl",
+    "size": 127936057
+   },
+   {
+    "name": "nvidia-cusparse-cu12",
+    "version": "12.3.1.170",
+    "file": "nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl",
+    "size": 207454763
+   },
+   {
+    "name": "nvidia-nccl-cu12",
+    "version": "2.21.5",
+    "file": "nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl",
+    "size": 188654414
+   },
+   {
+    "name": "nvidia-nvtx-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 99144
+   },
+   {
+    "name": "nvidia-nvjitlink-cu12",
+    "version": "12.4.127",
+    "file": "nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl",
+    "size": 21066810
+   },
+   {
+    "name": "triton",
+    "version": "3.1.0",
+    "file": "triton-3.1.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "size": 209506424
+   }
+  ]
+ }
+}

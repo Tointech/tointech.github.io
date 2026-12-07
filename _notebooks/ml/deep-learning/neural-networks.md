@@ -1,7 +1,7 @@
 ---
 title: Neural Networks
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]

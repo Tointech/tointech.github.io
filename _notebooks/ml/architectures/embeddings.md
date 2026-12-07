@@ -1,7 +1,7 @@
 ---
 title: Embeddings
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]

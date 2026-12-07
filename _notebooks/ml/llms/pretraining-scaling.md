@@ -1,7 +1,7 @@
 ---
 title: Pretraining and Scaling Laws
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]

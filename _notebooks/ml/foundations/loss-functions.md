@@ -1,7 +1,7 @@
 ---
 title: Loss Functions
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
@@ -138,6 +138,14 @@ $$
 For targets $$(1, 2, 3, 4, 100)$$ the mean is $$22$$ and the median is $$3$$. One outlier drags the mean far from every other point and leaves the median alone. That is why MAE and Huber are called robust.
 
 The same holds for flexible models, one input at a time: the function that minimizes the expected squared loss is the conditional mean $$\mathbb{E}[y \mid x]$$, and for absolute loss it is the conditional median. For cross-entropy, the expected loss under the true class probabilities $$q$$ splits as $$-\sum_k q_k \log p_k = H(q) + \mathrm{KL}(q \,\Vert\, p)$$ ([[Entropy]]). The KL term is zero only at $$p = q$$, so cross-entropy is minimized by predicting the *true* probabilities: it rewards honest, calibrated confidence.
+
+Figure 2 shows both behaviours on real data: how a few bad targets pull each regression loss, and how cross-entropy and squared error recover from confident mistakes.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/loss-functions-robustness.png" alt="Three panels. a: penguin body mass against flipper length, with 17 of 342 masses replaced by their value in pounds, which sit far above the rest; the squared-loss line is pulled upward, while the absolute and Huber lines lie on top of the least-squares line fitted to the clean data. b: error of each fitted line against the true masses as the share of rows recorded in pounds grows from 0 to 30%; the squared-loss error climbs from 0.39 to 1.61 kg, the absolute and Huber errors stay below 0.49 kg. c: training accuracy of logistic regression on digits 3 and 8 against the gradient step, starting from weights that get every image confidently wrong; with cross-entropy accuracy passes 90% within 10 steps at learning rate 1 and 2 steps at learning rate 10, with squared error on the probability it takes 106 and 13 steps." loading="lazy">
+<figcaption>Figure 2. What the choice of loss does, on real data. (a) Body mass against flipper length for 342 Palmer penguins, where 17 masses (5%) were replaced by their value in pounds, a simulated data-entry error. Least squares bends toward the bad rows (slope 51.5 g/mm instead of 49.7 on the clean data); absolute and Huber loss (δ = 0.5 kg) give lines almost on top of the clean fit. (b) The damage as more rows go bad, measured as the RMSE of each fitted line against the true masses (mean over 20 random choices of the bad rows). Least squares goes from 0.39 kg to 0.48 at 5%, 0.66 at 10% and 1.61 at 30%. Absolute loss stays at 0.45 or below, Huber at 0.48 or below. (c) Logistic regression telling 3s from 8s in 357 scikit-learn digit images, started from weights that put the true class at an average probability of 0.008. With cross-entropy the training accuracy passes 90% after 10 gradient steps at learning rate 1 (2 steps at learning rate 10). Squared error on the probability needs 106 steps (13 at learning rate 10), because its gradient carries the factor p(1 − p), which is nearly zero on confident mistakes.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (entry errors simulated); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Other losses, and the metric you report
 

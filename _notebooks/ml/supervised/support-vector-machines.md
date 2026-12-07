@@ -119,6 +119,14 @@ $$
 
 So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]), and could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin $$m = y f(x)$$. Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss. The difference is on the right: the hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.
 
+Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to [the kernel trick](#the-kernel-trick)) what the same machinery does with a Gaussian kernel.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Three panels of penguins plotted by bill length (x, mm) and bill depth (y, mm), with the decision boundary f = 0 as a solid line, the margin lines f = ±1 dashed, and support vectors circled in black. a: Adelie (orange) against Chinstrap (blue) with a linear SVM at C = 0.03; a wide corridor holds 84 circled support vectors, many of them inside the margin. b: the same data at C = 100; a narrow corridor and only 12 circled support vectors near the boundary. c: Chinstrap (blue) against Adelie and Gentoo together (orange) with an RBF kernel; the solid boundary is a closed curve around the Chinstrap cluster in the upper right, and 53 support vectors lie along it." loading="lazy">
+<figcaption>Figure 2. Soft-margin SVMs on Palmer penguins, features standardized before fitting. (a) Adelie (−1) vs Chinstrap (+1), 219 penguins, linear kernel with a cheap price on violations, C = 0.03: the corridor between f = −1 and f = +1 (dashed) is 1.68 standard deviations wide and 84 points touch or enter it; every one of them is a support vector (circled). (b) The same data with C = 100: violations are expensive, the corridor shrinks to 0.29 s.d. and only 12 support vectors remain. The boundary tilts, but both settings classify held-out penguins equally well (96% by 10-fold cross-validation); C is a bias-variance knob to tune, not a quality dial. (c) Chinstrap vs the other two species (342 penguins), which no straight line separates: an RBF kernel with γ = 1 wraps a closed boundary around the Chinstrap cluster, using 53 support vectors, and reaches 95% held-out accuracy against 88% for a linear SVM.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
 ## The dual problem
 
 ### Deriving it

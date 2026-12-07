@@ -1,7 +1,7 @@
 ---
 title: Logistic Regression
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
@@ -175,6 +175,14 @@ $$
 For any direction $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, so the loss is [[Convexity|convex]] in $$\theta$$: no bad local minima. There is no closed-form solution (setting $$X^\top(p - y) = 0$$ gives equations that are nonlinear in $$\theta$$), but [[Gradient Descent]] reaches the global minimum. Since $$p(1 - p) \le \tfrac14$$, the curvature is never larger than that of the fixed quadratic with Hessian $$\frac{1}{4n} X^\top X$$, so a learning rate below $$2$$ divided by that matrix's largest eigenvalue is safe (see [[Gradient Descent]]). Classical solvers instead use Newton's method, $$\theta \leftarrow \theta - H^{-1}\nabla$$; each Newton step solves a weighted least-squares problem with weights $$S$$, which is why it is also called iteratively reweighted least squares.
 
 One exception: if the classes are perfectly separable, there is no finite minimum. Scaling $$\theta$$ up keeps the boundary in place but makes every prediction more confident, so the loss keeps falling as $$\lVert \theta \rVert \to \infty$$ and the weights grow without bound. [[Regularization]] restores a finite optimum.
+
+Figure 3 runs all of this on real data: the probabilities the model outputs, whether they can be trusted as probabilities, and what happens when the classes are separable.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Three panels. a: 333 penguins plotted by body mass (x, kg) and bill depth (y, mm), females orange and males blue, in two clusters (Adelie and Chinstrap upper left, Gentoo lower right); a solid diagonal line with negative slope marks p = 0.5 and two parallel dashed lines mark p = 0.1 and p = 0.9, separating the sexes in both clusters. b: reliability diagram; held-out predicted probability on x against the fraction of penguins that are actually male on y, ten bins with error bars lying close to the diagonal, with 110 and 112 penguins in the two extreme bins and 7 to 23 in the middle ones. c: L2 norm of the weights against gradient-descent step on a log axis from 1 to 100000, for a separable problem; without a penalty (red) the norm keeps rising to about 23, with an L2 penalty (blue) it levels off near 3.2 after about 100 steps." loading="lazy">
+<figcaption>Figure 3. Logistic regression on 333 Palmer penguins, fitted by gradient descent on the mean log-loss with standardized features. (a) Predicting sex (male = 1) from body mass and bill depth across all three species: the boundary p = 0.5 is a straight line, and the band between p = 0.1 and p = 0.9 is where the model is unsure; 89% of the penguins are on the correct side. (b) Calibration of held-out probabilities from 10-fold cross-validation: among penguins given p ≈ 0.75, about 76% are male; the bins follow the diagonal, the small middle bins (7 to 23 penguins) scattering about as much as their size allows, and the average gap is 0.03; the model's probabilities can be read as frequencies, which is what the log-loss rewards. (c) Adelie vs Gentoo from bill length and depth, a perfectly separable pair (n = 274). Without a penalty, gradient descent never stops: after 100,000 steps the weight norm is 23.5 and still climbing while the loss is down to 0.0004. An L2 penalty λ = 0.01 gives a finite optimum with norm 3.2.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## One neuron, many descendants
 

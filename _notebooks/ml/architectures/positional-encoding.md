@@ -1,7 +1,7 @@
 ---
 title: Positional Encoding
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -65,6 +65,14 @@ Both equal $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, as the formula 
 ## Learned absolute positions
 GPT-2 and BERT instead *learn* one vector per position: a second [[Embedding]] table with one row per position, added to the token embedding exactly like the sinusoids. It works well within the trained range, but a position the model never saw (say 1,025 when it trained on 1,024) simply has no vector, so the model cannot be run on longer inputs.
 
+What does such a table learn? Figure 1 opens the one in the original GPT-2 (small) and compares it with the sinusoids.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/positional-encoding-gpt2.png" alt="Three panels. a: 1024 by 1024 heat map of cosine similarity between GPT-2's learned position vectors, red for positive and blue for negative; a broad red band runs along the diagonal and is flanked by alternating blue and red bands that curve towards the corners, with similarities down to about −0.9. b: the same heat map for the sinusoidal encoding with d = 768; a thin dark red diagonal on a uniformly pale red background, all similarities between 0.16 and 1. c: the first three principal components of GPT-2's position table plotted against position; the first two are smooth oscillations of about three and a half periods over the 1024 positions, a quarter period apart like a sine and a cosine, and the third is a slow, almost monotone decline." loading="lazy">
+<figcaption>Figure 1. The learned position table of GPT-2 small (1024 positions × 768 dimensions), taken from the released weights, against the sinusoidal encoding of the same size. (a) Cosine similarity between every pair of learned position vectors. Nearby positions are almost identical (mean similarity 0.997 at distance 1) and the similarity falls off smoothly with distance, then turns negative (−0.48 on average at distance 300) and positive again: a wave in the distance, much as the sinusoids give. (b) The sinusoidal encoding: sharp at distance 1 (0.973), then a flat, always positive background (no pair below 0.16), because hundreds of slow coordinate pairs barely turn over 1024 positions. (c) Although each vector has 768 coordinates, three directions carry 90% of the table's variation. The first two are smooth waves a quarter period apart, a sine–cosine pair of the kind the formula builds in by hand, at a frequency suited to the 1024-token context; the third varies slowly across the whole range. Training rediscovered a low-dimensional, clock-like code without being told to.
+<span class="nb-credit">Data: GPT-2 small position embeddings (Radford et al. 2019; openai-community/gpt2, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
+</figure>
+
 **What adding does to the score.** With any additive encoding $$p_m$$, the attention score between positions $$m$$ and $$n$$ is
 
 $$
@@ -113,10 +121,10 @@ The absolute positions have cancelled: the score depends on the content ($$q$$, 
 <text class="tb tc" x="420" y="16">query at 7, key at 5</text>
 <text class="ts tc" x="420" y="282">angle between them 159.6°, score q·k = −6.627</text>
 </svg>
-<figcaption>Figure 1. RoPE on one coordinate pair with ω = 1, for q = (1, 2) and k = (3, 1). Each vector is rotated by its position (in radians). Shifting both positions by 4 turns the whole picture but keeps the angle between q and k, so the attention score is the same: it depends only on the offset 3 − 1 = 7 − 5 = 2.</figcaption>
+<figcaption>Figure 2. RoPE on one coordinate pair with ω = 1, for q = (1, 2) and k = (3, 1). Each vector is rotated by its position (in radians). Shifting both positions by 4 turns the whole picture but keeps the angle between q and k, so the attention score is the same: it depends only on the offset 3 − 1 = 7 − 5 = 2.</figcaption>
 </figure>
 
-**Check the numbers** (Figure 1, $$\omega = 1$$). With $$q = (1, 2)$$ at position 3 and $$k = (3, 1)$$ at position 1, the rotated vectors are $$\tilde q = (-1.272, -1.839)$$ and $$\tilde k = (0.779, 3.065)$$, so the score is $$-0.991 - 5.636 = -6.627$$. Move both to positions 7 and 5: $$\tilde q = (-0.560, 2.165)$$, $$\tilde k = (1.810, -2.593)$$, score $$-1.014 - 5.613 = -6.627$$ again. Directly, $$R(-2)\,k = (-0.339, -3.144)$$ and $$q^\top R(-2)\,k = -0.339 - 6.288 = -6.627$$.
+**Check the numbers** (Figure 2, $$\omega = 1$$). With $$q = (1, 2)$$ at position 3 and $$k = (3, 1)$$ at position 1, the rotated vectors are $$\tilde q = (-1.272, -1.839)$$ and $$\tilde k = (0.779, 3.065)$$, so the score is $$-0.991 - 5.636 = -6.627$$. Move both to positions 7 and 5: $$\tilde q = (-0.560, 2.165)$$, $$\tilde k = (1.810, -2.593)$$, score $$-1.014 - 5.613 = -6.627$$ again. Directly, $$R(-2)\,k = (-0.339, -3.144)$$ and $$q^\top R(-2)\,k = -0.339 - 6.288 = -6.627$$.
 
 Why this design works well:
 

@@ -1,7 +1,7 @@
 ---
 title: Gradient Descent
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -192,6 +192,14 @@ where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. 
 </figure>
 
 This is also why feature scaling matters. If one feature is in metres and another in millimetres, the loss surface is a very thin valley (huge $$\kappa$$). Standardise inputs first.
+
+Figure 2 measures this on a real least-squares problem, where the loss is exactly quadratic and the analysis above applies without approximation.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gradient-descent-penguins.png" alt="Three panels for least-squares regression of penguin body mass on flipper length and bill depth. a: loss contours over the two weights in original units form long, thin vertical ellipses; the gradient-descent path from the origin makes one long jump to the valley floor and then crawls a short way up the valley, ending well below the minimum (black cross) after 40 steps. b: after standardizing the features the contours are mildly tilted ellipses; the path reaches the minimum in about ten visible steps. c: loss gap relative to the start on a log scale against step, up to 300 steps; the standardized run (blue) falls below 10 to the minus 12 within about 45 steps, while the original-units run (red) drops once and then declines along a straight line only to about 10 to the minus 6 at step 300; dashed lines show the predicted rates, parallel to the measured ones." loading="lazy">
+<figcaption>Figure 2. Gradient descent on a real quadratic: predict body mass (kg) of 342 penguins from flipper length and bill depth by least squares, features centred, starting from w = 0, with η = 1/λmax. (a) In millimetres, flipper length varies about 14 mm and bill depth about 2 mm, so the Hessian's eigenvalues are 198 and 2.5 and κ = 78. The first step wipes out the error along the steep direction; then each step shrinks the rest by only 1 − 1/κ = 0.987, and after 40 steps the bill-depth weight has covered less than a third of the way to its optimum. (b) Standardized, κ = 3.8 (what remains comes only from the −0.58 correlation between the two features), and the path reaches the minimum directly. (c) The loss gap: standardized, it falls by a factor of a million in 21 steps; in original units it takes 300 steps to get to 1.6 × 10⁻⁶. Measured slopes match the predicted rate (1 − 1/κ)²ᵗ (dashed), a straight line on this log scale.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Beyond quadratics: smoothness and the descent lemma
 

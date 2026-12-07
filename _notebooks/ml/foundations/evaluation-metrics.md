@@ -162,6 +162,14 @@ Modern deep classifiers are often **overconfident**: training with cross-entropy
 
 Two metrics reward both ranking and calibration, because they are minimized in expectation by the true probabilities (they are *proper scoring rules*): the **log loss** (the cross-entropy of [[Loss Functions]]) and the **Brier score**, the mean squared error between predicted probability and the 0/1 label.
 
+Figure 2 puts the last three sections together on a real task: deciding whether a handwritten digit is an 8.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Three panels. a: ROC curves of logistic regression (AUC 0.977) and a random forest (AUC 0.996) for detecting the digit 8 among 899 test digits, both hugging the top-left corner, with the threshold 0.5 of logistic regression marked at a true-positive rate of 0.71. b: precision-recall curves of logistic regression at the test prevalence of 9.7% (average precision 0.84) and recomputed for a prevalence of 1% (average precision 0.49); at threshold 0.5 the precision drops from 0.84 to 0.33. c: reliability diagram; logistic regression follows the diagonal (ECE 0.011), while the random forest lies above it, with every digit it gives a probability between about 0.5 and 0.9 actually an 8 (ECE 0.062)." loading="lazy">
+<figcaption>Figure 2. Three views of two classifiers that answer "is this digit an 8?", trained on half of the 1,797 scikit-learn digits and tested on the other 899, of which 87 are 8s. (a) ROC curves. The random forest ranks better than logistic regression (AUC 0.996 against 0.977). At t = 0.5 logistic regression flags 74 digits: TP = 62, FP = 12, FN = 25, TN = 800, so recall 0.71 at an FPR of 0.015. (b) Precision-recall curves for logistic regression. At the test prevalence of 9.7% its precision at t = 0.5 is 0.84 and its AP 0.84. The lighter curve takes the same TPR and FPR at every threshold and applies the prevalence formula above for a deployment where only 1% of digits are 8s. The ROC curve would not move, but precision at t = 0.5 falls to 0.33 and AP to 0.49. The dotted lines are the AP of a random scorer, which equals the prevalence. (c) Reliability diagrams. Logistic regression is close to calibrated (ECE 0.011). The forest is underconfident: of the digits it gives a probability between 0.5 and 0.9, every one is an 8 (ECE 0.062). The model with the better AUC has the worse probabilities, and the AUC cannot show it.
+<span class="nb-credit">Data: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
 ## More than two classes
 
 With $$K$$ classes the confusion matrix is $$K \times K$$, and precision and recall are computed per class (that class against the rest). Two ways to average them:

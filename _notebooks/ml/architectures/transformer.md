@@ -1,7 +1,7 @@
 ---
 title: Transformer
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 6
 tags: [deep-learning, nlp]
 ---

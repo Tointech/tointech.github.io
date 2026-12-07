@@ -1,7 +1,7 @@
 ---
 title: Quantization
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 4
 tags: [numerics, inference]
 aliases: [int8, int4]

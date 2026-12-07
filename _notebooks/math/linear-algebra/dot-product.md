@@ -1,7 +1,7 @@
 ---
 title: Dot Product and Norms
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [linear-algebra]
 aliases: [Dot Product, Norm, Norms]
@@ -123,7 +123,7 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. For $$\mathbf{a} = (3, 1)$$: $$\lVe
 </figure>
 
 ### Why L1 gives sparse weights
-[[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss. A penalty pulls every weight toward 0, and the two norms pull differently. The L2 penalty $$\lambda \lVert \mathbf{w} \rVert_2^2$$ has derivative $$2\lambda w_i$$ in coordinate $$i$$: the pull fades as $$w_i$$ gets small, so weights shrink but almost never reach exactly 0. The L1 penalty $$\lambda \lVert \mathbf{w} \rVert_1$$ has derivative $$\lambda \cdot \mathrm{sign}(w_i)$$: a constant pull no matter how small $$w_i$$ is, so a weight whose loss gradient is weaker than $$\lambda$$ is driven all the way to 0 and stays there. In the picture: the loss contours usually first touch the L1 diamond at a corner, where some coordinates are exactly zero; the round L2 ball has no corners to catch them.
+[[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss. A penalty pulls every weight toward 0, and the two norms pull differently. The L2 penalty $$\lambda \lVert \mathbf{w} \rVert_2^2$$ has derivative $$2\lambda w_i$$ in coordinate $$i$$: the pull fades as $$w_i$$ gets small, so weights shrink but almost never reach exactly 0. The L1 penalty $$\lambda \lVert \mathbf{w} \rVert_1$$ has derivative $$\lambda \cdot \mathrm{sign}(w_i)$$: a constant pull no matter how small $$w_i$$ is, so a weight whose loss gradient is weaker than $$\lambda$$ is driven all the way to 0 and stays there. In the picture: the loss contours usually first touch the L1 diamond at a corner, where some coordinates are exactly zero; the round L2 ball has no corners to catch them. Figure 2a–b shows the difference on a real regression.
 
 ## Distance and similarity from dot products
 The distance between two points is the norm of their difference, $$\lVert \mathbf{a} - \mathbf{b} \rVert$$ ([[Euclidean Distance]]). It expands into dot products: $$\lVert \mathbf{a} - \mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2\,\mathbf{a}\cdot\mathbf{b} + \lVert \mathbf{b} \rVert^2 = 10 - 10 + 5 = 5$$ for our pair, matching $$\mathbf{a} - \mathbf{b} = (2, -1)$$ directly. When all vectors are normalized to length 1, this is $$2 - 2\,\mathbf{a}\cdot\mathbf{b}$$, which is how nearest-neighbour search on normalized embeddings reduces to a dot product.
@@ -134,6 +134,14 @@ The dot product is not a similarity by itself: a long vector has large dot produ
 
 ## Why attention divides by √d
 [[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Dot products grow with dimension. If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. Why: each product $$q_i k_i$$ has mean 0 and variance $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, and the variances of $$d$$ independent terms add up to $$d$$. Dividing by $$\sqrt{d}$$ brings the scores back to variance 1. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
+
+Figure 2c checks this by simulation, next to the two penalty paths from the previous section.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/dot-product-penalties-and-scaling.png" alt="Three panels. a: the 12 weights of a linear regression on wine data against the strength of an L2 penalty on a log axis; all curves glide smoothly toward zero together and reach it only at the far right. b: the same weights against the strength of an L1 penalty; curves hit zero one by one and stay there, with counts of non-zero weights 11, 11, 6, 2 and 0 written along the bottom; colour intensity and proline survive longest. c: log–log plot of the standard deviation of the dot product of two random vectors against their dimension from 2 to 2048; the raw dot product lies on the √d line, the dot product divided by √d stays flat at 1." loading="lazy">
+<figcaption>Figure 2. Norms and dot products at work. (a) Predicting the alcohol content of 178 wines from 12 standardized measurements, with the penalty (λ/2)‖w‖₂² added to half the mean squared error. As λ grows every weight shrinks smoothly. Even at λ = 1000 none is exactly zero (the smallest is 6·10⁻⁵). The four coloured weights are the largest without a penalty: colour intensity 0.38, proline 0.32, malic acid 0.15 and alkalinity of ash −0.13 (% alcohol per standard deviation). (b) The same data with the penalty λ‖w‖₁. Weights reach exactly zero one after another, and from λ ≈ 0.2 only colour intensity and proline are left. (c) For q and k with d independent standard normal entries (simulated, 20,000 pairs per d), the spread of q·k grows exactly like √d, from 1.4 at d = 2 to 45 at d = 2048. Dividing by √d keeps it at 1.00 in every dimension, the scaling used in attention.
+<span class="nb-credit">Data (a, b): Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook (c: simulation).</span></figcaption>
+</figure>
 
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 9, "Dot products and duality".

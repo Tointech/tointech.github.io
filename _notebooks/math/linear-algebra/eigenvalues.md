@@ -1,7 +1,7 @@
 ---
 title: Eigenvalues and Eigenvectors
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
@@ -153,6 +153,14 @@ The weights $$y_i^2$$ are non-negative and sum to 1, so $$\mathbf{u}^\top A \mat
 - If every $$\lambda_i > 0$$, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction: $$A$$ is **positive definite**, and the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl. Mixed signs give a saddle. This is the second-derivative test of [[Jacobian, Hessian and Matrix Calculus]]. A large ratio $$\lambda_{\max} / \lambda_{\min}$$ (the condition number) makes [[Gradient Descent]] zig-zag, and [[Convexity]] holds for a twice-differentiable function exactly when its Hessian has no negative eigenvalues anywhere.
 
 Check with $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$: for $$\mathbf{u} = (1, 0)$$, $$\mathbf{u}^\top A \mathbf{u} = 2$$. Its eigen-coordinates are $$y = (1/\sqrt2,\ 1/\sqrt2)$$, so the weighted average is $$3 \cdot \tfrac12 + 1 \cdot \tfrac12 = 2$$. ✓ For $$\mathbf{u} = (1, 1)/\sqrt2$$ it is $$3 = \lambda_{\max}$$.
+
+Figure 2 shows both of these facts on real covariance matrices, together with the power iteration from the eigen-coordinates section.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Three panels. a: scatter of standardized flipper length against body mass for 342 penguins, a cloud stretched along the diagonal, with a grey ellipse, a long orange arrow v₁ along the diagonal (λ₁ = 1.88) and a short green arrow v₂ perpendicular to it (λ₂ = 0.13). b: the variance of the data along a unit direction u plotted against the direction's angle from −90 to 90 degrees; a black curve and blue measured dots rise and fall between a green dashed line at 0.13 (reached at −45 degrees) and an orange dashed line at 1.88 (reached at 45 degrees). c: on a log scale, the angle between the power-iteration vector and the top eigenvector of the wine correlation matrix falls from about 65 degrees to 0.00001 degrees in 25 steps, along a straight dashed line of slope 0.53 per step." loading="lazy">
+<figcaption>Figure 2. Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins, standardized, have covariance matrix Σ ≈ [1 0.87; 0.87 1]. Like A = [2 1; 1 2] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues 1 ± 0.87, i.e. λ₁ = 1.88 and λ₂ = 0.13 (they add up to the trace, 2.01). The eigenvectors are the axes of the cloud. (b) The variance of the data projected on a unit vector u, measured in 19 directions (dots), equals the quadratic form uᵀΣu (curve). As a weighted average of the eigenvalues it never leaves the band [λ₂, λ₁], and it touches the edges exactly at the eigenvectors, ±45°. This is why the first principal component is the top eigenvector. (c) Power iteration on the 13 × 13 correlation matrix of the wine data, starting from the all-ones direction. Each multiplication shrinks the other components relative to the top one by at least λ₂/λ₁ = 2.50/4.71 = 0.53, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
+<span class="nb-credit">Data: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Learn more
 - [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chapter 14, "Eigenvectors and eigenvalues" (and chapter 13, "Change of basis", just before it).

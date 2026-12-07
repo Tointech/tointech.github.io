@@ -1,7 +1,7 @@
 ---
 title: Mixed-Precision Training
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]

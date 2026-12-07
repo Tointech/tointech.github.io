@@ -1,7 +1,7 @@
 ---
 title: Floating-Point Numbers
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
@@ -178,6 +178,14 @@ In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, so it gets rounded:
 A weight $$w = 1.0$$ receives an update of $$0.001$$. In bf16 the gap above 1 is $$\varepsilon = 2^{-7} = 0.0078125$$, and $$0.001 < \varepsilon/2 = 0.0039$$, so $$1.0 + 0.001$$ rounds to exactly $$1.0$$: the update vanishes. In fp32 the same sum is $$1.001$$. This is why [[Mixed-Precision Training]] keeps an fp32 master copy of the weights.
 
 Rounding after every operation also breaks the laws of algebra. Float addition is not associative: in fp32, $$(10^8 + 1) - 10^8 = 0$$ but $$(10^8 - 10^8) + 1 = 1$$ (the gap between floats near $$10^8$$ is 8). Different reduction orders on a GPU therefore give slightly different results run to run.
+
+Figure 2 shows what these rounding effects add up to over many operations.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Three panels. a: log-log plot of a running sum of 0.01 against the number of additions; the fp32 sum follows the exact line to about 10,000, the fp16 sum goes flat at 32 after 2,799 additions and the bf16 sum goes flat at 4 after 351 additions. b: error of dot products of bf16 inputs against their length from 16 to 16,384 on log axes; with a bf16 accumulator the error grows from 0.5 to 9 percent, with fp16 from 0.06 to 1.1 percent, with fp32 it stays between 1e-8 and 1.3e-6. c: excess training loss on a log scale over 3000 gradient steps of linear regression on penguins; fp32 weights fall below 1e-8, bf16 compute with fp32 master weights levels off near 2e-6, and weights stored in bf16 stop improving after about 200 steps at 0.17." loading="lazy">
+<figcaption>Figure 2. Rounding at work over many operations (computed). (a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 351 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,799 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000. (b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 accumulator, 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32. (c) Gradient descent (η = 0.01) on a linear regression predicting body mass from three measurements of 342 penguins. With the weights stored in bf16 the small updates round away: the weights stop moving after about 200 steps with the loss still 0.17 kg² above the optimum (the optimal loss is 0.15 kg², so the error has doubled). Computing in bf16 but adding the updates to an fp32 master copy, as in mixed-precision training, levels off only about 2 × 10⁻⁶ kg² above the optimum.
+<span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Range versus precision: choosing a format
 The formats used in deep learning, side by side:

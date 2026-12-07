@@ -261,6 +261,14 @@ ionice -c 3 rsync -a src/ dst/          # disk I/O only when the disk is otherwi
 
 Nice processes still use idle CPUs fully; they just yield when others need them. Normal users can raise niceness but not lower it again.
 
+Both effects are easy to measure with a few short-lived processes pinned to chosen cores with `taskset` (Figure 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/processes-nice-threads.png" alt="Two panels. a: the share of one core that a busy loop at niceness n gets while competing with a loop at niceness 0, for n from 0 to 19; the measured points fall on the curve predicted by the Linux scheduler's weights, from 50% at n = 0 through 24.5% at n = 5 and 9.7% at n = 10 to 1.5% at n = 19; alone on the core the nice-19 loop gets 98%. b: time for 4 NumPy processes on 4 cores to finish the same matrix products, against BLAS threads per process from 1 to 32; 0.54 s with one thread each, 1.7 s with two, then about 19 to 21 s from four threads per process (16 threads in total) upwards." loading="lazy">
+<figcaption>Figure 2. Niceness and thread counts, measured on a server CPU with processes pinned to one core (a) or four cores (b). (a) Two busy loops share one core for 3 s, the second at niceness n. Linux's scheduler gives each process a weight that falls by about 1.25× per nice level, and the measured shares sit on the curve those weights predict: 24.5% at nice 5, 9.7% at nice 10, 1.5% at nice 19. Alone on the core, the nice-19 loop still got 98% of it: niceness only matters when there is competition. (b) Four processes do identical NumPy matrix products on four cores. With one BLAS thread each (one thread per core) they finish in 0.54 s; with two threads each, 1.7 s; from four threads each (16 threads on 4 cores) about 19 to 21 s, up to 40× slower, and the CPU time grows from 2.2 s to 75 to 85 s because the surplus threads spin while they wait for each other. This is why <code>OMP_NUM_THREADS</code> should be set per process.
+<span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
+</figure>
+
 ## Disk: space, inodes and who is using it
 
 ```bash

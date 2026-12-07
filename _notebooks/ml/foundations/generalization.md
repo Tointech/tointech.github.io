@@ -1,7 +1,7 @@
 ---
 title: Overfitting and Generalization
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -118,6 +118,14 @@ The same knobs appear under other names:
 [[Neural Networks]] are hugely overparameterized yet often generalize, sometimes with "double descent", a second fall in test error past the point where the model can interpolate the training data. The U-curve is the classical picture, not a law.
 
 Linear regression already shows the mechanism. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly, and gradient descent started from zero converges to the one with the smallest norm. As $$d$$ grows further, that minimum-norm interpolant can become smoother and its test error can fall again. Which solution the optimizer picks, its implicit bias, is part of why large networks trained with SGD generalize better than parameter counts suggest.
+
+Figure 3 measures the three pictures of this note on real data: the U-curve, its bias-variance decomposition, and double descent.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/generalization-real-data.png" alt="Three panels. a: training and held-out mean squared error of regression trees predicting penguin body mass, against tree depth from 1 to 12; training error falls to zero while held-out error is lowest at depth 3 and then rises. b: for the same task, the expected test error of one tree, the error of the average of 200 trees, and the variance across training sets, against depth; the variance rises from 0.04 to 0.12 while the averaged model's error falls and then stays flat near 0.11. c: test classification error of minimum-norm least squares on random features of 150 digit images against the number of features on a log axis; the error falls to 0.16, rises to a sharp peak of 0.82 at 150 features, and falls again to 0.066 at 4,000 features." loading="lazy">
+<figcaption>Figure 3. Generalization measured on real data. (a) Regression trees predicting a penguin's body mass from its bill length, bill depth and flipper length, averaged over 50 random half-and-half splits of 333 birds. Training MSE falls with every level and reaches 0.001 kg² at depth 12; held-out MSE is lowest at depth 3 (0.161) and climbs back to 0.232. (b) The decomposition, measured. A fixed test set of 111 birds; 200 training sets of 111 drawn from the other 222. The variance of the trees' predictions across training sets grows from 0.041 at depth 1 to 0.118 at depth 12. The average of the 200 trees has almost no variance left, so its error estimates bias² + noise: it drops from 0.193 to about 0.11 and stays there. The black curve, one tree's test MSE, is the sum of the two, and its U comes from bias falling first and variance rising later. Averaging deep trees halves their error (0.228 to 0.110), the idea behind bagging and random forests. (c) Double descent. Minimum-norm least squares on p random ReLU features of 150 digit images, tested on the other 1,647 (mean over 10 random feature sets). The classical U bottoms out at 0.16 near p = 80 and peaks at 0.82 at p = n = 150, where the training data are first fitted exactly. Past that point the error falls again, to 0.066 at p = 4,000, far below the bottom of the U.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Learn more
 

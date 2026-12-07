@@ -220,6 +220,14 @@ $$
 
 SARSA therefore learns the value of the ε-greedy policy itself, exploration mistakes included. The difference shows on a cliff: in Sutton and Barto's cliff-walking example, Q-learning learns the shortest path along the edge (optimal if you never slip) and keeps falling off during training because of its random actions, while SARSA learns a safer path one row away, which is better *given* that it explores. Neither is wrong; they answer different questions.
 
+Figure 2 reruns that experiment: both algorithms with the same step size and the same ε-greedy behaviour, many times over.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/q-learning-cliff-walking.png" alt="Three panels. a: return per episode over 500 episodes for Q-learning and SARSA with epsilon 0.1; both rise from below −100 within about 100 episodes, then SARSA levels off near −27 and Q-learning near −50 with a much wider band. b: two 4 by 12 grids with the cliff along the bottom row between start and goal; Q-learning's greedy path runs along the row just above the cliff in all 50 runs, SARSA's path climbs to the top row and back down. c: average return over the last 100 episodes against epsilon from 0 to 0.3; both equal −13 at epsilon 0, Q-learning falls to about −195 at 0.3 while SARSA falls only to about −59." loading="lazy">
+<figcaption>Figure 2. Q-learning and SARSA on Sutton and Barto's cliff-walking task (simulated): −1 per step, −100 and a return to the start for stepping into the cliff; α = 0.5, γ = 1. (a) Online return while learning with ε = 0.1, smoothed over 10 episodes. Over the last 100 episodes SARSA averages −27.6 per episode and Q-learning −50.2: Q-learning walks the edge, and its random actions keep pushing it off. (b) The greedy paths after 500 episodes. Q-learning finds the optimal 13-step path along the cliff in all 50 runs. SARSA learns a detour away from the edge; its most common greedy path takes 17 steps (37 of 50 runs). (c) The gap is the price of exploring. At ε = 0 both earn the optimal −13; as ε grows, Q-learning's online return falls much faster (−195 at ε = 0.3, against −59 for SARSA). Q-learning learns the value of the greedy policy, SARSA the value of the policy it actually follows.
+<span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
+</figure>
+
 ## Deep Q-networks
 A table needs one entry per state–action pair, which is hopeless for images: an Atari screen has more possible states than could ever be visited. The fix is to approximate $$Q^*$$ with a [[Neural Networks|neural network]] $$Q_\theta(s, a)$$ that generalizes across similar states. For discrete actions the network takes the state and outputs one value per action, so one forward pass gives the whole row of the Q-table.
 

@@ -1,7 +1,7 @@
 ---
 title: Language Models
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
@@ -161,6 +161,14 @@ Score the sentence "the cat sat on the mat" (six tokens) under a model that give
 4. **Perplexity**: $$e^{1.180} = 3.26$$. Check: the geometric mean of the six probabilities is $$0.00084^{1/6} = 0.307 = 1/3.26$$.
 
 So on this sentence the model is about as unsure as a fair choice among 3.26 tokens, much better than the 50,257 of a uniform guess. Notice which tokens cost the most: "cat" after "the" (many nouns are possible) and the first token, while "the" after "sat on" is cheap. Function words are easy; content words carry the information.
+
+The same quantities can be measured on a real model. Figure 2 uses the oldest language model there is: count how often each character follows each context of $$n - 1$$ characters in a million characters of Shakespeare, and predict from the counts.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/language-models-char-ngrams.png" alt="Three panels on character n-gram language models trained on tiny-shakespeare. a: perplexity per character on a log axis against n from 1 to 8; on the training text (blue) it falls steadily from about 26 to 1.9, on held-out text (red) it falls from 28 to a minimum of 5.31 at n = 5 and then rises again to 6.5 at n = 8. b: text sampled from the models with n = 2, 4, 6 and 8; the n = 2 sample is letter soup with short real words, n = 4 gives play formatting and mostly real words, n = 6 and n = 8 give grammatical-looking phrases such as 'Relate your peace shall not stay longer stay'. c: bar chart of the surprisal in bits of each character of the held-out line 'If you accept them, then their worth is great.' under the n = 5 model; spaces and letters inside common words cost almost nothing, while letters early in the words accept and great and the final full stop cost 5.4 to 7.6 bits." loading="lazy">
+<figcaption>Figure 2. Character n-gram language models on tiny-shakespeare: 1.00 million characters (65 distinct symbols) to count, the last 112 thousand held out. Each model predicts the next character from the previous n − 1, with counts smoothed by Witten–Bell interpolation so that unseen continuations keep some probability. (a) Perplexity per character. A unigram model is as unsure as a choice among 28 characters; four characters of context bring that down to 5.9. On held-out text the best is n = 5 at 5.31 (1.67 nats, 2.41 bits per character); longer contexts are seen too rarely to count reliably (there are already 559,503 distinct 8-grams), so held-out perplexity rises again while perplexity on the training text keeps falling to 1.9, the counting version of overfitting. (b) Generating by sampling from p(x_t | x_<t) and feeding the result back. Short contexts give letter soup; longer ones give the play's layout, real words and locally grammatical phrases, with no sense beyond a few words. (c) The loss is an average of very unequal terms: under the n = 5 model, spaces and letters that finish a word cost almost nothing, while the letters that decide a word early on (the first c of "accept", the g of "great") and the final full stop cost 5.4 to 7.6 bits. As in the sentence worked by hand above, the information sits where the text is least predictable.
+<span class="nb-credit">Data: tiny-shakespeare (Karpathy, char-rnn, MIT licence; Shakespeare's plays, public domain). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Generating text, one token at a time
 To write text (*autoregressive generation*), sample from the model's own predictions and feed them back:

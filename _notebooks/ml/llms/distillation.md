@@ -75,6 +75,14 @@ Two conclusions. First, at high temperature distillation becomes **logit matchin
 
 In practice $$T$$ between 1 and about 5 is common, and when the teacher is strong the soft term usually gets most of the weight. For language models, $$T = 1$$ with no hard-label term at all is common: the teacher's next-token distribution is already spread over many plausible tokens.
 
+Figure 1 runs the whole recipe on a small real problem: a teacher network for handwritten digits, distilled into a student with 16 times fewer parameters.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/distillation-digits.png" alt="Three panels on the scikit-learn handwritten digits. a: 10 by 10 heat map of the teacher's average softened output at temperature 4 for each true digit (rows) over the ten classes (columns), off-diagonal cells in shades of blue, diagonal values printed in grey between 0.45 and 0.73; the darkest off-diagonal cells are 8 to 9, 1 to 8 and 3 to 9. b: student test accuracy against the number of training images from 20 to 1203 on a log axis; trained on the teacher's soft targets at T = 4 (dark blue) the student is far above the one-hot-label student (red) at small n, 0.86 against 0.67 at 20 images and 0.94 against 0.77 at 50, with soft targets at T = 1 (light blue) in between; all curves meet near the teacher's dashed line at 0.97 with the full training set. c: student test accuracy at 50 images against temperature 1 to 32 on a log axis, rising from 0.82 at T = 1 to about 0.94 at T = 8 and flat after that, far above the one-hot line at 0.77 and below the teacher's dashed line." loading="lazy">
+<figcaption>Figure 1. Distillation measured on the 1797 scikit-learn handwritten digits (8 × 8 pixels), split into 1203 training and 594 test images. The teacher is an MLP with 256 hidden units (19,210 parameters) trained on all 1203 labelled training images: 97.3% test accuracy. The student has 16 hidden units (1,210 parameters) and is trained on a random subset of n training images, either on their one-hot labels or on the teacher's softened outputs with the loss T² KL(p⁽ᵀ⁾ ‖ q⁽ᵀ⁾) (α = 0). (a) The dark knowledge: the teacher's average output at T = 4 on held-out images of each digit. The mass it puts on wrong classes is structured: an 8 looks most like a 9 (0.15), a 1 like an 8, a 3 like a 9. At T = 1 the same teacher puts 0.96 on the right class on average and at most 0.05 on any wrong one. (b) With few examples the soft targets are worth far more than labels: from 50 images the distilled student reaches 93.5% against 77.2% from one-hot labels, close to what it reaches from 400 labelled images (95.0%). At T = 1 most of that gain is lost (82.1%). With all 1203 images the three converge on the teacher's accuracy. (c) Temperature at n = 50: accuracy climbs from T = 1 to about T = 8 and then stays flat (94.4% to 94.7%), consistent with the high-temperature limit being plain logit matching.
+<span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook.</span></figcaption>
+</figure>
+
 ### Distilling BERT
 DistilBERT (Sanh et al., 2019) is the standard small example. It halves BERT's layers, initializes the student from every other teacher layer, and trains with the soft-target loss plus the usual masked-language-modelling loss and a term that aligns hidden states. The paper reports a model 40% smaller and 60% faster that keeps 97% of BERT's language-understanding performance. The recipe (smaller copy of the teacher, initialized from its weights, soft targets on the pretraining data) carries over to modern LLMs: Gemma 2's smaller models, for example, were pretrained against a larger teacher's next-token distributions instead of one-hot next tokens.
 
@@ -102,7 +110,7 @@ $$
 
 The third line splits the expectation over the whole sequence into one over the prefix and one over the next token given the prefix (the tower rule). The result: the sequence-level KL is the token-level KL summed over positions, **with prefixes drawn from the teacher**. The same algebra with $$P$$ and $$Q$$ swapped gives the reverse KL as a sum of token-level reverse KLs with **prefixes drawn from the student**.
 
-So every LLM distillation method answers two questions: where do the prefixes come from (fixed data, the teacher, the student), and which divergence is applied per token. Figure 1 shows the three main answers.
+So every LLM distillation method answers two questions: where do the prefixes come from (fixed data, the teacher, the student), and which divergence is applied per token. Figure 2 shows the three main answers.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 284" width="600" role="img" aria-label="Three ways to distill a language model: logit distillation on fixed text, sequence-level distillation on teacher outputs, and on-policy distillation on student outputs">
@@ -149,7 +157,7 @@ So every LLM distillation method answers two questions: where do the prefixes co
 <polygon class="f2" points="298,243 294,251 302,251"/>
 <text class="ts tc" x="396" y="272">gradient step on the student, then sample again</text>
 </svg>
-<figcaption>Figure 1. Three ways to distill a language model. (1) Run the teacher on existing text and match its full next-token distribution at every position. (2) Let the teacher write answers and fine-tune the student on them like ordinary data. (3) Let the student write, have the teacher score every token of what it wrote, update the student, and repeat.</figcaption>
+<figcaption>Figure 2. Three ways to distill a language model. (1) Run the teacher on existing text and match its full next-token distribution at every position. (2) Let the teacher write answers and fine-tune the student on them like ordinary data. (3) Let the student write, have the teacher score every token of what it wrote, update the student, and repeat.</figcaption>
 </figure>
 
 ### Logit distillation on fixed text

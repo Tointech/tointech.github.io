@@ -1,7 +1,7 @@
 ---
 title: Fine-Tuning and LoRA
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]

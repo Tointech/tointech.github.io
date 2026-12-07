@@ -1,7 +1,7 @@
 ---
 title: Gaussian Distribution
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
@@ -238,6 +238,15 @@ Take the Gaussian of Figure 2: mean $$\mathbf{0}$$, covariance $$\Sigma = \begin
 3. Point $$A = (1, 1)$$: $$A^\top \Sigma^{-1} A = \tfrac13 (2 - 1 - 1 + 2) = \tfrac23$$, Mahalanobis distance $$\approx 0.82$$. Point $$B = (1, -1)$$: $$\tfrac13 (2 + 1 + 1 + 2) = 2$$, distance $$\approx 1.41$$.
 4. Densities: $$p(\mathbf{x}) = e^{-q/2} / (2\pi\sqrt{3})$$ with $$q$$ the quadratic form, so $$p(A) \approx 0.0658$$ and $$p(B) \approx 0.0338$$, a ratio of $$e^{2/3} \approx 1.95$$. Same Euclidean distance, twice the density, because $$A$$ lies along the direction the data vary in.
 5. Conditioning: if we learn $$X_1 = 2$$, then $$X_2 \mid X_1 = 2 \sim \mathcal{N}\big(\tfrac12 \cdot 2,\ 2 - \tfrac12\big) = \mathcal{N}(1, 1.5)$$. The correlation moves our guess for $$X_2$$ from 0 to 1 and shrinks its variance from 2 to 1.5.
+
+### Checking the rules on real measurements
+How well do real data follow these rules? Figure 3 fits Gaussians to penguin measurements and counts. In two dimensions the fraction inside Mahalanobis distance $$r$$ should be $$1 - e^{-r^2/2}$$ (39%, 86% and 99% for $$r = 1, 2, 3$$), smaller than the 1D 68–95–99.7 because there are two directions to stray in.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gaussian-distribution-penguins.png" alt="Three panels. a: histogram of flipper lengths of 151 Adelie penguins with a fitted Gaussian of mean 190.0 mm and standard deviation 6.5 mm, and shaded one, two and three sigma bands; 70.9%, 96.0% and 99.3% of the birds fall inside them. b: Q-Q plot of standardized flipper lengths against Gaussian quantiles; the Adelie points lie on the diagonal, while the 342 penguins of all three species form an S-shape off it. c: scatter of bill length against bill depth for the Adelie penguins with the ellipses of a fitted 2D Gaussian at Mahalanobis distance 1, 2 and 3, containing 36%, 88% and 99% of the birds." loading="lazy">
+<figcaption>Figure 3. Fitting Gaussians to real measurements. (a) Flipper lengths of 151 Adelie penguins with the fitted N(190.0, 6.5²). The ±1σ, ±2σ and ±3σ bands hold 70.9%, 96.0% and 99.3% of the birds, close to 68.3%, 95.4% and 99.7%. (b) A Q-Q plot sorts the z-scores and plots them against the quantiles a Gaussian sample of the same size would have: Gaussian data lie on the diagonal. One species does (the steps come from lengths recorded in whole millimetres). Pooling all three species, 342 birds, gives an S-shape with short tails: a mixture of three bells is not a bell. (c) The 2D Gaussian fitted to Adelie bill length and depth (correlation 0.39). Its ellipses at Mahalanobis distance 1, 2 and 3 contain 36%, 88% and 99% of the birds, against 39%, 86% and 99% for an exact Gaussian. Within one well-defined group the Gaussian is a good description; across groups it is not.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Gaussians across ML
 - [[Gaussian Mixture Models and EM]] model data as a weighted sum of several Gaussians.

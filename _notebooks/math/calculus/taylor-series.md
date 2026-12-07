@@ -121,6 +121,14 @@ For small $$x$$ the first term is enough: $$\ln(1.1) = 0.0953$$ against $$0.1$$,
 
 But this series has a **radius of convergence** of 1. At $$x = 1.5$$ the partial sums go $$1.5, 0.375, 1.5, 0.23, 1.75, -0.15, 2.30, \dots$$ and swing wider forever, while $$\ln 2.5 = 0.916$$. The function is perfectly smooth at $$1.5$$; the series fails because $$\ln(1 + x)$$ blows up at $$x = -1$$, at distance 1 from the expansion point. A Taylor approximation is a local statement, and "local" has a size.
 
+Figure 2 computes both effects: the partial sums of $$\ln(1 + x)$$ on either side of the radius, and the error of the polynomials for $$e^h$$ as the step $$h$$ shrinks. Its third panel anticipates the gradient-descent section below.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/taylor-series-convergence.png" alt="Three panels. a: ln(1 + x) in black with its Taylor polynomials of order 2, 5, 10 and 25 around 0; all hug the curve between −1 and 1, and beyond the dashed line at x = 1 the higher orders shoot off upward or downward. b: log–log plot of the error of the order-1 to order-4 polynomials of e to the h against h from 0.001 to 1; four straight lines of slope 2, 3, 4 and 5, with dots at h = 0.1. c: a logistic-regression loss on penguin data along the negative gradient as a function of the learning rate, in black, with the order-1 tangent line falling straight down and the order-2 parabola almost on top of the true curve; dotted lines mark the parabola's minimum η* and twice it, where the loss is back near its starting value." loading="lazy">
+<figcaption>Figure 2. Taylor polynomials computed end to end. (a) Inside the radius of convergence, adding terms helps: at x = 0.5 the order-25 polynomial is off by 4·10⁻¹⁰. Beyond x = 1 adding terms makes things worse, since every order swings away from ln(1 + x) in its own direction. (b) For e^h the order-n error falls like h^(n+1), a straight line of slope n + 1 on log–log axes; the dots at h = 0.1 are the errors in the table (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸). (c) A real, non-quadratic loss: logistic regression predicting sex from standardized body mass and bill depth for 333 penguins, from a starting point away from the optimum, walked along −g. The order-2 model puts the best step at η* = ‖g‖²/(gᵀHg) = 8.6, where the true loss falls from 0.574 to 0.249 (the model predicts 0.242). At 2η* the loss is back up to 0.542, close to where it started, as the parabola predicts.
+<span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook (computed).</span></figcaption>
+</figure>
+
 ## Many variables: gradient and Hessian
 
 A loss depends on millions of parameters, so we need the expansion of $$f(\mathbf{x} + \mathbf{h})$$ for vectors. The cleanest route reduces it to one variable. Walk along the straight line from $$\mathbf{x}$$ in direction $$\mathbf{h}$$ and record the height:
@@ -173,6 +181,7 @@ This is a parabola in $$\eta$$. The linear part pulls the loss down, the quadrat
 
 - The best step along $$-g$$ minimizes the parabola: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$.
 - The loss goes *up* once $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, twice the best step.
+- Figure 2c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from η = 0 to past 2η*.
 - Because $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$ (the largest [[Eigenvalues|eigenvalue]] of $$H$$ bounds the curvature in every direction), any $$\eta < 2/\lambda_{\max}$$ is safe in every direction.
 
 On a quadratic loss the expansion is exact, and this is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so steps up to $$\eta = 1$$ converge and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The gap between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.

@@ -1,7 +1,7 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
@@ -215,6 +215,14 @@ $$
 - Setting the gradient to zero gives the **normal equations** $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$: $$\begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix} \mathbf{w} = \begin{bmatrix} 7 \\ 10 \end{bmatrix}$$, so $$\mathbf{w} = (5/6,\ 3/2) \approx (0.83, 1.5)$$.
 - Check: the residuals $$X\mathbf{w} - \mathbf{y} = (-1/6,\ 1/3,\ -1/6)$$ sum to 0 and are orthogonal to the $$x$$ column: $$0 \cdot (-\tfrac16) + 1 \cdot \tfrac13 + 2 \cdot (-\tfrac16) = 0$$. ✓
 - The Hessian is constant (the loss is quadratic) with eigenvalues $$8 \pm \sqrt{40} \approx 14.3$$ and $$1.7$$: both positive, so this is the unique minimum, and $$\kappa \approx 8.5$$. Gradient descent on this loss needs $$\eta < 2/14.3 \approx 0.14$$, and even with the best fixed step its error shrinks only by a factor $$(\kappa - 1)/(\kappa + 1) \approx 0.79$$ per step, while Newton's method solves it in one step (it is the normal equations).
+
+The same analysis works on a real regression with 12 features (Figure 2). The Hessian is still $$2X^\top X / n$$, now 12 × 12, and every prediction of the condition-number section can be checked against an actual gradient-descent run.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/jacobian-hessian-wine-curvature.png" alt="Three panels. a: the 12 eigenvalues of the least-squares Hessian for the wine data on a log scale, sorted; with raw units they fall from about 200,000 to 0.016, with standardized features from 9.3 to 0.21. b: absolute error of gradient descent along three eigenvectors against the step, on a log scale; measured circles sit exactly on straight lines; the largest- and smallest-eigenvalue directions shrink slowly with factors −0.96 and +0.96, the sixth direction quickly with factor 0.74. c: loss above its minimum against the step on a log scale; gradient descent drops fast at first and then falls along a slow straight line, staying below the dashed worst-case line; an arrow marks that Newton's method reaches the minimum after one step." loading="lazy">
+<figcaption>Figure 2. The Hessian of a real least-squares loss: predicting the alcohol content of 178 wines from their 12 other chemical measurements. (a) Eigenvalues of H = (2/n) XᵀX. In raw units the condition number is 1.2·10⁷: the largest eigenvalue comes almost entirely from proline, measured in mg/L with values in the hundreds. After standardizing each feature, κ = 45. (b) Gradient descent on the standardized loss with the best fixed step η = 2/(λ_min + λ_max) = 0.21, with the error w − w* written in the eigenvector coordinates of H. Each coordinate shrinks by exactly its own factor 1 − ηλᵢ per step: −0.96 along the steepest direction (the error flips sign every step), +0.96 along the flattest, and +0.74 along a middle direction, which falls below 10⁻⁸ within 60 steps. (c) The loss therefore needs 25 steps to fall 100-fold and is still 1.6·10⁻⁴ above its minimum after 60 steps. The dashed line is the worst case ((κ − 1)/(κ + 1))²ᵗ. One Newton step, w = −H⁻¹∇L(0), lands on the minimum up to rounding error.
+<span class="nb-credit">Data: Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Learn more
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5 (Vector Calculus), the sections on gradients of vector-valued functions (Jacobian), gradients of matrices, useful identities, and higher-order derivatives.

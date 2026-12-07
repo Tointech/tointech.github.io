@@ -1,7 +1,7 @@
 ---
 title: Partial Derivatives and Gradients
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
@@ -139,6 +139,14 @@ $$
 $$
 
 In words: the residuals, sent back through the features. A weight gets a large gradient when its feature is large exactly where the errors are large. The shapes check out: $$X^\top$$ is $$d \times n$$ and $$\mathbf{r}$$ has $$n$$ entries, so the gradient has $$d$$ entries, like $$\mathbf{w}$$. (A gradient always has the same shape as the thing it differentiates with respect to — a handy sanity check.) With numbers: points $$(0, 1), (1, 2), (2, 4)$$, rows $$\mathbf{x}_i = (1, x_i)$$ (the 1 multiplies the intercept), and $$\mathbf{w} = (0, 0)$$ give $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ and $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Both negative: raise the intercept and the slope. (This dataset reappears in [[Jacobian, Hessian and Matrix Calculus]], where the same gradient is derived from a matrix identity and set to zero.)
+
+Figure 2 runs this gradient on real data. The model predicts a penguin's body mass from two measurements, both in millimetres, which turns out to be enough to give the scale problem from the previous section.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/gradients-penguins.png" alt="Three panels. a: contour lines of the mean squared error over two weights, one per millimetre of flipper length and one per millimetre of bill depth, forming a very narrow, almost vertical valley around the minimum (black cross); orange arrows show the gradient direction at four points, each crossing the contours at a right angle; a blue gradient-descent path zig-zags left and right across the valley and creeps slowly down it. b: the slope of the loss along a unit direction plotted against its angle to the gradient; 24 orange finite-difference measurements sit exactly on the black cosine curve, highest at 0 degrees, zero at 90 and 270, lowest at 180. c: loss above its minimum on a log scale against gradient-descent steps; the standardized-feature run drops below 10 to the minus 8 within about 15 steps, while the raw-unit run falls along a slow straight line and needs about 250 steps to reach 10 to the minus 6." loading="lazy">
+<figcaption>Figure 2. The least-squares gradient ∇L = (2/n) Xᵀ(Xw − y) on 342 Palmer penguins, predicting body mass (kg) from flipper length and bill depth (both centred, in mm). (a) Flipper length varies seven times more than bill depth (standard deviations 14.0 mm and 2.0 mm), so the loss is a narrow valley with condition number 78. The gradient (orange, drawn at a fixed length) is perpendicular to the contours and points almost straight across the valley, not toward the minimum. 40 steps of gradient descent bounce from wall to wall. (b) At the top orange point, the slope along a unit direction u measured by finite differences equals ‖∇L‖ cos θ = 16.5 cos θ to within 2·10⁻¹⁰: steepest along the gradient, zero along the contour, most negative against it. (c) With the best fixed learning rate for each, the loss gets within 10⁻⁶ kg² of its minimum after 256 steps in raw millimetres but after 13 steps once each feature is standardized (condition number 3.8).
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## What the rest of the book builds on the gradient
 - [[Gradient Descent]] repeats $$\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta \nabla L(\boldsymbol\theta)$$; [[Stochastic Gradient Descent]] estimates $$\nabla L$$ from a mini-batch.

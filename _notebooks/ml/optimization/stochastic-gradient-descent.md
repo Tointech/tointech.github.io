@@ -1,7 +1,7 @@
 ---
 title: Stochastic Gradient Descent
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -109,6 +109,14 @@ This is also why mini-batch losses look noisy even when training is going well: 
 <figcaption>Figure 1. Fitting ŷ = w·x + b to 40 points by squared loss, from the same start. Full-batch gradient descent (blue) follows a smooth path to the minimum (green); SGD with one random example per step (orange) gets to the same region about as fast, at 1/40 of the cost per step, but then keeps jittering around the minimum, and its loss curve (right) stalls on a noisy plateau. Try it: raise the batch size and the jitter shrinks (at 40 the two paths coincide); lower η and the plateau drops, at the price of a slower start. Click the plot to start elsewhere.</figcaption>
 </figure>
 
+Figure 2 checks both formulas, the $$\sigma^2/b$$ noise and the $$\eta/b$$ noise ball, on a real model: softmax regression on 1797 handwritten digits.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/stochastic-gradient-descent-digits.png" alt="Three panels for softmax regression on the scikit-learn digits. a: log-log plot of the mean squared error of the mini-batch gradient against batch size from 1 to 1797, measured at the optimum; points sampled with replacement lie on the line sigma squared over b, and points sampled without replacement follow a dashed curve that bends down to zero at the full dataset. b: training loss gap on a log scale over 30 epochs from zero weights at learning rate 0.2; batch size 1 (orange) drops fast and then fluctuates around 0.2, batch size 16 (green) drops and fluctuates around 0.01, and full-batch gradient descent (blue) declines slowly in a straight line to about 0.7. c: log-log plot of the stationary loss gap against eta over b for 16 runs with four learning rates and four batch sizes; the points from all batch sizes fall on one line, eta sigma squared over 4b, bending above it only at the largest eta over b." loading="lazy">
+<figcaption>Figure 2. Mini-batch noise measured on softmax regression for the 1797 scikit-learn digits (64 pixels plus a bias, L2 penalty 0.01). (a) At the optimum W*, the per-example gradients have total variance σ² = 2.60. Averaging 400 random mini-batches of each size, the squared error of ĝ follows σ²/b within a few percent from b = 1 to b = 1797 when sampling with replacement; without replacement it follows σ²/b · (N − b)/(N − 1) and is exactly zero for the full batch. (b) The trade-off in training, all three at η = 0.2, against epochs (equal compute). One example per step gets close fastest but then fluctuates around a loss gap of about 0.2; b = 16 settles around 0.01; full-batch gradient descent takes only 30 steps in 30 epochs and is still at 0.74. (c) The noise ball: runs started at W* with η from 0.05 to 0.4 and b from 1 to 64. Summing the 1-D result over directions (each contributes a·v/2 = ηs²/(4b) to the loss) predicts a stationary excess loss of ησ²/(4b), whatever the curvature; the measurements from all four batch sizes fall on that one line, within 13% for every run with η/b ≤ 0.025: to first order only η/b matters. At the largest step (η = 0.4, b = 1) the measured excess is 2.8 times the prediction, where the small-step approximation and the assumption of noise independent of W both fail.
+<span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
+</figure>
+
 ## Learning-rate schedules: warmup, then decay
 
 The noise ball suggests the classic recipe: a large $$\eta$$ early, to travel fast while the gradient signal is strong, and a small $$\eta$$ late, to shrink the ball. Theory for convex problems uses $$\eta_t \propto 1/t$$ or $$1/\sqrt{t}$$; deep learning uses smoother shapes. The most common today is **linear warmup followed by cosine decay**. With peak rate $$\eta_{\max}$$, floor $$\eta_{\min}$$, $$W$$ warmup steps and $$T$$ steps in total:
@@ -148,7 +156,7 @@ The cosine starts flat (little decay early, while progress is fast), falls faste
 <text class="ts" x="360" y="94">warmup-stable-decay</text>
 <text class="tb tc" x="300" y="22">Learning rate during training (η_min = 0.1 η_max)</text>
 </svg>
-<figcaption>Figure 2. Two common schedules over 1000 steps with 50 warmup steps. Cosine (blue) decays smoothly from the peak to the floor; it is halfway down at the midpoint of the decay. Warmup-stable-decay (orange) holds the peak and decays only over the last 200 steps, so the same run can be stopped and decayed at any length.</figcaption>
+<figcaption>Figure 3. Two common schedules over 1000 steps with 50 warmup steps. Cosine (blue) decays smoothly from the peak to the floor; it is halfway down at the midpoint of the decay. Warmup-stable-decay (orange) holds the peak and decays only over the last 200 steps, so the same run can be stopped and decayed at any length.</figcaption>
 </figure>
 
 ## Batch size and learning rate together

@@ -1,7 +1,7 @@
 ---
 title: Distance Measures
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [foundations, geometry]
 ---
@@ -131,6 +131,14 @@ so normalizing embeddings and then using L2 gives the same neighbour ranking as 
 ## Two cautions: scale and dimension
 
 Two cautions apply to all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). And in very high dimensions all pairwise distances become similar, so "nearest" carries less information.
+
+Figure 3 puts numbers on the first caution and on the catalogue above, using two small real datasets.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Three panels. a: grouped bars of 5-nearest-neighbour accuracy on the wine data for L1, L2, L-infinity and cosine distance; on raw units the accuracies are 76, 70, 69 and 84 percent, after standardizing 97, 97, 92 and 96 percent. b: scatter of standardized flipper length against body mass for Gentoo penguins, an elongated cloud tilted upward; grey dashed circles mark Euclidean distance 1, 2 and 3 from the centre, orange tilted ellipses mark Mahalanobis distance 1, 2 and 3; a black ring marks the point farthest by Euclidean distance, at the tip of the cloud's long axis, and an orange square marks a different point farthest by Mahalanobis distance, off to the side of the cloud. c: a 4 by 4 table of how often two distances pick the same nearest wine: L1 and L-infinity agree for 37 percent of wines, L2 and cosine for 77 percent." loading="lazy">
+<figcaption>Figure 3. Distances on real data. (a) Classifying 178 wines into their 3 cultivars by a vote of the 5 nearest other wines (each wine left out in turn). In raw units one measurement, proline (in the hundreds), swamps the other twelve, and every distance does poorly. After standardizing each feature, accuracy rises to 92–97%. Scale matters more than the choice among these four distances. (b) Flipper length and body mass of 123 Gentoo penguins are correlated (0.70). Euclidean distance draws circles around the centre and ranks the big penguin at the tip of the cloud (230 mm, 6.05 kg) as the most unusual. Mahalanobis distance draws ellipses that follow the cloud: by that measure the same bird is only 13th, and the most unusual is a heavy bird with average flippers (221 mm, 6.3 kg), unusual for its combination of values rather than its size. (c) Even after standardizing, the distances often disagree about which wine is nearest. L2 and cosine pick the same wine 77% of the time, L1 and L∞ only 37%.
+<span class="nb-credit">Data: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 ## Distances inside ML methods
 

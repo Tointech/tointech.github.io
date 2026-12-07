@@ -179,6 +179,14 @@ The second term vanishes as $$B$$ grows; the first does not. With $$\rho = 0.6$$
 
 **Random forests** lower it by injecting randomness into each split: at every node, only a random subset of $$m$$ of the $$d$$ features may be considered. Common defaults are $$m \approx \sqrt d$$ for classification and $$m \approx d/3$$ for regression. A dominant feature can then no longer sit at the top of every tree, so the trees differ more and their errors partly cancel. Each tree gets slightly worse, but the average gets better.
 
+Figure 2 puts a single tree, a fully grown tree and a forest side by side on real data: telling three penguin species apart from two bill measurements.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/decision-trees-penguins.png" alt="Four panels on 342 Palmer penguins plotted by bill length (x) and bill depth (y), coloured by species: Adelie (orange), Chinstrap (pink), Gentoo (green). a: a depth-2 tree cuts the plane into four axis-aligned rectangles, three species regions, with training accuracy 0.94. b: a fully grown tree with 21 leaves carves thin vertical slivers and small notches around individual points, training accuracy 1.00. c: a random forest of 300 trees has a staircase-like boundary that follows the class borders more finely, training accuracy 1.00. d: accuracy against maximum tree depth from 1 to 12; training accuracy (blue) climbs to 1.00, held-out accuracy (red) levels off near 0.95 from depth 4 on, and a dashed line marks the forest's held-out accuracy of 0.96 above every single tree." loading="lazy">
+<figcaption>Figure 2. Trees and a forest classifying 342 penguins by bill length and bill depth. (a) A depth-2 tree: four rectangles, already 94% right on the training data. (b) Grown until every leaf is pure, the tree reaches 100% training accuracy with 21 leaves, several of them thin slivers that exist only to capture one or two points. (c) A random forest of 300 bootstrapped trees (with two features, each split may consider only one, chosen at random): it also fits the training data perfectly, but its boundary is an average of many different staircases. (d) Accuracy against maximum depth, estimated by 5-fold cross-validation repeated 10 times. Training accuracy keeps rising to 1.00 while held-out accuracy stalls at about 0.95 (0.947 at depth 6, 0.946 fully grown); the forest reaches 0.958, better than any single tree.
+<span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
+</figure>
+
 ### Out-of-bag error
 
 A bootstrap sample misses each given example with probability $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. So every example is left out of about a third of the trees, and those trees can predict it as if it were validation data. Averaging these **out-of-bag** predictions over all examples gives an estimate of test error at no extra cost, without a separate validation set.

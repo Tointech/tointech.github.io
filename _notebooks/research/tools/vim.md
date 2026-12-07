@@ -126,6 +126,14 @@ What counts as a "word" for `w`, `b` and `e`? A run of letters, digits and under
 
 Any motion takes a **count**: `5j` moves down five lines, `3w` three words. With `:set relativenumber` (in the vimrc below), the left margin shows how far each line is from the cursor, so you can read the count off the screen.
 
+How much do motions save? Figure 2 counts it on a real file: the fewest keystrokes that put the cursor on a target word, with and without them.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vim-keystrokes.png" alt="Two panels. a: cumulative distributions of the keystrokes needed for 600 random trips from a cursor position to a word start up to 30 lines away in a 336-line Python training script. With motions, every trip takes 1 to 7 keys and the median is 4; with h j k l only, trips take from 2 to 141 keys and the median is 32. b: median keystrokes against the number of lines between cursor and target: with h j k l the median rises from 9 on the same line to about 48 at 26 to 30 lines; with motions it stays between 2 and 5." loading="lazy">
+<figcaption>Figure 2. Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. (a) With only <code>h j k l</code> the median trip takes 32 keys and one in ten takes more than 71. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7. (b) Arrow-key cost grows with distance, from 9 keys on the same line to about 48 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 8% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
+<span class="nb-credit">Data: train.py from Karpathy's nanoGPT (2022, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
+</figure>
+
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vim-motions" data-config='{}'></div>
 <figcaption>Try it: click the text (or Tab to it) and type Vim keys; the box only reads keys while it has focus. Move with w, b, e, 0 and $, then try 3w, dw, d2w, cw (type a word, then Esc), x, dd, u to undo, Ctrl-r to redo, and . to repeat the last change. The line below names each command as Vim reads it. The buttons send the same keys on a phone.</figcaption>

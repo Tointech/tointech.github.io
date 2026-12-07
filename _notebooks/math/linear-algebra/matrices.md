@@ -1,7 +1,7 @@
 ---
 title: Matrices
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
@@ -98,6 +98,14 @@ Check on the running example: column 1 of $$A$$, $$(2, 1)$$, times row 1 of $$B$
 
 ### Order matters, and the transpose reverses it
 $$AB \ne BA$$ in general, because "rotate, then stretch" is a different map from "stretch, then rotate". With the running example, $$AB = \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$$ but $$BA = \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}$$. Check one entry: $$(AB)_{11} = (\text{row 1 of } A)\cdot(\text{column 1 of } B) = 2\cdot 0 + (-1)\cdot 1 = -1$$. "Rotate, then apply $$A$$" is not "apply $$A$$, then rotate".
+
+Figure 1 applies these maps to a photograph. Place the photo in the unit square and send every point $$\mathbf{x}$$ of it to $$M\mathbf{x}$$. Each output pixel is computed by solving $$M\mathbf{x} = \mathbf{p}$$ for the point $$\mathbf{x}$$ it came from.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/matrices-photo-transforms.png" alt="Four panels on the same scale. a: a photograph of a pagoda filling the unit square, with an orange arrow along e₁ at the bottom and a blue arrow along e₂ on the left. b: the photo after A = [2 −1; 1 1], sheared into a parallelogram with corners at 0, (2, 1), (1, 2) and (−1, 1); the orange arrow now ends at (2, 1), the blue one at (−1, 1). c: the photo after AB, a parallelogram lying to the left of the origin with the pagoda upside down and tilted. d: the photo after BA, a different parallelogram standing up to the left of the origin, the pagoda on its side. Panels b to d note that the area is multiplied by 3; the dashed unit square marks where the photo started." loading="lazy">
+<figcaption>Figure 1. The running example's matrices applied to a photograph. (a) The photo fills the unit square; the arrows are e₁ (orange) and e₂ (blue). (b) A sends e₁ to its first column (2, 1) and e₂ to its second column (−1, 1), and the rest of the picture follows: straight lines stay straight, parallel lines stay parallel, and the area grows by det A = 3. (c, d) Composition in both orders. AB = [−1 −2; 1 −1] first rotates the photo by 90° and then applies A; BA = [−1 −1; 2 −1] applies A and then rotates. The two pictures differ, so AB ≠ BA, but both have area 3, because det(AB) = det(BA) = det A · det B = 3.
+<span class="nb-credit">Photo: Daniel Buechele, CC BY 2.0 (scikit-learn sample image china.jpg). Figure drawn for this notebook.</span></figcaption>
+</figure>
 
 Composition also explains the product rule $$\det(AB) = \det A \cdot \det B$$: scaling areas by $$\det B$$ and then by $$\det A$$ scales them by the product. Both $$AB$$ and $$BA$$ above have determinant $$3 \cdot 1 = 3$$: the order changes the map, not the area factor.
 

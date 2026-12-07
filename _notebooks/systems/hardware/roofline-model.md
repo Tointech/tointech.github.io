@@ -1,7 +1,7 @@
 ---
 title: Arithmetic Intensity and the Roofline Model
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]

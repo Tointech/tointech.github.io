@@ -1,7 +1,7 @@
 ---
 title: Vision-Language Models
 status: leaf
-updated: 2026-12-05
+updated: 2026-12-06
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
