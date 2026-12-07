@@ -1,0 +1,178 @@
+---
+title: Hồi quy tuyến tính
+status: leaf
+updated: 2026-12-06
+order: 1
+tags: [supervised, regression]
+---
+> **Vì sao quan trọng?** Hồi quy tuyến tính là bài "hello world" của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách giải thích xác suất gọn gàng (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất khi nhìn ở đây trước.
+
+**Cần biết trước:** [[Matrices]] · [[Partial Derivatives and Gradients]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Gradient Descent]] · [[Regularization]] · [[Neural Networks]]
+{: .nb-path}
+
+## Đường thẳng gần các điểm nhất {#the-line-closest-to-the-points}
+
+Hãy vẽ một đường thẳng đi "gần nhất có thể" qua một đám điểm. Độ gần được đo theo phương thẳng đứng: với mỗi điểm, khoảng chênh giữa giá trị $$y$$ thực tế và giá trị mà đường thẳng dự đoán gọi là **phần dư** (residual). Phương pháp bình phương tối thiểu (least squares) chọn đường thẳng có tổng bình phương các phần dư nhỏ nhất, tức là theo đúng nghĩa đen, tổng diện tích các hình vuông trong Hình 1 là nhỏ nhất.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="regression" data-config='{"points":[[0,1],[1,3],[2,2],[3,6]],"degree":1,"squares":true}'></div>
+<figcaption>Hình 1. Bình phương tối thiểu trên bốn điểm sẽ được tính tay ở phần dưới. Các nét đứt màu cam là phần dư, mỗi hình vuông xám có diện tích rᵢ²; đường thẳng khớp được ŷ = 0.9 + 1.4x làm tổng diện tích xám nhỏ nhất có thể (MSE 1.05). Thử xem: kéo một điểm và đường thẳng được khớp lại ngay lập tức; kéo điểm (2, 2) xuống thật xa và quan sát một điểm ngoại lai (outlier) làm nghiêng cả đường thẳng, vì hình vuông của nó lớn lên theo bình phương. Nhấp chuột để thêm điểm, nhấp đúp để xóa điểm, và tăng bậc để khớp một đa thức — đó vẫn là hồi quy tuyến tính, chỉ là trên các đặc trưng 1, x, x², …</figcaption>
+</figure>
+
+**Mô hình.** Với đặc trưng (feature) $$x \in \mathbb{R}^d$$ và tham số $$\theta$$,
+
+$$
+\hat{y} = h_\theta(x) = \theta_0 + \theta_1 x_1 + \dots + \theta_d x_d = \theta^\top x,
+$$
+
+trong đó ta thêm vào đầu một đặc trưng hằng $$x_0 = 1$$ để hệ số chặn (intercept) $$\theta_0$$ trở thành một phần của $$\theta$$. Xếp $$n$$ đầu vào thành các hàng của một [[Matrices|ma trận]] thiết kế (design matrix) $$X \in \mathbb{R}^{n \times (d+1)}$$ và các giá trị mục tiêu thành $$y \in \mathbb{R}^n$$; khi đó toàn bộ dự đoán là $$X\theta$$.
+
+"Tuyến tính" nghĩa là tuyến tính theo $$\theta$$, không phải theo $$x$$: ta được phép dùng các đặc trưng như $$x^2$$ hay $$\sin x$$. Các đường cong đa thức trong bài [[Overfitting and Generalization]] được khớp đúng theo cách này.
+
+**Loss.** Sai số bình phương trung bình (mean squared error, MSE):
+
+$$
+J(\theta) = \frac{1}{n} \lVert X\theta - y \rVert^2 = \frac{1}{n}\sum_{i=1}^n (\theta^\top x_i - y_i)^2.
+$$
+
+## Hệ phương trình chuẩn, từng bước một {#the-normal-equations-step-by-step}
+
+Ta cần tìm $$\theta$$ tại đó "cái bát" $$J$$ phẳng. Tạm bỏ hằng số $$\frac{1}{n}$$ (nó không làm dịch chuyển điểm cực tiểu) và khai triển bình phương độ dài:
+
+$$
+\lVert X\theta - y \rVert^2 = (X\theta - y)^\top (X\theta - y)
+$$
+
+$$
+= \theta^\top X^\top X \theta - \theta^\top X^\top y - y^\top X \theta + y^\top y
+$$
+
+$$
+= \theta^\top X^\top X \theta - 2\, y^\top X \theta + y^\top y.
+$$
+
+Bước cuối dùng nhận xét rằng $$y^\top X\theta$$ chỉ là một con số, nên nó bằng chính chuyển vị của nó là $$\theta^\top X^\top y$$. Giờ lấy [[Partial Derivatives and Gradients|gradient]] từng số hạng, dùng hai quy tắc trong [[Matrix Calculus]]: $$\nabla_\theta(\theta^\top A \theta) = 2A\theta$$ với $$A$$ đối xứng, và $$\nabla_\theta(b^\top \theta) = b$$. Với $$A = X^\top X$$ và $$b = X^\top y$$:
+
+$$
+\nabla_\theta \lVert X\theta - y \rVert^2 = 2 X^\top X \theta - 2 X^\top y = 2 X^\top (X\theta - y).
+$$
+
+Vậy $$\nabla_\theta J = \frac{2}{n} X^\top (X\theta - y)$$. Nói bằng lời, thành phần thứ $$j$$ là $$\frac{2}{n}\sum_i (\theta^\top x_i - y_i)\, x_{ij}$$: nó đo mức độ các sai số dự đoán "cùng chiều" với đặc trưng $$j$$. Cho gradient bằng 0, ta được **hệ phương trình chuẩn** (normal equations):
+
+$$
+X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.
+$$
+
+**Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất đúng khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, tức là khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$). Khi đó có vô số $$\theta$$ khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, và [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
+
+## Góc nhìn hình học: chiếu lên không gian cột {#the-geometric-view-projection-onto-the-column-space}
+
+Hãy nhìn bài toán trong $$\mathbb{R}^n$$, mỗi trục ứng với một mẫu huấn luyện. Vector mục tiêu $$y$$ là một điểm trong không gian đó. Các dự đoán $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ là tổ hợp của các cột $$x^{(j)}$$ của $$X$$, nên dù chọn $$\theta$$ nào thì $$X\theta$$ cũng nằm trong **không gian cột** (column space) của $$X$$: một không gian con phẳng có số chiều $$d + 1$$ nằm trong $$\mathbb{R}^n$$. Thường thì $$y$$ không nằm trong đó (vì dữ liệu có nhiễu), nên không có $$\theta$$ nào khớp hoàn toàn.
+
+Bình phương tối thiểu đi tìm điểm của không gian con có [[Euclidean Distance|khoảng cách Euclid]] nhỏ nhất tới $$y$$. Điểm gần nhất của một mặt phẳng chính là chân đường vuông góc (Hình 1). Vì vậy phần dư $$y - X\hat\theta$$ phải vuông góc với mọi cột:
+
+$$
+X^\top (y - X\hat\theta) = 0.
+$$
+
+Đây lại chính là hệ phương trình chuẩn, nhưng giờ có thêm ý nghĩa: **tại nghiệm tối ưu, phần dư trực giao với mọi đặc trưng**. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, ta có thể đi dọc theo đặc trưng đó để làm nó nhỏ đi. Từ đây có ba hệ quả:
+
+- Khi có hệ số chặn, một cột toàn số 1, nên $$\mathbf{1}^\top r = 0$$: tổng các phần dư bằng 0.
+- Ánh xạ $$y \mapsto \hat y = X(X^\top X)^{-1}X^\top y = Py$$ là một phép chiếu: $$P^2 = P$$ (chiếu hai lần cũng không thay đổi gì) và $$P^\top = P$$.
+- Định lý Pythagoras tách dữ liệu thành hai phần: $$\lVert y - \bar y \mathbf{1} \rVert^2 = \lVert \hat y - \bar y \mathbf{1} \rVert^2 + \lVert y - \hat y \rVert^2$$ (tổng bình phương toàn phần = phần được giải thích + tổng bình phương phần dư). Tỉ lệ được giải thích, $$R^2 = 1 - \text{RSS}/\text{TSS}$$, là con số quen thuộc để đo độ khớp.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Vector mục tiêu y được chiếu vuông góc lên mặt phẳng sinh bởi các cột của X; phần dư vuông góc với mặt phẳng">
+<path class="fm" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
+<path class="cm thin" d="M89.2,228.6 L386.8,228.6 L510.8,157 L213.2,157 Z"/>
+<text class="ts" x="400" y="222">không gian cột của X: mọi dự đoán Xθ</text>
+<line class="c3 thick" x1="150" y1="215" x2="234" y2="215"/>
+<polygon class="f3" points="243,215 234,219 234,211"/>
+<text class="ts" x="214" y="232">x⁽⁰⁾</text>
+<line class="c3 thick" x1="150" y1="215" x2="207.2" y2="182"/>
+<polygon class="f3" points="215,177.5 209.2,185.5 205.2,178.5"/>
+<text class="ts" x="186" y="176">x⁽¹⁾</text>
+<line class="c1 thick" x1="150" y1="215" x2="368.5" y2="46"/>
+<polygon class="f1" points="375.6,40.5 370.9,49.2 366,42.8"/>
+<text class="tb" x="382" y="44">y (mục tiêu)</text>
+<line class="c2 thick" x1="150" y1="215" x2="366.8" y2="172.4"/>
+<polygon class="f2" points="375.6,170.7 367.5,176.4 366,168.5"/>
+<text class="tb" x="384" y="182">ŷ = Xθ̂</text>
+<line class="c2 thick dash" x1="375.6" y1="170.7" x2="375.6" y2="40.5"/>
+<path class="ax" d="M361.6,173.4 L361.6,159.8 L375.6,157"/>
+<text class="t" x="383" y="110">r = y − ŷ</text>
+<text class="ts" x="383" y="126">⊥ mọi cột: Xᵀr = 0</text>
+<circle class="f1" cx="235.3" cy="198" r="3.5"/>
+<line class="cm dash" x1="235.3" y1="198" x2="375.6" y2="40.5"/>
+<text class="ts" x="196" y="104">Xθ với θ khác:</text>
+<text class="ts" x="196" y="118">xa y hơn</text>
+<circle class="f1" cx="150" cy="215" r="3"/>
+<text class="ts" x="132" y="214">0</text>
+</svg>
+<figcaption>Hình 2. Bình phương tối thiểu nhìn như một phép chiếu, vẽ cho n = 3 mẫu và hai cột. Mọi vector dự đoán Xθ đều nằm trong mặt phẳng tô bóng, sinh bởi các cột của X (màu xanh lá). Vector gần y nhất là hình chiếu vuông góc ŷ của nó (màu cam); phần dư (nét đứt) gặp mặt phẳng theo một góc vuông. Theo định lý Pythagoras, mọi Xθ khác (chấm xanh dương) đều ở xa hơn.</figcaption>
+</figure>
+
+## Tính tay với bốn điểm {#four-points-by-hand}
+
+Bốn điểm: $$(0, 1), (1, 3), (2, 2), (3, 6)$$.
+
+$$
+X = \begin{pmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \\ 1 & 3 \end{pmatrix}, \quad
+X^\top X = \begin{pmatrix} 4 & 6 \\ 6 & 14 \end{pmatrix}, \quad
+X^\top y = \begin{pmatrix} 12 \\ 25 \end{pmatrix}.
+$$
+
+Định thức là $$4 \cdot 14 - 6 \cdot 6 = 20$$, nên
+
+$$
+\hat\theta = \frac{1}{20}\begin{pmatrix} 14 & -6 \\ -6 & 4 \end{pmatrix}\begin{pmatrix} 12 \\ 25 \end{pmatrix} = \frac{1}{20}\begin{pmatrix} 18 \\ 28 \end{pmatrix} = \begin{pmatrix} 0.9 \\ 1.4 \end{pmatrix}.
+$$
+
+Đường thẳng khớp được là $$\hat{y} = 0.9 + 1.4x$$. Các dự đoán là $$0.9, 2.3, 3.7, 5.1$$; các phần dư $$y - \hat{y} = 0.1, 0.7, -1.7, 0.9$$ (tổng bằng 0, điều luôn đúng khi có hệ số chặn). Tổng bình phương là $$0.01 + 0.49 + 2.89 + 0.81 = 4.2$$, nên MSE bằng $$1.05$$.
+
+**Kiểm tra lại hình học.** Vector phần dư $$r = (0.1, 0.7, -1.7, 0.9)$$ phải trực giao với cả hai cột của $$X$$. Với cột toàn số 1: $$0.1 + 0.7 - 1.7 + 0.9 = 0$$. Với cột $$x$$: $$0 \cdot 0.1 + 1 \cdot 0.7 + 2 \cdot (-1.7) + 3 \cdot 0.9 = 0.7 - 3.4 + 2.7 = 0$$. Cả hai đều bằng 0, đúng như đã nói.
+
+**Đường thẳng giải thích được bao nhiêu?** Với $$\bar y = 3$$, tổng bình phương toàn phần là $$(1-3)^2 + (3-3)^2 + (2-3)^2 + (6-3)^2 = 14$$. Các giá trị khớp trừ đi trung bình là $$(-2.1, -0.7, 0.7, 2.1)$$, tổng bình phương bằng $$9.8$$. Quả thật $$14 = 9.8 + 4.2$$ (Pythagoras), và $$R^2 = 1 - 4.2/14 = 0.7$$: đường thẳng giải thích được 70% sự biến thiên của $$y$$.
+
+Công thức nhanh khi chỉ có một đặc trưng: hệ số góc $$= \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{7}{5} = 1.4$$ và hệ số chặn $$= \bar{y} - 1.4\bar{x} = 3 - 2.1 = 0.9$$.
+
+## Vì sao lại là bình phương? Nhiễu Gauss {#why-squares-gaussian-noise}
+
+Giả sử mỗi giá trị mục tiêu bằng đường thẳng cộng thêm nhiễu Gauss, $$y_i = \theta^\top x_i + \varepsilon_i$$ với các $$\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$$ độc lập ([[Gaussian Distribution]]). Khi đó mật độ của một giá trị mục tiêu là
+
+$$
+p(y_i \mid x_i, \theta) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\Big(-\frac{(y_i - \theta^\top x_i)^2}{2\sigma^2}\Big).
+$$
+
+Các mẫu độc lập với nhau, nên hàm hợp lý (likelihood) là tích của các mật độ này, và lấy log sẽ biến tích thành tổng:
+
+$$
+\log p(y \mid X, \theta) = -\frac{1}{2\sigma^2} \sum_{i=1}^n (y_i - \theta^\top x_i)^2 - \frac{n}{2}\log(2\pi\sigma^2).
+$$
+
+Chỉ số hạng đầu phụ thuộc vào $$\theta$$, và nó bằng âm của một hằng số dương nhân với tổng bình phương. Vì vậy [[Maximum Likelihood Estimation|ước lượng hợp lý cực đại]] cho $$\theta$$ chính xác là bình phương tối thiểu, bất kể $$\sigma$$ bằng bao nhiêu. Nếu cực đại hóa theo cả $$\sigma^2$$, ta được $$\hat\sigma^2 = \frac{1}{n}\sum_i r_i^2$$, tức MSE trên tập huấn luyện. Mặt trái của điều này: loss bình phương là lựa chọn đúng khi nhiễu gần với phân phối Gauss, và là lựa chọn kém khi nhiễu có đuôi dày (heavy tails). Các điểm ngoại lai kéo đường thẳng rất mạnh vì sai số của chúng bị bình phương lên (thử kéo một điểm ra thật xa trong Hình 1); các loss bền vững (robust) trong bài [[Loss Functions]] hạn chế lực kéo này.
+
+Hình 3 chạy toàn bộ quy trình trên số liệu đo thực tế.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/linear-regression-penguins.png" alt="Ba ô hình. a: khối lượng cơ thể theo chiều dài vây của 342 con chim cánh cụt, cùng đường thẳng bình phương tối thiểu và các phần dư thẳng đứng màu cam. b: biểu đồ tần suất của các phần dư, phía trên là đường cong Gauss có độ lệch chuẩn 0.39 kg. c: các đường đồng mức hình tròn của loss bình phương theo hệ số chặn và hệ số góc, với đường đi của gradient descent gồm các chấm màu cam chạy thẳng tới điểm cực tiểu tìm được bằng hệ phương trình chuẩn." loading="lazy">
+<figcaption>Hình 3. Bình phương tối thiểu trên 342 con chim cánh cụt Palmer: dự đoán khối lượng cơ thể từ chiều dài vây. (a) Đường thẳng khớp được; mỗi kilogam khối lượng cơ thể đi kèm khoảng 20 mm chiều dài vây. (b) Các phần dư có dạng gần hình chuông và tập trung quanh 0, đúng mô hình nhiễu khiến loss bình phương là lựa chọn hợp lý cực đại. (c) Loss J(θ) theo hệ số chặn và hệ số góc. Khi đặc trưng được chuẩn hóa, cái bát có dạng tròn nên gradient descent đi thẳng tới điểm cực tiểu của nghiệm dạng đóng; nếu để nguyên đơn vị milimét, nó sẽ là một thung lũng dài và hẹp.
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Nghiệm dạng đóng hay gradient descent? {#closed-form-or-gradient-descent}
+
+Tạo ma trận $$X^\top X$$ tốn khoảng $$n d^2$$ phép tính, và giải hệ $$d \times d$$ tốn khoảng $$d^3$$. Việc này diễn ra tức thì khi $$d$$ cỡ vài trăm, nhưng không còn như vậy với một triệu đặc trưng, hoặc khi dữ liệu không vừa bộ nhớ. Một bước [[Gradient Descent]] chỉ tốn khoảng $$nd$$ (hai phép nhân ma trận với vector), còn một bước trên [[Stochastic Gradient Descent|mini-batch]] thì rẻ hơn nhiều; vì $$J$$ lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ "thuôn dài" của cái bát, vốn do các trị riêng của $$X^\top X$$ quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.
+
+Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu dựa trên phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. Hồi quy [[Regularization|Ridge]] cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào loss, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
+
+## Viên gạch cho những mô hình lớn hơn {#a-building-block-for-bigger-models}
+
+Hồi quy tuyến tính liên tục xuất hiện trở lại bên trong các mô hình lớn hơn. [[Neural Networks|Mạng nơ-ron]] kết thúc bằng một lớp tuyến tính, nên một mạng nơ-ron chính là hồi quy tuyến tính trên các đặc trưng được học ra. [[Principal Component Analysis]] cũng cực tiểu hóa sai số bình phương, nhưng đo theo phương vuông góc với một không gian con thay vì theo phương thẳng đứng. Còn [[Logistic Regression]] giữ nguyên điểm số tuyến tính nhưng thay mô hình nhiễu, từ Gauss sang Bernoulli.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [CS229 main lecture notes](https://cs229.stanford.edu/): Phần I, hồi quy tuyến tính (LMS, hệ phương trình chuẩn, cách giải thích theo xác suất).
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 3 "Linear Regression".
+- [Mathematics for Machine Learning](https://mml-book.github.io/), chương 9 "Linear Regression" (MLE, MAP và góc nhìn Bayes, kèm hình ảnh phép chiếu).
+- [Dive into Deep Learning](https://d2l.ai/): chương "Linear Neural Networks for Regression", để xem cách cài đặt bằng SGD theo mini-batch.

@@ -7,15 +7,16 @@
     htmlEl = H.htmlEl,
     text = H.text,
     clear = H.clear;
+  var tr = H.T;
 
   // ---------- shared helpers ----------
   // A labelled drop-down. options: [[value, label], ...]
   function select(box, label, options, value, onchange) {
     var wrap = htmlEl("label", { class: "nbw-ctl" }, box);
-    htmlEl("span", { class: "nbw-label" }, wrap, label);
+    htmlEl("span", { class: "nbw-label" }, wrap, tr(label));
     var s = htmlEl("select", { class: "nbw-text", style: "margin-bottom:0" }, wrap);
     options.forEach(function (o) {
-      var op = htmlEl("option", { value: o[0] }, s, o[1]);
+      var op = htmlEl("option", { value: o[0] }, s, tr(o[1]));
       if (o[0] === value) op.selected = true;
     });
     s.addEventListener("change", function () {
@@ -207,17 +208,17 @@
   function formatSummary(f) {
     return (
       f.name +
-      ": max " +
+      tr(": max ") +
       fmtS(f.max, 5) +
-      ", smallest normal 2" +
+      tr(", smallest normal 2") +
       sup(1 - f.bias) +
       " ≈ " +
       fmtS(f.minNormal) +
-      ", smallest subnormal 2" +
+      tr(", smallest subnormal 2") +
       sup(1 - f.bias - f.m) +
       " ≈ " +
       fmtS(f.minSub) +
-      ", machine ε = 2" +
+      tr(", machine ε = 2") +
       sup(-f.m) +
       " ≈ " +
       fmtS(f.eps)
@@ -231,8 +232,8 @@
     var bits, stored, edited = false, info = {};
     var box = H.controls(root);
     var wrapIn = htmlEl("label", { class: "nbw-ctl" }, box);
-    htmlEl("span", { class: "nbw-label" }, wrapIn, "type a number (e.g. 0.1, -6.25, 1e-8, 70000, inf, nan)");
-    var input = htmlEl("input", { type: "text", class: "nbw-text", style: "margin-bottom:0", spellcheck: "false", "aria-label": "number to encode" }, wrapIn);
+    htmlEl("span", { class: "nbw-label" }, wrapIn, tr("type a number (e.g. 0.1, -6.25, 1e-8, 70000, inf, nan)"));
+    var input = htmlEl("input", { type: "text", class: "nbw-text", style: "margin-bottom:0", spellcheck: "false", "aria-label": tr("number to encode") }, wrapIn);
     input.value = toBox(typed);
     select(box, "format", FMT_OPTIONS, f.key, function (k) {
       f = FMT[k];
@@ -259,7 +260,7 @@
     input.addEventListener("input", function () {
       var v = parseNum(input.value);
       if (v === null) {
-        out.textContent = "Cannot read “" + input.value + "” as a number.";
+        out.textContent = tr("Cannot read “") + input.value + tr("” as a number.");
         return;
       }
       typed = v;
@@ -305,8 +306,8 @@
         ch = 26;
       var groups = [
         { from: 0, len: 1, cls: "f2", name: "sign" },
-        { from: 1, len: f.e, cls: "f3", name: "exponent (" + f.e + ")" },
-        { from: 1 + f.e, len: f.m, cls: "f1", name: (f.m * cw < 90 ? "mant. (" : "mantissa (") + f.m + ")" },
+        { from: 1, len: f.e, cls: "f3", name: tr("exponent (") + f.e + ")" },
+        { from: 1 + f.e, len: f.m, cls: "f1", name: (f.m * cw < 90 ? tr("mant. (") : tr("mantissa (")) + f.m + ")" },
       ];
       groups.forEach(function (g) {
         text(svg, x0 + (g.from + g.len / 2) * cw, y0 - 8, g.len === 1 && cw < 30 ? "s" : g.name, "ts tc");
@@ -332,19 +333,19 @@
       if (mbin.length > 12) mbin = mbin.slice(0, 12) + "…";
       var y = y0 + ch + 44,
         lines = [];
-      lines.push("sign s = " + r.s + " → " + (r.s ? "negative" : "positive"));
+      lines.push(tr("sign s = ") + r.s + " → " + (r.s ? tr("negative") : tr("positive")));
       var special = r.E === Emask && (!f.fn || r.F === Fn - 1);
       var scale, lead;
       if (special) {
-        lines.push("exponent E = " + ebin + "₂ = all ones → special value");
-        lines.push(f.fn ? "E4M3 uses only S.1111.111 for nan and has no inf" : "mantissa " + (r.F === 0 ? "= 0 → ±inf" : "≠ 0 → nan (not a number)"));
+        lines.push(tr("exponent E = ") + ebin + tr("₂ = all ones → special value"));
+        lines.push(f.fn ? tr("E4M3 uses only S.1111.111 for nan and has no inf") : "mantissa " + (r.F === 0 ? "= 0 → ±inf" : tr("≠ 0 → nan (not a number)")));
       } else if (r.E === 0) {
-        lines.push("exponent E = " + ebin + "₂ = 0 → zero or subnormal: scale 2^(1 − " + f.bias + ") = 2" + sup(1 - f.bias) + ", no hidden 1");
+        lines.push(tr("exponent E = ") + ebin + tr("₂ = 0 → zero or subnormal: scale 2^(1 − ") + f.bias + ") = 2" + sup(1 - f.bias) + tr(", no hidden 1"));
         lead = r.F / Fn;
         lines.push("mantissa f = " + mbin + "₂ → 0 + f / 2" + sup(f.m) + " = " + fmtV(lead));
         scale = 1 - f.bias;
       } else {
-        lines.push("exponent E = " + ebin + "₂ = " + r.E + " → 2^(" + r.E + " − " + f.bias + ") = 2" + sup(r.E - f.bias));
+        lines.push(tr("exponent E = ") + ebin + "₂ = " + r.E + " → 2^(" + r.E + " − " + f.bias + ") = 2" + sup(r.E - f.bias));
         lead = 1 + r.F / Fn;
         lines.push("mantissa f = " + mbin + "₂ → 1 + f / 2" + sup(f.m) + " = " + fmtV(lead));
         scale = r.E - f.bias;
@@ -353,25 +354,25 @@
         text(svg, 14, y, L, "t");
         y += 20;
       });
-      var valStr = special ? fmtV(stored) + (stored !== stored ? " (not a number)" : "") : (r.s ? "−" : "") + fmtV(lead) + " × 2" + sup(scale) + " = " + fmtV(stored);
-      text(svg, 14, y + 4, "value = " + valStr, "tb");
+      var valStr = special ? fmtV(stored) + (stored !== stored ? tr(" (not a number)") : "") : (r.s ? "−" : "") + fmtV(lead) + " × 2" + sup(scale) + " = " + fmtV(stored);
+      text(svg, 14, y + 4, tr("value = ") + valStr, "tb");
       // readout
       var msg;
-      if (edited) msg = "Bits edited directly: the stored value is " + fmtV(stored) + ". ";
-      else if (typed !== typed) msg = "nan (not a number) is stored with the exponent all ones and a nonzero mantissa. ";
-      else if (info.overflow) msg = fmtV(typed) + " is beyond the largest " + f.name + " (" + fmtS(f.max, 5) + "): it overflows to " + fmtV(stored) + (f.fn ? " (E4M3 has no inf; saturating converters clamp to ±448 instead)" : "") + ". ";
-      else if (info.underflow) msg = fmtV(typed) + " is below half the smallest subnormal (" + fmtS(f.minSub) + "): it underflows to 0. ";
+      if (edited) msg = tr("Bits edited directly: the stored value is ") + fmtV(stored) + ". ";
+      else if (typed !== typed) msg = tr("nan (not a number) is stored with the exponent all ones and a nonzero mantissa. ");
+      else if (info.overflow) msg = fmtV(typed) + tr(" is beyond the largest ") + f.name + " (" + fmtS(f.max, 5) + tr("): it overflows to ") + fmtV(stored) + (f.fn ? tr(" (E4M3 has no inf; saturating converters clamp to ±448 instead)") : "") + ". ";
+      else if (info.underflow) msg = fmtV(typed) + tr(" is below half the smallest subnormal (") + fmtS(f.minSub) + tr("): it underflows to 0. ");
       else {
         var err = stored - typed,
           rel = typed !== 0 ? Math.abs(err / typed) : 0;
         msg =
-          "typed " +
+          tr("typed ") +
           fmtV(typed) +
-          " → stored " +
+          tr(" → stored ") +
           fmtV(stored) +
-          " · rounding error " +
-          (err === 0 ? "0 (exactly representable)" : fmtS(err) + " (relative " + fmtS(rel, 2) + (Math.abs(stored) >= f.minNormal ? ", at most ε/2 = " + fmtS(f.eps / 2, 2) : ", subnormal: fewer significant bits") + ")") +
-          " · gap to the next float: " +
+          tr(" · rounding error ") +
+          (err === 0 ? tr("0 (exactly representable)") : fmtS(err) + tr(" (relative ") + fmtS(rel, 2) + (Math.abs(stored) >= f.minNormal ? tr(", at most ε/2 = ") + fmtS(f.eps / 2, 2) : tr(", subnormal: fewer significant bits")) + ")") +
+          tr(" · gap to the next float: ") +
           fmtS(ulpAt(Math.abs(stored), f)) +
           ". ";
       }
@@ -515,7 +516,7 @@
           text(svg, (xs + x1) / 2, y + 4, "> max: overflow", "ts tc");
         }
         if (top < lo) {
-          notes.push(f.name + " cannot reach this magnitude (max " + fmtS(f.max, 5) + ")");
+          notes.push(f.name + tr(" cannot reach this magnitude (max ") + fmtS(f.max, 5) + ")");
           return;
         }
         var a = upFrom(lo, f),
@@ -525,7 +526,7 @@
         var cls = r ? "c2" : "c1";
         if (count > 200) {
           svgEl("rect", { x: X(a), y: y - 10, width: Math.max(1, X(b) - X(a)), height: 20, class: r ? "f2" : "f1", "fill-opacity": 0.35 }, svg);
-          text(svg, (X(a) + X(b)) / 2, y + 26, H.fmtNum(count) + " values here: too dense to draw one by one", "ts tc");
+          text(svg, (X(a) + X(b)) / 2, y + 26, H.fmtNum(count) + tr(" values here: too dense to draw one by one"), "ts tc");
         } else {
           var v = a,
             guard = 0;
@@ -533,14 +534,14 @@
             svgEl("line", { class: cls + (count > 60 ? " thin" : ""), x1: X(v), y1: y - 10, x2: X(v), y2: y + 10 }, svg);
             v += ulpAt(v, f);
           }
-          text(svg, x1, y + 26, count + " values", "ts", { "text-anchor": "end" });
+          text(svg, x1, y + 26, count + tr(" values"), "ts", { "text-anchor": "end" });
         }
         var g = ulpAt(Math.min(M, f.max), f);
         notes.push(
           f.name +
-            " gap " +
+            tr(" gap ") +
             fmtS(g) +
-            (M < f.minNormal ? " (subnormal: the gap stops shrinking, relative precision drops)" : " (gap / value ≈ 2" + sup(-f.m) + "…2" + sup(-f.m - 1) + ")")
+            (M < f.minNormal ? tr(" (subnormal: the gap stops shrinking, relative precision drops)") : tr(" (gap / value ≈ 2") + sup(-f.m) + "…2" + sup(-f.m - 1) + ")")
         );
       });
       svgEl("line", { class: "ax", x1: x0, y1: yAx, x2: x1, y2: yAx }, svg);
@@ -549,13 +550,13 @@
         text(svg, X(v), yAx + 18, fmtS(v, 5), "ts", { "text-anchor": ["start", "middle", "end"][i] });
       });
       svgEl("line", { class: "c3 thick", x1: X(M), y1: 104, x2: X(M), y2: yAx }, svg);
-      text(svg, Wd / 2, yAx + 36, "window: " + fmtS(M, 4) + " ± " + fmtS(Wn, 3), "ts tc");
+      text(svg, Wd / 2, yAx + 36, tr("window: ") + fmtS(M, 4) + " ± " + fmtS(Wn, 3), "ts tc");
       out.textContent =
-        "Near " +
+        tr("Near ") +
         fmtS(M, 4) +
         ": " +
         notes.join(" · ") +
-        ". Each power of two (dashed) starts a new block with the same number of values, so the absolute gap doubles there while the relative gap stays about the same; slide across one to see it.";
+        tr(". Each power of two (dashed) starts a new block with the same number of values, so the absolute gap doubles there while the relative gap stays about the same; slide across one to see it.");
     }
     setRange();
     draw();
@@ -616,7 +617,7 @@
       var bands = [
         { a: L0, b: lz, cls: "f2", op: 0.12, name: "→ 0" },
         { a: lz, b: ln, cls: "f1", op: 0.08, name: "subnormal" },
-        { a: ln, b: lo, cls: "f1", op: 0.16, name: "normal " + f.name },
+        { a: ln, b: lo, cls: "f1", op: 0.16, name: tr("normal ") + f.name },
         { a: lo, b: L1, cls: "f2", op: 0.12, name: "→ inf" },
       ];
       bands.forEach(function (bd) {
@@ -659,20 +660,20 @@
       out.textContent =
         "S = 2" +
         sup(k) +
-        " shifts every bar " +
+        tr(" shifts every bar ") +
         k +
-        " powers of two to the right · " +
+        tr(" powers of two to the right · ") +
         f.name +
         ": " +
         H.pct(under / N) +
-        " underflow to zero, " +
+        tr(" underflow to zero, ") +
         H.pct(sub / N) +
-        " land in the subnormal range (fewer significant bits), " +
+        tr(" land in the subnormal range (fewer significant bits), ") +
         H.pct(over / N) +
-        " overflow to inf" +
-        (over > 0 ? " (any overflow makes the step’s gradients inf/nan: dynamic loss scaling skips the step and halves S)" : "") +
-        (useBf16 ? " · bf16 has fp32’s exponent range, so nothing here is lost at any scale: no loss scaling needed" : "") +
-        ". Gradients are unscaled (÷ S) in fp32 before the update.";
+        tr(" overflow to inf") +
+        (over > 0 ? tr(" (any overflow makes the step’s gradients inf/nan: dynamic loss scaling skips the step and halves S)") : "") +
+        (useBf16 ? tr(" · bf16 has fp32’s exponent range, so nothing here is lost at any scale: no loss scaling needed") : "") +
+        tr(". Gradients are unscaled (÷ S) in fp32 before the update.");
     }
     draw();
   });
@@ -786,7 +787,7 @@
       var op = OPS[ok];
       kk = Math.max(op.kmin, Math.min(op.kmax, kk));
       H.slider(sizeBox, {
-        label: "size: " + op.unit + " =",
+        label: tr("size: ") + tr(op.unit) + " =",
         min: op.kmin,
         max: op.kmax,
         step: 1,
@@ -859,9 +860,9 @@
       svgEl("path", { d: roof(g, g.peak), class: "c1 thick" }, svg);
       var ridge = g.peak / g.bw;
       svgEl("line", { class: "cm dash", x1: X(ridge), y1: Y(g.peak / 1e12), x2: X(ridge), y2: y1 }, svg);
-      text(svg, X(ridge) + 4, y1 - 6, "ridge " + Math.round(ridge), "ts");
+      text(svg, X(ridge) + 4, y1 - 6, tr("ridge ") + Math.round(ridge), "ts");
       text(svg, X(ridge) - 6, Y(g.peak / 1e12) - 8, g.name + " ≈ " + Math.round(g.peak / 1e12) + " (bf16)", "ts", { "text-anchor": "end" });
-      text(svg, x1 - 2, Y(g.fp32 / 1e12) + 14, "FP32 cores ≈ " + g.fp32 / 1e12, "ts", { "text-anchor": "end" });
+      text(svg, x1 - 2, Y(g.fp32 / 1e12) + 14, tr("FP32 cores ≈ ") + g.fp32 / 1e12, "ts", { "text-anchor": "end" });
       // the operation
       var op = OPS[ok],
         n = Math.pow(2, kk),
@@ -879,38 +880,38 @@
       var memBound = tM > tC;
       out.textContent =
         g.name +
-        " (approx.: " +
+        tr(" (approx.: ") +
         Math.round(g.peak / 1e12) +
-        " TFLOP/s dense bf16, " +
+        tr(" TFLOP/s dense bf16, ") +
         g.bw / 1e12 +
         " TB/s " +
         g.mem +
-        "; ridge π/β ≈ " +
+        tr("; ridge π/β ≈ ") +
         Math.round(ridge) +
-        " FLOPs/byte) · " +
-        op.name +
-        " with " +
-        op.unit +
+        tr(" FLOPs/byte) · ") +
+        tr(op.name) +
+        tr(" with ") +
+        tr(op.unit) +
         " = " +
         commas(n) +
         ": " +
         fmtS(q.F) +
-        " FLOPs, " +
+        tr(" FLOPs, ") +
         fmtB(q.B) +
-        " moved (" +
-        q.note +
+        tr(" moved (") +
+        tr(q.note) +
         "), I ≈ " +
         fmtS(I) +
         " · " +
-        (memBound ? "memory-bound" : "compute-bound") +
-        ": attainable min(π, β·I) ≈ " +
+        (memBound ? tr("memory-bound") : tr("compute-bound")) +
+        tr(": attainable min(π, β·I) ≈ ") +
         fmtS(att / 1e12) +
-        " TFLOP/s (" +
+        tr(" TFLOP/s (") +
         H.pct(att / g.peak) +
-        " of peak) · time ≈ max(F/π, B/β) = " +
+        tr(" of peak) · time ≈ max(F/π, B/β) = ") +
         fmtT(T) +
-        (T < 1e-5 ? " (at this size the few µs of kernel-launch overhead dominate, which the roofline ignores)" : "") +
-        ". Real kernels reach roughly 50–80% of the roof. Dashed: the FP32 roof without Tensor Cores; thin grey: the other GPUs.";
+        (T < 1e-5 ? tr(" (at this size the few µs of kernel-launch overhead dominate, which the roofline ignores)") : "") +
+        tr(". Real kernels reach roughly 50–80% of the roof. Dashed: the FP32 roof without Tensor Cores; thin grey: the other GPUs.");
     }
     draw();
   });
@@ -943,7 +944,7 @@
       step: 0.01,
       value: Math.max(8, Math.min(12, lp)),
       fmt: function (v) {
-        return pfmt(Math.pow(10, v - 9)) + "B params";
+        return pfmt(Math.pow(10, v - 9)) + tr("B params");
       },
       oninput: function (v) {
         lp = v;
@@ -999,40 +1000,40 @@
         formula,
         comm;
       if (strat === "ddp") {
-        formula = "weights 2N + grads 2N + optimizer 12N (every GPU holds everything)";
-        comm = "one all-reduce of the 2N bytes of bf16 gradients per step";
+        formula = tr("weights 2N + grads 2N + optimizer 12N (every GPU holds everything)");
+        comm = tr("one all-reduce of the 2N bytes of bf16 gradients per step");
       } else if (strat === "zero1") {
         o = Op / p;
         formula = "2N + 2N + 12N/p";
-        comm = "same traffic as DDP (reduce-scatter + all-gather = all-reduce)";
+        comm = tr("same traffic as DDP (reduce-scatter + all-gather = all-reduce)");
       } else if (strat === "zero2") {
         g = Gr / p;
         o = Op / p;
         formula = "2N + 2N/p + 12N/p";
-        comm = "same traffic as DDP";
+        comm = tr("same traffic as DDP");
       } else if (strat === "zero3") {
         w = Wt / p;
         g = Gr / p;
         o = Op / p;
         formula = "(2N + 2N + 12N)/p";
-        comm = "plus an all-gather of the weights in forward and backward: about 1.5× DDP traffic";
+        comm = tr("plus an all-gather of the weights in forward and backward: about 1.5× DDP traffic");
       } else if (strat === "tp") {
         w = Wt / p;
         g = Gr / p;
         o = Op / p;
         a = ckpt ? 2 * seq * d * L + (layer * (10 + 24 / p)) / 34 : (layer * L * (10 + 24 / p)) / 34;
-        formula = "(2N + 2N + 12N)/p; activations ≈ s·d·L·(10 + 24/p) bytes (Megatron, no sequence parallelism)";
-        comm = "all-reduces of activations inside every layer, so it needs NVLink and usually stays within one 8-GPU node" + (p > 8 ? " (here it would cross nodes: slow)" : "");
+        formula = tr("(2N + 2N + 12N)/p; activations ≈ s·d·L·(10 + 24/p) bytes (Megatron, no sequence parallelism)");
+        comm = tr("all-reduces of activations inside every layer, so it needs NVLink and usually stays within one 8-GPU node") + (p > 8 ? tr(" (here it would cross nodes: slow)") : "");
       } else {
         w = Wt / p;
         g = Gr / p;
         o = Op / p;
-        formula = "(2N + 2N + 12N)/p; with the 1F1B schedule the first stage keeps p micro-batches of L/p layers, so activations ≈ one full micro-batch";
-        comm = "only activations pass between neighbouring stages, but GPUs idle in the pipeline bubble (p − 1)/(m + p − 1) for m micro-batches" + (p > L ? " (more stages than the " + L + " layers: not possible)" : "");
+        formula = tr("(2N + 2N + 12N)/p; with the 1F1B schedule the first stage keeps p micro-batches of L/p layers, so activations ≈ one full micro-batch");
+        comm = tr("only activations pass between neighbouring stages, but GPUs idle in the pipeline bubble (p − 1)/(m + p − 1) for m micro-batches") + (p > L ? tr(" (more stages than the ") + L + tr(" layers: not possible)") : "");
       }
       var rows = [
         { name: "one GPU, no split", v: [Wt, Gr, Op, act] },
-        { name: "per GPU, " + p + " GPU" + (p > 1 ? "s" : ""), v: [w, g, o, a] },
+        { name: tr("per GPU, ") + p + (p > 1 ? tr(" GPUs") : " GPU"), v: [w, g, o, a] },
       ];
       var tot = rows.map(function (r) {
         return r.v[0] + r.v[1] + r.v[2] + r.v[3];
@@ -1066,31 +1067,31 @@
       parts.forEach(function (pt) {
         svgEl("rect", { x: lx, y: 170, width: 12, height: 12, class: pt.cls, "fill-opacity": pt.op }, svg);
         text(svg, lx + 16, 180, pt.name, "ts");
-        lx += 30 + pt.name.length * 6.5;
+        lx += 30 + tr(pt.name).length * 6.5;
       });
       out.textContent =
         "N = " +
         pfmt(N / 1e9) +
-        "B parameters, mixed-precision Adam: 16 bytes per parameter (bf16 weights and grads, fp32 master copy + m + v = 12N). Per GPU: " +
+        tr("B parameters, mixed-precision Adam: 16 bytes per parameter (bf16 weights and grads, fp32 master copy + m + v = 12N). Per GPU: ") +
         formula +
-        " → weights " +
+        tr(" → weights ") +
         fmtB(w) +
-        ", grads " +
+        tr(", grads ") +
         fmtB(g) +
-        ", optimizer " +
+        tr(", optimizer ") +
         fmtB(o) +
-        ", activations " +
+        tr(", activations ") +
         fmtB(a) +
         " = " +
         fmtB(tot[1]) +
-        (tot[1] <= GPU ? " (fits in 80 GB)" : " (does not fit in 80 GB)") +
-        ". Activations: one micro-batch of 4096 tokens, ≈ 34·s·d bytes per layer" +
-        (ckpt ? " for one layer plus 2·s·d per stored layer input" : "") +
-        ", assuming L ≈ " +
+        (tot[1] <= GPU ? tr(" (fits in 80 GB)") : tr(" (does not fit in 80 GB)")) +
+        tr(". Activations: one micro-batch of 4096 tokens, ≈ 34·s·d bytes per layer") +
+        (ckpt ? tr(" for one layer plus 2·s·d per stored layer input") : "") +
+        tr(", assuming L ≈ ") +
         L +
-        " layers of width d ≈ " +
+        tr(" layers of width d ≈ ") +
         commas(d) +
-        " (approximate). Communication: " +
+        tr(" (approximate). Communication: ") +
         comm +
         ".";
     }
@@ -1113,7 +1114,7 @@
       step: 1,
       value: kb,
       fmt: function (v) {
-        return Math.pow(2, v) + " rows";
+        return Math.pow(2, v) + tr(" rows");
       },
       oninput: function (v) {
         kb = v;
@@ -1160,7 +1161,7 @@
       var cur = t - 1,
         ci = cur >= 0 ? Math.floor(cur / nb) : -1,
         cj = cur >= 0 ? cur % nb : -1;
-      text(svg, gx + G / 2, 14, "keys / values: " + nb + " blocks of " + B, "ts tc");
+      text(svg, gx + G / 2, 14, tr("keys / values: ") + nb + tr(" blocks of ") + B, "ts tc");
       text(svg, 8, gy - 8, "Q", "tb");
       // K/V strip on top, Q strip on the left
       for (var j = 0; j < nb; j++) svgEl("rect", { x: gx + j * cs, y: 22, width: cs, height: 14, class: j === cj ? "f1" : "fm", "fill-opacity": j === cj ? 0.8 : 1 }, svg);
@@ -1181,11 +1182,11 @@
           svgEl("line", { class: "grid", x1: gx, y1: gy + k * cs, x2: gx + G, y2: gy + k * cs }, svg);
         }
       svgEl("rect", { x: gx, y: gy, width: G, height: G, class: "ax" }, svg);
-      text(svg, gx + G / 2, gy + G + 18, "N × N scores, N = " + commas(N) + " (never stored in HBM)", "ts tc");
+      text(svg, gx + G / 2, gy + G + 18, tr("N × N scores, N = ") + commas(N) + tr(" (never stored in HBM)"), "ts tc");
       // SRAM panel
       var need = 3 * B * d * 2 + B * B * 4 + B * d * 4;
       text(svg, px, 22, "on-chip SRAM (one SM)", "tb", { "font-size": 12 });
-      var lines = ["Q block " + (ci >= 0 ? ci + 1 : "–") + ": " + B + " × " + d + " (bf16)", "K, V block " + (cj >= 0 ? cj + 1 : "–") + ": 2 × " + B + " × " + d, "score tile " + B + " × " + B + " (fp32)", "O accumulator + m, ℓ per row"];
+      var lines = [tr("Q block ") + (ci >= 0 ? ci + 1 : "–") + ": " + B + " × " + d + " (bf16)", tr("K, V block ") + (cj >= 0 ? cj + 1 : "–") + ": 2 × " + B + " × " + d, tr("score tile ") + B + " × " + B + " (fp32)", "O accumulator + m, ℓ per row"];
       lines.forEach(function (L, r) {
         text(svg, px, 42 + r * 16, L, "ts");
       });
@@ -1193,7 +1194,7 @@
         frac = need / SRAM;
       svgEl("rect", { x: px, y: 104, width: bw, height: 12, class: "fm" }, svg);
       svgEl("rect", { x: px, y: 104, width: bw * Math.min(1, frac), height: 12, class: frac > 1 ? "f2" : "f3", "fill-opacity": 0.7 }, svg);
-      text(svg, px, 132, fmtB(need) + " of ~192 KB" + (frac > 1 ? ": too big, spills" : ""), "ts");
+      text(svg, px, 132, fmtB(need) + tr(" of ~192 KB") + (frac > 1 ? tr(": too big, spills") : ""), "ts");
       // HBM traffic
       var naive = 8 * N * d + 8 * N * N,
         tiledTot = 4 * N * d + (4 * N * N * d) / B;
@@ -1201,30 +1202,30 @@
         tiledNow = started * 2 * B * d + rowsDone * 2 * B * d + t * 4 * B * d;
       var mx = Math.max(naive, tiledTot);
       text(svg, px, 164, "HBM traffic (one head)", "tb", { "font-size": 12 });
-      text(svg, px, 184, "naive: " + fmtB(naive), "ts");
+      text(svg, px, 184, tr("naive: ") + fmtB(naive), "ts");
       svgEl("rect", { x: px, y: 190, width: (bw * naive) / mx, height: 12, class: "f2", "fill-opacity": 0.6 }, svg);
-      text(svg, px, 222, "tiled so far: " + fmtB(tiledNow) + " of " + fmtB(tiledTot), "ts");
+      text(svg, px, 222, tr("tiled so far: ") + fmtB(tiledNow) + tr(" of ") + fmtB(tiledTot), "ts");
       svgEl("rect", { x: px, y: 228, width: (bw * tiledTot) / mx, height: 12, class: "c1 thin dash" }, svg);
       svgEl("rect", { x: px, y: 228, width: (bw * tiledNow) / mx, height: 12, class: "f1", "fill-opacity": 0.6 }, svg);
       text(svg, px, 262, "score memory in HBM:", "ts");
-      text(svg, px, 278, "naive " + fmtB(2 * N * N) + " · tiled 0", "ts");
-      text(svg, px, 300, "step " + t + " of " + T, "t");
+      text(svg, px, 278, tr("naive ") + fmtB(2 * N * N) + tr(" · tiled 0"), "ts");
+      text(svg, px, 300, tr("step ") + t + tr(" of ") + T, "t");
       var msg;
-      if (t === 0) msg = "Press Step: each step loads one K/V block into SRAM and computes one B × B tile of scores for the current Q block. ";
-      else if (t === T) msg = "Done: every tile was computed once, the output O was written once, and no N × N matrix ever went to HBM. ";
+      if (t === 0) msg = tr("Press Step: each step loads one K/V block into SRAM and computes one B × B tile of scores for the current Q block. ");
+      else if (t === T) msg = tr("Done: every tile was computed once, the output O was written once, and no N × N matrix ever went to HBM. ");
       else
         msg =
-          "Q block " +
+          tr("Q block ") +
           (ci + 1) +
-          " × K/V block " +
+          tr(" × K/V block ") +
           (cj + 1) +
-          ": scores S = QKᵀ/√d for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…" +
+          tr(": scores S = QKᵀ/√d for this tile, then online softmax: each row’s running max m and sum ℓ now cover keys 1…") +
           commas((cj + 1) * B) +
-          ", the partial output is rescaled by e^(m_old − m_new) and P·V is added. " +
-          (cj === nb - 1 ? "Row finished: O for these " + B + " queries is divided by ℓ and written to HBM. " : "");
+          tr(", the partial output is rescaled by e^(m_old − m_new) and P·V is added. ") +
+          (cj === nb - 1 ? tr("Row finished: O for these ") + B + tr(" queries is divided by ℓ and written to HBM. ") : "");
       out.textContent =
         msg +
-        "Traffic: naive ≈ 8Nd + 8N² bytes (S and P are written to HBM and read back); tiled ≈ 4Nd + 4N²d/B (Q read and O written once, K and V re-read once per Q block, an upper bound since the L2 cache absorbs some re-reads). Bigger blocks mean less traffic, until the tiles no longer fit in SRAM.";
+        tr("Traffic: naive ≈ 8Nd + 8N² bytes (S and P are written to HBM and read back); tiled ≈ 4Nd + 4N²d/B (Q read and O written once, K and V re-read once per Q block, an upper bound since the L2 cache absorbs some re-reads). Bigger blocks mean less traffic, until the tiles no longer fit in SRAM.");
     }
     draw();
   });

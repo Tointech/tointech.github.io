@@ -1,0 +1,276 @@
+---
+title: Debug quá trình huấn luyện
+status: leaf
+updated: 2026-12-06
+order: 1
+tags: [experiments, debugging]
+aliases: [Training Instability, Loss Spikes]
+---
+> **Vì sao quan trọng?** Một lần huấn luyện có bug hiếm khi bị crash. Nó vẫn chạy, loss vẫn giảm, và mô hình chỉ kém hơn mức đáng có vài điểm, hoặc lặng lẽ học một lối tắt. Phần lớn những tuần làm việc bị lãng phí trong một dự án nghiên cứu đến từ những bug kiểu này, chứ không phải từ ý tưởng tồi. Một trình tự cố định gồm các phép kiểm tra rẻ, cộng với vài tín hiệu theo dõi trong lúc huấn luyện, sẽ bắt được phần lớn chúng trước khi bạn phải trả giá bằng cả một lần chạy đầy đủ.
+
+**Cần biết trước:** [[Stochastic Gradient Descent]] · [[Initialization and Normalization]] · [[Backpropagation]] · [[Mixed-Precision Training]] · [[Numerical Stability]]<br>**Đọc tiếp:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Data Quality]] · [[Monitoring GPUs]]
+{: .nb-path}
+
+## Vì sao bug khi huấn luyện lại im lặng {#why-training-bugs-are-silent}
+
+Code thông thường hỏng một cách ồn ào: một chỉ số sai sẽ ném ra exception, một công thức sai sẽ cho ra một con số sai mà test bắt được. Còn vòng lặp huấn luyện mạng nơ-ron thì được xây dựng để hấp thụ lỗi. Gradient descent điều chỉnh hàng triệu tham số để giảm bất kỳ hàm loss nào nó được giao, nên mạng sẽ tìm cách đi vòng qua phần lớn sai sót:
+
+- Nếu đầu vào được chuẩn hóa với giá trị trung bình sai, bias của lớp đầu tiên sẽ học cách bù lại, được một phần.
+- Nếu một phần tư số nhãn bị xáo lệch so với ảnh, mô hình sẽ khớp ba phần tư còn lại và đạt accuracy thấp hơn.
+- Nếu phép tăng cường dữ liệu (augmentation) lật ảnh trong khi nhiệm vụ là phân biệt trái với phải, mô hình sẽ học cách bỏ qua đúng tín hiệu mà nó cần.
+- Nếu mô hình ngôn ngữ thiếu causal mask, mọi vị trí đều nhìn thấy token mà nó phải dự đoán, và loss huấn luyện giảm nhanh, giảm sâu. Trông như một lần chạy tuyệt vời.
+
+Trong mọi trường hợp trên, đường cong loss đều trông hợp lý. Vì vậy bạn không thể debug bằng cách xem loss có giảm hay không. Bạn phải kiểm tra *những điều có thể dự đoán trước*: loss ở bước 0 phải bằng bao nhiêu, một tập dữ liệu rất nhỏ phải học thuộc được, một con số baseline đã biết phải tái tạo được. Một phép kiểm tra thất bại sẽ chỉ đúng chỗ cần tìm. Hình 1 đưa ra một trình tự hiệu quả, đi từ phép kiểm tra rẻ nhất đến đắt nhất.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 260" width="640" role="img" aria-label="Trình tự debug cho một lần huấn luyện: sáu bước kiểm tra, từ xem dữ liệu đến mở rộng quy mô">
+<rect class="fm" x="20" y="30" width="180" height="62" rx="6"/>
+<rect class="c1" x="20" y="30" width="180" height="62" rx="6"/>
+<text class="tb tc" x="110.0" y="50">1. Xem dữ liệu</text>
+<text class="ts tc" x="110.0" y="67">đúng các tensor mà</text>
+<text class="ts tc" x="110.0" y="81">mô hình nhận vào</text>
+<text class="ts tc" x="110.0" y="108">✗ sai nhãn / lệch cặp</text>
+<text class="ts tc" x="110.0" y="121">/ chuẩn hóa sai đầu vào</text>
+<rect class="fm" x="230" y="30" width="180" height="62" rx="6"/>
+<rect class="c1" x="230" y="30" width="180" height="62" rx="6"/>
+<text class="tb tc" x="320.0" y="50">2. Loss ở bước 0</text>
+<text class="ts tc" x="320.0" y="67">≈ ln C với C lớp?</text>
+<text class="ts tc" x="320.0" y="81">(dự đoán đều)</text>
+<text class="ts tc" x="320.0" y="108">✗ sai thang khởi tạo,</text>
+<text class="ts tc" x="320.0" y="121">sai loss, softmax hai lần</text>
+<rect class="fm" x="440" y="30" width="180" height="62" rx="6"/>
+<rect class="c1" x="440" y="30" width="180" height="62" rx="6"/>
+<text class="tb tc" x="530.0" y="50">3. Overfit một batch</text>
+<text class="ts tc" x="530.0" y="67">loss → ~0 trên 2–8</text>
+<text class="ts tc" x="530.0" y="81">mẫu, không aug/reg</text>
+<text class="ts tc" x="530.0" y="108">✗ bug thật: nhãn,</text>
+<text class="ts tc" x="530.0" y="121">loss, tham số frozen/detach</text>
+<rect class="fm" x="20" y="150" width="180" height="62" rx="6"/>
+<rect class="c1" x="20" y="150" width="180" height="62" rx="6"/>
+<text class="tb tc" x="110.0" y="170">4. Khớp baseline</text>
+<text class="ts tc" x="110.0" y="187">mô hình nhỏ, con số</text>
+<text class="ts tc" x="110.0" y="201">đã biết để đối chiếu</text>
+<text class="ts tc" x="110.0" y="228">✗ pipeline hoặc eval</text>
+<text class="ts tc" x="110.0" y="241">khác bản tham chiếu</text>
+<rect class="fm" x="230" y="150" width="180" height="62" rx="6"/>
+<rect class="c1" x="230" y="150" width="180" height="62" rx="6"/>
+<text class="tb tc" x="320.0" y="170">5. Theo dõi tín hiệu</text>
+<text class="ts tc" x="320.0" y="187">grad norm, tỷ lệ update,</text>
+<text class="ts tc" x="320.0" y="201">activation, val loss</text>
+<text class="ts tc" x="320.0" y="228">✗ LR, warmup,</text>
+<text class="ts tc" x="320.0" y="241">precision, batch xấu</text>
+<rect class="fm" x="440" y="150" width="180" height="62" rx="6"/>
+<rect class="c1" x="440" y="150" width="180" height="62" rx="6"/>
+<text class="tb tc" x="530.0" y="170">6. Mở rộng quy mô</text>
+<text class="ts tc" x="530.0" y="187">mỗi lần một thay đổi,</text>
+<text class="ts tc" x="530.0" y="201">cố định seed, ghi log</text>
+<text class="ts tc" x="530.0" y="228">✗ nếu hỏng, thủ phạm là</text>
+<text class="ts tc" x="530.0" y="241">thay đổi gần nhất</text>
+<line class="ax" x1="202" y1="61" x2="224" y2="61"/>
+<polygon class="f1" points="228,61 220,57 220,65"/>
+<line class="ax" x1="412" y1="61" x2="434" y2="61"/>
+<polygon class="f1" points="438,61 430,57 430,65"/>
+<line class="ax" x1="202" y1="181" x2="224" y2="181"/>
+<polygon class="f1" points="228,181 220,177 220,185"/>
+<line class="ax" x1="412" y1="181" x2="434" y2="181"/>
+<polygon class="f1" points="438,181 430,177 430,185"/>
+<path class="ax" d="M620,61 L632,61 L632,134 L8,134 L8,181 L14,181"/>
+<polygon class="f1" points="18,181 10,177 10,185"/>
+</svg>
+<figcaption>Hình 1. Một trình tự debug, rẻ nhất làm trước. Mỗi ô là một dự đoán bạn có thể kiểm tra; dòng bên dưới ô cho biết khi kiểm tra thất bại thì nguyên nhân thường là gì. Đừng đi tiếp khi bước hiện tại chưa đạt: một lần chạy ở bước 5 không thể báo cho bạn về một bug mà bước 3 lẽ ra đã tìm ra trong một phút.</figcaption>
+</figure>
+
+## Nhìn vào những gì mô hình thực sự thấy {#look-at-what-the-model-actually-sees}
+
+Phần lớn bug khi huấn luyện là bug dữ liệu, và cách đáng tin cậy duy nhất để tìm ra chúng là nhìn vào dữ liệu *tại đúng điểm nó đi vào mô hình*: sau khi đã nạp, giải mã, cắt, augmentation và chuẩn hóa, tức chính tensor được truyền vào `forward`. Vẽ các file trên đĩa ra xem thì không tính, vì bug thường nằm ở đoạn code giữa đĩa và mô hình.
+
+Lấy một batch, đảo ngược phép chuẩn hóa, rồi hiển thị từng mẫu cùng nhãn của nó. Hãy kiểm tra:
+
+- **Nhãn khớp với đầu vào.** Xáo trộn danh sách ảnh mà không xáo danh sách nhãn, hoặc sắp xếp một trong hai danh sách, sẽ làm hỏng các cặp. Một bug liên quan khi dùng nhãn yếu: các mảnh cắt từ một ảnh lớn thừa hưởng nhãn của cả ảnh, nên một mảnh chỉ có bầu trời trống cắt từ bức ảnh có nhãn "chim" cũng bị gán nhãn "chim" (đây chính là bối cảnh mà [[Multiple Instance Learning]] được xây dựng để giải quyết).
+- **Khoảng giá trị.** Ảnh nằm trong [0, 255] trong khi mô hình chờ [0, 1]; dùng trung bình và độ lệch chuẩn của ImageNet cho những ảnh đã được chuẩn hóa rồi; phép tính uint8 bị tràn vòng (200 + 100 = 44 trong uint8); thứ tự kênh RGB so với BGR.
+- **Augmentation giữ nhãn vẫn đúng.** Cắt ngẫu nhiên một bức ảnh 512 × 512 xuống 224 × 224 có thể cắt mất đúng vật thể nhỏ khiến nhãn là dương tính. Biến đổi màu (colour jitter) mạnh đến mức đổi đèn giao thông đỏ thành xanh sẽ làm đổi nhãn, và lật ngang cũng làm điều tương tự với biển báo rẽ trái hay một chữ cái viết tay.
+- **Các batch phải khác nhau.** Một data loader trả về cùng một batch ở mọi bước (seed bị đặt lại bên trong worker, iterator bị tạo lại trong vòng lặp) sẽ cho loss huấn luyện giảm về 0 còn loss validation thì không hề nhúc nhích.
+- **Shape đúng như bạn nghĩ.** Một tensor có shape (batch, 1) trừ đi một tensor có shape (batch,) sẽ được broadcast thành (batch, batch). Một loss hồi quy tính theo cách này vẫn là một con số và vẫn giảm.
+
+Hãy in thêm vài thống kê tóm tắt cho toàn bộ tập huấn luyện: tần suất các lớp, khoảng giá trị của từng đặc trưng đầu vào, số mẫu trùng lặp hoàn toàn. Những điều này sẽ được bàn lại trong [[Data Quality]].
+
+## Loss ở bước 0 có thể đoán trước {#the-loss-at-step-0-is-predictable}
+
+Trước khi huấn luyện, mạng chưa biết gì, nên một bộ phân loại được khởi tạo tốt phải dự đoán gần như cùng một phân phối cho mọi đầu vào. Nếu các logit đều gần 0, softmax cho ra phân phối đều $$p_k = 1/C$$ trên $$C$$ lớp, và cross-entropy của mỗi mẫu là
+
+$$
+\ell = -\log p_y = -\log \frac{1}{C} = \ln C.
+$$
+
+Vì vậy giá trị loss đầu tiên được ghi lại phải gần với $$\ln C$$:
+
+| nhiệm vụ | số lớp $$C$$ | loss ban đầu kỳ vọng |
+|---|---|---|
+| phân loại nhị phân | 2 | 0.693 |
+| CIFAR-10 | 10 | 2.303 |
+| ImageNet | 1,000 | 6.908 |
+| mô hình ngôn ngữ, từ vựng 32,000 token | 32,000 | 10.37 |
+| mô hình ngôn ngữ, từ vựng 50,257 token (GPT-2) | 50,257 | 10.82 |
+
+Khi không khớp, điều đó có nghĩa là:
+
+- **Cao hơn $$\ln C$$ rất nhiều** (chẳng hạn 15 cho bài toán 10 lớp): các logit ban đầu lớn, nên mạng sai một cách tự tin trên phần lớn các mẫu. Nguyên nhân là lớp đầu ra được khởi tạo với thang quá lớn, hoặc đầu vào chưa được chuẩn hóa. Khi đó, quá trình huấn luyện sẽ tốn nhiều bước đầu tiên chỉ để thu nhỏ các logit, tạo thành hình "gậy khúc côn cầu" (hockey stick) ở đầu đường cong loss. Hãy khởi tạo lớp cuối thật nhỏ (hoặc bằng 0) và chuẩn hóa đầu vào (xem [[Initialization and Normalization]]).
+- **Thấp hơn $$\ln C$$ rất nhiều**: mô hình có thông tin mà lẽ ra nó không được có trước khi huấn luyện, hoặc loss không phải là thứ bạn nghĩ (lấy trung bình sai trục, tính trên đầu ra đã qua softmax, token bị che vẫn được tính là đúng).
+- **Đứng yên ở $$\ln C$$ rất lâu**: không có gì truyền được tới đầu ra. Có thể nhãn hoàn toàn ngẫu nhiên so với đầu vào, gradient không chảy được (một `detach`, một module bị đóng băng, learning rate bằng 0), hoặc mọi ReLU đều đã chết.
+
+### Bắt đầu từ phân phối tiên nghiệm của các lớp {#starting-from-the-class-prior}
+
+Khi các lớp mất cân bằng, có một điểm xuất phát tốt hơn phân phối đều. Giả sử 1% số ảnh trong một tập dữ liệu kiểm tra lỗi sản phẩm có lỗi. Nếu bias của lớp cuối được đặt sao cho dự đoán ban đầu bằng tần suất các lớp $$\pi_k$$, loss kỳ vọng sẽ là
+
+$$
+\mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),
+$$
+
+tức [[Entropy]] của phân phối nhãn. Với $$\pi = (0.99, 0.01)$$, giá trị này là $$0.056$$, so với $$\ln 2 = 0.693$$ khi xuất phát từ phân phối đều. Với đầu ra sigmoid, bias cho $$p = 0.01$$ là $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Nếu không làm vậy, hàng trăm bước đầu tiên sẽ chỉ dùng để học một điều là lỗi rất hiếm, và các gradient lớn lúc đầu đó có thể làm mất ổn định mọi thứ khác. Phép kiểm tra tương tự cũng áp dụng cho hồi quy: một mạng cho đầu ra khoảng 0 lúc khởi tạo, với mục tiêu đã chuẩn hóa (trung bình 0, phương sai 1), phải bắt đầu với sai số bình phương trung bình khoảng 1.
+
+## Overfit một batch duy nhất {#overfit-a-single-batch}
+
+Phép kiểm tra cho nhiều thông tin nhất trong deep learning chỉ mất vài phút. Lấy 2 đến 8 mẫu huấn luyện, tắt mọi thứ cản trở việc học thuộc (augmentation, dropout, weight decay, label smoothing), rồi huấn luyện đi huấn luyện lại trên đúng batch đó. Một mạng với hàng triệu tham số chắc chắn phải đưa được loss huấn luyện về gần như bằng 0 và dự đoán đúng mọi nhãn.
+
+Nếu không làm được, đó là bug, chứ không phải vấn đề siêu tham số. Những nghi phạm thường gặp:
+
+- nhãn không phải là những nhãn bạn nghĩ (bước 1);
+- loss so sánh sai thứ: logit với vector one-hot nhưng dùng sai hàm loss, softmax bị áp dụng hai lần, chỉ số lớp lệch đi một;
+- một số tham số không nằm trong optimizer, hoặc bị đóng băng, hoặc đồ thị tính toán bị cắt bởi một `detach` hay một phép toán in-place;
+- gradient bị đặt về 0 sai chỗ, hoặc không bao giờ được đặt về 0, nên nó cứ cộng dồn mãi;
+- learning rate quá nhỏ hoặc quá lớn.
+
+Khi một batch đã chạy đúng, hãy tăng dần lượng dữ liệu theo từng bậc: một batch, rồi vài trăm mẫu, rồi toàn bộ tập. Mỗi bậc phải cư xử đúng như mong đợi: vài trăm mẫu cũng phải được học thuộc, còn toàn bộ tập phải cho loss huấn luyện giảm đều và loss validation đi theo nó.
+
+Một phép kiểm tra đi kèm hữu ích là **kiểm tra với nhãn ngẫu nhiên**. Thay nhãn bằng nhãn ngẫu nhiên rồi huấn luyện. Một mạng lớn vẫn có thể học thuộc tập huấn luyện, nhưng accuracy trên validation phải ở mức đoán mò. Nếu accuracy validation cao hơn mức đoán mò khi dùng nhãn ngẫu nhiên, thông tin đang rò rỉ từ tập huấn luyện sang tập validation (mẫu trùng lặp, cùng một người dùng hay bệnh nhân xuất hiện ở cả hai phía). Xem [[Train, Validation and Test Sets]] về rò rỉ dữ liệu.
+
+### Kiểm tra gradient bằng sai phân hữu hạn {#checking-a-gradient-by-finite-differences}
+
+Nếu bạn tự viết một lớp với backward pass riêng, hãy so sánh gradient giải tích với gradient tính bằng số. Với một hàm vô hướng $$f$$ và một $$h$$ nhỏ, **sai phân trung tâm** (central difference)
+
+$$
+\frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4)
+$$
+
+có sai số bậc $$h^2$$, trong khi sai phân một phía $$\big(f(x+h) - f(x)\big)/h$$ có sai số bậc $$h$$. (Khai triển cả hai $$f(x \pm h)$$ bằng [[Taylor Series|chuỗi Taylor]]; các số hạng bậc chẵn triệt tiêu nhau trong sai phân trung tâm.) Với $$f = \tanh$$ tại $$x = 0.7$$ và $$h = 10^{-4}$$, sai phân trung tâm có sai số tương đối $$3 \times 10^{-10}$$, còn sai phân một phía là $$6 \times 10^{-5}$$. Hãy so sánh bằng **sai số tương đối** $$\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)$$, tính bằng float64: khoảng $$10^{-7}$$ hoặc nhỏ hơn là đúng; $$10^{-2}$$ nghĩa là backward pass bị sai. Hãy kiểm tra vài tọa độ ngẫu nhiên của mọi tensor tham số, chứ đừng chỉ kiểm tra một.
+
+## Các tín hiệu cần theo dõi trong lúc chạy {#signals-to-watch-during-a-run}
+
+Khi pipeline đã đúng, những vấn đề còn lại thuộc về tối ưu hóa: learning rate, warmup, độ chính xác số. Vài con số, ghi lại sau mỗi vài bước, sẽ cho thấy các vấn đề này trước khi loss kịp lộ ra.
+
+**Loss huấn luyện và loss validation.** Loss trên mini-batch rất nhiễu ([[Stochastic Gradient Descent]] giải thích lý do), nên hãy vẽ trung bình trượt. Loss validation *thấp hơn* loss huấn luyện là chuyện thường gặp và vô hại khi dropout hay augmentation chỉ bật trong lúc huấn luyện. Còn một loss validation bỗng tốt hơn loss huấn luyện rất nhiều, hay một mô hình đạt điểm vượt xa các kết quả đã công bố, thì thường là do rò rỉ dữ liệu hơn là do thiên tài.
+
+**Chuẩn toàn cục của gradient.** $$\lVert g \rVert = \big(\sum_i g_i^2\big)^{1/2}$$ lấy trên mọi tham số. Trong một lần chạy khỏe mạnh, nó ổn định trong một dải giá trị sau warmup. Các đỉnh nhọn của chuẩn gradient thường xuất hiện vài bước trước các đỉnh nhọn của loss, nên chúng là một cảnh báo sớm. **Gradient clipping** (cắt gradient) chặn trên giá trị này:
+
+$$
+g \leftarrow g \cdot \min\Big(1, \frac{c}{\lVert g \rVert}\Big).
+$$
+
+Hướng không đổi, chỉ độ dài bị giới hạn ở $$c$$ (1.0 là lựa chọn phổ biến cho Transformer). Clipping giống như dây an toàn cho những batch xấu hiếm gặp; nếu nó kích hoạt ở phần lớn các bước, learning rate đang quá cao và clipping đang che giấu điều đó.
+
+**Tỷ lệ cập nhật trên tham số.** Với mỗi tensor trọng số, $$\lVert \Delta\theta \rVert / \lVert \theta \rVert$$ ở mỗi bước cho biết nó thay đổi nhanh đến đâu. Ghi chú của CS231n gợi ý tỷ lệ khoảng $$10^{-3}$$ như một quy tắc kinh nghiệm thô: nhỏ hơn nhiều thì lớp đó gần như không học, lớn hơn nhiều thì nó bị ghi đè sau mỗi vài trăm bước. Với [[Momentum and Adam|Adam]], tỷ lệ này dễ dự đoán. Bước của Adam cho tọa độ $$i$$ là $$\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)$$, và khi gradient nhất quán thì $$\hat m_i / \sqrt{\hat v_i} \approx \pm 1$$, nên mỗi tọa độ dịch chuyển khoảng $$\eta$$. Với một tensor có $$n$$ phần tử,
+
+$$
+\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)},
+$$
+
+trong đó $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình bình phương các phần tử. Với $$\eta = 3 \times 10^{-4}$$ và trọng số có RMS 0.02, tỷ lệ này là 0.015 mỗi bước, và đây là một cận trên: gradient nhiễu khiến $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ nhỏ hơn 1 khá nhiều. Tỷ lệ này hữu ích nhất khi xem *theo từng lớp*: một lớp có tỷ lệ gấp 100 lần các lớp khác (thường là lớp embedding hoặc lớp đầu ra) chính là nơi sự mất ổn định bắt đầu.
+
+**Thống kê activation.** Trung bình và độ lệch chuẩn của đầu ra mỗi lớp, tỷ lệ ReLU bằng 0 trên cả batch ("chết"), tỷ lệ đơn vị tanh hoặc sigmoid bão hòa gần ±1, logit lớn nhất. [[Initialization and Normalization]] giải thích giá trị thế nào là khỏe mạnh: độ lệch chuẩn cỡ 1, không tăng hay giảm theo độ sâu. Trong Transformer, hãy theo dõi logit attention $$q^\top k / \sqrt{d}$$ và logit đầu ra: một xu hướng tăng đều đặn là dấu hiệu báo trước phân kỳ đã được biết đến.
+
+**Chế độ đánh giá.** Một mô hình làm tốt ở chế độ huấn luyện nhưng kém ở chế độ đánh giá thường gặp vấn đề với [[Batch Normalization]]: thống kê trượt (running statistics) của nó khác với thống kê của batch. Điều này xảy ra khi mỗi batch chỉ chứa mẫu từ một nguồn duy nhất, chẳng hạn mọi khung hình của một video, hay mọi mảnh cắt của một ảnh lớn. Khi đó thống kê của batch mô tả ánh sáng và màu sắc của nguồn đó, nên mô hình học cách dựa vào chúng, còn các trung bình trượt dùng lúc đánh giá thì không mô tả nguồn nào cả. Hãy trộn nhiều nguồn trong một batch, hoặc dùng một phép chuẩn hóa không phụ thuộc vào batch (layer normalization hoặc group normalization).
+
+## Learning rate: quá thấp, quá cao, phân kỳ {#learning-rate-too-low-too-high-diverging}
+
+Learning rate gây ra nhiều lần chạy thất bại hơn bất kỳ thiết lập nào khác. Trên một hàm bậc hai có độ cong $$a$$, [[Gradient Descent]] nhân sai số với $$1 - \eta a$$ sau mỗi bước, nên nó phân kỳ khi $$\eta > 2/a$$. Một mạng nơ-ron có nhiều độ cong, và độ cong lớn nhất, $$\lambda_{\max}$$ của [[Hessian]], đặt ra giới hạn $$\eta < 2/\lambda_{\max}$$. Triệu chứng trong thực tế:
+
+- **Quá thấp**: loss giảm chậm, gần như tuyến tính, và vẫn còn đang giảm mạnh khi lần chạy kết thúc. Tăng $$\eta$$ lên 3 đến 10 lần sẽ có ích.
+- **Hơi quá cao**: lúc đầu loss giảm nhanh, rồi chững lại ở một giá trị cao và nhiễu. Điểm lặp nảy qua nảy lại giữa hai sườn thung lũng thay vì đi xuống đáy.
+- **Quá cao nhiều**: loss tăng lên hoặc thành NaN chỉ sau vài bước.
+
+Hình 2 phác họa các dạng này dưới dạng đường cong loss, đúng hình dạng mà bạn sẽ gặp trong một lần chạy thật.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/debugging-training-learning-rates.jpg" alt="Phác họa loss theo epoch cho bốn learning rate. Rất cao (vàng): loss tăng vọt sau vài bước đầu. Thấp (xanh dương): loss giảm gần như tuyến tính và vẫn đang giảm ở cuối. Cao (xanh lá): loss giảm rất nhanh rồi đi ngang ở một mức cao. Tốt (đỏ): loss giảm nhanh và tiếp tục giảm đến giá trị thấp nhất." width="400" loading="lazy">
+<figcaption>Hình 2. Các đường cong loss điển hình với những learning rate khác nhau (một sơ đồ minh họa, không phải số đo từ lần chạy thật). Learning rate thấp cho tiến triển chậm, gần như tuyến tính; learning rate cao giảm nhanh rồi chững lại ở mức loss tệ hơn; learning rate rất cao thì bùng nổ; learning rate tốt giảm nhanh và tiếp tục cải thiện.
+<span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-3/">CS231n: Neural Networks Part 3</a>, Stanford. Giấy phép MIT.</span></figcaption>
+</figure>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.21,"momentum":0,"steps":30,"start":[-4,2.5]}'></div>
+<figcaption>Thử xem: hàm loss ½(x² + 10y²) có hai độ cong là 1 và 10, nên giới hạn ổn định là η &lt; 2/10 = 0.2. Với η = 0.21, theo hướng dốc (y) mỗi bước lại vượt quá xa hơn và phân kỳ, trong khi theo hướng thoải (x) vẫn đang hội tụ chậm. Hạ η xuống 0.19: tọa độ y giờ đi zig-zag nhưng hội tụ. Độ cong lớn nhất đặt ra giới hạn, rồi độ cong nhỏ nhất quyết định bạn tiến chậm đến mức nào.</figcaption>
+</figure>
+
+Đây cũng là lý do một lần chạy có thể phân kỳ muộn. Độ sắc $$\lambda_{\max}$$ không cố định trong suốt quá trình huấn luyện; nó có thể tăng dần cho đến khi chạm giới hạn ổn định ứng với $$\eta$$ hiện tại. Warmup tồn tại cũng vì lý do này, ở giai đoạn đầu huấn luyện (xem [[Stochastic Gradient Descent]]). Còn chọn $$\eta$$ ngay từ đầu như thế nào là chủ đề của [[Hyperparameter Tuning]].
+
+## Truy tìm NaN {#nan-hunting}
+
+Một NaN ("not a number", không phải là số) trong loss không phải là một hỏng hóc từ từ: chỉ một NaN trong một tham số là đủ biến mọi đầu ra về sau thành NaN. Giá trị không hữu hạn đầu tiên mới là thứ cần tìm, vì mọi thứ phía sau chỉ là hệ quả.
+
+**NaN và vô cực đến từ đâu.** Theo [[Numerical Stability]] và [[Floating-Point Numbers]]:
+
+- $$\log 0$$ cho $$-\infty$$, còn $$0 \cdot \infty$$ hay $$\infty - \infty$$ cho NaN. Tính `log(softmax(z))` thành hai bước thay vì dùng log-softmax là trường hợp kinh điển.
+- Chia cho một độ lệch chuẩn bằng 0, chẳng hạn chuẩn hóa một đầu vào hằng (một ảnh trắng trơn) mà không có $$\epsilon$$.
+- $$\sqrt{x}$$ của một số hơi âm do sai số làm tròn, và gradient $$1/(2\sqrt{x})$$ của nó tại $$x = 0$$.
+- $$e^{x}$$ bị tràn số. Giá trị lớn nhất của fp16 là 65,504, nên $$e^{x}$$ tràn khi $$x > \ln 65504 = 11.09$$; fp32 tràn khi $$x \approx 88.7$$ trở lên. Một logit attention bằng 12 trong fp16 mà không trừ đi giá trị max thì đã thành vô cực.
+- Đầu vào bị hỏng: một file ảnh bị cắt cụt, một NaN trong một cột metadata, một chuỗi có độ dài 0.
+
+**Cách tìm ra nó.**
+
+1. Làm cho lỗi tái hiện được. Cố định mọi seed, lưu lại batch và checkpoint ngay trước khi lỗi xảy ra. Một NaN mà bạn chạy lại được trong một phút thì rất dễ tìm.
+2. Kiểm tra đầu vào của batch đó trước tiên, xem có giá trị không hữu hạn hay khoảng giá trị vô lý không.
+3. Thêm forward hook để khẳng định (assert) đầu ra của mọi module đều hữu hạn, rồi chạy batch đó. Module đầu tiên thất bại là chỗ cần xem. Chế độ phát hiện bất thường của PyTorch (`torch.autograd.set_detect_anomaly(True)`) làm điều tương tự cho backward pass, nhưng chậm đi rất nhiều, nên chỉ dùng nó lúc chạy lại.
+4. Với [[Mixed-Precision Training]] dùng fp16, bộ co giãn loss động (dynamic loss scaler) sẽ bỏ qua những bước có gradient chứa vô cực và giảm hệ số co giãn. Thỉnh thoảng bỏ qua một bước là bình thường. Bỏ qua nhiều bước liên tiếp nghĩa là có tràn số thật sự trong forward pass, và không hệ số co giãn nào sửa được; bf16, với khoảng số mũ giống fp32, tránh được phần lớn các trường hợp này.
+
+## Đỉnh nhọn của loss {#loss-spikes}
+
+Các lần chạy lớn, nhất là pretraining Transformer, có một kiểu hỏng đặc trưng: loss đang giảm êm thì bỗng vọt lên chỉ trong vài bước. Đôi khi nó hồi phục sau vài trăm bước. Đôi khi nó không bao giờ quay lại đường cong cũ, hoặc phân kỳ thành NaN.
+
+Các nguyên nhân thường gặp, xếp gần đúng theo mức độ thường là đáp án:
+
+- **Learning rate ở sát giới hạn ổn định**: learning rate đỉnh quá cao, hoặc warmup quá ngắn.
+- **Một batch xấu**: dữ liệu bị hỏng hoặc lặp lại cực nhiều, một chuỗi dài bất thường, một nguồn dữ liệu bị lấy mẫu quá nhiều. Nếu đỉnh nhọn xuất hiện ở cùng một bước trong hai lần chạy có cùng thứ tự dữ liệu nhưng khác seed, hãy nghi ngờ dữ liệu.
+- **Logit tăng dần**: logit attention hoặc logit đầu ra trôi dần lên cho đến khi một softmax bão hòa và gradient của nó trở nên khổng lồ hoặc biến mất.
+- **Moment bậc hai đã cũ của Adam**: giải thích ngay bên dưới.
+
+### Vì sao Adam có thể bước một bước rất lớn {#why-adam-can-take-a-huge-step}
+
+Adam chia cho $$\sqrt{v}$$, một trung bình trượt của bình phương gradient với hệ số suy giảm $$\beta_2$$. Giả sử một tọa độ có gradient nhỏ trong thời gian dài rồi đột nhiên nhận một gradient lớn gấp $$k$$ lần, $$k = 100$$, chẳng hạn do một token hiếm hay một đặc trưng hiếm. Bắt đầu từ trạng thái ổn định với gradient $$g_0$$, tức $$m = g_0$$ và $$v = g_0^2$$, rồi áp dụng một bước cập nhật với gradient $$100\, g_0$$ ($$\beta_1 = 0.9$$):
+
+$$
+m = 0.9\, g_0 + 0.1 \cdot 100\, g_0 = 10.9\, g_0,
+$$
+
+$$
+v = \beta_2\, g_0^2 + (1 - \beta_2)\, 10^4 g_0^2 .
+$$
+
+Với $$\beta_2 = 0.999$$: $$v = (0.999 + 10)\, g_0^2 = 11.0\, g_0^2$$, và bước nhảy là $$\eta\, m / \sqrt{v} = \eta \cdot 10.9 / 3.32 = 3.3\,\eta$$, lớn hơn ba lần cỡ bước bình thường $$\eta$$. Với $$\beta_2 = 0.95$$: $$v = (0.95 + 500)\, g_0^2 = 501\, g_0^2$$, và bước nhảy là $$\eta \cdot 10.9 / 22.4 = 0.49\,\eta$$. Bộ nhớ ngắn hơn cho phép $$v$$ bắt kịp thang gradient mới ngay lập tức.
+
+Trong trường hợp cực đoan, một tọa độ có gradient bằng 0 suốt hàng nghìn bước ($$m \approx 0$$, $$v \approx 0$$), thì gradient khác 0 đầu tiên sẽ cho một bước $$\eta (1 - \beta_1) / \sqrt{1 - \beta_2}$$, tức $$3.2\,\eta$$ với $$\beta_2 = 0.999$$ và $$0.45\,\eta$$ với $$\beta_2 = 0.95$$. Đây là một lý do khiến các mô hình ngôn ngữ lớn thường được huấn luyện với $$\beta_2 = 0.95$$ thay vì giá trị mặc định 0.999.
+
+### Xử lý đỉnh nhọn như thế nào {#what-to-do-about-spikes}
+
+- Giảm learning rate đỉnh, kéo dài warmup, và đảm bảo gradient clipping đang bật.
+- Giảm $$\beta_2$$ (0.95), và đừng để $$\epsilon$$ nhỏ hơn quá nhiều so với $$\sqrt{v}$$ điển hình, vì một mẫu số rất nhỏ sẽ khuếch đại mọi thứ.
+- Chuẩn hóa query và key trước tích vô hướng ("QK-norm") để logit attention không thể tăng vô hạn.
+- Thêm một **z-loss** phụ nhỏ $$\alpha \log^2 Z$$, trong đó $$Z = \sum_k e^{z_k}$$ là hằng số chuẩn hóa của softmax ở lớp đầu ra, để các logit luôn ở gần một thang cố định. PaLM dùng $$\alpha = 10^{-4}$$.
+- Biện pháp cuối cùng: khởi động lại từ một checkpoint ngay trước đỉnh nhọn và bỏ qua các batch xung quanh nó. Báo cáo PaLM mô tả đúng cách làm này: khởi động lại khoảng 100 bước trước đỉnh nhọn và bỏ qua khoảng 200 đến 500 batch, sau đó đỉnh nhọn không lặp lại nữa.
+
+Hãy ghi lại mọi đỉnh nhọn, bước xảy ra và những gì bạn đã thay đổi. Nếu đỉnh nhọn vẫn tiếp tục xuất hiện ở những bước khác sau khi bạn đã bỏ qua dữ liệu, thì dữ liệu không phải là nguyên nhân.
+
+## Thói quen làm việc giúp ngăn bug {#working-habits-that-prevent-bugs}
+
+- **Mỗi lần chỉ thay đổi một thứ.** Nếu năm thay đổi được đưa vào cùng lúc và kết quả tệ đi, bạn chẳng học được gì về thay đổi nào cả.
+- **Bắt đầu từ thứ đã chạy được.** Hãy tái tạo một baseline đã công bố hoặc baseline nội bộ trên một cấu hình nhỏ trước khi thêm ý tưởng của bạn. Con số của bạn phải khớp trong phạm vi dao động giữa các seed ([[Experiments and Statistics]] giải thích dao động đó lớn đến đâu). Nếu không khớp, sự khác biệt nằm trong pipeline của bạn, và nó sẽ làm sai lệch mọi phép so sánh về sau.
+- **Cố định seed và ghi lại mọi thứ**: phiên bản code, cấu hình, phiên bản dữ liệu, seed, các đường cong loss. Lưu ý rằng tái lập chính xác đến từng bit trên GPU cần kernel tất định, vốn chạy chậm hơn; chỉ cố định seed thì các lần chạy so sánh được với nhau *về mặt thống kê*, chứ không giống hệt nhau.
+- **Làm cho lần chạy nhỏ thật nhanh.** Một cấu hình huấn luyện xong trong 5 phút trên một GPU cho phép bạn thử 50 giả thuyết trong một ngày; một cấu hình mất cả ngày chỉ cho bạn thử được một.
+- **Hãy nghi ngờ những kết quả tốt đến mức khó tin.** Một mô hình đạt AUC 0.99 trên một nhiệm vụ mà ngay cả các chuyên gia cũng bất đồng với nhau thì nhiều khả năng đã tìm ra một lối tắt: thiết bị dùng để thu đầu vào, chữ in chìm trong ảnh, một watermark, cùng một người dùng hay bệnh nhân nằm ở cả hai phần chia. [[Distribution Shift]] trình bày cách kiểm tra điều này.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): kiểm tra gradient (sai số tương đối, sai phân trung tâm), các phép kiểm tra hợp lý (loss ở mức đoán mò, overfit một tập con rất nhỏ) và "trông chừng quá trình học", bao gồm cả tỷ lệ cập nhật trên trọng số.
+- [Andrej Karpathy, Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html): bài giảng makemore "Activations & Gradients, BatchNorm" phân tích loss ban đầu, activation bão hòa và tỷ lệ cập nhật trên dữ liệu trên một mô hình thật.
+- [Andrej Karpathy, A Recipe for Training Neural Networks](http://karpathy.github.io/2019/04/25/recipe/): quy trình "hòa mình vào dữ liệu, rồi overfit, rồi chính quy hóa" mà bài này đi theo.
+- [Deep Learning book](https://www.deeplearningbook.org/), chương 11 "Practical Methodology", mục 11.5 về các chiến lược debug.
+- [Chowdhery et al., PaLM](https://arxiv.org/abs/2204.02311): đoạn viết về sự mất ổn định khi huấn luyện (đỉnh nhọn của loss, khởi động lại và bỏ qua batch) và z-loss.

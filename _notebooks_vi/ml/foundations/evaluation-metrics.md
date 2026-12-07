@@ -1,0 +1,208 @@
+---
+title: Các thước đo đánh giá
+status: leaf
+updated: 2026-12-06
+order: 6
+tags: [foundations, evaluation]
+aliases: [Precision and Recall, ROC, AUC]
+---
+> **Vì sao quan trọng?** Loss dùng để huấn luyện hiếm khi là con số mà ta thực sự quan tâm. Một xét nghiệm sàng lọc ung thư đạt accuracy 99% vẫn có thể bỏ sót mọi bệnh nhân khi chỉ 1% số người bị bệnh; precision, recall và đường cong ROC cho biết mô hình thực sự làm đúng điều gì, và chọn sai thước đo là một trong những cách phổ biến nhất để tự lừa mình.
+
+**Cần biết trước:** [[Train, Validation and Test Sets]] · [[Overfitting and Generalization]] · [[Loss Functions]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Decision Trees and Ensembles]] · [[Language Models]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]] · [[Experiments and Statistics]] · [[Evaluating LLMs]]
+{: .nb-path}
+
+## Khi accuracy 99% chẳng nói lên điều gì {#when-99-accuracy-means-nothing}
+
+Một xét nghiệm sàng lọc được chạy trên 1,000 bệnh nhân, trong đó có 10 người bị bệnh. Một mô hình trả lời "khỏe mạnh" cho tất cả mọi người sẽ đúng 990 lần: **accuracy** bằng 0.99. Vậy mà nó không phát hiện được một bệnh nhân nào. Accuracy, tức tỉ lệ dự đoán đúng, tính mọi ví dụ như nhau, nên khi một lớp chiếm 99% dữ liệu thì nó chủ yếu đo xem bạn dự đoán lớp đó tốt đến đâu. Phát hiện gian lận, sàng lọc bệnh, phát hiện lỗi sản phẩm và truy xuất thông tin đều có dạng như vậy.
+
+Cách khắc phục là đếm riêng hai loại sai lầm, và tự hỏi mình quan tâm đến loại nào. Bỏ sót một ca ung thư (âm tính giả) và gửi một người khỏe mạnh đi sinh thiết (dương tính giả) có cái giá rất khác nhau. Một con số duy nhất không thể tự biết loại nào quan trọng hơn; bạn phải nói cho nó biết.
+
+## Ma trận nhầm lẫn {#the-confusion-matrix}
+
+Với một bộ phân loại nhị phân, gọi lớp mà ta quan tâm là lớp "dương" (positive: bị bệnh, gian lận, có liên quan). Mọi dự đoán đều rơi vào một trong bốn ô của **ma trận nhầm lẫn (confusion matrix)**:
+
+| | dự đoán dương | dự đoán âm |
+|---|---|---|
+| **thực tế dương** | dương tính thật (TP) | âm tính giả (FN) |
+| **thực tế âm** | dương tính giả (FP) | âm tính thật (TN) |
+
+Mọi thước đo cho phân loại nhị phân đều là tỉ số giữa bốn con số này. Các thước đo hay dùng nhất:
+
+- **Precision** $$= \mathrm{TP} / (\mathrm{TP} + \mathrm{FP})$$: trong số các ca mô hình đánh dấu, tỉ lệ ca thực sự dương. "Khi nó báo động, nó đúng bao nhiêu lần?"
+- **Recall** $$= \mathrm{TP} / (\mathrm{TP} + \mathrm{FN})$$, còn gọi là độ nhạy (sensitivity) hay **tỉ lệ dương tính thật (true-positive rate, TPR)**: trong số các ca dương thật, tỉ lệ mô hình bắt được.
+- **Độ đặc hiệu (specificity)** $$= \mathrm{TN} / (\mathrm{TN} + \mathrm{FP})$$: trong số các ca âm thật, tỉ lệ mô hình xác nhận đúng là âm. Một trừ độ đặc hiệu là **tỉ lệ dương tính giả (false-positive rate, FPR)**, $$\mathrm{FP} / (\mathrm{FP} + \mathrm{TN})$$.
+- **Accuracy** $$= (\mathrm{TP} + \mathrm{TN}) / N$$.
+
+Precision và recall có chung tử số TP nhưng khác mẫu số: precision chia cho số ca dự đoán dương (một cột), recall chia cho số ca dương thực tế (một hàng).
+
+## Tính tay: sàng lọc 1,000 bệnh nhân {#screening-1000-patients-by-hand}
+
+Trở lại 1,000 bệnh nhân với 10 người bị bệnh. Một mô hình đánh dấu 30 bệnh nhân, và 8 người trong số đó nằm trong 10 người bệnh. Điền vào ma trận: $$\mathrm{TP} = 8$$; 22 người còn lại bị đánh dấu là khỏe mạnh, nên $$\mathrm{FP} = 22$$; 2 bệnh nhân bị bỏ sót, $$\mathrm{FN} = 2$$; và $$\mathrm{TN} = 1000 - 8 - 22 - 2 = 968$$.
+
+- Precision $$= 8 / 30 = 0.267$$: chỉ khoảng một trong bốn lần báo động là thật.
+- Recall $$= 8 / 10 = 0.80$$: cứ năm người bệnh thì nó bắt được bốn.
+- FPR $$= 22 / 990 = 0.022$$: nó làm phiền khoảng 2% số người khỏe mạnh.
+- Accuracy $$= (8 + 968) / 1000 = 0.976$$, *thấp hơn* mức 0.99 của mô hình "luôn khỏe mạnh", dù mô hình này hữu ích hơn nhiều.
+
+### Precision phụ thuộc vào độ hiếm của lớp dương {#precision-depends-on-how-rare-positives-are}
+
+Recall và FPR là các tỉ lệ tính trong một lớp thật, nên chúng không phụ thuộc vào việc lớp đó phổ biến đến đâu. Precision trộn cả hai lớp, nên nó có phụ thuộc. Theo [[Bayes' Theorem|định lý Bayes]], với tỉ lệ mẫu dương (prevalence) $$\pi = P(\text{positive})$$:
+
+$$
+\text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .
+$$
+
+Với $$\mathrm{TPR} = 0.8$$ và $$\mathrm{FPR} = 0.022$$: tại $$\pi = 0.01$$, ta được $$0.008 / (0.008 + 0.022) = 0.267$$, đúng như khi đếm ở trên. Cũng bộ phân loại đó, dùng cho một nhóm dân số nguy cơ cao hơn với $$\pi = 0.1$$, có precision $$0.08 / (0.08 + 0.02) = 0.80$$. Mô hình không hề thay đổi; chỉ có nhóm dân số thay đổi. Vì vậy một con số precision sẽ vô nghĩa nếu không kèm tỉ lệ mẫu dương lúc đo, và một tập validation có các lớp được cân bằng nhân tạo sẽ báo cáo precision tốt hơn nhiều so với khi triển khai thật.
+
+## F1 và ngưỡng {#f1-and-the-threshold}
+
+Hầu hết các bộ phân loại trả về một điểm số, chẳng hạn xác suất $$\hat p(x)$$ từ [[Logistic Regression|hồi quy logistic]], và dự đoán dương khi điểm số vượt quá một **ngưỡng (threshold)** $$t$$. Giá trị mặc định $$t = 0.5$$ là tùy ý. Hạ $$t$$ xuống sẽ đánh dấu nhiều ca hơn: recall tăng (ít bỏ sót hơn) và precision thường giảm (nhiều báo động giả hơn). Nâng $$t$$ lên thì ngược lại. Chọn $$t$$ là một quyết định về chi phí, và nên được thực hiện trên dữ liệu validation, không phải dữ liệu test ([[Train, Validation and Test Sets]]).
+
+Khi cần một con số duy nhất, **điểm F1** là trung bình điều hòa của precision $$P$$ và recall $$R$$:
+
+$$
+F_1 = \frac{2}{1/P + 1/R} = \frac{2PR}{P + R} .
+$$
+
+Vì sao dùng trung bình điều hòa mà không dùng trung bình cộng? Trung bình điều hòa bị chi phối bởi giá trị nhỏ hơn. Một bộ phân loại đánh dấu tất cả mọi người có $$R = 1$$ và $$P = \pi$$; với $$\pi = 0.01$$, trung bình cộng là 0.505, trông có vẻ ổn, trong khi $$F_1 = 0.0198$$, phản ánh trung thực. Với mô hình sàng lọc ở trên, $$F_1 = 2 \times 0.267 \times 0.8 / 1.067 = 0.40$$. Dạng tổng quát $$F_\beta = (1 + \beta^2) P R / (\beta^2 P + R)$$ coi trọng recall gấp $$\beta$$ lần precision; với bài toán sàng lọc, nơi bỏ sót rất đắt giá, $$F_2$$ hay được dùng (ở đây bằng $$0.57$$). F1 bỏ qua hoàn toàn TN, và đó đúng là điều bạn muốn khi các ca âm là phần đông không đáng quan tâm.
+
+## Đường cong ROC và AUC {#the-roc-curve-and-auc}
+
+Một cách nhìn không phụ thuộc ngưỡng: quét $$t$$ từ $$+\infty$$ (không đánh dấu gì) xuống $$-\infty$$ (đánh dấu tất cả) và với mỗi ngưỡng, vẽ tỉ lệ dương tính thật theo tỉ lệ dương tính giả. Đó là **đường cong ROC** (receiver operating characteristic, một cái tên đến từ kỹ thuật radar). Nó bắt đầu tại $$(0, 0)$$, kết thúc tại $$(1, 1)$$, và một bộ phân loại tốt hơn sẽ cong về phía góc trên bên trái $$(0, 1)$$: bắt hết mọi ca dương, không có báo động giả nào.
+
+Lấy mười ví dụ, bốn dương và sáu âm, với điểm số của mô hình là
+
+- các ca dương: 0.9, 0.8, 0.55, 0.4;
+- các ca âm: 0.7, 0.5, 0.35, 0.3, 0.2, 0.1.
+
+Sắp xếp cả mười ví dụ theo điểm số và hạ ngưỡng xuống, mỗi lần qua một ví dụ. Mỗi ca dương đi qua đẩy đường cong lên $$1/4$$; mỗi ca âm đẩy nó sang phải $$1/6$$. Thứ tự P, P, N, P, N, P, N, N, N, N (P là dương, N là âm) vẽ ra hình bậc thang trong Hình 1. Tại $$t = 0.5$$ (đánh dấu năm điểm số $$\ge 0.5$$), ba ca dương và hai ca âm bị đánh dấu: TPR $$= 3/4$$, FPR $$= 2/6$$, precision $$3/5$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 460 300" width="460" role="img" aria-label="Đường cong ROC của mười ví dụ có điểm số: hình bậc thang từ (0,0) đến (1,1) với diện tích 0.875, nằm trên đường chéo của đoán ngẫu nhiên">
+<rect class="fm" x="60" y="30" width="220" height="220" fill-opacity="0"/>
+<line class="grid" x1="115" y1="250" x2="115" y2="30"/><line class="grid" x1="60" y1="195" x2="280" y2="195"/>
+<line class="grid" x1="170" y1="250" x2="170" y2="30"/><line class="grid" x1="60" y1="140" x2="280" y2="140"/>
+<line class="grid" x1="225" y1="250" x2="225" y2="30"/><line class="grid" x1="60" y1="85" x2="280" y2="85"/>
+<line class="grid" x1="280" y1="250" x2="280" y2="30"/><line class="grid" x1="60" y1="30" x2="280" y2="30"/>
+<path class="f1" fill-opacity="0.15" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0 L280.0,250.0 Z"/>
+<line class="ax" x1="60" y1="250" x2="280" y2="250"/><line class="ax" x1="60" y1="250" x2="60" y2="30"/>
+<line class="cm dash" x1="60" y1="250" x2="280" y2="30"/>
+<path class="c1 thick" d="M60.0,250.0 L60.0,195.0 L60.0,140.0 L96.7,140.0 L96.7,85.0 L133.3,85.0 L133.3,30.0 L170.0,30.0 L206.7,30.0 L243.3,30.0 L280.0,30.0"/>
+<circle class="f1" cx="60.0" cy="250.0" r="3.5"/>
+<circle class="f1" cx="60.0" cy="195.0" r="3.5"/>
+<text class="ts" x="66.0" y="208.0">t = 0.9</text>
+<circle class="f1" cx="60.0" cy="140.0" r="3.5"/>
+<text class="ts" x="66.0" y="153.0">t = 0.8</text>
+<circle class="f1" cx="96.7" cy="140.0" r="3.5"/>
+<text class="ts" x="102.7" y="153.0">t = 0.7</text>
+<circle class="f1" cx="96.7" cy="85.0" r="3.5"/>
+<text class="ts" x="102.7" y="98.0">t = 0.55</text>
+<circle class="f1" cx="133.3" cy="85.0" r="3.5"/>
+<text class="ts" x="139.3" y="98.0">t = 0.5</text>
+<circle class="f1" cx="133.3" cy="30.0" r="3.5"/>
+<text class="ts" x="139.3" y="43.0">t = 0.4</text>
+<circle class="f1" cx="170.0" cy="30.0" r="3.5"/>
+<circle class="f1" cx="206.7" cy="30.0" r="3.5"/>
+<circle class="f1" cx="243.3" cy="30.0" r="3.5"/>
+<circle class="f1" cx="280.0" cy="30.0" r="3.5"/>
+<text class="ts tc" x="60" y="266">0</text><text class="ts" x="38" y="254">0</text>
+<text class="ts tc" x="170" y="266">0.5</text><text class="ts" x="38" y="144">0.5</text>
+<text class="ts tc" x="280" y="266">1</text><text class="ts" x="38" y="34">1</text>
+<text class="t tc" x="170" y="286">tỉ lệ dương tính giả (FPR)</text>
+<text class="t tc" transform="rotate(-90 24 140)" x="24" y="140">tỉ lệ dương tính thật (recall)</text>
+<text class="ts" x="181" y="184">ngẫu nhiên: AUC 0.5</text>
+<text class="tb" x="152" y="114">AUC = 21/24 = 0.875</text>
+</svg>
+<figcaption>Hình 1. Đường cong ROC của mười ví dụ có điểm số. Mỗi điểm là một ngưỡng t (đánh dấu các điểm số ≥ t); một ca dương đẩy đường cong lên, một ca âm đẩy nó sang phải. Vùng tô màu là AUC, bằng 0.875. Đường chéo nét đứt là một bộ phân loại cho điểm ngẫu nhiên (AUC 0.5).</figcaption>
+</figure>
+
+### AUC là một xác suất xếp hạng {#auc-is-a-ranking-probability}
+
+**Diện tích dưới đường cong ROC** (area under the curve, AUC) có một ý nghĩa rất gọn:
+
+$$
+\mathrm{AUC} = P\big(S^{+} > S^{-}\big),
+$$
+
+tức xác suất để một ca dương chọn ngẫu nhiên có điểm số cao hơn một ca âm chọn ngẫu nhiên ($$S^{+}$$ và $$S^{-}$$ là điểm số của chúng; trường hợp bằng nhau tính một nửa).
+
+Chứng minh. Tại ngưỡng $$t$$, $$\mathrm{TPR}(t) = P(S^{+} > t)$$ và $$\mathrm{FPR}(t) = P(S^{-} > t)$$. Gọi $$f^{-}$$ là mật độ của điểm số các ca âm. Khi $$t$$ giảm một lượng $$dt$$, FPR tăng thêm $$f^{-}(t)\, dt$$, nên
+
+$$
+\mathrm{AUC} = \int \mathrm{TPR}\; d\,\mathrm{FPR} = \int_{-\infty}^{\infty} P(S^{+} > t)\, f^{-}(t)\, dt .
+$$
+
+Biểu thức dưới dấu tích phân nghĩa là "điểm số của ca âm bằng $$t$$, và ca dương vượt qua nó". Lấy tích phân theo $$t$$ chính là lấy trung bình theo điểm số của ca âm:
+
+$$
+\mathrm{AUC} = \mathbb{E}_{S^{-}}\big[P(S^{+} > S^{-} \mid S^{-})\big] = P(S^{+} > S^{-}) .
+$$
+
+**Kiểm tra bằng cách đếm cặp.** Có $$4 \times 6 = 24$$ cặp dương–âm. Ca dương 0.9 thắng cả 6 ca âm, 0.8 thắng 6, 0.55 thắng 5 (tất cả trừ 0.7), 0.4 thắng 4. Tổng cộng $$21$$, nên $$\mathrm{AUC} = 21/24 = 0.875$$: đúng bằng vùng tô màu trong Hình 1.
+
+Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi đơn điệu của điểm số đều giữ nguyên AUC, nên nó không nói gì về việc các xác suất có đúng hay không, cũng không nói nên dùng ngưỡng nào. Một bộ chấm điểm ngẫu nhiên đạt 0.5; một bộ xếp hạng hoàn hảo đạt 1; dưới 0.5 nghĩa là điểm số bị đảo ngược.
+
+### Khi lớp dương hiếm: đường cong precision-recall {#when-positives-are-rare-the-precision-recall-curve}
+
+Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng lại là điểm yếu khi lớp dương hiếm. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision cảm nhận được tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin và phát hiện đối tượng. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
+
+## Xác suất có đúng không? Hiệu chỉnh xác suất {#are-the-probabilities-right-calibration}
+
+Một mô hình được **hiệu chuẩn tốt (calibrated)** nếu trong tất cả các ca nó dự đoán xác suất 0.8, có khoảng 80% là dương. Hiệu chuẩn quan trọng mỗi khi chính xác suất được dùng đến: quyết định điều trị cho ai, kết hợp các mô hình, hay từ chối trả lời khi không chắc chắn. AUC không nhìn thấy điều này, vì nó chỉ dùng thứ hạng.
+
+Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo độ tự tin (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành khoảng chênh trung bình, có trọng số theo kích thước từng khoảng,
+
+$$
+\mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,
+$$
+
+trong đó khoảng $$b$$ chứa $$n_b$$ trong số $$N$$ dự đoán, $$\mathrm{conf}_b$$ là xác suất dự đoán trung bình của chúng và $$\mathrm{acc}_b$$ là accuracy quan sát được.
+
+Các bộ phân loại học sâu hiện đại thường **quá tự tin**: huấn luyện bằng cross-entropy cứ đẩy các logit ra xa nhau mãi (xem [[Softmax]]). Một cách sửa rẻ là **temperature scaling**: chia mọi logit cho một số vô hướng duy nhất $$T > 1$$, được chọn để cực tiểu hóa log loss trên tập validation. Cách này thay đổi độ tự tin mà không làm thay đổi bất kỳ dự đoán nào, cũng không đổi AUC.
+
+Có hai thước đo thưởng cho cả khả năng xếp hạng lẫn độ hiệu chuẩn, vì giá trị kỳ vọng của chúng đạt cực tiểu tại xác suất thật (chúng là các *quy tắc chấm điểm đúng đắn*, proper scoring rules): **log loss** (cross-entropy trong bài [[Loss Functions]]) và **điểm Brier**, tức sai số bình phương trung bình giữa xác suất dự đoán và nhãn 0/1.
+
+Hình 2 ghép ba phần vừa rồi lại trên một bài toán thật: quyết định xem một chữ số viết tay có phải là số 8 hay không.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/evaluation-metrics-digits.png" alt="Ba panel. a: đường cong ROC của hồi quy logistic (AUC 0.977) và random forest (AUC 0.996) khi phát hiện chữ số 8 trong 899 chữ số test, cả hai đều bám sát góc trên bên trái, với ngưỡng 0.5 của hồi quy logistic được đánh dấu tại tỉ lệ dương tính thật 0.71. b: đường cong precision-recall của hồi quy logistic ở tỉ lệ mẫu dương 9.7% của tập test (average precision 0.84) và tính lại cho tỉ lệ mẫu dương 1% (average precision 0.49); tại ngưỡng 0,5, precision giảm từ 0.84 xuống 0.33. c: biểu đồ độ tin cậy; hồi quy logistic bám theo đường chéo (ECE 0.011), còn random forest nằm phía trên, mọi chữ số mà nó gán xác suất khoảng 0.5 đến 0.9 thực ra đều là số 8 (ECE 0.062)." loading="lazy">
+<figcaption>Hình 2. Ba góc nhìn về hai bộ phân loại trả lời câu hỏi "chữ số này có phải số 8 không?", huấn luyện trên một nửa trong 1,797 chữ số của scikit-learn và kiểm tra trên 899 chữ số còn lại, trong đó có 87 số 8. (a) Đường cong ROC. Random forest xếp hạng tốt hơn hồi quy logistic (AUC 0.996 so với 0.977). Tại t = 0,5, hồi quy logistic đánh dấu 74 chữ số: TP = 62, FP = 12, FN = 25, TN = 800, nên recall bằng 0.71 tại FPR 0.015. (b) Đường cong precision-recall của hồi quy logistic. Ở tỉ lệ mẫu dương 9.7% của tập test, precision tại t = 0.5 là 0.84 và AP là 0.84. Đường màu nhạt hơn lấy cùng TPR và FPR ở mọi ngưỡng rồi áp dụng công thức tỉ lệ mẫu dương ở trên cho một tình huống triển khai mà chỉ 1% chữ số là số 8. Đường cong ROC sẽ không nhúc nhích, nhưng precision tại t = 0.5 giảm xuống 0.33 và AP xuống 0.49. Các đường chấm chấm là AP của một bộ chấm điểm ngẫu nhiên, bằng đúng tỉ lệ mẫu dương. (c) Biểu đồ độ tin cậy. Hồi quy logistic gần như được hiệu chuẩn tốt (ECE 0.011). Random forest thì thiếu tự tin: trong các chữ số mà nó gán xác suất từ 0.5 đến 0,9, tất cả đều là số 8 (ECE 0.062). Mô hình có AUC tốt hơn lại có xác suất tệ hơn, và AUC không thể cho thấy điều đó.
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI Machine Learning Repository, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Nhiều hơn hai lớp {#more-than-two-classes}
+
+Với $$K$$ lớp, ma trận nhầm lẫn có kích thước $$K \times K$$, và precision, recall được tính cho từng lớp (lớp đó so với tất cả các lớp còn lại). Có hai cách lấy trung bình:
+
+- Trung bình **macro** lấy trung bình cộng đơn giản qua các lớp, nên một lớp hiếm có trọng lượng ngang một lớp phổ biến.
+- Trung bình **micro** gộp tất cả các số đếm TP, FP, FN lại trước; với bài toán phân loại một nhãn, precision, recall và F1 tính theo micro đều bằng accuracy.
+
+Khi các lớp mất cân bằng và các lớp hiếm lại quan trọng, hãy báo cáo các điểm macro. Với không gian nhãn lớn (1,000 lớp của ImageNet), **top-5 accuracy** tính một dự đoán là đúng nếu lớp thật nằm trong năm lớp có điểm số cao nhất.
+
+## Hồi quy và mô hình ngôn ngữ {#regression-and-language-models}
+
+Với các dự đoán giá trị thực có sai số $$e_i = y_i - \hat y_i$$:
+
+- **MSE** $$= \frac{1}{N} \sum_i e_i^2$$ và căn bậc hai của nó, **RMSE**, có cùng đơn vị với $$y$$. Việc bình phương làm các sai số lớn chiếm ưu thế.
+- **MAE** $$= \frac{1}{N} \sum_i \lvert e_i \rvert$$, bền vững hơn với các điểm ngoại lai. Hằng số cực tiểu hóa MSE là trung bình của $$y$$; hằng số cực tiểu hóa MAE là trung vị.
+- $$R^2 = 1 - \mathrm{MSE} / \operatorname{Var}(y)$$: tỉ lệ phương sai được giải thích, so với việc luôn dự đoán giá trị trung bình.
+
+Các sai số $$(1, -1, 2, -10)$$ cho MSE $$= (1 + 1 + 4 + 100)/4 = 26.5$$, RMSE $$= 5.15$$ và MAE $$= 3.5$$: riêng sai số bằng 10 đã đóng góp 100 trong tổng số 106 đơn vị bình phương.
+
+[[Language Models|Mô hình ngôn ngữ]] được chấm bằng **perplexity**, tức lũy thừa e của cross-entropy trung bình trên mỗi token, tính trên văn bản giữ lại:
+
+$$
+\mathrm{PPL} = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p(x_t \mid x_{<t}) \Big).
+$$
+
+Một mô hình phân phối đều trên bộ từ vựng gồm $$V$$ token có perplexity bằng $$V$$, nên có thể hiểu perplexity là "số lựa chọn hiệu dụng" cho mỗi token; một loss trung bình 2.0 nat cho $$e^{2} = 7.39$$. Perplexity chỉ so sánh được khi dùng cùng một [[Tokenization|tokenizer]], vì số token $$T$$ của cùng một đoạn văn bản thay đổi theo tokenizer. Với các mô hình ngôn ngữ đã triển khai, các benchmark theo nhiệm vụ và đánh giá ưa thích do con người hoặc mô hình chấm mới là những thứ có trọng lượng nhất.
+
+## Chọn thước đo {#choosing-a-metric}
+
+Thước đo nên xuất phát từ quyết định mà mô hình hỗ trợ, và nên được cố định trước khi nhìn vào kết quả test. Từ các phần ở trên có thể rút ra vài quy tắc kinh nghiệm. Khi các lớp cân bằng và chi phí của các loại sai lầm như nhau, accuracy là đủ. Khi lớp dương hiếm, hãy báo cáo precision và recall tại ngưỡng vận hành, kèm đường cong PR hoặc AP; dùng ROC AUC để so sánh khả năng xếp hạng giữa các thiết lập. Khi xác suất được dùng để ra quyết định, hãy báo cáo thêm độ hiệu chuẩn và log loss. Và dù dùng thước đo nào, hãy báo cáo cả độ bất định của nó: như bài [[Train, Validation and Test Sets]] đã cho thấy, accuracy đo trên 1,000 ví dụ có khoảng tin cậy 95% vào khoảng $$\pm 2$$ điểm.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [CS229 cheatsheets (Amidi)](https://stanford.edu/~shervine/teaching/cs-229/): tờ "Machine learning tips and tricks" (ma trận nhầm lẫn, ROC, AUC, các thước đo).
+- [An Introduction to Statistical Learning](https://www.statlearning.com/): chương 4 (Classification), phần bàn về các loại sai số, ngưỡng và đường cong ROC.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương lý thuyết quyết định (đường cong ROC và precision–recall).

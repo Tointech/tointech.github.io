@@ -3,6 +3,8 @@
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
+  var T = H.T,
+    TS = H.T; // TS: the translator inside the sgd widget, where T is the number of steps
   var svgEl = H.svgEl,
     text = H.text,
     clear = H.clear;
@@ -186,10 +188,10 @@
   // A labelled <select>; options [[value, label], ...].
   function select(box, label, options, value, onchange) {
     var wrap = H.htmlEl("label", { class: "nbw-ctl" }, box);
-    H.htmlEl("span", { class: "nbw-label" }, wrap, label);
+    H.htmlEl("span", { class: "nbw-label" }, wrap, T(label));
     var s = H.htmlEl("select", {}, wrap);
     options.forEach(function (o) {
-      var op = H.htmlEl("option", { value: o[0] }, s, o[1]);
+      var op = H.htmlEl("option", { value: o[0] }, s, T(o[1]));
       if (o[0] === value) op.selected = true;
     });
     s.addEventListener("change", function () {
@@ -397,7 +399,7 @@
         step: 0.25,
         value: lam > 0 ? Math.max(-5, Math.min(1, Math.log(lam) / Math.LN10)) : -5,
         fmt: function (v) {
-          if (v <= -5) return "0 (off)";
+          if (v <= -5) return T("0 (off)");
           var l = Math.pow(10, v);
           return l < 0.01 ? l.toExponential(1) : String(+l.toPrecision(2));
         },
@@ -514,19 +516,19 @@
       }
 
       // readout
-      var s = "degree " + deg + " (" + (deg + 1) + (deg ? " coefficients, " : " coefficient, ") + pts.length + " points) · train MSE " + fmtErr(tr[deg]);
-      if (showTest) s += " · held-out MSE " + fmtErr(te[deg]);
+      var s = T("degree ") + deg + " (" + (deg + 1) + T(deg ? " coefficients, " : " coefficient, ") + pts.length + T(" points) · train MSE ") + fmtErr(tr[deg]);
+      if (showTest) s += T(" · held-out MSE ") + fmtErr(te[deg]);
       if (ridge) s += " · λ = " + (lam ? +lam.toPrecision(2) : 0);
       if (deg <= 3 && !lam) s += " · " + polyString(rawCoefs(a, cx, sx));
       var best = 0;
       for (d = 1; d <= MAXD; d++) if (te[d] < te[best]) best = d;
       if (showTest && deg > best && te[deg] > 1.3 * te[best])
-        s += " → overfitting: train error is low but held-out error is " + (te[deg] / te[best]).toFixed(1) + "× its minimum (degree " + best + ")";
-      else if (showTest && deg < best && te[deg] > 1.3 * te[best]) s += " → underfitting: a higher degree lowers both errors";
-      else if (deg + 1 >= pts.length && !lam) s += " → with as many coefficients as points the curve can pass through every point";
-      if (ridge && lam >= 0.1) s += " → a large λ flattens the curve toward a constant (underfitting)";
-      else if (ridge && lam > 0 && deg >= 6) s += " → the penalty keeps the high-degree coefficients small, so the curve stops wiggling";
-      s += " · drag points, click empty space to add, double-click or shift-click to remove";
+        s += T(" → overfitting: train error is low but held-out error is ") + (te[deg] / te[best]).toFixed(1) + T("× its minimum (degree ") + best + ")";
+      else if (showTest && deg < best && te[deg] > 1.3 * te[best]) s += T(" → underfitting: a higher degree lowers both errors");
+      else if (deg + 1 >= pts.length && !lam) s += T(" → with as many coefficients as points the curve can pass through every point");
+      if (ridge && lam >= 0.1) s += T(" → a large λ flattens the curve toward a constant (underfitting)");
+      else if (ridge && lam > 0 && deg >= 6) s += T(" → the penalty keeps the high-degree coefficients small, so the curve stops wiggling");
+      s += T(" · drag points, click empty space to add, double-click or shift-click to remove");
       out.textContent = s;
     }
 
@@ -719,7 +721,7 @@
       });
       // legend
       svgEl("line", { class: "c1 thin", x1: 52, y1: 280, x2: 68, y2: 280 }, svg);
-      text(svg, 72, 284, M + " fits", "ts");
+      text(svg, 72, 284, M + T(" fits"), "ts");
       svgEl("line", { class: "c2 thick", x1: 128, y1: 280, x2: 144, y2: 280 }, svg);
       text(svg, 148, 284, "mean fit", "ts");
       svgEl("line", { class: "c3 thick dash", x1: 214, y1: 280, x2: 230, y2: 280 }, svg);
@@ -781,23 +783,23 @@
         if (v < tot[best]) best = k;
       });
       out.textContent =
-        "degree " +
+        T("degree ") +
         deg +
         ", " +
         M +
-        " datasets of " +
+        T(" datasets of ") +
         n +
-        " noisy points: bias² = " +
+        T(" noisy points: bias² = ") +
         fmtErr(st.bias2) +
-        ", variance = " +
+        T(", variance = ") +
         fmtErr(st.vari) +
-        ", noise σ² = " +
+        T(", noise σ² = ") +
         (sigma * sigma).toFixed(3) +
-        " → expected test MSE ≈ " +
+        T(" → expected test MSE ≈ ") +
         fmtErr(st.bias2 + st.vari + sigma * sigma) +
-        " (averaged over x in [0, 1]) · best degree here: " +
+        T(" (averaged over x in [0, 1]) · best degree here: ") +
         best +
-        " · low degrees miss the wave (bias), high degrees chase each dataset's noise (variance); more points per dataset shrink the variance";
+        T(" · low degrees miss the wave (bias), high degrees chase each dataset's noise (variance); more points per dataset shrink the variance");
     }
     compute();
     draw();
@@ -925,7 +927,7 @@
       (function (j) {
         sliders.push(
           H.slider(box, {
-            label: dim === 1 ? "weight w" : "weight w" + (j === 0 ? "₁" : "₂"),
+            label: dim === 1 ? "weight w" : T("weight w") + (j === 0 ? "₁" : "₂"),
             min: -WMAX,
             max: WMAX,
             step: 0.05,
@@ -1070,10 +1072,10 @@
           marker(svg, p[1] === 1 ? 1 : 0, F.X(p[0]), F.Y(p[1]), 5, p[1] === 1 ? "f2" : "f1");
         });
         s = "σ(" + w[0].toFixed(2) + "x " + (b < 0 ? "− " : "+ ") + Math.abs(b).toFixed(2) + ")";
-        if (Math.abs(w[0]) > 1e-9) s += " · boundary x = −b/w = " + (-b / w[0]).toFixed(2);
-        s += " · mean log-loss " + loss.toFixed(3) + " nats · accuracy " + correct + "/" + pts.length + " (" + H.pct(correct / pts.length) + ")";
-        if (steps) s += " · after " + steps + " gradient steps";
-        s += " · w sets the steepness, b shifts the curve; the grey lines show how much probability each point gets wrong";
+        if (Math.abs(w[0]) > 1e-9) s += T(" · boundary x = −b/w = ") + (-b / w[0]).toFixed(2);
+        s += T(" · mean log-loss ") + loss.toFixed(3) + T(" nats · accuracy ") + correct + "/" + pts.length + " (" + H.pct(correct / pts.length) + ")";
+        if (steps) s += T(" · after ") + steps + T(" gradient steps");
+        s += T(" · w sets the steepness, b shifts the curve; the grey lines show how much probability each point gets wrong");
       } else {
         g = svgEl("g", { "clip-path": clip }, svg);
         if (Math.abs(w[0]) + Math.abs(w[1]) > 1e-9) {
@@ -1117,9 +1119,9 @@
         });
         s =
           "z = " + w[0].toFixed(2) + "x₁ " + (w[1] < 0 ? "− " : "+ ") + Math.abs(w[1]).toFixed(2) + "x₂ " + (b < 0 ? "− " : "+ ") + Math.abs(b).toFixed(2) +
-          " · mean log-loss " + loss.toFixed(3) + " nats · accuracy " + correct + "/" + pts.length + " (" + H.pct(correct / pts.length) + "; ringed points are misclassified)";
-        if (steps) s += " · after " + steps + " gradient steps";
-        s += " · the line is z = 0; multiplying w and b by the same factor keeps it but squeezes the 0.1–0.9 band (more confident predictions)";
+          T(" · mean log-loss ") + loss.toFixed(3) + T(" nats · accuracy ") + correct + "/" + pts.length + " (" + H.pct(correct / pts.length) + T("; ringed points are misclassified)");
+        if (steps) s += T(" · after ") + steps + T(" gradient steps");
+        s += T(" · the line is z = 0; multiplying w and b by the same factor keeps it but squeezes the 0.1–0.9 band (more confident predictions)");
       }
       out.textContent = s;
     }
@@ -1289,26 +1291,26 @@
       svgEl("circle", { cx: F.X(q[0]), cy: F.Y(q[1]), r: 10, class: "cm thick" }, svg);
       marker(svg, res.pred, F.X(q[0]), F.Y(q[1]), 5, FILL[res.pred]);
       // side panel: the vote
-      text(svg, 360, 30, "query (" + q[0].toFixed(1) + ", " + q[1].toFixed(1) + ")", "ts");
-      text(svg, 360, 52, K + " nearest:", "t");
+      text(svg, 360, 30, T("query (") + q[0].toFixed(1) + ", " + q[1].toFixed(1) + ")", "ts");
+      text(svg, 360, 52, K + T(" nearest:"), "t");
       for (var cl = 0; cl < ncls; cl++) {
         marker(svg, cl, 368, 74 + cl * 24, 5, FILL[cl]);
-        text(svg, 382, 78 + cl * 24, NAMES[cl] + ": " + res.votes[cl], cl === res.pred ? "tb" : "t");
+        text(svg, 382, 78 + cl * 24, T(NAMES[cl]) + ": " + res.votes[cl], cl === res.pred ? "tb" : "t");
       }
-      text(svg, 360, 78 + ncls * 24 + 10, "→ " + NAMES[res.pred], "tb");
+      text(svg, 360, 78 + ncls * 24 + 10, "→ " + T(NAMES[res.pred]), "tb");
       text(svg, 360, 300, "click or drag to move", "ts");
       text(svg, 360, 314, "the query", "ts");
       var note = {
-        euclidean: "the dashed circle holds the k nearest: Euclidean balls are round",
-        manhattan: "Manhattan balls are diamonds: a point straight along an axis counts as nearer than one at the same straight-line distance on a diagonal",
-        cosine: "cosine distance only sees the direction from the origin: the dashed wedge holds the k nearest, and every query along the thin ray gets the same answer however far out it is",
+        euclidean: T("the dashed circle holds the k nearest: Euclidean balls are round"),
+        manhattan: T("Manhattan balls are diamonds: a point straight along an axis counts as nearer than one at the same straight-line distance on a diagonal"),
+        cosine: T("cosine distance only sees the direction from the origin: the dashed wedge holds the k nearest, and every query along the thin ray gets the same answer however far out it is"),
       }[metric];
       out.textContent =
-        "k = " + K + " · votes " + res.votes.slice(0, ncls).map(function (v, i2) {
-            return v + " " + NAMES[i2];
+        "k = " + K + T(" · votes ") + res.votes.slice(0, ncls).map(function (v, i2) {
+            return v + " " + T(NAMES[i2]);
           }).join(", ") +
-        " → predict " + NAMES[res.pred] + (res.tie ? " (a tie, broken by the single nearest neighbour)" : "") +
-        " · " + note + (regions ? " · small k gives jagged, noisy regions (high variance); large k smooths them (high bias)" : "");
+        T(" → predict ") + T(NAMES[res.pred]) + (res.tie ? T(" (a tie, broken by the single nearest neighbour)") : "") +
+        " · " + note + (regions ? T(" · small k gives jagged, noisy regions (high variance); large k smooths them (high bias)") : "");
     }
     function setQ(p) {
       q = [Math.max(-5, Math.min(5, F.ix(p[0]))), Math.max(-5, Math.min(5, F.iy(p[1])))];
@@ -1505,13 +1507,13 @@
         svgEl("line", { x1: x, y1: y - 4, x2: x, y2: y + 4, class: STROKE[j % 3] + " thick" }, svg);
       });
       var J = objective();
-      var s = "k = " + K + " · iteration " + iter + " · objective J = Σ ‖x − nearest centre‖² = " + J.toFixed(1);
-      if (!assign) s += " · press Step: each step assigns every point to its nearest centre, then moves each centre to the mean of its points";
+      var s = "k = " + K + T(" · iteration ") + iter + T(" · objective J = Σ ‖x − nearest centre‖² = ") + J.toFixed(1);
+      if (!assign) s += T(" · press Step: each step assigns every point to its nearest centre, then moves each centre to the mean of its points");
       else if (converged) {
-        s += " · converged (assignments stopped changing)";
-        if (best[K] !== undefined && J > best[K] * 1.01) s += " · worse than the best run so far (J = " + best[K].toFixed(1) + "): a local optimum from a bad start";
-        else s += " · try New random init: some starts end in a worse local optimum";
-      } else s += " · J never increases from one step to the next";
+        s += T(" · converged (assignments stopped changing)");
+        if (best[K] !== undefined && J > best[K] * 1.01) s += T(" · worse than the best run so far (J = ") + best[K].toFixed(1) + T("): a local optimum from a bad start");
+        else s += T(" · try New random init: some starts end in a worse local optimum");
+      } else s += T(" · J never increases from one step to the next");
       out.textContent = s;
     }
     init();
@@ -1681,10 +1683,10 @@
         text(svg, F.X(x2) + 6, F.Y(y2) - 6, q[4], "tb");
       });
       out.textContent =
-        "covariance S = [[" + a.toFixed(2) + ", " + b.toFixed(2) + "], [" + b.toFixed(2) + ", " + d.toFixed(2) + "]] · eigenvalues λ₁ = " + l1.toFixed(2) + ", λ₂ = " + l2.toFixed(2) +
-        " · PC1 points at " + angDeg.toFixed(0) + "° and explains λ₁/(λ₁ + λ₂) = " + H.pct(l1 / (l1 + l2 || 1)) + " of the variance" +
-        " · keeping only PC1 loses a mean squared distance of λ₂ = " + l2.toFixed(2) +
-        " · axes are drawn ±2√λ, the dashed ellipse is the 2-standard-deviation contour · drag a point to see how an outlier swings the axes";
+        T("covariance S = [[") + a.toFixed(2) + ", " + b.toFixed(2) + "], [" + b.toFixed(2) + ", " + d.toFixed(2) + "]]" + T(" · eigenvalues λ₁ = ") + l1.toFixed(2) + ", λ₂ = " + l2.toFixed(2) +
+        T(" · PC1 points at ") + angDeg.toFixed(0) + T("° and explains λ₁/(λ₁ + λ₂) = ") + H.pct(l1 / (l1 + l2 || 1)) + T(" of the variance") +
+        T(" · keeping only PC1 loses a mean squared distance of λ₂ = ") + l2.toFixed(2) +
+        T(" · axes are drawn ±2√λ, the dashed ellipse is the 2-standard-deviation contour · drag a point to see how an outlier swings the axes");
     }
     var dragI = -1;
     function toPx(p) {
@@ -1776,7 +1778,7 @@
       step: 1,
       value: B,
       fmt: function (v) {
-        return v === N ? N + " (full batch)" : String(v);
+        return v === N ? N + TS(" (full batch)") : String(v);
       },
       oninput: function (v) {
         B = v;
@@ -1916,18 +1918,18 @@
         text(svg, 487, 294, "SGD", "ts");
       }
       var fmt = function (v, blew) {
-        return blew ? "∞ (diverged)" : v < 1e-5 ? "< 1e-5" : v.toExponential(1);
+        return blew ? TS("∞ (diverged)") : v < 1e-5 ? "< 1e-5" : v.toExponential(1);
       };
       var s =
-        "ŷ = w·x + b fitted to " + N + " points by squared loss · after " + T + " steps: full-batch GD L − L* = " + fmt(lf[lf.length - 1], full.blew);
+        TS("ŷ = w·x + b fitted to ") + N + TS(" points by squared loss · after ") + T + TS(" steps: full-batch GD L − L* = ") + fmt(lf[lf.length - 1], full.blew);
       if (B !== N)
         s +=
-          ", SGD with batches of " + B + " = " + fmt(ls[ls.length - 1], sg.blew) +
-          " · each SGD step costs " + B + "/" + N + " of a full step (" + T + " steps = " + ((T * B) / N).toFixed(1) + " epochs)" +
-          " · SGD heads the right way on average but keeps jittering around the minimum; a smaller η or a bigger batch shrinks the jitter";
-      else s += " · batch = all " + N + " points: SGD is exactly gradient descent";
-      if (full.blew || sg.blew) s += " · η is too large for this loss (stable only for η < " + (1 / e1).toFixed(2) + ")";
-      s += " · click the plot to choose the start";
+          TS(", SGD with batches of ") + B + " = " + fmt(ls[ls.length - 1], sg.blew) +
+          TS(" · each SGD step costs ") + B + "/" + N + TS(" of a full step (") + T + TS(" steps = ") + ((T * B) / N).toFixed(1) + TS(" epochs)") +
+          TS(" · SGD heads the right way on average but keeps jittering around the minimum; a smaller η or a bigger batch shrinks the jitter");
+      else s += TS(" · batch = all ") + N + TS(" points: SGD is exactly gradient descent");
+      if (full.blew || sg.blew) s += TS(" · η is too large for this loss (stable only for η < ") + (1 / e1).toFixed(2) + ")";
+      s += TS(" · click the plot to choose the start");
       out.textContent = s;
     }
     pointer(svg, Wd, Hd, {

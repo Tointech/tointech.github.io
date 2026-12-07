@@ -75,3 +75,149 @@ read:
   icon: 🌳
   short: tree
   label: "tree: read by you (saved in this browser)"
+
+# Vietnamese edition (/vi/notebooks/, notes in _notebooks_vi/; see docs/notebook-vietnamese.md).
+# Values here replace the English ones above on Vietnamese pages; anything not listed falls back to English.
+vi:
+  book_title: Sổ tay AI
+  bar_title: Sổ tay
+  categories:
+    math:
+      label: Toán học
+      chapter_titles:
+        linear-algebra: Đại số tuyến tính
+        calculus: Giải tích
+        probability: Xác suất và thống kê
+        information-theory: Lý thuyết thông tin
+    ml:
+      label: Học máy
+      chapter_titles:
+        foundations: Nền tảng
+        supervised: Học có giám sát
+        unsupervised: Học không giám sát
+        optimization: Tối ưu hóa
+        deep-learning: Cơ bản về mạng nơ-ron
+        architectures: Kiến trúc mô hình
+        generative-models: Mô hình sinh
+        reinforcement-learning: Học tăng cường
+        llms: Mô hình ngôn ngữ lớn
+        vision-multimodal: Thị giác và đa phương thức
+        limited-labels: Học khi có ít nhãn
+    systems:
+      label: Hệ thống
+      chapter_titles:
+        numbers: Số và độ chính xác
+        hardware: Phần cứng
+        scaling: Huấn luyện và phục vụ ở quy mô lớn
+    research:
+      label: Thực hành
+      chapter_titles:
+        experiments: Chạy thí nghiệm
+        data-reliability: Dữ liệu và độ tin cậy
+        linux: Linux và dòng lệnh
+        gpu-server: Làm việc trên server GPU
+        tools: Trình soạn thảo và công cụ
+  statuses:
+    seed:
+      icon: 🌱
+      short: mầm
+      label: "mầm: chưa viết"
+    leaf:
+      icon: 🍃
+      short: lá
+      label: "lá: đã viết"
+  read:
+    icon: 🌳
+    short: cây
+    label: "cây: bạn đã đọc (lưu trong trình duyệt này)"
+
+# Interface text of the notebook pages, per language (layouts and _includes/notebook-index.liquid).
+ui:
+  en:
+    lang_name: English
+    home: home
+    notebook: notebook
+    contents: Contents
+    contents_note: Contents of this note
+    section_number: Section number in the notebook
+    mark_read: Mark as read
+    updated: updated
+    date_format: "%b %d, %Y"
+    index_tag: "This note is part of the %t index"
+    seed_banner: "<strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book."
+    in_index: In this index
+    linked_from: Linked from
+    prev: ← previous
+    next: next →
+    pager: Previous and next note
+    part: Part
+    all_notes: All notes
+    graph: Graph of linked notes
+    bigger_graph: Bigger graph
+    graph_settings: Graph settings
+    spacing: Spacing
+    repulsion: Repulsion
+    group_by_part: Group by part
+    node_size: Node size
+    text_size: Text size
+    labels: Labels
+    labels_auto: auto (zoom in for more)
+    labels_all: all
+    labels_hubs: hubs only
+    labels_none: none
+    show_seeds: seeds (not written yet)
+    show_ghosts: links to missing notes
+    show_hub_links: faint lines to hubs
+    reset: Reset
+    legend_link: link
+    legend_category: in category
+    legend_seed: not written yet
+    search: Search notes…
+    progress: Your progress
+    progress_title: Your reading progress, saved in this browser. Click for your history.
+    no_match: No notes match.
+    switch_title: Đọc bằng tiếng Việt
+  vi:
+    lang_name: Tiếng Việt
+    home: trang chủ
+    notebook: sổ tay
+    contents: Mục lục
+    contents_note: Mục lục của bài
+    section_number: Số mục trong sổ tay
+    mark_read: Đánh dấu đã đọc
+    updated: cập nhật
+    date_format: "%d/%m/%Y"
+    index_tag: "Bài này thuộc mục %t"
+    seed_banner: "<strong>Chưa viết.</strong> Bài này mới là dàn ý những gì sẽ trình bày; các liên kết cho thấy vị trí của nó trong sổ tay."
+    in_index: Trong mục này
+    linked_from: Được nhắc đến trong
+    prev: ← bài trước
+    next: bài sau →
+    pager: Bài trước và bài sau
+    part: Phần
+    all_notes: Tất cả các bài
+    graph: Đồ thị liên kết giữa các bài
+    bigger_graph: Phóng to đồ thị
+    graph_settings: Cài đặt đồ thị
+    spacing: Khoảng cách
+    repulsion: Lực đẩy
+    group_by_part: Gom theo phần
+    node_size: Cỡ nút
+    text_size: Cỡ chữ
+    labels: Nhãn
+    labels_auto: tự động (phóng to để thấy thêm)
+    labels_all: tất cả
+    labels_hubs: chỉ trang tổng quan
+    labels_none: không hiện
+    show_seeds: mầm (chưa viết)
+    show_ghosts: liên kết tới bài chưa có
+    show_hub_links: đường mờ tới trang tổng quan
+    reset: Đặt lại
+    legend_link: liên kết
+    legend_category: cùng phần
+    legend_seed: chưa viết
+    search: Tìm bài…
+    progress: Tiến độ của bạn
+    progress_title: Tiến độ đọc của bạn, lưu trong trình duyệt này. Bấm để xem lịch sử.
+    no_match: Không có bài nào khớp.
+    switch_title: Read in English

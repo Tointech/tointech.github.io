@@ -21,12 +21,34 @@ require "cgi"
 #     kind "link"    a [[link]] or parent relation between two notes (drawn once)
 #     kind "hub"     faint line from a note to its category hub, if not linked already
 #     kind "missing" a [[link]] to a note that does not exist yet (ghost node)
+#
+# Languages: the `notebooks` collection is the English book (/notebooks/), `notebooks_vi` the Vietnamese one
+# (/vi/notebooks/, same file paths in _notebooks_vi/). Each is built on its own: its own book, graph and links.
+# A Vietnamese note keeps English [[link]] targets; they resolve to the Vietnamese note at the same path (by file
+# name, or by the English note's title and aliases), and to the English note when there is no translation yet.
+# Every note gets `alt_url`, the same page in the other language (or that language's front page), for the
+# EN/VI switch. Vietnamese data: site.data["notebook_book_vi"], site.data["notebook_graph_vi"].
 module Notebooks
   WIKILINK = /\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]+))?\]\]/.freeze
+
+  # Path of a note inside its collection folder: "math/calculus/derivatives.md" for both languages.
+  def self.rel_path(doc)
+    doc.relative_path.sub(%r{\A_notebooks(_vi)?/}, "")
+  end
+
+  def self.ui(site, lang, key)
+    site.data.dig("notebooks", "ui", lang.to_s, key) || site.data.dig("notebooks", "ui", "en", key) || key
+  end
+
+  def self.lang_of(item)
+    item.data["lang"].to_s == "vi" ? "vi" : "en"
+  end
 
   class Generator < Jekyll::Generator
     safe true
     priority :high
+
+    LANGS = { "en" => ["notebooks", "", "/notebooks/"], "vi" => ["notebooks_vi", "_vi", "/vi/notebooks/"] }.freeze
 
     def generate(site)
       coll = site.collections["notebooks"]
@@ -34,15 +56,49 @@ module Notebooks
 
       @site = site
       @base = site.config["baseurl"].to_s
-      docs = coll.docs
+      en_docs = coll.docs
+      vi_docs = site.collections["notebooks_vi"]&.docs || []
+      en_by_path = en_docs.to_h { |d| [Notebooks.rel_path(d), d] }
+      vi_by_path = vi_docs.to_h { |d| [Notebooks.rel_path(d), d] }
+
+      @fallback = nil
+      build(en_docs, "en", {})
+      en_index = @index
+      unless vi_docs.empty?
+        @fallback = en_index
+        twins = vi_docs.to_h { |d| [d, en_by_path[Notebooks.rel_path(d)]] }
+        build(vi_docs, "vi", twins)
+      end
+
+      en_docs.each do |d|
+        d.data["lang"] ||= "en"
+        d.data["alt_url"] = vi_by_path[Notebooks.rel_path(d)]&.url || LANGS["vi"][2]
+      end
+      vi_docs.each do |d|
+        d.data["lang"] = "vi"
+        d.data["alt_url"] = en_by_path[Notebooks.rel_path(d)]&.url || LANGS["en"][2]
+      end
+    end
+
+    private
+
+    # One language's book. `twins` maps a translated note to its English original, whose title and aliases
+    # also find the translation (so [[English Title]] links work unchanged in translated text).
+    def build(docs, lang, twins)
+      @lang = lang
+      @front = LANGS[lang][2]
+      suffix = LANGS[lang][1]
       @index = {}
 
       docs.each do |doc|
-        parts = doc.relative_path.sub(%r{\A_notebooks/}, "").split("/")
+        parts = Notebooks.rel_path(doc).split("/")
         doc.data["category"] ||= parts.length > 1 ? parts[0] : "misc"
         doc.data["subcategory"] ||= parts[1] if parts.length > 2
         key = File.basename(parts.last, ".*")
-        ([key, key.tr("-", " "), doc.data["title"]] + Array(doc.data["aliases"])).compact.each do |name|
+        twin = twins[doc]
+        names = [key, key.tr("-", " "), doc.data["title"]] + Array(doc.data["aliases"])
+        names += [twin.data["title"]] + Array(twin.data["aliases"]) if twin
+        names.compact.each do |name|
           @index[name.to_s.strip.downcase] ||= doc
         end
       end
@@ -60,11 +116,16 @@ module Notebooks
           anchor = Regexp.last_match(2)
           label = Regexp.last_match(3)
           target = lookup(name)
+          other = target.nil? && @fallback && (@fallback[name.downcase] || @fallback[name.downcase.tr("-", " ")])
           # Shown text: the label if given; a link through an alias shows the alias as written
           # ([[bf16]] reads "bf16"); a link by title or file name shows the note's title.
           via_alias = target && Array(target.data["aliases"]).any? { |a| a.to_s.strip.casecmp?(name) }
           text = (label || (target && !via_alias ? target.data["title"] : name)).to_s.strip
-          if target
+          if other
+            # Not translated yet: link to the note in the other language.
+            hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
+            %(<a class="wikilink wikilink-other" href="#{@base}#{other.url}#{hash}" hreflang="en">#{(label || other.data["title"]).to_s.strip}</a>)
+          elsif target
             targets << target unless target == doc
             hash = anchor ? "##{Jekyll::Utils.slugify(anchor[1..])}" : ""
             %(<a class="wikilink" href="#{@base}#{target.url}#{hash}">#{text}</a>)
@@ -124,10 +185,11 @@ module Notebooks
       end
 
       # The whole notebook read as a book: parts (categories) -> chapters (subfolders) -> numbered notes.
-      site.data["notebook_book"] = book(docs)
+      site = @site
+      site.data["notebook_book#{suffix}"] = book(docs)
       # Book number ("II.4.1") and previous / next note in reading order.
       by_url = docs.to_h { |d| [d.url, d] }
-      reading = site.data["notebook_book"].flat_map do |part|
+      reading = site.data["notebook_book#{suffix}"].flat_map do |part|
         part["chapters"].flat_map { |ch| ch["entries"].map { |e| [part, ch, e] } }
       end
       reading.each_with_index do |(part, ch, e), i|
@@ -142,7 +204,7 @@ module Notebooks
         hub.data["toc_html"] = toc_html(@trees[hub.data["category"]] || [])
       end
 
-      site.data["notebook_graph"] = {
+      site.data["notebook_graph#{suffix}"] = {
         "nodes" => docs.map do |doc|
           {
             "id" => doc.url,
@@ -158,8 +220,6 @@ module Notebooks
         "links" => pairs.values + structural + ghost_links,
       }
     end
-
-    private
 
     def lookup(name)
       key = name.to_s.strip.downcase
@@ -183,8 +243,23 @@ module Notebooks
 
     # Parts in the order of _data/notebooks.yml (others A–Z). Each part holds its numbered chapters;
     # each chapter a flat list of entries (depth 1 = section, 2+ = members nested under an index note).
+    # Category settings, with this language's labels and chapter titles over the English ones.
+    def categories
+      base = @site.data.dig("notebooks", "categories") || {}
+      over = @lang == "en" ? {} : (@site.data.dig("notebooks", @lang, "categories") || {})
+      base.to_h do |key, c|
+        o = over[key] || {}
+        [key, c.merge(o.reject { |k, _| k == "chapter_titles" }).merge("chapter_titles" => (c["chapter_titles"] || {}).merge(o["chapter_titles"] || {}))]
+      end
+    end
+
+    def statuses
+      base = @site.data.dig("notebooks", "statuses") || {}
+      base.merge(@lang == "en" ? {} : (@site.data.dig("notebooks", @lang, "statuses") || {}))
+    end
+
     def book(docs)
-      config = @site.data.dig("notebooks", "categories") || {}
+      config = categories
       order = config.keys.map(&:to_s)
       @trees = {}
       cats = docs.map { |d| d.data["category"].to_s }.uniq.sort_by { |c| [order.index(c) || 999, c] }
@@ -208,7 +283,7 @@ module Notebooks
     end
 
     def chapter_tree(category, docs)
-      chapter_order = Array(@site.data.dig("notebooks", "categories", category, "chapters")).map(&:to_s)
+      chapter_order = Array(categories.dig(category, "chapters")).map(&:to_s)
       chapters = docs.group_by { |d| d.data["subcategory"].to_s }
       keys = chapters.keys.sort_by { |k| [k.empty? ? 1 : 0, chapter_order.index(k) || 999, k] }
       in_category = docs.to_h { |d| [d, true] }
@@ -219,7 +294,7 @@ module Notebooks
         # (the index still lists it under "In this index", and the note shows the index tag).
         top = sorted(chapters[key].reject { |d| @parents[d].any? { |p| same_chapter?(p, d, in_category) } })
         {
-          "key" => key, "num" => num, "title" => @site.data.dig("notebooks", "categories", category, "chapter_titles", key) || humanize(key),
+          "key" => key, "num" => num, "title" => categories.dig(category, "chapter_titles", key) || humanize(key),
           "filter" => key.empty? ? category : "#{category}/#{key}",
           "sections" => section_tree(top, num, in_category, seen),
         }
@@ -247,7 +322,8 @@ module Notebooks
     def flatten(sections, depth)
       sections.flat_map do |s|
         d = s["doc"]
-        text = ([d.data["title"]] + Array(d.data["aliases"]) + Array(d.data["tags"])).join(" ").downcase
+        twin_title = @lang == "en" ? nil : @fallback && (@fallback[File.basename(d.path, ".*").tr("-", " ")]&.data&.fetch("title", nil))
+        text = ([d.data["title"], twin_title] + Array(d.data["aliases"]) + Array(d.data["tags"])).compact.join(" ").downcase
         [{
           "title" => d.data["title"], "url" => d.url, "num" => s["num"], "depth" => depth,
           "status" => d.data["status"], "updated" => d.data["updated"], "text" => text,
@@ -257,10 +333,11 @@ module Notebooks
 
     # Book-style contents for a hub: numbered chapters (subfolders), sections and nested members.
     def toc_html(tree)
-      html = +%(<nav class="nb-toc" aria-label="Contents"><h2>Contents</h2><ol class="nb-toc-list">)
+      word = Notebooks.ui(@site, @lang, "contents")
+      html = +%(<nav class="nb-toc" aria-label="#{word}"><h2>#{word}</h2><ol class="nb-toc-list">)
       tree.each do |ch|
         html << %(<li class="nb-toc-chapter"><div class="nb-toc-row"><span class="nb-toc-num">#{ch['num']}</span>)
-        html << %(<a class="nb-toc-title" href="#{@base}/notebooks/##{ch['filter']}">#{CGI.escapeHTML(ch['title'])}</a></div>)
+        html << %(<a class="nb-toc-title" href="#{@base}#{@front}##{ch['filter']}">#{CGI.escapeHTML(ch['title'])}</a></div>)
         html << sections_html(ch["sections"])
         html << "</li>"
       end
@@ -274,7 +351,7 @@ module Notebooks
       sections.each do |s|
         doc = s["doc"]
         st = doc.data["status"].to_s
-        info = @site.data.dig("notebooks", "statuses", st) || {}
+        info = statuses[st] || {}
         review = st == "seed" ? "" : %( data-review-url="#{doc.url}")
         html << %(<li><div class="nb-toc-row#{st == 'seed' ? ' nb-seed' : ''}"#{review}><span class="nb-toc-num">#{s['num']}</span>)
         html << %(<a href="#{@base}#{doc.url}">#{CGI.escapeHTML(doc.data['title'].to_s)}</a>)
@@ -295,7 +372,7 @@ module Notebooks
 
     MARK = "<!-- nb-page-toc -->"
     # End-matter headings: kept on the page, but unnumbered and left out of the Contents, as in a book.
-    UNLISTED = ["learn more"].freeze
+    UNLISTED = ["learn more", "tìm hiểu thêm"].freeze
 
     def unlisted?(inner)
       UNLISTED.include?(inner.gsub(/<[^>]+>/, "").strip.downcase)
@@ -337,29 +414,43 @@ module Notebooks
         rows << %(<a href="##{id}">#{label}</a><span class="nb-toc-dots"></span></div></li>)
         %(<h#{level} id="#{id}"#{attrs}><span class="nb-sec-num">#{num}</span> #{inner}</h#{level}>)
       end
-      toc = %(<nav class="nb-toc nb-page-toc" aria-label="Contents of this note"><h2>Contents</h2><ol class="nb-toc-list">#{rows}</ol></nav>)
+      lang = Notebooks.lang_of(item)
+      toc = %(<nav class="nb-toc nb-page-toc" aria-label="#{Notebooks.ui(item.site, lang, 'contents_note')}"><h2>#{Notebooks.ui(item.site, lang, 'contents')}</h2><ol class="nb-toc-list">#{rows}</ol></nav>)
       item.output = out[0...a] + numbered + out[b..].to_s
       item.output = item.output.sub(MARK, toc)
     end
   end
 
   # The notebook is shared on its own: on its pages the browser tab and link previews read
-  # "<note> · AI Notebook" instead of "<note> | <site owner>".
+  # "<note> · AI Notebook" ("<note> · Sổ tay AI" in Vietnamese) instead of "<note> | <site owner>".
+  # Each page also gets hreflang links to itself and to the same page in the other language.
   module ShareTitles
     module_function
 
-    def apply(item)
-      return unless item.output && item.data["layout"].to_s.start_with?("notebook") && item.url.start_with?("/notebooks/")
+    FRONT = ["/notebooks/", "/vi/notebooks/"].freeze
 
-      book = item.site.data.dig("notebooks", "book_title") || "AI Notebook"
+    def apply(item)
+      return unless item.output && item.data["layout"].to_s.start_with?("notebook") && item.url.start_with?(*FRONT)
+
+      site = item.site
+      lang = Notebooks.lang_of(item)
+      book = (lang == "en" ? nil : site.data.dig("notebooks", lang, "book_title")) || site.data.dig("notebooks", "book_title") || "AI Notebook"
       title = item.data["title"].to_s
-      full = item.url == "/notebooks/" || title.empty? || title.casecmp?("notebooks") ? book : "#{title} · #{book}"
+      full = FRONT.include?(item.url) || title.empty? || title.casecmp?("notebooks") ? book : "#{title} · #{book}"
       esc = CGI.escapeHTML(full)
       out = item.output
       out = out.sub(%r{<title>.*?</title>}m, "<title>#{esc}</title>")
       out = out.sub(/(<meta property="og:site_name" content=")[^"]*(")/, "\\1#{CGI.escapeHTML(book)}\\2")
       out = out.sub(/(<meta property="og:title" content=")[^"]*(")/, "\\1#{esc}\\2")
       out = out.sub(/(<meta name="twitter:title" content=")[^"]*(")/, "\\1#{esc}\\2")
+      out = out.sub(/(<meta property="og:locale" content=")[^"]*(")/, "\\1#{lang == 'vi' ? 'vi_VN' : 'en_US'}\\2")
+      if (alt = item.data["alt_url"])
+        root = "#{site.config['url']}#{site.config['baseurl']}"
+        other = lang == "vi" ? "en" : "vi"
+        links = %(<link rel="alternate" hreflang="#{lang}" href="#{root}#{item.url}">) +
+                %(<link rel="alternate" hreflang="#{other}" href="#{root}#{alt}">)
+        out = out.sub("</head>", "#{links}</head>")
+      end
       item.output = out
     end
   end

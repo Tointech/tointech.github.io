@@ -1,0 +1,314 @@
+---
+title: Giám sát yếu
+status: leaf
+updated: 2026-12-06
+order: 5
+tags: [limited-labels, weak-supervision]
+aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
+---
+> **Vì sao quan trọng?** Nhãn sạch, đầy đủ và chi tiết là ngoại lệ chứ không phải quy luật. Trong các dự án thật, nhãn thường bị thiếu ở phần lớn ví dụ, thô hơn mức dự đoán ta cần (một tag cho cả bức ảnh, một điểm đánh giá cho cả bài nhận xét), hoặc đơn giản là thỉnh thoảng sai; đôi khi hoàn toàn không có nhãn, chỉ có vài quy tắc kinh nghiệm, một cơ sở tri thức hoặc ví dụ của một lớp duy nhất. Giám sát yếu (weak supervision) là bộ công cụ để huấn luyện trên những tín hiệu như vậy, và đó là cách mà nhiều tập dữ liệu trong sản phẩm thực tế, cũng như dữ liệu quy mô web đứng sau các mô hình như [[CLIP]], thực sự được gán nhãn.
+
+**Cần biết trước:** [[Semi-Supervised Learning]] · [[Bayes' Theorem]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Convolutional Neural Networks]]<br>**Đọc tiếp:** [[Multiple Instance Learning]] · [[Data Quality]] · [[Calibration and Uncertainty]]
+{: .nb-path}
+
+## Ba kiểu nhãn yếu {#three-ways-a-label-can-be-weak}
+Zhou (2018) chia giám sát yếu thành ba loại, dựa trên việc các nhãn hiện có thiếu hụt thế nào so với trường hợp lý tưởng là mỗi ví dụ có một nhãn đúng và chi tiết:
+
+- **Không đầy đủ** (incomplete): chỉ một tập con nhỏ các ví dụ có nhãn. Trong một triệu ảnh sản phẩm, chỉ một nghìn ảnh có ghi danh mục.
+- **Thô** (inexact): nhãn thô hơn mức dự đoán ta cần. Một bức ảnh được gắn tag "chó" nhưng ta muốn một mặt nạ (mask) theo pixel cho con chó; một video được đánh dấu có một sự kiện chỉ kéo dài năm giây trong đó; một bài nhận xét có số sao nhưng ta muốn biết câu nào mang ý tiêu cực.
+- **Sai lệch** (inaccurate): có nhãn nhưng một số nhãn sai. Người gán nhãn thuê ngoài đoán bừa, nhãn được lấy từ hashtag, hoặc một biểu thức chính quy gán nhãn sai cho những gì nó khớp.
+
+Tập dữ liệu thật pha trộn cả ba kiểu, và mỗi kiểu có bộ công cụ riêng. Nhãn không đầy đủ chủ yếu thuộc về [[Semi-Supervised Learning]] và học chủ động (active learning); bài này chỉ điểm qua nó, và dành phần lớn thời lượng cho nhãn thô và nhãn sai, cho việc gán nhãn bằng chương trình (cố ý tạo ra nhãn sai lệch ở quy mô lớn), và cho trường hợp đặc biệt khi chỉ các ví dụ dương được gán nhãn.
+
+## Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán {#incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label}
+Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining tự giám sát, chính quy hóa nhất quán (consistency regularisation) hoặc gán nhãn giả (pseudo-labelling) ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: **học chủ động** (active learning) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Học chủ động có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong [[Active Learning]].
+
+## Nhãn thô: học bài toán chi tiết từ nhãn thô {#inexact-labels-learn-the-fine-task-from-coarse-labels}
+Bài toán nhãn thô điển hình là **định vị từ tag** (localisation from tags): ta có nhãn ở mức ảnh ("ảnh này có một chiếc xe đạp") và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag "chó sủa", cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một **túi** (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết [[Multiple Instance Learning]], bài đó trình bày chi tiết các phép pooling và giả định "có ít nhất một thực thể dương".
+
+### Bản đồ kích hoạt lớp {#class-activation-maps}
+Với ảnh, có một mẹo đơn giản biến một bộ phân loại bình thường thành một bộ định vị. Lấy một [[Convolutional Neural Networks|CNN]] có lớp tích chập cuối cùng tạo ra $$K$$ bản đồ đặc trưng (feature map) $$A_k(u)$$, trong đó $$u$$ chạy trên các vị trí không gian $$U$$, tiếp theo là global average pooling và một lớp tuyến tính. Điểm số của lớp $$c$$ là
+
+$$
+s_c = \sum_{k=1}^{K} w_{ck} \cdot \frac{1}{\lvert U \rvert} \sum_{u \in U} A_k(u) .
+$$
+
+Cả hai tổng đều hữu hạn, nên ta đổi thứ tự của chúng:
+
+$$
+s_c = \frac{1}{\lvert U \rvert} \sum_{u \in U} \underbrace{\sum_{k=1}^{K} w_{ck} A_k(u)}_{M_c(u)} .
+$$
+
+Điểm số của lớp là trung bình theo không gian của một bản đồ $$M_c(u)$$, gọi là **bản đồ kích hoạt lớp** (class activation map, CAM, Zhou và cộng sự 2016). Mỗi vị trí đóng góp $$M_c(u) / \lvert U \rvert$$ vào điểm số, nên những vị trí có $$M_c$$ lớn chính là nơi chứa bằng chứng cho lớp $$c$$. Phóng to $$M_c$$ lên bằng kích thước ảnh, đặt ngưỡng, và bạn có một mặt nạ hoặc khung bao thô, học được chỉ từ tag của ảnh. Theo ngôn ngữ MIL, bức ảnh là một túi gồm các vị trí và global average pooling chính là mean pooling.
+
+CAM có một độ chệch nổi tiếng: bộ phân loại chỉ cần phần **dễ phân biệt nhất** của vật thể (mặt con chó, bánh xe đạp), nên bản đồ phủ phần đó và bỏ sót phần còn lại. Vì vậy các phương pháp phân đoạn giám sát yếu tinh chỉnh CAM: xóa vùng nổi bật nhất rồi huấn luyện lại để mạng buộc phải tìm thêm bằng chứng, kết hợp các bản đồ ở nhiều tỷ lệ, lan các điểm hạt giống (seed) ra tới biên vật thể dựa trên độ tương đồng giữa các pixel, rồi huấn luyện một mạng phân đoạn bình thường trên các mặt nạ giả thu được. Những kiểu chú thích rẻ nằm giữa tag và mặt nạ, như một cú nhấp chuột cho mỗi vật thể, một khung bao hoặc một nét vẽ nguệch ngoạc (scribble), lấp được phần lớn khoảng cách còn lại với chi phí chỉ bằng một phần nhỏ so với mặt nạ đầy đủ.
+
+## Gán nhãn bằng chương trình {#programmatic-labelling}
+Thay vì gán nhãn từng ví dụ một, hãy viết ra các quy tắc mà một chuyên gia sẽ dùng và để chúng gán nhãn cho tất cả. Mỗi quy tắc là một **hàm gán nhãn** (labelling function, LF): một chương trình nhỏ xem xét một ví dụ rồi bỏ phiếu cho một lớp, hoặc **bỏ qua** (abstain) khi nó không áp dụng được. Ví dụ, để phát hiện bình luận spam dưới các video:
+
+- LF₁: bình luận chứa "check out my channel" ("ghé kênh của tôi nhé") hoặc một đường link → spam;
+- LF₂: bình luận ngắn hơn năm từ → không phải spam;
+- LF₃: một mô hình phân tích cảm xúc có sẵn cho rằng bình luận mang sắc thái tích cực → không phải spam.
+
+Các LF phổ biến khác là biểu thức chính quy, tra cứu trong một cơ sở tri thức, các quy tắc kinh nghiệm dựa trên metadata (tác giả, thời gian, nguồn), và dự đoán của các mô hình có sẵn hoặc của một LLM được prompt với bài toán. Mỗi LF viết rất rẻ, chỉ phủ được một số ví dụ, và đôi khi sai; các LF chồng lấn và mâu thuẫn nhau. Áp dụng $$m$$ LF lên $$n$$ ví dụ chưa gán nhãn cho ta một **ma trận nhãn** $$\Lambda \in \{-1, 0, +1\}^{n \times m}$$ (với bài toán nhị phân, 0 nghĩa là bỏ qua). Câu hỏi là làm sao biến $$\Lambda$$ thành nhãn huấn luyện. Đây là **data programming** (lập trình dữ liệu, Ratner và cộng sự 2016), được hiện thực trong hệ thống Snorkel.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 230" width="640" role="img" aria-label="Gán nhãn bằng chương trình: các hàm gán nhãn bỏ phiếu trên các ví dụ chưa gán nhãn, một mô hình nhãn gộp các phiếu thành nhãn xác suất, và một mô hình cuối được huấn luyện trên đó">
+<rect class="fm" x="10" y="80" width="80" height="60"/><text class="t tc" x="50" y="105">dữ liệu</text><text class="t tc" x="50" y="122">chưa nhãn</text>
+<line class="ax" x1="90" y1="110" x2="118" y2="55"/>
+<rect class="c1" x="120" y="40" width="112" height="30"/><text class="ts tc" x="176" y="59">LF₁: từ khóa</text>
+<line class="ax" x1="232" y1="55" x2="246" y2="55"/>
+<line class="ax" x1="90" y1="110" x2="118" y2="110"/>
+<rect class="c1" x="120" y="95" width="112" height="30"/><text class="ts tc" x="176" y="114">LF₂: heuristic</text>
+<line class="ax" x1="232" y1="110" x2="246" y2="110"/>
+<line class="ax" x1="90" y1="110" x2="118" y2="165"/>
+<rect class="c1" x="120" y="150" width="112" height="30"/><text class="ts tc" x="176" y="169">LF₃: mô hình khác</text>
+<line class="ax" x1="232" y1="165" x2="246" y2="165"/>
+<line class="ax" x1="246" y1="55" x2="246" y2="165"/><line class="ax" x1="246" y1="110" x2="264" y2="110"/><polygon class="f1" points="268,110 260,106 260,114"/>
+<text class="ts tc" x="323.0" y="30">ma trận nhãn Λ</text>
+<text class="ts tc" x="289.0" y="48">LF₁</text>
+<text class="ts tc" x="323.0" y="48">LF₂</text>
+<text class="ts tc" x="357.0" y="48">LF₃</text>
+<rect class="f1" fill-opacity="0.35" x="272" y="54" width="34" height="28"/><text class="ts tc" x="289.0" y="72">+1</text>
+<rect class="fm" fill-opacity="0.35" x="306" y="54" width="34" height="28"/><text class="ts tc" x="323.0" y="72">0</text>
+<rect class="f1" fill-opacity="0.35" x="340" y="54" width="34" height="28"/><text class="ts tc" x="357.0" y="72">+1</text>
+<rect class="f2" fill-opacity="0.35" x="272" y="82" width="34" height="28"/><text class="ts tc" x="289.0" y="100">−1</text>
+<rect class="f2" fill-opacity="0.35" x="306" y="82" width="34" height="28"/><text class="ts tc" x="323.0" y="100">−1</text>
+<rect class="fm" fill-opacity="0.35" x="340" y="82" width="34" height="28"/><text class="ts tc" x="357.0" y="100">0</text>
+<rect class="f1" fill-opacity="0.35" x="272" y="110" width="34" height="28"/><text class="ts tc" x="289.0" y="128">+1</text>
+<rect class="f2" fill-opacity="0.35" x="306" y="110" width="34" height="28"/><text class="ts tc" x="323.0" y="128">−1</text>
+<rect class="f2" fill-opacity="0.35" x="340" y="110" width="34" height="28"/><text class="ts tc" x="357.0" y="128">−1</text>
+<rect class="fm" fill-opacity="0.35" x="272" y="138" width="34" height="28"/><text class="ts tc" x="289.0" y="156">0</text>
+<rect class="f1" fill-opacity="0.35" x="306" y="138" width="34" height="28"/><text class="ts tc" x="323.0" y="156">+1</text>
+<rect class="f1" fill-opacity="0.35" x="340" y="138" width="34" height="28"/><text class="ts tc" x="357.0" y="156">+1</text>
+<text class="ts tc" x="323.0" y="182">mỗi ví dụ một hàng</text>
+<line class="ax" x1="376" y1="110" x2="396" y2="110"/><polygon class="f1" points="400,110 392,106 392,114"/>
+<rect class="c3 thick" x="402" y="82" width="104" height="56"/><text class="t tc" x="454" y="104">mô hình nhãn</text><text class="ts tc" x="454" y="122">độ chính xác các LF</text>
+<line class="ax" x1="506" y1="110" x2="520" y2="110"/><polygon class="f1" points="524,110 516,106 516,114"/>
+<rect class="c2 thick" x="526" y="82" width="108" height="56"/><text class="t tc" x="580" y="104">mô hình cuối</text><text class="ts tc" x="580" y="122">học từ nhãn mềm</text>
+<text class="ts" x="402" y="166">phiếu: +1, −1, hoặc 0 = bỏ qua.</text><text class="ts" x="402" y="182">Không dùng nhãn thật nào.</text><text class="ts" x="402" y="198">Mô hình cuối thấy đầu vào thô,</text><text class="ts" x="402" y="214">nên khái quát hóa xa hơn các LF.</text>
+</svg>
+<figcaption>Hình 1. Pipeline gán nhãn bằng chương trình. Các hàm gán nhãn bỏ phiếu cho từng ví dụ chưa gán nhãn (hoặc bỏ qua), tạo thành ma trận nhãn Λ. Một mô hình nhãn (label model) ước lượng độ chính xác của từng LF dựa trên những chỗ chúng đồng ý và bất đồng với nhau, không cần nhãn thật, rồi trả về một nhãn xác suất cho mỗi ví dụ. Sau đó một mô hình cuối (end model) dạng phân biệt được huấn luyện trên những nhãn mềm đó.</figcaption>
+</figure>
+
+### Mô hình nhãn: đánh trọng số LF theo độ chính xác {#the-label-model-weighting-lfs-by-their-accuracy}
+Cách gộp đơn giản nhất là **bỏ phiếu theo đa số** (majority vote) trên các LF không bỏ qua. Cách này coi mọi LF đáng tin như nhau, điều hiếm khi đúng. Snorkel thay vào đó khớp một mô hình sinh (generative model) mô tả cách các phiếu được tạo ra. Phiên bản đơn giản nhất giả định:
+
+- có một xác suất tiên nghiệm của lớp $$\pi = P(y = +1)$$, với $$y \in \{-1, +1\}$$;
+- mỗi LF $$j$$ bỏ phiếu với một xác suất không phụ thuộc vào $$y$$, và khi bỏ phiếu thì nó đúng với xác suất $$a_j$$, gọi là **độ chính xác** (accuracy) của nó;
+- khi đã biết nhãn thật, các LF bỏ phiếu độc lập với nhau (độc lập có điều kiện; Snorkel cũng có thể mô hình hóa những tương quan đã biết giữa các LF).
+
+Khi đó [[Bayes' Theorem]] cho ta phân phối hậu nghiệm của nhãn thật. Mỗi phiếu không bỏ qua nhân likelihood với $$a_j$$ nếu nó bằng $$y$$ và với $$1 - a_j$$ nếu ngược lại; các lần bỏ qua triệt tiêu nhau vì xác suất của chúng như nhau ở cả hai lớp:
+
+$$
+P(y \mid \lambda) \propto P(y) \prod_{j:\, \lambda_j \ne 0} a_j^{\mathbb{1}[\lambda_j = y]} (1 - a_j)^{\mathbb{1}[\lambda_j \ne y]} .
+$$
+
+Lấy tỷ số giữa hai lớp. Với một phiếu $$\lambda_j = +1$$, thừa số là $$a_j / (1 - a_j)$$; với $$\lambda_j = -1$$ thì là nghịch đảo của nó. Cả hai trường hợp đều viết được thành $$\big(a_j / (1 - a_j)\big)^{\lambda_j}$$, nên
+
+$$
+\log \frac{P(y = +1 \mid \lambda)}{P(y = -1 \mid \lambda)} = \log \frac{\pi}{1 - \pi} + \sum_{j:\, \lambda_j \ne 0} \lambda_j \log \frac{a_j}{1 - a_j} .
+$$
+
+Đây là một **phiếu bầu có trọng số** (weighted vote): phiếu của mỗi LF được tính với trọng số $$w_j = \log\big(a_j / (1 - a_j)\big)$$, tức log-odds của việc nó đúng, và phân phối hậu nghiệm là [[Logistic Regression|sigmoid]] của tổng. Một LF có độ chính xác 50% nhận trọng số 0; một LF 95% nhận trọng số $$\log 19 = 2.94$$; một LF 99% nhận $$\log 99 = 4.60$$. Bỏ phiếu theo đa số là trường hợp đặc biệt khi mọi độ chính xác bằng nhau.
+
+### Bỏ phiếu đa số và bỏ phiếu có trọng số trên một bình luận {#majority-vote-and-weighted-vote-on-one-comment}
+Lấy ba LF phát hiện spam với độ chính xác $$a_1 = 0.95$$, $$a_2 = 0.6$$, $$a_3 = 0.6$$, và hai lớp cân bằng ($$\pi = 0.5$$, nên số hạng tiên nghiệm bằng 0). Bình luận "check out my channel" kích hoạt cả ba: LF₁ bầu spam ($$+1$$, nó nhắc tới một kênh), LF₂ bầu không phải spam ($$-1$$, nó có bốn từ), LF₃ bầu không phải spam ($$-1$$, giọng điệu tích cực).
+
+**Bỏ phiếu đa số:** hai chọi một, không phải spam.
+
+**Bỏ phiếu có trọng số:** các trọng số là $$w_1 = \log(0.95/0.05) = \log 19 = 2.944$$ và $$w_2 = w_3 = \log(0.6/0.4) = \log 1.5 = 0.405$$. Log-odds của spam là
+
+$$
+2.944 \cdot (+1) + 0.405 \cdot (-1) + 0.405 \cdot (-1) = 2.134 ,
+$$
+
+$$
+P(\text{spam} \mid \lambda) = \frac{1}{1 + e^{-2.134}} = 0.894 .
+$$
+
+Tính trực tiếp từ các likelihood cũng ra đúng con số đó: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất đã hiệu chuẩn chứ không phải một phiếu cứng; nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.
+
+### Học độ chính xác mà không cần nhãn {#learning-the-accuracies-without-labels}
+Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng; không có nhãn thật. Ta có thể ước lượng chúng từ tần suất các LF **đồng ý với nhau**. Viết mỗi phiếu thành $$\lambda_j = y\, s_j$$, trong đó $$s_j = +1$$ nếu LF đúng ($$P = a_j$$) và $$-1$$ nếu sai. Chỉ xét các ví dụ mà cả hai LF $$i$$ và $$j$$ đều bỏ phiếu, và để cho rõ ràng, giả sử ở đó không có lần bỏ qua nào. Khi đó, dùng $$y^2 = 1$$ và tính độc lập có điều kiện,
+
+$$
+\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j, \qquad \mu_j = 2a_j - 1 .
+$$
+
+Tỷ lệ đồng ý thì quan sát được; các $$\mu_j$$ thì không. Với ba LF, ta có ba tích quan sát được và ba ẩn số, nên
+
+$$
+\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,
+$$
+
+lấy nghiệm dương với giả định các LF tốt hơn đoán ngẫu nhiên. Với các LF phát hiện spam, $$\mu = (0.9, 0.2, 0.2)$$, nên các tích đồng ý quan sát được sẽ là $$0.18$$, $$0.18$$ và $$0.04$$, và $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, tức $$a_1 = 0.95$$: LF đồng ý nhiều nhất với các LF khác được nhận ra là LF chính xác nhất. Snorkel khớp mô hình sinh bằng cách cực đại hóa likelihood biên của $$\Lambda$$ (hoặc bằng một phương pháp hoàn thiện ma trận (matrix completion) dựa trên cùng các moment đó); những ước lượng dạng đóng theo bộ ba như trên là một cách thay thế nhanh. Các ước lượng này cần đủ nhiều LF, đủ nhiều chỗ chồng lấn, và các LF không phải đều là bản sao của cùng một quy tắc kinh nghiệm: hai LF tương quan với nhau trông giống như hai lần xác nhận độc lập và bị tính hai lần, đó là lý do việc mô hình hóa sự phụ thuộc giữa các LF lại quan trọng.
+
+Có đáng khớp mô hình nhãn hay không phụ thuộc vào số LF bỏ phiếu cho mỗi ví dụ (Hình 2). Khi có rất ít LF, phần lớn ví dụ chỉ nhận một phiếu hoặc không phiếu nào, nên chẳng có gì để cân đo; khi có rất nhiều LF, đa số gần như lúc nào cũng đúng. Lợi ích từ trọng số học được là lớn nhất ở khoảng giữa.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/weak-supervision-label-density.svg" alt="Biểu đồ đường của lợi thế mô hình hóa, từ 0 đến 0.2, theo số hàm gán nhãn trên trục log từ 1 đến 1000. Hai đường thẳng đứng chia trục thành vùng mật độ thấp (chọn MV) dưới khoảng 6 LF, vùng mật độ trung bình (chọn GM) từ khoảng 6 đến 150, và vùng mật độ cao (chọn MV) phía trên. Lợi thế của mô hình sinh học được (đỏ) tăng từ 0 lên đỉnh khoảng 0.08 quanh 25 đến 40 LF và giảm về 0 vào khoảng 250. Mô hình tối ưu (xanh lá) và cận trên của bộ tối ưu (cam) có cùng dạng bướu, nằm cao hơn; một cận cho vùng mật độ thấp (xanh dương) tăng dốc ở phía trái." width="520" loading="lazy">
+<figcaption>Hình 2. Mức tăng độ chính xác của nhãn mà một mô hình nhãn học được đạt được so với bỏ phiếu đa số ("lợi thế mô hình hóa"), theo số hàm gán nhãn, trên dữ liệu tổng hợp trong đó mỗi LF chính xác 75% và bỏ phiếu cho 10% số ví dụ. Mô hình học được (đỏ) chỉ có ích ở vùng giữa; với ít LF (trái) hoặc nhiều LF (phải), bỏ phiếu đa số tốt ngang bằng. Các đường còn lại là mức tăng của bộ trọng số tối ưu (xanh lá) và các cận mà Snorkel dùng để quyết định có khớp mô hình hay không.
+<span class="nb-credit">Nguồn: Ratner et al. (2017), <a href="https://arxiv.org/abs/1711.10160">Snorkel: Rapid Training Data Creation with Weak Supervision</a>, Fig. 4.</span></figcaption>
+</figure>
+
+### Vì sao phải huấn luyện mô hình cuối trên nhãn mềm {#why-train-an-end-model-on-the-soft-labels}
+Khi mỗi ví dụ đã có một nhãn xác suất $$\tilde p_i = P(y \mid \Lambda_i)$$, hãy huấn luyện một mạng bình thường trên đầu vào thô với cross-entropy kỳ vọng, một **loss có tính đến nhiễu** (noise-aware loss):
+
+$$
+\mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \sum_{c} \tilde p_{i,c} \log p_\theta(c \mid x_i) ,
+$$
+
+đây chính là [[Cross-Entropy and KL Divergence|cross-entropy]] với mục tiêu mềm, nên các ví dụ kém chắc chắn kéo mô hình ít hơn. Các ví dụ mà mọi LF đều bỏ qua bị loại. Vì sao không dùng luôn mô hình nhãn làm bộ phân loại? Vì nó chỉ thấy các phiếu của LF. Mô hình cuối thấy toàn bộ đầu vào, nên nó khái quát hóa được cho cả những ví dụ không LF nào phủ tới, và học được những đặc trưng tương quan với nhãn mà không LF nào mã hóa. Trong thực tế, mô hình cuối thường vượt cả mô hình nhãn đã dùng để huấn luyện nó. Khi đó quy trình làm việc trở thành công việc kỹ thuật phần mềm: viết LF, xem độ phủ, độ chồng lấn và mâu thuẫn của chúng trên dữ liệu chưa gán nhãn, đo trên một tập phát triển nhỏ được gán nhãn tay, thêm hoặc sửa LF, rồi huấn luyện lại.
+
+### Giám sát từ xa {#distant-supervision}
+**Giám sát từ xa** (distant supervision) gán nhãn cho dữ liệu bằng cách đối chiếu nó với một nguồn tài nguyên có sẵn. Trường hợp kinh điển là trích xuất quan hệ (Mintz và cộng sự 2009): một cơ sở tri thức ghi rằng (Paris, thủ đô của, Pháp). Mọi câu nhắc tới cả Paris lẫn Pháp đều được gán nhãn là biểu đạt quan hệ "thủ đô của". Nhiều câu không hề như vậy ("cô ấy bay từ Paris đến Lyon, Pháp"), nên các nhãn bị nhiễu, và cách sửa lại một lần nữa là học đa thực thể (multiple instance learning): coi tất cả các câu nhắc tới cặp thực thể đó là một túi và chỉ giả định rằng **ít nhất một** câu biểu đạt quan hệ đó. Cùng ý tưởng này được dùng để gán nhãn ảnh từ hashtag hoặc alt text, và gán nhãn âm thanh từ tiêu đề của video chứa nó. Ở quy mô web, những tín hiệu yếu này đủ để pretrain các mô hình mạnh: Mahajan và cộng sự (2018) pretrain trên hàng tỷ ảnh công khai với hashtag làm nhãn, còn [[CLIP]] coi alt text của 400 triệu ảnh trên web là tín hiệu giám sát yếu cho một loss tương phản (contrastive) giữa ảnh và văn bản.
+
+## Nhãn sai: học khi nhãn có nhiễu {#inaccurate-labels-learning-with-label-noise}
+[[Data Quality]] trình bày nhiễu nhãn đến từ đâu, các loại nhiễu (đối xứng, phụ thuộc lớp, phụ thuộc từng mẫu), nhiễu đối xứng tác động thế nào đến các xác suất học được và đến các phép đo trên tập test, cùng các bước thực tế đầu tiên (tìm các nhãn đáng ngờ bằng dự đoán out-of-fold, gán nhãn lại). Phần này trình bày các phương pháp huấn luyện xuyên qua nhiễu thay vì làm sạch nó trước.
+
+### Ma trận chuyển nhiễu {#the-noise-transition-matrix}
+Giả sử nhiễu phụ thuộc vào lớp thật nhưng không phụ thuộc vào đầu vào: một nhãn thuộc lớp $$i$$ bị đổi thành lớp $$j$$ với xác suất
+
+$$
+T_{ij} = P(\tilde y = j \mid y = i) ,
+$$
+
+một ma trận ngẫu nhiên theo hàng (row-stochastic) kích thước $$C \times C$$ (tổng mỗi hàng bằng 1). Viết $$p(x)$$ cho vector cột gồm các xác suất hậu nghiệm sạch $$P(y = i \mid x)$$. Xác suất hậu nghiệm có nhiễu bằng tổng theo lớp thật:
+
+$$
+P(\tilde y = j \mid x) = \sum_{i} P(\tilde y = j \mid y = i)\, P(y = i \mid x)
+$$
+
+$$
+= \sum_{i} T_{ij}\, p_i(x) , \qquad \text{so} \qquad \tilde p(x) = T^\top p(x) .
+$$
+
+Một mô hình được huấn luyện bằng cross-entropy trên nhãn nhiễu sẽ học $$\tilde p(x)$$ chứ không phải $$p(x)$$, và nhiễu phụ thuộc lớp có thể làm dịch chuyển ranh giới quyết định (nhiễu đối xứng thì không, như đã chỉ ra trong [[Data Quality]]). Lấy hai lớp với
+
+$$
+T = \begin{pmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{pmatrix} :
+$$
+
+lớp 0 bị gán nhãn sai 20% số lần, lớp 1 bị sai 30% số lần. Với một đầu vào có xác suất hậu nghiệm sạch $$p = (0.45, 0.55)$$, lớp thật là 1, nhưng
+
+$$
+\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) ,
+$$
+
+nên một mô hình học theo nhãn nhiễu sẽ dự đoán lớp 0.
+
+### Hiệu chỉnh xuôi {#forward-correction}
+Nếu biết $$T$$, hãy đưa nó vào mô hình (Patrini và cộng sự 2017). Gọi đầu ra của mạng là $$\hat p_\theta(x) = \mathrm{softmax}(f_\theta(x))$$, được hiểu là xác suất hậu nghiệm **sạch**, và huấn luyện trên nhãn nhiễu với
+
+$$
+\ell_{\rightarrow}(x, \tilde y) = -\log \big(T^\top \hat p_\theta(x)\big)_{\tilde y} .
+$$
+
+Dự đoán nhãn nhiễu của mô hình là $$T^\top \hat p_\theta(x)$$. Cross-entropy, tính theo kỳ vọng trên $$\tilde y$$, đạt cực tiểu khi phân phối dự đoán bằng phân phối thật ([[Cross-Entropy and KL Divergence|bất đẳng thức Gibbs]]):
+
+$$
+T^\top \hat p_\theta(x) = \tilde p(x) = T^\top p(x) .
+$$
+
+Nếu $$T$$ khả nghịch, nhân cả hai vế với $$(T^\top)^{-1}$$:
+
+$$
+\hat p_\theta(x) = p(x) .
+$$
+
+Vậy đầu ra softmax khôi phục được xác suất hậu nghiệm sạch, dù mô hình chỉ thấy nhãn nhiễu. Trong ví dụ trên, mô hình sẽ trả về $$(0.45, 0.55)$$ và dự đoán lớp 1. Khi kiểm tra, dùng trực tiếp $$\hat p_\theta$$, không cần $$T$$.
+
+Cách thay thế, **hiệu chỉnh ngược** (backward correction), thì đánh lại trọng số cho vector loss: với $$\boldsymbol{\ell}(x)$$ là vector loss ứng với từng nhãn có thể có, dùng $$(T^{-1} \boldsymbol{\ell}(x))_{\tilde y}$$. Cách này không chệch, vì kỳ vọng của nó theo nhãn nhiễu khi biết lớp thật $$y$$ là $$\sum_j T_{yj} (T^{-1} \boldsymbol{\ell})_j = (T T^{-1} \boldsymbol{\ell})_y = \ell_y$$, nhưng $$T^{-1}$$ có các phần tử âm, nên từng loss riêng lẻ có thể âm và phương sai cao; hiệu chỉnh xuôi thường huấn luyện tốt hơn.
+
+**Ước lượng $$T$$.** Nếu có một tập con nhỏ sạch, đếm xem các nhãn thật trong đó biến thành nhãn nhiễu như thế nào. Nếu không có, dùng **điểm neo** (anchor point): một đầu vào $$x$$ chắc chắn thuộc lớp $$i$$ có $$p(x) = e_i$$, nên $$\tilde p(x) = T^\top e_i$$ chính là hàng $$i$$ của $$T$$. Huấn luyện một mô hình trên nhãn nhiễu, với mỗi lớp lấy ví dụ có xác suất dự đoán cao nhất cho lớp đó làm điểm neo, rồi đọc ra hàng tương ứng. Điểm yếu của toàn bộ cách tiếp cận này là giả định nhiễu không phụ thuộc vào $$x$$; nhiễu thật lại tập trung ở những đầu vào khó và mơ hồ.
+
+### Loss bền vững với nhiễu {#robust-losses}
+Một hướng khác là thay đổi hàm loss để nhãn sai gây ít thiệt hại hơn. Ta gọi một loss là **đối xứng** nếu tổng của nó trên mọi nhãn có thể có là một hằng số, $$\sum_{k=1}^{C} \ell(f(x), k) = A$$. Dưới nhiễu đối xứng với tỷ lệ $$\eta$$ (nhãn được giữ nguyên với xác suất $$1 - \eta$$ và bị đổi sang mỗi lớp trong $$C - 1$$ lớp còn lại với xác suất $$\eta / (C - 1)$$), loss nhiễu kỳ vọng với lớp thật $$y$$ là
+
+$$
+\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k)
+$$
+
+$$
+= (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \big(A - \ell(f, y)\big)
+$$
+
+$$
+= \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .
+$$
+
+Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là $$\eta < (C - 1)/C$$, nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, là đối xứng với $$A = 2(C - 1)$$. Cross-entropy thì không: $$-\log \hat p_k$$ không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. **Cross-entropy tổng quát** (generalised cross-entropy, Zhang và Sabuncu 2018) nội suy giữa hai thứ:
+
+$$
+\ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 < q \le 1 .
+$$
+
+Khi $$q \to 0$$, nó tiến tới $$-\log \hat p_y$$ (cross-entropy); với $$q = 1$$, nó là $$1 - \hat p_y$$ (MAE, sai khác một hệ số 2). Gradient của nó là $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$: gradient của cross-entropy được nhân trọng số $$\hat p_y^{\,q}$$, nên những ví dụ mà mô hình gán xác suất thấp cho nhãn đã cho, tức những ví dụ nhiều khả năng bị gán nhãn sai, bị giảm trọng số.
+
+### Học sớm, học thuộc và chọn mẫu loss nhỏ {#early-learning-memorisation-and-small-loss-selection}
+Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn ngẫu nhiên (Zhang và cộng sự 2017), nên nếu huấn luyện đủ lâu, chúng cũng sẽ học thuộc cả những nhãn sai. Nhưng chúng không học mọi thứ cùng một lúc. Arpit và cộng sự (2017) chỉ ra rằng mạng trước tiên khớp những khuôn mẫu đơn giản chung cho nhiều ví dụ, rồi mới học thuộc từng ngoại lệ riêng lẻ. Với nhãn nhiễu, điều này tạo ra một đường cong đặc trưng: độ chính xác trên tập test sạch tăng lên trong giai đoạn **học sớm** (early learning), đạt đỉnh, rồi giảm xuống khi mạng bắt đầu khớp các nhãn sai. Có ba hệ quả thực tế:
+
+- **Dừng sớm** (early stopping) dựa trên một tập validation sạch (hoặc sạch hơn) sẽ bắt được đỉnh.
+- **Chọn mẫu loss nhỏ** (small-loss selection). Trong giai đoạn học sớm, các ví dụ bị gán nhãn sai có loss cao, vì mô hình dự đoán lớp thật và mâu thuẫn với nhãn. Chỉ huấn luyện trên phần ví dụ có loss nhỏ nhất trong mỗi batch sẽ lọc được phần lớn chúng. **Co-teaching** (Han và cộng sự 2018) huấn luyện hai mạng; mỗi mạng chọn các ví dụ loss nhỏ của mình cho mạng **kia** học, để hai mạng không tự củng cố lỗi chọn của chính mình, và tỷ lệ giữ lại được giảm dần từ 100% xuống $$1 - \hat\eta$$ với tỷ lệ nhiễu ước lượng $$\hat\eta$$.
+- **Giữ ví dụ, bỏ nhãn.** DivideMix (Li và cộng sự 2020) khớp một hỗn hợp Gauss hai thành phần lên loss của từng ví dụ để tách ví dụ sạch khỏi ví dụ nhiễu, sau đó coi các ví dụ nhiễu là **chưa gán nhãn** và huấn luyện bằng một phương pháp bán giám sát ([[Semi-Supervised Learning]]): nhãn sai trở thành nhãn không đầy đủ. Chính quy hóa học sớm (early-learning regularisation) kéo các dự đoán về phía trung bình trượt của chính chúng từ giai đoạn đầu huấn luyện để chống lại việc học thuộc.
+
+## Học từ dữ liệu dương và chưa gán nhãn {#positive-unlabelled-learning}
+Đôi khi chỉ có một lớp được gán nhãn. Người dùng đánh dấu những trang họ thích nhưng không bao giờ đánh dấu những trang họ không thích; một cơ sở dữ liệu liệt kê các vụ gian lận đã biết nhưng các giao dịch còn lại chưa được xác minh là sạch; một khảo sát sinh thái ghi lại nơi đã thấy một loài, chứ không ghi nơi loài đó vắng mặt. Ta có một tập ví dụ dương có nhãn và một tập lớn chưa gán nhãn chứa cả ví dụ dương lẫn âm. Coi mọi ví dụ chưa gán nhãn là âm sẽ làm bộ phân loại bị chệch: các ví dụ dương ẩn trong đó bị huấn luyện như ví dụ âm, nên mô hình đánh giá thấp lớp dương ở mọi nơi.
+
+### Rủi ro PU không chệch {#the-unbiased-pu-risk}
+Gọi $$\pi = P(y = +1)$$ là xác suất tiên nghiệm của lớp, giả sử đã biết hoặc đã được ước lượng. Viết $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ và $$\mathbb{E}_U$$ cho kỳ vọng theo phân phối của lớp dương, lớp âm và dữ liệu chưa gán nhãn (phân phối biên). Rủi ro mà ta sẽ cực tiểu nếu có đủ nhãn là
+
+$$
+R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .
+$$
+
+Số hạng âm cần ví dụ âm, thứ ta không có. Nhưng phân phối biên là hỗn hợp của hai lớp, $$p(x) = \pi\, p_P(x) + (1 - \pi)\, p_N(x)$$, nên với mọi hàm $$g$$:
+
+$$
+\mathbb{E}_U[g(x)] = \pi\, \mathbb{E}_P[g(x)] + (1 - \pi)\, \mathbb{E}_N[g(x)]
+$$
+
+$$
+(1 - \pi)\, \mathbb{E}_N[g(x)] = \mathbb{E}_U[g(x)] - \pi\, \mathbb{E}_P[g(x)] .
+$$
+
+Áp dụng với $$g(x) = \ell(f(x), -1)$$ rồi thay vào:
+
+$$
+R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + \mathbb{E}_U\big[\ell(f(x), -1)\big] - \pi\, \mathbb{E}_P\big[\ell(f(x), -1)\big] .
+$$
+
+Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là **rủi ro PU không chệch** (du Plessis, Niu và Sugiyama). Số hạng cuối là phần hiệu chỉnh: nó trừ đi đóng góp của các ví dụ dương ẩn trong tập chưa gán nhãn, những ví dụ mà số hạng giữa đã coi nhầm là âm. Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định **SCAR** (selected completely at random, được chọn hoàn toàn ngẫu nhiên); nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn thì phần hiệu chỉnh sẽ sai.
+
+### nnPU: giữ phần âm không âm {#nnpu-keep-the-negative-part-non-negative}
+Với một mô hình linh hoạt, bộ ước lượng không chệch bị overfitting theo một kiểu dễ nhận ra. Tổ hợp $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ ước lượng $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, một đại lượng không bao giờ âm. Trên một mẫu hữu hạn, mạng có thể làm nó âm bằng cách gán điểm dương rất cao cho các ví dụ dương trong tập huấn luyện: loss của chúng ứng với nhãn $$-1$$ tăng lên, số hạng bị trừ tăng nhanh hơn số hạng chưa gán nhãn, và rủi ro ước lượng tụt xuống dưới 0 trong khi bộ phân loại thì tệ đi. **nnPU** (Kiryo và cộng sự 2017) chặn nó lại:
+
+$$
+\hat R_{\text{nn}}(f) = \pi\, \hat{\mathbb{E}}_P\big[\ell(f, +1)\big] + \max\Big(0,\; \hat{\mathbb{E}}_U\big[\ell(f, -1)\big] - \pi\, \hat{\mathbb{E}}_P\big[\ell(f, -1)\big]\Big) ,
+$$
+
+và khi biểu thức trong ngoặc bị âm trên một mini-batch, nó thực hiện một bước gradient đẩy biểu thức đó tăng trở lại thay vì giảm tiếp. Nhờ vậy học PU hoạt động được với mạng sâu.
+
+Một cách cổ điển đơn giản hơn (Elkan và Noto 2008) là huấn luyện một bộ phân loại $$g(x) \approx P(s = 1 \mid x)$$ để tách ví dụ có nhãn khỏi ví dụ chưa có nhãn, trong đó $$s = 1$$ nghĩa là "có nhãn". Dưới giả định SCAR, một ví dụ dương được gán nhãn với xác suất không đổi $$c = P(s = 1 \mid y = +1)$$ bất kể $$x$$, còn ví dụ âm không bao giờ được gán nhãn, nên $$P(s = 1 \mid x) = c\, P(y = +1 \mid x)$$. Do đó $$P(y = +1 \mid x) = g(x) / c$$, và $$c$$ được ước lượng bằng trung bình của $$g$$ trên các ví dụ dương có nhãn được giữ riêng.
+
+## Nhãn một phần {#partial-labels}
+Trong học với **nhãn một phần** (partial label), mỗi ví dụ đi kèm một tập nhãn ứng viên, trong đó đúng một nhãn là đúng. Một bức ảnh trong bài báo có chú thích ghi ba cái tên, và khuôn mặt thuộc về một trong ba người đó; một người gán nhãn phân vân giữa hai giống chó thì đánh dấu cả hai. Loss tự nhiên là cực đại hóa xác suất của cả tập, $$-\log \sum_{c \in S_i} p_\theta(c \mid x_i)$$ với tập ứng viên $$S_i$$: mô hình có thể dồn xác suất vào bất kỳ ứng viên nào, và qua nhiều ví dụ, ứng viên nhất quán sẽ thắng, vì một cái tên sai chỉ tình cờ xuất hiện cùng khuôn mặt này. Các phương pháp lũy tiến sau đó đánh lại trọng số cho các ứng viên theo dự đoán hiện tại của mô hình, một dạng tự huấn luyện (self-training).
+
+## Chọn chiến lược {#choosing-a-strategy}
+Với một bài toán mới có nhãn yếu, đây là thứ tự câu hỏi nên đặt ra trong thực tế:
+
+1. **Có mô hình pretrain nào tốt không?** Một backbone mạnh, được huấn luyện tự giám sát hoặc trên dữ liệu web, giúp giảm số lượng nhãn cần có và yêu cầu về độ sạch của chúng; hãy bắt đầu bằng một linear probe hoặc fine-tuning trên bất cứ nhãn sạch nào đang có ([[Transfer Learning]]).
+2. **Lấy một tập sạch nhỏ trước.** Vài trăm ví dụ được gán nhãn cẩn thận, giữ riêng cho validation và kiểm tra, là thứ mà mọi phương pháp ở đây đều cần: để ước lượng độ chính xác của LF hoặc ma trận chuyển, để chọn điểm dừng sớm, và để biết liệu có gì hoạt động hay không. Nhãn validation bị nhiễu sẽ che giấu đúng những vấn đề bạn đang chống lại ([[Data Quality]]).
+3. **Chọn phương pháp hợp với kiểu nhãn yếu.** Nhiều ví dụ chưa gán nhãn: học bán giám sát hoặc học chủ động. Nhãn thô: học đa thực thể, định vị kiểu CAM. Có kiến thức chuyên gia nhưng không có nhãn: hàm gán nhãn và mô hình nhãn. Nhãn có nhiễu: huấn luyện bền vững với nhiễu (chọn mẫu loss nhỏ, GCE, hiệu chỉnh xuôi với $$T$$ ước lượng), và sửa tay những nhãn tệ nhất. Chỉ có ví dụ dương: học PU với một ước lượng của xác suất tiên nghiệm.
+4. **Kiểm tra các giả định.** Tính độc lập có điều kiện của các LF, nhiễu phụ thuộc lớp chứ không phụ thuộc từng mẫu, SCAR cho học PU, giả định cụm (cluster assumption) cho học bán giám sát: mỗi phương pháp chính xác khi giả định của nó đúng, và có thể thất bại âm thầm khi không đúng.
+5. **Báo cáo chi phí.** Số nhãn gán tay được dùng ở bất kỳ đâu (kể cả để tinh chỉnh) là một phần của kết quả.
+
+## Tìm hiểu thêm {#learn-more}
+- [Ratner et al., Snorkel: Rapid Training Data Creation with Weak Supervision](https://arxiv.org/abs/1711.10160): mô hình nhãn, mô hình cuối và các nghiên cứu người dùng về quy trình làm việc với hàm gán nhãn.
+- Zhou, "A Brief Introduction to Weakly Supervised Learning" (National Science Review, 2018): cách phân loại không đầy đủ / thô / sai lệch, cùng các phương pháp cổ điển cho từng loại.
+- Patrini et al., "Making Deep Neural Networks Robust to Label Noise: a Loss Correction Approach" (CVPR 2017): hiệu chỉnh xuôi và ngược, và cách ước lượng ma trận chuyển bằng điểm neo.
+- Han et al., "Co-teaching" (NeurIPS 2018) và Zhang and Sabuncu, "Generalized Cross Entropy Loss" (NeurIPS 2018): chọn mẫu loss nhỏ và hàm loss bền vững ở trên.
+- Kiryo et al., "Positive-Unlabeled Learning with Non-Negative Risk Estimator" (NeurIPS 2017): rủi ro PU không chệch và cách sửa nnPU.
+- Zhou et al., "Learning Deep Features for Discriminative Localization" (CVPR 2016): bản đồ kích hoạt lớp.
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Quyển 1, chương về học với ít ví dụ có nhãn (bao gồm giám sát yếu).

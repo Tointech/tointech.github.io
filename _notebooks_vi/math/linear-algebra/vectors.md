@@ -1,0 +1,79 @@
+---
+title: Vector
+status: leaf
+updated: 2026-12-06
+order: 1
+tags: [linear-algebra]
+---
+> **Vì sao quan trọng?** Mọi đầu vào mà mô hình nhìn thấy, mọi tham số nó học và mọi trạng thái ẩn nó tính ra đều được lưu dưới dạng một dãy số — một vector. Một bức ảnh, một câu văn, một hồ sơ người dùng: trước khi việc học bắt đầu, tất cả đều được biến thành vector, và "những thứ giống nhau" trở thành "những vector nằm gần nhau".
+
+**Cần biết trước:** không cần gì — bắt đầu từ đây<br>**Đọc tiếp:** [[Dot Product and Norms]] · [[Matrices]] · [[Embeddings]]
+{: .nb-path}
+
+## Hai cách hình dung: mũi tên và danh sách đặc trưng {#two-pictures-an-arrow-and-a-list-of-features}
+Có hai cách hình dung một vector, và học máy dùng cả hai liên tục.
+
+- **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
+- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Không ai vẽ một mũi tên 768 chiều, nhưng các phép tính thì giống hệt như trong 2 chiều.
+
+Điều kỳ diệu của đại số tuyến tính là trực giác xây dựng từ mũi tên 2 chiều vẫn đúng trong 768 chiều.
+
+## Cách viết một vector {#writing-a-vector-down}
+Một vector có $$n$$ thành phần thực được viết là
+
+$$
+\mathbf{x} = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n .
+$$
+
+$$n$$ là **số chiều**, $$x_i$$ là **thành phần** thứ $$i$$. Trong code học máy, vector là một mảng 1 chiều; theo quy ước trong toán, vector là một **cột**, còn $$\mathbf{x}^\top$$ (chuyển vị) là cùng các số đó nhưng xếp thành hàng.
+
+**Bug về shape.** Một mảng độ dài 3, một cột 3×1 và một hàng 1×3 là ba đối tượng khác nhau trong NumPy/PyTorch; cơ chế broadcasting có thể âm thầm biến một bug thành một ma trận 3×3 mà không báo lỗi.
+
+## Cộng và nhân với số {#adding-and-scaling}
+Chỉ hai phép toán là đủ để định nghĩa mọi thứ:
+
+- **Phép cộng**, theo từng thành phần: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Về hình học: nối đuôi mũi tên này vào đầu mũi tên kia.
+- **Nhân với số vô hướng (scalar)**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Phép này kéo dãn mũi tên $$c$$ lần (và lật ngược nó nếu $$c < 0$$).
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,2],"show":"sum"}'></div>
+<figcaption>Thử xem: a = (3, 1) và b = (1, 2) nối đuôi nhau cho ra (4, 3), và cộng theo thứ tự nào cũng đến cùng một điểm (hình bình hành nét đứt). Hãy kéo các đầu mũi tên: ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖, và hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.</figcaption>
+</figure>
+
+Với $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ như trong widget: $$\mathbf{a} + \mathbf{b} = (4, 3)$$, $$2\mathbf{a} = (6, 2)$$, và $$2\mathbf{a} - \mathbf{b} = (6 - 1,\ 2 - 2) = (5, 0)$$.
+
+**Điểm và hướng.** Cùng một bộ số có thể chỉ một vị trí (một điểm dữ liệu) hoặc một độ dời (một bước gradient). Cộng hai vị trí với nhau hiếm khi có nghĩa; cộng một bước dời vào một vị trí thì có.
+
+## Tổ hợp tuyến tính: thứ mà một nơ-ron tính {#linear-combinations-what-a-neuron-computes}
+Kết hợp cả hai phép toán, ta được một **tổ hợp tuyến tính** (linear combination) $$c_1 \mathbf{a} + c_2 \mathbf{b}$$ — phép toán phổ biến nhất trong học máy (một nơ-ron tính một tổ hợp tuyến tính, một trung bình có trọng số là một tổ hợp tuyến tính, một bước gradient cũng vậy).
+
+Một "mô hình" tí hon: với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là thứ mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
+
+Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức không thể vẽ. Hình 1 coi những ảnh nhỏ chụp chữ số viết tay là các vector, mỗi vector có 64 thành phần.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/vectors-digits.png" alt="Ba ô hình. a: một ảnh nhỏ 8 x 8 pixel của chữ số 3 viết tay, bên dưới là biểu đồ cột của chính 64 giá trị pixel đó theo thứ tự đọc, mỗi giá trị từ 0 đến 16, chia thành các nhóm tám giá trị cách nhau bởi vạch xám. b: hai hàng trên là ảnh trung bình của từng lớp chữ số 0 đến 9, mỗi ảnh hơi nhòe nhưng vẫn nhận ra được chữ số, kèm số ảnh đã lấy trung bình (174 đến 183); hàng dưới là năm ảnh pha trộn: chữ số 3 ở ô a, điểm giữa của nó và chữ số 3 trung bình, chữ số 3 trung bình, điểm giữa của chữ số 3 trung bình và chữ số 8 trung bình, và chữ số 8 trung bình. c: histogram khoảng cách từ chữ số 3 ở ô a đến mọi ảnh khác; các chữ số 3 khác (màu xanh) nằm ở khoảng cách nhỏ hơn, phần lớn từ 20 đến 40, so với các chữ số còn lại (màu xám), phần lớn từ 40 đến 60." loading="lazy">
+<figcaption>Hình 1. Vector có 64 thành phần: 1797 chữ số viết tay đi kèm scikit-learn, mỗi chữ số là một ảnh xám 8 × 8. (a) Một bức ảnh là một danh sách số: đọc các pixel lần lượt từng hàng, chữ số 3 trở thành x ∈ ℝ⁶⁴, có độ dài ‖x‖ = 54.3. (b) Phép cộng và phép nhân với số được thực hiện theo từng thành phần, nên trung bình hay pha trộn của các ảnh vẫn là ảnh. Mỗi trung bình lớp mₖ = (1/n)(x₁ + … + xₙ) là một tổ hợp tuyến tính với mọi trọng số bằng 1/n. Hàng dưới cùng di chuyển dọc theo các đường thẳng trong ℝ⁶⁴: từ x đến chữ số 3 trung bình, rồi đến chữ số 8 trung bình. (c) Những thứ giống nhau trở thành những vector gần nhau. Các chữ số 3 khác nằm gần x hơn (khoảng cách trung vị 32.9) so với các chữ số còn lại (trung vị 47.4), và với 98.8% số ảnh, ảnh khác nằm gần nó nhất biểu diễn cùng một chữ số.
+<span class="nb-credit">Dữ liệu: Optical Recognition of Handwritten Digits (Alpaydin và Kaynak), UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Độ dài và bất đẳng thức tam giác {#length-and-the-triangle-inequality}
+**Độ dài** (chuẩn Euclid, Euclidean norm) có được từ định lý Pythagoras:
+
+$$
+\lVert \mathbf{x} \rVert = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}.
+$$
+
+Các độ dài: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ và $$\lVert \mathbf{a} + \mathbf{b} \rVert = \sqrt{16 + 9} = 5$$, nhỏ hơn $$\lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert = 3.16 + 2.24 = 5.40$$: đó là **bất đẳng thức tam giác** — đi đường vòng không bao giờ ngắn hơn đi thẳng.
+
+## Vector trong phần còn lại của sổ tay {#vectors-in-the-rest-of-the-book}
+- [[Embeddings]] biến từ, token và các mục dữ liệu thành vector, để ý nghĩa trở thành hình học.
+- [[Dot Product and Norms]] đo mức độ cùng hướng của hai vector và độ dài của chúng; [[Euclidean Distance]] và [[Cosine Similarity]] được xây dựng trên đó.
+- [[Linear Regression]] lưu các đặc trưng đầu vào và các trọng số dưới dạng vector, rồi dự đoán bằng một tổ hợp tuyến tính.
+- [[Gradient Descent]] cập nhật vector tham số bằng cách cộng thêm một vector đã nhân với số: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
+
+## Tìm hiểu thêm {#learn-more}
+- [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 1 "Vectors, what even are they?" và chương 2 "Linear combinations, span, and basis vectors".
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chương 2 (Linear Algebra), mục 2.4 về không gian vector.
+- [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.1 (số vô hướng, vector, ma trận và tensor).
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 1, "Introduction to Vectors".

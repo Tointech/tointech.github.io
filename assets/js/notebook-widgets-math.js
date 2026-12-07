@@ -3,6 +3,7 @@
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
+  var T = H.T;
   var svgEl = H.svgEl,
     htmlEl = H.htmlEl,
     text = H.text,
@@ -307,11 +308,11 @@
         sum ? { k: "sum", s: "a + b = (" + short(sm[0]) + ", " + short(sm[1]) + "), ‖a + b‖ = " + fmt(Math.hypot(sm[0], sm[1]), 2), cls: "f3" } : null,
         { k: "dot", s: "a·b = " + short(dot, 3) },
         { k: "", s: "‖a‖ = " + fmt(na, 2) + ",  ‖b‖ = " + fmt(nb, 2) },
-        { k: "cosine", s: "angle θ = " + (ok ? fmt(ang, 1) + "°" : "none (zero vector)") },
-        { k: "cosine", s: "cos θ = " + (ok ? fmt(cos, 3) : "none") },
+        { k: "cosine", s: T("angle θ = ") + (ok ? fmt(ang, 1) + "°" : T("none (zero vector)")) },
+        { k: "cosine", s: "cos θ = " + (ok ? fmt(cos, 3) : T("none")) },
         { k: "distance", s: "‖a − b‖ = " + fmt(dist, 2) },
-        { k: "projection", s: na > 1e-9 ? "proj = (" + fmt(pv[0], 2) + ", " + fmt(pv[1], 2) + ")" : "proj: a is zero" },
-        { k: "projection", s: na > 1e-9 ? "signed length = " + fmt(dot / na, 2) : "" },
+        { k: "projection", s: na > 1e-9 ? "proj = (" + fmt(pv[0], 2) + ", " + fmt(pv[1], 2) + ")" : T("proj: a is zero") },
+        { k: "projection", s: na > 1e-9 ? T("signed length = ") + fmt(dot / na, 2) : "" },
       ];
       rows = rows.filter(function (row) {
         return row;
@@ -324,26 +325,26 @@
         text(svg, P, y, row.s, row.cls ? row.cls + (hi ? " tb" : "") : hi ? "tb" : "t", row.cls ? { "font-size": 13 } : {});
       });
       // explanation
-      var sgn = Math.abs(dot) < 1e-9 ? "zero: the arrows are perpendicular (θ = 90°)" : dot > 0 ? "positive: they point the same way (θ < 90°)" : "negative: they point apart (θ > 90°)";
+      var sgn = Math.abs(dot) < 1e-9 ? T("zero: the arrows are perpendicular (θ = 90°)") : dot > 0 ? T("positive: they point the same way (θ < 90°)") : T("negative: they point apart (θ > 90°)");
       var msg;
       if (show === "sum") {
         msg =
-          "a + b = (" + short(a[0]) + " + " + short(b[0]) + ", " + short(a[1]) + " + " + short(b[1]) + ") = (" + short(sm[0]) + ", " + short(sm[1]) + "): walk along a, then along b (dashed), or b then a: same end point. Triangle inequality: ‖a + b‖ = " +
-          fmt(Math.hypot(sm[0], sm[1]), 2) + " ≤ ‖a‖ + ‖b‖ = " + fmt(na + nb, 2) + ", with equality only when a and b point the same way (press “b = 2a”).";
+          "a + b = (" + short(a[0]) + " + " + short(b[0]) + ", " + short(a[1]) + " + " + short(b[1]) + ") = (" + short(sm[0]) + ", " + short(sm[1]) + ")" + T(": walk along a, then along b (dashed), or b then a: same end point. Triangle inequality: ‖a + b‖ = ") +
+          fmt(Math.hypot(sm[0], sm[1]), 2) + " ≤ ‖a‖ + ‖b‖ = " + fmt(na + nb, 2) + T(", with equality only when a and b point the same way (press “b = 2a”).");
       } else if (show === "cosine") {
         msg = ok
-          ? "cos θ = a·b / (‖a‖‖b‖) = " + short(dot, 3) + " / (" + fmt(na, 2) + " × " + fmt(nb, 2) + ") = " + fmt(cos, 3) + ". It only sees the direction: press “b = 2a” or slide b along its own line and cos θ stays put while a·b and ‖a − b‖ change. 1 = same direction, 0 = perpendicular, −1 = opposite."
-          : "A zero vector has no direction, so the angle and cosine are not defined.";
+          ? "cos θ = a·b / (‖a‖‖b‖) = " + short(dot, 3) + " / (" + fmt(na, 2) + " × " + fmt(nb, 2) + ") = " + fmt(cos, 3) + T(". It only sees the direction: press “b = 2a” or slide b along its own line and cos θ stays put while a·b and ‖a − b‖ change. 1 = same direction, 0 = perpendicular, −1 = opposite.")
+          : T("A zero vector has no direction, so the angle and cosine are not defined.");
       } else if (show === "distance") {
         msg =
-          "‖a − b‖ = √((" + short(a[0]) + " − " + short(b[0]) + ")² + (" + short(a[1]) + " − " + short(b[1]) + ")²) = " + fmt(dist, 2) + ", the green dashed segment. Check: ‖a‖² − 2a·b + ‖b‖² = " + short(na * na, 2) + " − " + short(2 * dot, 2) + " + " + short(nb * nb, 2) + " = " + short(dist * dist, 2) + " = ‖a − b‖².";
+          "‖a − b‖ = √((" + short(a[0]) + " − " + short(b[0]) + ")² + (" + short(a[1]) + " − " + short(b[1]) + ")²) = " + fmt(dist, 2) + T(", the green dashed segment. Check: ‖a‖² − 2a·b + ‖b‖² = ") + short(na * na, 2) + " − " + short(2 * dot, 2) + " + " + short(nb * nb, 2) + " = " + short(dist * dist, 2) + " = ‖a − b‖².";
       } else if (show === "projection") {
         msg =
           na > 1e-9
-            ? "The shadow of b on the line of a is (a·b / ‖a‖²) a = (" + short(dot, 2) + " / " + short(na * na, 2) + ") a = (" + fmt(pv[0], 2) + ", " + fmt(pv[1], 2) + "), signed length a·b / ‖a‖ = " + fmt(dot / na, 2) + ". The leftover b − proj is perpendicular to a; past 90° the shadow points backwards."
-            : "Projecting onto the zero vector is not defined: drag a away from the origin.";
+            ? T("The shadow of b on the line of a is (a·b / ‖a‖²) a = (") + short(dot, 2) + " / " + short(na * na, 2) + ") a = (" + fmt(pv[0], 2) + ", " + fmt(pv[1], 2) + ")" + T(", signed length a·b / ‖a‖ = ") + fmt(dot / na, 2) + T(". The leftover b − proj is perpendicular to a; past 90° the shadow points backwards.")
+            : T("Projecting onto the zero vector is not defined: drag a away from the origin.");
       } else {
-        msg = "a·b = " + short(a[0]) + "·" + short(b[0]) + " + " + short(a[1]) + "·" + short(b[1]) + " = " + short(dot, 3) + " = ‖a‖‖b‖ cos θ, " + sgn + ". Press “b ⟂ a” to make it 0, or “b = 2a” to see that it also grows with length.";
+        msg = "a·b = " + short(a[0]) + "·" + short(b[0]) + " + " + short(a[1]) + "·" + short(b[1]) + " = " + short(dot, 3) + " = ‖a‖‖b‖ cos θ, " + sgn + T(". Press “b ⟂ a” to make it 0, or “b = 2a” to see that it also grows with length.");
       }
       out.textContent = msg;
     }
@@ -531,23 +532,23 @@
       var y = 108;
       text(svg, P, y, "det A = ad − bc = " + fmt(det, 2), "tb");
       y += 20;
-      var area = Math.abs(det) < 1e-9 ? "squashed flat: no inverse" : det < 0 ? "areas ×" + fmt(-det, 2) + ", orientation flipped" : "areas ×" + fmt(det, 2);
+      var area = Math.abs(det) < 1e-9 ? T("squashed flat: no inverse") : det < 0 ? T("areas ×") + fmt(-det, 2) + T(", orientation flipped") : T("areas ×") + fmt(det, 2);
       text(svg, P, y, area, "ts");
       y += 30;
       if (eig) {
         text(svg, P, y, "trace = a + d = " + fmt(A[0] + A[3], 2), "t");
         y += 22;
         if (!E.real) {
-          text(svg, P, y, "λ = " + fmt(E.re, 2) + " ± " + fmt(E.im, 2) + "i (complex)", "t");
+          text(svg, P, y, "λ = " + fmt(E.re, 2) + " ± " + fmt(E.im, 2) + T("i (complex)"), "t");
           text(svg, P, y + 20, "no real eigenvector:", "ts");
           text(svg, P, y + 36, "every direction gets turned", "ts");
         } else if (E.all) {
-          text(svg, P, y, "λ = " + short(E.ls[0], 2) + " (twice)", "f3", { "font-size": 13 });
+          text(svg, P, y, "λ = " + short(E.ls[0], 2) + T(" (twice)"), "f3", { "font-size": 13 });
           text(svg, P, y + 20, "every direction is an eigenvector", "ts");
         } else {
           E.ls.forEach(function (l, i) {
             var v = E.vs[Math.min(i, E.vs.length - 1)];
-            text(svg, P, y + i * 22, "λ" + (i ? "₂" : "₁") + " = " + fmt(l, 2) + "  along (" + fmt(v[0], 2) + ", " + fmt(v[1], 2) + ")", "f3", { "font-size": 12 });
+            text(svg, P, y + i * 22, "λ" + (i ? "₂" : "₁") + " = " + fmt(l, 2) + T("  along (") + fmt(v[0], 2) + ", " + fmt(v[1], 2) + ")", "f3", { "font-size": 12 });
           });
           if (E.defective) text(svg, P, y + 44, "only one eigen-direction", "ts");
           text(svg, P, y + (E.defective ? 62 : 46), "λ₁ + λ₂ = trace,  λ₁λ₂ = det", "ts");
@@ -562,13 +563,13 @@
       }
       text(svg, P, Hd - 12, "faint grid: before · blue grid: after", "ts");
       var msg =
-        "The first column of A is where e₁ = (1, 0) lands, the second is where e₂ = (0, 1) lands; every other point follows by linearity, so grid lines stay straight, parallel and evenly spaced. The unit square becomes the shaded parallelogram with signed area det A = " +
+        T("The first column of A is where e₁ = (1, 0) lands, the second is where e₂ = (0, 1) lands; every other point follows by linearity, so grid lines stay straight, parallel and evenly spaced. The unit square becomes the shaded parallelogram with signed area det A = ") +
         fmt(det, 2) +
-        (Math.abs(det) < 1e-9 ? ": the plane collapses onto a line (or a point), so A cannot be undone." : det < 0 ? " (negative: the plane is flipped, shown in orange)." : ".");
+        (Math.abs(det) < 1e-9 ? T(": the plane collapses onto a line (or a point), so A cannot be undone.") : det < 0 ? T(" (negative: the plane is flipped, shown in orange).") : ".");
       if (eig) {
-        if (!E.real) msg += " With complex eigenvalues no direction keeps its line: A rotates every vector.";
-        else if (E.all) msg += " A is a multiple of the identity, so every vector is only stretched.";
-        else msg += " Along the green dashed lines A acts as plain multiplication: Av = λv (the green arrows are A applied to unit eigenvectors).";
+        if (!E.real) msg += T(" With complex eigenvalues no direction keeps its line: A rotates every vector.");
+        else if (E.all) msg += T(" A is a multiple of the identity, so every vector is only stretched.");
+        else msg += T(" Along the green dashed lines A acts as plain multiplication: Av = λv (the green arrows are A applied to unit eigenvectors).");
       }
       out.textContent = msg;
     }
@@ -720,24 +721,24 @@
       // legend
       svgEl("rect", { x: L0 + 2, y: T0 + 2, width: 190, height: 58, rx: 4, class: "fb", "fill-opacity": 0.85 }, svg);
       text(svg, L0 + 6, T0 + 16, "f(x) = " + o.name, "f1", { "font-size": 13, "font-weight": 700 });
-      text(svg, L0 + 6, T0 + 34, zeroH ? "secant: needs h ≠ 0" : "secant, slope " + fmt(q, 3), "f2", { "font-size": 12 });
-      text(svg, L0 + 6, T0 + 52, hasD ? "tangent, slope " + fmt(dv, 3) : "tangent: none at this x", "f3", { "font-size": 12 });
+      text(svg, L0 + 6, T0 + 34, zeroH ? "secant: needs h ≠ 0" : T("secant, slope ") + fmt(q, 3), "f2", { "font-size": 12 });
+      text(svg, L0 + 6, T0 + 52, hasD ? T("tangent, slope ") + fmt(dv, 3) : "tangent: none at this x", "f3", { "font-size": 12 });
       text(svg, R0 - 4, B0 - 6, "drag the blue or orange point", "ts", { "text-anchor": "end" });
       // readout
       var msg;
       var xs2 = fmt(x, 2),
         hs2 = fmt(h, 2);
       if (zeroH) {
-        msg = "h = 0 gives [f(x + 0) − f(x)] / 0 = 0/0, which is meaningless. The derivative is the limit of the quotient as h → 0, never its value at h = 0: move h a little away from 0 on either side.";
+        msg = T("h = 0 gives [f(x + 0) − f(x)] / 0 = 0/0, which is meaningless. The derivative is the limit of the quotient as h → 0, never its value at h = 0: move h a little away from 0 on either side.");
       } else {
-        msg = "Difference quotient [f(" + xs2 + " + " + hs2 + ") − f(" + xs2 + ")] / " + hs2 + " = (" + fmt(fxh, 4) + " − " + fmt(fx, 4) + ") / " + hs2 + " = " + fmt(q, 3) + ". ";
+        msg = T("Difference quotient [f(") + xs2 + " + " + hs2 + ") − f(" + xs2 + ")] / " + hs2 + " = (" + fmt(fxh, 4) + " − " + fmt(fx, 4) + ") / " + hs2 + " = " + fmt(q, 3) + ". ";
         if (hasD) {
-          msg += "True derivative f′(" + xs2 + ") = " + o.dn + " = " + fmt(dv, 3) + ", gap " + fmt(q - dv, 3) + ". ";
-          if (key === "x2") msg += "For x² the quotient is exactly 2x + h, so the gap is exactly h: shrink h and the orange secant turns into the green tangent.";
-          else if (key === "abs" && x * (x + h) < 0) msg += "The secant jumps across the kink at 0, so it is far off until h is smaller than |x|.";
-          else msg += "Shrink h toward 0 (from either side) and the orange secant turns into the green tangent; the gap shrinks roughly in proportion to h.";
+          msg += T("True derivative f′(") + xs2 + ") = " + o.dn + " = " + fmt(dv, 3) + T(", gap ") + fmt(q - dv, 3) + ". ";
+          if (key === "x2") msg += T("For x² the quotient is exactly 2x + h, so the gap is exactly h: shrink h and the orange secant turns into the green tangent.");
+          else if (key === "abs" && x * (x + h) < 0) msg += T("The secant jumps across the kink at 0, so it is far off until h is smaller than |x|.");
+          else msg += T("Shrink h toward 0 (from either side) and the orange secant turns into the green tangent; the gap shrinks roughly in proportion to h.");
         } else {
-          msg += "At x = 0 the quotient of |x| is |h|/h: +1 for every h > 0 and −1 for every h < 0. The right and left limits disagree, so |x| has no derivative at 0 (a kink). Frameworks just pick a value there (a subgradient, usually 0), as for ReLU.";
+          msg += T("At x = 0 the quotient of |x| is |h|/h: +1 for every h > 0 and −1 for every h < 0. The right and left limits disagree, so |x| has no derivative at 0 (a kink). Frameworks just pick a value there (a subgradient, usually 0), as for ReLU.");
         }
       }
       out.textContent = msg;
@@ -811,10 +812,10 @@
       // legend
       var ly = Y0 + rows * cs + 22;
       var leg = [
-        ["f2", "sick, test +: " + tp + " (true +)"],
-        ["c2 thin", "sick, test −: " + fn + " (missed)"],
-        ["f1", "healthy, test +: " + fp + " (false +)"],
-        ["fm", "healthy, test −: " + tn],
+        ["f2", T("sick, test +: ") + tp + T(" (true +)")],
+        ["c2 thin", T("sick, test −: ") + fn + T(" (missed)")],
+        ["f1", T("healthy, test +: ") + fp + T(" (false +)")],
+        ["fm", T("healthy, test −: ") + tn],
       ];
       leg.forEach(function (l, j) {
         var lx = X0 + (j % 2) * 170,
@@ -844,19 +845,19 @@
       }
       var M = per,
         perS = cnt(M);
-      bar(40, "tested +  (" + cnt(M * (pTP + pFP)) + " per " + perS + ")", pTP, pFP, "f2", "f1", "sick " + cnt(M * pTP), "healthy " + cnt(M * pFP), "P(D ∣ +) = " + pf(post));
-      bar(150, "tested −  (" + cnt(M * (pFN + pTN)) + " per " + perS + ")", pFN, pTN, "f2", null, "sick " + cnt(M * pFN), "healthy " + cnt(M * pTN), "P(D ∣ −) = " + pf(postNeg));
+      bar(40, T("tested +  (") + cnt(M * (pTP + pFP)) + T(" per ") + perS + ")", pTP, pFP, "f2", "f1", T("sick ") + cnt(M * pTP), T("healthy ") + cnt(M * pFP), "P(D ∣ +) = " + pf(post));
+      bar(150, T("tested −  (") + cnt(M * (pFN + pTN)) + T(" per ") + perS + ")", pFN, pTN, "f2", null, T("sick ") + cnt(M * pFN), T("healthy ") + cnt(M * pTN), "P(D ∣ −) = " + pf(postNeg));
       N = M;
       out.textContent =
-        "Per " + perS + " people: " +
+        T("Per ") + perS + T(" people: ") +
         cnt(N * prior) +
-        " are sick and " +
+        T(" are sick and ") +
         cnt(N * pTP) +
-        " of them test positive; " +
+        T(" of them test positive; ") +
         cnt(N * (1 - prior)) +
-        " are healthy and " +
+        T(" are healthy and ") +
         cnt(N * pFP) +
-        " of them test positive anyway. So P(D ∣ +) = " +
+        T(" of them test positive anyway. So P(D ∣ +) = ") +
         cnt(N * pTP) +
         " / (" +
         cnt(N * pTP) +
@@ -864,10 +865,10 @@
         cnt(N * pFP) +
         ") = " +
         pf(post) +
-        " and P(D ∣ −) = " +
+        T(" and P(D ∣ −) = ") +
         pf(postNeg) +
         "." +
-        (post < 0.5 ? " A positive result is still more likely a false alarm: the healthy are so numerous that their few errors outnumber the true positives. Raise the prior or the specificity and watch the posterior jump." : " Here a positive result is more likely real.");
+        (post < 0.5 ? T(" A positive result is still more likely a false alarm: the healthy are so numerous that their few errors outnumber the true positives. Raise the prior or the specificity and watch the posterior jump.") : T(" Here a positive result is more likely real."));
     }
     draw();
   });
@@ -993,8 +994,8 @@
       marker(g, mle, "c1", "MLE " + fmt(mle, 3), T0 - 8, "f1");
       if (usePrior) marker(g, map, "c2", "MAP " + fmt(map, 3), T0 - 24, "f2");
       // legend
-      var items = [["c1 thick", "likelihood"]];
-      if (usePrior) items.push(["c3 dash", "prior Beta(" + short(al, 1) + ", " + short(be, 1) + ")"], ["c2 thick", "posterior Beta(" + short(a2, 1) + ", " + short(b2, 1) + ")"]);
+      var items = [["c1 thick", T("likelihood")]];
+      if (usePrior) items.push(["c3 dash", T("prior Beta(") + short(al, 1) + ", " + short(be, 1) + ")"], ["c2 thick", T("posterior Beta(") + short(a2, 1) + ", " + short(b2, 1) + ")"]);
       var lx = L0;
       items.forEach(function (l) {
         svgEl("line", { class: l[0], x1: lx, y1: 10, x2: lx + 20, y2: 10 }, svg);
@@ -1005,14 +1006,14 @@
         lh = xl(n, 0.5);
       var Lm = Math.exp(ll),
         Lh = Math.exp(lh);
-      var msg = k + " heads in " + n + " flips: L(θ) = θ" + sup(k) + "(1 − θ)" + sup(n - k) + ". MLE θ̂ = k/n = " + k + "/" + n + " = " + fmt(mle, 3) + ", with L(θ̂) = " + sci(Lm) + " vs L(0.5) = " + sci(Lh);
-      msg += Lm > 0 && Lh > 0 ? " (log-likelihoods " + fmt(ll, 2) + " vs " + fmt(lh, 2) + ")." : ".";
+      var msg = k + T(" heads in ") + n + T(" flips: L(θ) = θ") + sup(k) + "(1 − θ)" + sup(n - k) + ". MLE θ̂ = k/n = " + k + "/" + n + " = " + fmt(mle, 3) + T(", with L(θ̂) = ") + sci(Lm) + T(" vs L(0.5) = ") + sci(Lh);
+      msg += Lm > 0 && Lh > 0 ? T(" (log-likelihoods ") + fmt(ll, 2) + T(" vs ") + fmt(lh, 2) + ")." : ".";
       if (usePrior) {
         msg +=
-          " Prior Beta(" + short(al, 1) + ", " + short(be, 1) + ") × likelihood = posterior Beta(k + α, n − k + β) = Beta(" + short(a2, 1) + ", " + short(b2, 1) + "). MAP = (k + α − 1)/(n + α + β − 2) = " + short(a2 - 1, 1) + "/" + short(a2 + b2 - 2, 1) + " = " + fmt(map, 3) +
-          ": the prior acts like " + short(al - 1, 1) + " extra head" + (al === 2 ? "" : "s") + " and " + short(be - 1, 1) + " extra tail" + (be === 2 ? "" : "s") + ". Raise n with the same fraction of heads and MAP moves onto the MLE.";
+          T(" Prior Beta(") + short(al, 1) + ", " + short(be, 1) + T(") × likelihood = posterior Beta(k + α, n − k + β) = Beta(") + short(a2, 1) + ", " + short(b2, 1) + "). MAP = (k + α − 1)/(n + α + β − 2) = " + short(a2 - 1, 1) + "/" + short(a2 + b2 - 2, 1) + " = " + fmt(map, 3) +
+          T(": the prior acts like ") + short(al - 1, 1) + T(al === 2 ? " extra head" : " extra heads") + T(" and ") + short(be - 1, 1) + T(be === 2 ? " extra tail" : " extra tails") + T(". Raise n with the same fraction of heads and MAP moves onto the MLE.");
       } else {
-        msg += " Increase n with the same fraction of heads and the curve narrows: more data pin θ down.";
+        msg += T(" Increase n with the same fraction of heads and the curve narrows: more data pin θ down.");
       }
       out.textContent = msg;
     }
@@ -1042,7 +1043,7 @@
       return nats ? Math.log(v) : Math.log(v) / Math.LN2;
     };
     var unit = function () {
-      return nats ? "nats" : "bits";
+      return T(nats ? " nats" : " bits").slice(1); // keys with a space: "bits" alone is a slider label elsewhere
     };
     var box = H.controls(root);
     var sl = { p: [], q: [] };
@@ -1205,20 +1206,20 @@
         ["KL(p ‖ q) = " + fmt(klpq, 3), "tb"],
         ["KL(q ‖ p) = " + fmt(klqp, 3), "tb"],
       ];
-      text(svg, P, 40, "in " + unit(), "ts");
+      text(svg, P, 40, T("in ") + unit(), "ts");
       rows.forEach(function (r, j) {
         text(svg, P, 66 + j * 26, r[0], r[1]);
       });
       text(svg, P, 66 + 5 * 26, "H(p, q) = H(p) + KL(p ‖ q)", "ts");
       var maxH = lg(K);
-      text(svg, P, 66 + 5 * 26 + 18, "max entropy log " + K + " = " + fmt(maxH, 3), "ts");
-      var msg = "H(p, q) = −Σ p log q = " + fmt(hpq, 3) + " " + unit() + " is never below H(p) = " + fmt(hp, 3) + "; the excess is KL(p ‖ q) = " + fmt(klpq, 3) + ". ";
-      if (!isFinite(klpq)) msg += "q gives probability 0 to an outcome that p can produce, so KL(p ‖ q) is infinite: a model must never call a possible outcome impossible. ";
+      text(svg, P, 66 + 5 * 26 + 18, T("max entropy log ") + K + " = " + fmt(maxH, 3), "ts");
+      var msg = "H(p, q) = −Σ p log q = " + fmt(hpq, 3) + " " + unit() + T(" is never below H(p) = ") + fmt(hp, 3) + T("; the excess is KL(p ‖ q) = ") + fmt(klpq, 3) + ". ";
+      if (!isFinite(klpq)) msg += T("q gives probability 0 to an outcome that p can produce, so KL(p ‖ q) is infinite: a model must never call a possible outcome impossible. ");
       var same = true;
       for (var i = 0; i < K; i++) if (Math.abs(p[i] - q[i]) > 1e-9) same = false;
-      if (same) msg += "Here q = p, so both KLs are 0.";
-      else if (isFinite(klpq) && isFinite(klqp) && Math.abs(klpq - klqp) < 5e-4) msg += "The other direction, KL(q ‖ p), happens to be equal here; drag any bar and the two separate: KL is not symmetric in general, so it is not a true distance.";
-      else msg += "The other direction, KL(q ‖ p) = " + fmt(klqp, 3) + ", is a different number: KL is not symmetric, so it is not a true distance.";
+      if (same) msg += T("Here q = p, so both KLs are 0.");
+      else if (isFinite(klpq) && isFinite(klqp) && Math.abs(klpq - klqp) < 5e-4) msg += T("The other direction, KL(q ‖ p), happens to be equal here; drag any bar and the two separate: KL is not symmetric in general, so it is not a true distance.");
+      else msg += T("The other direction, KL(q ‖ p) = ") + fmt(klqp, 3) + T(", is a different number: KL is not symmetric, so it is not a true distance.");
       out.textContent = msg;
     }
     draw();

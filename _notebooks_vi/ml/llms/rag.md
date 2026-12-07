@@ -1,0 +1,174 @@
+---
+title: Sinh văn bản tăng cường truy xuất (RAG)
+status: leaf
+updated: 2026-12-06
+order: 10
+tags: [llms, retrieval]
+aliases: [RAG]
+---
+> **Vì sao quan trọng?** Một mô hình ngôn ngữ chỉ biết những gì có trong dữ liệu huấn luyện của nó, vốn bị "đóng băng" tại một mốc thời gian, và khi không chắc chắn nó vẫn tự tin bịa ra câu trả lời. Sinh văn bản tăng cường truy xuất (retrieval-augmented generation) tìm các tài liệu liên quan trước rồi đưa chúng vào prompt, nhờ đó câu trả lời có thể dùng các nguồn riêng tư, mới cập nhật và trích dẫn được, mà không cần huấn luyện lại.
+
+**Cần biết trước:** [[Embeddings]] · [[Cosine Similarity]] · [[k-Nearest Neighbors]] · [[In-Context Learning]]<br>**Đọc tiếp:** [[LLM Agents and Tool Use]] · [[KV Cache]] · [[Inference Serving]]
+{: .nb-path}
+
+## Một bài thi được mở sách {#an-open-book-exam}
+Một mô hình ngôn ngữ trả lời dựa vào trọng số của nó giống như đang làm một bài thi không được mở sách. Kiến thức của nó dừng lại ở mốc cắt của dữ liệu huấn luyện, nó chưa bao giờ thấy tài liệu nội bộ của công ty bạn, và khi không biết, nó thường đưa ra một câu đoán trôi chảy và đầy tự tin. Huấn luyện lại chỉ để thêm vài tài liệu thì tốn kém, mà cũng không ngăn được việc đoán mò.
+
+Sinh văn bản tăng cường truy xuất (RAG) biến nó thành một bài thi được mở sách: trước tiên **tra cứu** các đoạn văn liên quan đến câu hỏi, sau đó đưa chúng vào prompt và để mô hình **trả lời dựa trên chúng**. Kiến thức nằm trong một chỉ mục (index) có thể cập nhật trong vài phút, dữ liệu riêng tư không bao giờ đi vào trọng số, và câu trả lời có thể trích dẫn nguồn để người đọc kiểm tra lại. Việc của mô hình chuyển từ ghi nhớ dữ kiện sang đọc và tổng hợp chúng, và đó chính là điểm mạnh của [[In-Context Learning|học trong ngữ cảnh]].
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 296" width="640" role="img" aria-label="Pipeline RAG: tài liệu được chia thành các chunk và được embedding vào một chỉ mục vector; câu hỏi được embedding, top-k chunk được truy xuất và đặt vào prompt, rồi LLM trả lời kèm trích dẫn">
+<text class="ts" x="10" y="14">offline: xây chỉ mục một lần</text>
+<rect class="fb" x="10" y="22" width="110" height="44" rx="6"/><rect class="cm" x="10" y="22" width="110" height="44" rx="6"/>
+<text class="tb tc" x="65" y="40">tài liệu</text>
+<text class="ts tc" x="65" y="56">PDF, trang, code</text>
+<rect class="fb" x="150" y="22" width="120" height="44" rx="6"/><rect class="cm" x="150" y="22" width="120" height="44" rx="6"/>
+<text class="tb tc" x="210" y="40">chia chunk</text>
+<text class="ts tc" x="210" y="56">~200–500 token</text>
+<rect class="fb" x="300" y="22" width="105" height="44" rx="6"/><rect class="c1" x="300" y="22" width="105" height="44" rx="6"/>
+<text class="tb tc" x="352.5" y="40">encoder</text>
+<text class="ts tc" x="352.5" y="56">văn bản → vector</text>
+<rect class="fb" x="435" y="22" width="150" height="44" rx="6"/><rect class="c1" x="435" y="22" width="150" height="44" rx="6"/>
+<text class="tb tc" x="510" y="40">chỉ mục vector</text>
+<text class="ts tc" x="510" y="56">mỗi chunk một vector</text>
+<line class="ax" x1="120" y1="44" x2="148" y2="44"/>
+<polygon class="f1" points="148,44 140,48 140,40"/>
+<line class="ax" x1="270" y1="44" x2="298" y2="44"/>
+<polygon class="f1" points="298,44 290,48 290,40"/>
+<line class="ax" x1="405" y1="44" x2="433" y2="44"/>
+<polygon class="f1" points="433,44 425,48 425,40"/>
+<text class="ts" x="10" y="116">online: mỗi truy vấn</text>
+<rect class="fb" x="10" y="124" width="110" height="44" rx="6"/><rect class="c2" x="10" y="124" width="110" height="44" rx="6"/>
+<text class="tb tc" x="65" y="142">câu hỏi</text>
+<text class="ts tc" x="65" y="158">của người dùng</text>
+<rect class="fb" x="300" y="124" width="105" height="44" rx="6"/><rect class="c1" x="300" y="124" width="105" height="44" rx="6"/>
+<text class="tb tc" x="352.5" y="142">encoder</text>
+<text class="ts tc" x="352.5" y="158">cùng mô hình</text>
+<rect class="fb" x="435" y="124" width="150" height="44" rx="6"/><rect class="c1" x="435" y="124" width="150" height="44" rx="6"/>
+<text class="tb tc" x="510" y="142">tìm top-k</text>
+<text class="ts tc" x="510" y="158">cosine, NN xấp xỉ</text>
+<line class="ax" x1="120" y1="146" x2="298" y2="146"/>
+<polygon class="f1" points="298,146 290,150 290,142"/>
+<line class="ax" x1="405" y1="146" x2="433" y2="146"/>
+<polygon class="f1" points="433,146 425,150 425,142"/>
+<line class="ax" x1="510" y1="66" x2="510" y2="122"/>
+<polygon class="f1" points="510,122 506,114 514,114"/>
+<rect class="fb" x="170" y="222" width="250" height="62" rx="6"/><rect class="c3" x="170" y="222" width="250" height="62" rx="6"/>
+<text class="tb tc" x="295" y="241">prompt</text>
+<text class="ts tc" x="295" y="257">chỉ dẫn + các chunk [1] [2] [3]</text>
+<text class="ts tc" x="295" y="273">+ câu hỏi</text>
+<rect class="fb" x="450" y="226" width="64" height="54" rx="6"/><rect class="c3" x="450" y="226" width="64" height="54" rx="6"/>
+<text class="tb tc" x="482" y="249">LLM</text>
+<text class="ts tc" x="482" y="265">cố định</text>
+<rect class="fb" x="540" y="222" width="92" height="62" rx="6"/><rect class="c3" x="540" y="222" width="92" height="62" rx="6"/>
+<text class="tb tc" x="586" y="241">trả lời</text>
+<text class="ts tc" x="586" y="257">kèm trích dẫn</text>
+<text class="ts tc" x="586" y="273">[1], [3]</text>
+<line class="ax" x1="480" y1="168" x2="400" y2="220"/>
+<polygon class="f1" points="400,220 404.5,212.3 408.9,219"/>
+<text class="ts" x="452" y="204">top-k chunk</text>
+<line class="ax" x1="65" y1="168" x2="168" y2="240"/>
+<polygon class="f1" points="168,240 159.2,238.7 163.7,232.1"/>
+<line class="ax" x1="420" y1="253" x2="448" y2="253"/>
+<polygon class="f1" points="448,253 440,257 440,249"/>
+<line class="ax" x1="514" y1="253" x2="538" y2="253"/>
+<polygon class="f1" points="538,253 530,257 530,249"/>
+</svg>
+<figcaption>Hình 1. Sinh văn bản tăng cường truy xuất. Ở giai đoạn offline, tài liệu được chia thành các chunk và mỗi chunk được embedding một lần vào một chỉ mục vector. Khi có truy vấn, câu hỏi được embedding bằng cùng encoder đó, k chunk giống nhất được truy xuất, và mô hình ngôn ngữ trả lời dựa trên một prompt chứa các chunk này, kèm trích dẫn những chunk nó đã dùng.</figcaption>
+</figure>
+
+## Pipeline {#the-pipeline}
+Hình 1 gồm hai nửa.
+
+**Offline, một lần cho mỗi kho tài liệu.**
+
+1. **Chia chunk**: cắt mỗi tài liệu thành các đoạn văn (chunk) dài vài trăm token, thường có phần chồng lấn để một câu bị cắt ở ranh giới vẫn xuất hiện trọn vẹn trong một chunk.
+2. **Embedding**: ánh xạ mỗi chunk $$c_i$$ thành một vector $$e_i = f(c_i) \in \mathbb{R}^d$$ bằng một mô hình [[Embeddings|embedding]], thường được chuẩn hóa về độ dài đơn vị.
+3. **Lập chỉ mục**: lưu $$n$$ vector vào một cấu trúc hỗ trợ tìm láng giềng gần nhất thật nhanh.
+
+**Online, cho mỗi câu hỏi.**
+
+1. Embedding câu hỏi bằng cùng encoder (hoặc phiên bản dành cho truy vấn của nó): $$q = f(x)$$.
+2. **Truy xuất** $$k$$ chunk có [[Cosine Similarity|độ tương đồng cosine]] $$\cos(q, e_i)$$ cao nhất; với các vector đơn vị, đây chỉ là tích vô hướng $$q^\top e_i$$. Đây chính là tìm kiếm [[k-Nearest Neighbors|k láng giềng gần nhất]] trong không gian embedding.
+3. **Sinh câu trả lời**: dựng một prompt gồm chỉ dẫn, các chunk đã truy xuất (được đánh số, kèm nguồn) và câu hỏi, rồi để LLM trả lời, có trích dẫn số thứ tự của chunk.
+
+### Tính tay việc chọn chunk {#picking-chunks-by-hand}
+Câu hỏi: "When was the Eiffel Tower finished?" (Tháp Eiffel được hoàn thành khi nào?). Có ba chunk, với embedding 3 chiều tự đặt ra (embedding thật có hàng trăm chiều):
+
+| chunk | văn bản | embedding |
+|---|---|---|
+| c₁ | The Eiffel Tower was completed in 1889 for the World's Fair in Paris. | (0.9, 0.1, 0.4) |
+| c₂ | The tower is about 330 metres tall. | (0.1, 0.9, 0.4) |
+| c₃ | Eiffel's company also built the iron frame inside the Statue of Liberty. | (0.4, 0.0, 0.9) |
+
+Câu hỏi được embedding thành $$q = (0.8, 0.0, 0.6)$$, có chuẩn bằng 1. Độ tương đồng cosine là $$q^\top e / (\lVert q \rVert \lVert e \rVert)$$:
+
+- c₁: $$q^\top e_1 = 0.72 + 0 + 0.24 = 0.96$$, $$\lVert e_1 \rVert = \sqrt{0.98} = 0.990$$, cosine $$0.970$$.
+- c₂: $$q^\top e_2 = 0.08 + 0 + 0.24 = 0.32$$, $$\lVert e_2 \rVert = 0.990$$, cosine $$0.323$$.
+- c₃: $$q^\top e_3 = 0.32 + 0 + 0.54 = 0.86$$, $$\lVert e_3 \rVert = \sqrt{0.97} = 0.985$$, cosine $$0.873$$.
+
+Với $$k = 2$$, ta truy xuất được c₁ và c₃. Câu trả lời nằm trong c₁ (tháp hoàn thành năm 1889); c₃ là một kết quả "suýt trúng": cùng chủ đề về Eiffel nhưng vô dụng với câu hỏi "khi nào". Đây là chuyện thường gặp: truy xuất dày đặc (dense retrieval) tìm ra những đoạn văn *nói về cùng một chủ đề*, chứ không nhất thiết là những đoạn *chứa câu trả lời*. Vì thế $$k$$ thường lớn hơn 1, và việc xếp hạng lại có ích.
+
+## Bộ truy xuất: thưa và dày đặc {#retrievers-sparse-and-dense}
+**Truy xuất thưa** (sparse retrieval) biểu diễn văn bản dưới dạng vector túi từ (bag-of-words) trên toàn bộ từ vựng, hầu hết các phần tử bằng 0. Hàm tính điểm tiêu chuẩn, **BM25**, lấy tổng trên các từ $$t$$ của truy vấn:
+
+$$
+\mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{f(t, d)\, (k_1 + 1)}{f(t, d) + k_1 \big( 1 - b + b\, \lvert d \rvert / \mathrm{avgdl} \big)} .
+$$
+
+Ở đây $$f(t, d)$$ là số lần $$t$$ xuất hiện trong tài liệu $$d$$, $$\lvert d \rvert$$ là độ dài của tài liệu, avgdl là độ dài trung bình, $$\mathrm{IDF}(t)$$ lớn với những từ hiếm, còn $$k_1$$ (khoảng 1.2–2) và $$b$$ (khoảng 0.75) là các hằng số. Phân số này có tính bão hòa: lần xuất hiện thứ mười của một từ đóng góp ít hơn nhiều so với lần đầu tiên, và tài liệu dài bị phạt vì dễ chứa nhiều từ một cách ngẫu nhiên. BM25 không cần huấn luyện, chạy nhanh với chỉ mục ngược (inverted index), và rất giỏi khớp chính xác: tên riêng, mã lỗi, mã sản phẩm.
+
+**Truy xuất dày đặc** (dense retrieval) dùng các embedding học được. Một **bi-encoder** embedding truy vấn và đoạn văn riêng rẽ, nên vector của các đoạn văn có thể tính trước. Nó được huấn luyện bằng một loss [[Contrastive Learning|tương phản]] (contrastive, InfoNCE) trên các cặp (câu hỏi, đoạn văn liên quan): đoạn văn khớp phải được chấm điểm cao hơn các đoạn văn khác trong batch. Truy xuất dày đặc xử lý được cách diễn đạt khác nhau ("finished" so với "completed") mà khớp từ khóa bỏ lỡ, nhưng có thể bỏ sót những chuỗi ký tự hiếm cần khớp chính xác. Các hệ thống chạy thật thường dùng cả hai rồi gộp các bảng xếp hạng lại (**truy xuất lai**, hybrid retrieval).
+
+### Láng giềng gần nhất ở quy mô lớn {#nearest-neighbours-at-scale}
+Tìm kiếm chính xác so sánh truy vấn với từng vector một. Với 10 triệu chunk có số chiều 768, mỗi truy vấn tốn $$7.7 \times 10^9$$ phép nhân-cộng, trên 30.7 GB vector fp32 (15.4 GB nếu dùng fp16). Các chỉ mục **láng giềng gần nhất xấp xỉ** (approximate nearest-neighbour, ANN) hy sinh một chút recall để đổi lấy tốc độ và bộ nhớ tốt hơn nhiều bậc độ lớn:
+
+- **Inverted file (IVF)**: phân cụm các vector bằng [[k-Means|k-means]], và khi truy vấn thì chỉ quét vài cụm có tâm gần truy vấn nhất.
+- **Chỉ mục đồ thị (HNSW)**: nối mỗi vector với các láng giềng gần của nó, rồi đi tham lam trên đồ thị về phía truy vấn.
+- **Lượng tử hóa tích** (product quantization): nén mỗi vector xuống còn vài byte bằng cách lượng tử hóa các vector con với những bảng mã nhỏ; với 64 byte mỗi vector, 10 triệu vector chỉ chiếm 640 MB.
+
+Các library như FAISS và các cơ sở dữ liệu vector cài đặt những phương pháp này; recall@k so với tìm kiếm chính xác là con số cần theo dõi.
+
+### Xếp hạng lại {#re-ranking}
+Một bi-encoder phải nén cả một đoạn văn vào một vector trước khi nhìn thấy câu hỏi. Ngược lại, một **cross-encoder** đọc câu hỏi và đoạn văn cùng lúc qua một Transformer rồi đưa ra điểm mức độ liên quan. Cách này chính xác hơn nhiều nhưng quá chậm để chạy trên hàng triệu đoạn văn. Cách dung hòa tiêu chuẩn là: truy xuất rẻ top 50–100 đoạn, xếp hạng lại (re-rank) chúng bằng cross-encoder, rồi giữ vài đoạn tốt nhất cho prompt.
+
+## Mô hình RAG ban đầu {#the-original-rag-model}
+Lewis và cộng sự (2020) đặt tên cho RAG và cho nó một dạng xác suất. Hãy xem đoạn văn được truy xuất $$z$$ là một biến ẩn: có một bộ truy xuất $$p_\eta(z \mid x)$$ (một bi-encoder dày đặc, với điểm số được biến thành xác suất bằng một [[Softmax]] trên top-$$k$$) và một bộ sinh $$p_\theta(y \mid x, z)$$ (một mô hình sequence-to-sequence). Xác suất của câu trả lời được lấy biên (marginalize) trên các đoạn văn, xấp xỉ bằng top $$k$$:
+
+$$
+p(y \mid x) \approx \sum_{z \in \text{top-}k(x)} p_\eta(z \mid x)\, p_\theta(y \mid x, z) .
+$$
+
+Đây là một mô hình hỗn hợp (mixture model): mỗi đoạn văn đề xuất một phân phối câu trả lời, được đánh trọng số theo mức độ liên quan mà bộ truy xuất đánh giá. Huấn luyện là cực đại hóa $$\log p(y \mid x)$$ trên các cặp câu hỏi–câu trả lời, nên gradient đi tới được bộ truy xuất thông qua $$p_\eta(z \mid x)$$, dù không ai gán nhãn đoạn văn nào là liên quan: những đoạn văn khiến câu trả lời đúng có xác suất cao sẽ được tăng trọng số. Trong thiết lập của họ, encoder truy vấn và bộ sinh được fine-tune, còn encoder tài liệu, và do đó cả chỉ mục, được giữ cố định, nên không bao giờ phải dựng lại chỉ mục. "RAG-sequence" dùng một đoạn văn cho toàn bộ câu trả lời; "RAG-token" cho phép mỗi token được sinh ra lấy biên trên các đoạn văn một cách riêng rẽ.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rag-lewis-architecture.svg" alt="Sơ đồ. Bên trái: các ví dụ đầu vào x cho hỏi–đáp, kiểm chứng dữ kiện và sinh câu hỏi kiểu Jeopardy. Một encoder truy vấn q ánh xạ x thành vector q(x); tìm kiếm tích trong cực đại (MIPS) trên một chỉ mục tài liệu trả về các đoạn văn z1 đến z4. Mỗi đoạn văn, cùng với x, được đưa vào một bộ sinh p theta; các đầu ra được lấy biên để thành câu trả lời y, hiển thị ở bên phải cho từng tác vụ. Một mũi tên nét đứt chạy ngang phía trên ghi End-to-End Backprop through q and p theta. Khối bộ truy xuất được ghi là phi tham số (non-parametric), còn bộ sinh là có tham số (parametric)." width="680" loading="lazy">
+<figcaption>Hình 2. Mô hình RAG ban đầu. Encoder truy vấn và chỉ mục tài liệu tạo thành bộ truy xuất p<sub>η</sub>; tìm kiếm tích trong cực đại (maximum inner product search, MIPS) trả về các đoạn văn z đứng đầu, bộ sinh p<sub>θ</sub> dựa trên từng đoạn văn cùng với đầu vào, và các đầu ra theo từng đoạn văn được lấy biên thành một câu trả lời. Mũi tên nét đứt là điểm cốt lõi của thiết kế: loss trên câu trả lời huấn luyện encoder truy vấn và bộ sinh cùng lúc, mà không cần nhãn nào cho biết đoạn văn nào là liên quan. Cùng một mô hình phục vụ hỏi–đáp, kiểm chứng dữ kiện và sinh câu hỏi.
+<span class="nb-credit">Nguồn: Lewis và cộng sự (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Hình 1.</span></figcaption>
+</figure>
+
+Hầu hết các hệ thống RAG ngày nay đơn giản hơn: một bộ truy xuất có sẵn, giữ cố định, một LLM cũng giữ cố định, và các đoạn văn truy xuất được nối vào prompt. Việc lấy biên được thay bằng cách để mô hình attend tới cả $$k$$ đoạn văn cùng lúc.
+
+## Các "núm vặn" trong thực tế {#the-practical-knobs}
+- **Kích thước chunk.** Chunk nhỏ cho kết quả khớp chính xác nhưng có thể cắt câu trả lời khỏi ngữ cảnh của nó; chunk lớn giữ được ngữ cảnh nhưng làm loãng embedding (một vector cho nhiều chủ đề) và tốn token trong prompt. Vài trăm token với một phần chồng lấn là điểm khởi đầu phổ biến; cắt theo cấu trúc tài liệu (mục, đoạn, hàm trong code) tốt hơn cắt theo cửa sổ cố định.
+- **$$k$$.** $$k$$ lớn hơn làm tăng recall nhưng cũng thêm token, chi phí và các yếu tố gây nhiễu. Mô hình dùng thông tin ở đầu và cuối một ngữ cảnh dài đáng tin cậy hơn ở giữa, nên hãy đặt những đoạn văn tốt nhất lên đầu.
+- **Prompt và trích dẫn.** Hãy dặn mô hình chỉ trả lời dựa trên các đoạn văn, trích dẫn chúng theo số thứ tự, và nói rõ khi các đoạn văn không chứa câu trả lời. Trích dẫn giúp kiểm tra được lỗi.
+- **Viết lại truy vấn.** Một câu hỏi trong hội thoại ("thế nó cao bao nhiêu?") phải được viết lại thành một truy vấn đứng độc lập trước khi truy xuất.
+
+Hình 3 cho thấy sự đánh đổi khi chọn $$k$$ ở mô hình RAG ban đầu trên Natural Questions: recall tiếp tục tăng theo $$k$$, nhưng accuracy của câu trả lời ngừng cải thiện sau khoảng mười đoạn văn.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/rag-retrieved-docs-k.png" alt="Hai đồ thị đường theo số tài liệu truy xuất K, từ 1 đến 50, trên Natural Questions. Trái: exact match của RAG-Tok tăng từ khoảng 40 lên đỉnh 43.6 gần K = 10 rồi giảm dần về 43; RAG-Seq tăng từ 38.8 lên khoảng 44 rồi đi ngang. Phải: recall của câu trả lời tại K tăng dốc rồi chậm lại, đạt khoảng 83 tại K = 50 với RAG-Tok và RAG-Seq, 81 với DPR cố định và 65 với BM25." width="640" loading="lazy">
+<figcaption>Hình 3. Ảnh hưởng của k trên Natural Questions. Phải: tỷ lệ câu hỏi có câu trả lời xuất hiện trong top k đoạn văn (recall@k) tăng nhanh cho đến khoảng k = 10 rồi tăng chậm sau đó; bộ truy xuất dày đặc học được (RAG, Fixed DPR) bỏ xa baseline từ khóa BM25. Trái: accuracy của câu trả lời (exact match) gần như không tăng thêm khi k vượt quá ≈ 10, và với RAG-token còn giảm nhẹ khi k tăng.
+<span class="nb-credit">Nguồn: Lewis và cộng sự (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Hình 3 (ô trái và ô giữa).</span></figcaption>
+</figure>
+
+## RAG thất bại ở đâu {#where-rag-fails}
+Hãy debug riêng từng nửa. Nếu đoạn văn đúng không nằm trong top $$k$$ (đo **recall@k** trên một tập câu hỏi đã biết đoạn văn nguồn), thì không bộ sinh nào cứu được: hãy cải thiện cách chia chunk, mô hình embedding, tìm kiếm lai hoặc xếp hạng lại. Nếu đoạn văn đã được truy xuất mà câu trả lời vẫn sai, thì bộ sinh đã bỏ qua hoặc đọc sai ngữ cảnh, hoặc bị một yếu tố gây nhiễu dẫn đi lạc: hãy cải thiện prompt, giảm $$k$$, xếp hạng lại, hoặc dùng một mô hình mạnh hơn. Các kiểu thất bại khác gồm: mâu thuẫn giữa văn bản truy xuất được và kiến thức nằm trong tham số của mô hình, tài liệu lỗi thời hoặc mâu thuẫn nhau trong chỉ mục, và ngữ cảnh đơn giản là quá dài để mô hình dùng tốt. Văn bản truy xuất được cũng là đầu vào không đáng tin: một tài liệu có thể chứa những chỉ dẫn tìm cách chiếm quyền điều khiển mô hình (prompt injection), điều này quan trọng nhất khi mô hình có thể hành động, như các [[LLM Agents and Tool Use|agent]].
+
+Truy xuất cũng là bộ nhớ dài hạn tự nhiên cho các [[LLM Agents and Tool Use|agent]], nơi "tìm kiếm" chỉ là một công cụ mà mô hình có thể quyết định gọi.
+
+## Tìm hiểu thêm {#learn-more}
+- [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401): mô hình RAG gồm bộ truy xuất cộng bộ sinh, và kết quả của nó trên bài toán hỏi–đáp miền mở.
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về hỏi–đáp và truy xuất.
+- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): tìm kiếm ngữ nghĩa bằng embedding và chỉ mục vector.

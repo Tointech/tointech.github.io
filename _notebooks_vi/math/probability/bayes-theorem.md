@@ -1,0 +1,107 @@
+---
+title: "Định lý Bayes"
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [probability]
+aliases: [Bayes]
+---
+> **Vì sao quan trọng?** Ta thường biết bằng chứng có khả năng xuất hiện đến đâu dưới mỗi giả thuyết ("nếu bệnh nhân mắc bệnh, xét nghiệm cho kết quả dương tính 99% số lần"), nhưng điều ta muốn biết lại là chiều ngược lại ("khi xét nghiệm dương tính, khả năng bệnh nhân mắc bệnh là bao nhiêu?"). Định lý Bayes chuyển chiều này thành chiều kia. Đây là quy tắc đứng sau suy luận Bayes, ước lượng MAP, bộ phân loại naive Bayes và bước E của thuật toán EM.
+
+**Cần biết trước:** [[Random Variables and Distributions]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Gaussian Mixture Models and EM]]
+{: .nb-path}
+
+## Cập nhật niềm tin bằng bằng chứng {#updating-a-belief-with-evidence}
+Bắt đầu với một niềm tin (gọi là **tiên nghiệm**, prior), quan sát một bằng chứng, rồi cập nhật. Mức cập nhật nhiều hay ít phụ thuộc vào việc bằng chứng đó có khả năng xảy ra dưới giả thuyết này cao hơn bao nhiêu lần so với giả thuyết kia.
+
+Một kết quả kinh điển gây bất ngờ: một xét nghiệm tốt cho một bệnh hiếm gặp. Ngay cả khi kết quả dương tính, nhiều khả năng bạn vẫn khỏe mạnh — vì người khỏe đông đến mức số ít ca dương tính giả của họ còn nhiều hơn số ca dương tính thật từ nhóm người bệnh hiếm hoi. Đếm số người thay vì xoay xở với các con số phần trăm sẽ làm điều này trở nên hiển nhiên (xem widget bên dưới).
+
+Ví dụ xuyên suốt: một căn bệnh xảy ra ở 1% dân số. Xét nghiệm phát hiện được 99% người bệnh (độ nhạy, sensitivity) và báo nhầm 5% người khỏe (tỉ lệ dương tính giả, false-positive rate). Bạn có kết quả dương tính. Bạn có bị bệnh không?
+
+## Chứng minh định lý {#deriving-the-theorem}
+Từ định nghĩa xác suất có điều kiện, $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Chia cho $$P(B)$$:
+
+$$
+P(A \mid B) = \frac{P(B \mid A)\; P(A)}{P(B)} .
+$$
+
+- $$P(A)$$ — **tiên nghiệm** (prior): niềm tin vào giả thuyết $$A$$ trước khi thấy bằng chứng.
+- $$P(B \mid A)$$ — **độ hợp lý** (likelihood): bằng chứng có xác suất bao nhiêu nếu $$A$$ đúng.
+- $$P(A \mid B)$$ — **hậu nghiệm** (posterior): niềm tin đã cập nhật sau khi thấy $$B$$.
+- $$P(B)$$ — **bằng chứng** (evidence, đóng vai trò hằng số chuẩn hóa), tính bằng công thức xác suất toàn phần: $$P(B) = P(B \mid A)P(A) + P(B \mid \neg A)P(\neg A)$$.
+
+Nói gọn: **hậu nghiệm ∝ độ hợp lý × tiên nghiệm**. Với tham số mô hình $$\theta$$ và dữ liệu $$\mathcal{D}$$:
+
+$$
+p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\mathcal{D})} .
+$$
+
+## Tính tay bài toán xét nghiệm bệnh hiếm {#the-rare-disease-test-by-hand}
+1. Tiên nghiệm: $$P(D) = 0.01$$, $$P(\neg D) = 0.99$$.
+2. Độ hợp lý: $$P(+ \mid D) = 0.99$$, $$P(+ \mid \neg D) = 0.05$$.
+3. Bằng chứng: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
+4. Hậu nghiệm: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
+
+Tính lại bằng cách đếm người (như phần hiển thị của widget): trong 10,000 người, 100 người bệnh và 99 người trong số đó có kết quả dương tính; 9,900 người khỏe và 495 người trong số đó có kết quả dương tính. Vậy $$99 / (99 + 495) = 99/594 = 1/6$$.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000}'></div>
+<figcaption>Thử xem: tỉ lệ mắc bệnh 1%, xét nghiệm có độ nhạy 99% và tỉ lệ dương tính giả 5% (độ đặc hiệu 95%). Cứ 10,000 người thì có 99 người bệnh và 495 người khỏe cho kết quả dương tính, nên P(bệnh ∣ +) = 99/594 = 1/6. Hãy tăng độ đặc hiệu lên 99.9% hoặc tăng tiên nghiệm lên 20% và xem hậu nghiệm nhảy vọt.</figcaption>
+</figure>
+
+Nhầm lẫn $$P(+ \mid D) = 99\%$$ với $$P(D \mid +) = 17\%$$ được gọi là **bỏ qua tỉ lệ nền** (base-rate neglect), và đây là lỗi xác suất phổ biến nhất (trong y khoa, ở tòa án, và cả khi đánh giá mô hình học máy: precision không phải là recall).
+
+### Xét nghiệm dương tính lần thứ hai {#a-second-positive-test}
+Giả sử một xét nghiệm thứ hai, độc lập với lần đầu, cũng cho kết quả dương tính. Hậu nghiệm của hôm qua trở thành tiên nghiệm của hôm nay, $$P(D) = 1/6$$:
+
+$$
+P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
+$$
+
+Hai lần dương tính đưa bạn từ 1% lên khoảng 80%. Bằng chứng tích lũy bằng các phép nhân nối tiếp — đó là lý do ta làm việc với log-xác suất, nơi phép nhân trở thành phép cộng.
+
+## Dạng tỉ lệ cược: cập nhật bao nhiêu là đủ {#the-odds-form-how-much-to-update}
+Mục đầu tiên đã nói rằng mức cập nhật phụ thuộc vào việc bằng chứng có khả năng xảy ra dưới giả thuyết này *cao hơn bao nhiêu lần* so với giả thuyết kia. Dạng tỉ lệ cược (odds) của định lý Bayes nói chính xác điều đó. Viết định lý Bayes cho $$A$$ và cho $$\neg A$$ rồi chia cho nhau; đại lượng bằng chứng $$P(B)$$ khó tính sẽ triệt tiêu:
+
+$$
+\frac{P(A \mid B)}{P(\neg A \mid B)} = \frac{P(B \mid A)}{P(B \mid \neg A)} \cdot \frac{P(A)}{P(\neg A)} .
+$$
+
+Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ lệ cược 1 : 4 nghĩa là xác suất 1/5. Tỉ số hợp lý (likelihood ratio) đo độ mạnh của bằng chứng: tỉ số bằng 1 nghĩa là bằng chứng có khả năng xảy ra như nhau dưới cả hai giả thuyết và không thay đổi gì; tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể bạn xuất phát từ đâu.
+
+Lấy log, phép nhân trở thành phép cộng:
+
+$$
+\log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
+$$
+
+Mỗi bằng chứng độc lập cộng log tỉ số hợp lý của riêng nó vào một điểm số tích lũy. Đây đúng là dạng của [[Logistic Regression]]: logit $$\mathbf{w}^\top \mathbf{x} + b$$ là một log-odds, bias $$b$$ đóng vai trò tiên nghiệm, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
+
+**Bài toán xét nghiệm theo tỉ lệ cược.** Tỉ số hợp lý của xét nghiệm là $$0.99 / 0.05 = 19.8$$. Tỉ lệ cược tiên nghiệm là $$1 : 99$$.
+
+1. Sau một lần dương tính: $$19.8 : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/6$$, như ở trên.
+2. Sau hai lần dương tính: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
+
+Tính theo log tự nhiên, log-odds tiên nghiệm là $$\ln(1/99) \approx -4.60$$ và mỗi lần xét nghiệm dương tính cộng thêm $$\ln 19.8 \approx 2.99$$: sau một lần, điểm số là $$-1.61$$ (vẫn dưới 0, nên "nhiều khả năng khỏe mạnh"), sau hai lần là $$+1.38$$ (trên 0, "nhiều khả năng mắc bệnh"). Dạng tỉ lệ cược cũng cho thấy vì sao bệnh hiếm đánh lừa trực giác: một xét nghiệm mạnh (tỉ số 19.8) vẫn chưa đủ để thắng tỉ lệ cược 1 : 99.
+
+Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 hỏi một con chim cánh cụt Adelie có phải con đực hay không, dựa trên cân nặng của nó, rồi thêm độ dày mỏ.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Ba ô hình. a: histogram cân nặng của 73 con cái và 73 con đực chim cánh cụt Adelie, mỗi giới có một đường Gauss được khớp; tại 3.9 kg, đường của con đực cao gấp 5.0 lần đường của con cái. b: xác suất hậu nghiệm là con đực theo cân nặng, một đường cong hình chữ S cho tiên nghiệm 0.5 với tỉ lệ con đực quan sát được trong tám khoảng cân nặng nằm trên đó, và cùng đường cong đó dịch sang trái khi tiên nghiệm là 0.9, sang phải khi tiên nghiệm là 0.1. c: biểu đồ phân tán, mỗi con chim cánh cụt là một điểm với log tỉ số hợp lý từ độ dày mỏ theo log tỉ số hợp lý từ cân nặng, con cái ở góc dưới trái và con đực ở góc trên phải, được tách bởi đường chéo nơi tổng hai log tỉ số bằng 0; chỉ dùng cân nặng thì phân loại đúng 84%, dùng cả hai số đo thì đúng 89%." loading="lazy">
+<figcaption>Hình 1. Quy tắc Bayes trên 146 con chim cánh cụt Adelie (73 cái, 73 đực): con này có phải con đực không? (a) Độ hợp lý p(x ∣ đực) và p(x ∣ cái) của cân nặng x, mỗi cái được khớp bằng một phân phối Gauss. Một con nặng 3.9 kg có khả năng thuộc nhóm "đực" cao gấp 5.0 lần. (b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong. (c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes; ở đây hệ số tương quan giữa chúng trong nhóm con đực chỉ là 0.16.
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Quy tắc Bayes trong học máy {#bayes-rule-in-machine-learning}
+- [[Maximum Likelihood and MAP Estimation]]: MAP cực đại hóa hậu nghiệm $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$, và một tiên nghiệm Gauss trên các trọng số trở thành [[Regularization|chính quy hóa]] L2; ước lượng hợp lý cực đại là trường hợp đặc biệt với tiên nghiệm phẳng.
+- [[Gaussian Mixture Models and EM]]: bước E dùng quy tắc Bayes để tính xác suất mỗi điểm đến từ mỗi cụm.
+- [[Logistic Regression]] có thể được suy ra như hậu nghiệm $$P(y = 1 \mid \mathbf{x})$$ của một mô hình sinh, trong đó phân phối của mỗi lớp là Gauss với ma trận hiệp phương sai dùng chung.
+- [[Autoencoders and VAEs]]: encoder xấp xỉ hậu nghiệm $$p(\mathbf{z} \mid \mathbf{x})$$, vốn không tính được trực tiếp.
+
+Trong hầu hết các mô hình này, số hạng bằng chứng là phần khó. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ hiếm khi có dạng đóng; đó là lý do các phương pháp MAP, lấy mẫu và biến phân (variational) ra đời.
+
+## Tìm hiểu thêm {#learn-more}
+- [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): phần về xác suất có điều kiện và định lý Bayes, kèm các ví dụ giải chi tiết.
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chương 6, mục về quy tắc tổng, quy tắc nhân và định lý Bayes.
+- [Deep Learning book](https://www.deeplearningbook.org/): chương 3, mục 3.11 (Bayes' Rule).
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 2 (Probability: univariate models), mục về quy tắc Bayes.

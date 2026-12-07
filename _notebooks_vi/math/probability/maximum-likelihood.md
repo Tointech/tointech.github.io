@@ -1,0 +1,172 @@
+---
+title: Ước lượng hợp lý cực đại và ước lượng MAP
+status: leaf
+updated: 2026-12-06
+order: 5
+tags: [probability, statistics]
+aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
+---
+> **Vì sao quan trọng?** Các hàm loss từ đâu mà có? Phần lớn chúng không phải được chọn tùy tiện: sai số bình phương, cross-entropy và loss của mô hình ngôn ngữ đều là "log-likelihood âm" — câu trả lời cho câu hỏi "tham số nào làm cho dữ liệu tôi đã thấy có xác suất cao nhất?". Thêm vào một niềm tin tiên nghiệm về các tham số, bạn có ước lượng MAP, mà số hạng bổ sung của nó chính là một số hạng chính quy hóa như weight decay.
+
+**Cần biết trước:** [[Random Variables and Distributions]] · [[Derivatives]] · [[Gaussian Distribution]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Loss Functions]] · [[Regularization]] · [[Logistic Regression]] · [[Linear Regression]] · [[Cross-Entropy and KL Divergence]]
+{: .nb-path}
+
+## Tham số nào làm dữ liệu có xác suất cao nhất? {#which-parameter-makes-the-data-most-probable}
+Bạn tung một đồng xu 10 lần và được 7 lần ngửa. Xác suất ra mặt ngửa của đồng xu là bao nhiêu? Trực giác mách bảo 0.7. Ước lượng hợp lý cực đại (maximum likelihood) biến trực giác đó thành một phương pháp: thử mọi giá trị có thể của $$\theta$$, hỏi "nếu đây là giá trị thật, thì đúng bộ dữ liệu của tôi có xác suất bao nhiêu?", rồi chọn giá trị làm dữ liệu có xác suất cao nhất.
+
+Một đồng xu với $$\theta = 0.5$$ vẫn có thể cho ra 7 lần ngửa, nhưng một đồng xu với $$\theta = 0.7$$ cho ra kết quả đó thường xuyên hơn gấp hơn hai lần (xem widget bên dưới).
+
+## Likelihood và log-likelihood âm {#the-likelihood-and-the-negative-log-likelihood}
+Một mô hình $$p(x \mid \theta)$$ gán xác suất cho dữ liệu khi biết các tham số $$\theta$$. Với dữ liệu i.i.d. $$x_1, \dots, x_n$$, **likelihood** (hàm hợp lý) là xác suất của toàn bộ tập dữ liệu, được xem như một hàm của $$\theta$$:
+
+$$
+L(\theta) = \prod_{i=1}^{n} p(x_i \mid \theta), \qquad
+\hat\theta_{\text{MLE}} = \arg\max_\theta L(\theta).
+$$
+
+Tích của rất nhiều số nhỏ sẽ bị tràn dưới (underflow) và khó lấy đạo hàm, nên ta lấy log (log là hàm đồng biến nên argmax không đổi) rồi đổi dấu để được một đại lượng cần *cực tiểu hóa*, gọi là **log-likelihood âm** (negative log-likelihood, NLL):
+
+$$
+\hat\theta_{\text{MLE}} = \arg\min_\theta \; -\sum_{i=1}^{n} \log p(x_i \mid \theta).
+$$
+
+Nếu có nghiệm dạng đóng, cho [[Derivatives|đạo hàm]] bằng 0; nếu không, chạy [[Gradient Descent]] trên NLL. Cách thứ hai chính là việc huấn luyện một mạng nơ-ron.
+
+Trong code, luôn làm việc với log-likelihood: $$0.5^{10\,000}$$ bị tràn dưới thành 0 trong số dấu phẩy động, trong khi $$10\,000 \log 0.5$$ chỉ đơn giản là $$-6931.5$$.
+
+Likelihood **không phải** là một phân phối xác suất trên $$\theta$$ (tích phân của nó không nhất thiết bằng 1): "likelihood của $$\theta = 0.7$$" không phải là "xác suất để $$\theta = 0.7$$". Muốn biến nó thành một phân phối, bạn cần một tiên nghiệm — xem mục MAP bên dưới.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="likelihood" data-config='{"n":10,"k":7}'></div>
+<figcaption>Thử xem: với 7 lần ngửa trong 10 lần tung, likelihood θ⁷(1 − θ)³ đạt đỉnh tại θ̂ = 0.7, nơi dữ liệu có xác suất cao gấp 2.3 lần so với một đồng xu cân đối (0.00222 so với 0.00098). Tăng n trong khi giữ k/n = 0.7 thì đường cong hẹp lại; bật chế độ log-likelihood để thấy hình dạng của hàm loss NLL.</figcaption>
+</figure>
+
+## Đồng xu: MLE chính là tần suất thực nghiệm {#a-coin-the-mle-is-the-empirical-frequency}
+Dữ liệu: 7 ngửa, 3 sấp. Mô hình: Bernoulli với tham số $$\theta$$.
+
+1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (thứ tự các lần tung đã cố định, nên không cần hệ số tổ hợp — dù sao nó cũng không làm dịch chuyển điểm cực đại).
+2. So sánh: $$L(0.5) = 0.5^{10} \approx 0.000977$$ và $$L(0.7) = 0.7^7 \cdot 0.3^3 \approx 0.0824 \cdot 0.027 \approx 0.00222$$.
+3. Log-likelihood: $$\ell(\theta) = 7 \log \theta + 3 \log(1 - \theta)$$. Do đó $$\ell(0.7) \approx -6.11$$ và $$\ell(0.5) \approx -6.93$$ (log tự nhiên).
+4. Đạo hàm: $$\ell'(\theta) = \frac{7}{\theta} - \frac{3}{1 - \theta} = 0 \;\Rightarrow\; 7(1 - \theta) = 3\theta \;\Rightarrow\; \hat\theta = 0.7$$.
+
+Tổng quát, $$\hat\theta = k / n$$ khi có $$k$$ lần ngửa trong $$n$$ lần tung: MLE chính là tần suất thực nghiệm.
+
+## Ước lượng chắc chắn đến đâu? {#how-sure-is-the-estimate}
+Widget cho thấy đường likelihood hẹp dần khi $$n$$ tăng. Bề rộng của đỉnh chính là độ bất định của ước lượng, và độ cong của log-likelihood đo được nó. Với đồng xu,
+
+$$
+\ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
+$$
+
+Tại $$\hat\theta = k/n$$, biểu thức này rút gọn thành $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: độ cong tăng tỉ lệ thuận với $$n$$. Gần đỉnh, log-likelihood xấp xỉ một parabol, nên likelihood xấp xỉ một hình chuông Gauss có độ lệch chuẩn $$1/\sqrt{-\ell''(\hat\theta)}$$:
+
+$$
+\text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
+$$
+
+Đại lượng này gọi là sai số chuẩn (standard error). Với 7 lần ngửa trong 10 lần tung, nó bằng $$\sqrt{0.21/10} \approx 0.145$$: dữ liệu phù hợp với mọi giá trị từ khoảng 0.4 đến 1. Với 700 lần ngửa trong 1000 lần tung, nó bằng $$0.0145$$. Chắc chắn hơn mười lần thì phải trả giá bằng lượng dữ liệu nhiều hơn một trăm lần, đúng quy luật $$1/\sqrt{n}$$ như trong [[Expectation and Variance]]. (Độ cong kỳ vọng trên mỗi mẫu được gọi là **thông tin Fisher**, Fisher information.)
+
+## Phân phối Gauss: trung bình, phương sai và sai số bình phương {#a-gaussian-the-mean-the-variance-and-squared-error}
+Dữ liệu $$\{2, 4, 6\}$$, mô hình $$\mathcal{N}(\mu, \sigma^2)$$ với cả hai tham số chưa biết. Đặt $$v = \sigma^2$$ cho gọn. Từ hàm mật độ trong [[Gaussian Distribution]], một điểm có $$-\log p(x_i) = \frac{(x_i - \mu)^2}{2v} + \frac12 \log(2\pi v)$$, nên NLL của $$n$$ điểm là
+
+$$
+\mathrm{NLL}(\mu, v) = \frac{1}{2v} \sum_{i=1}^n (x_i - \mu)^2 + \frac{n}{2} \log(2\pi v) .
+$$
+
+**Trung bình.** Chỉ số hạng thứ nhất chứa $$\mu$$. Đạo hàm của nó là
+
+$$
+\frac{\partial\, \mathrm{NLL}}{\partial \mu} = -\frac{1}{v} \sum_i (x_i - \mu) = 0
+\;\Rightarrow\; \sum_i x_i = n\mu
+\;\Rightarrow\; \hat\mu = \frac1n \sum_i x_i .
+$$
+
+Ở đây $$\hat\mu = (2 + 4 + 6)/3 = 4$$. Để ý rằng $$v$$ đã biến mất: bất kể mức nhiễu là bao nhiêu, $$\mu$$ tốt nhất là giá trị làm cực tiểu $$\sum_i (x_i - \mu)^2$$, tức **sai số bình phương**. Đó là toàn bộ lý do sai số bình phương là hàm loss "mặc định" cho hồi quy: nó chính là NLL của phân phối Gauss sau khi bỏ đi các phần hằng số.
+
+**Phương sai.** Lấy đạo hàm theo $$v$$, cho bằng 0, rồi nhân cả hai vế với $$2v^2$$:
+
+$$
+\frac{\partial\, \mathrm{NLL}}{\partial v} = -\frac{1}{2v^2} \sum_i (x_i - \hat\mu)^2 + \frac{n}{2v} = 0
+\;\Rightarrow\; -\sum_i (x_i - \hat\mu)^2 + n v = 0
+\;\Rightarrow\; \hat v = \frac1n \sum_i (x_i - \hat\mu)^2 .
+$$
+
+Ở đây $$\hat\sigma^2 = (4 + 0 + 4)/3 \approx 2.67$$. Hai số hạng kéo về hai phía ngược nhau: $$v$$ lớn hơn làm số hạng sai số bình phương nhỏ đi nhưng làm $$\log v$$ lớn lên, và điểm tối ưu là sai số bình phương trung bình. MLE chia cho $$n$$ chứ không phải $$n - 1$$, nên nó bị chệch xuống dưới một hệ số $$(n-1)/n$$ (xem chứng minh trong [[Expectation and Variance]]); ước lượng không chệch ở đây là $$8/2 = 4$$. MLE không đảm bảo không chệch, nó chỉ đảm bảo trở nên đúng khi $$n \to \infty$$.
+
+## Các hàm loss từ đâu mà có {#where-loss-functions-come-from}
+Trong học có giám sát, ta không mô hình hóa đầu vào $$\mathbf{x}$$, mà chỉ mô hình hóa nhãn khi biết đầu vào: một mô hình $$p(y \mid \mathbf{x}, \theta)$$. Theo quy tắc nhân, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, và $$p(\mathbf{x})$$ không phụ thuộc vào $$\theta$$, nên cực đại hóa likelihood của các cặp dữ liệu đồng nghĩa với cực tiểu hóa **NLL có điều kiện**
+
+$$
+-\sum_{i=1}^n \log p(y_i \mid \mathbf{x}_i, \theta) .
+$$
+
+Chọn hàm loss chính là chọn mô hình nhiễu $$p(y \mid \mathbf{x})$$:
+
+- **Nhiễu Gauss → sai số bình phương.** $$y = f_\theta(\mathbf{x}) + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ nghĩa là $$p(y \mid \mathbf{x}) = \mathcal{N}(f_\theta(\mathbf{x}), \sigma^2)$$. Thay $$\mu$$ bằng $$f_\theta(\mathbf{x}_i)$$ trong phép tính ở trên: NLL là $$\frac{1}{2\sigma^2} \sum_i (y_i - f_\theta(\mathbf{x}_i))^2 + \text{const}$$, chính là sai số bình phương trung bình của [[Linear Regression]].
+- **Nhiễu Laplace → sai số tuyệt đối.** Với $$p(y \mid \mathbf{x}) \propto \exp(-\lvert y - f_\theta(\mathbf{x}) \rvert / b)$$, NLL là $$\frac1b \sum_i \lvert y_i - f_\theta(\mathbf{x}_i) \rvert + \text{const}$$. Đuôi nặng hơn nghĩa là các điểm ngoại lai bị phạt ít hơn, đó là lý do loss L1 bền vững hơn với ngoại lai.
+- **Bernoulli → binary cross-entropy.** Với $$y \in \{0, 1\}$$ và xác suất dự đoán $$\hat y = P(y = 1 \mid \mathbf{x})$$, xác suất của nhãn quan sát được là $$\hat y^{\,y} (1 - \hat y)^{1 - y}$$ (nó lấy $$\hat y$$ khi $$y = 1$$ và $$1 - \hat y$$ khi $$y = 0$$). Log âm của nó là $$-\big[y \log \hat y + (1 - y) \log (1 - \hat y)\big]$$, chính là loss của [[Logistic Regression]].
+- **Categorical → cross-entropy.** Với $$K$$ lớp và các xác suất dự đoán $$\mathbf{q} = \operatorname{softmax}(\mathbf{z})$$, NLL của nhãn $$y$$ là $$-\log q_y$$, chính là loss của các bộ phân loại [[Softmax]].
+- **Chuỗi → loss dự đoán token tiếp theo.** Một [[Language Models|mô hình ngôn ngữ]] phân tích $$p(x_1, \dots, x_T) = \prod_t p(x_t \mid x_{<t})$$ bằng quy tắc chuỗi, nên NLL của nó là tổng các cross-entropy của từng token tiếp theo.
+
+Vì sao cực đại hóa likelihood lại là một mục tiêu hợp lý? Lấy trung bình trên dữ liệu, NLL chính là cross-entropy giữa phân phối dữ liệu và mô hình, nên MLE kéo phân phối của mô hình về gần phân phối của dữ liệu theo nghĩa của KL divergence. Phần chứng minh nằm trong [[Cross-Entropy and KL Divergence]].
+
+## MAP: thêm một tiên nghiệm {#map-adding-a-prior}
+MLE tin tưởng dữ liệu hoàn toàn, và điều này dễ sai khi dữ liệu ít: ba lần ngửa trong ba lần tung cho $$\hat\theta = 1$$, một mô hình cho rằng mặt sấp là không thể xảy ra. Ước lượng **hậu nghiệm cực đại** (maximum a posteriori, MAP) thêm vào một tiên nghiệm $$p(\theta)$$ và cực đại hóa hậu nghiệm theo [[Bayes' Theorem|định lý Bayes]]:
+
+$$
+\hat\theta_{\text{MAP}} = \arg\max_\theta \; p(\theta \mid \mathcal{D}) = \arg\max_\theta \; p(\mathcal{D} \mid \theta)\, p(\theta).
+$$
+
+Bằng chứng $$p(\mathcal{D})$$ không phụ thuộc vào $$\theta$$, nên nó bị loại bỏ. Viết dưới dạng log, MAP là NLL cộng thêm một số hạng:
+
+$$
+\hat\theta_{\text{MAP}} = \arg\min_\theta \; \Big[ -\sum_{i=1}^{n} \log p(x_i \mid \theta) \; - \; \log p(\theta) \Big].
+$$
+
+Log-tiên nghiệm âm là một hình phạt cho những tham số mà tiên nghiệm cho là khó xảy ra — tức một số hạng chính quy hóa.
+
+### Tiên nghiệm Beta cho đồng xu: làm trơn cộng một {#a-beta-prior-on-the-coin-add-one-smoothing}
+Tiên nghiệm $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ có cùng dạng với likelihood, như thể bạn đã thấy trước $$\alpha - 1$$ lần ngửa và $$\beta - 1$$ lần sấp. Nhân với $$\theta^k (1 - \theta)^{n - k}$$ cho ra hậu nghiệm $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, có đỉnh tại
+
+$$
+\hat\theta_{\text{MAP}} = \frac{k + \alpha - 1}{n + \alpha + \beta - 2}.
+$$
+
+Với $$\text{Beta}(2, 2)$$ và 3 lần ngửa trong 3 lần tung: $$\hat\theta_{\text{MAP}} = (3 + 1)/(3 + 2) = 4/5$$ — thêm một lần ngửa "ảo" và một lần sấp "ảo", tức làm trơn cộng một (add-one smoothing, hay làm trơn Laplace). Với 7 lần ngửa trong 10 lần tung, nó cho $$8/12 \approx 0.667$$, và với 700 trong 1000 lần, nó cho $$701/1002 \approx 0.6996$$: khi dữ liệu nhiều lên, likelihood lấn át tiên nghiệm và MAP → MLE.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="likelihood" data-config='{"n":3,"k":3,"prior":true,"alpha":2,"beta":2}'></div>
+<figcaption>Thử xem: 3 lần ngửa trong 3 lần tung. Likelihood (xanh dương) đạt đỉnh tại θ = 1; tiên nghiệm Beta(2, 2) (xanh lá) kéo hậu nghiệm Beta(5, 2) (cam) về ước lượng MAP bằng 4/5. Tăng cả n và k thì MAP trượt về trùng với MLE; tăng α và β thì tiên nghiệm giữ nó gần 0.5 lâu hơn.</figcaption>
+</figure>
+
+MAP vẫn là một **ước lượng điểm**: nó giữ lại đỉnh của hậu nghiệm và bỏ đi bề rộng. Một câu trả lời Bayes đầy đủ sẽ giữ toàn bộ hậu nghiệm — với đồng xu ở trên là $$\text{Beta}(5, 2)$$, có trung bình $$5/7 \approx 0.71$$, và độ phân tán của nó cho biết ta chắc chắn đến đâu.
+
+Tiên nghiệm là một lựa chọn khi mô hình hóa. Khi có ít dữ liệu, ước lượng MAP chủ yếu là tiên nghiệm; hãy báo cáo nó đúng như vậy, đừng trình bày như thể đó là điều dữ liệu cho thấy.
+
+Hình 1 áp dụng phép tính cho phân phối Gauss, lập luận về độ cong và MAP lên số đo thật: cân nặng của chim cánh cụt Gentoo. Với ước lượng MAP của trung bình, dùng tiên nghiệm $$\mathcal{N}(\mu_0, \tau^2)$$ cho $$\mu$$ và giữ $$\sigma$$ cố định, các phép biến đổi như trên cho ra một trung bình có trọng số theo độ chính xác (precision), $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: tiên nghiệm có giá trị như $$\sigma^2 / \tau^2$$ quan sát bổ sung tại $$\mu_0$$.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Ba ô hình. a: các đường đồng mức của log-likelihood âm Gauss cho 123 số đo cân nặng của chim cánh cụt Gentoo, theo trung bình và độ lệch chuẩn, là các hình bầu dục lồng nhau quanh điểm cực tiểu tại trung bình 5.076 kg và độ lệch chuẩn 0.502 kg. b: likelihood của trung bình, co giãn để đỉnh bằng 1, cho 5 con đầu tiên, 20 con đầu tiên và cả 123 con; các đường cong hẹp dần khi n tăng, với sai số chuẩn 0.148, 0.099 và 0.045 kg. c: các ước lượng trung bình cập nhật dần theo số chim, trục log; trung bình mẫu (MLE) dao động trong một dải hẹp dần, còn ước lượng MAP bắt đầu gần trung bình tiên nghiệm 3.71 kg và nhập vào MLE khi có khoảng 20 con." loading="lazy">
+<figcaption>Hình 1. Ước lượng hợp lý cực đại và MAP cho phân phối Gauss, trên cân nặng của 123 con chim cánh cụt Gentoo. (a) Log-likelihood âm NLL(μ, σ) so với giá trị cực tiểu của nó. Cực tiểu nằm tại trung bình mẫu, 5.076 kg, và tại σ̂ = 0.502 kg, căn bậc hai của độ lệch bình phương trung bình (chia cho n − 1 sẽ cho 0.504). (b) Likelihood của μ sau 5 con đầu tiên, 20 con đầu tiên và cả 123 con, theo một thứ tự ngẫu nhiên. Bề rộng của nó là sai số chuẩn σ/√n, bằng 0.148, 0.099 và 0.045 kg: dữ liệu nhiều hơn khoảng 25 lần thì độ bất định giảm khoảng 3 lần. (c) Ước lượng của μ khi lần lượt có thêm chim. MLE, tức trung bình cộng dồn, lệch 0.22 kg sau con đầu tiên và luôn nằm trong dải ±2 sai số chuẩn quanh giá trị cuối cùng, dải này hẹp lại theo 1/√n. Ước lượng MAP dùng tiên nghiệm N(3.71, 0.44²) được khớp từ hai loài còn lại, vốn nhẹ hơn nhiều. Sau một con, nó là 4.39 kg, sau 5 con là 4.81, sau 20 con là 5.03, và với cả 123 con là 5.061 so với 5.076 của MLE: dữ liệu lấn át tiên nghiệm.
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+### Tiên nghiệm Gauss chính là weight decay {#a-gaussian-prior-is-weight-decay}
+Đặt một tiên nghiệm $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ lên các trọng số $$\mathbf{w}$$: khi đó $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. Với nhiễu Gauss có phương sai $$\sigma^2$$, NLL là $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Nhân hàm mục tiêu MAP với $$2\sigma^2$$:
+
+$$
+\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_{\mathbf{w}} \; \sum_i \big(y_i - f_{\mathbf{w}}(\mathbf{x}_i)\big)^2 + \lambda \lVert \mathbf{w} \rVert^2, \qquad \lambda = \sigma^2 / \tau^2 .
+$$
+
+Tiên nghiệm càng chặt ($$\tau$$ nhỏ) thì weight decay càng mạnh. Một tiên nghiệm Laplace $$p(w) \propto e^{-\lvert w \rvert / b}$$ thì cho ra hình phạt L1, vốn đẩy các trọng số về đúng bằng 0.
+
+## Likelihood trong học máy {#likelihood-across-ml}
+- [[Loss Functions]] tổng hợp các hàm loss được suy ra ở trên và so sánh chúng trong thực tế; [[Logistic Regression]], [[Softmax]] và [[Language Models]] đều được huấn luyện bằng cách cực tiểu hóa một NLL có điều kiện.
+- [[Regularization]]: weight decay và hình phạt L1 chính là MAP với tiên nghiệm Gauss và tiên nghiệm Laplace.
+- [[Gaussian Mixture Models and EM]] cực đại hóa một likelihood có biến ẩn, khi không có nghiệm dạng đóng và EM leo dần lên likelihood từng bước một.
+
+## Tìm hiểu thêm {#learn-more}
+- [CS109 course reader (Chris Piech)](https://chrispiech.github.io/probabilityForComputerScientists/en/): các phần về ước lượng tham số — hợp lý cực đại, rồi hậu nghiệm cực đại với tiên nghiệm Beta.
+- [CS229](https://cs229.stanford.edu/): bộ bài giảng chính, phần diễn giải xác suất của hồi quy tuyến tính và cách suy ra hồi quy logistic bằng hợp lý cực đại.
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chương 8 (When Models Meet Data), mục 8.3 về ước lượng tham số (MLE và MAP).
+- [Deep Learning book](https://www.deeplearningbook.org/): chương 5, mục 5.5 (Maximum Likelihood Estimation) và 5.6 (Bayesian Statistics, gồm cả ước lượng MAP).

@@ -1,0 +1,235 @@
+---
+title: Khả năng diễn giải mô hình
+status: leaf
+updated: 2026-12-06
+order: 4
+tags: [data-reliability, interpretability]
+aliases: [Saliency Maps, Explainability, Probing]
+---
+> **Vì sao quan trọng?** Điểm số trên tập test cho biết mô hình đúng thường xuyên đến mức nào, nhưng không cho biết vì sao nó đúng. Các phương pháp diễn giải (interpretability) cố gắng trả lời câu hỏi "vì sao": những pixel nào quyết định dự đoán này, một lớp ẩn mã hóa điều gì, cơ chế bên trong nào tính ra câu trả lời. Trong thực tế, công dụng quý nhất của chúng là phát hiện một mô hình đúng vì lý do sai, chẳng hạn một bộ phân loại động vật nhận ra chó sói nhờ lớp tuyết phía sau, hay một bộ phân loại ảnh X-quang đọc ký hiệu chữ của bệnh viện ở góc ảnh. Chúng cũng rất dễ bị đọc quá đà: nhiều heatmap trông rất đẹp lại không vượt qua được những phép kiểm tra đơn giản, nên biết mỗi phương pháp cho thấy được gì và không cho thấy được gì cũng là một phần của kỹ năng.
+
+**Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Practice]]
+{: .nb-path}
+
+## Ba câu hỏi {#three-questions}
+
+"Giải thích một mô hình" thực ra gồm ba câu hỏi khác nhau, mỗi câu cần công cụ riêng:
+
+1. **Attribution (quy đóng góp).** Với đầu vào này, những phần nào của nó quan trọng cho đầu ra này? Câu hỏi này được trả lời bằng saliency map, integrated gradients, class activation map, và trong [[Multiple Instance Learning]] là heatmap attention trên các instance.
+2. **Biểu diễn (representation).** Một lớp mã hóa thông tin gì, và nó có mã hóa một khái niệm mà ta quan tâm hay không? Câu hỏi này được trả lời bằng probe và vector khái niệm.
+3. **Cơ chế (mechanism).** Bên trong, mạng thực hiện thuật toán gì? Câu hỏi này thuộc về mechanistic interpretability (diễn giải cơ chế): đặc trưng, mạch (circuit) và can thiệp nhân quả.
+
+Càng xuống dưới danh sách, câu hỏi càng khó và câu trả lời càng đầy đủ. Có một thái độ hữu ích cho cả ba: mỗi lời diễn giải là một giả thuyết về mô hình, và cần được kiểm chứng như một giả thuyết.
+
+## Dùng gradient làm attribution {#gradients-as-attributions}
+
+### Trường hợp tuyến tính {#the-linear-case}
+
+Hãy bắt đầu từ chỗ mọi thứ đều rõ ràng. Với một điểm số tuyến tính $$f(x) = w^\top x + b$$, đóng góp của đặc trưng $$i$$ là $$w_i x_i$$, và tổng các đóng góp bằng đúng $$f(x) - b$$. Có hai cách attribution tự nhiên cho ra kết quả này. **Gradient** $$\partial f / \partial x_i = w_i$$ cho biết đầu ra nhạy đến mức nào với đặc trưng $$i$$; **gradient nhân đầu vào** (gradient times input) $$x_i\, \partial f / \partial x_i = w_i x_i$$ cho biết đặc trưng $$i$$ thực sự đóng góp bao nhiêu, so với một đầu vào bằng 0.
+
+### Saliency map cho mạng sâu {#saliency-maps-for-deep-networks}
+
+Với một mạng sâu có điểm số lớp $$f_c(x)$$ (thường là logit, trước [[Softmax]]), **saliency map** là gradient $$\nabla_x f_c(x)$$, tính bằng một lượt lan truyền ngược ([[Backpropagation]]), rồi hiển thị bằng giá trị tuyệt đối tại từng pixel. Nó là xấp xỉ tuyến tính của mạng quanh $$x$$, tức một [[Taylor Series|khai triển Taylor]] bậc nhất: những pixel nào, khi bị đẩy nhẹ, sẽ làm điểm số thay đổi nhiều nhất.
+
+Cái nhìn cục bộ đó cũng chính là điểm yếu của nó. Gradient đo độ nhạy tại một điểm, chứ không đo đóng góp. Lấy điểm số $$f(x_1, x_2) = \min(1, x_1 + x_2)$$, một đơn vị giống ReLU bão hòa ở mức 1, tại đầu vào $$x = (1, 1)$$. Điểm số bằng 1, và cả hai đặc trưng đều góp phần tạo ra nó: tại $$x = (0, 0)$$ điểm số sẽ là 0. Nhưng tại $$x$$ hàm số phẳng, nên gradient bằng $$(0, 0)$$ và saliency map bảo rằng chẳng có gì quan trọng. Mạng sâu đầy những đơn vị bão hòa (một [[Softmax|softmax]] rất tự tin, các ReLU bị tắt), nên gradient thô thường nhiễu và hay bỏ sót những đặc trưng quan trọng.
+
+## Integrated gradients {#integrated-gradients}
+
+### Định nghĩa {#definition}
+
+**Integrated gradients** (Sundararajan và cộng sự, 2017) khắc phục hiện tượng bão hòa bằng cách cộng dồn gradient dọc một đường đi từ một đầu vào **baseline** $$x'$$ (mang nghĩa "không có tín hiệu", ví dụ một ảnh đen) đến đầu vào $$x$$. Trên đường thẳng $$\gamma(\alpha) = x' + \alpha (x - x')$$, $$\alpha \in [0, 1]$$,
+
+$$
+\mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, d\alpha .
+$$
+
+Đây chính là gradient nhân đầu vào, chỉ khác là gradient được lấy trung bình dọc đường đi thay vì lấy tại điểm cuối.
+
+### Tính đầy đủ {#completeness}
+
+Tổng các attribution bằng đúng mức thay đổi của đầu ra:
+
+$$
+\sum_i \mathrm{IG}_i(x) = f(x) - f(x') .
+$$
+
+Chứng minh chỉ cần định lý cơ bản của giải tích cộng với [[Chain Rule|quy tắc chuỗi]]. Đặt $$g(\alpha) = f(\gamma(\alpha))$$. Khi đó
+
+$$
+f(x) - f(x') = g(1) - g(0) = \int_0^1 g'(\alpha)\, d\alpha ,
+$$
+
+và theo quy tắc chuỗi, vì $$d\gamma_i / d\alpha = x_i - x'_i$$,
+
+$$
+g'(\alpha) = \sum_i \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, (x_i - x'_i) .
+$$
+
+Đưa dấu tổng ra ngoài tích phân, ta được đúng $$\sum_i \mathrm{IG}_i$$. Tính đầy đủ (completeness) nghĩa là attribution giải thích trọn vẹn dự đoán, không thừa cũng không thiếu. Với mô hình tuyến tính, nó rút gọn thành $$w_i (x_i - x'_i)$$, đúng bằng đóng góp thật.
+
+### Tính tay ví dụ bão hòa {#the-saturating-example-by-hand}
+
+Quay lại $$f = \min(1, x_1 + x_2)$$ với $$x = (1, 1)$$ và baseline $$x' = (0, 0)$$. Dọc đường đi, $$\gamma(\alpha) = (\alpha, \alpha)$$ và $$x_1 + x_2 = 2\alpha$$. Hàm số còn tăng khi $$2\alpha < 1$$, nên $$\partial f / \partial x_1 = 1$$ với $$\alpha < 0.5$$ và bằng $$0$$ sau đó. Do đó
+
+$$
+\mathrm{IG}_1 = (1 - 0) \int_0^{0.5} 1\, d\alpha = 0.5 ,
+$$
+
+và theo tính đối xứng, $$\mathrm{IG}_2 = 0.5$$. Tổng của chúng bằng $$1 = f(x) - f(x')$$, đúng như tính đầy đủ yêu cầu, trong khi gradient thông thường tại $$x$$ cho ra $$(0, 0)$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 250" width="560" role="img" aria-label="Integrated gradients cho f(x) = min(1, x1 + x2) dọc đường thẳng từ baseline 0 đến đầu vào (1, 1)">
+<line class="ax" x1="40" y1="200" x2="240" y2="200"/>
+<line class="ax" x1="40" y1="200" x2="40" y2="40"/>
+<text class="ts tc" x="40.0" y="216">0</text>
+<text class="ts" x="34" y="204.0" text-anchor="end">0</text>
+<text class="ts tc" x="140.0" y="216">0.5</text>
+<text class="ts" x="34" y="137.3" text-anchor="end">0.5</text>
+<text class="ts tc" x="240.0" y="216">1</text>
+<text class="ts" x="34" y="70.7" text-anchor="end">1</text>
+<text class="t tc" x="140.0" y="234">vị trí α trên đường</text>
+<text class="tb" x="20" y="22">f dọc đường đi: min(1, 2α)</text>
+<path class="c1 thick" d="M40.0,200.0 L140.0,66.7 L240.0,66.7"/>
+<circle class="f2" cx="240.0" cy="66.7" r="5"/>
+<text class="ts" x="150.0" y="84.7">đầu vào: dốc 0</text>
+<text class="ts" x="76.0" y="180.0">tăng = f(x) − f(0) = 1</text>
+<line class="ax" x1="330" y1="200" x2="530" y2="200"/>
+<line class="ax" x1="330" y1="200" x2="330" y2="40"/>
+<text class="ts tc" x="330.0" y="216">0</text>
+<text class="ts" x="324" y="204.0" text-anchor="end">0</text>
+<text class="ts tc" x="430.0" y="216">0.5</text>
+<text class="ts" x="324" y="137.3" text-anchor="end">0.5</text>
+<text class="ts tc" x="530.0" y="216">1</text>
+<text class="ts" x="324" y="70.7" text-anchor="end">1</text>
+<text class="t tc" x="430.0" y="234">vị trí α trên đường</text>
+<text class="tb" x="310" y="22">∂f/∂x₁ dọc đường đi</text>
+<rect class="f3" fill-opacity="0.35" x="330.0" y="66.7" width="100.0" height="133.3"/>
+<path class="c3 thick" d="M330.0,66.7 L430.0,66.7 L430.0,200.0 L530.0,200.0"/>
+<text class="ts" x="346.0" y="133.3">d.tích 0.5 = IG₁</text>
+<circle class="f2" cx="530.0" cy="200.0" r="5"/>
+<text class="ts" x="526.0" y="188.0" text-anchor="end">tại đầu vào: 0</text>
+</svg>
+<figcaption>Hình 1. Trái: dọc đường thẳng từ baseline đến đầu vào, điểm số tăng thêm 1 rồi bão hòa, nên gradient ngay tại đầu vào bằng 0. Phải: integrated gradients cộng dồn đạo hàm riêng dọc cả đường đi; phần diện tích tô màu 0.5 là attribution cho x₁, và hai attribution cộng lại bằng đúng tổng mức tăng.</figcaption>
+</figure>
+
+### Baseline và số bước {#baselines-and-steps}
+
+Trong thực tế, tích phân được tính bằng một tổng Riemann trên $$m$$ điểm dọc đường đi, với $$m$$ vào khoảng 20 đến 300; kiểm tra xem $$\sum_i \mathrm{IG}_i$$ có gần với $$f(x) - f(x')$$ hay không sẽ cho biết $$m$$ đã đủ lớn chưa. Baseline là một lựa chọn mô hình hóa thực sự, chứ không phải chi tiết vặt. Một ảnh đen ngầm nói rằng "pixel đen không mang thông tin", nên những cấu trúc tối như bộ lông đen hay con ngươi sẽ nhận attribution nhỏ chỉ vì chúng gần với baseline. Các lựa chọn khác là một bản làm mờ của đầu vào, nhiễu đều lấy trung bình qua nhiều lần rút mẫu, hoặc một nền trơn đặc trưng cho lĩnh vực (trang giấy trắng cho tài liệu, bầu trời trống cho ảnh chụp từ trên không). Baseline khác nhau trả lời những câu hỏi khác nhau ("so với cái gì?"), và câu trả lời cần được ghi rõ đi kèm bản đồ.
+
+### Làm mượt và class activation map {#smoothing-and-class-activation-maps}
+
+Hai phương pháp phổ biến khác chấp nhận hy sinh một chút tính nguyên tắc để đổi lấy độ ổn định. **SmoothGrad** lấy trung bình gradient trên nhiều bản sao có nhiễu $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, nhờ đó loại bỏ phần lớn nhiễu tần số cao trong bản đồ gradient thô. **Grad-CAM** (Selvaraju và cộng sự) làm việc ở lớp tích chập cuối cùng của một [[Convolutional Neural Networks|CNN]] thay vì ở các pixel. Với các feature map $$A^k$$ (kênh $$k$$, vị trí không gian $$(i, j)$$), mỗi kênh nhận một trọng số bằng trung bình theo không gian của gradient điểm số lớp,
+
+$$
+\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,
+$$
+
+và bản đồ là $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, được phóng lên bằng kích thước ảnh. Bản đồ này thô (mỗi ô của feature map chỉ có một giá trị) nhưng riêng cho từng lớp và ít nhiễu hơn nhiều, nên nó rất phổ biến trong ảnh y tế.
+
+## Kiểm tra độ tin cậy của saliency map {#sanity-checks-for-saliency}
+
+Một heatmap làm nổi bật con chó trông rất thuyết phục. Nhưng một phương pháp vẫn có thể tạo ra những bản đồ trông hợp lý mà không hề phụ thuộc vào những gì mô hình đã học. Adebayo và cộng sự (2018) đề xuất hai phép kiểm tra mà mọi phương pháp attribution đều nên vượt qua:
+
+- **Ngẫu nhiên hóa mô hình.** Khởi tạo lại trọng số của mạng, từng lớp một từ trên xuống, rồi tính lại các bản đồ. Nếu bản đồ hầu như không đổi, nó không giải thích mô hình đã huấn luyện; nó chỉ phản ánh ảnh đầu vào (cạnh, độ tương phản) hoặc kiến trúc mạng.
+- **Ngẫu nhiên hóa dữ liệu.** Huấn luyện cùng kiến trúc đó trên nhãn bị xáo trộn ngẫu nhiên, buộc mô hình phải học thuộc lòng. Các bản đồ lúc này phải khác với bản đồ của mô hình huấn luyện trên nhãn thật.
+
+Gradient thông thường và Grad-CAM vượt qua các phép kiểm tra này; một số phương pháp được ưa chuộng thời đó, như guided backpropagation, cho ra bản đồ gần như y hệt với một mạng ngẫu nhiên và hoạt động giống một bộ dò cạnh hơn.
+
+Hình 2 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ảnh thật.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="Một lưới saliency map cho ảnh chụp một con chim nhỏ màu xám đậu trên cành. Các hàng là tám phương pháp: Gradient, SmoothGrad, Gradient nhân đầu vào, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients và Integrated Gradients kết hợp SmoothGrad. Các cột đi từ lời giải thích gốc qua 17 giai đoạn, trong đó các lớp của mạng lần lượt bị ngẫu nhiên hóa, từ lớp logit xuống đến lớp tích chập đầu tiên. Các hàng Guided Back-propagation và Guided GradCAM vẫn hiện rõ đường viền con chim ở mọi cột; các hàng Gradient và GradCAM mất hình con chim sau vài cột đầu." width="680" loading="lazy">
+<figcaption>Hình 2. Ngẫu nhiên hóa lần lượt (cascading randomization) trên Inception v3: đi sang phải, trọng số được khởi tạo lại từng khối một, từ lớp logit xuống đến lớp tích chập đầu tiên. Bản đồ Grad-CAM thay đổi ngay khi khối trên cùng bị ngẫu nhiên hóa, còn bản đồ gradient tiếp tục thay đổi khi thêm nhiều lớp bị ngẫu nhiên hóa, nên cả hai đều phụ thuộc vào những gì mạng đã học. Guided backpropagation và guided Grad-CAM vẫn vẽ ra đường viền con chim khi gần như toàn bộ mạng đã ngẫu nhiên: chúng phản ánh bức ảnh, chứ không phải mô hình.
+<span class="nb-credit">Nguồn: Adebayo và cộng sự (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
+</figure>
+
+Vượt qua các phép kiểm tra này là điều kiện cần, chưa phải điều kiện đủ. Để đo **độ trung thực (faithfulness)**, hãy xóa các pixel (hoặc các mảng ảnh) mà phương pháp xếp hạng quan trọng nhất rồi theo dõi điểm số: một bản đồ trung thực sẽ làm điểm số giảm nhanh (gọi là **deletion curve**, đường cong xóa; chiều ngược lại là insertion curve, đường cong chèn). Vì những vùng bị xóa tạo ra đầu vào không tự nhiên, phương pháp **ROAR** (remove and retrain, xóa rồi huấn luyện lại) huấn luyện lại mô hình trên các ảnh đã bị xóa những đặc trưng xếp hạng cao nhất, rồi kiểm tra xem accuracy có giảm nhiều hơn so với khi xóa các đặc trưng ngẫu nhiên hay không.
+
+## Bản đồ attention không phải là lời giải thích {#attention-maps-are-not-explanations}
+
+Rất dễ bị cám dỗ đọc trọng số attention như một lời giải thích: chúng dương, có tổng bằng một, và tính ra miễn phí. Với một lớp attention pooling đơn lẻ, như trong MIL dựa trên attention, trọng số $$a_k$$ đúng là tỷ phần của instance $$k$$ trong vector đã gộp, và heatmap của nó có giá trị thông tin ([[Multiple Instance Learning]] bàn về những điều cần thận trọng). Nhưng trong một [[Transformer]] sâu, cách đọc này không còn đứng vững, vì nhiều lý do:
+
+- **Token đã bị trộn.** Sau lớp đầu tiên, vị trí $$j$$ không còn chỉ chứa token $$j$$; [[Attention|attention]] và luồng residual đã trộn thông tin từ các vị trí khác vào. Một trọng số trên vị trí $$j$$ ở lớp 10 là trọng số trên một hỗn hợp.
+- **Giá trị (value) cũng quan trọng.** Đầu ra là $$\sum_j \alpha_{ij} v_j$$. Một trọng số lớn đặt lên một vector value có chuẩn rất nhỏ thì đóng góp ít; một trọng số nhỏ đặt lên một vector lớn lại có thể áp đảo.
+- **Nhiều head và nhiều lớp.** Mỗi lớp có hàng chục head làm những việc khác nhau, và phép tính của mô hình đi qua tất cả chúng cùng với các MLP.
+- **Không duy nhất.** Jain và Wallace (2019) cho thấy với nhiều bộ phân loại văn bản, ta có thể tìm được những phân phối attention rất khác nhau mà vẫn cho cùng một dự đoán, và attention thường tương quan kém với độ quan trọng tính theo gradient. (Wiegreffe và Pinter phản biện rằng điều này còn tùy bối cảnh, nên cách tóm tắt an toàn là "không nhất thiết là lời giải thích".)
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interpretability-attention-not-explanation.png" alt="Cùng một bài đánh giá phim tiêu cực được hiển thị hai lần với attention được tô sáng. Bên trái, attention gốc: tô đậm nhất ở từ waste, nhạt hơn ở asking. Bên phải, attention đối kháng: tô sáng lại nằm ở myself và was. Ở cả hai, đầu ra f của mô hình là 0.01." width="560" loading="lazy">
+<figcaption>Hình 3. Hai phân phối attention trên cùng một bài đánh giá, một do mô hình học được (trái) và một được xây dựng theo kiểu đối kháng (phải). Dự đoán của mô hình là 0.01 (tiêu cực) trong cả hai trường hợp, dù attention học được chỉ vào "waste" còn attention được xây dựng chỉ vào "myself" và "was". Một bản đồ attention có thể bị tráo đổi thoải mái như vậy mà không làm đầu ra thay đổi thì tự nó không thể nói vì sao đầu ra lại như thế.
+<span class="nb-credit">Nguồn: Jain và Wallace (2019), <a href="https://arxiv.org/abs/1902.10186">Attention is not Explanation</a>, Fig. 1.</span></figcaption>
+</figure>
+
+**Attention rollout** (Abnar và Zuidema) phần nào xử lý chuyện trộn thông tin bằng cách nhân các ma trận attention của các lớp liên tiếp, có cộng thêm ma trận đơn vị cho đường residual, để lần theo lượng thông tin từ mỗi token đầu vào chảy đến đầu ra. Đây vẫn chỉ là một heuristic: nếu bạn cần attribution, hãy dùng một phương pháp dựa trên gradient và kiểm chứng nó.
+
+## Thăm dò biểu diễn bằng probe {#probing-representations}
+
+Attribution nhìn vào đầu vào. **Probing** (thăm dò) nhìn vào các trạng thái ẩn. Hãy đóng băng mạng, thu thập activation $$h(x)$$ của một lớp trên một tập dữ liệu có gán nhãn cho một thuộc tính nào đó (từ loại, loại vật thể, chiếc máy ảnh đã chụp tấm ảnh), rồi huấn luyện một bộ phân loại nhỏ, thường là tuyến tính, để dự đoán thuộc tính đó từ $$h(x)$$. Accuracy cao nghĩa là thuộc tính đó **giải mã được bằng mô hình tuyến tính** (linearly decodable) từ lớp ấy. Linear probing cũng là cách chuẩn để đánh giá các encoder [[Self-Supervised Learning|tự giám sát]] ([[Contrastive Learning]]).
+
+Có hai điều cần thận trọng để probe giữ được tính trung thực.
+
+- **Probe có thể tự làm hết việc.** Một probe phi tuyến mạnh có thể học được nhiệm vụ từ gần như bất kỳ biểu diễn giàu thông tin nào. Hewitt và Liang (2019) đề xuất **control task** (nhiệm vụ đối chứng): gán cho mỗi loại đầu vào một nhãn ngẫu nhiên rồi xem cùng probe đó học được tốt đến đâu. **Độ chọn lọc (selectivity)**, tức accuracy của probe trên nhiệm vụ thật trừ đi accuracy trên nhiệm vụ đối chứng, tách bạch điều biểu diễn thực sự mã hóa với điều probe tự học thuộc. Hãy ưu tiên probe tuyến tính và báo cáo selectivity hoặc một baseline với mạng ngẫu nhiên.
+- **Giải mã được không có nghĩa là được dùng.** Một thuộc tính có thể hiện diện trong một lớp mà mô hình không hề dựa vào nó. Một probe thường dự đoán được nguồn dữ liệu (máy ảnh nào, bệnh viện nào, trang web nào) từ embedding của ảnh; đó là một dấu hiệu cảnh báo đáng biết ([[Distribution Shift]]), nhưng nó không chứng minh rằng bộ phân loại dùng thông tin về nguồn. Chỉ có **can thiệp** (intervention) mới cho thấy thông tin có được dùng hay không: loại bỏ hướng mà probe tìm ra khỏi các activation (chiếu nó ra ngoài) rồi kiểm tra xem dự đoán ở phía sau có thay đổi không.
+
+### Khái niệm là những hướng {#concepts-as-directions}
+
+**TCAV** (Kim và cộng sự, 2018) biến việc probing thành một câu hỏi về đầu ra của mô hình. Thu thập các ảnh ví dụ cho một khái niệm của con người $$C$$ (chẳng hạn "kết cấu sọc") cùng các phản ví dụ ngẫu nhiên, rồi huấn luyện một bộ phân loại tuyến tính trên activation của chúng ở lớp $$l$$. Vector pháp tuyến của biên quyết định, $$v_C$$, chính là **vector kích hoạt khái niệm** (concept activation vector). Độ nhạy của lớp $$k$$ với khái niệm tại đầu vào $$x$$ là đạo hàm theo hướng của điểm số lớp dọc theo vector đó,
+
+$$
+S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,
+$$
+
+và **điểm TCAV** là tỷ lệ các đầu vào thuộc lớp $$k$$ có $$S_{C, k}(x) > 0$$. Lặp lại với nhiều tập phản ví dụ ngẫu nhiên khác nhau sẽ cho ta một kiểm định ý nghĩa thống kê. Điểm hấp dẫn của cách này là lời giải thích được nói bằng ngôn ngữ của người dùng (những khái niệm mà một chuyên gia trong lĩnh vực sẽ gọi tên), chứ không phải bằng pixel.
+
+## Diễn giải cơ chế {#mechanistic-interpretability}
+
+Mechanistic interpretability (diễn giải cơ chế) đòi hỏi tìm ra chính thuật toán, tức là dịch ngược mạng giống như dịch ngược một chương trình đã biên dịch. Phần lớn lĩnh vực này dựa trên vài ý tưởng chính.
+
+**Đặc trưng là những hướng.** Giả thuyết làm việc là mạng biểu diễn các thuộc tính có ý nghĩa dưới dạng các hướng trong không gian activation (gọi là **giả thuyết biểu diễn tuyến tính**, linear representation hypothesis), và activation của một lớp xấp xỉ một tổng thưa của các hướng đặc trưng đang hoạt động.
+
+**Chồng chập (superposition).** Một lớp có độ rộng $$d$$ dường như biểu diễn được nhiều đặc trưng hơn số chiều của nó. Điều này khả thi vì trong không gian nhiều chiều có số lượng hướng gần trực giao lớn theo hàm mũ: hai vector đơn vị ngẫu nhiên trong $$d = 512$$ chiều có độ tương đồng cosine với độ lệch chuẩn $$1/\sqrt{512} \approx 0.044$$. Nếu các đặc trưng thưa (mỗi lúc chỉ có ít đặc trưng hoạt động), việc xếp chúng vào các hướng gần trực giao chỉ gây ra rất ít nhiễu lẫn nhau (Elhage và cộng sự, "Toy Models of Superposition"). Cái giá phải trả là từng nơ-ron trở nên **đa nghĩa (polysemantic)**: một nơ-ron phản ứng với nhiều đặc trưng không liên quan đến nhau, nên xem xét từng nơ-ron riêng lẻ sẽ dễ gây hiểu lầm.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interpretability-polysemantic-neuron.jpg" alt="Ba ảnh vuông trực quan hóa đặc trưng, được tạo ra để kích thích một nơ-ron: ảnh thứ nhất đầy mặt mèo, ảnh thứ hai cho thấy thân xe cong và cửa kính của ô tô nhìn từ phía trước, ảnh thứ ba cho thấy chân và thân mèo đầy lông." width="640" loading="lazy">
+<figcaption>Hình 4. Một nơ-ron đa nghĩa (đơn vị 4e:55 của InceptionV1). Mỗi ảnh được tổng hợp để kích thích mạnh nơ-ron này, và nơ-ron phản ứng với mặt mèo, đầu xe ô tô và chân mèo: ba đặc trưng không liên quan cùng chia nhau một nơ-ron, đúng như hiện tượng chồng chập dự đoán.
+<span class="nb-credit">Nguồn: Olah và cộng sự (2020), <a href="https://distill.pub/2020/circuits/zoom-in/">Zoom In: An Introduction to Circuits</a>, Distill. CC BY 4.0.</span></figcaption>
+</figure>
+
+**Sparse autoencoder** (autoencoder thưa) giúp tách các đặc trưng ra khỏi trạng thái chồng chập. Huấn luyện một autoencoder trên activation của một lớp $$h \in \mathbb{R}^d$$, với một lớp ẩn rộng hơn nhiều, kích thước $$m \gg d$$, và một số hạng phạt độ thưa:
+
+$$
+f = \mathrm{ReLU}\big(W_e h + b_e\big), \qquad \hat h = W_d f + b_d ,
+$$
+
+$$
+\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
+$$
+
+Mỗi cột của $$W_d$$ là một hướng đặc trưng ứng viên, còn $$f$$ cho biết đặc trưng nào đang hoạt động. Khi áp dụng cho mô hình ngôn ngữ (công trình "Towards Monosemanticity" của Anthropic và các nghiên cứu tiếp theo), nhiều đặc trưng học được dễ diễn giải hơn hẳn so với từng nơ-ron: mỗi đặc trưng phản ứng với một khái niệm duy nhất, dễ nhận ra, và việc tăng hay giảm một đặc trưng sẽ làm hành vi của mô hình thay đổi tương ứng.
+
+**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B", và là nền tảng của phần lớn [[In-Context Learning|khả năng học trong ngữ cảnh]]. Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
+
+Hướng nghiên cứu này phát triển mạnh nhất với mô hình ngôn ngữ và vẫn còn non trẻ: các đặc trưng mà sparse autoencoder tìm ra chưa giải thích được toàn bộ phép tính của mô hình, và các mạch hoàn chỉnh mới chỉ được biết cho những hành vi hẹp.
+
+## Dùng diễn giải mà không tự lừa mình {#using-interpretability-without-fooling-yourself}
+
+Trong thực tế, các phương pháp này phát huy giá trị như công cụ debug nhiều hơn là như lời giải thích cho người dùng cuối. Dưới đây là một quy trình ngắn cho một bộ phân loại ảnh:
+
+1. Tính attribution (IG hoặc Grad-CAM, hoặc heatmap attention với mô hình MIL) trên một mẫu gồm cả dự đoán đúng lẫn sai, lấy từ mọi nguồn dữ liệu.
+2. Tìm những chỗ mô hình chú ý vào thứ không phải là vật thể: nền, watermark, chữ chèn lên ảnh, viền, vùng mờ, thước đo hay ký hiệu đánh dấu. Bất kỳ mẫu hình nào như vậy đều là một lối tắt (shortcut) cần điều tra bằng các phép kiểm tra metadata trong [[Data Quality]].
+3. Với những mẫu hình quan trọng, so sánh heatmap một cách định lượng với chú thích của chuyên gia (hộp hoặc mặt nạ) trên một tập giữ riêng, thay vì nhìn bằng mắt trên vài ví dụ tự chọn.
+4. Chạy phép kiểm tra ngẫu nhiên hóa một lần cho phương pháp bạn dùng.
+5. Khi một giả thuyết xuất hiện ("mô hình dùng phần nền"), hãy kiểm chứng nó bằng can thiệp: che những vùng đó đi, hoặc loại bỏ hướng khái niệm, rồi đo mức thay đổi của dự đoán.
+
+Và hãy phát biểu kết quả bằng ngôn ngữ của phương pháp: "những vùng này nhận attention cao" hay "hướng khái niệm này làm tăng điểm số", chứ không phải "mô hình quyết định bằng cách nhìn vào X".
+
+## Tìm hiểu thêm {#learn-more}
+
+- Sundararajan, Taly và Yan, [Axiomatic Attribution for Deep Networks](https://arxiv.org/abs/1703.01365): integrated gradients và tiên đề về tính đầy đủ.
+- Adebayo và cộng sự, [Sanity Checks for Saliency Maps](https://arxiv.org/abs/1810.03292).
+- Selvaraju và cộng sự, [Grad-CAM](https://arxiv.org/abs/1610.02391).
+- Jain và Wallace, [Attention is not Explanation](https://arxiv.org/abs/1902.10186).
+- Hewitt và Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
+- Kim và cộng sự, [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
+- Elhage và cộng sự, [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
+- Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) và [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

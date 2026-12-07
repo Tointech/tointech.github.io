@@ -1,0 +1,162 @@
+---
+title: Giải mã và lấy mẫu
+status: leaf
+updated: 2026-12-06
+order: 5
+tags: [llms, inference]
+aliases: [Temperature, Top-p, Top-k, Beam Search]
+---
+> **Vì sao quan trọng?** Một [[Language Model]] chỉ cho bạn một phân phối xác suất trên token tiếp theo. Cách bạn biến phân phối đó thành văn bản thật, tức chiến lược giải mã (decoding), ảnh hưởng đến đầu ra không kém gì bản thân mô hình: cùng một bộ trọng số có thể cho ra văn bản lặp lại nhạt nhẽo, câu trả lời chính xác và sắc gọn, hay văn xuôi giàu sáng tạo. Temperature, top-k và top-p là những núm vặn có mặt trong mọi API của LLM.
+
+**Cần biết trước:** [[Language Models]] · [[Softmax]] · [[Entropy]] · [[Random Variables and Distributions]] · [[Tokenization]]<br>**Đọc tiếp:** [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]] · [[KV Cache]] · [[Inference Serving]]
+{: .nb-path}
+
+## Độ hợp lý và độ đa dạng {#likelihood-versus-diversity}
+Có hai mục tiêu kéo về hai phía ngược nhau. **Độ hợp lý** (likelihood): ta muốn văn bản mà mô hình coi là có xác suất cao, để nó mạch lạc và đúng. **Độ đa dạng** (diversity): nếu lúc nào cũng chọn đúng một phần tiếp theo có xác suất cao nhất, văn bản sẽ nhạt và lặp lại (nó rơi vào vòng lặp: "Tôi không biết. Tôi không biết. ..."), và mọi câu trả lời cho cùng một prompt đều giống hệt nhau.
+
+Các phương pháp tìm kiếm (greedy, beam) theo đuổi độ hợp lý. Các phương pháp lấy mẫu (sampling) rút ngẫu nhiên từ phân phối, còn các mẹo cắt bớt (top-k, top-p) loại bỏ cái đuôi dài gồm những token rất khó xảy ra, nơi chứa phần lớn những thứ vô nghĩa, trong khi vẫn giữ tính ngẫu nhiên giữa các token hợp lý.
+
+## Ví dụ xuyên suốt: "The cat sat on the" {#a-running-example-the-cat-sat-on-the}
+Trong cả bài, $$z \in \mathbb{R}^V$$ là các logit của token tiếp theo và $$p = \operatorname{softmax}(z)$$.
+
+Prompt: "The cat sat on the" ("Con mèo ngồi trên..."). Logit của mô hình cho 8 token tiếp theo có khả năng cao nhất (coi như đây là toàn bộ bộ từ vựng):
+
+| token | mat | floor | couch | bed | roof | table | moon | piano |
+|---|---|---|---|---|---|---|---|---|
+| logit $$z$$ | 3.2 | 2.6 | 2.1 | 1.9 | 1.0 | 0.8 | −0.5 | −1.0 |
+| $$p$$ với $$T = 1$$ | 0.417 | 0.229 | 0.139 | 0.114 | 0.046 | 0.038 | 0.010 | 0.006 |
+| $$p$$ với $$T = 0.5$$ | 0.663 | 0.200 | 0.073 | 0.049 | 0.008 | 0.005 | 0.000 | 0.000 |
+| $$p$$ với $$T = 2$$ | 0.266 | 0.197 | 0.154 | 0.139 | 0.089 | 0.080 | 0.042 | 0.033 |
+
+Với $$T = 1$$: $$e^{z} = (24.53, 13.46, 8.17, 6.69, 2.72, 2.23, 0.61, 0.37)$$, tổng bằng $$58.77$$; chia cho tổng ta được hàng thứ hai. Greedy chọn "mat" (tấm thảm). Các hàng còn lại được dùng trong phần temperature bên dưới.
+
+## Greedy và beam search {#greedy-and-beam-search}
+**Giải mã tham lam (greedy decoding).** $$x_{t+1} = \arg\max_v p_v$$. Tất định và rẻ, nhưng mỗi lựa chọn tốt nhất tại chỗ có thể dẫn tới một chuỗi tổng thể kém hơn (Hình 1).
+
+**Beam search.** Giữ $$B$$ chuỗi dở dang tốt nhất theo tổng log-xác suất $$\sum_t \log p(x_t \mid x_{<t})$$. Ở mỗi bước, mở rộng mọi beam bằng mọi token rồi giữ lại $$B$$ chuỗi tốt nhất. Với $$B = 1$$ thì đó chính là greedy. Beam search hợp với các bài toán chỉ có một đáp án đúng (dịch máy, nhận dạng tiếng nói); với việc sinh văn bản mở, nó làm văn bản càng nhạt và càng lặp. Vì mỗi token thêm vào lại cộng một log-xác suất âm, beam search ưu tiên các đầu ra ngắn, trừ khi điểm được chuẩn hóa theo độ dài, chẳng hạn chia tổng log-xác suất cho số token (hoặc cho một lũy thừa của số token).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 260" width="560" role="img" aria-label="Cây tìm kiếm sau từ The: greedy chọn nice rồi woman với xác suất 0.20, beam search với độ rộng 2 tìm ra dog has với xác suất 0.36">
+<line class="c2 thick" x1="74" y1="130" x2="196" y2="60"/>
+<text class="ts tc" x="135.0" y="90.0">0.5</text>
+<line class="c1 thick" x1="74" y1="130" x2="196" y2="150"/>
+<text class="ts tc" x="135.0" y="135.0">0.4</text>
+<line class="ax" x1="74" y1="130" x2="196" y2="220"/>
+<text class="ts tc" x="135.0" y="170.0">0.1</text>
+<line class="c2 thick" x1="222" y1="60" x2="356" y2="25"/>
+<text class="ts tc" x="289.0" y="37.5">0.4</text>
+<text class="t" x="420" y="29">0.20</text>
+<line class="ax" x1="222" y1="60" x2="356" y2="60"/>
+<text class="ts tc" x="289.0" y="55.0">0.3</text>
+<text class="t" x="420" y="64">0.15</text>
+<line class="ax" x1="222" y1="60" x2="356" y2="95"/>
+<text class="ts tc" x="289.0" y="72.5">0.3</text>
+<text class="t" x="420" y="99">0.15</text>
+<line class="c1 thick" x1="222" y1="150" x2="356" y2="150"/>
+<text class="ts tc" x="289.0" y="145.0">0.9</text>
+<text class="t" x="420" y="154">0.36</text>
+<line class="ax" x1="222" y1="150" x2="356" y2="182"/>
+<text class="ts tc" x="289.0" y="161.0">0.05</text>
+<text class="t" x="420" y="186">0.02</text>
+<rect class="fb" x="28.0" y="117" width="44" height="22" rx="4"/><rect class="cm" x="28.0" y="117" width="44" height="22" rx="4"/><text class="t tc" x="50" y="133">The</text>
+<rect class="fb" x="194.0" y="47" width="52" height="22" rx="4"/><rect class="c2" x="194.0" y="47" width="52" height="22" rx="4"/><text class="t tc" x="220" y="63">nice</text>
+<rect class="fb" x="198.0" y="137" width="44" height="22" rx="4"/><rect class="c1" x="198.0" y="137" width="44" height="22" rx="4"/><text class="t tc" x="220" y="153">dog</text>
+<rect class="fb" x="198.0" y="207" width="44" height="22" rx="4"/><rect class="cm" x="198.0" y="207" width="44" height="22" rx="4"/><text class="t tc" x="220" y="223">car</text>
+<rect class="fb" x="350.0" y="12" width="60" height="22" rx="4"/><rect class="c2" x="350.0" y="12" width="60" height="22" rx="4"/><text class="t tc" x="380" y="28">woman</text>
+<rect class="fb" x="350.0" y="47" width="60" height="22" rx="4"/><rect class="cm" x="350.0" y="47" width="60" height="22" rx="4"/><text class="t tc" x="380" y="63">house</text>
+<rect class="fb" x="358.0" y="82" width="44" height="22" rx="4"/><rect class="cm" x="358.0" y="82" width="44" height="22" rx="4"/><text class="t tc" x="380" y="98">guy</text>
+<rect class="fb" x="358.0" y="137" width="44" height="22" rx="4"/><rect class="c1" x="358.0" y="137" width="44" height="22" rx="4"/><text class="t tc" x="380" y="153">has</text>
+<rect class="fb" x="354.0" y="169" width="52" height="22" rx="4"/><rect class="cm" x="354.0" y="169" width="52" height="22" rx="4"/><text class="t tc" x="380" y="185">runs</text>
+<text class="ts" x="420" y="10">P(chuỗi)</text>
+<text class="ts" x="196" y="244">…(không mở rộng)</text>
+<rect class="f2" x="300" y="226" width="10" height="10"/><text class="ts" x="314" y="235">greedy: nice woman (0.20)</text>
+<rect class="f1" x="300" y="242" width="10" height="10"/><text class="ts" x="314" y="251">beam, độ rộng 2: dog has (0.36)</text>
+</svg>
+<figcaption>Hình 1. Giải mã greedy chọn "nice" (0.5) và kết thúc với một chuỗi có xác suất 0.5 × 0.4 = 0.20. Beam search với hai beam giữ thêm "dog" (0.4), mà phần tiếp theo "has" gần như chắc chắn, nên tìm được 0.4 × 0.9 = 0.36. Hình chỉ vẽ một số nhánh.</figcaption>
+</figure>
+
+## Vì sao giải mã cực đại hóa độ hợp lý lại tự lặp {#why-likelihood-maximizing-decoding-repeats-itself}
+Sự lặp lại không phải là bug của riêng một mô hình nào; nó là hệ quả của những gì mô hình đã học và của việc luôn chọn token đứng đầu.
+
+1. **Trong dữ liệu huấn luyện, chép lại là một lựa chọn an toàn.** Văn bản thật hay lặp lại tên riêng, cụm từ và tên biến trong code, nên mô hình học được rằng một token đã xuất hiện trong ngữ cảnh thì nhiều khả năng sẽ xuất hiện lại. Attention khiến việc chép lại trở nên dễ dàng.
+2. **Vòng lặp tự nuôi chính nó.** Giả sử giải mã greedy sinh ra một câu một lần. Giờ câu đó đã nằm trong ngữ cảnh, nên việc lặp lại nó có xác suất cao hơn lần đầu. Khi nó đã lặp lại, bằng chứng càng mạnh hơn nữa. Holtzman và cộng sự đã đo điều này: xác suất của một cụm từ bị lặp tăng lên sau mỗi lần lặp, một vòng phản hồi dương. Greedy và beam search luôn chọn phương án đứng đầu, nên một khi vòng lặp đã là phần tiếp theo có khả năng cao nhất, chúng không bao giờ thoát ra được.
+3. **Văn bản của con người không phải là văn bản có độ hợp lý cực đại.** Con người thường xuyên chọn những từ *không* phải token tiếp theo có xác suất cao nhất; thông tin đến chính từ đó. Holtzman và cộng sự cho thấy xác suất theo từng token của văn bản do người viết dao động và thường thấp, trong khi văn bản do beam search sinh ra thì đều đặn nằm ở mức xác suất cao. Vì vậy cực đại hóa độ hợp lý tạo ra một kiểu văn bản bất thường theo cách riêng của nó: quá an toàn, quá chung chung, dễ rơi vào vòng lặp (Hình 2).
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/decoding-beam-vs-human-probability.png" alt="Biểu đồ đường có tiêu đề Beam Search Text is Less Surprising: xác suất theo từng token qua 100 bước. Đường beam search nằm gần 1 với vài chỗ trũng nhỏ; đường văn bản của người nhảy qua lại giữa gần 0 và gần 1. Bên dưới, phần tiếp theo do beam search sinh ra lặp lại cụm 'to provide an overview of the current state-of-the-art in the field of computer vision and machine learning' bốn lần, còn phần tiếp theo do người viết là một bài đánh giá sản phẩm đa dạng." width="440" loading="lazy">
+<figcaption>Hình 2. Xác suất mà một mô hình ngôn ngữ gán cho từng token của hai phần tiếp theo của cùng một ngữ cảnh. Beam search (xanh dương) luôn ở gần xác suất 1 và rơi vào vòng lặp, lặp đi lặp lại một cụm từ; văn bản do người viết (cam) thường xuyên dùng những token mà mô hình đánh giá là khó xảy ra.
+<span class="nb-credit">Nguồn: Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a>, Fig. 2.</span></figcaption>
+</figure>
+
+Lấy mẫu phá được vòng lặp vì ngay cả khi khả năng lặp là 90%, mỗi bước vẫn có 10% cơ hội thoát ra. Đó là lý do các mô hình chat dùng lấy mẫu, còn tìm kiếm được dành cho những bài toán chỉ có một đáp án đúng.
+
+**Phạt lặp (repetition penalty).** Một cách chữa vòng lặp thô hơn: trước softmax, hạ logit của những token đã xuất hiện trong đầu ra (hạ một lần, hoặc hạ thêm sau mỗi lần xuất hiện). Các API cung cấp chúng dưới tên presence penalty và frequency penalty. Chúng chống vòng lặp trực tiếp nhưng cũng phạt cả những lần lặp chính đáng, chẳng hạn một tên biến trong code.
+
+## Temperature: co giãn các logit {#temperature-rescaling-the-logits}
+Chia các logit cho $$T > 0$$ trước softmax:
+
+$$
+p_v(T) = \frac{\exp(z_v / T)}{\sum_{u} \exp(z_u / T)} .
+$$
+
+Vì sao phép chia này có tác dụng: softmax chỉ quan tâm đến *hiệu* giữa các logit. Với hai token bất kỳ
+
+$$
+\frac{p_i(T)}{p_j(T)} = \exp\!\left(\frac{z_i - z_j}{T}\right) .
+$$
+
+Chênh lệch logit 0.6 nghĩa là tỷ lệ cược $$e^{0.6} = 1.82$$ khi $$T = 1$$. Khi $$T = 0.5$$, khoảng chênh thực tế tăng gấp đôi thành 1.2 và tỷ lệ cược thành $$e^{1.2} = 3.32$$; khi $$T = 2$$, khoảng chênh giảm một nửa và tỷ lệ cược còn $$e^{0.3} = 1.35$$. Như vậy $$T < 1$$ kéo giãn mọi khoảng chênh và làm phân phối nhọn hơn (khi $$T \to 0$$, toàn bộ khối xác suất dồn về token đứng đầu: đó là greedy), còn $$T > 1$$ thu hẹp mọi khoảng chênh (khi $$T \to \infty$$, mọi khoảng chênh biến mất: phân phối đều). Temperature không bao giờ thay đổi *thứ hạng* của các token, chỉ thay đổi lượng xác suất mà các token đứng đầu nhận được. Cái tên này đến từ vật lý: đây là phân phối Boltzmann với năng lượng $$-z_v$$, trong đó một hệ nóng ghé qua nhiều trạng thái còn một hệ lạnh thì ổn định ở trạng thái thấp nhất.
+
+Quay lại con mèo: $$T = 0.5$$ nhân đôi các logit: "mat" tăng lên 0.663 và entropy giảm từ 1.57 xuống 1.01 nat. $$T = 2$$ chia đôi chúng: "piano" tăng từ 0.6% lên 3.3%, entropy 1.90 nat.
+
+Lưu ý rằng $$T = 0$$ không phải là một temperature thật (nó sẽ dẫn tới phép chia cho 0). Các API coi nó là greedy; ngay cả khi đó, đầu ra trên GPU cũng có thể không tái lập được chính xác đến từng bit, vì các phép rút gọn số dấu phẩy động (floating-point) và việc gom batch không tất định.
+
+## Cắt đuôi: top-k, top-p và min-p {#cutting-the-tail-top-k-top-p-and-min-p}
+Vì sao phải cắt đuôi? Bộ từ vựng có hàng chục nghìn token; phần lớn trong số đó riêng lẻ thì khó xảy ra, nhưng gộp lại thì chiếm một lượng xác suất đáng kể. Nếu cái đuôi rác chỉ chiếm 1% mỗi bước, thì xác suất lấy phải ít nhất một token rác trong 300 bước là $$1 - 0.99^{300} = 0.95$$. Chỉ một token tồi cũng đủ làm hỏng phần còn lại, vì sau đó mô hình sinh tiếp dựa trên chính token ấy. Cắt bớt (truncation) đặt xác suất của phần đuôi về 0 và chỉ giữ tính ngẫu nhiên giữa các token hợp lý.
+
+**Lấy mẫu top-k.** Chỉ giữ $$k$$ token có xác suất cao nhất, đặt phần còn lại về 0, chuẩn hóa lại rồi lấy mẫu. Vấn đề: một giá trị $$k$$ cố định là quá nhiều khi mô hình đã chắc chắn (nó giữ lại cả rác) và quá ít khi có nhiều phần tiếp theo đều ổn.
+
+Với con mèo và $$k = 3$$: giữ mat, floor, couch, với tổng xác suất $$0.417 + 0.229 + 0.139 = 0.786$$. Chuẩn hóa lại: $$(0.417, 0.229, 0.139) / 0.786 = (0.531, 0.292, 0.177)$$.
+
+**Lấy mẫu top-p (nucleus).** Giữ tập *nhỏ nhất* $$S_p$$ gồm các token có xác suất cao nhất sao cho xác suất cộng dồn đạt tới $$p$$, chuẩn hóa lại rồi lấy mẫu:
+
+$$
+\sum_{v \in S_p} p_v \ge p, \qquad \tilde p_v = \frac{p_v}{\sum_{u \in S_p} p_u} \ \text{ for } v \in S_p, \qquad \tilde p_v = 0 \ \text{ otherwise}.
+$$
+
+Tập này tự điều chỉnh: chỉ một hai token khi mô hình chắc chắn, hàng chục token khi nó phân vân (Hình 3). Các thiết lập phổ biến là $$T$$ từ 0.7 đến 1 cùng $$p$$ từ 0.9 đến 0.95. Các library thường áp dụng temperature trước, rồi đến top-k, rồi đến top-p.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/decoding-flat-vs-peaked-distribution.png" alt="Hai phân phối token tiếp theo. Bên trái, phẳng: sau 'She said, I never' các ứng viên thought, knew, had, saw, did, said, wanted, told, liked và nhiều từ khác đều có xác suất dưới 0.08. Bên phải, nhọn: sau 'I ate the pizza while it was still' token hot có xác suất khoảng 0.8, còn cooling, warm, on, heating và các token khác có xác suất rất nhỏ." width="680" loading="lazy">
+<figcaption>Hình 3. Phân phối token tiếp theo từ một mô hình thật trong hai ngữ cảnh. Sau "She said, 'I never" ("Cô ấy nói: 'Tôi chưa bao giờ"), nhiều động từ đều hợp lý và mỗi từ có xác suất dưới 8%, nên một k nhỏ sẽ cắt mất các lựa chọn tốt; sau "I ate the pizza while it was still" ("Tôi ăn pizza khi nó vẫn còn"), một token chiếm khoảng 80%, nên cùng giá trị k đó lại để lọt các lựa chọn tồi. Một nucleus với p = 0.9 giữ nhiều token ở bên trái và chỉ vài token ở bên phải.
+<span class="nb-credit">Nguồn: Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a>, Fig. 5.</span></figcaption>
+</figure>
+
+Với con mèo và $$p = 0.8$$: các tổng cộng dồn là 0.417, 0.647, 0.786, 0.899, ... Ba token mới đạt 0.786, chưa tới 0.8, nên nucleus gồm bốn token đầu (tổng 0.899). Chuẩn hóa lại: $$(0.417, 0.229, 0.139, 0.114) / 0.899 = (0.464, 0.255, 0.155, 0.127)$$. Các token từ "roof" đến "piano" sẽ không bao giờ được chọn.
+
+**Lấy mẫu min-p.** Một quy tắc mới hơn và đơn giản hơn: giữ mọi token có xác suất ít nhất bằng một tỷ lệ $$p_{\min}$$ của xác suất token đứng đầu,
+
+$$
+S = \{\, v : p_v \ge p_{\min} \cdot \max_u p_u \,\} .
+$$
+
+Ngưỡng này co giãn theo độ tự tin của mô hình. Nếu token đứng đầu có xác suất 0.9, thì với $$p_{\min} = 0.1$$ mọi token dưới 0.09 đều bị cắt và chỉ ít token còn lại; nếu token đứng đầu chỉ có 0.2, ngưỡng hạ xuống 0.02 và nhiều token được giữ. Top-p cũng tự điều chỉnh, nhưng vẫn có thể để lọt một cái đuôi dài và phẳng khi phân phối trải rộng; min-p thì so từng token với token tốt nhất, và những người đề xuất nó cho biết nó giữ văn bản mạch lạc ở temperature cao hơn so với top-p.
+
+Với con mèo và $$p_{\min} = 0.1$$, ngưỡng là $$0.1 \times 0.417 = 0.042$$. "roof" (0.046) vừa vượt qua, "table" (0.038) thì không, nên năm token được giữ với tổng 0.946. Khi $$T = 0.5$$, token đứng đầu có 0.663, ngưỡng tăng lên 0.066 và chỉ còn ba token: quy tắc tự động siết chặt hơn khi mô hình tự tin hơn.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="sampling" data-config='{"tokens":["mat","floor","couch","bed","roof","table","moon","piano"],"logits":[3.2,2.6,2.1,1.9,1.0,0.8,-0.5,-1.0],"temperature":1,"top_k":0,"top_p":1}'></div>
+<figcaption>Thử xem: phân phối token tiếp theo cho "The cat sat on the". Hãy tính lại các con số ở trên (T = 0.5, rồi k = 3, rồi p = 0.8), sau đó bấm nút **Lấy mẫu** vài lần với T = 2, có và không có top-p, để thấy phần đuôi được chọn thường xuyên đến mức nào.</figcaption>
+</figure>
+
+## Bộ lấy mẫu ảnh hưởng đến đâu ở các bước sau {#where-the-sampler-matters-downstream}
+- [[Reasoning and Chain-of-Thought]]: lấy mẫu nhiều đường suy luận với $$T > 0$$ rồi bỏ phiếu theo đa số (self-consistency) cho kết quả tốt hơn một câu trả lời greedy duy nhất.
+- [[RLHF and DPO]] lấy mẫu nhiều câu trả lời cho mỗi prompt để so sánh; sự đa dạng đến từ bộ lấy mẫu.
+- [[KV Cache]]: mỗi bước giải mã dùng lại key và value của phần tiền tố; beam search cần một cache cho mỗi beam.
+- [[Inference Serving]]: giải mã là một lượt forward tuần tự cho mỗi token, vì vậy batching và speculative decoding mới quan trọng đến thế.
+
+## Tìm hiểu thêm {#learn-more}
+- [Holtzman et al., The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751): vì sao giải mã cực đại hóa độ hợp lý bị thoái hóa, và phương pháp lấy mẫu nucleus (top-p).
+- [CS224n NLP with Deep Learning](https://web.stanford.edu/class/cs224n/): bài giảng về sinh ngôn ngữ tự nhiên (các thuật toán giải mã).
+- [Dive into Deep Learning](https://d2l.ai/): mục beam search trong chương về các mạng hồi quy hiện đại.
+- [Hugging Face NLP course](https://huggingface.co/learn/nlp-course): sinh văn bản bằng code với các thiết lập greedy, beam và sampling.

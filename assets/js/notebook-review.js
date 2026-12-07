@@ -1,8 +1,16 @@
 // Notebooks: "Mark as read" ticks. A written note (🍃 leaf) that a reader has read shows as 🌳 tree.
 // Ticks live only in this reader's browser (localStorage), keyed by the note's URL; nothing is sent anywhere.
+// The English and Vietnamese editions share ticks: a URL is stored without its /vi prefix (/vi/notebooks/x/ -> /notebooks/x/).
 (function () {
   var KEY = "notebooks-reviewed";
   var TREE = "🌳";
+  var VI = document.documentElement.lang === "vi";
+  function L(en, vi) {
+    return VI ? vi : en;
+  }
+  function norm(url) {
+    return (url || "").replace(/^\/vi\/notebooks\//, "/notebooks/");
+  }
 
   function load() {
     try {
@@ -23,7 +31,7 @@
 
   function paint() {
     document.querySelectorAll("[data-review-url]").forEach(function (el) {
-      var on = !!reviewed[el.getAttribute("data-review-url")];
+      var on = !!reviewed[norm(el.getAttribute("data-review-url"))];
       el.classList.toggle("nb-is-reviewed", on);
       var icon = el.querySelector(".nb-toc-status");
       if (icon) {
@@ -32,21 +40,21 @@
           icon.setAttribute("data-title", icon.getAttribute("title") || "");
         }
         icon.textContent = on ? TREE : icon.getAttribute("data-icon");
-        icon.setAttribute("title", on ? "tree: read by you (saved in this browser)" : icon.getAttribute("data-title"));
+        icon.setAttribute("title", on ? L("tree: read by you (saved in this browser)", "cây: bạn đã đọc (lưu trong trình duyệt này)") : icon.getAttribute("data-title"));
       }
       var name = el.querySelector(".nb-status-name");
       if (name) {
         if (!name.hasAttribute("data-name")) name.setAttribute("data-name", name.textContent);
-        name.textContent = on ? "tree" : name.getAttribute("data-name");
+        name.textContent = on ? L("tree", "cây") : name.getAttribute("data-name");
       }
     });
 
     document.querySelectorAll("[data-review-toggle]").forEach(function (btn) {
-      var on = !!reviewed[btn.getAttribute("data-review-toggle")];
+      var on = !!reviewed[norm(btn.getAttribute("data-review-toggle"))];
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.classList.toggle("nb-is-reviewed", on);
       var label = btn.querySelector(".nb-review-label");
-      if (label) label.textContent = on ? "Read " + TREE : "Mark as read";
+      if (label) label.textContent = on ? L("Read ", "Đã đọc ") + TREE : L("Mark as read", "Đánh dấu đã đọc");
     });
 
     renderProgress();
@@ -69,12 +77,12 @@
   }
   function niceDay(k) {
     var d = parseDay(k);
-    if (!d) return "Earlier";
+    if (!d) return L("Earlier", "Trước đó");
     var t = parseDay(today());
     var diff = Math.round((t - d) / 86400000);
-    if (diff === 0) return "Today";
-    if (diff === 1) return "Yesterday";
-    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === t.getFullYear() ? undefined : "numeric" });
+    if (diff === 0) return L("Today", "Hôm nay");
+    if (diff === 1) return L("Yesterday", "Hôm qua");
+    return d.toLocaleDateString(VI ? "vi-VN" : undefined, { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === t.getFullYear() ? undefined : "numeric" });
   }
   function esc(t) {
     var el = document.createElement("span");
@@ -94,7 +102,7 @@
       var name = a ? a.textContent.trim() : h ? h.textContent.replace(num ? num.textContent : "", "").trim() : "";
       var part = { name: name, num: num ? num.textContent.trim() : "", color: dot ? getComputedStyle(dot).backgroundColor : "", total: 0, done: 0 };
       sec.querySelectorAll("[data-review-url]").forEach(function (li) {
-        var url = li.getAttribute("data-review-url");
+        var url = norm(li.getAttribute("data-review-url"));
         if (notes[url]) return;
         var link = li.querySelector("a");
         var n = li.querySelector(".nb-toc-num");
@@ -126,12 +134,12 @@
     bar.innerHTML = data.parts
       .map(function (p) {
         return (
-          '<span class="nb-prog-seg" style="flex-grow:' + p.total + ";--c:" + p.color + '" title="' + esc(p.num + " · " + p.name + ": " + p.done + " of " + p.total + " read") + '">' +
+          '<span class="nb-prog-seg" style="flex-grow:' + p.total + ";--c:" + p.color + '" title="' + esc(p.num + " · " + p.name + ": " + p.done + L(" of ", "/") + p.total + L(" read", " đã đọc")) + '">' +
           '<span class="nb-prog-fill" style="width:' + (100 * p.done) / p.total + '%"></span></span>'
         );
       })
       .join("");
-    document.getElementById("nb-prog-count").innerHTML = "<b>" + done + "</b> of " + total + " read · " + pct + "%";
+    document.getElementById("nb-prog-count").innerHTML = "<b>" + done + "</b>" + L(" of ", "/") + total + L(" read · ", " đã đọc · ") + pct + "%";
 
     var panel = document.getElementById("nb-history");
     if (!panel.hidden) panel.innerHTML = historyHTML(data, done, total);
@@ -173,23 +181,23 @@
         c = perDay[k] || 0;
       if (c) activeDays++;
       var lvl = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : 3;
-      cells += '<span class="nb-heat-cell nb-heat-' + lvl + '" title="' + esc(niceDay(k) + ": " + c + " note" + (c === 1 ? "" : "s")) + '"></span>';
+      cells += '<span class="nb-heat-cell nb-heat-' + lvl + '" title="' + esc(niceDay(k) + ": " + c + L(" note" + (c === 1 ? "" : "s"), " bài")) + '"></span>';
     }
     for (var s = new Date(t); inStreak; s.setDate(s.getDate() - 1)) {
       if (perDay[dayKey(s)]) streak++;
       else if (dayKey(s) !== today()) inStreak = false;
     }
     html +=
-      '<div class="nb-hist-activity"><div class="nb-hist-sub">Activity, last ' + weeks + " weeks</div>" +
+      '<div class="nb-hist-activity"><div class="nb-hist-sub">' + L("Activity, last " + weeks + " weeks", "Hoạt động " + weeks + " tuần qua") + "</div>" +
       '<div class="nb-heat">' + cells + "</div>" +
-      '<div class="nb-hist-stats"><span><b>' + done + "</b> of " + total + " notes</span><span><b>" + activeDays + "</b> active day" + (activeDays === 1 ? "" : "s") + "</span><span><b>" + streak + "</b> day streak</span></div></div>";
+      '<div class="nb-hist-stats"><span><b>' + done + "</b>" + L(" of " + total + " notes", "/" + total + " bài") + "</span><span><b>" + activeDays + "</b>" + L(" active day" + (activeDays === 1 ? "" : "s"), " ngày có đọc") + "</span><span><b>" + streak + "</b>" + L(" day streak", " ngày liên tiếp") + "</span></div></div>";
 
     // History list, newest first, grouped by day
     read.sort(function (a, b) {
       return a.day < b.day ? 1 : a.day > b.day ? -1 : a.note.num.localeCompare(b.note.num, undefined, { numeric: true });
     });
-    html += '<div class="nb-hist-list"><div class="nb-hist-sub">History</div>';
-    if (!read.length) html += '<p class="nb-hist-empty">Nothing yet. Open a note and press <b>Mark as read</b>; it will show up here.</p>';
+    html += '<div class="nb-hist-list"><div class="nb-hist-sub">' + L("History", "Lịch sử") + "</div>";
+    if (!read.length) html += '<p class="nb-hist-empty">' + L("Nothing yet. Open a note and press <b>Mark as read</b>; it will show up here.", "Chưa có gì. Mở một bài và bấm <b>Đánh dấu đã đọc</b>; bài đó sẽ hiện ở đây.") + "</p>";
     var last = null;
     read.forEach(function (r) {
       if (r.day !== last) {
@@ -218,7 +226,7 @@
     }
     var btn = e.target.closest && e.target.closest("[data-review-toggle]");
     if (!btn) return;
-    var url = btn.getAttribute("data-review-toggle");
+    var url = norm(btn.getAttribute("data-review-toggle"));
     reviewed = load();
     if (reviewed[url]) delete reviewed[url];
     else reviewed[url] = today();

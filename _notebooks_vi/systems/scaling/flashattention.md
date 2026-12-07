@@ -1,0 +1,190 @@
+---
+title: FlashAttention
+status: leaf
+updated: 2026-12-06
+order: 7
+tags: [scaling, attention]
+---
+> **Vì sao quan trọng?** Attention tiêu chuẩn ghi toàn bộ ma trận điểm $$n \times n$$ ra bộ nhớ GPU chậm rồi đọc lại, nên với chuỗi dài nó bị giới hạn bởi lưu lượng bộ nhớ chứ không phải bởi phép tính, và activation của nó tăng theo bình phương. FlashAttention tính ra đúng cùng một kết quả, nhưng theo từng ô (tile) nằm gọn trong SRAM nhanh trên chip, nhờ đó giảm bộ nhớ phụ từ $$O(n^2)$$ xuống $$O(n)$$ và giảm lưu lượng HBM đi một bậc độ lớn. Nó là kernel attention mặc định trong huấn luyện và suy luận hiện đại, và là lý do context dài trở nên khả thi.
+
+**Cần biết trước:** [[Attention]] · [[Softmax]] · [[Numerical Stability]] · [[Memory Hierarchy and Bandwidth]] · [[Roofline Model]] · [[FLOPs and Memory of a Transformer]]<br>**Đọc tiếp:** [[KV Cache]]
+{: .nb-path}
+
+## Attention tiêu chuẩn tốn thời gian vào đâu {#where-standard-attention-spends-its-time}
+Với $$n$$ token và kích thước head $$d$$, một head attention tính ([[Attention#Scaled dot-product attention|scaled dot-product attention]])
+
+$$
+S = \frac{QK^\top}{\sqrt{d}}, \qquad P = \mathrm{softmax}(S), \qquad O = PV ,
+$$
+
+với $$Q, K, V, O \in \mathbb{R}^{n \times d}$$ và $$S, P \in \mathbb{R}^{n \times n}$$, softmax lấy theo từng hàng. Khi viết trong PyTorch thành ba phép toán, nó chạy thành (ít nhất) ba kernel, và kernel nào cũng bắt đầu và kết thúc ở HBM:
+
+1. đọc $$Q$$ và $$K$$, tính $$S$$, **ghi $$S$$** ($$n^2$$ con số);
+2. **đọc $$S$$**, tính softmax theo hàng, **ghi $$P$$** ($$n^2$$);
+3. **đọc $$P$$** và $$V$$, tính $$O$$, ghi $$O$$.
+
+Đếm số byte với $$n = 4096$$, $$d = 128$$, một head, 2 byte mỗi số. Bốn lượt đọc/ghi ma trận $$n \times n$$ chuyển $$4 \cdot 2n^2 = 8n^2$$ byte, còn đọc $$Q, K, V$$ và ghi $$O$$ thêm $$4 \cdot 2nd = 8nd$$:
+
+$$
+8n^2 + 8nd = 134.2 + 4.2 \approx 138\ \text{MB}.
+$$
+
+Số FLOP là của hai phép matmul, $$2 \cdot 2n^2 d \approx 8.6 \times 10^9$$. Trên A100 (khoảng 312 TFLOP/s bf16, khoảng 2.0 TB/s HBM), đó là 28 µs tính toán so với 69 µs lưu lượng bộ nhớ. Cường độ số học là $$8.6 \times 10^9 / 1.38 \times 10^8 \approx 62$$ FLOP mỗi byte, thấp hơn nhiều so với điểm gãy (ridge point) khoảng 156: trên [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], kernel này **bị giới hạn bởi bộ nhớ (memory-bound)**, và thủ phạm là các ma trận $$n \times n$$, không phải $$Q$$, $$K$$, $$V$$. Các cài đặt thực tế còn tệ hơn, vì phép chia tỉ lệ, mask và dropout mỗi thứ lại thêm một lượt đọc/ghi qua một ma trận $$n \times n$$.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"attention","size":4096}'></div>
+<figcaption>Thử xem: attention thông thường cho một head (d = 128) ở độ dài chuỗi 4096 nằm trên sườn băng thông, bên trái điểm gãy. Chuyển phép toán sang FlashAttention ở cùng độ dài: số FLOP y hệt, nhưng điểm nhảy xa sang phải vì các điểm attention không bao giờ chạm tới HBM. Sau đó thay đổi độ dài chuỗi: attention thông thường không bao giờ thoát khỏi sườn băng thông.</figcaption>
+</figure>
+
+Còn một vấn đề thứ hai: dung lượng. Khi huấn luyện, $$P$$ phải được giữ lại cho lượt lan truyền ngược. Cộng qua mọi lớp và mọi head của mô hình, đó là số hạng $$5as^2b$$ của [[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]: khoảng 86 GB cho một chuỗi 4096 token của mô hình 7B. Bộ nhớ bậc hai, chứ không phải FLOP bậc hai, mới là thứ giới hạn độ dài context trước tiên.
+
+Cách sửa là không bao giờ ghi $$S$$ hay $$P$$ ra HBM: gộp (fuse) ba bước thành một kernel duy nhất, giữ từng mảnh của ma trận điểm trong SRAM trên chip, dùng nó ngay rồi bỏ đi. Có hai trở ngại. Các điểm phải được tính theo từng ô đủ nhỏ để vừa SRAM, và softmax của một hàng cần *cả* hàng (max và tổng của nó) trước khi tạo được bất kỳ đầu ra nào. Online softmax gỡ bỏ trở ngại thứ hai.
+
+## Chia phép tính thành từng ô {#tiling-the-computation}
+Cắt $$Q$$ thành các khối hàng gồm $$B_r$$ query, và $$K$$, $$V$$ thành các khối gồm $$B_c$$ key. Một thread block xử lý một khối $$Q$$:
+
+1. nạp khối $$Q$$ ($$B_r \times d$$) vào SRAM;
+2. lần lượt với từng khối $$K/V$$: nạp nó vào ($$2 \times B_c \times d$$), tính ô điểm $$B_r \times B_c$$ là $$S_{ij} = Q_i K_j^\top / \sqrt{d}$$ trong SRAM, gộp nó vào softmax và đầu ra đang chạy (mục tiếp theo), rồi bỏ nó đi;
+3. sau khối $$K/V$$ cuối cùng, chuẩn hóa các hàng đầu ra và ghi chúng ra HBM, kèm theo một con số cho mỗi hàng (log-sum-exp, dùng cho lượt lan truyền ngược).
+
+Các khối $$Q$$ khác nhau độc lập với nhau, nên 108 SM của A100 làm việc song song trên các khối, head và chuỗi khác nhau. Kích thước các khối phải vừa SRAM. Với $$d = 128$$, $$B_r = 128$$ và $$B_c = 64$$, tính theo byte: khối $$Q$$ là $$128 \cdot 128 \cdot 2 = 32$$ KB, khối $$K$$ và $$V$$ là $$2 \cdot 64 \cdot 128 \cdot 2 = 32$$ KB, ô điểm fp32 là $$128 \cdot 64 \cdot 4 = 32$$ KB và bộ cộng dồn đầu ra fp32 là $$128 \cdot 128 \cdot 4 = 64$$ KB: tổng 160 KB, nằm trong 192 KB của một SM.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/flashattention-tiling-speedup.svg" alt="Ba ô hình. Trái: một kim tự tháp bộ nhớ với GPU SRAM 19 TB/s và 20 MB ở đỉnh, GPU HBM 1.5 TB/s và 40 GB ở giữa, và CPU DRAM 12.8 GB/s và hơn 1 TB ở đáy. Giữa: sơ đồ chia ô, với các khối của K chuyển vị và V được chép vào SRAM ở vòng lặp ngoài, các khối của Q được chép vào ở vòng lặp trong, một khối QK chuyển vị được tính trên SRAM, và đầu ra được ghi ra HBM. Phải: biểu đồ cột thời gian attention trên GPT-2, khoảng 15 ms với PyTorch, chia thành matmul, dropout, softmax, mask và matmul, so với khoảng 2 ms cho một kernel FlashAttention đã gộp." width="680" loading="lazy">
+<figcaption>Hình 1. Tổng quan về FlashAttention. Trái: các tầng bộ nhớ của A100, với SRAM trên chip nhanh hơn HBM hơn mười lần nhưng nhỏ hơn khoảng hai nghìn lần (A100 40GB). Giữa: cách chia ô; các khối Q, K và V được chép vào SRAM, một ô điểm được tính tại đó, và chỉ có đầu ra quay về HBM (bài báo gốc lặp qua các khối K/V ở vòng ngoài và các khối Q ở vòng trong; các phiên bản sau đổi chỗ hai vòng lặp như mô tả ở trên). Phải: thời gian attention của GPT-2 trong PyTorch, nơi dropout, softmax và mask, đều bị giới hạn bởi bộ nhớ, chiếm phần lớn thời gian, so với một kernel đã gộp nhanh hơn khoảng 7.6 lần.
+<span class="nb-credit">Nguồn: Dao et al. (2022), <a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>, Fig. 1.</span></figcaption>
+</figure>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="flash-tiling" data-config='{"n":1024,"d":64,"block":128}'></div>
+<figcaption>Thử xem: một head attention với N = 1024 và d = 64, tính theo từng ô. Nhấn nút **Bước** để nạp một khối K/V và điền một ô điểm cho khối Q hiện tại; ma trận N × N không bao giờ được ghi ra HBM. Thay đổi kích thước khối: khối lớn hơn giảm số lần đọc lại K/V, cho đến khi các ô không còn vừa bộ nhớ nhanh của SM.</figcaption>
+</figure>
+
+## Online softmax: chuẩn hóa một hàng mà bạn chưa thấy hết {#online-softmax-normalizing-a-row-you-have-not-seen-yet}
+Với một hàng query có các điểm $$s_1, \dots, s_n$$ và các vector value $$v_1, \dots, v_n$$, attention cần tính
+
+$$
+o = \frac{\sum_j e^{s_j - m} v_j}{\sum_j e^{s_j - m}}, \qquad m = \max_j s_j ,
+$$
+
+trong đó trừ đi max là cách phòng tràn quen thuộc ([[Numerical Stability#Softmax without overflow: the max-shift|dịch theo max]]) và không làm thay đổi gì, vì nó triệt tiêu giữa tử và mẫu. Rắc rối là $$m$$ phụ thuộc vào cả $$n$$ điểm, mà các ô lại đến từng khối một.
+
+Mẹo ở đây ([[Numerical Stability#Online softmax: the shift in streaming form|online softmax]]) là giữ ba đại lượng chạy cho mỗi hàng và hiệu chỉnh chúng khi max thay đổi:
+
+- $$m$$: max của các điểm đã thấy cho đến giờ;
+- $$\ell = \sum_{\text{seen}} e^{s_j - m}$$: mẫu số đã dịch cho đến giờ;
+- $$\tilde o = \sum_{\text{seen}} e^{s_j - m} v_j$$: tử số đã dịch, chưa chuẩn hóa, cho đến giờ.
+
+Khi một khối mới $$\mathcal{B}$$ đến với max của khối là $$m_{\mathcal{B}}$$:
+
+$$
+m' = \max(m, m_{\mathcal{B}}) ,
+$$
+
+$$
+\ell' = e^{m - m'}\, \ell + \sum_{j \in \mathcal{B}} e^{s_j - m'} ,
+$$
+
+$$
+\tilde o' = e^{m - m'}\, \tilde o + \sum_{j \in \mathcal{B}} e^{s_j - m'} v_j .
+$$
+
+**Vì sao phép hiệu chỉnh là chính xác.** Mọi số hạng cũ được tính theo max cũ. Nhân nó với $$e^{m - m'}$$ sẽ chuyển nó sang max mới:
+
+$$
+e^{m - m'} \sum_{\text{seen}} e^{s_j - m} v_j = \sum_{\text{seen}} e^{s_j - m + m - m'} v_j = \sum_{\text{seen}} e^{s_j - m'} v_j .
+$$
+
+Vậy sau khối cuối cùng, $$\tilde o$$ và $$\ell$$ đúng bằng tử số và mẫu số của công thức ở trên, và $$o = \tilde o / \ell$$. Không có gì là xấp xỉ; khác biệt duy nhất so với attention tiêu chuẩn là thứ tự các phép cộng số thực. Vì $$m' \ge m$$, hệ số $$e^{m - m'}$$ không vượt quá 1, nên không gì bị tràn. Viết dưới dạng ma trận cho cả một khối, $$\sum_{j \in \mathcal{B}} e^{s_j - m'} v_j$$ là ô điểm đã lấy mũ nhân với khối $$V$$: một phép matmul nhỏ trên Tensor Core.
+
+### Tính tay một hàng chia làm hai khối {#one-row-in-two-blocks-by-hand}
+Lấy một query với các điểm $$s = (1, 2 \mid 3, 0)$$ đối với bốn key, các value vô hướng $$v = (10, 20 \mid 30, 40)$$, chia thành hai khối, mỗi khối hai phần tử.
+
+**Khối 1** (điểm 1, 2):
+
+$$
+m = 2, \qquad \ell = e^{-1} + e^{0} = 1.3679, \qquad \tilde o = 10\, e^{-1} + 20 = 23.679 .
+$$
+
+Nếu dừng ở đây, $$\tilde o / \ell = 17.31$$ sẽ là attention chỉ trên hai key đầu tiên.
+
+**Khối 2** (điểm 3, 0): max mới là $$m' = 3$$, nên hệ số hiệu chỉnh là $$e^{2 - 3} = 0.3679$$:
+
+$$
+\ell' = 0.3679 \cdot 1.3679 + e^{0} + e^{-3} = 0.5032 + 1 + 0.0498 = 1.5530 ,
+$$
+
+$$
+\tilde o' = 0.3679 \cdot 23.679 + 30 \cdot e^{0} + 40\, e^{-3} = 8.711 + 30 + 1.991 = 40.702 .
+$$
+
+**Kết quả:** $$o = 40.702 / 1.5530 = 26.209$$. Softmax thông thường của cả bốn điểm cho các trọng số $$(0.087, 0.237, 0.644, 0.032)$$ và $$0.087 \cdot 10 + 0.237 \cdot 20 + 0.644 \cdot 30 + 0.032 \cdot 40 = 26.209$$: đúng cùng một con số.
+
+## Lưu lượng còn lại bao nhiêu {#how-much-traffic-is-left}
+Đếm số byte HBM cho kernel chia ô, với một head ở bf16:
+
+- **bắt buộc:** đọc $$Q$$, $$K$$, $$V$$ một lần và ghi $$O$$ một lần: $$8nd$$ byte, tức 4.2 MB với $$n = 4096$$, $$d = 128$$;
+- **đọc lại:** mỗi khối $$Q$$ trong $$n / B_r$$ khối đều duyệt qua toàn bộ $$K$$ và $$V$$ ($$4nd$$ byte), nên tổng cộng $$4n^2 d / B_r$$, trừ đi lượt đầu đã tính ở trên.
+
+Với $$B_r = 128$$, lượng đọc lại là $$4 \cdot 4096^2 \cdot 128 / 128 \approx 67$$ MB *nếu lần nào cũng đọc từ HBM*. Nhưng đó là những lần đọc lặp lại cùng $$K$$ và $$V$$, mà với một head chỉ chiếm $$2 \cdot 2nd = 2.1$$ MB, và cache L2 40 MB hứng được phần lớn số đó. Trong thực tế, lưu lượng gần với mức bắt buộc 4.2 MB, ít hơn khoảng 30 lần so với 138 MB của cách làm thông thường, và cường độ số học tăng từ 62 lên cao hơn hẳn điểm gãy. Cùng số FLOP đó giờ chạy gần trần tính toán.
+
+Bài báo FlashAttention phát biểu kết quả tổng quát: với SRAM kích thước $$M$$, thuật toán chia ô cần $$\Theta(n^2 d^2 / M)$$ lần truy cập HBM, so với $$\Theta(nd + n^2)$$ của attention tiêu chuẩn. Cận này suy ra từ phép đếm ở trên: khối lớn nhất vừa SRAM có $$B_r \propto M / d$$, nên lượng đọc lại $$n^2 d / B_r$$ trở thành $$n^2 d^2 / M$$. Với $$d$$ điển hình (64–128) và $$M$$ (khoảng 100 KB), $$d^2 / M$$ nhỏ hơn 1 nhiều, nên phiên bản chia ô luôn chuyển ít byte hơn, và nó không bao giờ lưu thứ gì có kích thước $$n^2$$. Bộ nhớ phụ chỉ là $$m$$ và $$\ell$$ cho mỗi hàng: $$O(n)$$.
+
+Hình 2 cho thấy cả hai hiệu ứng, đo trên A100. FlashAttention làm nhiều FLOP hơn attention tiêu chuẩn một chút (vì nó tính lại trong lượt ngược), nhưng đọc và ghi ít hơn khoảng 9 lần số byte và chạy nhanh hơn khoảng 6 lần. Khối lớn hơn tiếp tục giảm lưu lượng HBM, đúng như $$n^2 d / B_r$$ dự đoán, cho đến khoảng $$B_r = 256$$ thì thời gian chạy ngừng cải thiện: lưu lượng bộ nhớ không còn là thứ giới hạn kernel nữa.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/flashattention-hbm-traffic.png" alt="Trái: một bảng so sánh attention tiêu chuẩn và FlashAttention: GFLOPs 66.6 so với 75.2, lượng đọc ghi HBM 40.3 GB so với 4.4 GB, thời gian chạy 41.7 ms so với 7.3 ms. Phải: một biểu đồ có tiêu đề Effect of Block Size, với kích thước khối 64, 128, 256 và 512 trên trục x; số lần truy cập HBM (xanh lá, trục trái) giảm từ khoảng 6.5 GB xuống khoảng 1 GB, và thời gian chạy lượt xuôi (xanh dương, trục phải) giảm từ khoảng 8 ms xuống khoảng 3.5 ms ở kích thước khối 256 rồi đi ngang." width="640" loading="lazy">
+<figcaption>Hình 2. Trái: lượt xuôi cộng lượt ngược của attention cho GPT-2 medium (độ dài chuỗi 1024, kích thước head 64, 16 head, batch 64) trên A100. FlashAttention làm nhiều FLOP hơn nhưng chuyển ít byte hơn hẳn, và chính số byte quyết định thời gian chạy. Phải: lượt xuôi của FlashAttention với cùng kích thước đó, theo kích thước khối. Ít lần truy cập HBM hơn nghĩa là kernel nhanh hơn, cho đến lúc một thứ khác ngoài lưu lượng bộ nhớ trở thành giới hạn.
+<span class="nb-credit">Nguồn: Dao et al. (2022), <a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>, Fig. 2 (left and middle panels).</span></figcaption>
+</figure>
+
+## Lượt ngược: tính lại thay vì lưu {#the-backward-pass-recompute-instead-of-store}
+Huấn luyện cần gradient theo $$Q$$, $$K$$, $$V$$ khi biết $$dO = \partial L / \partial O$$. Theo từng hàng, với $$P$$ là trọng số attention:
+
+$$
+dV = P^\top dO , \qquad dP = dO\, V^\top ,
+$$
+
+$$
+dS_{ij} = P_{ij} \big( dP_{ij} - D_i \big), \qquad D_i = \sum_j P_{ij}\, dP_{ij} ,
+$$
+
+$$
+dQ = \frac{dS\, K}{\sqrt{d}} , \qquad dK = \frac{dS^\top Q}{\sqrt{d}} .
+$$
+
+Dòng $$dS$$ là ma trận Jacobi của softmax $$\partial P_{ij} / \partial S_{ik} = P_{ij} (\mathbb{1}[j = k] - P_{ik})$$ áp dụng cho từng hàng:
+
+$$
+dS_{ik} = \sum_j dP_{ij}\, P_{ij} (\mathbb{1}[j = k] - P_{ik}) = P_{ik}\, dP_{ik} - P_{ik} \sum_j P_{ij}\, dP_{ij} = P_{ik} (dP_{ik} - D_i) .
+$$
+
+Dòng nào cũng cần $$P$$, chính ma trận $$n \times n$$ mà lượt xuôi đã từ chối lưu. Câu trả lời của FlashAttention là **tính lại** nó, từng ô một, từ $$Q$$ và $$K$$, vốn đã nằm sẵn trong HBM. Ở lượt xuôi, nó đã lưu một con số cho mỗi hàng, log-sum-exp $$L_i = m_i + \log \ell_i$$, cho phép tính trực tiếp từng trọng số mà không cần max chạy:
+
+$$
+P_{ij} = e^{s_{ij} - L_i} .
+$$
+
+$$D_i$$ cũng có một dạng rẻ, tránh được các ma trận $$n \times n$$. Thế $$dP_{ij} = dO_i \cdot v_j$$ vào:
+
+$$
+D_i = \sum_j P_{ij}\, (dO_i \cdot v_j) = dO_i \cdot \sum_j P_{ij} v_j = dO_i \cdot o_i ,
+$$
+
+tức tích vô hướng của hai vector độ dài $$d$$, cả hai đều đã được lưu. Vì vậy lượt ngược, giống lượt xuôi, cũng duyệt qua từng ô, chỉ giữ các khối $$Q, K, V, dO$$ và các con số theo hàng trong SRAM.
+
+**Nhiều FLOP hơn, ít thời gian hơn.** Lượt xuôi làm 2 phép matmul kích thước $$n \times n \times d$$; lượt ngược tiêu chuẩn làm 4 phép ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); tính lại $$S$$ thêm phép thứ năm. Tổng FLOP attention tăng từ 6 lên 7 phép matmul như vậy, khoảng 17%. Nhưng bước này vốn bị giới hạn bởi bộ nhớ, nên đổi một ít FLOP lấy rất nhiều byte giúp nó nhanh hơn về tổng thể. Đây cũng là logic của activation checkpointing, chỉ là áp dụng bên trong một kernel. Và bộ nhớ activation mỗi lớp giảm từ $$O(n^2)$$ mỗi head xuống $$O(n)$$: với mô hình 7B ở 4096 token, 86 GB điểm attention đã lưu trở thành $$32 \cdot 4096 \cdot 4$$ byte $$\approx 0.5$$ MB log-sum-exp mỗi lớp.
+
+## Trong thực tế {#in-practice}
+- **Chính xác, và thay thế trực tiếp được.** Đầu ra bằng attention tiêu chuẩn, chỉ sai khác do làm tròn số thực, nên FlashAttention đã thay thế kernel tiêu chuẩn mà không cần sửa gì ở mô hình. `scaled_dot_product_attention` của PyTorch tự chuyển sang một kernel FlashAttention khi kích thước và kiểu dữ liệu cho phép.
+- **Huấn luyện nhanh hơn.** Bài báo báo cáo mức tăng tốc toàn trình, ví dụ khoảng 3 lần cho GPT-2 ở độ dài chuỗi 1K, và context khả thi dài hơn vì bộ nhớ chỉ tăng tuyến tính.
+- **Causal mask giúp bỏ bớt việc.** Với causal mask, các ô nằm hoàn toàn phía trên đường chéo đều là $$-\infty$$ và được bỏ qua, giảm khoảng một nửa số FLOP; chỉ các ô nằm trên đường chéo mới cần mask tường minh.
+- **FLOP vẫn tăng theo bình phương.** FlashAttention giải quyết vấn đề bộ nhớ, chứ không giải quyết phần tính toán $$O(n^2 d)$$. Ở context rất dài, các phép matmul attention chiếm phần lớn thời gian của một bước ([[FLOPs and Memory of a Transformer#Attention FLOPs|FLOP của attention]]), và cần những cách làm thay đổi chính kiểu attention.
+- **Các phiên bản sau** giữ nguyên thuật toán và cải thiện cách ánh xạ lên phần cứng: FlashAttention-2 sắp xếp lại các vòng lặp để song song tốt hơn giữa các thread block và warp, còn FlashAttention-3 khai thác các đơn vị bất đồng bộ và Tensor Core fp8 của các GPU cỡ H100.
+- **Giải mã thì khác.** Khi suy luận, một query mới attend tới một [[KV Cache]] dài. Không có ma trận $$n \times n$$ nào cần tránh; chi phí nằm ở việc đọc cache, và các kernel cho trường hợp này chia các key cho nhiều thread block rồi gộp các kết quả từng phần bằng đúng quy tắc nhân lại tỉ lệ của online softmax.
+
+## Tìm hiểu thêm {#learn-more}
+- [FlashAttention paper (Dao et al.)](https://arxiv.org/abs/2205.14135): phân tích có tính đến IO, thuật toán chia ô với online softmax (Algorithm 1), việc tính lại trong lượt ngược, và định lý về độ phức tạp IO.
+- [Horace He, Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html): vì sao băng thông bộ nhớ, chứ không phải FLOP, giới hạn phần lớn các phép toán, và vì sao gộp kernel (kernel fusion) lại có ích.
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về GPU và kernel, nơi bạn tự cài đặt một kernel kiểu FlashAttention.
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về toán của Transformer và về suy luận, cho thấy chi phí attention nằm ở đâu so với các phép matmul.

@@ -1,0 +1,245 @@
+---
+title: Policy gradient
+status: leaf
+updated: 2026-12-07
+order: 3
+tags: [reinforcement-learning, optimization]
+---
+> **Vì sao quan trọng?** Thay vì học các giá trị rồi hành động tham lam, các phương pháp policy gradient điều chỉnh trực tiếp một policy có tham số bằng [[Gradient Descent|gradient ascent]] trên return kỳ vọng. Chúng xử lý được không gian hành động liên tục hoặc cực lớn, và policy gradient kiểu PPO chính là cách các mô hình ngôn ngữ được fine-tune bằng phản hồi của con người (RLHF).
+
+**Cần biết trước:** [[Markov Decision Processes]] · [[Q-Learning]] · [[Partial Derivatives and Gradients]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[RLHF and DPO]] · [[Reasoning and Chain-of-Thought]]
+{: .nb-path}
+
+## Vì sao tối ưu trực tiếp policy {#why-optimize-the-policy-directly}
+[[Q-Learning]] học xem mỗi hành động tốt đến mức nào rồi hành động tham lam. Cách này ổn khi các hành động chỉ là một danh sách ngắn, nhưng gặp khó trong ba tình huống thường gặp. Nếu hành động là liên tục (mô-men xoắn ở từng khớp của một cánh tay robot), thì riêng việc "lấy max theo hành động" đã là một bài toán tối ưu ở mỗi bước. Nếu ta muốn một policy *ngẫu nhiên* (để đối thủ trong game không đoán được, hoặc để lấy mẫu các câu trả lời đa dạng từ một mô hình ngôn ngữ), thì policy tham lam không phải thứ ta cần. Và khi dùng hàm xấp xỉ, một thay đổi rất nhỏ trong các giá trị ước lượng cũng có thể làm argmax đổi chiều, nên hành vi nhảy lung tung ngay cả khi các giá trị gần như không đổi.
+
+Các phương pháp policy gradient bỏ qua đường vòng đó. Viết policy dưới dạng một hàm khả vi $$\pi_\theta(a \mid s)$$, chẳng hạn một mạng có đầu ra [[Softmax]] là một phân phối trên các hành động, hoặc một mạng cho ra trung bình và phương sai của một phân phối [[Gaussian]] trên các mô-men xoắn. Sau đó thực hiện [[Gradient Descent|gradient ascent]] trên return kỳ vọng. Những bước nhỏ trong $$\theta$$ cho ra những thay đổi nhỏ trong hành vi.
+
+## Hàm mục tiêu {#the-objective}
+Một **quỹ đạo (trajectory)** $$\tau = (s_0, a_0, r_1, s_1, a_1, r_2, \dots, s_T)$$ là một episode. Tổng phần thưởng của nó là $$R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_{t+1}$$. Hàm mục tiêu là tổng phần thưởng kỳ vọng khi hành động theo $$\pi_\theta$$:
+
+$$
+J(\theta) = \mathbb{E}_{\tau \sim p_\theta} \big[ R(\tau) \big] = \sum_\tau p_\theta(\tau)\, R(\tau) .
+$$
+
+Theo ký hiệu của bài [[Markov Decision Processes]], $$J(\theta)$$ chính là giá trị $$V^{\pi_\theta}(s_0)$$ của trạng thái xuất phát. Phân phối của quỹ đạo kết hợp policy với động lực học (dynamics) của môi trường:
+
+$$
+p_\theta(\tau) = p(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\, P(s_{t+1} \mid s_t, a_t) .
+$$
+
+Vấn đề là: $$\theta$$ nằm ngay bên trong phân phối mà ta đang lấy trung bình, còn $$P$$ thì không biết, nên ta không thể lấy đạo hàm trực tiếp của tổng. Ta cần một gradient có thể ước lượng chỉ từ các episode được lấy mẫu.
+
+## Mẹo đạo hàm log {#the-log-derivative-trick}
+Với mọi hàm dương, quy tắc chuỗi cho logarit cho ta $$\nabla_\theta \log p_\theta = \nabla_\theta p_\theta / p_\theta$$, tức là
+
+$$
+\nabla_\theta p_\theta(\tau) = p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau) .
+$$
+
+Dùng nó để đưa gradient vào bên trong kỳ vọng, mỗi dòng một bước:
+
+$$
+\nabla_\theta J(\theta) = \nabla_\theta \sum_\tau p_\theta(\tau)\, R(\tau)
+$$
+
+$$
+= \sum_\tau \nabla_\theta p_\theta(\tau)\, R(\tau) \qquad (R \text{ does not depend on } \theta)
+$$
+
+$$
+= \sum_\tau p_\theta(\tau)\, \nabla_\theta \log p_\theta(\tau)\, R(\tau)
+$$
+
+$$
+= \mathbb{E}_{\tau \sim p_\theta} \big[ \nabla_\theta \log p_\theta(\tau)\, R(\tau) \big] .
+$$
+
+Một kỳ vọng theo $$p_\theta$$ có thể ước lượng bằng cách lấy mẫu các episode với policy hiện tại. Phần còn lại là $$\nabla_\theta \log p_\theta(\tau)$$. Phép log biến tích thành tổng, và chỉ các số hạng của policy là phụ thuộc vào $$\theta$$:
+
+$$
+\nabla_\theta \log p_\theta(\tau) = \nabla_\theta \Big[ \log p(s_0) + \sum_t \log \pi_\theta(a_t \mid s_t) + \sum_t \log P(s_{t+1} \mid s_t, a_t) \Big] = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) .
+$$
+
+Động lực học chưa biết đã biến mất. Ta không bao giờ cần $$P$$, chỉ cần chạy được policy trong môi trường và lấy đạo hàm được log-xác suất của nó. Cũng để ý rằng phần thưởng không bao giờ bị lấy đạo hàm: nó có thể là một điểm số không khả vi, chẳng hạn "các unit test đã chạy qua".
+
+## REINFORCE và reward-to-go {#reinforce-and-reward-to-go}
+Ghép hai mảnh lại, ta có $$\nabla_\theta J = \mathbb{E}\big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau) \big]$$: mọi hành động trong episode đều được ghi công bằng tổng phần thưởng của cả episode. Có thể cải tiến một chút: hành động ở thời điểm $$t$$ không thể ảnh hưởng đến các phần thưởng đến trước nó. Những phần thưởng đó chỉ thêm nhiễu, và có thể chứng minh các số hạng tương ứng có kỳ vọng bằng 0 (bằng đúng lập luận dùng cho kết quả về baseline ở dưới). Bỏ chúng đi nghĩa là thay $$R(\tau)$$ bằng **reward-to-go** (phần thưởng còn lại từ bước đó) $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$:
+
+$$
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t \Big] .
+$$
+
+(Phiên bản có chiết khấu viết cẩn thận còn có thêm thừa số $$\gamma^t$$ trước mỗi số hạng, nhưng các cài đặt thực tế thường bỏ đi.) Đây là **định lý policy gradient (policy gradient theorem)** ở dạng lấy mẫu, và thuật toán đi kèm là **REINFORCE** (Williams, 1992):
+
+1. Chạy policy hiện tại để thu một batch các episode.
+2. Với mỗi bước, tính reward-to-go $$G_t$$.
+3. Cập nhật $$\theta \leftarrow \theta + \eta \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t$$, lấy trung bình trên các episode.
+4. Bỏ các episode này đi (chúng được lấy mẫu từ policy cũ) rồi lặp lại.
+
+Hãy đặt phép cập nhật này cạnh [[Maximum Likelihood Estimation|ước lượng hợp lý cực đại]]. Nếu có sẵn hành động của chuyên gia, behaviour cloning (học bắt chước) sẽ đi lên theo $$\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$, tức gradient của log-likelihood của các hành động chuyên gia. REINFORCE đi lên theo đúng đại lượng đó, nhưng cho các hành động *của chính agent*, **có trọng số theo việc mọi chuyện diễn ra tốt đến đâu sau đó**. Hành động theo sau là return cao sẽ trở nên dễ được chọn hơn; với trọng số âm, hành động trở nên khó được chọn hơn. Đó là học có giám sát trên nhãn do chính mô hình tự sinh ra, với trọng số loss phụ thuộc vào phần thưởng.
+
+## Tính tay: bandit ba tay {#a-three-armed-bandit-by-hand}
+Ví dụ nhỏ nhất có một trạng thái và ba hành động với phần thưởng cố định $$r = (1, 2, 4)$$, mỗi episode chỉ gồm một bước. Policy là một softmax trên các logit $$\theta \in \mathbb{R}^3$$, $$\pi_\theta(a) = e^{\theta_a} / \sum_b e^{\theta_b}$$, bắt đầu từ $$\theta = 0$$, tức là $$\pi = (1/3, 1/3, 1/3)$$.
+
+Trước hết là hàm score. Vì $$\log \pi_\theta(a) = \theta_a - \log \sum_b e^{\theta_b}$$, gradient của nó theo $$\theta$$ là
+
+$$
+\nabla_\theta \log \pi_\theta(a) = e_a - \pi_\theta ,
+$$
+
+trong đó $$e_a$$ là vector one-hot của hành động được chọn: tăng logit được chọn, giảm mọi logit theo tỉ lệ xác suất của chúng (đúng là gradient "dự đoán trừ giá trị thật" của [[Softmax|hồi quy softmax]], chỉ đổi dấu để đi lên).
+
+**Cập nhật từ một mẫu** với bước $$\eta = 0.5$$ và $$\theta = 0$$. Nếu agent lấy mẫu được $$a_3$$ (phần thưởng 4), bước cập nhật là $$0.5 \cdot 4 \cdot (e_3 - \pi) = (-0.67, -0.67, +1.33)$$. Tốt. Nhưng nếu nó lấy mẫu được $$a_1$$ (phần thưởng 1), bước cập nhật là $$0.5 \cdot 1 \cdot (e_1 - \pi) = (+0.33, -0.17, -0.17)$$: hành động *tệ nhất* lại trở nên dễ được chọn hơn, chỉ vì phần thưởng của nó dương. Mọi thứ chỉ ổn khi xét trung bình, vì hành động tốt nhất nhận được những cú đẩy lớn nhất.
+
+**Bước cập nhật kỳ vọng.** Lấy trung bình trên ba mẫu có thể có,
+
+$$
+\nabla_\theta J = \sum_a \pi(a)\, r_a\, (e_a - \pi) = \pi \odot (r - \bar r), \qquad \bar r = \sum_a \pi(a)\, r_a ,
+$$
+
+trong đó $$\odot$$ là phép nhân từng phần tử. Lúc đầu $$\bar r = 7/3 = 2.33$$ và gradient là $$\tfrac13 (1 - 2.33,\ 2 - 2.33,\ 4 - 2.33) = (-0.44, -0.11, +0.56)$$. Một hành động được tăng xác suất đúng khi phần thưởng của nó cao hơn mức trung bình hiện tại. Hình 1 đi theo đúng gradient chính xác này trong 30 bước.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 560 270" width="560" role="img" aria-label="Đồ thị đường của xác suất ba hành động qua 30 bước cập nhật policy gradient; hành động có phần thưởng 4 tăng từ 0.33 lên 0.98">
+<line class="grid" x1="60" y1="220" x2="470" y2="220"/>
+<text class="ts" text-anchor="end" x="52" y="224">0.00</text>
+<line class="grid" x1="60" y1="172.5" x2="470" y2="172.5"/>
+<text class="ts" text-anchor="end" x="52" y="176.5">0.25</text>
+<line class="grid" x1="60" y1="125" x2="470" y2="125"/>
+<text class="ts" text-anchor="end" x="52" y="129">0.50</text>
+<line class="grid" x1="60" y1="77.5" x2="470" y2="77.5"/>
+<text class="ts" text-anchor="end" x="52" y="81.5">0.75</text>
+<line class="grid" x1="60" y1="30" x2="470" y2="30"/>
+<text class="ts" text-anchor="end" x="52" y="34">1.00</text>
+<line class="ax" x1="60" y1="220" x2="470" y2="220"/>
+<line class="ax" x1="60" y1="220" x2="60" y2="30"/>
+<text class="ts tc" x="60" y="236">0</text>
+<text class="ts tc" x="128.3" y="236">5</text>
+<text class="ts tc" x="196.7" y="236">10</text>
+<text class="ts tc" x="265" y="236">15</text>
+<text class="ts tc" x="333.3" y="236">20</text>
+<text class="ts tc" x="401.7" y="236">25</text>
+<text class="ts tc" x="470" y="236">30</text>
+<text class="ts tc" x="265" y="254">bước cập nhật policy gradient</text>
+<text class="ts" x="14" y="125">π(a)</text>
+<path class="c2 thick" d="M60,156.7 L73.7,170.4 L87.3,182.5 L101,192.4 L114.7,199.7 L128.3,204.6 L142,208 L155.7,210.2 L169.3,211.8 L183,213 L196.7,213.9 L210.3,214.6 L224,215.2 L237.7,215.7 L251.3,216 L265,216.4 L278.7,216.6 L292.3,216.9 L306,217.1 L319.7,217.3 L333.3,217.4 L347,217.6 L360.7,217.7 L374.3,217.8 L388,217.9 L401.7,218 L415.3,218.1 L429,218.2 L442.7,218.3 L456.3,218.3 L470,218.4"/>
+<circle class="f2" cx="60" cy="156.7" r="3"/>
+<circle class="f2" cx="87.3" cy="182.5" r="3"/>
+<circle class="f2" cx="128.3" cy="204.6" r="3"/>
+<path class="cm thick" d="M60,156.7 L73.7,161.4 L87.3,170.3 L101,180.8 L114.7,190 L128.3,196.9 L142,201.7 L155.7,205.1 L169.3,207.5 L183,209.3 L196.7,210.7 L210.3,211.8 L224,212.6 L237.7,213.3 L251.3,213.9 L265,214.4 L278.7,214.8 L292.3,215.2 L306,215.5 L319.7,215.8 L333.3,216.1 L347,216.3 L360.7,216.5 L374.3,216.7 L388,216.8 L401.7,217 L415.3,217.1 L429,217.2 L442.7,217.3 L456.3,217.4 L470,217.5"/>
+<circle class="fm" cx="60" cy="156.7" r="3"/>
+<circle class="fm" cx="87.3" cy="170.3" r="3"/>
+<circle class="fm" cx="128.3" cy="196.9" r="3"/>
+<path class="c1 thick" d="M60,156.7 L73.7,138.2 L87.3,117.2 L101,96.8 L114.7,80.3 L128.3,68.5 L142,60.3 L155.7,54.7 L169.3,50.7 L183,47.7 L196.7,45.4 L210.3,43.6 L224,42.2 L237.7,41 L251.3,40 L265,39.2 L278.7,38.5 L292.3,37.9 L306,37.4 L319.7,36.9 L333.3,36.5 L347,36.1 L360.7,35.8 L374.3,35.5 L388,35.3 L401.7,35 L415.3,34.8 L429,34.6 L442.7,34.4 L456.3,34.2 L470,34.1"/>
+<circle class="f1" cx="60" cy="156.7" r="3"/>
+<circle class="f1" cx="87.3" cy="117.2" r="3"/>
+<circle class="f1" cx="128.3" cy="68.5" r="3"/>
+<line class="c1 thick" x1="330" y1="86" x2="352" y2="86"/>
+<text class="ts" x="358" y="90">a₃ (r = 4)</text>
+<line class="cm thick" x1="330" y1="104" x2="352" y2="104"/>
+<text class="ts" x="358" y="108">a₂ (r = 2)</text>
+<line class="c2 thick" x1="330" y1="122" x2="352" y2="122"/>
+<text class="ts" x="358" y="126">a₁ (r = 1)</text>
+<text class="ts" x="142" y="158">return kỳ vọng 2.33 → 3.51 (k = 5) → 3.95 (k = 30)</text>
+</svg>
+<figcaption>Hình 1. Một policy softmax trên ba hành động có phần thưởng 1, 2 và 4, bắt đầu với xác suất bằng nhau và đi theo policy gradient chính xác với bước 0.5. Xác suất dồn dần về hành động tốt nhất. Hành động ở giữa mất xác suất ngay từ bước đầu dù phần thưởng của nó dương, vì nó thấp hơn return trung bình hiện tại là 2.33. Mỗi bước cập nhật là một bước nhỏ trong không gian logit, nên các đường cong trơn.</figcaption>
+</figure>
+
+## Baseline: cùng trung bình, ít phương sai hơn {#baselines-same-mean-less-variance}
+Ví dụ bandit cho thấy điểm yếu cốt lõi của REINFORCE: gradient tính từ một mẫu có hướng rất nhiễu, và nhiễu tăng theo độ lớn của phần thưởng. Cách khắc phục: trừ đi một **baseline** (mức tham chiếu) $$b(s)$$ có thể phụ thuộc vào trạng thái nhưng không phụ thuộc vào hành động,
+
+$$
+\nabla_\theta J = \mathbb{E}\Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, \big( G_t - b(s_t) \big) \Big] .
+$$
+
+Việc này không làm thay đổi gradient kỳ vọng, vì số hạng thêm vào có trung bình bằng 0 ở mọi trạng thái:
+
+$$
+\mathbb{E}_{a \sim \pi_\theta}\big[ \nabla_\theta \log \pi_\theta(a \mid s)\, b(s) \big] = b(s) \sum_a \pi_\theta(a \mid s)\, \frac{\nabla_\theta \pi_\theta(a \mid s)}{\pi_\theta(a \mid s)} = b(s)\, \nabla_\theta \sum_a \pi_\theta(a \mid s) = b(s)\, \nabla_\theta 1 = 0 .
+$$
+
+Nhưng nó có thể thay đổi phương sai rất nhiều. Trong bài toán bandit tại $$\pi = (1/3, 1/3, 1/3)$$, ước lượng từ một mẫu $$(r_a - b)(e_a - \pi)$$ có tổng phương sai (cộng trên ba tọa độ) là 4.15 khi $$b = 0$$ và 0.52 khi $$b = \bar r = 2.33$$: nhiễu giảm tám lần mà không tốn gì. Với một baseline tồi như $$b = 10$$, phương sai tăng lên 39.7. Giờ đây, lấy mẫu được $$a_1$$ cho trọng số $$1 - 2.33 < 0$$ và đẩy $$a_1$$ xuống, đúng như mong muốn.
+
+Một lựa chọn tốt là return kỳ vọng từ trạng thái đó, $$b(s) \approx V^\pi(s)$$, giúp trọng số có một ý nghĩa rõ ràng, như phần tiếp theo sẽ cho thấy. Với mô hình ngôn ngữ, một baseline rẻ hay dùng là phần thưởng trung bình của nhiều câu trả lời được lấy mẫu cho cùng một prompt.
+
+Hình 2 thay gradient chính xác của Hình 1 bằng ước lượng một mẫu của REINFORCE và chạy nhiều lần với ba baseline khác nhau.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/policy-gradients-reinforce-baselines.png" alt="Ba panel. a: phần thưởng kỳ vọng qua 60 bước cập nhật REINFORCE có lấy mẫu trên bandit ba tay; với baseline giá trị, đường trung bình bám theo đường gradient chính xác lên khoảng 3.97, không có baseline thì trung bình chỉ đạt 3.72 và 10 phần trăm lần chạy tệ nhất dừng ở 2.0, với baseline 10 thì trung bình là 2.75 và 10 phần trăm tệ nhất nằm ở 1.0. b: phương sai của gradient một mẫu theo baseline trên thang log, một thung lũng có cực tiểu 0.52 tại phần thưởng trung bình 2.33, 4.15 tại baseline 0 và 39.7 tại baseline 10. c: phần trăm lần chạy bị kẹt dưới phần thưởng kỳ vọng 3 sau 100 bước cập nhật theo bước từ 0.1 đến 4; không có baseline tăng từ dưới 1 lên 63 phần trăm, baseline 10 từ 23 lên 64 phần trăm, baseline giá trị luôn ở 0." loading="lazy">
+<figcaption>Hình 2. REINFORCE có lấy mẫu trên bandit ba tay ở trên (phần thưởng 1, 2, 4; policy softmax từ θ = 0; mỗi bước cập nhật lấy mẫu một hành động; mô phỏng). (a) Phần thưởng kỳ vọng J(θ) qua 60 bước cập nhật với bước 0.5, lấy trung bình trên 500 lần chạy; các đường chấm chấm là 10% lần chạy tệ nhất. Với baseline b = r̄, các bước cập nhật nhiễu vẫn bám theo gradient chính xác của Hình 1 (trung bình 3.97 sau 60 bước). Không có baseline, trung bình chỉ đạt 3.72, vì một số lần chạy bị khóa vào hành động ở giữa (J = 2); với b = 10, trung bình là 2.75 và nhiều lần chạy bị khóa vào hành động tệ nhất. (b) Phương sai của gradient một mẫu tại policy đều, tính chính xác cho từng baseline: 4.15 tại b = 0, 0.52 tại b = r̄ = 2.33 (cực tiểu ở đây) và 39.7 tại b = 10, chính là các giá trị nêu trong bài. (c) Tỉ lệ lần chạy vẫn bị kẹt dưới J = 3 sau 100 bước cập nhật, trên 300 lần chạy mỗi điểm. Không có baseline, tỉ lệ này tăng từ 0.7% tại η = 0.1 lên 63% tại η = 4; với b = 10, nó là 23% ngay cả tại η = 0.1. Với b = r̄, không lần chạy nào bị kẹt: một hành động chỉ được đẩy lên khi nó tốt hơn trung bình, nên một mẫu xui xẻo không thể nâng hành động tệ nhất lên. Sự sụp đổ ở hai trường hợp kia chính là kiểu thất bại được bàn trong phần "Vì sao bước lớn làm hỏng policy" bên dưới.
+<span class="nb-credit">Hình vẽ riêng cho sổ tay này (mô phỏng).</span></figcaption>
+</figure>
+
+## Advantage và actor–critic {#advantage-and-actorcritic}
+Với $$b(s) = V^\pi(s)$$, trọng số $$G_t - V^\pi(s_t)$$ là một ước lượng không chệch của **advantage** (lợi thế)
+
+$$
+A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s) ,
+$$
+
+tức hành động $$a$$ tốt hơn hành vi trung bình của policy ở $$s$$ bao nhiêu. Advantage dương: làm $$a$$ dễ được chọn hơn; âm: khó được chọn hơn. Đây là cách phát biểu gọn gàng nhất về những gì một policy gradient làm.
+
+Ta không biết $$V^\pi$$, nên ta học nó: một mạng thứ hai, gọi là **critic** $$V_\phi(s)$$, được huấn luyện bằng hồi quy trên các return hoặc bằng [[Q-Learning|TD target]], trong khi policy, gọi là **actor**, được cập nhật bằng các ước lượng advantage của critic. Ước lượng đơn giản nhất dùng TD error
+
+$$
+\hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
+$$
+
+chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng có trọng số giảm theo hàm mũ của các TD error, điều khiển bởi tham số $$\lambda \in [0, 1]$$. Nút vặn bias–variance này cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
+
+## Vì sao bước lớn làm hỏng policy {#why-big-steps-break-the-policy}
+Học có giám sát chịu được một bước tồi thỉnh thoảng xảy ra: dữ liệu vẫn vậy, và gradient tiếp theo sẽ sửa lại. Trong RL, policy *tự sinh ra* dữ liệu của chính nó. Lấy bài toán bandit, một mẫu duy nhất là $$a_1$$ (phần thưởng 1, không có baseline) và một bước lớn $$\eta = 10$$. Các logit trở thành $$(6.67, -3.33, -3.33)$$ và $$\pi(a_1) = 0.9999$$. Từ đó trở đi agent gần như không bao giờ thử $$a_3$$, nên gần như không bao giờ có được bằng chứng để đảo ngược bước đó. Chỉ một bước xui xẻo đã làm policy sụp đổ.
+
+Vấn đề sâu xa hơn là khoảng cách trong không gian tham số không phải thước đo tốt cho mức thay đổi của hành vi. Các phương pháp **trust region** (vùng tin cậy) giới hạn mức thay đổi của chính *phân phối*, đo bằng [[KL Divergence]] giữa policy cũ và mới. TRPO làm việc này bằng một ràng buộc KL cứng và bộ máy bậc hai; PPO đạt được phần lớn lợi ích đó chỉ với một mẹo bậc một.
+
+### Hàm mục tiêu clip của PPO {#ppos-clipped-objective}
+Thu một batch bằng policy cũ $$\pi_{\text{old}}$$ và ước lượng các advantage $$\hat A_t$$. Để dùng lại batch đó cho nhiều bước gradient, viết hàm mục tiêu theo tỉ số xác suất
+
+$$
+\rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)} .
+$$
+
+Hàm thay thế (surrogate) $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ là importance sampling: nó ước lượng policy mới sẽ làm tốt đến đâu bằng các hành động mà policy cũ đã chọn. Tại $$\theta = \theta_{\text{old}}$$, gradient của nó đúng bằng policy gradient, vì $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ và tại đó $$\rho_t = 1$$. Đi xa hơn, không có gì ngăn tỉ số này bùng nổ. **PPO** (Schulman và cộng sự, 2017) cắt (clip) nó lại:
+
+$$
+L^{\text{CLIP}}(\theta) = \mathbb{E}_t \Big[ \min\big( \rho_t(\theta)\, \hat A_t,\ \operatorname{clip}(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_t \big) \Big] ,
+$$
+
+với $$\epsilon$$ thường bằng 0.2. Hãy đọc từng trường hợp, với $$\epsilon = 0.2$$:
+
+- $$\hat A = +2$$, tỉ số $$\rho = 1.3$$: $$\min(2.6,\ 1.2 \cdot 2) = 2.4$$. Nhánh bị clip thắng và không phụ thuộc vào $$\theta$$, nên gradient bằng 0: hành động này đã dễ được chọn hơn trước 30%, như vậy là đủ cho batch này.
+- $$\hat A = -1$$, tỉ số $$\rho = 0.7$$: $$\min(-0.7,\ 0.8 \cdot (-1)) = -0.8$$, lại bị clip: hành động tồi đã bị đẩy xuống đủ rồi.
+- $$\hat A = -1$$, tỉ số $$\rho = 1.3$$: $$\min(-1.3,\ -1.2) = -1.3$$, *không* bị clip: bước cập nhật đã làm một hành động tồi dễ được chọn hơn, và gradient đầy đủ sẽ kéo nó về lại.
+
+Phép min biến hàm mục tiêu thành một cận bi quan: phần cải thiện bị giới hạn, còn phần tệ đi thì không. Một cách thay thế (hoặc bổ sung) là trừ một hình phạt KL $$\beta\, \mathrm{KL}(\pi_{\text{old}} \,\Vert\, \pi_\theta)$$ khỏi hàm thay thế. Các phương pháp kiểu PPO cũng cộng thêm loss hồi quy của critic, và thường thêm một phần thưởng entropy để ngăn policy sụp đổ quá sớm.
+
+## Policy gradient cho mô hình ngôn ngữ {#policy-gradients-for-language-models}
+Một mô hình ngôn ngữ vốn đã là một policy: trạng thái là prompt cộng với các token đã viết, hành động là token tiếp theo, và $$\pi_\theta(a \mid s)$$ là [[Softmax|softmax]] cho token tiếp theo của mô hình. Xác suất của cả một câu trả lời $$y$$ cho prompt $$x$$ là tích theo từng token, nên
+
+$$
+\nabla_\theta \log \pi_\theta(y \mid x) = \sum_t \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) .
+$$
+
+Vì vậy, REINFORCE trên cả một câu trả lời chính là gradient [[Language Models|dự đoán token tiếp theo]] thông thường trên mẫu do mô hình tự sinh, được nhân với phần thưởng (đã trừ baseline) của câu trả lời đó.
+
+Trong [[RLHF and DPO|RLHF]], phần thưởng đến từ một reward model được huấn luyện trên sở thích của con người, và chỉ xuất hiện ở cuối câu trả lời. PPO là bộ tối ưu kinh điển: một value head đóng vai critic, và một hình phạt theo từng token $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ giữ policy ở gần điểm xuất phát đã huấn luyện có giám sát $$\pi_{\text{ref}}$$, nhờ đó hạn chế reward hacking (lách luật để ăn điểm thưởng). Đó chính là sợi dây KL ở phần trust region, nhưng giờ được neo vào một mốc tham chiếu cố định thay vì vào bước lặp trước đó.
+
+**GRPO** (group relative policy optimization, được giới thiệu cùng DeepSeekMath) bỏ hẳn critic. Với mỗi prompt, nó lấy mẫu một nhóm $$G$$ câu trả lời, chấm điểm chúng, rồi dùng phần thưởng đã chuẩn hóa trong nhóm làm advantage cho mọi token,
+
+$$
+\hat A_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, \dots, r_G)} ,
+$$
+
+chính là baseline trung bình theo nhóm ở trên, cộng thêm một phép chia tỉ lệ. Kết hợp với tỉ số bị clip kiểu PPO và một số hạng KL, đây là phương pháp chủ lực để huấn luyện [[Reasoning and Chain-of-Thought|mô hình suy luận]] với phần thưởng kiểm chứng được: phần thưởng bằng 1 nếu đáp án cuối cùng đúng hoặc các test chạy qua, và bằng 0 trong trường hợp còn lại.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/policy-gradients-grpo.png" alt="Hai sơ đồ pipeline ngăn cách bởi một đường nét đứt. Trên, PPO: một câu hỏi q đi vào Policy Model, cho ra đầu ra o, đầu ra này đi vào Reference Model, Reward Model và Value Model; KL so với mô hình tham chiếu và phần thưởng gộp lại thành r, value model cho ra v, và GAE biến r và v thành advantage A quay lại policy. Dưới, GRPO: Policy Model sinh ra một nhóm đầu ra o1 đến oG, đi vào Reference Model và Reward Model, cho các phần thưởng r1 đến rG; một khối Group Computation biến chúng thành các advantage A1 đến AG quay lại policy, với một mũi tên KL từ mô hình tham chiếu. Chú thích: ô vàng là mô hình được huấn luyện, ô xanh là mô hình bị đóng băng." loading="lazy">
+<figcaption>Hình 3. PPO so với GRPO cho mô hình ngôn ngữ. PPO (trên) huấn luyện một value model song song với policy và tính advantage A của từng token bằng GAE từ giá trị v và phần thưởng r (điểm của reward model trừ đi hình phạt KL so với mô hình tham chiếu bị đóng băng). GRPO (dưới) không có value model: nó lấy mẫu một nhóm G đầu ra o₁ … o_G cho cùng một câu hỏi q, chấm điểm chúng, rồi biến các phần thưởng thành advantage A₁ … A_G bằng cách chuẩn hóa trong nhóm, đúng công thức ở trên; KL so với mô hình tham chiếu được cộng thẳng vào loss. Vàng: được huấn luyện; xanh: đóng băng.
+<span class="nb-credit">Nguồn: Shao et al. (2024), <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>, Fig. 4.</span></figcaption>
+</figure>
+
+## Tìm hiểu thêm {#learn-more}
+- [Sutton & Barto](http://incompleteideas.net/book/the-book-2nd.html): chương 13 (Policy Gradient Methods): REINFORCE, baseline, actor–critic.
+- [CS234 Reinforcement Learning](https://web.stanford.edu/class/cs234/): các bài giảng về policy gradient (REINFORCE, baseline, PPO).
+- [Lilian Weng, "Policy Gradient Algorithms"](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/): chứng minh định lý và tổng quan từ REINFORCE đến PPO và SAC.

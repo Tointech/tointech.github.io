@@ -1,0 +1,144 @@
+---
+title: Học máy là gì
+status: leaf
+updated: 2026-12-06
+order: 1
+tags: [foundations]
+aliases: [Supervised Learning]
+---
+> **Vì sao quan trọng?** Có những hàm quá rối để viết tay: "email này có phải spam không?", "căn nhà này đáng giá bao nhiêu?", "từ tiếp theo là gì?". Học máy viết những hàm đó thay ta, bằng cách khớp một hàm linh hoạt với các ví dụ. Mọi bài sau trong phần này đều là một lựa chọn về *mô hình*, *loss* hay *optimizer* bên trong vòng lặp được mô tả ở đây.
+
+**Cần biết trước:** [[Vectors]] · [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]]<br>**Đọc tiếp:** [[Loss Functions]] · [[Overfitting and Generalization]] · [[Linear Regression]] · [[Gradient Descent]]
+{: .nb-path}
+
+## Dữ liệu, mô hình và quy tắc học {#data-a-model-and-a-learning-rule}
+
+Hãy hình dung một sinh viên ôn thi với một chồng đề cũ đã có lời giải. Bạn ấy không học thuộc đáp án, mà điều chỉnh cách suy nghĩ của mình cho đến khi tự giải ra đúng các đáp án đó, rồi hy vọng cách nghĩ ấy cũng đúng với những bài *mới*. Học máy cũng vậy, gồm ba thành phần:
+
+1. **Dữ liệu**: các ví dụ, thường là cặp (đầu vào, đáp án).
+2. **Mô hình**: một họ hàm có những "núm vặn" điều chỉnh được (các tham số).
+3. **Quy tắc học**: cách vặn các núm để câu trả lời của mô hình khớp với dữ liệu, và mức độ khớp được đo bằng một **loss**.
+
+Mục tiêu thật sự nằm ở vế cuối của phép so sánh: làm tốt trên những bài *chưa từng gặp*. Khả năng đó gọi là **tổng quát hóa (generalization)**.
+
+## Học là cực tiểu hóa rủi ro {#learning-as-risk-minimisation}
+
+**Học có giám sát (supervised learning).** Ta có một tập huấn luyện gồm $$n$$ cặp có nhãn
+
+$$
+\mathcal{D} = \{(x_1, y_1), \dots, (x_n, y_n)\}, \qquad x_i \in \mathbb{R}^d,
+$$
+
+được lấy từ một phân phối chưa biết $$p(x, y)$$. Mỗi $$x_i$$ là một [[Vectors|vector]] đặc trưng (feature); $$y_i$$ là một số (bài toán **hồi quy**, regression) hoặc một lớp (bài toán **phân loại**, classification). Mô hình $$h_\theta$$ với tham số $$\theta$$ đưa ra dự đoán $$\hat{y} = h_\theta(x)$$, và một [[Loss Functions|hàm mất mát]] $$\ell(\hat{y}, y) \ge 0$$ cho biết dự đoán đó tệ đến mức nào.
+
+Điều ta *muốn* cực tiểu hóa là **rủi ro (risk)**, tức loss kỳ vọng trên dữ liệu mới:
+
+$$
+R(\theta) = \mathbb{E}_{(x, y) \sim p}\big[\ell(h_\theta(x), y)\big].
+$$
+
+Ta không tính được đại lượng này (vì không biết $$p$$), nên ta cực tiểu hóa trung bình của nó trên mẫu, gọi là **rủi ro thực nghiệm (empirical risk)**:
+
+$$
+\hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
+$$
+
+Cách làm này gọi là **cực tiểu hóa rủi ro thực nghiệm (empirical risk minimisation, ERM)**. Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn ngầm giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 225" width="600" role="img" aria-label="Pipeline học có giám sát: dữ liệu, mô hình, loss, vòng cập nhật, rồi suy luận">
+<rect class="fm" x="20" y="40" width="120" height="56" rx="8"/>
+<text class="tb tc" x="80" y="63">Dữ liệu</text>
+<text class="ts tc" x="80" y="83">(xᵢ, yᵢ)</text>
+<rect class="fm" x="160" y="40" width="120" height="56" rx="8"/>
+<text class="tb tc" x="220" y="63">Mô hình h_θ</text>
+<text class="ts tc" x="220" y="83">ŷ = h_θ(x)</text>
+<rect class="fm" x="300" y="40" width="120" height="56" rx="8"/>
+<text class="tb tc" x="360" y="63">Loss</text>
+<text class="ts tc" x="360" y="83">L(ŷ, y)</text>
+<rect class="fm" x="440" y="40" width="120" height="56" rx="8"/>
+<text class="tb tc" x="500" y="63">Cập nhật θ</text>
+<text class="ts tc" x="500" y="83">θ ← θ − η∇L</text>
+<line class="ax" x1="140" y1="68" x2="160" y2="68"/>
+<path class="ax" d="M152,72 L160,68 L152,64"/>
+<line class="ax" x1="280" y1="68" x2="300" y2="68"/>
+<path class="ax" d="M292,72 L300,68 L292,64"/>
+<line class="ax" x1="420" y1="68" x2="440" y2="68"/>
+<path class="ax" d="M432,72 L440,68 L432,64"/>
+<path class="c1 dash" d="M500,96 L500,130 L220,130 L220,104"/>
+<polygon class="f1" points="220,97 216,106 224,106"/>
+<text class="ts tc" x="360" y="146">lặp đến khi loss thôi giảm (huấn luyện)</text>
+<rect class="fm" x="160" y="170" width="120" height="40" rx="8"/>
+<text class="tb tc" x="220" y="195">h_θ đã học</text>
+<line class="c2" x1="70" y1="190" x2="152" y2="190"/>
+<polygon class="f2" points="160,190 152,194 152,186"/>
+<text class="t" x="20" y="194">x mới</text>
+<line class="c2" x1="280" y1="190" x2="362" y2="190"/>
+<polygon class="f2" points="370,190 362,194 362,186"/>
+<text class="t" x="378" y="194">dự đoán ŷ</text>
+<text class="ts tc" x="560" y="194">(suy luận)</text>
+<text class="ts tc" x="300" y="22">Học có giám sát: khớp θ trên cặp có nhãn, rồi dự đoán đầu vào mới</text>
+</svg>
+<figcaption>Hình 1. Vòng lặp của học có giám sát. Khi huấn luyện, ta lặp lại mô hình → loss → cập nhật trên các cặp có nhãn (vòng nét đứt màu xanh); sau đó mô hình được giữ cố định và biến một đầu vào mới thành một dự đoán (màu cam).</figcaption>
+</figure>
+
+Khuôn mẫu này áp dụng cho nhiều thứ hơn hẳn các bảng số: một [[Language Models|mô hình ngôn ngữ]] chính là học có giám sát trên văn bản, với $$x$$ = phần ngữ cảnh đã có và $$y$$ = token tiếp theo.
+
+## Vì sao trung bình mẫu là một đại diện tốt {#why-the-average-is-a-good-stand-in}
+
+Hãy cố định một tham số $$\theta$$ *trước khi* nhìn vào dữ liệu. Khi đó $$n$$ giá trị loss $$\ell(h_\theta(x_i), y_i)$$ là các lần rút độc lập của cùng một biến ngẫu nhiên có trung bình $$R(\theta)$$. Vì vậy trung bình của chúng thỏa mãn ([[Expectation and Variance]])
+
+$$
+\mathbb{E}\big[\hat{R}(\theta)\big] = R(\theta), \qquad \operatorname{Var}\big[\hat{R}(\theta)\big] = \frac{\operatorname{Var}[\ell]}{n}.
+$$
+
+Rủi ro thực nghiệm là một ước lượng không chệch của rủi ro, và sai số của nó giảm theo $$1/\sqrt{n}$$: với $$n = 10{,}000$$ ví dụ, độ lệch chuẩn của nó chỉ bằng 1% độ phân tán của chính loss. Đây là luật số lớn, và đó là toàn bộ lý do để tin vào ERM.
+
+Nhưng có một điểm cần lưu ý. Quá trình huấn luyện không dùng một $$\theta$$ cố định: nó *tìm kiếm* tham số cho $$\hat{R}$$ nhỏ nhất trên chính các ví dụ này, nên nó cũng tận dụng luôn cả nhiễu của chúng. Do đó sai số huấn luyện của mô hình đã học luôn lạc quan quá mức, và lạc quan đến đâu thì tùy vào độ linh hoạt của mô hình. Đó là chủ đề của bài [[Overfitting and Generalization]].
+
+Hình 2 minh họa cả hai nửa của lập luận này trên dữ liệu thật. Ta coi 342 con chim cánh cụt Palmer là toàn bộ quần thể $$p(x, y)$$, rút các mẫu huấn luyện từ đó (có hoàn lại), rồi khớp một đường thẳng dự đoán cân nặng từ chiều dài vây.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/what-is-machine-learning-erm.png" alt="Ba panel. a: rủi ro thực nghiệm của một đường thẳng cố định trên các mẫu cỡ từ 5 đến 1000; trung bình của nó luôn nằm đúng ở rủi ro thật 0.155 kg bình phương với mọi cỡ mẫu, còn dải giữa phân vị 10 và 90 thì hẹp dần. b: với các đường thẳng khớp bằng bình phương tối thiểu trên từng mẫu, sai số huấn luyện trung bình tăng dần lên 0.155 từ phía dưới, còn rủi ro thật trung bình giảm dần xuống 0.155 từ phía trên khi mẫu lớn lên. c: hệ số chặn và độ dốc của 300 đường thẳng, mỗi đường khớp trên 10 con chim cánh cụt, nằm rải rác quanh đường tốt nhất, và của 300 đường thẳng khớp trên 100 con mỗi đường, tụ sát quanh nó, vẽ chồng lên các đường đồng mức hình tròn của rủi ro thật." loading="lazy">
+<figcaption>Hình 2. Rủi ro thực nghiệm so với rủi ro, coi toàn bộ 342 con chim cánh cụt Palmer là quần thể và dùng loss bình phương khi dự đoán cân nặng (kg) từ chiều dài vây. (a) Một đường thẳng cố định, là đường tốt nhất cho quần thể, được chấm điểm trên 3,000 mẫu ngẫu nhiên cho mỗi cỡ mẫu n. Trung bình của R̂(θ) bằng đúng rủi ro R(θ) = 0.155 kg² ở mọi n, kể cả n = 5: không chệch. Độ phân tán của nó giảm theo 1/√n: 80% mẫu ở giữa nằm trong khoảng 0.075 đến 0.246 khi n = 10, và 0.146 đến 0.164 khi n = 1,000. (b) Một đường thẳng huấn luyện bằng bình phương tối thiểu trên từng mẫu. Sai số huấn luyện của nó lạc quan quá mức (trung bình 0.124 khi n = 10) và rủi ro thật của nó tệ hơn của đường tốt nhất (0.195 khi n = 10). Cả hai chỉ tiến về 0.155 khi n tăng. (c) Các đường đã huấn luyện rơi vào đâu: 300 lần khớp trên 10 con nằm rải rác quanh đường tốt nhất trong họ, 300 lần khớp trên 100 con tụ lại gần nó. Khoảng cách tới dấu chữ thập chính là sai số ước lượng trong phép phân tách ở phần dưới.
+<span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Tính tay một đường giá nhà {#fitting-a-price-line-by-hand}
+
+Dự đoán giá $$y$$ của một căn hộ (đơn vị 100 nghìn €) từ diện tích $$x$$ (đơn vị 100 m²) bằng một đường thẳng $$h_\theta(x) = \theta_0 + \theta_1 x$$ với loss bình phương. Dữ liệu huấn luyện: $$(1, 2), (2, 4), (3, 5)$$.
+
+Thử $$\theta = (0, 2)$$: dự đoán là $$2, 4, 6$$, sai số là $$0, 0, 1$$, nên
+
+$$
+\hat{R} = \tfrac{1}{3}(0^2 + 0^2 + 1^2) = 0.333.
+$$
+
+Thử $$\theta = (0.5, 1.5)$$: dự đoán là $$2, 3.5, 5$$, sai số là $$0, -0.5, 0$$, nên $$\hat{R} = \tfrac{1}{3}(0.25) = 0.083$$. Tốt hơn.
+
+Đường thẳng tốt nhất (giải chính xác trong bài [[Linear Regression]]) là $$\theta = (0.667, 1.5)$$ với $$\hat{R} = 0.056$$. Việc học chỉ là quá trình tìm kiếm này, được làm tự động, trong hàng triệu chiều. Còn $$\theta$$ có dự đoán tốt căn hộ thứ tư hay không, đó là câu hỏi về tổng quát hóa.
+
+## Ba nguồn sai số {#three-sources-of-error}
+
+Gọi $$R^\ast$$ là rủi ro thấp nhất mà bất kỳ hàm nào có thể đạt được (nhiễu đặt ra một mức sàn). Mô hình mà ta thực sự đưa vào sử dụng, $$\tilde\theta$$, không đạt được mức đó vì ba lý do riêng biệt. Ký hiệu $$\theta_{\mathcal{H}}$$ là tham số tốt nhất trong họ mô hình của ta (rủi ro thật thấp nhất) và $$\hat\theta$$ là điểm cực tiểu chính xác của rủi ro thực nghiệm. Cộng vào rồi trừ đi các số hạng, ta được một đẳng thức chính xác:
+
+$$
+R(\tilde\theta) - R^\ast = \underbrace{R(\theta_{\mathcal{H}}) - R^\ast}_{\text{approximation}} + \underbrace{R(\hat\theta) - R(\theta_{\mathcal{H}})}_{\text{estimation}} + \underbrace{R(\tilde\theta) - R(\hat\theta)}_{\text{optimization}}.
+$$
+
+- **Sai số xấp xỉ (approximation error)**: họ mô hình không biểu diễn được sự thật (một đường thẳng không thể vẽ ra một làn sóng). Cách sửa: dùng mô hình lớn hơn hoặc tốt hơn.
+- **Sai số ước lượng (estimation error)**: dữ liệu hữu hạn làm $$\hat{R}$$ khác $$R$$, nên tham số thắng cuộc theo ERM không phải là tham số thắng cuộc thật. Cách sửa: thêm dữ liệu hoặc dùng [[Regularization|chính quy hóa]].
+- **Sai số tối ưu hóa (optimization error)**: optimizer dừng lại trước khi tới $$\hat\theta$$ (hoặc, với mô hình không lồi, tìm ra một điểm khác). Cách sửa: tối ưu hóa tốt hơn hoặc chạy thêm bước.
+
+Phần lớn các quyết định trong thực tế là đánh đổi số hạng này lấy số hạng kia: mô hình lớn hơn làm giảm sai số xấp xỉ nhưng tăng sai số ước lượng, và một ngân sách tính toán cố định phải chia giữa kích thước mô hình (xấp xỉ) và số bước huấn luyện (tối ưu hóa).
+
+## Khi không chỉ có nhãn {#beyond-labels}
+
+Trong **học không giám sát (unsupervised learning)** không có nhãn: ta tìm cấu trúc chỉ dựa trên $$x$$, chẳng hạn các cụm ([[k-Means Clustering]]) hay các hướng biến thiên ([[Principal Component Analysis]]). Trong **học tăng cường (reinforcement learning)**, một agent hành động và chỉ nhận về một tín hiệu phần thưởng ([[Markov Decision Processes]]).
+
+## Tìm hiểu thêm {#learn-more}
+
+- [CS229 main lecture notes](https://cs229.stanford.edu/): phần mở đầu của Part I (thiết lập bài toán học có giám sát, giả thuyết, ví dụ về giá nhà).
+- [Mathematics for Machine Learning](https://mml-book.github.io/), chương 8 "When Models Meet Data": dữ liệu, mô hình, cực tiểu hóa rủi ro thực nghiệm.
+- [Deep Learning book](https://www.deeplearningbook.org/), chương 5 "Machine Learning Basics", mục 5.1 (thuật toán học: nhiệm vụ, thước đo hiệu năng, kinh nghiệm).
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 2 "Statistical Learning": dự đoán và suy diễn, học có giám sát và không giám sát.

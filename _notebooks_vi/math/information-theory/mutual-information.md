@@ -1,0 +1,197 @@
+---
+title: Thông tin tương hỗ
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [information-theory]
+---
+> **Vì sao quan trọng?** Thông tin tương hỗ (mutual information) đo việc biết một biến cho bạn biết bao nhiêu về một biến khác, tính bằng bit, và khác với hệ số tương quan, nó bắt được mọi kiểu phụ thuộc. Nó chính là "độ lợi thông tin" dùng để dựng cây quyết định, là kim chỉ nam cho việc chọn đặc trưng (feature selection), và là đại lượng mà các mục tiêu tương phản (contrastive) như InfoNCE đẩy lên khi học biểu diễn.
+
+**Cần biết trước:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
+{: .nb-path}
+
+## Hệ số tương quan bỏ sót sự phụ thuộc {#correlation-misses-dependence}
+
+Cho $$X$$ nhận giá trị $$-1$$, $$0$$ hoặc $$1$$ với xác suất bằng nhau, và $$Y = X^2$$. Biết $$X$$ là biết chính xác $$Y$$. Thế nhưng hệ số tương quan của chúng bằng 0: $$\mathbb{E}[X] = 0$$ và $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, nên $$\mathrm{Cov}(X, Y) = 0$$. Hệ số tương quan chỉ đo sự phụ thuộc *tuyến tính*, còn sự phụ thuộc ở đây là một parabol.
+
+Hình 1 cho thấy cùng thất bại đó trên dữ liệu mẫu. Ở hàng dưới cùng, hai biến phụ thuộc nhau rất mạnh (một đường sin, một parabol, một đường tròn, bốn cụm), vậy mà hệ số r của Pearson xấp xỉ bằng 0; còn MIC, một điểm số đo sự phụ thuộc xây dựng từ thông tin tương hỗ, vẫn lớn hơn 0 rõ rệt với hầu hết các trường hợp.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Hai mươi mốt biểu đồ điểm nhỏ xếp thành ba hàng, mỗi biểu đồ có tiêu đề ghi r Pearson và MIC. Hàng trên: các đám mây Gauss với r từ 1 đến −1, trong đó MIC giảm từ 1.0 xuống 0.1 rồi tăng lại. Hàng giữa: các đường thẳng hoàn hảo với độ dốc khác nhau, MIC bằng 1.0 cho tất cả trừ đường nằm ngang. Hàng dưới: các hình phi tuyến như sóng sin, hình vuông xoay, parabol, chữ X, đường tròn và bốn cụm, tất cả có r trong khoảng −0.0 đến 0.1 nhưng MIC lên tới 0.8." width="680" loading="lazy">
+<figcaption>Hình 1. Hệ số tương quan Pearson r so với hệ số thông tin cực đại (maximal information coefficient, MIC, một điểm số thông tin tương hỗ đã chuẩn hóa về khoảng 0 đến 1) trên 21 tập dữ liệu tổng hợp. Hàng trên: với các đám mây Gauss, cả hai thước đo đều phản ánh độ mạnh của xu hướng tuyến tính. Hàng dưới: r gần bằng 0 với mọi hình, trong khi MIC đạt 0.8 với đường sin và 0.6 với đường tròn, vì biết x thực sự giúp thu hẹp khả năng của y.
+<span class="nb-credit">Nguồn: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. File hình theo giấy phép MIT (probml/pml-book).</span></figcaption>
+</figure>
+
+Ta muốn có một thước đo bằng 0 đúng khi các biến độc lập, và tăng theo mức độ một biến tiết lộ về biến kia, bất kể mối quan hệ có hình dạng gì. [[Entropy]] cho ta thước đo đó một cách trực tiếp.
+
+## Thông tin là độ bất định được giảm bớt {#information-as-reduced-uncertainty}
+
+$$H(X)$$ là độ bất định về $$X$$ trước khi bạn nhìn vào bất cứ thứ gì. $$H(X \mid Y)$$, entropy có điều kiện, là độ bất định còn lại sau khi bạn thấy $$Y$$, lấy trung bình theo các giá trị của $$Y$$. **Thông tin tương hỗ** là hiệu của hai đại lượng này:
+
+$$
+I(X; Y) = H(X) - H(X \mid Y) .
+$$
+
+Đó là số bit (với $$\log_2$$; số nat với $$\ln$$) mà việc thấy $$Y$$ giúp bạn tiết kiệm được về $$X$$, tính trung bình. Trong ví dụ parabol, $$Y$$ là một hàm của $$X$$, nên $$H(Y \mid X) = 0$$ và $$I(X; Y) = H(Y) = H(\tfrac13, \tfrac23) = 0.918$$ bit: mọi điều bất định về $$Y$$ đều được $$X$$ giải thích, dù hệ số tương quan bằng 0.
+
+### Nó có tính đối xứng {#it-is-symmetric}
+
+Định nghĩa đặt $$X$$ vào vai trò riêng, nhưng kết quả không phụ thuộc vào việc bạn gọi biến nào là $$X$$. Dùng quy tắc chuỗi cho entropy ([[Entropy]]) theo cả hai chiều:
+
+$$
+H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y) .
+$$
+
+Sắp xếp lại đẳng thức thứ hai:
+
+$$
+H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
+$$
+
+Vậy $$I(X; Y) = I(Y; X)$$: tính trung bình, $$Y$$ cho bạn biết về $$X$$ nhiều đúng bằng $$X$$ cho bạn biết về $$Y$$. Cộng $$H(X \mid Y)$$ và $$H(Y \mid X)$$ vào ta được dạng thứ ba,
+
+$$
+I(X; Y) = H(X) + H(Y) - H(X, Y),
+$$
+
+tức tổng các độ bất định tính riêng trừ đi độ bất định của cả cặp: phần chồng lấn đã bị đếm hai lần. Biểu đồ Venn trong Hình 2 thể hiện tất cả các đại lượng này cùng lúc.
+
+## Thời tiết và chiếc ô, tính bằng bit {#weather-and-umbrellas-in-bits}
+
+Lấy bảng đồng thời của thời tiết $$W$$ và chiếc ô $$U$$ đã dùng trong [[Random Variables and Distributions]] và [[Entropy]]:
+
+| | mang ô | không mang ô | tổng |
+|---|---|---|---|
+| mưa | 0.24 | 0.06 | 0.30 |
+| khô ráo | 0.07 | 0.63 | 0.70 |
+| tổng | 0.31 | 0.69 | 1 |
+
+Bài [[Entropy]] đã tính được $$H(W) = 0.881$$ bit và $$H(W \mid U) = 0.533$$ bit, nên
+
+$$
+I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
+$$
+
+Bây giờ kiểm tra tính đối xứng từ phía bên kia. $$H(U) = H_2(0.31) = 0.893$$ bit. Khi trời mưa, xác suất mang ô là $$0.24/0.30 = 0.8$$; khi trời khô ráo, xác suất đó là $$0.07/0.70 = 0.1$$. Vậy
+
+$$
+H(U \mid W) = 0.30 \cdot H_2(0.8) + 0.70 \cdot H_2(0.1) = 0.30 \cdot 0.722 + 0.70 \cdot 0.469 = 0.545 \text{ bits},
+$$
+
+và $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bit. ✓ Ở đây $$H_2(q) = -q\log_2 q - (1 - q)\log_2(1 - q)$$ là entropy nhị phân. Cuối cùng, $$H(W) + H(U) - H(W, U) = 0.881 + 0.893 - 1.426 = 0.348$$, với $$H(W, U) = 1.426$$ là entropy của bốn ô trong bảng.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 280" width="520" role="img" aria-label="Biểu đồ Venn: hai đường tròn chồng lên nhau H(X) và H(Y); phần giao là thông tin tương hỗ, phần còn lại của mỗi đường tròn là một entropy có điều kiện, phần hợp là entropy đồng thời">
+<circle class="f1" fill-opacity="0.18" cx="200" cy="140" r="100"/>
+<circle class="f2" fill-opacity="0.18" cx="320" cy="140" r="100"/>
+<circle class="c1 thick" cx="200" cy="140" r="100"/>
+<circle class="c2 thick" cx="320" cy="140" r="100"/>
+<text class="tb tc" x="150" y="134">H(W ∣ U)</text>
+<text class="ts tc" x="150" y="152">0.533</text>
+<text class="tb tc" x="260" y="134">I(W; U)</text>
+<text class="ts tc" x="260" y="152">0.348</text>
+<text class="tb tc" x="370" y="134">H(U ∣ W)</text>
+<text class="ts tc" x="370" y="152">0.545</text>
+<text class="t tc" x="150" y="28">H(W) = 0.881</text>
+<text class="t tc" x="370" y="28">H(U) = 0.893</text>
+<line class="ax" x1="100" y1="262" x2="420" y2="262"/>
+<line class="ax" x1="100" y1="256" x2="100" y2="268"/>
+<line class="ax" x1="420" y1="256" x2="420" y2="268"/>
+<text class="t tc" x="260" y="256">H(W, U) = 1.426 bit</text>
+</svg>
+<figcaption>Hình 2. Biểu đồ thông tin cho thời tiết W và chiếc ô U, tính bằng bit. Mỗi đường tròn là một entropy; phần giao là thông tin tương hỗ I(W; U) = 0.348; các phần nằm ngoài phần giao là các entropy có điều kiện; phần hợp là entropy đồng thời 1.426. Mọi đẳng thức trong bài này đều là một phát biểu về diện tích trong hình này. (Hình chính xác với hai biến; với ba biến trở lên, các "diện tích" có thể âm, nên đừng tin nó trong trường hợp đó.)</figcaption>
+</figure>
+
+## Thông tin tương hỗ là một KL divergence {#mutual-information-is-a-kl-divergence}
+
+Có một cách thứ hai để nhìn cùng con số này. Nếu $$X$$ và $$Y$$ độc lập thì phân phối đồng thời sẽ bằng tích của các phân phối biên, $$p(x)\,p(y)$$. Thông tin tương hỗ đo xem phân phối đồng thời thật cách xa tích đó bao nhiêu:
+
+$$
+I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)} .
+$$
+
+**Chứng minh.** Bắt đầu từ $$H(X) - H(X \mid Y)$$ và viết cả hai dưới dạng kỳ vọng theo phân phối đồng thời:
+
+$$
+H(X) - H(X \mid Y) = \mathbb{E}\big[-\log p(X)\big] - \mathbb{E}\big[-\log p(X \mid Y)\big] = \mathbb{E}\left[\log \frac{p(X \mid Y)}{p(X)}\right] .
+$$
+
+Nhân cả tử và mẫu bên trong log với $$p(Y)$$ và dùng $$p(x \mid y)\, p(y) = p(x, y)$$:
+
+$$
+= \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
+$$
+
+Từ các tính chất của [[KL Divergence]] suy ra ngay ba điều.
+
+- $$I(X; Y) \ge 0$$, vì KL không bao giờ âm. Nói cách khác, $$H(X \mid Y) \le H(X)$$: thêm điều kiện không bao giờ làm tăng độ bất định *tính trung bình*. (Một quan sát cụ thể thì có thể: thấy ai đó mang ô vào một ngày trông có vẻ khô ráo có thể khiến bạn kém chắc chắn hơn.)
+- $$I(X; Y) = 0$$ đúng khi $$p(x, y) = p(x)\, p(y)$$ ở mọi nơi, tức là khi $$X$$ và $$Y$$ độc lập. Đây chính là tính chất mà hệ số tương quan không có.
+- Tỉ số log $$\log \frac{p(x, y)}{p(x) p(y)}$$ cho một cặp giá trị cụ thể là **thông tin tương hỗ theo điểm** (pointwise mutual information, PMI). Nó có thể âm; chỉ có trung bình của nó là chắc chắn không âm.
+
+**Bảng chiếc ô, từng ô một.** Nếu độc lập thì các ô sẽ là $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ và $$0.70 \cdot 0.69 = 0.483$$. Các số hạng KL $$p \log_2(p / p_{\text{indep}})$$ là:
+
+| ô | p | nếu độc lập | đóng góp (bit) |
+|---|---|---|---|
+| mưa, mang ô | 0.24 | 0.093 | +0.328 |
+| mưa, không mang ô | 0.06 | 0.207 | −0.107 |
+| khô ráo, mang ô | 0.07 | 0.217 | −0.114 |
+| khô ráo, không mang ô | 0.63 | 0.483 | +0.241 |
+
+Tổng của chúng là $$0.348$$ bit. Hai ô "ăn khớp" xuất hiện nhiều hơn mức độc lập dự đoán (PMI dương), còn hai ô "trái ngược" thì ít hơn.
+
+## Những tính chất nên biết {#properties-worth-knowing}
+
+- **Chặn trên và chặn dưới.** $$0 \le I(X; Y) \le \min\big(H(X), H(Y)\big)$$ với các biến rời rạc, vì entropy có điều kiện không thể âm. $$I(X; X) = H(X)$$: entropy chính là thông tin của một biến với chính nó.
+- **Tính bất biến.** Đổi nhãn các giá trị của $$X$$ hoặc $$Y$$ bằng bất kỳ ánh xạ một-một nào cũng không làm $$I$$ thay đổi. Nó đo sự phụ thuộc, không phụ thuộc vào đơn vị hay thang đo.
+- **Bất đẳng thức xử lý dữ liệu** (data processing inequality). Nếu $$Z$$ chỉ được tính từ $$Y$$ (một chuỗi Markov $$X \to Y \to Z$$) thì $$I(X; Z) \le I(X; Y)$$. Không có cách xử lý dữ liệu nào, bằng bất kỳ mạng nào, tạo ra được thông tin về $$X$$ vốn không có trong $$Y$$. Một biểu diễn tốt lắm cũng chỉ giữ được thông tin về nhãn có sẵn trong đầu vào, và mỗi lớp (layer) chỉ có thể làm mất bớt một phần.
+- **Biến liên tục.** Thay tổng bằng tích phân. Khác với entropy vi phân, thông tin tương hỗ vẫn không âm và bất biến dưới các phép biến đổi khả nghịch. Với $$X, Y$$ có phân phối [[Gaussian]] đồng thời với hệ số tương quan $$\rho$$,
+
+$$
+I(X; Y) = -\tfrac12 \log\big(1 - \rho^2\big),
+$$
+
+bằng $$0$$ tại $$\rho = 0$$ và tăng không giới hạn khi $$\lvert\rho\rvert \to 1$$. Tại $$\rho = 0.9$$ nó bằng $$1.20$$ bit. Với phân phối Gauss, hệ số tương quan và thông tin tương hỗ mang cùng một lượng thông tin; trong trường hợp tổng quát thì không.
+
+## Độ lợi thông tin trong cây quyết định {#information-gain-in-decision-trees}
+
+Một [[Decision Trees and Ensembles|cây quyết định]] lớn dần bằng cách, tại mỗi nút, chọn cách tách cho nó biết nhiều nhất về nhãn. "Nhiều nhất" được đo bằng **độ lợi thông tin** (information gain), tức mức giảm entropy của nhãn:
+
+$$
+\text{gain} = H(\text{label}) - \sum_{\text{children } c} \frac{n_c}{n}\, H(\text{label in } c) .
+$$
+
+Tổng ở đây chính là $$H(\text{label} \mid \text{split})$$ theo phân phối thực nghiệm của các mẫu tại nút đó, nên độ lợi thông tin là $$I(\text{split}; \text{label})$$.
+
+**Ví dụ.** Một nút chứa 10 mẫu, 5 dương và 5 âm: $$H = 1$$ bit. Một cách tách đưa 5 mẫu sang trái (4 dương, 1 âm) và 5 mẫu sang phải (1 dương, 4 âm). Mỗi nút con có entropy $$H_2(0.8) = 0.722$$ bit, nên độ lợi là $$1 - 0.722 = 0.278$$ bit. Một cách tách hoàn hảo sẽ được trọn 1 bit; một cách tách vô dụng, khi các nút con vẫn giữ tỉ lệ 50/50, được 0.
+
+Có một độ chệch đã biết: một đặc trưng có rất nhiều giá trị khác nhau (như số ID) có thể tách dữ liệu thành các nút chỉ có một mẫu, hoàn toàn thuần nhất, và đạt độ lợi tối đa mà không hề tổng quát hóa được. Tỉ số độ lợi (gain ratio) của C4.5, chia cho entropy của chính cách tách, được đưa ra để khắc phục điều đó.
+
+## InfoNCE: một cận mà bạn có thể tối ưu {#infonce-a-bound-you-can-optimize}
+
+Ước lượng thông tin tương hỗ giữa các biến nhiều chiều, chẳng hạn hai góc nhìn (view) của cùng một ảnh, hay một ảnh và chú thích của nó, từ dữ liệu mẫu là việc khó: bạn sẽ cần đến hàm mật độ của chúng. [[Contrastive Learning]] né vấn đề này bằng một bài toán phân loại mà loss của nó cho ta một cận của thông tin tương hỗ.
+
+Lấy một cặp $$(x, y)$$ từ phân phối đồng thời (hai góc nhìn của cùng một ảnh) và $$N - 1$$ phần tử $$y_j$$ khác từ phân phối biên (góc nhìn của các ảnh khác). Một hàm chấm điểm (critic) $$f(x, y)$$, trong thực tế là $$\exp(\text{similarity}/\tau)$$ của hai embedding, cho điểm từng ứng viên, và loss là cross-entropy của việc chọn đúng cặp thật trong số $$N$$ ứng viên:
+
+$$
+\mathcal{L}_{\text{InfoNCE}} = -\,\mathbb{E}\left[\log \frac{f(x, y)}{f(x, y) + \sum_{j=1}^{N-1} f(x, y_j)}\right] .
+$$
+
+Kết quả, do van den Oord và cộng sự đưa ra (bài báo CPC), là
+
+$$
+I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
+$$
+
+**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó nên chấm điểm một ứng viên theo mức độ ứng viên đó có khả năng xảy ra khi đi thành cặp cao hơn bao nhiêu so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số tính trung bình đều bằng 1 và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; các công trình sau đã chứng minh cận này đúng với mọi critic.)
+
+**Hệ quả.**
+
+- **Càng nhiều mẫu âm (negative) càng tốt.** Loss không bao giờ dưới 0, nên cận này không bao giờ xác nhận được quá $$\log N$$ nat. Với $$N = 256$$ ứng viên, mức trần là $$\ln 256 = 5.55$$ nat; batch 8192 ảnh của SimCLR cho $$N = 16{,}383$$ ứng viên cho mỗi điểm neo (anchor) và mức trần $$9.70$$ nat. Đây là một lý do khiến các phương pháp tương phản ưa batch lớn hoặc hàng đợi mẫu âm.
+- **Nó là một bộ ước lượng lỏng.** Khi thông tin tương hỗ thực sự cao, mức trần $$\log N$$ bắt đầu chặn lại, nên InfoNCE là công cụ kém để *đo* MI. Giá trị của nó nằm ở vai trò tín hiệu huấn luyện.
+- **Tối đa hóa MI không phải là tất cả.** Do tính bất biến, mọi cách mã hóa lại khả nghịch đều có cùng MI, kể cả những cách vô dụng với một bộ phân loại tuyến tính. Thực nghiệm cho thấy điều làm biểu diễn tương phản tốt phụ thuộc nhiều vào kiến trúc encoder, các phép tăng cường dữ liệu (augmentation) và critic, chứ không chỉ vào cận MI.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): quyển 1, chương 6 (Information theory), mục về thông tin tương hỗ.
+- [Deep Learning: Foundations and Concepts (Bishop & Bishop)](https://www.bishopbook.com/): chương 2 (Probabilities), phần lý thuyết thông tin về entropy có điều kiện và thông tin tương hỗ.
+- [Lilian Weng, Lil'Log](https://lilianweng.github.io/): bài viết về học biểu diễn tương phản (contrastive representation learning), để hiểu InfoNCE và cận thông tin tương hỗ của nó.

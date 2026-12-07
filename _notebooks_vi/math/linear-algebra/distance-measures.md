@@ -1,0 +1,155 @@
+---
+title: Các thước đo khoảng cách
+status: leaf
+updated: 2026-12-06
+order: 3
+tags: [foundations, geometry]
+---
+> **Vì sao quan trọng?** Tìm láng giềng gần nhất, phân cụm, truy xuất bằng embedding và học tương phản đều dựa trên một câu hỏi: những điểm nào là "gần nhau"? Khoảng cách bạn chọn sẽ *quyết định* câu trả lời, nên cùng một dữ liệu có thể cho ra những láng giềng gần nhất, những cụm và kết quả tìm kiếm khác nhau dưới những thước đo khác nhau.
+
+**Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Đọc tiếp:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
+{: .nb-path}
+
+Đây là một bài mục lục: các bài dùng đến thước đo khoảng cách được liệt kê bên dưới nó.
+
+## Gần hay xa tùy vào cách bạn đo {#closeness-depends-on-what-you-measure}
+
+Hỏi "quán cà phê cách bao xa?" và bạn sẽ nhận được những câu trả lời khác nhau: đi bộ theo các dãy phố bàn cờ (Manhattan), đo theo đường chim bay (Euclid), hay "nó cùng hướng với nhà ga" (cosine). Không câu nào sai; mỗi câu đo một khái niệm "gần" khác nhau. Trong ML, thước đo đúng phụ thuộc vào ý nghĩa của các đặc trưng: là độ lớn (hãy dùng chuẩn của hiệu), hay chỉ là hướng (hãy dùng góc).
+
+## Điều kiện để một khoảng cách là metric {#what-makes-a-distance-a-metric}
+
+Một **khoảng cách** (metric) $$d(x, y)$$ phải thỏa mãn, với mọi $$x, y, z$$:
+
+1. $$d(x, y) \ge 0$$, và $$d(x, y) = 0$$ chỉ khi $$x = y$$;
+2. tính đối xứng, $$d(x, y) = d(y, x)$$;
+3. bất đẳng thức tam giác, $$d(x, z) \le d(x, y) + d(y, z)$$.
+
+Một **độ tương đồng** (similarity) $$s(x, y)$$ thì ngược lại: càng lớn nghĩa là càng gần. Hầu hết các khoảng cách giữa vector đều đến từ một [[Dot Product and Norms|chuẩn]] của hiệu, $$d(x, y) = \lVert x - y \rVert$$; họ Minkowski là
+
+$$
+\lVert x - y \rVert_p = \Big(\sum_{i=1}^d \lvert x_i - y_i \rvert^p\Big)^{1/p}, \qquad p = 1 \text{ (Manhattan)},\ 2 \text{ (Euclidean)},\ \infty \text{ (max)}.
+$$
+
+## Danh mục các thước đo {#a-catalogue-of-measures}
+
+| Thước đo | Công thức | Là metric? | Dùng khi |
+|---|---|---|---|
+| [[Euclidean Distance]] (L2) | $$\sqrt{\sum_i (x_i - y_i)^2}$$ | có | các đặc trưng so sánh được với nhau và đã được chuẩn hóa; hình học là quan trọng (k-means, kNN) |
+| Manhattan (L1) | $$\sum_i \lvert x_i - y_i \rvert$$ | có | bạn muốn ít bị ảnh hưởng bởi một tọa độ chênh lệch lớn; dữ liệu thưa hoặc dạng lưới |
+| Chebyshev (L∞) | $$\max_i \lvert x_i - y_i \rvert$$ | có | chỉ tọa độ tệ nhất là quan trọng (dung sai, nhiễu đối kháng) |
+| [[Cosine Similarity]] | $$\frac{x^\top y}{\lVert x \rVert \lVert y \rVert}$$ | không (là độ tương đồng; $$1 - \cos$$ không phải metric) | độ dài là nhiễu còn hướng mang ý nghĩa: văn bản, embedding |
+| Tích vô hướng | $$x^\top y$$ | không | độ dài cần được tính đến (độ phổ biến, độ tự tin); điểm attention, hệ gợi ý |
+| Mahalanobis | $$\sqrt{(x - y)^\top \Sigma^{-1} (x - y)}$$ | có ($$\Sigma$$ xác định dương) | các đặc trưng tương quan với nhau hoặc khác thang đo; phát hiện ngoại lai theo một [[Gaussian Distribution]] |
+| Hamming | số vị trí mà $$x_i \ne y_i$$ | có | mã nhị phân, chuỗi cùng độ dài, giá trị băm (hash) |
+
+## Ba khoảng cách giữa hai điểm {#three-distances-between-two-points}
+
+Lấy $$x = (1, 2)$$ và $$y = (4, 6)$$, khi đó hiệu là $$(3, 4)$$ (Hình 1, bên phải).
+
+- Euclid: $$\sqrt{3^2 + 4^2} = 5$$.
+- Manhattan: $$3 + 4 = 7$$.
+- Chebyshev: $$\max(3, 4) = 4$$.
+- Cosine: $$x^\top y = 4 + 12 = 16$$, $$\lVert x \rVert = \sqrt{5}$$, $$\lVert y \rVert = \sqrt{52}$$, nên $$\cos = 16 / \sqrt{260} = 0.992$$: gần như cùng hướng, dù hai điểm cách nhau 5 đơn vị.
+
+Tổng quát, $$\lVert v \rVert_\infty \le \lVert v \rVert_2 \le \lVert v \rVert_1$$, ở đây là $$4 \le 5 \le 7$$.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 262" width="600" role="img" aria-label="Quả cầu đơn vị của các chuẩn L1, L2 và L vô cùng, cùng ba khoảng cách giữa hai điểm">
+<line class="ax" x1="25" y1="150" x2="275" y2="150"/>
+<line class="ax" x1="150" y1="268" x2="150" y2="32"/>
+<rect class="c3 thick" x="60" y="60" width="180" height="180"/>
+<circle class="c1 thick" cx="150" cy="150" r="90"/>
+<path class="c2 thick" d="M240,150 L150,60 L60,150 L150,240 Z"/>
+<text class="ts" x="243" y="164">1</text>
+<text class="ts" x="154" y="56">1</text>
+<text class="tb" x="170" y="122">L1</text>
+<text class="tb" x="206" y="76">L2</text>
+<text class="tb" x="246" y="64">L∞</text>
+<text class="tb tc" x="150" y="22">Các điểm cách gốc tọa độ 1</text>
+<line class="grid" x1="355" y1="236" x2="355" y2="40"/>
+<line class="grid" x1="383" y1="236" x2="383" y2="40"/>
+<line class="grid" x1="411" y1="236" x2="411" y2="40"/>
+<line class="grid" x1="439" y1="236" x2="439" y2="40"/>
+<line class="grid" x1="467" y1="236" x2="467" y2="40"/>
+<line class="grid" x1="495" y1="236" x2="495" y2="40"/>
+<line class="grid" x1="523" y1="236" x2="523" y2="40"/>
+<line class="grid" x1="355" y1="236" x2="523" y2="236"/>
+<line class="grid" x1="355" y1="208" x2="523" y2="208"/>
+<line class="grid" x1="355" y1="180" x2="523" y2="180"/>
+<line class="grid" x1="355" y1="152" x2="523" y2="152"/>
+<line class="grid" x1="355" y1="124" x2="523" y2="124"/>
+<line class="grid" x1="355" y1="96" x2="523" y2="96"/>
+<line class="grid" x1="355" y1="68" x2="523" y2="68"/>
+<line class="grid" x1="355" y1="40" x2="523" y2="40"/>
+<line class="ax" x1="355" y1="236" x2="531.4" y2="236"/>
+<line class="ax" x1="355" y1="236" x2="355" y2="31.6"/>
+<text class="ts tc" x="383" y="250">1</text>
+<text class="ts tc" x="411" y="250">2</text>
+<text class="ts tc" x="439" y="250">3</text>
+<text class="ts tc" x="467" y="250">4</text>
+<text class="ts tc" x="495" y="250">5</text>
+<text class="ts tc" x="523" y="250">6</text>
+<text class="ts tc" x="345" y="212">1</text>
+<text class="ts tc" x="345" y="184">2</text>
+<text class="ts tc" x="345" y="156">3</text>
+<text class="ts tc" x="345" y="128">4</text>
+<text class="ts tc" x="345" y="100">5</text>
+<text class="ts tc" x="345" y="72">6</text>
+<text class="ts tc" x="345" y="44">7</text>
+<path class="c2 thick dash" d="M383,180 L467,180 L467,68"/>
+<line class="c3 thick" x1="467" y1="180" x2="467" y2="68"/>
+<line class="c1 thick" x1="383" y1="180" x2="467" y2="68"/>
+<circle class="f1" cx="383" cy="180" r="4.5"/>
+<circle class="f1" cx="467" cy="68" r="4.5"/>
+<text class="t" x="369" y="202">x = (1, 2)</text>
+<text class="t" x="437" y="58">y = (4, 6)</text>
+<text class="ts tc" x="425" y="174">Δ₁ = 3</text>
+<text class="ts" x="471.2" y="128">Δ₂ = 4</text>
+<text class="t" x="483.8" y="163.2">L2 = 5</text>
+<text class="t" x="483.8" y="179.2">L1 = 3 + 4 = 7</text>
+<text class="t" x="483.8" y="195.2">L∞ = max = 4</text>
+<text class="tb tc" x="450" y="22">Ba khoảng cách giữa x và y</text>
+</svg>
+<figcaption>Hình 1. Bên trái: "đường tròn đơn vị" phụ thuộc vào chuẩn: hình thoi với L1, hình tròn với L2, hình vuông với L∞. Bên phải: từ x đến y, đường thẳng (xanh dương) có độ dài L2 bằng 5, đường đi theo các dãy phố (cam, nét đứt) có độ dài L1 bằng 7, còn L∞ chỉ giữ lại cạnh dài nhất (xanh lá), bằng 4.</figcaption>
+</figure>
+
+## Các thước đo liên hệ với nhau thế nào {#how-the-measures-relate}
+
+Với các vector có độ dài đơn vị, bình phương khoảng cách Euclid và độ tương đồng cosine mang cùng một thông tin,
+
+$$
+\lVert u - v \rVert^2 = 2 - 2\cos(u, v),
+$$
+
+nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng láng giềng như cosine. Khoảng cách Mahalanobis là khoảng cách Euclid sau khi "làm trắng" (whitening) dữ liệu bằng $$\Sigma^{-1/2}$$, và bản thân khoảng cách Euclid chính là Mahalanobis với $$\Sigma = I$$.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>
+<figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì quả cầu trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương chỉ cùng hướng, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật vùng quyết định lên để xem mỗi thước đo chia mặt phẳng theo những cách khác nhau.</figcaption>
+</figure>
+
+## Hai lưu ý: thang đo và số chiều {#two-cautions-scale-and-dimension}
+
+Có hai lưu ý áp dụng cho mọi thước đo. Các đặc trưng phải có thang đo tương đương nhau thì chuẩn của hiệu mới có ý nghĩa (hãy chuẩn hóa trước; xem [[Euclidean Distance]]). Và trong không gian rất nhiều chiều, mọi khoảng cách giữa các cặp điểm đều trở nên na ná nhau, nên khái niệm "gần nhất" mang ít thông tin hơn.
+
+Hình 3 lượng hóa lưu ý thứ nhất và danh mục ở trên bằng hai tập dữ liệu thật cỡ nhỏ.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/distance-measures-wine-penguins.png" alt="Ba ô hình. a: các cột nhóm thể hiện accuracy của phân loại 5 láng giềng gần nhất trên dữ liệu rượu vang với khoảng cách L1, L2, L vô cùng và cosine; trên đơn vị gốc, accuracy lần lượt là 76, 70, 69 và 84 phần trăm, sau khi chuẩn hóa là 97, 97, 92 và 96 phần trăm. b: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của chim cánh cụt Gentoo, một đám mây thuôn dài nghiêng lên; các đường tròn nét đứt màu xám đánh dấu khoảng cách Euclid 1, 2 và 3 từ tâm, các elip nghiêng màu cam đánh dấu khoảng cách Mahalanobis 1, 2 và 3; một vòng tròn đen đánh dấu điểm xa nhất theo khoảng cách Euclid, ở đầu trục dài của đám mây, và một hình vuông cam đánh dấu một điểm khác xa nhất theo khoảng cách Mahalanobis, nằm lệch sang một bên đám mây. c: một bảng 4 x 4 cho biết hai khoảng cách chọn cùng một chai rượu gần nhất với tần suất bao nhiêu: L1 và L vô cùng đồng ý với 37 phần trăm số chai, L2 và cosine với 77 phần trăm." loading="lazy">
+<figcaption>Hình 3. Khoảng cách trên dữ liệu thật. (a) Phân loại 178 chai rượu vang vào 3 giống nho của chúng bằng cách bỏ phiếu theo 5 chai gần nhất khác (lần lượt để riêng từng chai ra). Ở đơn vị gốc, một phép đo là proline (cỡ hàng trăm) lấn át mười hai phép đo còn lại, và mọi khoảng cách đều cho kết quả kém. Sau khi chuẩn hóa từng đặc trưng, accuracy tăng lên 92–97%. Thang đo quan trọng hơn việc chọn giữa bốn khoảng cách này. (b) Chiều dài vây và khối lượng cơ thể của 123 con chim cánh cụt Gentoo có tương quan (0.70). Khoảng cách Euclid vẽ các đường tròn quanh tâm và xếp con chim cánh cụt to ở đầu đám mây (230 mm, 6.05 kg) là bất thường nhất. Khoảng cách Mahalanobis vẽ các elip bám theo đám mây: theo thước đo này, cùng con chim đó chỉ đứng thứ 13, còn con bất thường nhất là một con nặng nhưng vây trung bình (221 mm, 6.3 kg), bất thường vì sự kết hợp các giá trị chứ không phải vì kích thước. (c) Ngay cả sau khi chuẩn hóa, các khoảng cách vẫn thường bất đồng về việc chai rượu nào gần nhất. L2 và cosine chọn cùng một chai trong 77% trường hợp, L1 và L∞ chỉ 37%.
+<span class="nb-credit">Dữ liệu: (a, c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn); (b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Khoảng cách bên trong các phương pháp ML {#distances-inside-ml-methods}
+
+- [[k-Nearest Neighbors]] dự đoán dựa trên các điểm huấn luyện gần nhất; đổi khoảng cách là đổi các láng giềng.
+- [[k-Means Clustering]] gán mỗi điểm vào tâm cụm gần nhất theo bình phương khoảng cách Euclid.
+- [[Embeddings]] được so sánh bằng [[Cosine Similarity]] cho truy xuất và tìm kiếm ngữ nghĩa.
+- [[Attention]] chấm điểm query với các key bằng tích vô hướng (có chia tỉ lệ).
+- [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$, một độ tương đồng xây dựng từ khoảng cách Euclid.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [Mathematics for Machine Learning](https://mml-book.github.io/), chương 3 "Analytic Geometry": chuẩn, tích trong, độ dài và khoảng cách, góc.
+- [CS231n notes: Image Classification](https://cs231n.github.io/classification/): so sánh khoảng cách L1 và L2 cho bộ phân loại láng giềng gần nhất, có hình minh họa.
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 12 "Unsupervised Learning": phần bàn về các thước đo độ khác biệt trong phân cụm (Euclid so với dựa trên tương quan).

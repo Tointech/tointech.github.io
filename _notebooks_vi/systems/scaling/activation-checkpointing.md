@@ -1,0 +1,218 @@
+---
+title: Activation checkpointing
+status: leaf
+updated: 2026-12-06
+order: 6
+tags: [scaling, memory]
+aliases: [Gradient Checkpointing, Rematerialization]
+---
+> **Vì sao quan trọng?** Lan truyền ngược cần các giá trị trung gian của lượt lan truyền xuôi. Với Transformer, các *activation* này tăng theo batch size, độ dài chuỗi và độ sâu, đến mức lấn át cả trọng số: khoảng 18 GB cho mỗi chuỗi 4096 token với một mô hình 7B, và 146 GB ở 32k token. Việc chia nhỏ trạng thái huấn luyện ([[ZeRO and FSDP]]) không giúp gì cho chúng. Activation checkpointing chỉ lưu một ít activation và tính lại phần còn lại trong lượt lan truyền ngược, đổi lấy mức giảm bộ nhớ activation từ 10 lần trở lên với giá khoảng một phần ba tính toán thêm. Kỹ thuật này được bật trong gần như mọi lần huấn luyện với context dài hoặc mô hình lớn.
+
+**Cần biết trước:** [[Backpropagation]] · [[FLOPs and Memory of a Transformer]] · [[ZeRO and FSDP]] · [[Kernels and Compilers]]<br>**Đọc tiếp:** [[FlashAttention]]
+{: .nb-path}
+
+## Vì sao lượt lan truyền xuôi phải ghi nhớ {#why-the-forward-pass-must-remember}
+Xét một lớp tuyến tính $$Y = XW$$ bên trong một mạng. Trong lượt ngược, thuật toán [[Backpropagation|lan truyền ngược]] nhận $$G = \partial L / \partial Y$$ và tính
+
+$$
+\frac{\partial L}{\partial W} = X^\top G, \qquad \frac{\partial L}{\partial X} = G W^\top .
+$$
+
+Gradient theo trọng số cần $$X$$, tức *đầu vào của lớp từ lượt lan truyền xuôi*. Tương tự, bước ngược của GELU cần đầu vào của nó, bước ngược của softmax cần đầu ra của nó, dropout cần mặt nạ (mask) của nó. Vi phân chế độ ngược (reverse-mode) chạy các lớp theo thứ tự ngược với lượt xuôi, nên mỗi tensor như vậy phải được giữ từ lúc lượt xuôi tạo ra nó cho tới khi lượt ngược đi đến nó. Ở thời điểm đỉnh, ngay khi lượt ngược bắt đầu, tất cả chúng cùng nằm trong bộ nhớ.
+
+### Với Transformer thì là bao nhiêu? {#how-much-is-that-for-a-transformer}
+Bài [[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]] đếm lượng này cho một lớp Transformer với kích thước ẩn $$d$$, $$a$$ head, độ dài chuỗi $$s$$ và micro-batch $$b$$, ở 16 bit:
+
+$$
+\text{per layer: } 34\, sbd + 5\, a s^2 b \ \text{bytes} .
+$$
+
+Số hạng $$5as^2b$$ là các ma trận điểm attention, đầu ra softmax và dropout trên chúng. [[FlashAttention]] không bao giờ lưu những thứ này, nên khi dùng nó, chi phí là $$34\,sbd$$ mỗi lớp. Với một mô hình cỡ 7B ($$d = 4096$$, $$L = 32$$ lớp) và một chuỗi ($$b = 1$$):
+
+| context $$s$$ | mỗi lớp $$34\,sbd$$ | cả 32 lớp |
+|---|---|---|
+| 4,096 | 0.57 GB | 18.3 GB |
+| 32,768 | 4.6 GB | 146 GB |
+
+So sánh với trạng thái huấn luyện: với FSDP trên 8 GPU, nó là 14 GB mỗi GPU. Ở context 4k, activation đã lớn hơn trạng thái huấn luyện; ở 32k, chỉ một chuỗi đã không vừa trên một GPU 80 GB. Và không mẹo song song dữ liệu nào giúp được, vì mỗi GPU chạy toàn bộ mô hình trên các chuỗi của riêng nó.
+
+## Đổi tính toán lấy bộ nhớ {#trade-compute-for-memory}
+Lượt lan truyền xuôi là một hàm tất định của đầu vào các lớp và trọng số. Vì vậy, activation nào cũng có thể vứt đi rồi tính lại sau, miễn là ta giữ lại một thứ gì đó ở phía trước để tính lại từ đó. Đó là **activation checkpointing** (còn gọi là gradient checkpointing hay rematerialization):
+
+1. **Lượt xuôi.** Chia $$L$$ lớp thành các đoạn. Chạy lượt xuôi như bình thường, nhưng bên trong một đoạn, giải phóng mọi giá trị trung gian ngay khi phép toán kế tiếp đã dùng xong. Chỉ giữ đầu vào của mỗi đoạn, gọi là *checkpoint*.
+2. **Lượt ngược.** Khi lượt ngược đến một đoạn, chạy lại lượt xuôi của đoạn đó từ checkpoint của nó, lần này giữ mọi giá trị trung gian, rồi chạy lượt ngược của đoạn và giải phóng chúng.
+
+Tại mỗi thời điểm chỉ có activation đầy đủ của một đoạn, cộng với các checkpoint.
+
+### Checkpoint ở mọi lớp {#checkpointing-every-layer}
+Lựa chọn thông thường cho Transformer là mỗi lớp một đoạn. Checkpoint là đầu vào của lớp, tức residual stream gồm $$sbd$$ số, chiếm $$2sbd$$ byte. Bộ nhớ đỉnh là toàn bộ checkpoint cộng với activation đầy đủ của một lớp khi nó đang được tính lại:
+
+$$
+M_{\text{ckpt}} = \underbrace{2sbd \cdot L}_{\text{layer inputs}} + \underbrace{34\,sbd}_{\text{one layer, recomputed}} = (2L + 34)\, sbd ,
+$$
+
+so với $$34\,sbd \cdot L$$ khi không checkpoint. Với $$L = 32$$:
+
+$$
+\frac{2 \cdot 32 + 34}{34 \cdot 32} = \frac{98}{1088} \approx 0.09 .
+$$
+
+Giảm 11 lần. Với mô hình 7B ở context 4k: 1.07 GB checkpoint cộng 0.57 GB cho lớp đang được tính lại, khoảng 1.6 GB thay vì 18.3 GB.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3","checkpointing":true}'></div>
+<figcaption>Thử xem: một mô hình 7B dùng ZeRO-3 trên 8 GPU, mỗi GPU một chuỗi 4096 token (widget giả định có FlashAttention, nên không có số hạng s²). Tắt checkpointing và phần activation màu cam tăng từ dưới 2 GB lên khoảng 19 GB; chuyển chiến lược sang DDP và bạn sẽ thấy khi đó vấn đề là 112 GB trạng thái huấn luyện, chứ không phải activation.</figcaption>
+</figure>
+
+### Cái giá: thêm một lượt xuôi {#what-it-costs-one-more-forward-pass}
+Trong lượt lan truyền ngược, lượt xuôi của mỗi lớp chạy lần thứ hai. Tính cho mỗi token, lượt xuôi tốn khoảng $$2N$$ FLOP và lượt ngược khoảng $$4N$$ ([[FLOPs and Memory of a Transformer#Backward pass: why training is 6N|vì sao huấn luyện là 6N]]). Khi tính lại toàn bộ:
+
+$$
+\frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
+$$
+
+tức thêm 33% FLOP mỗi bước. Phần thời gian tăng thêm thường ít hơn một chút, vì việc tính lại không cần thêm giao tiếp, và lượt ngược có những phần việc bị giới hạn bởi bộ nhớ không tăng lên. Đây là lý do các bài báo phân biệt **model FLOPs utilization** (MFU, chỉ tính $$6N$$ FLOP mà một bước cần về mặt toán học) với **hardware FLOPs utilization** (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.
+
+## Lịch √L {#the-l-schedule}
+Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước $$A$$ khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước $$c$$. Với các đoạn gồm $$k$$ lớp, có $$L/k$$ checkpoint, và mỗi lúc chỉ một đoạn $$k$$ lớp được tính lại:
+
+$$
+M(k) = \frac{L}{k}\, c + k A .
+$$
+
+Số hạng đầu giảm khi $$k$$ tăng, số hạng sau tăng. Cho đạo hàm bằng không:
+
+$$
+\frac{dM}{dk} = -\frac{L c}{k^2} + A = 0
+\quad \Longrightarrow \quad
+k^\star = \sqrt{\frac{L c}{A}} ,
+$$
+
+và thế ngược lại,
+
+$$
+M(k^\star) = \frac{L c}{\sqrt{Lc/A}} + \sqrt{\frac{Lc}{A}}\, A = 2\sqrt{L c A} .
+$$
+
+Với một chuỗi đơn giản trong đó activation duy nhất của mỗi lớp là đầu ra của nó ($$c = A$$), $$k^\star = \sqrt{L}$$ và bộ nhớ giảm từ $$LA$$ xuống $$2\sqrt{L}\,A$$: **bộ nhớ tăng theo $$\sqrt{L}$$ thay vì $$L$$**. Chi phí tính toán không phụ thuộc vào $$k$$: dù đoạn dài bao nhiêu, mỗi lớp cũng được tính lại đúng một lần, nên cái giá luôn là một lượt xuôi thêm.
+
+Chen et al. đã kiểm tra dự đoán này trên các mạng residual từ 100 đến 1,000 lớp (Hình 1). Huấn luyện thông thường, và các mẹo chia sẻ bộ nhớ chỉ tiết kiệm được một hệ số hằng, đều tăng tỉ lệ thuận với độ sâu; với kế hoạch dưới tuyến tính, số lớp tăng mười lần chỉ tốn thêm khoảng 2.5 lần bộ nhớ, gần với con số $$\sqrt{10} \approx 3.2$$ của công thức.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Biểu đồ log-log của bộ nhớ feature map trung gian tính bằng GB theo số lớp, từ khoảng 100 đến 1024, cho các mạng residual sâu. Bốn đường thẳng song song có độ dốc một: không tối ưu từ khoảng 16 đến 140 GB, inplace, sharing, và drop bn, relu từ khoảng 4.5 đến 34 GB. Một đường thoải hơn nhiều, sublinear plan, chỉ tăng từ khoảng 1.6 đến 4 GB." width="480" loading="lazy">
+<figcaption>Hình 1. Bộ nhớ feature map của các mạng residual sâu theo độ sâu, trên trục log-log, lấy từ kế hoạch bộ nhớ của từng phương pháp. Khi không tối ưu, và khi dùng phép toán tại chỗ (in-place) hoặc chia sẻ bộ nhớ, bộ nhớ tăng tỉ lệ thuận với số lớp (các đường song song có độ dốc 1, chỉ dịch xuống một hệ số hằng). Kế hoạch checkpoint √L (xanh dương) có độ dốc thoải hơn nhiều, gần với ½ như dự đoán ở trên.
+<span class="nb-credit">Nguồn: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption>
+</figure>
+
+### Vì sao Transformer checkpoint ở mọi lớp {#why-transformers-checkpoint-every-layer}
+Một lớp Transformer không phải một mắt xích đơn giản. Đầu vào của nó là $$2sbd$$ byte, nhưng activation bên trong là $$34\,sbd$$, gấp 17 lần. Vậy $$c/A = 2/34$$ và
+
+$$
+k^\star = \sqrt{\frac{2L}{34}} = \sqrt{\frac{L}{17}} \approx 1.4 \quad \text{for } L = 32 .
+$$
+
+Điểm tối ưu là khoảng một lớp mỗi đoạn. Kiểm tra với các số nguyên: $$M(1) = (64 + 34)\, sbd = 98\, sbd$$ và $$M(2) = (32 + 68)\, sbd = 100\, sbd$$, nên $$k = 1$$ thắng ở 32 lớp. Với các mô hình sâu, cán cân nghiêng về phía kia: ở $$L = 80$$, $$M(1) = 194\, sbd$$ và $$M(2) = 148\, sbd$$, nên checkpoint cách một lớp tiết kiệm được khoảng một phần tư. Phần lớn các framework vẫn checkpoint theo từng lớp, vì cách này đơn giản và chỉ kém tối ưu một hệ số nhỏ.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 270" width="520" role="img" aria-label="Bộ nhớ activation đỉnh theo độ dài đoạn checkpoint, với 32 lớp">
+<line class="grid" x1="70" y1="220.0" x2="490" y2="220.0"/><text class="ts" x="64" y="224.0" text-anchor="end">0.00</text>
+<line class="grid" x1="70" y1="174.5" x2="490" y2="174.5"/><text class="ts" x="64" y="178.5" text-anchor="end">0.25</text>
+<line class="grid" x1="70" y1="129.1" x2="490" y2="129.1"/><text class="ts" x="64" y="133.1" text-anchor="end">0.50</text>
+<line class="grid" x1="70" y1="83.6" x2="490" y2="83.6"/><text class="ts" x="64" y="87.6" text-anchor="end">0.75</text>
+<line class="grid" x1="70" y1="38.2" x2="490" y2="38.2"/><text class="ts" x="64" y="42.2" text-anchor="end">1.00</text>
+<line class="ax" x1="70" y1="220" x2="490" y2="220"/><line class="ax" x1="70" y1="20" x2="70" y2="220"/>
+<line class="ax" x1="70.0" y1="220" x2="70.0" y2="224"/><text class="ts tc" x="70.0" y="236">1</text>
+<line class="ax" x1="154.0" y1="220" x2="154.0" y2="224"/><text class="ts tc" x="154.0" y="236">2</text>
+<line class="ax" x1="238.0" y1="220" x2="238.0" y2="224"/><text class="ts tc" x="238.0" y="236">4</text>
+<line class="ax" x1="322.0" y1="220" x2="322.0" y2="224"/><text class="ts tc" x="322.0" y="236">8</text>
+<line class="ax" x1="406.0" y1="220" x2="406.0" y2="224"/><text class="ts tc" x="406.0" y="236">16</text>
+<line class="ax" x1="490.0" y1="220" x2="490.0" y2="224"/><text class="ts tc" x="490.0" y="236">32</text>
+<text class="ts tc" x="280.0" y="254">số lớp mỗi đoạn k (thang log)</text>
+<text class="ts" x="20" y="14">bộ nhớ đỉnh ÷ khi không checkpoint</text>
+<path class="c1 thick" d="M70.0,32.5 L75.3,40.0 L80.6,47.3 L85.9,54.1 L91.3,60.7 L96.6,66.9 L101.9,72.9 L107.2,78.5 L112.5,83.9 L117.8,89.1 L123.2,93.9 L128.5,98.6 L133.8,103.0 L139.1,107.2 L144.4,111.1 L149.7,114.9 L155.1,118.4 L160.4,121.8 L165.7,124.9 L171.0,127.9 L176.3,130.7 L181.6,133.4 L187.0,135.8 L192.3,138.1 L197.6,140.3 L202.9,142.3 L208.2,144.1 L213.5,145.8 L218.9,147.4 L224.2,148.8 L229.5,150.1 L234.8,151.2 L240.1,152.2 L245.4,153.1 L250.8,153.8 L256.1,154.5 L261.4,155.0 L266.7,155.3 L272.0,155.6 L277.3,155.7 L282.7,155.7 L288.0,155.6 L293.3,155.3 L298.6,155.0 L303.9,154.5 L309.2,153.8 L314.6,153.1 L319.9,152.2 L325.2,151.2 L330.5,150.1 L335.8,148.8 L341.1,147.4 L346.5,145.8 L351.8,144.1 L357.1,142.3 L362.4,140.3 L367.7,138.1 L373.0,135.8 L378.4,133.4 L383.7,130.7 L389.0,127.9 L394.3,124.9 L399.6,121.8 L404.9,118.4 L410.3,114.9 L415.6,111.1 L420.9,107.2 L426.2,103.0 L431.5,98.6 L436.8,93.9 L442.2,89.1 L447.5,83.9 L452.8,78.5 L458.1,72.9 L463.4,66.9 L468.7,60.7 L474.1,54.1 L479.4,47.3 L484.7,40.0 L490.0,32.5"/>
+<path class="c2 thick" d="M70.0,203.6 L75.3,203.8 L80.6,204.0 L85.9,204.1 L91.3,204.3 L96.6,204.3 L101.9,204.4 L107.2,204.4 L112.5,204.4 L117.8,204.4 L123.2,204.3 L128.5,204.2 L133.8,204.1 L139.1,203.9 L144.4,203.7 L149.7,203.5 L155.1,203.2 L160.4,202.9 L165.7,202.6 L171.0,202.3 L176.3,201.9 L181.6,201.5 L187.0,201.0 L192.3,200.5 L197.6,200.0 L202.9,199.4 L208.2,198.8 L213.5,198.2 L218.9,197.5 L224.2,196.7 L229.5,195.9 L234.8,195.1 L240.1,194.2 L245.4,193.3 L250.8,192.3 L256.1,191.3 L261.4,190.2 L266.7,189.1 L272.0,187.9 L277.3,186.6 L282.7,185.3 L288.0,183.9 L293.3,182.4 L298.6,180.9 L303.9,179.3 L309.2,177.6 L314.6,175.8 L319.9,174.0 L325.2,172.0 L330.5,170.0 L335.8,167.9 L341.1,165.6 L346.5,163.3 L351.8,160.8 L357.1,158.3 L362.4,155.6 L367.7,152.8 L373.0,149.9 L378.4,146.8 L383.7,143.6 L389.0,140.2 L394.3,136.7 L399.6,133.0 L404.9,129.2 L410.3,125.2 L415.6,121.0 L420.9,116.6 L426.2,112.0 L431.5,107.2 L436.8,102.2 L442.2,97.0 L447.5,91.5 L452.8,85.8 L458.1,79.8 L463.4,73.6 L468.7,67.0 L474.1,60.2 L479.4,53.1 L484.7,45.6 L490.0,37.8"/>
+<circle class="f1" cx="280.0" cy="155.7" r="4.5"/><text class="t" x="280.0" y="143.7" text-anchor="middle">k = √32 ≈ 5.7: 0.35</text>
+<circle class="f2" cx="70.0" cy="203.6" r="4.5"/><text class="t" x="78.0" y="195.6">k = 1: 0.09</text>
+<text class="ts" x="165.6" y="107.3">các lớp bằng nhau</text>
+<text class="ts" x="371.1" y="178.9">lớp Transformer</text>
+</svg>
+<figcaption>Hình 2. Bộ nhớ activation đỉnh khi đặt checkpoint sau mỗi k lớp, với 32 lớp, so với khi lưu tất cả. Xanh dương: một chuỗi các lớp giống nhau, mỗi lớp chỉ có activation là đầu ra; điểm tối ưu k = √32 ≈ 5.7 giữ lại 35% bộ nhớ. Cam: các lớp Transformer, có activation bên trong gấp 17 lần đầu vào; điểm tối ưu gần k = 1 và chỉ giữ lại 9%.</figcaption>
+</figure>
+
+Áp dụng ý tưởng này một cách đệ quy (checkpoint bên trong các đoạn, rồi bên trong các đoạn con) sẽ đưa bộ nhớ xuống $$O(\log L)$$ với chi phí tính toán $$O(L \log L)$$, điều mà Chen et al. cũng mô tả. Trong thực tế, cách checkpoint theo từng lớp đã tiết kiệm bộ nhớ đến mức đệ quy hiếm khi đáng với những lượt xuôi phải chạy thêm.
+
+## Tính lại có chọn lọc: lưu những gì đắt để tính lại {#selective-recomputation-store-what-is-expensive-to-recompute}
+Tính lại toàn bộ đối xử với mọi activation như nhau. Nhưng activation khác nhau ở hai loại chi phí, bộ nhớ để lưu chúng và FLOP để tính lại chúng, và tỉ lệ giữa hai loại này chênh lệch rất lớn.
+
+### Điểm attention {#the-attention-scores}
+Số hạng $$5as^2b$$ của điểm attention là trường hợp cực đoan: activation lớn nhất khi context dài, mà lại rẻ để tính lại. Tính lại phần lõi attention của một lớp (phép matmul tính điểm $$QK^\top$$, softmax, và phép nhân với $$V$$) từ $$Q$$, $$K$$, $$V$$ đã lưu tốn $$4bs^2d$$ FLOP, so với $$24bsd^2 + 4bs^2d$$ của lượt xuôi cho cả lớp. Tính theo tỉ lệ của cả bước (tương đương ba lượt xuôi FLOP):
+
+$$
+\frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,
+$$
+
+với $$s = d = 4096$$ thì bằng $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) gọi đây là **selective activation recomputation** (tính lại activation có chọn lọc): chỉ tính lại phần lõi attention và lưu mọi thứ khác. Cách này loại bỏ số hạng $$5as^2b$$ với vài phần trăm tính toán thêm, thay vì 33%. Kết hợp với song song tensor và song song chuỗi (sequence parallelism) bậc $$t$$, vốn chia phần $$34\,sbd$$ còn lại cho các GPU, họ đưa activation mỗi lớp xuống $$34\,sbd / t$$. [[FlashAttention]] cũng tính lại đúng như vậy bên trong kernel lượt ngược của nó, nên khi dùng FlashAttention, điểm attention vốn chưa bao giờ được lưu.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Sơ đồ khối của một lớp self-attention: đầu vào X, một lớp tuyến tính XW tạo ra Q, K và V, phép nhân ma trận giữa Q và K, softmax, dropout, và phép nhân với V cho ra đầu ra Y. Một đường viền đỏ nét đứt bao quanh Q, K, V, hai phép nhân, softmax và dropout." width="600" loading="lazy">
+<figcaption>Hình 3. Vùng của một khối self-attention mà cách tính lại có chọn lọc bỏ đi (đường đỏ nét đứt): phép matmul tính điểm, softmax, dropout và phép nhân với V. Những phép này tạo ra các tensor s × s của số hạng 5as²b, nhưng tính lại từ Q, K và V đã lưu thì rất rẻ; phép chiếu tuyến tính nằm ngoài vùng này được giữ lại.
+<span class="nb-credit">Nguồn: Korthikanti et al. (2022), <a href="https://arxiv.org/abs/2205.05198">Reducing Activation Recomputation in Large Transformer Models</a>, Fig. 3.</span></figcaption>
+</figure>
+
+### Các phép toán từng phần tử {#pointwise-ops}
+Trong phần $$34\,sbd$$ còn lại, một số tensor là đầu ra của matmul (Q, K, V, đầu ra attention, phép chiếu lên của MLP), và tính lại chúng nghĩa là làm lại một phép matmul. Số khác đến từ các phép toán từng phần tử (pointwise) trên những tensor vốn đã được lưu: đầu ra của GELU (8 trong 34) từ đầu vào của GELU, hai đầu ra LayerNorm đưa vào matmul (4) từ đầu vào của LayerNorm, và các mặt nạ dropout (2) từ trạng thái bộ sinh số ngẫu nhiên đã lưu. Tính lại 14 phần này tốn số FLOP không đáng kể, và giảm lượng lưu trữ mỗi lớp từ $$34\,sbd$$ xuống khoảng $$20\,sbd$$.
+
+Chính sách "lưu đầu ra matmul, tính lại các phép toán từng phần tử" này là thứ JAX cung cấp qua `jax.checkpoint` với `policy=jax.checkpoint_policies.checkpoint_dots`, là thứ các phiên bản PyTorch gần đây cho phép qua các chính sách checkpoint chọn lọc theo từng phép toán, và gần giống với những gì bộ phân hoạch (partitioner) của `torch.compile` tự chọn khi gộp các phép toán từng phần tử ([[Kernels and Compilers]]).
+
+Hình 4 so sánh ba chính sách cho một mô hình 8B khi chuỗi dài dần.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Ba ô hình gồm các cột chồng cho một mô hình 8B ở độ dài chuỗi 1024, 2048, 4096 và 8192, với tiêu đề Recomputation None, selective và full. Mỗi cột chồng tham số mô hình, gradient và trạng thái optimizer, cộng lại khoảng 100 GB, cùng activation màu cam; một vạch đỏ đánh dấu 80 GB. Khi không tính lại, activation tăng lên khoảng 350 GB ở 8192 token; với tính lại có chọn lọc chúng ở dưới khoảng 35 GB; với tính lại toàn bộ chúng gần như không thấy được." width="680" loading="lazy">
+<figcaption>Hình 4. Bộ nhớ ước tính của một mô hình 8B (không chia nhỏ) theo độ dài chuỗi, với ba chính sách tính lại. Khi không tính lại, activation (cam) tăng theo bình phương độ dài chuỗi vì điểm attention, và chiếm phần lớn ở 8192 token. Tính lại có chọn lọc loại bỏ số hạng đó và chỉ để lại một phần nhỏ tăng tuyến tính; tính lại toàn bộ xóa gần hết bộ nhớ activation, với giá là thêm cả một lượt xuôi. Chỉ riêng tham số, gradient và trạng thái optimizer đã vượt vạch 80 GB, và đó là vấn đề mà [[ZeRO and FSDP]] giải quyết.
+<span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Activation recomputation". Apache-2.0.</span></figcaption>
+</figure>
+
+## Trong PyTorch {#in-pytorch}
+API cơ bản bọc lời gọi một module:
+
+```python
+from torch.utils.checkpoint import checkpoint
+
+class Model(nn.Module):
+    def forward(self, x):
+        for block in self.blocks:
+            x = checkpoint(block, x, use_reentrant=False)   # lưu x, tính lại block
+        return self.head(x)
+```
+
+Bên trong `checkpoint`, lượt xuôi của block chạy mà không lưu các giá trị trung gian; chỉ `x` và các đối số của block được giữ lại. Trong lượt ngược, autograd chạy lại block rồi lấy đạo hàm của nó. Những điểm cần biết:
+
+- **Tính ngẫu nhiên phải lặp lại y hệt.** Dropout trong lượt xuôi chạy lại phải rút ra đúng mặt nạ cũ. `checkpoint` lưu trạng thái RNG trước lần chạy đầu và khôi phục nó khi tính lại (mặc định `preserve_rng_state=True`).
+- **Tác dụng phụ xảy ra hai lần.** Mọi thứ mà lượt xuôi thay đổi ngoài đầu ra của nó, như thống kê chạy của BatchNorm hay một bộ đếm, sẽ được cập nhật thêm một lần khi tính lại.
+- **Với FSDP**, việc tính lại cần trọng số đầy đủ của block. FSDP vốn đã gom chúng lại trước lượt ngược của block, nên tính lại trong cùng đơn vị đó chỉ thêm FLOP chứ không thêm giao tiếp; hãy bọc mỗi block Transformer một lần cho cả hai.
+- **Với song song pipeline**, một stage theo lịch 1F1B giữ activation của tối đa $$p$$ micro-batch đang xử lý dở ([[Tensor and Pipeline Parallelism]]). Chỉ lưu đầu vào các lớp sẽ thu nhỏ mỗi phần đó đúng 11 lần như trên, và thường đó chính là điều giúp các pipeline sâu vừa bộ nhớ.
+
+## Chuyển ra CPU thay vì tính lại {#offloading-instead-of-recomputing}
+Lựa chọn thứ ba là giữ mọi activation nhưng gửi tạm chúng sang bộ nhớ CPU (offloading): sao chép sang host trong lượt xuôi và chép trở lại trước khi lượt ngược cần đến. PyTorch cung cấp cách này qua context manager `torch.autograd.graph.save_on_cpu(pin_memory=True)`. Nó không tốn FLOP nhưng tốn băng thông PCIe, nên câu hỏi là các lần sao chép có ẩn được sau phần tính toán hay không.
+
+Xét một lớp của mô hình 7B ở $$s = 4096$$, $$b = 1$$ trên A100, chạy ở 40% của mức đỉnh 312 TFLOP/s. Lượt xuôi của nó là $$24bsd^2 + 4bs^2d \approx 1.9 \times 10^{12}$$ FLOP, khoảng 15 ms. Qua PCIe 4.0 x16 với khoảng 32 GB/s:
+
+- chuyển toàn bộ $$34\,sbd = 570$$ MB activation của lớp mất khoảng 18 ms, lâu hơn phần tính toán của lớp, nên GPU sẽ phải chờ;
+- chỉ chuyển checkpoint, $$2sbd = 34$$ MB, mất khoảng 1 ms và dễ dàng ẩn được.
+
+Vì vậy offloading và checkpointing kết hợp rất tốt: checkpoint ở mọi lớp và chuyển các checkpoint ra CPU. Khi đó GPU chỉ giữ activation của một lớp cộng với vài checkpoint đang trên đường truyền, gần như không phụ thuộc vào độ sâu, và vẫn chỉ trả giá một lượt xuôi thêm. Đây là cách huấn luyện các chuỗi rất dài trên một số lượng GPU khiêm tốn.
+
+## Khi nào nên bật {#when-to-turn-it-on}
+Checkpointing tốn tính toán thật, nên chỉ đáng dùng khi bộ nhớ là ràng buộc chặt nhất:
+
+- **Context ngắn, đủ bộ nhớ.** Mô hình 7B dùng FSDP trên 8 GPU còn trống khoảng 66 GB mỗi GPU. Không checkpoint thì vừa 3 chuỗi 4096 token (mỗi chuỗi 18.3 GB), tức micro-batch 12k token, đã đủ lớn để các phép matmul chạy gần mức đỉnh. Có checkpoint thì vừa khoảng 40 chuỗi (mỗi chuỗi 1.64 GB), nhưng micro-batch lớn hơn hầu như không làm tăng hiệu suất sử dụng, nên mỗi token sẽ tốn thêm khoảng một phần ba thời gian mà chẳng được gì. Hãy để tắt, hoặc chỉ dùng tính lại có chọn lọc.
+- **Context dài.** Ở $$s = 32{,}768$$, một chuỗi cần 146 GB nếu không checkpoint. Có checkpoint: $$2 \cdot 32{,}768 \cdot 4096 \cdot 32 \approx 8.6$$ GB checkpoint cộng 4.6 GB cho một lớp, khoảng 13 GB. Ở đây checkpointing không còn là tối ưu hóa nữa, mà là thứ giúp việc huấn luyện trở nên khả thi ([[Long Context]]).
+- **Mô hình lớn.** Mô hình sâu hơn và rộng hơn có nhiều lớp hơn và lớp to hơn trên mỗi GPU, còn các stage pipeline nhân activation lên theo số micro-batch đang xử lý dở; checkpoint toàn bộ hoặc có chọn lọc là tiêu chuẩn.
+
+Một thứ tự hợp lý: dùng FlashAttention (miễn phí), rồi tính lại có chọn lọc các phép toán rẻ, rồi checkpoint toàn bộ theo từng lớp, rồi chuyển checkpoint ra CPU; và thu nhỏ micro-batch kết hợp gradient accumulation nếu ở kích thước nhỏ hơn hiệu suất sử dụng vẫn cao.
+
+## Tìm hiểu thêm {#learn-more}
+- Chen, Xu, Zhang and Guestrin, "Training Deep Nets with Sublinear Memory Cost" ([arXiv 1604.06174](https://arxiv.org/abs/1604.06174)): cách chia đoạn √L và phiên bản đệ quy O(log L) của nó.
+- Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models" ([arXiv 2205.05198](https://arxiv.org/abs/2205.05198)): phép đếm 34sbd + 5as²b, tính lại có chọn lọc, và song song chuỗi.
+- [Hugging Face, The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): phần về tính lại activation, với biểu đồ bộ nhớ của tính lại toàn bộ và tính lại có chọn lọc.
+- [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): các bài giảng về tính toán tài nguyên và hệ thống, nơi bộ nhớ activation được đếm bằng tay.

@@ -1,0 +1,271 @@
+---
+title: tmux và các job chạy lâu
+status: leaf
+updated: 2026-12-06
+order: 2
+tags: [gpu-server, tmux]
+aliases: [tmux, screen, Long-Running Jobs]
+---
+> **Vì sao quan trọng?** Bạn chạy huấn luyện qua SSH, gập laptop lại, và sáng hôm sau thấy job đã biến mất: nó chết ngay lúc kết nối bị ngắt. Đây không phải chuyện xui xẻo, mà là cách terminal trên Unix được thiết kế. tmux giải quyết vấn đề này bằng cách chuyển các shell của bạn vào một tiến trình server trên máy từ xa, và tiến trình này không quan tâm bạn còn kết nối hay không. tmux còn cho bạn nhiều terminal trong một cửa sổ, lịch sử cuộn có thể tìm kiếm, và mỗi dự án một không gian làm việc riêng, luôn chờ sẵn mỗi lần bạn đăng nhập.
+
+**Cần biết trước:** [[SSH and Remote Servers]] · [[Processes and Resources]] · [[Pipes and Text Processing]]<br>**Đọc tiếp:** [[Monitoring GPUs]] · [[Job Schedulers and Slurm]] · [[Vim]]
+{: .nb-path}
+
+## Vì sao job chết khi mất kết nối {#why-your-job-dies-when-the-connection-drops}
+
+Hãy bắt đầu từ những gì xảy ra trên server khi bạn đăng nhập (xem [[Processes and Resources]] để hiểu chung về tiến trình và tín hiệu):
+
+1. `sshd` nhận kết nối của bạn và tạo một **terminal giả** (pseudo-terminal, pty): một cặp thiết bị của kernel đóng vai một terminal vật lý. Một đầu do `sshd` giữ, nó chuyển các byte qua lại với laptop của bạn. Đầu còn lại trở thành terminal của shell đăng nhập.
+2. Shell đăng nhập, ví dụ bash, được khởi động như một tiến trình con của `sshd`. Nó là *tiến trình điều khiển* (controlling process) của terminal đó.
+3. Khi bạn gõ `python train.py`, bash khởi động python như tiến trình con **của nó**, gắn với cùng terminal đó. Lệnh `print` của Python ghi ra terminal này.
+
+Giờ Wi-Fi bị rớt hoặc bạn gập laptop. `sshd` thấy kết nối đã mất và đóng đầu pty của mình. Kernel phản ứng giống như với modem quay số những năm 1970: đường dây đã "gác máy" (hung up), nên nó gửi tín hiệu **SIGHUP** (hang-up) tới tiến trình điều khiển của terminal, tức bash. Bash lại gửi SIGHUP tới mọi job mà nó đã khởi động. Hành động mặc định khi nhận SIGHUP là kết thúc tiến trình. Job huấn luyện của bạn bị kill: không có exception nào được ném ra, không có gì được ghi vào log, và không có checkpoint nào được lưu.
+
+Ngay cả một tiến trình bỏ qua SIGHUP cũng gặp rắc rối: terminal của nó không còn nữa, nên lần ghi tiếp theo ra stdout sẽ thất bại.
+
+Vậy có hai vấn đề riêng biệt: tiến trình không được nhận (hoặc phải bỏ qua) tín hiệu gác máy, và output của nó phải đi tới một nơi vẫn còn tồn tại. `nohup` xử lý cả hai một cách thô sơ (xem bên dưới). tmux xử lý cả hai một cách đàng hoàng.
+
+<figure class="nb-fig">
+<svg viewBox="0 0 640 260" width="640" role="img" aria-label="Cây tiến trình: không có tmux, python là con của phiên ssh và chết khi mất kết nối; có tmux, python là con của tmux server, vốn vẫn sống sót">
+<text class="tb" x="20" y="24">không có tmux</text>
+<rect class="fm" x="20" y="40" width="120" height="34" rx="5"/><rect class="cm" x="20" y="40" width="120" height="34" rx="5"/>
+<text class="t tc" x="80" y="62">sshd (session)</text>
+<rect class="fm" x="20" y="104" width="120" height="34" rx="5"/><rect class="cm" x="20" y="104" width="120" height="34" rx="5"/>
+<text class="t tc" x="80" y="126">bash</text>
+<rect class="fm" x="20" y="168" width="120" height="34" rx="5"/><rect class="c2 thick" x="20" y="168" width="120" height="34" rx="5"/>
+<text class="t tc" x="80" y="190">python train.py</text>
+<line class="ax" x1="80" y1="74" x2="80" y2="104"/><line class="ax" x1="80" y1="138" x2="80" y2="168"/>
+<text class="ts" x="150" y="92">mất kết nối:</text>
+<text class="ts" x="150" y="108">SIGHUP tới bash,</text>
+<text class="ts" x="150" y="124">bash gửi tiếp</text>
+<text class="ts" x="150" y="190">bị kill</text>
+<text class="ts" x="20" y="232">job nằm bên trong phiên SSH</text>
+<line class="cm dash" x1="290" y1="14" x2="290" y2="246"/>
+<text class="tb" x="310" y="24">có tmux</text>
+<rect class="fm" x="310" y="40" width="120" height="34" rx="5"/><rect class="cm" x="310" y="40" width="120" height="34" rx="5"/>
+<text class="t tc" x="370" y="62">sshd (session)</text>
+<rect class="fm" x="310" y="104" width="120" height="34" rx="5"/><rect class="cm" x="310" y="104" width="120" height="34" rx="5"/>
+<text class="t tc" x="370" y="126">bash</text>
+<rect class="fm" x="310" y="168" width="120" height="34" rx="5"/><rect class="cm dash" x="310" y="168" width="120" height="34" rx="5"/>
+<text class="t tc" x="370" y="190">tmux client</text>
+<line class="ax" x1="370" y1="74" x2="370" y2="104"/><line class="ax" x1="370" y1="138" x2="370" y2="168"/>
+<rect class="fm" x="490" y="40" width="130" height="34" rx="5"/><rect class="c3" x="490" y="40" width="130" height="34" rx="5"/>
+<text class="t tc" x="555" y="62">tmux server</text>
+<rect class="fm" x="490" y="104" width="130" height="34" rx="5"/><rect class="c3" x="490" y="104" width="130" height="34" rx="5"/>
+<text class="t tc" x="555" y="126">bash (trong pane)</text>
+<rect class="fm" x="490" y="168" width="130" height="34" rx="5"/><rect class="c3 thick" x="490" y="168" width="130" height="34" rx="5"/>
+<text class="t tc" x="555" y="190">python train.py</text>
+<line class="ax" x1="555" y1="74" x2="555" y2="104"/><line class="ax" x1="555" y1="138" x2="555" y2="168"/>
+<line class="c1 dash" x1="430" y1="185" x2="490" y2="72"/>
+<text class="ts" x="436" y="112">socket</text>
+<text class="ts" x="310" y="232">mất kết nối thì chỉ client chết; server,</text>
+<text class="ts" x="310" y="248">các shell của nó và job vẫn chạy tiếp</text>
+</svg>
+<figcaption>Hình 1. Trái: job huấn luyện là "cháu" của phiên SSH nên nhận luôn tín hiệu gác máy của phiên. Phải: job là con của tmux server, vốn đã tự tách khỏi mọi terminal; phiên SSH chỉ chạy một tmux client, nói chuyện với server qua một socket.</figcaption>
+</figure>
+
+## tmux là gì: một server sở hữu các terminal {#what-tmux-is-a-server-that-owns-terminals}
+
+tmux (terminal multiplexer, bộ ghép nhiều terminal) là hai chương trình nằm chung trong một file thực thi:
+
+- **tmux server** chạy nền trên máy từ xa. Khi khởi động, nó tự tách khỏi phiên SSH của bạn (nó trở thành session leader của chính nó và không có terminal điều khiển nào), nên không tín hiệu gác máy nào chạm tới được nó. Server tự tạo các terminal giả riêng và khởi động một shell trong mỗi terminal. Các shell đó, cùng mọi thứ chúng chạy, đều là con của server.
+- **tmux client** là thứ chạy trong terminal SSH của bạn khi bạn gõ `tmux`. Nó chỉ vẽ lại những gì server bảo, và gửi các phím bạn gõ về server, thông qua một file Unix socket (nằm trong `/tmp/tmux-<your uid>/`).
+
+Khi kết nối bị ngắt, chỉ client chết. Server, các shell của nó và job huấn luyện của bạn không hề hay biết. Sau đó bạn đăng nhập lại, mở một client mới và gắn (attach) nó vào đúng server cũ: màn hình y nguyên như lúc bạn rời đi, kể cả những gì được in ra trong lúc bạn vắng mặt.
+
+Những thứ mà một tmux server quản lý được tổ chức thành ba cấp:
+
+- **Session** (phiên làm việc) là một không gian làm việc có tên, thường mỗi dự án một session (`vit`, `paper-figs`). Bạn gắn vào (attach) và tách ra (detach) khỏi các session.
+- Mỗi session có nhiều **window** (cửa sổ), giống các tab của trình duyệt, được liệt kê trên thanh trạng thái ở dưới cùng. Một window cho trình soạn thảo, một cho huấn luyện, một để theo dõi.
+- Mỗi window được chia thành nhiều **pane** (ô), tức nhiều terminal hiện cạnh nhau.
+
+Hình 2 cho thấy chúng trông như thế nào trong một terminal.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/tmux-window-with-panes.png" alt="Ảnh chụp một cửa sổ terminal đang chạy tmux. Cửa sổ được chia thành ba pane: nửa trên chạy trình soạn thảo Emacs, pane dưới bên trái là một dấu nhắc shell trống, pane dưới bên phải hiện phần đầu trang hướng dẫn (manual) của tmux. Thanh trạng thái màu xanh lá ở dưới cùng hiện [0] và 0:emacs-26.3* ở bên trái, tên máy, giờ và ngày ở bên phải." width="640" loading="lazy">
+<figcaption>Hình 2. Một window của tmux chia thành ba pane: trình soạn thảo ở trên, một shell ở dưới bên trái và một trang hướng dẫn ở dưới bên phải; mỗi pane là một terminal riêng chạy dưới tmux server. Thanh trạng thái ở dưới cùng hiện tên session trong ngoặc vuông ([0]), tiếp theo là danh sách window, trong đó dấu sao đánh dấu window hiện tại (0:emacs-26.3), và bên phải là tên máy và giờ.
+<span class="nb-credit">Nguồn: tài liệu của dự án tmux, <a href="https://github.com/tmux/tmux/wiki/Getting-Started">tmux wiki: Getting Started</a>.</span></figcaption>
+</figure>
+
+`screen` là một chương trình cũ hơn, dựa trên cùng ý tưởng. Nếu server chỉ có screen: `screen -S name` để khởi động, Ctrl-a rồi d để tách ra, `screen -r name` để gắn lại. Phần còn lại của bài đều dùng tmux.
+
+## Session: tạo, tách ra, gắn lại {#sessions-start-detach-attach}
+
+Hãy thử ngay trên một server (nếu chưa có, cài bằng `sudo apt install tmux` trên Ubuntu, hoặc nhờ quản trị viên):
+
+```bash
+tmux new -s vit          # session mới tên "vit"; một thanh trạng thái màu xanh lá hiện ở dưới cùng
+for i in $(seq 1000); do echo "step $i"; sleep 1; done   # đóng vai một job huấn luyện
+```
+
+Giờ bấm **Ctrl-b**, thả ra, rồi bấm **d**. Bạn quay về shell bình thường; tmux in ra `[detached (from session vit)]`. Bộ đếm vẫn đang chạy.
+
+```bash
+tmux ls                  # liệt kê các session: "vit: 1 windows (created ...)"
+tmux attach -t vit       # gắn lại; bộ đếm đã chạy thêm
+tmux new -A -s vit       # gắn vào "vit" nếu đã có, nếu chưa thì tạo mới (tiện trong script và alias)
+tmux kill-session -t vit # kết thúc session và mọi thứ đang chạy trong đó
+```
+
+Đóng kết nối SSH trong lúc đang gắn vào session (hoặc tắt hẳn cửa sổ terminal), đăng nhập lại, rồi `tmux attach -t vit`: bộ đếm vẫn chạy. Đó chính là toàn bộ ý nghĩa của tmux.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="terminal" data-config='{"host":"laptop","files":{"~/.ssh/id_ed25519":"-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\n-----END OPENSSH PRIVATE KEY-----\n","~/.ssh/id_ed25519.pub":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n","~/.ssh/known_hosts":"gpu01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHq8w1Zr2b5nQ0k9pVtY3cUe7LxJm4sFhD6oRaGiN2Bw\n"},"remote_files":{"~/.ssh/authorized_keys":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n"},"tasks":[{"prompt":"Đăng nhập vào gpu01 và chạy huấn luyện trực tiếp, không dùng tmux.","hint":"ssh gpu01, rồi cd projects/vit và python train.py","check":{"type":"job_running","in_tmux":false}},{"prompt":"Trong lúc job đang chạy, hãy đóng kết nối (như khi laptop chuyển sang chế độ ngủ).","hint":"gõ exit trong lúc các dòng epoch đang được in ra","check":[{"type":"host","value":"laptop"},{"type":"job_running","value":false}]},{"prompt":"Đăng nhập lại. train.py của bạn còn chạy không?","hint":"ssh gpu01, rồi ps aux | grep train.py (chỉ còn lại các job của bob)","check":[{"type":"host","value":"gpu01"},{"type":"command_matches","regex":"^\\s*ps\\b"}]},{"prompt":"Tạo một session tmux tên train và chạy huấn luyện bên trong nó.","hint":"tmux new -s train, rồi cd projects/vit và python train.py","check":[{"type":"tmux","name":"train"},{"type":"job_running","in_tmux":true}]},{"prompt":"Tách ra bằng Ctrl-b rồi d, sau đó liệt kê các session.","hint":"bấm Ctrl-b, thả ra, bấm d; rồi tmux ls","check":[{"type":"tmux","name":"train","attached":false},{"type":"command_matches","regex":"^\\s*tmux\\s+(ls|list-sessions)\\s*$"}]},{"prompt":"Đăng xuất khỏi gpu01, đăng nhập lại và gắn lại vào session: job huấn luyện vẫn chạy tiếp.","hint":"exit, ssh gpu01, rồi tmux attach -t train","check":[{"type":"tmux","name":"train","attached":true},{"type":"command_matches","regex":"^\\s*tmux\\s+(a|at|attach|attach-session)\\b"}]}]}'></div>
+<figcaption>Thử xem: một laptop và một GPU server mô phỏng. Khóa SSH đã được cài sẵn, nên ssh gpu01 sẽ vào thẳng. Hãy xem một job chết theo kết nối, rồi xem nó sống sót khi chạy trong tmux. Cứ vài giây lại có một dòng epoch mới; Ctrl-C để dừng job.</figcaption>
+</figure>
+
+## Phím prefix và các lệnh cần biết {#the-prefix-key-and-the-commands-you-need}
+
+Mọi lệnh bàn phím của tmux đều bắt đầu bằng **prefix** (phím tiền tố), mặc định là Ctrl-b: bấm Ctrl-b, thả cả hai phím ra, rồi bấm phím lệnh. Prefix tồn tại để tmux dùng chung bàn phím với các chương trình chạy bên trong nó; không có prefix, mọi phím bạn gõ đều đi tới chương trình trong pane đang được chọn.
+
+Window:
+
+- `Ctrl-b c`: tạo window mới.
+- `Ctrl-b n` và `Ctrl-b p`: sang window kế tiếp và window trước; `Ctrl-b 0` đến `Ctrl-b 9` nhảy tới window theo số.
+- `Ctrl-b ,`: đổi tên window hiện tại (đặt tên như `train`, `gpu`, `edit`).
+- `Ctrl-b w`: một cây tương tác gồm mọi session và window; chọn bằng các phím mũi tên và Enter.
+
+Pane:
+
+- `Ctrl-b %`: chia trái và phải. `Ctrl-b "`: chia trên và dưới.
+- `Ctrl-b` rồi một phím mũi tên: chuyển sang pane theo hướng đó.
+- `Ctrl-b z`: phóng to pane hiện tại ra toàn window và thu nhỏ lại (tiện khi đọc một traceback dài).
+- `Ctrl-b x`: đóng pane hiện tại (tmux sẽ hỏi xác nhận; thao tác này kill luôn những gì đang chạy trong pane).
+
+Session và trợ giúp:
+
+- `Ctrl-b d`: tách ra (detach). `Ctrl-b s`: chọn session. `Ctrl-b $`: đổi tên session.
+- `Ctrl-b ?`: liệt kê mọi tổ hợp phím (bấm q để thoát).
+- `Ctrl-b :` mở dấu nhắc để gõ bất kỳ lệnh tmux nào, ví dụ `kill-window`.
+
+Để đóng một pane theo cách thông thường, hãy thoát shell của nó (`exit` hoặc Ctrl-d). Khi pane cuối cùng của window cuối cùng đóng lại, session kết thúc.
+
+## Lịch sử cuộn và copy mode {#scrollback-and-copy-mode}
+
+Thanh cuộn của terminal không dùng được bên trong tmux, vì tmux tự vẽ lại màn hình. tmux giữ lịch sử riêng cho từng pane, và bạn xem lại lịch sử đó trong **copy mode** (chế độ sao chép):
+
+- `Ctrl-b [` vào copy mode. Cuộn bằng các phím mũi tên, Page Up và Page Down. Bấm q để thoát.
+- Với phím kiểu vi (bật trong file cấu hình bên dưới): `/` tìm xuôi, `?` tìm ngược, `n` lặp lại lần tìm; `g` và `G` nhảy lên đầu và xuống cuối lịch sử. Space bắt đầu vùng chọn, Enter sao chép vùng chọn vào buffer của tmux, và `Ctrl-b ]` dán ra.
+
+Tìm kiếm mới là phần hữu ích nhất: nhảy thẳng tới dòng `Traceback` hay `nan` đầu tiên giữa hàng nghìn dòng output của quá trình huấn luyện. Khi bật chế độ chuột, lăn bánh xe chuột sẽ vào thẳng copy mode. Nếu muốn dùng chuột chọn chữ để chép vào clipboard của laptop trong khi chế độ chuột đang bật, hãy giữ Shift khi kéo (trên iTerm2 của macOS thì giữ Option).
+
+Mặc định mỗi pane chỉ nhớ 2,000 dòng; hãy tăng con số này trong file cấu hình. Để lưu lịch sử của một pane ra file:
+
+```bash
+tmux capture-pane -p -S -50000 > pane-history.txt   # -p: in ra stdout, -S -50000: bắt đầu từ 50000 dòng trước
+```
+
+## Một file ~/.tmux.conf tối giản {#a-minimal-tmuxconf}
+
+tmux đọc `~/.tmux.conf` khi server khởi động. Một cấu hình nhỏ để sửa những mặc định gây khó chịu:
+
+```bash
+# ~/.tmux.conf
+set -g mouse on                  # cuộn bằng bánh xe, click để chọn pane, kéo viền để đổi kích thước
+set -g history-limit 50000       # số dòng lịch sử cuộn mỗi pane (mặc định 2000)
+set -g base-index 1              # đánh số window từ 1, khớp với hàng phím số
+setw -g pane-base-index 1
+setw -g mode-keys vi             # phím vi trong copy mode (/ để tìm, Space và Enter để chép)
+set -s escape-time 10            # tmux chờ chừng này sau phím Esc; độ trễ mặc định khiến Vim có cảm giác bị giật
+bind '"' split-window -v -c "#{pane_current_path}"   # pane mới mở ở thư mục hiện tại
+bind % split-window -h -c "#{pane_current_path}"
+bind r source-file ~/.tmux.conf \; display "config reloaded"   # Ctrl-b r nạp lại file này
+```
+
+Sau khi sửa, nạp lại cấu hình trong server đang chạy bằng `Ctrl-b :` rồi `source-file ~/.tmux.conf` (hoặc `Ctrl-b r` khi đã có tổ hợp phím đó). Một số người chuyển prefix sang Ctrl-a (`set -g prefix C-a`, `unbind C-b`, `bind C-a send-prefix`); việc này tùy sở thích.
+
+Nếu bạn chạy tmux trên laptop *và* trên server, bạn sẽ có tmux lồng nhau: Ctrl-b đi tới tmux bên ngoài. Bấm Ctrl-b hai lần để gửi prefix tới tmux bên trong.
+
+## Lưu lại dấu vết: ghi log output bằng tee {#keeping-a-record-logging-output-with-tee}
+
+tmux giữ cho job sống, nhưng lịch sử cuộn của một pane không phải là log: nó mất khi pane đóng lại và có giới hạn kích thước. Với một lần chạy thật, hãy luôn ghi output ra file nữa. `tee` sao chép dữ liệu đầu vào của nó ra cả màn hình lẫn một file:
+
+```bash
+mkdir -p logs
+python -u train.py --config configs/vit.yaml 2>&1 | tee -a logs/vit-$(date +%Y%m%d-%H%M).log
+```
+
+Hãy đọc từng phần:
+
+- `2>&1` gửi output lỗi (stderr, nơi Python ghi traceback và nhiều library ghi cảnh báo) vào cùng luồng với output bình thường, nhờ vậy thông báo lỗi khi crash cũng nằm trong log. Xem [[Pipes and Text Processing]] để hiểu về file descriptor và chuyển hướng (redirection).
+- `tee -a` ghi nối vào cuối file và vẫn in ra pane, nên bạn có thể theo dõi trực tiếp.
+- `-u` tắt bộ đệm của Python. Khi stdout là một pipe chứ không phải terminal, Python gom output vào một bộ đệm 8 KB rồi ghi theo từng cục, nên nếu không có `-u`, log sẽ chậm hơn thực tế vài phút, và những dòng cuối trước khi crash có thể bị mất. Đặt `export PYTHONUNBUFFERED=1` cũng có tác dụng tương tự.
+- `$(date ...)` chèn thời điểm chạy vào tên file để các lần chạy không ghi đè lên nhau.
+
+Giờ từ một pane khác hoặc một lần đăng nhập khác, bạn có thể theo dõi job bằng `tail -f logs/vit-*.log`, và có thể tìm trong log bằng grep rất lâu sau khi session đã mất. Phần lớn các framework huấn luyện cũng ghi các chỉ số ra file hoặc gửi lên một công cụ theo dõi (tracker); nhưng khi có gì đó crash, log dạng văn bản vẫn là thứ bạn đọc.
+
+Để chạy một job trong một session mới ở trạng thái tách sẵn (detached) từ script, hãy tạo session rồi "gõ" lệnh vào đó bằng `send-keys`:
+
+```bash
+tmux new -d -s run-lr3e4                     # -d: tạo ở trạng thái detached
+tmux send-keys -t run-lr3e4 'python -u train.py --lr 3e-4 2>&1 | tee -a logs/lr3e4.log' Enter
+```
+
+Cách này tốt hơn `tmux new -d -s name 'python train.py'`, vì với lệnh đó window sẽ đóng ngay khi python thoát, mang theo cả thông báo lỗi. Với `send-keys`, shell vẫn còn và traceback vẫn nằm trên màn hình.
+
+## nohup, tmux hay scheduler? {#nohup-tmux-or-a-scheduler}
+
+Có ba cách để job sống lâu hơn kết nối của bạn, và chúng giải quyết những vấn đề khác nhau.
+
+**nohup** chạy một lệnh với SIGHUP bị bỏ qua, và nếu output đang là terminal thì chuyển hướng nó sang `nohup.out`:
+
+```bash
+nohup python -u train.py > logs/run.log 2>&1 &    # & chạy nền; in ra PID
+```
+
+Job sống sót qua các lần mất kết nối, nhưng bạn không thể quay lại tương tác với nó: không debugger tương tác, không Ctrl-c, chỉ có file log và `kill <PID>`. nohup phù hợp với lệnh kiểu "chạy rồi quên". (`disown` làm việc tương tự cho một job bạn đã chạy bằng `&`; xem [[Processes and Resources]].)
+
+**tmux** sống sót qua các lần mất kết nối và giữ job ở dạng tương tác: bạn có thể theo dõi nó, bấm Ctrl-c, vào `pdb` sau khi crash, và giữ một shell trong cùng môi trường. Đây là công cụ đúng cho một máy GPU của lab mà bạn đăng nhập trực tiếp. tmux không sống sót khi máy khởi động lại, và nó không giữ chỗ tài nguyên nào: không có gì ngăn người khác chạy job trên cùng GPU với bạn (xem [[Monitoring GPUs]] để kiểm tra trước).
+
+**Một bộ lập lịch** (scheduler) như Slurm chạy job trong một phần tài nguyên (allocation) mà cluster dành riêng cho bạn: trong suốt thời gian đó các GPU chỉ thuộc về bạn, job sẽ xếp hàng chờ nếu GPU đang bận, log tự động được ghi ra file, và bạn có thể gửi một trăm lần chạy cùng lúc. Trên một cluster dùng chung, đây là cách đúng duy nhất; chạy huấn luyện trong tmux trên login node của cluster là sai. Xem [[Job Schedulers and Slurm]].
+
+Quy tắc thực tế: tmux cho công việc tương tác và các lần chạy trên máy không có scheduler; scheduler cho mọi thứ trên cluster; nohup cho một lệnh chạy nền nhanh khi không có tmux.
+
+Một lưu ý: một số hệ thống được cấu hình (qua thiết lập `KillUserProcesses` của systemd-logind) để kill *mọi* tiến trình của người dùng khi phiên đăng nhập cuối cùng kết thúc, kể cả tmux. Trên Ubuntu, thiết lập này mặc định tắt. Nếu các session tmux của bạn biến mất sau khi đăng xuất dù máy không khởi động lại, hãy hỏi quản trị viên về thiết lập này.
+
+## Một quy trình làm việc: mỗi dự án một session {#a-workflow-one-session-per-project}
+
+Một cách bố trí hiệu quả cho một dự án nghiên cứu:
+
+```bash
+tmux new -A -s vit        # mỗi dự án một session; -A gắn lại nếu session đã tồn tại
+# window 1 "edit":  vim hoặc một shell trong repository
+# window 2 "train": job đang chạy, ghi log bằng tee
+# window 3 "gpu":   watch -n 1 nvidia-smi   (hoặc nvtop)
+# window 4 "sh":    một shell rảnh cho git, ls, các kiểm tra nhanh
+```
+
+Đổi tên từng window bằng `Ctrl-b ,` để thanh trạng thái hiện `1:edit 2:train 3:gpu 4:sh`. Khi đăng nhập, `tmux ls` cho bạn thấy các dự án, và `tmux attach -t vit` đưa bạn về đúng chỗ cũ. Một alias trong `~/.bashrc` như `alias tv='tmux new -A -s vit'` rút việc này lại thành một từ.
+
+Hãy gọn gàng trên máy dùng chung. Những session cũ có một tiến trình Python đã crash nhưng vẫn giữ bộ nhớ GPU, hoặc một Jupyter kernel bị bỏ quên, sẽ cản trở người dùng khác. Thỉnh thoảng hãy chạy `tmux ls` và kill những session không còn cần.
+
+## Tóm tắt nhanh {#cheat-sheet}
+
+Đây là các lệnh và phím đã dùng ở trên; "C-b" nghĩa là bấm Ctrl-b, thả ra, rồi bấm phím tiếp theo.
+
+| lệnh hoặc phím | tác dụng |
+|---|---|
+| `tmux new -s name` | tạo một session mới có tên |
+| `tmux new -A -s name` | gắn vào nếu đã có, nếu chưa thì tạo mới |
+| `tmux ls` | liệt kê các session |
+| `tmux attach -t name` | gắn lại vào một session |
+| `tmux kill-session -t name` | kết thúc một session cùng mọi tiến trình trong đó |
+| `C-b d` | tách ra (mọi thứ vẫn chạy tiếp) |
+| `C-b c`, `C-b n`, `C-b p` | window mới, window kế tiếp, window trước |
+| `C-b ,` | đổi tên window |
+| `C-b %`, `C-b "` | chia trái phải, chia trên dưới |
+| `C-b arrow` | chuyển giữa các pane (arrow là phím mũi tên) |
+| `C-b z` | phóng to và thu nhỏ pane |
+| `C-b [` | copy mode: cuộn và tìm trong lịch sử, q để thoát |
+| `C-b w` | cây các session và window |
+| `C-b ?` | liệt kê mọi tổ hợp phím |
+| `tmux capture-pane -p -S -50000 > out.txt` | lưu lịch sử của một pane ra file |
+| `tee -a run.log` | đặt sau một pipe: hiện output và ghi nối vào log |
+| `tmux send-keys -t name 'cmd' Enter` | gõ một lệnh vào một session đang tách |
+
+## Tìm hiểu thêm {#learn-more}
+
+- [tmux wiki: Getting Started](https://github.com/tmux/tmux/wiki/Getting-Started): phần giới thiệu chính thức về session, window, pane, copy mode và file cấu hình.
+- `man tmux`: tài liệu tham khảo đầy đủ; hãy tìm trong đó "copy mode" và bất kỳ tùy chọn nào trong file cấu hình ở trên.
+- [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/): bài giảng "Command-line Environment" trình bày cùng lúc job control, tín hiệu, terminal multiplexer và dotfile.
+- [The Linux Command Line (William Shotts)](https://linuxcommand.org/tlcl.php): chương về tiến trình giải thích tín hiệu, job chạy nền và `kill` qua các ví dụ.

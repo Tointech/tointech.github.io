@@ -206,6 +206,9 @@ collections:
   notebooks:
     output: true
     permalink: /notebooks/:path/
+  notebooks_vi:
+    output: true
+    permalink: /vi/notebooks/:path/
   news:
     defaults:
       layout: post
@@ -319,6 +322,13 @@ defaults:
     values:
       layout: notebook
       render_with_liquid: false
+  - scope:
+      path: ""
+      type: notebooks_vi
+    values:
+      layout: notebook
+      render_with_liquid: false
+      lang: vi
 
 sass:
   style: compressed

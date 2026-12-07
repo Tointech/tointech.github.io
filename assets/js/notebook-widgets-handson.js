@@ -7,6 +7,7 @@
     htmlEl = H.htmlEl,
     text = H.text,
     clear = H.clear;
+  var T = H.T;
 
   // ---------- vim-motions ----------
   // A tiny Vim: a few lines of text with a cursor. Click it (or Tab to it), then type Normal-mode keys.
@@ -37,7 +38,7 @@
       redo = [];
       pend = newPend();
       last = "";
-      msg = "Click the text (or Tab to it), then type. Try w, then 2w, then dw, then u.";
+      msg = T("Click the text (or Tab to it), then type. Try w, then 2w, then dw, then u.");
       lastChange = null;
       rec = null;
       replaying = false;
@@ -207,7 +208,7 @@
     };
     var OPS = { d: "delete", c: "change = delete, then Insert mode" };
     function plural(n, word) {
-      return n + " " + word + (n === 1 ? "" : "s");
+      return n + " " + T(word + (n === 1 ? "" : "s"));
     }
 
     // run one complete Normal-mode command; returns true if it changed the text
@@ -218,11 +219,11 @@
       var n = (n1 || 1) * (n2 || 1);
       pendCountValue = counted ? n : 0;
       var shown = p.keys.join("");
-      var cnt = counted ? " + count " + n : "";
+      var cnt = counted ? T(" + count ") + n : "";
       var m, len, i;
 
       if (p.op) {
-        var opName = OPS[p.op];
+        var opName = T(OPS[p.op]);
         if (k === p.op) {
           // dd / cc: whole lines
           saveUndo();
@@ -233,28 +234,28 @@
             r = Math.min(r, lines.length - 1);
             col = firstNonBlank(r);
             want = col;
-            last = shown + " = delete " + plural(cntL, "line") + " (an operator typed twice acts on whole lines)";
+            last = shown + T(" = delete ") + plural(cntL, "line") + T(" (an operator typed twice acts on whole lines)");
           } else {
             lines.splice(r, cntL, "");
             col = 0;
             startInsert();
-            last = shown + " = change " + plural(cntL, "line") + ": they are cleared and you are in Insert mode";
+            last = shown + T(" = change ") + plural(cntL, "line") + T(": they are cleared and you are in Insert mode");
           }
           return true;
         }
         var mk = k;
         if (p.op === "c" && k === "w" && lines[r].length && cls(lines[r][col] || " ") !== 0) mk = "E_cw";
         if (k === "j" || k === "k" || k === "gg" || k === "G") {
-          msg = "Line-wise operator motions (dj, dG ...) are not in this small widget.";
+          msg = T("Line-wise operator motions (dj, dG ...) are not in this small widget.");
           return false;
         }
         m = motion(mk, n, true);
         if (m === undefined) {
-          msg = "‘" + k + "’ is not a motion this widget knows; the operator was cancelled.";
+          msg = "‘" + k + T("’ is not a motion this widget knows; the operator was cancelled.");
           return false;
         }
         if (m === null) {
-          msg = shown + ": the motion cannot move from here, so nothing was changed.";
+          msg = shown + T(": the motion cannot move from here, so nothing was changed.");
           return false;
         }
         var a = [r, col],
@@ -267,8 +268,8 @@
         if (m.eol && lines[b[0]].length === 0) b[1] = 0;
         saveUndo();
         delRange(a, b);
-        var mName = mk === "E_cw" ? "w (cw changes to the end of the word, like ce)" : k + " (" + NAMES[k] + ")";
-        last = shown + " = operator " + p.op + " (" + opName + ")" + cnt + " + motion " + mName;
+        var mName = mk === "E_cw" ? T("w (cw changes to the end of the word, like ce)") : k + " (" + T(NAMES[k]) + ")";
+        last = shown + T(" = operator ") + p.op + " (" + opName + ")" + cnt + T(" + motion ") + mName;
         if (p.op === "c") startInsert();
         else clampNormal();
         want = col;
@@ -278,7 +279,7 @@
       if (k === "x") {
         len = lines[r].length;
         if (!len) {
-          msg = "x: the line is empty, nothing to delete.";
+          msg = T("x: the line is empty, nothing to delete.");
           return false;
         }
         saveUndo();
@@ -286,7 +287,7 @@
         lines[r] = lines[r].slice(0, col) + lines[r].slice(col + cx);
         clampNormal();
         want = col;
-        last = shown + " = delete " + plural(cx, "character") + " under the cursor";
+        last = shown + T(" = delete ") + plural(cx, "character") + T(" under the cursor");
         return true;
       }
       if (k === "i" || k === "a" || k === "A" || k === "o" || k === "I") {
@@ -303,26 +304,28 @@
         last =
           shown +
           " = " +
-          {
-            i: "insert before the cursor",
-            a: "append after the cursor",
-            A: "append at the end of the line",
-            I: "insert before the first non-blank",
-            o: "open a new line below",
-          }[k] +
-          ". Type, then Esc";
+          T(
+            {
+              i: "insert before the cursor",
+              a: "append after the cursor",
+              A: "append at the end of the line",
+              I: "insert before the first non-blank",
+              o: "open a new line below",
+            }[k]
+          ) +
+          T(". Type, then Esc");
         return true;
       }
 
       m = motion(k, n, false);
       if (m === undefined) {
         msg =
-          "‘" + k + "’ is not in this small widget. It knows h j k l w b e 0 ^ $ gg G, counts, x, dd, d/c + motion, cc, i a A I o, Esc, u, Ctrl-r and the dot.";
+          "‘" + k + T("’ is not in this small widget. It knows h j k l w b e 0 ^ $ gg G, counts, x, dd, d/c + motion, cc, i a A I o, Esc, u, Ctrl-r and the dot.");
         return false;
       }
       if (m === null) {
-        msg = shown + ": cannot move further that way.";
-        last = shown + " = " + NAMES[k];
+        msg = shown + T(": cannot move further that way.");
+        last = shown + " = " + T(NAMES[k]);
         return false;
       }
       r = m.p[0];
@@ -330,13 +333,13 @@
       clampNormal();
       if (k === "$") want = Infinity;
       else if (!m.keepWant) want = col;
-      last = shown + " = " + (counted && k !== "gg" && k !== "G" ? "count " + n + " + " : "") + "motion " + k + ": " + NAMES[k] + (counted && k !== "gg" && k !== "G" ? ", " + n + " times" : "");
+      last = shown + " = " + (counted && k !== "gg" && k !== "G" ? T("count ") + n + " + " : "") + T("motion ") + k + ": " + T(NAMES[k]) + (counted && k !== "gg" && k !== "G" ? ", " + n + T(" times") : "");
       return false;
     }
 
     function startInsert() {
       mode = "insert";
-      if (!replaying) msg = "-- INSERT -- type text, Backspace, Enter; Esc returns to Normal mode.";
+      if (!replaying) msg = T("-- INSERT -- type text, Backspace, Enter; Esc returns to Normal mode.");
     }
 
     // ----- key dispatch -----
@@ -344,32 +347,32 @@
       msg = "";
       if (mode === "insert") return insertKey(k);
       if (k === "Escape") {
-        if (pend.keys.length) msg = "Esc cancelled ‘" + pend.keys.join("") + "’.";
-        else last = "Esc = already in Normal mode (Vim just beeps)";
+        if (pend.keys.length) msg = T("Esc cancelled ‘") + pend.keys.join("") + "’.";
+        else last = T("Esc = already in Normal mode (Vim just beeps)");
         pend = newPend();
         return;
       }
       if (k === "u" && !pend.keys.length) {
-        if (!undo.length) msg = "u: already at the oldest change.";
+        if (!undo.length) msg = T("u: already at the oldest change.");
         else {
           redo.push(snapshot());
           restore(undo.pop());
-          last = "u = undo the last change";
+          last = T("u = undo the last change");
         }
         return;
       }
       if (k === "Ctrl-r" && !pend.keys.length) {
-        if (!redo.length) msg = "Ctrl-r: nothing to redo.";
+        if (!redo.length) msg = T("Ctrl-r: nothing to redo.");
         else {
           undo.push(snapshot());
           restore(redo.pop());
-          last = "Ctrl-r = redo";
+          last = T("Ctrl-r = redo");
         }
         return;
       }
       if (k === "." && !pend.op) {
         if (!lastChange) {
-          msg = ".: no change to repeat yet.";
+          msg = T(".: no change to repeat yet.");
           pend = newPend();
           return;
         }
@@ -381,7 +384,7 @@
         replaying = true;
         seq.forEach(key);
         replaying = false;
-        last = ". = repeat the last change (" + seq.join("").replace("Escape", "") + ")";
+        last = T(". = repeat the last change (") + seq.join("").replace("Escape", "") + ")";
         msg = "";
         return;
       }
@@ -398,7 +401,7 @@
         }
         k = "gg";
       } else if (pend.g) {
-        msg = "‘g" + k + "’ is not in this widget (only gg).";
+        msg = "‘g" + k + T("’ is not in this widget (only gg).");
         pend = newPend();
         return;
       }
@@ -434,7 +437,7 @@
           lastChange = rec;
           rec = null;
         }
-        last = "Esc = back to Normal mode (the cursor steps back one character, as in Vim)";
+        last = T("Esc = back to Normal mode (the cursor steps back one character, as in Vim)");
         return;
       }
       if (k === "Backspace") {
@@ -444,7 +447,7 @@
         }
       } else if (k === "Enter") {
         if (lines.length >= 9) {
-          msg = "This small widget keeps at most 9 lines.";
+          msg = T("This small widget keeps at most 9 lines.");
           return;
         }
         lines.splice(r, 1, s.slice(0, col), s.slice(col));
@@ -452,7 +455,7 @@
         col = 0;
       } else if (k.length === 1) {
         if (s.length >= MAXLEN) {
-          msg = "This small widget keeps lines under " + MAXLEN + " characters.";
+          msg = T("This small widget keeps lines under ") + MAXLEN + T(" characters.");
           return;
         }
         lines[r] = s.slice(0, col) + k + s.slice(col);
@@ -467,7 +470,7 @@
       X0 = 34,
       Y0 = 12,
       W = 540;
-    var pad = htmlEl("div", { tabindex: "0", role: "textbox", "aria-label": "A tiny Vim editor: focus it and type Vim keys", style: "outline-offset: 2px; border-radius: 0.3rem;" }, root);
+    var pad = htmlEl("div", { tabindex: "0", role: "textbox", "aria-label": T("A tiny Vim editor: focus it and type Vim keys"), style: "outline-offset: 2px; border-radius: 0.3rem;" }, root);
     var svg = H.makeSvg(pad, W, 200, "Lines of text with a Vim cursor");
     var keysBox = null;
     if (c.keys !== false) {
@@ -537,7 +540,7 @@
       text(svg, 12, yb, mode === "insert" ? "-- INSERT --" : focused ? "NORMAL" : "click here to type", mode === "insert" ? "tb" : "ts");
       text(svg, W - 120, yb, pend.keys.join(""), "tb", { style: mono });
       text(svg, W - 12, yb, r + 1 + "," + (col + 1), "ts", { "text-anchor": "end" });
-      out.textContent = (last ? "Last command: " + last + ". " : "") + (msg || "");
+      out.textContent = (last ? T("Last command: ") + last + ". " : "") + (msg || "");
     }
 
     var KEYMAP = { Esc: "Escape" };

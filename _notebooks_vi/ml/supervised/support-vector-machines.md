@@ -1,0 +1,212 @@
+---
+title: Máy vector hỗ trợ (SVM)
+status: leaf
+updated: 2026-12-06
+order: 5
+tags: [supervised, classification]
+aliases: [SVM]
+---
+> **Vì sao quan trọng?** Trong tất cả các đường thẳng tách được hai lớp, SVM chọn đường có lề rộng nhất, và đường này thường tổng quát hóa tốt; nhờ kernel trick, nó vẽ được các biên phi tuyến mà vẫn chỉ phải giải một bài toán lồi. SVM từng là phương pháp tốt nhất trước thời deep learning, và đến nay vẫn là ví dụ gọn gàng nhất để hiểu về lề, đối ngẫu và kernel.
+
+**Cần biết trước:** [[Logistic Regression]] · [[Dot Product and Norms]] · [[Loss Functions]] · [[Euclidean Distance]] · [[Lagrange Multipliers]]<br>**Đọc tiếp:** [[Convexity]] · [[Neural Networks]]
+{: .nb-path}
+
+## Chọn đường tách nào? {#which-separating-line}
+
+Khi hai lớp có thể tách được bằng một đường thẳng, sẽ có vô số đường thẳng làm được việc đó. [[Logistic Regression|Hồi quy logistic]] chọn một đường theo ước lượng hợp lý cực đại; thuật toán perceptron dừng lại ở đường nào nó tìm thấy đầu tiên. **Máy vector hỗ trợ** (support vector machine, SVM) thì đặt ra một câu hỏi hình học: đường nào nằm xa nhất có thể so với các điểm huấn luyện gần nhất ở cả hai phía? Một đường thẳng chỉ vừa sượt qua một điểm huấn luyện sẽ phân loại sai một điểm kiểm tra nằm lệch qua đó một chút; còn một đường thẳng có một hành lang trống rộng bao quanh thì chịu được nhiều nhiễu hơn. Hành lang đó là **lề** (margin), và SVM làm cho nó rộng nhất có thể.
+
+Các nhãn là $$y_i \in \{-1, +1\}$$, và bộ phân loại là $$\hat y = \operatorname{sign}(w^\top x + b)$$ với vector trọng số $$w$$ và hệ số bias $$b$$.
+
+## SVM lề cứng {#the-hard-margin-svm}
+
+### Khoảng cách tới siêu phẳng {#distance-to-the-hyperplane}
+
+Biên quyết định là siêu phẳng $$w^\top x + b = 0$$, và $$w$$ vuông góc với nó (với hai điểm $$x, x'$$ nằm trên siêu phẳng, $$w^\top (x - x') = 0$$). Để tìm khoảng cách từ một điểm $$x_i$$ tới biên, hãy đi từ $$x_i$$ theo vector pháp tuyến đơn vị $$w / \lVert w \rVert$$ cho đến khi chạm mặt phẳng: điểm $$x_i - \gamma\, w / \lVert w \rVert$$ phải thỏa mãn phương trình của mặt phẳng,
+
+$$
+w^\top \Big(x_i - \gamma \frac{w}{\lVert w \rVert}\Big) + b = 0 \quad\Rightarrow\quad w^\top x_i + b - \gamma \lVert w \rVert = 0 \quad\Rightarrow\quad \gamma = \frac{w^\top x_i + b}{\lVert w \rVert} .
+$$
+
+Nhân với nhãn, ta được một đại lượng dương khi và chỉ khi $$x_i$$ nằm đúng phía:
+
+$$
+\gamma_i = \frac{y_i\,(w^\top x_i + b)}{\lVert w \rVert} ,
+$$
+
+đó là **lề hình học** (geometric margin) của điểm $$i$$. Lề của bộ phân loại là giá trị nhỏ nhất trong số đó, $$\min_i \gamma_i$$.
+
+### Cố định thang đo {#fixing-the-scale}
+
+$$(w, b)$$ và $$(c\,w, c\,b)$$ với mọi $$c > 0$$ mô tả cùng một siêu phẳng, nên ta được tự chọn thang đo. Hãy chọn sao cho các điểm gần nhất thỏa mãn $$y_i (w^\top x_i + b) = 1$$. Khi đó mọi điểm đều có $$y_i (w^\top x_i + b) \ge 1$$, lề ở mỗi phía bằng $$1 / \lVert w \rVert$$, và hành lang giữa hai **siêu phẳng lề** $$w^\top x + b = \pm 1$$ rộng $$2 / \lVert w \rVert$$. Cực đại hóa $$2 / \lVert w \rVert$$ cũng giống như cực tiểu hóa $$\lVert w \rVert^2$$, một hàm trơn và lồi:
+
+$$
+\min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .
+$$
+
+Đây là một bài toán quy hoạch toàn phương (quadratic program): hàm mục tiêu bậc hai lồi với các ràng buộc tuyến tính, nên nó có đúng một nghiệm tối ưu toàn cục và có các bộ giải đáng tin cậy ([[Convexity]]). Các điểm huấn luyện có ràng buộc xảy ra dấu bằng, $$y_i (w^\top x_i + b) = 1$$, nằm trên các siêu phẳng lề và được gọi là các **vector hỗ trợ** (support vector).
+
+<figure class="nb-fig">
+<svg viewBox="0 0 600 290" width="600" role="img" aria-label="Bên trái: một đường tách có lề cực đại cùng hai đường lề và ba vector hỗ trợ được khoanh tròn. Bên phải: loss 0–1, hinge loss và logistic loss theo lề">
+<line class="ax" x1="40" y1="250" x2="268" y2="250"/><line class="ax" x1="40" y1="250" x2="40" y2="22"/>
+<line class="c3 thick" x1="40.0" y1="60.0" x2="230.0" y2="250.0"/>
+<line class="cm dash" x1="40.0" y1="98.0" x2="192.0" y2="250.0"/>
+<line class="cm dash" x1="40.0" y1="22.0" x2="268.0" y2="250.0"/>
+<circle class="f1" cx="78.0" cy="136.0" r="4.5"/>
+<circle class="f1" cx="154.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="40.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="78.0" cy="212.0" r="4.5"/>
+<circle class="f1" cx="40.0" cy="155.0" r="4.5"/>
+<circle class="f1" cx="116.0" cy="231.0" r="4.5"/>
+<rect class="f2" x="149.5" y="131.5" width="9" height="9"/>
+<rect class="f2" x="187.5" y="131.5" width="9" height="9"/>
+<rect class="f2" x="149.5" y="74.5" width="9" height="9"/>
+<rect class="f2" x="225.5" y="169.5" width="9" height="9"/>
+<rect class="f2" x="206.5" y="74.5" width="9" height="9"/>
+<circle class="ax" cx="78.0" cy="136.0" r="10"/>
+<circle class="ax" cx="154.0" cy="212.0" r="10"/>
+<circle class="ax" cx="154.0" cy="136.0" r="10"/>
+<line class="ax" x1="117.9" y1="172.1" x2="152.1" y2="137.9"/>
+<text class="ts" x="139" y="170">2/‖w‖ = 1.41</text>
+<text class="ts" x="232" y="240">wᵀx + b = 0</text>
+<text class="ts" x="46" y="41">khoanh tròn: vector hỗ trợ</text>
+<text class="ts" x="256" y="266">x₁</text><text class="ts" x="24" y="26">x₂</text>
+<line class="ax" x1="340" y1="250" x2="580" y2="250"/><line class="ax" x1="412" y1="250" x2="412" y2="52"/>
+<path class="c1 thick" d="M340.0,112.5 L460.0,250.0 L580.0,250.0"/>
+<path class="c2 thick" d="M340.0,115.0 L344.8,121.4 L349.6,127.7 L354.4,133.9 L359.2,139.9 L364.0,145.8 L368.8,151.5 L373.6,157.1 L378.4,162.5 L383.2,167.7 L388.0,172.7 L392.8,177.6 L397.6,182.2 L402.4,186.7 L407.2,190.9 L412.0,195.0 L416.8,198.9 L421.6,202.5 L426.4,206.0 L431.2,209.3 L436.0,212.4 L440.8,215.3 L445.6,218.0 L450.4,220.6 L455.2,222.9 L460.0,225.1 L464.8,227.2 L469.6,229.1 L474.4,230.9 L479.2,232.5 L484.0,234.0 L488.8,235.4 L493.6,236.7 L498.4,237.9 L503.2,238.9 L508.0,239.9 L512.8,240.8 L517.6,241.7 L522.4,242.4 L527.2,243.1 L532.0,243.7 L536.8,244.3 L541.6,244.8 L546.4,245.3 L551.2,245.7 L556.0,246.1 L560.8,246.5 L565.6,246.8 L570.4,247.1 L575.2,247.4 L580.0,247.6"/>
+<path class="cm thick dash" d="M340.0,195.0 L412.0,195.0 L412.0,250.0 L580.0,250.0"/>
+<text class="ts tc" x="364" y="265">-1</text>
+<text class="ts tc" x="412" y="265">0</text>
+<text class="ts tc" x="460" y="265">1</text>
+<text class="ts tc" x="508" y="265">2</text>
+<text class="ts tc" x="556" y="265">3</text>
+<text class="ts" x="400" y="199">1</text>
+<text class="ts" x="400" y="144">2</text>
+<text class="ts tc" x="460" y="282">lề m = y·f(x)</text>
+<text class="ts" x="458" y="129">hinge max(0, 1 − m)</text>
+<text class="ts" x="458" y="146">logistic log₂(1 + e⁻ᵐ)</text>
+<text class="ts" x="458" y="162">loss 0–1 (nét đứt)</text>
+<line class="c1 thick" x1="438" y1="126" x2="453" y2="126"/>
+<line class="c2 thick" x1="438" y1="143" x2="453" y2="143"/>
+</svg>
+<figcaption>Hình 1. Bên trái: đường lề cực đại x₁ + x₂ = 5 (màu xanh lá) cho các điểm xanh dương (−1) và cam (+1), cùng hai đường lề x₁ + x₂ = 4 và 6 (nét đứt). Chỉ ba vector hỗ trợ được khoanh tròn là chạm vào lề; di chuyển bất kỳ điểm nào khác (miễn không vượt qua đường nét đứt) đều không làm thay đổi nghiệm. Bên phải: các hàm loss theo lề m = y·f(x). Hinge loss (màu xanh dương) bằng đúng 0 khi m ≥ 1; logistic loss (màu cam, tính theo bit để bằng 1 tại m = 0) thì không bao giờ bằng 0. Cả hai đều là cận trên lồi của loss 0–1 (nét đứt).</figcaption>
+</figure>
+
+### Tính tay lề và các vector hỗ trợ {#margin-and-support-vectors-by-hand}
+
+Hình 1 dùng 11 điểm liệt kê dưới đây, với nghiệm $$w = (1, 1)$$, $$b = -5$$. Hãy kiểm tra lại. Lề hàm (functional margin) của một điểm là $$y_i (x_{i1} + x_{i2} - 5)$$:
+
+- các điểm âm $$(1, 3)$$ và $$(3, 1)$$: $$-1 \times (4 - 5) = 1$$; điểm dương $$(3, 3)$$: $$+1 \times (6 - 5) = 1$$. Xảy ra dấu bằng: đây là các vector hỗ trợ.
+- các điểm âm còn lại, $$(0, 1), (1, 1), (0, 2.5), (2, 0.5)$$: lề lần lượt là $$4, 3, 2.5, 2.5$$;
+- các điểm dương còn lại, $$(4, 3), (3, 4.5), (5, 2), (4.5, 4.5)$$: lề lần lượt là $$2, 2.5, 2, 4$$.
+
+Mọi ràng buộc đều thỏa mãn, ba ràng buộc xảy ra dấu bằng. $$\lVert w \rVert = \sqrt 2$$, nên hành lang rộng $$2/\sqrt 2 = 1.41$$: đó là khoảng cách giữa hai đường $$x_1 + x_2 = 4$$ và $$x_1 + x_2 = 6$$. Việc $$w$$ này là nghiệm tối ưu, chứ không chỉ là một nghiệm thỏa mãn ràng buộc, sẽ được bài toán đối ngẫu ở dưới xác nhận.
+
+## Lề mềm và hinge loss {#the-soft-margin-and-the-hinge-loss}
+
+Dữ liệu thực tế hiếm khi tách được, và ngay cả khi tách được, chỉ một điểm ngoại lai cũng có thể ép ra một lề hẹp tệ hại. SVM **lề mềm** (soft margin) cho phép điểm $$i$$ vi phạm ràng buộc của nó một lượng **biến bù** (slack) $$\xi_i \ge 0$$, nhưng phải trả giá:
+
+$$
+\min_{w, b, \xi}\ \tfrac12 \lVert w \rVert^2 + C \sum_{i=1}^n \xi_i \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1 - \xi_i, \quad \xi_i \ge 0 .
+$$
+
+$$0 < \xi_i \le 1$$ nghĩa là điểm nằm trong hành lang nhưng vẫn ở đúng phía; $$\xi_i > 1$$ nghĩa là điểm bị phân loại sai. $$C > 0$$ quy định cái giá của các vi phạm: $$C$$ lớn tiến gần đến lề cứng, $$C$$ nhỏ chấp nhận nhiều vi phạm để đổi lấy một lề rộng hơn.
+
+Tại nghiệm tối ưu, mỗi biến bù nhỏ nhất mà các ràng buộc cho phép, $$\xi_i = \max\big(0,\ 1 - y_i (w^\top x_i + b)\big)$$. Thay biểu thức này vào và chia cho $$Cn$$, ta được một bài toán không ràng buộc:
+
+$$
+\min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
+$$
+
+Như vậy SVM là một mô hình tuyến tính được huấn luyện với **hinge loss** cộng một số hạng phạt L2 ([[Regularization]]), và có thể huấn luyện bằng [[Stochastic Gradient Descent|SGD]] như mọi mô hình khác (dùng subgradient tại điểm gãy). So sánh với hồi quy logistic, vốn cực tiểu hóa $$\log(1 + e^{-y f(x)})$$ cộng cùng số hạng phạt đó. Hình 1 (bên phải) đặt chúng cạnh nhau như các hàm theo lề $$m = y f(x)$$. Cả hai đều phạt các câu trả lời sai gần như tuyến tính, và cả hai đều là cận trên lồi của loss 0–1. Khác biệt nằm ở phía bên phải: hinge loss bằng *đúng* 0 khi một điểm đã vượt ra ngoài lề, nên những điểm đó không đóng góp gì vào gradient hay vào nghiệm. Logistic loss thì vẫn kéo nhẹ mọi điểm. Tính thưa (sparsity) của SVM đến từ đây, và đây cũng là lý do SVM không cho ra xác suất, trong khi hồi quy logistic thì có.
+
+Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có các lớp chồng lấn nhau, và (nhìn trước phần [kernel trick](#the-kernel-trick)) cùng bộ máy đó làm được gì với kernel Gauss.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/support-vector-machines-penguins.png" alt="Ba ô hình vẽ các con chim cánh cụt theo chiều dài mỏ (trục x, mm) và độ sâu mỏ (trục y, mm), với biên quyết định f = 0 là đường liền, các đường lề f = ±1 là nét đứt, và các vector hỗ trợ được khoanh tròn màu đen. a: Adelie (màu cam) với Chinstrap (màu xanh dương), SVM tuyến tính với C = 0.03; một hành lang rộng chứa 84 vector hỗ trợ được khoanh tròn, nhiều điểm nằm bên trong lề. b: cùng dữ liệu với C = 100; hành lang hẹp và chỉ còn 12 vector hỗ trợ được khoanh tròn gần biên. c: Chinstrap (màu xanh dương) với Adelie và Gentoo gộp chung (màu cam), dùng kernel RBF; biên liền là một đường cong khép kín bao quanh cụm Chinstrap ở góc trên bên phải, và 53 vector hỗ trợ nằm dọc theo nó." loading="lazy">
+<figcaption>Hình 2. SVM lề mềm trên dữ liệu chim cánh cụt Palmer, các đặc trưng được chuẩn hóa trước khi khớp. (a) Adelie (−1) với Chinstrap (+1), 219 con, kernel tuyến tính với giá vi phạm rẻ, C = 0.03: hành lang giữa f = −1 và f = +1 (nét đứt) rộng 1.68 độ lệch chuẩn và có 84 điểm chạm hoặc lọt vào trong; mỗi điểm như vậy đều là một vector hỗ trợ (khoanh tròn). (b) Cùng dữ liệu với C = 100: vi phạm trở nên đắt đỏ, hành lang co lại còn 0.29 độ lệch chuẩn và chỉ còn 12 vector hỗ trợ. Biên bị nghiêng đi, nhưng cả hai thiết lập đều phân loại các con chim giữ lại để kiểm tra tốt như nhau (96% theo cross-validation 10 phần); C là một núm vặn để cân bằng độ chệch và phương sai, cần được tinh chỉnh, chứ không phải một núm chỉnh chất lượng. (c) Chinstrap với hai loài còn lại (342 con), không có đường thẳng nào tách được: kernel RBF với γ = 1 tạo một biên khép kín bao quanh cụm Chinstrap, dùng 53 vector hỗ trợ, và đạt accuracy 95% trên dữ liệu giữ lại, so với 88% của SVM tuyến tính.
+<span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Bài toán đối ngẫu {#the-dual-problem}
+
+### Dẫn ra bài toán đối ngẫu {#deriving-it}
+
+Bài toán có ràng buộc được giải bằng [[Lagrange Multipliers|nhân tử Lagrange]]. Để cho rõ ràng, ta xét lề cứng. Đưa vào mỗi ràng buộc một nhân tử $$\alpha_i \ge 0$$, với ràng buộc được viết dưới dạng $$1 - y_i (w^\top x_i + b) \le 0$$:
+
+$$
+\mathcal{L}(w, b, \alpha) = \tfrac12 \lVert w \rVert^2 - \sum_i \alpha_i \big( y_i\,(w^\top x_i + b) - 1 \big) .
+$$
+
+Cực tiểu hóa theo $$w$$ và $$b$$ bằng cách cho các gradient bằng 0:
+
+$$
+\nabla_w \mathcal{L} = w - \sum_i \alpha_i y_i x_i = 0 \quad\Rightarrow\quad w = \sum_i \alpha_i y_i x_i ,
+$$
+
+$$
+\frac{\partial \mathcal{L}}{\partial b} = -\sum_i \alpha_i y_i = 0 .
+$$
+
+Thay $$w$$ trở lại. Số hạng đầu trở thành $$\tfrac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$w$$ trong tổng trở thành $$-\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^\top x_j$$, số hạng chứa $$b$$ biến mất vì $$\sum_i \alpha_i y_i = 0$$, và còn lại $$\sum_i \alpha_i$$. **Bài toán đối ngẫu** (dual problem) là
+
+$$
+\max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
+$$
+
+Với lề mềm, thay đổi duy nhất là ràng buộc hộp $$0 \le \alpha_i \le C$$. Bài toán là lồi và thỏa mãn các điều kiện chính quy thông thường, nên giá trị tối ưu của bài toán gốc (primal) và bài toán đối ngẫu bằng nhau (đối ngẫu mạnh).
+
+### Bài toán đối ngẫu cho ta biết gì {#what-the-dual-says}
+
+**Các vector hỗ trợ.** Các điều kiện tối ưu (KKT) bao gồm điều kiện bù (complementary slackness): $$\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0$$. Một điểm nằm hẳn bên ngoài lề có biểu thức trong ngoặc dương, nên $$\alpha_i = 0$$. Chỉ những điểm nằm trên lề (và, với lề mềm, nằm bên trong lề hoặc bị phân loại sai) mới có thể có $$\alpha_i > 0$$. Vì $$w = \sum_i \alpha_i y_i x_i$$, nghiệm chỉ là tổ hợp của riêng các vector hỗ trợ; xóa hết mọi điểm huấn luyện khác rồi khớp lại, sẽ không có gì thay đổi.
+
+**Kiểm tra Hình 1.** Các vector hỗ trợ là $$(3, 3)$$ với $$y = +1$$, và $$(1, 3)$$, $$(3, 1)$$ với $$y = -1$$. Thử $$\alpha = (1, 0.5, 0.5)$$ theo đúng thứ tự đó. Ràng buộc được thỏa mãn: $$1 - 0.5 - 0.5 = 0$$. Và
+
+$$
+w = 1 \cdot (3, 3) - 0.5 \cdot (1, 3) - 0.5 \cdot (3, 1) = (3 - 0.5 - 1.5,\ 3 - 1.5 - 0.5) = (1, 1) .
+$$
+
+Hàm mục tiêu đối ngẫu bằng $$\sum_i \alpha_i - \tfrac12 \lVert w \rVert^2 = 2 - 1 = 1$$, bằng đúng hàm mục tiêu gốc $$\tfrac12 \lVert w \rVert^2 = 1$$. Một nghiệm khả thi của bài toán gốc và một nghiệm khả thi của bài toán đối ngẫu có cùng giá trị thì cả hai đều tối ưu, nên $$w = (1, 1)$$, $$b = -5$$ là nghiệm lề cực đại.
+
+**Chỉ cần tích vô hướng.** Dữ liệu chỉ đi vào bài toán đối ngẫu qua các tích vô hướng $$x_i^\top x_j$$, và dự đoán cho một điểm mới là
+
+$$
+f(x) = w^\top x + b = \sum_i \alpha_i y_i\, x_i^\top x + b ,
+$$
+
+lại chỉ là các tích vô hướng, giờ là giữa điểm cần dự đoán và các vector hỗ trợ. Nhận xét này mở ra cánh cửa dẫn đến kernel trick.
+
+## Kernel trick {#the-kernel-trick}
+
+Một biên tuyến tính thường là chưa đủ. Cách sửa kinh điển là dùng một ánh xạ đặc trưng (feature map) $$\phi(x)$$ đưa dữ liệu vào một không gian phong phú hơn, rồi dùng một bộ phân loại tuyến tính ở đó. Với đầu vào 2 chiều, $$\phi(x) = (x_1^2, \sqrt 2\, x_1 x_2, x_2^2)$$ biến các đường tròn và elip có tâm ở gốc tọa độ thành các mặt phẳng. Nhưng bài toán đối ngẫu chỉ cần tích vô hướng, và với ánh xạ này
+
+$$
+\phi(x)^\top \phi(z) = x_1^2 z_1^2 + 2 x_1 x_2 z_1 z_2 + x_2^2 z_2^2 = (x_1 z_1 + x_2 z_2)^2 = (x^\top z)^2 .
+$$
+
+Kiểm tra với $$x = (1, 2)$$, $$z = (3, 1)$$: $$x^\top z = 5$$, nên $$(x^\top z)^2 = 25$$; còn $$\phi(x) = (1, 2\sqrt 2, 4)$$, $$\phi(z) = (9, 3\sqrt 2, 1)$$, có tích vô hướng là $$9 + 12 + 4 = 25$$.
+
+Vậy ta không bao giờ cần đến chính $$\phi$$: chỉ việc thay mọi $$x_i^\top x_j$$ trong bài toán đối ngẫu và trong $$f(x)$$ bằng một **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. Kernel đa thức $$(x^\top z + c)^p$$ ứng với tất cả các đơn thức có bậc tới $$p$$, một không gian đặc trưng có số chiều tăng theo kiểu tổ hợp, mà chỉ tốn một phép tích vô hướng. Kernel **RBF** (kernel Gauss)
+
+$$
+K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)
+$$
+
+ứng với một không gian đặc trưng vô hạn chiều. Với kernel này, $$f(x) = \sum_i \alpha_i y_i K(x_i, x) + b$$ là một tổng có trọng số của các "ụ" Gauss đặt tại các vector hỗ trợ: một biên trơn và linh hoạt. $$\gamma$$ quy định độ rộng của các ụ ($$\gamma$$ lớn: ụ hẹp, biên ngoằn ngoèo, phương sai cao), và cùng với $$C$$, nó được tinh chỉnh bằng cross-validation ([[Train, Validation and Test Sets]]).
+
+Hàm nào là kernel hợp lệ? Chính xác là những hàm mà mọi ma trận Gram $$[K(x_i, x_j)]_{ij}$$ của nó đều đối xứng và nửa xác định dương (điều kiện Mercer). Điều kiện này bảo đảm có tồn tại một không gian đặc trưng tương ứng, và bài toán đối ngẫu vẫn là bài toán lồi.
+
+Mẹo này không chỉ dành riêng cho SVM. Bất kỳ thuật toán nào chỉ chạm vào dữ liệu qua tích vô hướng đều có thể "kernel hóa": hồi quy ridge, PCA, k-means. Gaussian process cũng được xây dựng trên chính những đối tượng này.
+
+## Điểm mạnh, chi phí và vị trí của SVM ngày nay {#strengths-costs-and-where-svms-stand}
+
+Bài toán tối ưu của SVM là lồi, nên không có cực tiểu địa phương và không phải lo về cách khởi tạo, và việc cực đại hóa lề hoạt động tốt khi có ít mẫu nhưng nhiều đặc trưng. Phân loại văn bản với đặc trưng bag-of-words từng là thành trì lâu năm của SVM, và với một kernel tốt, SVM là phương pháp dẫn đầu trên nhiều benchmark trong những năm 2000.
+
+Cái giá phải trả là ma trận kernel: $$n^2$$ phần tử cần lưu trữ và, với các bộ giải tiêu chuẩn, khoảng từ $$n^2$$ đến $$n^3$$ phép tính để huấn luyện. Với $$n = 100{,}000$$, riêng ma trận Gram đã có $$10^{10}$$ phần tử. Hơn nữa, kernel phải được chọn tay từ trước khi huấn luyện, trong khi [[Neural Networks]] tự học ánh xạ đặc trưng $$\phi$$ từ dữ liệu và huấn luyện bằng SGD với thời gian tuyến tính theo $$n$$. Trên các tập dữ liệu lớn về ảnh, âm thanh và văn bản, đặc trưng học được đã thắng. Lớp cuối của một mạng nơ-ron vẫn là một bộ phân loại tuyến tính trên các đặc trưng học được, và một số mạng thậm chí còn được huấn luyện với hinge loss; ý tưởng về lề vẫn sống tiếp trong metric learning và [[Contrastive Learning]], nơi các hàm loss đòi hỏi những cặp khớp nhau phải có điểm số cao hơn những cặp không khớp ít nhất một khoảng lề nào đó.
+
+Khi có nhiều hơn hai lớp, cách thông thường là kết hợp các SVM nhị phân: **one-vs-rest** (một lớp với phần còn lại) huấn luyện mỗi lớp một bộ phân loại để tách lớp đó khỏi tất cả các lớp khác, rồi dự đoán lớp có $$f(x)$$ lớn nhất.
+
+## Tìm hiểu thêm {#learn-more}
+
+- [CS229 main lecture notes](https://cs229.stanford.edu/): các chương về phương pháp kernel và máy vector hỗ trợ.
+- [Mathematics for Machine Learning](https://mml-book.github.io/), chương 12 "Classification with Support Vector Machines".
+- [An Introduction to Statistical Learning](https://www.statlearning.com/), chương 9 "Support Vector Machines".

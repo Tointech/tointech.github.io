@@ -1,47 +1,58 @@
 ---
 layout: notebook-book
 ---
+{% assign lang = page.lang | default: 'en' %}
+{% assign t = site.data.notebooks.ui[lang] %}
+{% assign nb_vi = site.data.notebooks.vi %}
+{% if lang == 'vi' %}{% assign front = '/vi/notebooks/' %}{% else %}{% assign front = '/notebooks/' %}{% endif %}
 {% assign cat = site.data.notebooks.categories[page.category] %}
-{% assign status = site.data.notebooks.statuses[page.status] %}
+{% assign cat_label = cat.label | default: page.category %}
+{% assign statuses = site.data.notebooks.statuses %}
+{% assign rv = site.data.notebooks.read %}
+{% if lang == 'vi' %}
+  {% assign cat_label = nb_vi.categories[page.category].label | default: cat_label %}
+  {% assign statuses = nb_vi.statuses %}
+  {% assign rv = nb_vi.read %}
+{% endif %}
+{% assign status = statuses[page.status] %}
 <div class="post notebook-note">
   <nav class="nb-crumbs">
     <span>
-      <a href="{{ '/notebooks/' | relative_url }}">notebook</a>
-      / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}">{{ cat.label | default: page.category }}</a>
+      <a href="{{ front | relative_url }}">{{ t.notebook }}</a>
+      / <a href="{{ front | relative_url }}#{{ page.category }}">{{ cat_label }}</a>
       {% if page.subcategory %}
-        / <a href="{{ '/notebooks/' | relative_url }}#{{ page.category }}/{{ page.subcategory }}">{{ page.book_chapter_title | default: page.subcategory | replace: '-', ' ' }}</a>
+        / <a href="{{ front | relative_url }}#{{ page.category }}/{{ page.subcategory }}">{{ page.book_chapter_title | default: page.subcategory | replace: '-', ' ' }}</a>
       {% endif %}
     </span>
-    {% if page.book_num %}<span class="nb-book-num" title="Section number in the notebook">§ {{ page.book_num }}</span>{% endif %}
+    {% if page.book_num %}<span class="nb-book-num" title="{{ t.section_number }}">§ {{ page.book_num }}</span>{% endif %}
   </nav>
 
   <header class="post-header">
     <div class="nb-title-row">
       <h1 class="post-title">{{ page.title }}</h1>
       {% unless page.status == 'seed' or page.hub %}
-        {% assign rv = site.data.notebooks.read %}
         <button type="button" class="nb-review" data-review-toggle="{{ page.url }}" aria-pressed="false" title="{{ rv.label }}">
           <span class="nb-review-box" aria-hidden="true"></span>
-          <span class="nb-review-label">Mark as read</span>
+          <span class="nb-review-label">{{ t.mark_read }}</span>
         </button>
       {% endunless %}
     </div>
     <p class="nb-meta">
       {% if status %}<span title="{{ status.label }}"{% unless page.status == 'seed' or page.hub %} data-review-url="{{ page.url }}"{% endunless %}><span class="nb-toc-status">{{ status.icon }}</span> <span class="nb-status-name">{{ status.short | default: page.status }}</span></span> &middot;{% endif %}
-      updated {{ page.updated | default: page.date | date: '%b %d, %Y' }}
+      {{ t.updated }} {{ page.updated | default: page.date | date: t.date_format }}
       {% for tag in page.tags %}<span class="nb-tag">#{{ tag }}</span>{% endfor %}
     </p>
     {% if page.parent_notes.size > 0 %}
       <p class="nb-index-tags">
         {% for p in page.parent_notes %}
-          <a class="nb-index-tag" href="{{ p.url | relative_url }}" title="This note is part of the {{ p.title }} index"><i class="fa-solid fa-book-open fa-xs"></i> {{ p.title }}</a>
+          <a class="nb-index-tag" href="{{ p.url | relative_url }}" title="{{ t.index_tag | replace: '%t', p.title }}"><i class="fa-solid fa-book-open fa-xs"></i> {{ p.title }}</a>
         {% endfor %}
       </p>
     {% endif %}
   </header>
 
   {% if page.status == 'seed' %}
-    <p class="nb-seed-banner">{{ status.icon }} <strong>Not written yet.</strong> This note is an outline of what it will cover; the links show where it fits in the book.</p>
+    <p class="nb-seed-banner">{{ status.icon }} {{ t.seed_banner }}</p>
   {% endif %}
 
   <!-- nb-page-toc -->
@@ -56,12 +67,12 @@ layout: notebook-book
 
   {% if page.children.size > 0 and page.hub != true %}
     <section class="nb-members">
-      <h2>In this index</h2>
+      <h2>{{ t.in_index }}</h2>
       <ul>
         {% for c in page.children %}
           <li{% unless c.status == 'seed' %} data-review-url="{{ c.url }}"{% endunless %}>
             <a href="{{ c.url | relative_url }}">{{ c.title }}</a>
-            {% assign st = site.data.notebooks.statuses[c.status] %}
+            {% assign st = statuses[c.status] %}
             {% if st %}<span class="nb-toc-status" title="{{ st.label }}">{{ st.icon }}</span>{% endif %}
           </li>
         {% endfor %}
@@ -71,7 +82,7 @@ layout: notebook-book
 
   {% if page.backlinks.size > 0 %}
     <section class="nb-backlinks">
-      <h2>Linked from</h2>
+      <h2>{{ t.linked_from }}</h2>
       <ul>
         {% for b in page.backlinks %}
           <li><a href="{{ b.url | relative_url }}">{{ b.title }}</a></li>
@@ -81,14 +92,21 @@ layout: notebook-book
   {% endif %}
 
   {% if page.prev_note or page.next_note %}
-    <nav class="nb-pager" aria-label="Previous and next note">
-      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}"><span>← previous</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
-      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}"><span>next →</span>{{ page.next_note.title }}</a>{% endif %}
+    <nav class="nb-pager" aria-label="{{ t.pager }}">
+      {% if page.prev_note %}<a class="nb-prev" href="{{ page.prev_note.url | relative_url }}"><span>{{ t.prev }}</span>{{ page.prev_note.title }}</a>{% else %}<span></span>{% endif %}
+      {% if page.next_note %}<a class="nb-next" href="{{ page.next_note.url | relative_url }}"><span>{{ t.next }}</span>{{ page.next_note.title }}</a>{% endif %}
     </nav>
   {% endif %}
 </div>
 <script defer src="{{ '/assets/js/notebook-review.js' | relative_url }}"></script>
 {% if content contains 'nb-widget' %}
+  {% if lang == 'vi' %}
+    {% comment %} Vietnamese strings for the widgets: one dictionary per widget file, loaded before the widgets. {% endcomment %}
+    <script defer src="{{ '/assets/js/notebook-widgets-vi-core.js' | relative_url }}"></script>
+    {% for part in site.data.notebooks.widget_files %}
+      <script defer src="{{ '/assets/js/notebook-widgets-vi-' | append: part | append: '.js' | relative_url }}"></script>
+    {% endfor %}
+  {% endif %}
   <script defer src="{{ '/assets/js/notebook-widgets.js' | relative_url }}"></script>
   {% for part in site.data.notebooks.widget_files %}
     <script defer src="{{ '/assets/js/notebook-widgets-' | append: part | append: '.js' | relative_url }}"></script>

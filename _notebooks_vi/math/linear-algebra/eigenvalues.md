@@ -1,0 +1,169 @@
+---
+title: Trị riêng và vector riêng
+status: leaf
+updated: 2026-12-06
+order: 6
+tags: [linear-algebra]
+aliases: [Eigenvalues, Eigenvectors]
+---
+> **Vì sao quan trọng?** Một ma trận có thể trông như một mớ lộn xộn gồm kéo giãn và xô lệch, nhưng gần như lúc nào nó cũng có vài hướng đặc biệt mà trên đó nó chỉ làm đúng một việc: nhân với một con số. Tìm ra các hướng đó giúp giải thích [[PCA]] giữ lại những gì, vì sao một số bài toán tối ưu chạy chậm (trị riêng của [[Hessian]]), và việc nhân lặp đi lặp lại trong một mạng sâu hay mạng hồi quy sẽ bùng nổ hay tắt dần.
+
+**Cần biết trước:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Đọc tiếp:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
+{: .nb-path}
+
+## Những hướng chỉ bị kéo giãn {#directions-that-only-get-stretched}
+Hãy áp một ma trận lên mọi vector trong mặt phẳng. Phần lớn các vector bị đẩy lệch khỏi đường thẳng chứa chúng. Nhưng có vài vector đặc biệt vẫn nằm trên đường thẳng của mình — ma trận chỉ kéo giãn chúng (hoặc co lại, hoặc lật ngược). Đó là các **vector riêng** (eigenvector), và hệ số kéo giãn là **trị riêng** (eigenvalue).
+
+Nếu bạn mô tả không gian bằng cách lấy các vector riêng làm trục, một ma trận phức tạp sẽ trở nên đơn giản: "kéo giãn 3 lần theo trục này, 1 lần theo trục kia".
+
+<figure class="nb-fig">
+<svg viewBox="0 0 520 330" width="520" role="img" aria-label="Ma trận biến đường tròn đơn vị thành một elip; các vector riêng giữ nguyên hướng">
+<line class="ax" x1="23.8" y1="165" x2="326.2" y2="165"/>
+<line class="ax" x1="175" y1="316.2" x2="175" y2="13.8"/>
+<line class="cm dash" x1="32.2" y1="307.8" x2="317.8" y2="22.2"/>
+<line class="cm dash" x1="82.6" y1="72.6" x2="267.4" y2="257.4"/>
+<path class="cm" d="M217,165 L216.9,162.3 L216.6,159.5 L216.2,156.8 L215.6,154.1 L214.8,151.5 L213.8,148.9 L212.7,146.4 L211.4,144 L209.9,141.7 L208.3,139.4 L206.6,137.3 L204.7,135.3 L202.7,133.4 L200.6,131.7 L198.3,130.1 L196,128.6 L193.6,127.3 L191.1,126.2 L188.5,125.2 L185.9,124.4 L183.2,123.8 L180.5,123.4 L177.7,123.1 L175,123 L172.3,123.1 L169.5,123.4 L166.8,123.8 L164.1,124.4 L161.5,125.2 L158.9,126.2 L156.4,127.3 L154,128.6 L151.7,130.1 L149.4,131.7 L147.3,133.4 L145.3,135.3 L143.4,137.3 L141.7,139.4 L140.1,141.7 L138.6,144 L137.3,146.4 L136.2,148.9 L135.2,151.5 L134.4,154.1 L133.8,156.8 L133.4,159.5 L133.1,162.3 L133,165 L133.1,167.7 L133.4,170.5 L133.8,173.2 L134.4,175.9 L135.2,178.5 L136.2,181.1 L137.3,183.6 L138.6,186 L140.1,188.3 L141.7,190.6 L143.4,192.7 L145.3,194.7 L147.3,196.6 L149.4,198.3 L151.7,199.9 L154,201.4 L156.4,202.7 L158.9,203.8 L161.5,204.8 L164.1,205.6 L166.8,206.2 L169.5,206.6 L172.3,206.9 L175,207 L177.7,206.9 L180.5,206.6 L183.2,206.2 L185.9,205.6 L188.5,204.8 L191.1,203.8 L193.6,202.7 L196,201.4 L198.3,199.9 L200.6,198.3 L202.7,196.6 L204.7,194.7 L206.6,192.7 L208.3,190.6 L209.9,188.3 L211.4,186 L212.7,183.6 L213.8,181.1 L214.8,178.5 L215.6,175.9 L216.2,173.2 L216.6,170.5 L216.9,167.7 L217,165"/>
+<path class="c1" d="M259,123 L261.6,117.6 L263.8,112.4 L265.6,107.4 L267,102.7 L268,98.2 L268.7,94.1 L268.9,90.2 L268.7,86.6 L268.2,83.4 L267.2,80.5 L265.8,78 L264.1,75.9 L262,74.2 L259.5,72.8 L256.6,71.8 L253.4,71.3 L249.8,71.1 L245.9,71.3 L241.8,72 L237.3,73 L232.6,74.4 L227.6,76.2 L222.4,78.4 L217,81 L211.4,83.9 L205.7,87.2 L199.8,90.8 L193.8,94.7 L187.8,99 L181.7,103.5 L175.5,108.2 L169.4,113.3 L163.3,118.5 L157.2,123.9 L151.2,129.5 L145.3,135.3 L139.5,141.2 L133.9,147.2 L128.5,153.3 L123.3,159.4 L118.2,165.5 L113.5,171.7 L109,177.8 L104.7,183.8 L100.8,189.8 L97.2,195.7 L93.9,201.4 L91,207 L88.4,212.4 L86.2,217.6 L84.4,222.6 L83,227.3 L82,231.8 L81.3,235.9 L81.1,239.8 L81.3,243.4 L81.8,246.6 L82.8,249.5 L84.2,252 L85.9,254.1 L88,255.8 L90.5,257.2 L93.4,258.2 L96.6,258.7 L100.2,258.9 L104.1,258.7 L108.2,258 L112.7,257 L117.4,255.6 L122.4,253.8 L127.6,251.6 L133,249 L138.6,246.1 L144.3,242.8 L150.2,239.2 L156.2,235.3 L162.2,231 L168.3,226.5 L174.5,221.8 L180.6,216.7 L186.7,211.5 L192.8,206.1 L198.8,200.5 L204.7,194.7 L210.5,188.8 L216.1,182.8 L221.5,176.7 L226.7,170.6 L231.8,164.5 L236.5,158.3 L241,152.2 L245.3,146.2 L249.2,140.2 L252.8,134.3 L256.1,128.6 L259,123"/>
+<line class="c3 thick" x1="175" y1="165" x2="257.7" y2="82.3"/>
+<polygon class="f3" points="264.1,75.9 260.6,85.1 254.9,79.4"/>
+<line class="c1 thick" x1="175" y1="165" x2="199" y2="141"/>
+<polygon class="f1" points="204.7,135.3 201.6,143.5 196.5,138.4"/>
+<line class="c3 thick" x1="175" y1="165" x2="198.3" y2="188.3"/>
+<polygon class="f3" points="204.7,194.7 195.5,191.2 201.2,185.5"/>
+<line class="c2 thin" x1="175" y1="165" x2="251.8" y2="126.6"/>
+<polygon class="f2" points="259,123 253.5,129.8 250.2,123.4"/>
+<line class="c2 thick" x1="175" y1="165" x2="209" y2="165"/>
+<polygon class="f2" points="217,165 209,168.6 209,161.4"/>
+<text class="f3" x="270.1" y="77.9" font-size="12" text-anchor="start">Av₁ = 3v₁</text>
+<text class="f3" x="216.7" y="200.7" font-size="12" text-anchor="start">Av₂ = 1·v₂</text>
+<text class="f2" x="265" y="127" font-size="12" text-anchor="start">Ae₁ = (2, 1)</text>
+<text class="f1" x="196.7" y="133.3" font-size="12" text-anchor="end">v₁</text>
+<text class="t" x="350" y="50">A = [ 2  1 ]</text>
+<text class="t" x="373" y="68">[ 1  2 ]</text>
+<text class="ts" x="350" y="100">đường tròn đơn vị (xám) →</text>
+<text class="ts" x="350" y="116">thành elip (xanh dương)</text>
+<text class="ts" x="350" y="144">xanh lá: vector riêng nằm</text>
+<text class="ts" x="350" y="160">yên trên đường nét đứt,</text>
+<text class="ts" x="350" y="176">chỉ bị kéo giãn (×3, ×1)</text>
+<text class="ts" x="350" y="204">cam: e₁ = (1, 0) bị đẩy</text>
+<text class="ts" x="350" y="220">lệch khỏi đường của nó</text>
+</svg>
+<figcaption>Hình 1. Ma trận đối xứng A = [2 1; 1 2] biến đường tròn đơn vị thành một elip. Các vector riêng của nó (xanh lá) vẫn nằm trên đường nét đứt của mình: v₁ theo hướng (1, 1) bị kéo giãn ×3, v₂ theo hướng (1, −1) được giữ nguyên ×1. Các trục của elip chính là các hướng riêng. Một vector bình thường như e₁ (cam) thì bị đổi hướng.</figcaption>
+</figure>
+
+## Cách tìm: phương trình đặc trưng {#finding-them-the-characteristic-equation}
+Một vector khác không $$\mathbf{v}$$ là vector riêng của ma trận vuông $$A$$ ứng với trị riêng $$\lambda$$ nếu
+
+$$
+A\mathbf{v} = \lambda \mathbf{v}.
+$$
+
+Viết lại thành $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. Phương trình này có nghiệm khác không chỉ khi $$A - \lambda I$$ "ép dẹt" không gian, tức là
+
+$$
+\det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
+$$
+
+Đây là **phương trình đặc trưng** (characteristic equation). Giải ra $$\lambda$$, rồi với mỗi $$\lambda$$ giải ra $$\mathbf{v}$$. Hai cách kiểm tra hữu ích: tổng các trị riêng bằng **vết** (trace, tổng các phần tử trên đường chéo), và tích của chúng bằng **định thức**.
+
+### Ví dụ: tính tay ma trận của Hình 1 {#example-the-matrix-of-figure-1-by-hand}
+Cho $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
+
+1. Phương trình đặc trưng: $$\det(A - \lambda I) = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3) = 0$$, nên $$\lambda_1 = 3$$, $$\lambda_2 = 1$$.
+2. Kiểm tra: vết $$= 2 + 2 = 4 = 3 + 1$$ và $$\det A = 4 - 1 = 3 = 3 \cdot 1$$. ✓
+3. Vector riêng ứng với $$\lambda = 3$$: $$(A - 3I)\mathbf{v} = \mathbf{0}$$ cho $$-v_1 + v_2 = 0$$, nên $$\mathbf{v}_1 = (1, 1)$$. Kiểm tra: $$A(1, 1) = (3, 3) = 3\,(1, 1)$$. ✓
+4. Vector riêng ứng với $$\lambda = 1$$: $$v_1 + v_2 = 0$$, nên $$\mathbf{v}_2 = (1, -1)$$. Kiểm tra: $$A(1, -1) = (1, -1)$$. ✓
+5. Không phải vector riêng: $$A(1, 0) = (2, 1)$$, không phải là bội của $$(1, 0)$$.
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,1],[1,2]],"show_eigen":true}'></div>
+<figcaption>Thử xem: với A = [2 1; 1 2], các đường nét đứt xanh lá là các hướng riêng (1, 1) và (1, −1); dọc theo chúng A chỉ kéo giãn, với λ = 3 và λ = 1. Thay đổi một phần tử và xem các đường đó xoay theo; tổng các trị riêng luôn bằng vết, còn tích của chúng luôn bằng det A. Ma trận quay có sẵn không có vector riêng thực nào, còn phép trượt (shear) chỉ giữ lại một hướng.</figcaption>
+</figure>
+
+### Vector riêng bị thiếu và không duy nhất {#missing-and-ambiguous-eigenvectors}
+- **Không phải ma trận nào cũng có vector riêng thực.** Một phép quay 90° làm đổi mọi hướng, nên trị riêng của nó là số phức ($$\pm i$$); một phép trượt $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ có trị riêng 1 lặp lại nhưng chỉ có một hướng riêng (hãy thử cả hai trong widget).
+- **Vector riêng chỉ được xác định sai khác một hệ số.** $$(1, 1)$$, $$(2, 2)$$ và $$(-1, -1)$$ là cùng một hướng riêng; các library trả về vector có độ dài đơn vị với dấu tùy ý.
+
+## Tọa độ riêng: vì sao lũy thừa trở nên dễ {#eigen-coordinates-why-powers-become-easy}
+Giả sử một ma trận $$n \times n$$ $$A$$ có $$n$$ vector riêng độc lập tuyến tính $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Khi đó chúng tạo thành một cơ sở, và mọi vector đều viết được theo cơ sở này: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Lúc này áp $$A$$ trở nên rất đơn giản, vì $$A$$ tác động lên từng phần chỉ bằng cách nhân với một con số:
+
+$$
+A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
+\qquad
+A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
+$$
+
+Dưới dạng ma trận, đặt các vector riêng vào các cột của $$V$$ và các trị riêng lên đường chéo của $$\Lambda$$. $$n$$ phương trình $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ nói rằng $$AV = V\Lambda$$, nên
+
+$$
+A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
+$$
+
+(trong $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$, mọi cặp $$V^{-1}V$$ ở giữa đều triệt tiêu). Đọc từ phải sang trái: $$V^{-1}$$ tìm các tọa độ $$c_i$$, $$\Lambda^t$$ co giãn từng tọa độ, $$V$$ ráp kết quả lại.
+
+Hệ quả của điều này là lý do trị riêng quan trọng với các mạng sâu và mạng hồi quy: sau nhiều bước, mỗi thành phần bị nhân với $$\lambda_i^t$$. Các thành phần có $$\lvert \lambda_i \rvert > 1$$ bùng nổ, các thành phần có $$\lvert \lambda_i \rvert < 1$$ tắt dần, và thành phần có $$\lvert \lambda \rvert$$ lớn nhất sẽ áp đảo.
+
+Với ma trận ví dụ: viết $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Khi đó $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: sau nhiều lần nhân, hướng của trị riêng lớn nhất chiếm ưu thế. Đây là ý tưởng đằng sau **phương pháp lũy thừa** (power iteration), và cũng là điều xảy ra trong [[Recurrent Neural Networks]]: nhân cùng một ma trận trọng số ở mọi bước khiến gradient co giãn theo $$\lambda^t$$ — bùng nổ nếu $$\lvert\lambda\rvert > 1$$, biến mất nếu $$\lvert\lambda\rvert < 1$$.
+
+## Ma trận đối xứng: trị riêng thực, vector riêng trực giao {#symmetric-matrices-real-eigenvalues-orthogonal-eigenvectors}
+Với một ma trận **đối xứng** ($$A = A^\top$$, ví dụ ma trận hiệp phương sai hay ma trận Hessian), mọi thứ đều đẹp nhất có thể: các trị riêng là số thực và có thể chọn các vector riêng trực chuẩn. Khi đó $$V$$ là một ma trận trực giao $$Q$$, nghịch đảo của nó chỉ đơn giản là $$Q^\top$$, và
+
+$$
+A = Q \Lambda Q^\top ,
+$$
+
+với các vector riêng là các cột của $$Q$$ và các trị riêng nằm trên đường chéo của $$\Lambda$$. Đọc từ phải sang trái: xoay về hệ trục vector riêng, kéo giãn mỗi trục theo $$\lambda$$ của nó, rồi xoay trở lại. Về mặt hình học, một ma trận đối xứng là một phép kéo giãn thuần túy dọc theo các trục vuông góc nhau, không lẫn chút quay hay trượt nào. Đó là lý do nó biến đường tròn đơn vị thành một elip có các trục chính là các vector riêng của nó (Hình 1).
+
+**Vì sao các vector riêng trực giao.** Lấy hai vector riêng ứng với hai trị riêng khác nhau, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ và $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Tính con số $$\mathbf{v}_1^\top A \mathbf{v}_2$$ theo hai cách. Cho $$A$$ tác động sang phải:
+
+$$
+\mathbf{v}_1^\top (A \mathbf{v}_2) = \lambda_2\, \mathbf{v}_1^\top \mathbf{v}_2 .
+$$
+
+Cho nó tác động sang trái, dùng $$A^\top = A$$:
+
+$$
+\mathbf{v}_1^\top A \mathbf{v}_2 = (A^\top \mathbf{v}_1)^\top \mathbf{v}_2 = (A \mathbf{v}_1)^\top \mathbf{v}_2 = \lambda_1\, \mathbf{v}_1^\top \mathbf{v}_2 .
+$$
+
+Trừ hai vế: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Vì $$\lambda_1 \ne \lambda_2$$, tích vô hướng $$\mathbf{v}_1^\top \mathbf{v}_2$$ phải bằng 0. Ta chỉ dùng mỗi tính đối xứng: nó cho phép $$A$$ "chuyển qua" bên kia tích vô hướng. (Khi một trị riêng lặp lại, các vector riêng của nó lấp đầy cả một mặt phẳng hay một không gian con nhiều chiều hơn, và bạn có thể chọn một cơ sở trực chuẩn bên trong đó, nên kết luận vẫn đúng. Đây là **định lý phổ** (spectral theorem).)
+
+**Vì sao các trị riêng là số thực.** Tạm thời cho phép vector riêng là số phức: $$A\mathbf{v} = \lambda\mathbf{v}$$. Nhân bên trái với chuyển vị liên hợp $$\bar{\mathbf{v}}^\top$$:
+
+$$
+\bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
+$$
+
+Với $$A$$ thực và đối xứng, vế trái bằng chính liên hợp phức của nó (lấy liên hợp ta được $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, một con số, và nó bằng chuyển vị của chính nó $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), nên nó là số thực. Và $$\lVert \mathbf{v} \rVert^2 > 0$$ cũng là số thực. Do đó $$\lambda$$ là số thực. Phép quay, vốn không đối xứng, là ví dụ kinh điển không thỏa mãn điều này (xem mục vector riêng bị thiếu ở trên).
+
+Với ma trận không đối xứng, các vector riêng không nhất thiết trực giao (và có thể không tồn tại, như ở trên). [[Singular Value Decomposition]] mở rộng ý tưởng này cho mọi ma trận chữ nhật và luôn cho ra các hướng trực giao.
+
+## Dạng toàn phương và trị riêng lớn nhất {#quadratic-forms-and-the-largest-eigenvalue}
+Hai ý tưởng ở các bài sau cùng đặt một câu hỏi về một ma trận đối xứng: với một hướng đơn vị $$\mathbf{u}$$, con số $$\mathbf{u}^\top A \mathbf{u}$$ lớn cỡ nào? Trong [[PCA]], $$A$$ là ma trận hiệp phương sai và $$\mathbf{u}^\top A \mathbf{u}$$ là phương sai của dữ liệu theo hướng $$\mathbf{u}$$. Với một hàm loss, $$A$$ là [[Hessian]] và $$\mathbf{u}^\top A \mathbf{u}$$ là độ cong theo hướng $$\mathbf{u}$$.
+
+Tọa độ riêng trả lời ngay câu hỏi này. Đặt $$\mathbf{y} = Q^\top \mathbf{u}$$ (tọa độ của $$\mathbf{u}$$ theo các vector riêng trực chuẩn; vẫn có $$\lVert \mathbf{y} \rVert = 1$$, vì phép quay giữ nguyên độ dài). Khi đó
+
+$$
+\mathbf{u}^\top A \mathbf{u} = \mathbf{u}^\top Q \Lambda Q^\top \mathbf{u} = \mathbf{y}^\top \Lambda \mathbf{y} = \lambda_1 y_1^2 + \dots + \lambda_n y_n^2 .
+$$
+
+Các trọng số $$y_i^2$$ không âm và có tổng bằng 1, nên $$\mathbf{u}^\top A \mathbf{u}$$ là một **trung bình có trọng số của các trị riêng**. Hai hệ quả:
+
+- Nó luôn nằm giữa $$\lambda_{\min}$$ và $$\lambda_{\max}$$, và đạt $$\lambda_{\max}$$ đúng khi $$\mathbf{u}$$ là vector riêng ứng với trị riêng lớn nhất. Vậy "hướng có phương sai lớn nhất" trong PCA chính là vector riêng hàng đầu của ma trận hiệp phương sai, và phương sai mà nó nắm bắt được là $$\lambda_{\max}$$.
+- Nếu mọi $$\lambda_i > 0$$ thì $$\mathbf{u}^\top A \mathbf{u} > 0$$ theo mọi hướng: $$A$$ là **xác định dương** (positive definite), và hàm $$\mathbf{x}^\top A \mathbf{x}$$ có dạng một cái bát. Dấu lẫn lộn thì cho một điểm yên ngựa. Đây chính là phép thử đạo hàm bậc hai trong [[Jacobian, Hessian and Matrix Calculus]]. Một tỉ số $$\lambda_{\max} / \lambda_{\min}$$ lớn (số điều kiện, condition number) khiến [[Gradient Descent]] đi zig-zag, và một hàm khả vi hai lần là [[Convexity|lồi]] đúng khi Hessian của nó không có trị riêng âm ở bất kỳ đâu.
+
+Kiểm tra với $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$: với $$\mathbf{u} = (1, 0)$$, $$\mathbf{u}^\top A \mathbf{u} = 2$$. Tọa độ riêng của nó là $$y = (1/\sqrt2,\ 1/\sqrt2)$$, nên trung bình có trọng số là $$3 \cdot \tfrac12 + 1 \cdot \tfrac12 = 2$$. ✓ Với $$\mathbf{u} = (1, 1)/\sqrt2$$ thì nó bằng $$3 = \lambda_{\max}$$.
+
+Hình 2 minh họa cả hai điều này trên các ma trận hiệp phương sai thật, cùng với phương pháp lũy thừa từ mục tọa độ riêng.
+
+<figure class="nb-fig">
+<img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Ba ô hình. a: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của 342 con chim cánh cụt, một đám mây kéo dài dọc đường chéo, với một elip xám, một mũi tên cam dài v₁ dọc theo đường chéo (λ₁ = 1.88) và một mũi tên xanh lá ngắn v₂ vuông góc với nó (λ₂ = 0.13). b: phương sai của dữ liệu theo một hướng đơn vị u, vẽ theo góc của hướng đó từ −90 đến 90 độ; một đường cong đen và các chấm xanh dương đo được lên xuống giữa một đường nét đứt xanh lá ở mức 0.13 (đạt tại −45 độ) và một đường nét đứt cam ở mức 1.88 (đạt tại 45 độ). c: trên thang log, góc giữa vector của phương pháp lũy thừa và vector riêng hàng đầu của ma trận tương quan dữ liệu rượu vang giảm từ khoảng 65 độ xuống 0.00001 độ trong 25 bước, dọc theo một đường thẳng nét đứt với hệ số 0.53 mỗi bước." loading="lazy">
+<figcaption>Hình 2. Vector riêng của các ma trận hiệp phương sai thật. (a) Chiều dài vây và khối lượng cơ thể của 342 con chim cánh cụt Palmer, đã chuẩn hóa, có ma trận hiệp phương sai Σ ≈ [1 0.87; 0.87 1]. Giống A = [2 1; 1 2] trong Hình 1, nó có các vector riêng (1, 1)/√2 và (1, −1)/√2, ở đây với trị riêng 1 ± 0.87, tức λ₁ = 1.88 và λ₂ = 0.13 (tổng của chúng bằng vết, 2.01). Các vector riêng chính là các trục của đám mây. (b) Phương sai của dữ liệu khi chiếu lên một vector đơn vị u, đo theo 19 hướng (các chấm), bằng đúng dạng toàn phương uᵀΣu (đường cong). Là một trung bình có trọng số của các trị riêng, nó không bao giờ ra khỏi dải [λ₂, λ₁], và chạm hai mép đúng tại các vector riêng, ±45°. Đó là lý do thành phần chính thứ nhất là vector riêng hàng đầu. (c) Phương pháp lũy thừa trên ma trận tương quan 13 × 13 của dữ liệu rượu vang, bắt đầu từ hướng toàn số 1. Mỗi phép nhân làm các thành phần khác co lại so với thành phần hàng đầu ít nhất theo hệ số λ₂/λ₁ = 2.50/4.71 = 0.53, nên góc so với vector riêng hàng đầu giảm từ 65° xuống 10⁻⁵° trong 25 bước.
+<span class="nb-credit">Dữ liệu: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (bản đi kèm scikit-learn). Hình vẽ riêng cho sổ tay này.</span></figcaption>
+</figure>
+
+## Tìm hiểu thêm {#learn-more}
+- [3Blue1Brown, Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra): chương 14, "Eigenvectors and eigenvalues" (và chương 13, "Change of basis", ngay trước đó).
+- [Mathematics for Machine Learning](https://mml-book.github.io/): chương 4 (Matrix Decompositions), các mục về trị riêng/vector riêng và phân rã riêng (eigendecomposition).
+- [Deep Learning book](https://www.deeplearningbook.org/): chương 2, mục 2.7 (Eigendecomposition).
+- [Introduction to Linear Algebra (Strang)](https://math.mit.edu/~gs/linearalgebra/): chương 6, "Eigenvalues and Eigenvectors".

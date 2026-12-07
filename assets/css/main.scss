@@ -1166,3 +1166,45 @@ html[data-theme="dark"] .nb-widget {
   height: 1.15em;
   vertical-align: -0.2em;
 }
+
+// EN/VI language switch in the notebook top bar (_layouts/notebook-book.liquid)
+.nb-lang-switch {
+  display: flex;
+  align-items: center;
+  margin-left: 0.5rem;
+}
+.nb-lang {
+  display: inline-flex;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.nb-lang-opt {
+  padding: 0.3rem 0.55rem;
+  color: var(--global-text-color-light) !important;
+  text-decoration: none !important;
+}
+a.nb-lang-opt:hover {
+  color: var(--global-theme-color) !important;
+  background: var(--global-divider-color);
+}
+.nb-lang-opt.active {
+  background: var(--global-theme-color);
+  color: var(--global-bg-color) !important;
+}
+@media (max-width: 576px) {
+  .nb-lang-switch {
+    margin: 0.4rem 0;
+  }
+}
+
+// A link from a Vietnamese note to an English note that has no translation yet
+.wikilink-other::after {
+  content: " (EN)";
+  font-size: 0.75em;
+  color: var(--global-text-color-light);
+}

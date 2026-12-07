@@ -7,6 +7,7 @@
     htmlEl = H.htmlEl,
     text = H.text,
     clear = H.clear;
+  var tr = H.T;
 
   // ---------- small local helpers ----------
   // number -> short string with a real minus sign
@@ -40,10 +41,10 @@
   // A labelled <select>. options: [[value, label], ...]
   function select(box, label, options, value, onchange) {
     var wrap = htmlEl("label", { class: "nbw-ctl" }, box);
-    htmlEl("span", { class: "nbw-label" }, wrap, label);
+    htmlEl("span", { class: "nbw-label" }, wrap, tr(label));
     var s = htmlEl("select", { style: "font-size: 0.82rem; max-width: 100%;" }, wrap);
     options.forEach(function (o) {
-      var op = htmlEl("option", { value: o[0] }, s, o[1]);
+      var op = htmlEl("option", { value: o[0] }, s, tr(o[1]));
       if (o[0] === value) op.selected = true;
     });
     s.addEventListener("change", function () {
@@ -111,7 +112,7 @@
   // a small rounded label box with centred text
   // align: "c" (x = centre, default), "l" (x = left edge) or "r" (x = right edge)
   function tag(g, x, y, str, boxCls, align) {
-    var w = Math.max(22, str.length * 6.2 + 8);
+    var w = Math.max(22, tr(str).length * 6.2 + 8);
     var cx = align === "l" ? x + w / 2 : align === "r" ? x - w / 2 : x;
     svgEl("rect", { x: (cx - w / 2).toFixed(1), y: y - 13, width: w.toFixed(1), height: 18, rx: 4, class: boxCls + " fb" }, g);
     text(g, cx, y, str, "ts tc");
@@ -295,14 +296,14 @@
       text(svg, X0 + 8, top.y0 + 10, lab, "t", { "font-size": 12 });
       var g10 = Math.pow(Math.abs(dx), 10);
       out.textContent =
-        a.note +
-        " At x = " +
+        tr(a.note) +
+        tr(" At x = ") +
         fm(hx, 1) +
-        " the slope is " +
+        tr(" the slope is ") +
         fm(dx, 3) +
-        ": ten layers with this slope would multiply the gradient by f′¹⁰ = " +
+        tr(": ten layers with this slope would multiply the gradient by f′¹⁰ = ") +
         sci(g10) +
-        ". Hover the plot to move x.";
+        tr(". Hover the plot to move x.");
     }
     draw();
   });
@@ -480,10 +481,10 @@
       var e = E.filter(function (q) {
         return q.id === selE;
       })[0];
-      var msg = "Forward: z = w₁x + b₁ = " + fm(f.z) + ", h = ReLU(z) = " + fm(f.h) + ", ŷ = w₂h = " + fm(f.yh) + ", L = ½(ŷ − y)² = " + fm(f.L, 3) + ". ";
+      var msg = tr("Forward: z = w₁x + b₁ = ") + fm(f.z) + ", h = ReLU(z) = " + fm(f.h) + ", ŷ = w₂h = " + fm(f.yh) + ", L = ½(ŷ − y)² = " + fm(f.L, 3) + ". ";
       if (back) {
         msg +=
-          "Backward (" +
+          tr("Backward (") +
           e.s +
           "): ∂L/∂" +
           e.s +
@@ -503,17 +504,17 @@
           ". ";
       }
       msg +=
-        "Gradients: ∂L/∂w₁ = " +
+        tr("Gradients: ∂L/∂w₁ = ") +
         fm(dw1, 3) +
         ", ∂L/∂b₁ = " +
         fm(db1, 3) +
         ", ∂L/∂w₂ = " +
         fm(dw2, 3) +
-        ". Finite-difference check (L(w₁+ε) − L(w₁−ε))/2ε = " +
+        tr(". Finite-difference check (L(w₁+ε) − L(w₁−ε))/2ε = ") +
         fm(fd, 3) +
-        (Math.abs(fd - dw1) < 1e-3 ? " ✓" : " (differs: z sits on the ReLU kink)") +
+        (Math.abs(fd - dw1) < 1e-3 ? " ✓" : tr(" (differs: z sits on the ReLU kink)")) +
         ".";
-      if (!on) msg += " The ReLU is off (z ≤ 0), so it blocks the gradient: w₁, b₁ and x get 0, whatever the loss.";
+      if (!on) msg += tr(" The ReLU is off (z ≤ 0), so it blocks the gradient: w₁, b₁ and x get 0, whatever the loss.");
       out.textContent = msg;
     }
     draw();
@@ -644,7 +645,7 @@
       if (running) stop();
       else {
         running = true;
-        trainBtn.textContent = "Pause";
+        trainBtn.textContent = tr("Pause");
         loop();
       }
     });
@@ -744,7 +745,7 @@
     }
     function stop() {
       running = false;
-      trainBtn.textContent = "Train";
+      trainBtn.textContent = tr("Train");
     }
     function loop() {
       if (!running) return;
@@ -807,20 +808,20 @@
       lossPath.setAttribute("d", pts.length ? linePath(pts) : "M" + L0 + ",190");
       var ev = evalAll();
       clear(info);
-      text(info, L0, 236, "epoch " + epoch, "t");
+      text(info, L0, 236, tr("epoch ") + epoch, "t");
       text(info, L0, 256, "loss " + fm(ev[0], 3), "t");
-      text(info, L0, 276, "accuracy " + Math.round(ev[1] * 100) + "%", "t");
-      text(info, L0, 300, (3 * m + m + 1) + " parameters (2→" + m + "→1)", "ts");
+      text(info, L0, 276, tr("accuracy ") + Math.round(ev[1] * 100) + "%", "t");
+      text(info, L0, 300, (3 * m + m + 1) + tr(" parameters (2→") + m + "→1)", "ts");
       var hint = {
         xor: "XOR needs at least 2 hidden units: each one draws a line, and the output combines them. With exactly 2, gradient descent can get stuck in a poor solution; a few more units make it easy.",
         circles: "To enclose the inner class the network needs at least 3 hidden units (3 lines make a triangle); try m = 2, then 3.",
         moons: "The moons need a bent boundary; more hidden units give more bends.",
       }[kind];
       out.textContent =
-        "Blue/orange regions: where the network predicts each class (stronger colour = more confident). Full-batch gradient descent on the cross-entropy loss, " +
-        (act === "relu" ? "ReLU units make the boundary piecewise linear. " : act === "tanh" ? "tanh units make it smooth. " : "sigmoid units are slower to train (their slope is at most 0.25). ") +
-        hint +
-        (lr > 2 ? " A learning rate this large can make the loss jump around." : "");
+        tr("Blue/orange regions: where the network predicts each class (stronger colour = more confident). Full-batch gradient descent on the cross-entropy loss, ") +
+        (act === "relu" ? tr("ReLU units make the boundary piecewise linear. ") : act === "tanh" ? tr("tanh units make it smooth. ") : tr("sigmoid units are slower to train (their slope is at most 0.25). ")) +
+        tr(hint) +
+        (lr > 2 ? tr(" A learning rate this large can make the loss jump around.") : "");
     }
     function reset() {
       stop();
@@ -914,7 +915,7 @@
         svgEl("path", { d: paths[key], class: s[0], "fill-opacity": ((0.9 * s[1]) / LV).toFixed(2) }, base);
       });
       svgEl("rect", { x: X0, y: Y0, width: MW, height: MH, class: "ax" }, base);
-      text(base, X0, Y0 - 8, "dimension 0 … " + (d - 1) + " (sin, cos pairs; slower to the right) →", "ts");
+      text(base, X0, Y0 - 8, tr("dimension 0 … ") + (d - 1) + tr(" (sin, cos pairs; slower to the right) →"), "ts");
       text(base, X0 - 8, Y0 - 8, "pos", "ts", { "text-anchor": "end" });
       var stepP = n > 50 ? 20 : 10;
       for (var q = 0; q < n; q += stepP) text(base, X0 - 6, Y0 + (q + 0.5) * ch + 4, String(q), "ts", { "text-anchor": "end" });
@@ -952,7 +953,7 @@
       var sNear = 0;
       for (var i = 0; i < d / 2; i++) sNear += Math.cos(1 / Math.pow(10000, (2 * i) / d));
       out.textContent =
-        "Position " +
+        tr("Position ") +
         sel +
         ": PE = [" +
         v
@@ -961,15 +962,15 @@
             return fm(x, 2);
           })
           .join(", ") +
-        ", …]. Its dot product with every other position (right) is Σᵢ cos(ωᵢ(p − q)), a function of the distance p − q only: hover another row and the same curve just slides. Peak d/2 = " +
+        tr(", …]. Its dot product with every other position (right) is Σᵢ cos(ωᵢ(p − q)), a function of the distance p − q only: hover another row and the same curve just slides. Peak d/2 = ") +
         d / 2 +
-        " at q = p, " +
+        tr(" at q = p, ") +
         fm(sNear, 2) +
-        " for a neighbour (q = " +
+        tr(" for a neighbour (q = ") +
         near +
-        "). Wavelengths run from 2π ≈ 6.3 to " +
+        tr("). Wavelengths run from 2π ≈ 6.3 to ") +
         H.fmtNum(Math.round(wl)) +
-        " positions.";
+        tr(" positions.");
     }
     drawMap();
   });
@@ -1062,7 +1063,7 @@
     var playBtn = H.button(btns, "Play", function () {
       if (timer) stopPlay();
       else {
-        playBtn.textContent = "Pause";
+        playBtn.textContent = tr("Pause");
         timer = setInterval(function () {
           if (!root.isConnected) return stopPlay();
           pos = (pos + 1) % (osz() * osz());
@@ -1073,7 +1074,7 @@
     function stopPlay() {
       if (timer) clearInterval(timer);
       timer = null;
-      playBtn.textContent = "Play";
+      playBtn.textContent = tr("Play");
     }
     var Wd = 560,
       Hd = 292;
@@ -1106,7 +1107,7 @@
       var cs = Math.min(28, 232 / P),
         IX = 10,
         IY = 34;
-      text(svg, IX, 20, "input " + N + "×" + N + (pad ? " + padding " + pad : "") + " (click a pixel)", "ts");
+      text(svg, IX, 20, tr("input ") + N + "×" + N + (pad ? tr(" + padding ") + pad : "") + tr(" (click a pixel)"), "ts");
       for (var i = 0; i < P; i++)
         for (var j = 0; j < P; j++) {
           var isPad = i < pad || j < pad || i >= N + pad || j >= N + pad;
@@ -1150,7 +1151,7 @@
         }
       text(svg, KX + 45, KY + 3 * kc + 16, fracStr(), "ts tc");
       text(svg, KX + 45, KY + 3 * kc + 44, "out = Σ kernel ⊙ window", "ts tc");
-      text(svg, KX + 45, KY + 3 * kc + 70, "size: ⌊(" + N + " + " + 2 * pad + " − 3)/" + stride + "⌋ + 1 = " + o, "ts tc");
+      text(svg, KX + 45, KY + 3 * kc + 70, tr("size: ") + "⌊(" + N + " + " + 2 * pad + " − 3)/" + stride + "⌋ + 1 = " + o, "ts tc");
       // output
       var vals = [],
         mx = 1e-9;
@@ -1165,7 +1166,7 @@
       var OX = 384,
         OY = 34,
         oc = Math.min(28, 168 / o);
-      text(svg, OX, 20, "output " + o + "×" + o, "ts");
+      text(svg, OX, 20, tr("output ") + o + "×" + o, "ts");
       for (r = 0; r < o; r++)
         for (q = 0; q < o; q++) {
           (function (rr, qq) {
@@ -1197,7 +1198,7 @@
       if (fracStr()) sum = "(" + sum;
       var used = (N + 2 * pad - 3) % stride;
       out.textContent =
-        "Output size ⌊(n + 2p − k)/s⌋ + 1 = ⌊(" +
+        tr("Output size ⌊(n + 2p − k)/s⌋ + 1 = ⌊(") +
         N +
         " + " +
         2 * pad +
@@ -1205,7 +1206,7 @@
         stride +
         "⌋ + 1 = " +
         o +
-        ". Window at output (" +
+        tr(". Window at output (") +
         r0 +
         ", " +
         q0 +
@@ -1214,9 +1215,9 @@
         " = " +
         fm(vals[r0][q0], 2) +
         "." +
-        (used ? " With this stride the last " + used + " row(s)/column(s) of the padded input are never covered." : "") +
-        (preset === "edge-x" || preset === "edge-y" ? " An edge filter responds only where brightness changes (blue: dark → bright, orange: bright → dark); flat regions give 0." : "") +
-        " The same 9 weights are used at every position (weight sharing).";
+        (used ? tr(" With this stride the last ") + used + tr(" row(s)/column(s) of the padded input are never covered.") : "") +
+        (preset === "edge-x" || preset === "edge-y" ? tr(" An edge filter responds only where brightness changes (blue: dark → bright, orange: bright → dark); flat regions give 0.") : "") +
+        tr(" The same 9 weights are used at every position (weight sharing).");
     }
     draw();
   });
@@ -1363,7 +1364,7 @@
         ["noise √(1−ᾱ_t)", sn, "f2"],
       ].forEach(function (b, k) {
         var y = 226 + k * 34;
-        text(dyn, C0, y, b[0] + " = " + fm(b[1], 2), "ts");
+        text(dyn, C0, y, tr(b[0]) + " = " + fm(b[1], 2), "ts");
         svgEl("rect", { x: C0, y: y + 5, width: C1 - C0, height: 10, class: "fm", rx: 2 }, dyn);
         svgEl("rect", { x: C0, y: y + 5, width: Math.max(0, (C1 - C0) * b[1]).toFixed(1), height: 10, class: b[2], rx: 2 }, dyn);
       });
@@ -1375,17 +1376,17 @@
         });
       var snr = ab / Math.max(1 - ab, 1e-12);
       out.textContent =
-        "Each point moves as x_t = √ᾱ_t·x₀ + √(1 − ᾱ_t)·ε with its own fixed noise ε (grey: the data x₀). At t = " +
+        tr("Each point moves as x_t = √ᾱ_t·x₀ + √(1 − ᾱ_t)·ε with its own fixed noise ε (grey: the data x₀). At t = ") +
         t +
-        ": signal-to-noise ratio ᾱ/(1 − ᾱ) = " +
+        tr(": signal-to-noise ratio ᾱ/(1 − ᾱ) = ") +
         (t === 0 ? "∞" : sci(snr)) +
-        ". ᾱ_t falls below 0.1 at t = " +
+        tr(". ᾱ_t falls below 0.1 at t = ") +
         tl +
-        " with the linear schedule but only at t = " +
+        tr(" with the linear schedule but only at t = ") +
         tc +
-        " with the cosine one, which spends fewer steps on pure noise. At t = " +
+        tr(" with the cosine one, which spends fewer steps on pure noise. At t = ") +
         T +
-        " the samples are a standard Gaussian: the reverse (denoising) process starts there.";
+        tr(" the samples are a standard Gaussian: the reverse (denoising) process starts there.");
     }
     draw();
   });
@@ -1551,17 +1552,17 @@
       var g1 = res[0],
         pr = Math.pow(rho, T - 1);
       out.textContent =
-        "Backpropagation through time multiplies the gradient by Wᵀ·diag(tanh′) once per step. After " +
+        tr("Backpropagation through time multiplies the gradient by Wᵀ·diag(tanh′) once per step. After ") +
         (T - 1) +
-        " steps back, ‖∂L/∂h₁‖ = " +
+        tr(" steps back, ‖∂L/∂h₁‖ = ") +
         sci(g1) +
         " (ρ^" +
         (T - 1) +
         " = " +
         sci(pr) +
         "). " +
-        (rho < 0.995 ? "ρ < 1: the gradient vanishes geometrically, so early inputs barely affect learning. " : rho > 1.005 ? "ρ > 1: the linear RNN explodes geometrically (gradient clipping is the usual fix). " : "ρ ≈ 1: the norm is preserved, the knife edge that LSTMs and GRUs try to stay on. ") +
-        (useTanh ? "tanh′ ≤ 1 can only shrink it further: saturated units vanish even when ρ > 1." : "Without tanh the curve is exactly ρ^(T−t), because W = ρQ with Q orthogonal.");
+        (rho < 0.995 ? tr("ρ < 1: the gradient vanishes geometrically, so early inputs barely affect learning. ") : rho > 1.005 ? tr("ρ > 1: the linear RNN explodes geometrically (gradient clipping is the usual fix). ") : tr("ρ ≈ 1: the norm is preserved, the knife edge that LSTMs and GRUs try to stay on. ")) +
+        (useTanh ? tr("tanh′ ≤ 1 can only shrink it further: saturated units vanish even when ρ > 1.") : tr("Without tanh the curve is exactly ρ^(T−t), because W = ρQ with Q orthogonal."));
     }
     draw();
   });

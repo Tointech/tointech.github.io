@@ -3,6 +3,14 @@
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
+  var T = H.T;
+  // Short phrases whose Vietnamese depends on this widget (vim motions, option phrases, joining words such as " of ")
+  // are looked up as "terminal: " + text, so they cannot clash with the same English word in another widget's dictionary.
+  function TT(s) {
+    var k = "terminal: " + s,
+      v = T(k);
+    return v === k ? s : v;
+  }
   var htmlEl = H.htmlEl,
     clear = H.clear;
 
@@ -529,7 +537,7 @@
   });
   def("help", "list the commands this practice shell knows (help CMD: one command)", {}, function (a, io) {
     if (a.length) return COMMANDS.man.run(a, io);
-    io.out("This practice shell knows these commands (help NAME for one line about each):\n");
+    io.out(T("This practice shell knows these commands (help NAME for one line about each):") + "\n");
     var names = Object.keys(COMMANDS).sort();
     var row = "";
     names.forEach(function (n) {
@@ -540,8 +548,8 @@
       row += pad(n, 10, true);
     });
     if (row) io.out(row.replace(/\s+$/, "") + "\n");
-    io.out("Pipes |, redirection > >> 2>/dev/null 2>&1, && and ; work; Up/Down recall, Tab completes.\n");
-    io.out("Machines: the laptop and gpu01 (ssh, scp, rsync; exit or Ctrl-D comes back). tmux: Ctrl-b then d detaches.\nCtrl-C stops a running program (python train.py, watch, ssh -N).\n");
+    io.out(T("Pipes |, redirection > >> 2>/dev/null 2>&1, && and ; work; Up/Down recall, Tab completes.") + "\n");
+    io.out(T("Machines: the laptop and gpu01 (ssh, scp, rsync; exit or Ctrl-D comes back). tmux: Ctrl-b then d detaches.") + "\n" + T("Ctrl-C stops a running program (python train.py, watch, ssh -N).") + "\n");
   });
   def("man", "show a one-line description of a command", {}, function (a, io) {
     if (!a.length) return io.err("What manual page do you want?\nFor example, try 'man ls'.\n"), 1;
@@ -555,10 +563,10 @@
       }
       var fl = Object.keys(c.flags)
         .map(function (f) {
-          return (f.length > 1 ? f : "-" + f) + " " + c.flags[f];
+          return (f.length > 1 ? f : "-" + f) + " " + TT(c.flags[f]);
         })
         .join("; ");
-      io.out(n + ": " + c.desc + (fl ? ". Options: " + fl : "") + (c.more ? ". " + c.more : "") + "\n");
+      io.out(n + ": " + T(c.desc) + (fl ? T(". Options: ") + fl : "") + (c.more ? ". " + T(c.more) : "") + "\n");
     });
     return code;
   });
@@ -772,7 +780,7 @@
     g.rest.forEach(function (p) {
       var abs = sh.abs(p);
       if (abs === "/") {
-        io.err("rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\n(This practice shell refuses anyway. On a real machine this would destroy the system: always read an rm -rf line twice.)\n");
+        io.err("rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\n" + T("(This practice shell refuses anyway. On a real machine this would destroy the system: always read an rm -rf line twice.)") + "\n");
         code = 1;
         return;
       }
@@ -800,7 +808,7 @@
         return;
       }
       if (abs === HOME || HOME.indexOf(abs + "/") === 0) {
-        io.err("rm: (practice shell) not removing '" + p + "': it holds your home directory. On a real machine this would wipe all your files.\n");
+        io.err("rm: " + T("(practice shell) not removing '") + p + T("': it holds your home directory. On a real machine this would wipe all your files.") + "\n");
         code = 1;
         return;
       }
@@ -1088,7 +1096,7 @@
         io.out(l + "\n");
       });
     });
-    if (name === "tail" && (g.o.f || g.o.F)) io.err("(tail -f would now keep waiting for new lines; press Ctrl-C to stop it. Not simulated here.)\n");
+    if (name === "tail" && (g.o.f || g.o.F)) io.err(T("(tail -f would now keep waiting for new lines; press Ctrl-C to stop it. Not simulated here.)") + "\n");
     return code;
   }
   def("head", "print the first lines of a file (10 unless -n N)", { n: "number of lines (also written -N)" }, function (a, io) {
@@ -1562,7 +1570,7 @@
     var sh = io.sh;
     if (sh.host !== "gpu01") {
       io.out("NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.\n\n");
-      sh.note = "This is the laptop: it has no NVIDIA GPU. Log in to gpu01 first.";
+      sh.note = T("This is the laptop: it has no NVIDIA GPU. Log in to gpu01 first.");
       return 9;
     }
     var g = getopts(a, { bool: "L", arg: "il" }, "nvidia-smi");
@@ -1657,12 +1665,12 @@
         });
       }
       if (loop !== undefined) {
-        sh.note = "nvidia-smi -l " + loop + " repeats the query every " + loop + " s until Ctrl-C (this practice shell stops after 3 samples). Redirect it to a file (> gpu.csv) and you have a GPU log.";
+        sh.note = "nvidia-smi -l " + loop + T(" repeats the query every ") + loop + T(" s until Ctrl-C (this practice shell stops after 3 samples). Redirect it to a file (> gpu.csv) and you have a GPU log.");
       }
       return;
     }
     if (loop !== undefined) {
-      io.err("(practice shell: nvidia-smi -l repeats the full table; here it prints it once. Try watch -n " + loop + " nvidia-smi.)\n");
+      io.err(T("(practice shell: nvidia-smi -l repeats the full table; here it prints it once. Try watch -n ") + loop + T(" nvidia-smi.)") + "\n");
     }
     var d = new Date(sh.now());
     var L = "+-----------------------------------------------------------------------------------------+\n";
@@ -1787,7 +1795,7 @@
     io.out(" 10:20:07 up 5 days, 13:05,  2 users,  load average: 3.12, 3.05, 2.98\n");
   });
   def("top", "live view of busy processes (interactive; not simulated: try ps aux)", {}, function (a, io) {
-    io.err("top: interactive programs are not simulated here. Try: ps aux --sort=-%cpu | head\n");
+    io.err("top: " + T("interactive programs are not simulated here. Try: ps aux --sort=-%cpu | head") + "\n");
     return 1;
   });
   def("kill", "send a signal to a process (default TERM, -9 KILL); only your own processes", { l: "list the signal names", s: "the signal to send", "9": "SIGKILL: cannot be caught, the process dies at once" }, function (a, io) {
@@ -1814,7 +1822,7 @@
       })[0];
       if (j) {
         sh.killJob(j, sig);
-        sh.note = "Your own process " + pid + " (" + j.cmd + ") got SIG" + (sig === "9" ? "KILL" : sig === "15" ? "TERM" : sig) + " and ended; its GPU memory is free again.";
+        sh.note = T("Your own process ") + pid + " (" + j.cmd + T(") got SIG") + (sig === "9" ? "KILL" : sig === "15" ? "TERM" : sig) + T(" and ended; its GPU memory is free again.");
         return;
       }
       var p = procTable(sh).filter(function (x) {
@@ -1825,10 +1833,10 @@
         code = 1;
       } else if (p[0] !== "alice") {
         io.err("bash: kill: (" + pid + ") - Operation not permitted\n");
-        sh.note = "Process " + pid + " belongs to " + p[0] + ". You may only signal your own processes; on a shared server, ask its owner (or the admins) instead.";
+        sh.note = TT("Process ") + pid + T(" belongs to ") + p[0] + T(". You may only signal your own processes; on a shared server, ask its owner (or the admins) instead.");
         code = 1;
       } else {
-        io.err("(practice shell: " + pid + " is your own login shell; it keeps running here)\n");
+        io.err(T("(practice shell: ") + pid + T(" is your own login shell; it keeps running here)") + "\n");
         code = 1;
       }
     });
@@ -3595,7 +3603,7 @@
           this.c = p.c;
           this.want = p.c;
         }
-        this.done(kind + t + " = search " + (kind === "?" ? "backward" : "forward") + " for " + pat + " (n: next, N: previous)");
+        this.done(kind + t + (kind === "?" ? TT(" = search backward for ") : TT(" = search forward for ")) + pat + TT(" (n: next, N: previous)"));
       }
       return;
     }
@@ -3685,7 +3693,7 @@
           break;
         case "C-r":
           ok = this.undo(n, true) > 0;
-          desc = (p.count ? p.count : "") + "Ctrl-r = redo" + (n > 1 ? " " + n + " changes" : "");
+          desc = (p.count ? p.count : "") + TT("Ctrl-r = redo") + (n > 1 ? " " + n + TT(" changes") : "");
           break;
         case ".":
           if (!this.dot) {
@@ -3697,7 +3705,7 @@
             while (dk.length && /^[0-9]$/.test(dk[0])) dk.shift();
             dk = String(p.count).split("").concat(dk);
           }
-          desc = ". = repeat the last change (" + this.dot.join("").replace(/Esc$/, "") + ")";
+          desc = TT(". = repeat the last change (") + this.dot.join("").replace(/Esc$/, "") + ")";
           this.replaying = true;
           this.pending = [];
           for (var i = 0; i < dk.length; i++) this.key(dk[i]);
@@ -3763,14 +3771,14 @@
         default:
           ok = false;
           desc = "";
-          if (p.cmd && p.cmd.length === 1) this.msg = "Not in this practice vim: " + p.cmd;
+          if (p.cmd && p.cmd.length === 1) this.msg = T("Not in this practice vim: ") + p.cmd;
       }
     if (!ok && changes && !this.replaying) this.rec = null;
     if (changes && !this.replaying && this.mode !== "insert" && ok) {
       this.dot = this.rec;
       this.rec = null;
     }
-    if (ok || desc) this.done(desc + (ok ? "" : " (nothing to do here)"));
+    if (ok || desc) this.done(desc + (ok ? "" : TT(" (nothing to do here)")));
   };
   Vim.prototype.visualCmd = function (p, keys) {
     var line = this.mode === "visual line";
@@ -3782,7 +3790,7 @@
       b = x;
     }
     var g = line ? { line: true, r1: a.r, r2: b.r } : { r1: a.r, c1: a.c, r2: b.r, c2: Math.min(b.c + 1, this.len(b.r)) };
-    var what = line ? (b.r - a.r + 1 > 1 ? "the " + (b.r - a.r + 1) + " selected lines" : "the selected line") : "the selection";
+    var what = line ? (b.r - a.r + 1 > 1 ? TT("the %n selected lines").replace("%n", b.r - a.r + 1) : TT("the selected line")) : TT("the selection");
     if (p.obj) {
       var o = this.object(p.obj);
       if (o) {
@@ -3796,7 +3804,7 @@
         this.c = Math.max(o.c1, o.c2 - 1);
         this.mode = "visual";
       }
-      this.done("v" + p.obj + " = select " + VOBJ[p.obj]);
+      this.done("v" + p.obj + TT(" = select ") + TT(VOBJ[p.obj]));
       return;
     }
     if (p.m) {
@@ -3836,7 +3844,7 @@
         this.r = a.r;
         this.c = a.c;
       }
-      this.done(k + " = " + VOPS[k] + " " + what);
+      this.done(k + " = " + TT(VOPS[k]) + " " + what);
       return;
     }
     if (k === "J" || k === "~" || k === "u" || k === "U") {
@@ -3916,7 +3924,7 @@
     ZQ: ["quit without writing"],
   };
   function vfill(s, n, a) {
-    return s.replace(/%n-1/g, String(n - 1)).replace(/%n/g, String(n)).replace(/%a/g, a === " " ? "space" : a || "");
+    return s.replace(/%n-1/g, String(n - 1)).replace(/%n/g, String(n)).replace(/%a/g, a === " " ? TT("space") : a || "");
   }
   function vdescribe(p, keys) {
     var ks = keys.join("").replace(/C-r/g, "Ctrl-r");
@@ -3924,30 +3932,30 @@
       e;
     if (p.alias) {
       e = VCMD[p.alias];
-      return ks + " = " + vfill(n > 1 && e[1] ? e[1] : e[0], n);
+      return ks + " = " + vfill(TT(n > 1 && e[1] ? e[1] : e[0]), n);
     }
     if (p.op) {
       var verb = VOPS[p.op];
       if (p.m === "line") {
         var what = { d: "delete", c: "change", y: "yank (copy)", ">": "indent", "<": "unindent" }[p.op];
-        return ks + " = " + what + (n > 1 ? " " + n + " lines" : p.op === "c" ? " the whole line" : " the line");
+        return ks + " = " + TT(what) + (n > 1 ? " " + n + TT(" lines") : p.op === "c" ? TT(" the whole line") : TT(" the line"));
       }
-      if (p.obj) return ks + " = " + verb + " " + (VOBJ[p.obj] || p.obj);
+      if (p.obj) return ks + " = " + TT(verb) + " " + (VOBJ[p.obj] ? TT(VOBJ[p.obj]) : p.obj);
       e = VMD[VALT[p.m] || p.m];
-      if (!e) return ks + " = " + verb;
+      if (!e) return ks + " = " + TT(verb);
       var ph = n > 1 && e[3] ? e[3] : e[2];
       if (p.m === "w" && p.op === "c" && n <= 1) ph = "a word (to its end)";
-      return ks + " = " + verb + " " + vfill(ph, n, p.arg);
+      return ks + " = " + TT(verb) + " " + vfill(TT(ph), n, p.arg);
     }
     if (p.m) {
       e = VMD[VALT[p.m] || p.m];
       if (!e) return ks;
-      return ks + " = move " + vfill(n > 1 && e[1] ? e[1] : e[0], n, p.arg);
+      return ks + TT(" = move ") + vfill(TT(n > 1 && e[1] ? e[1] : e[0]), n, p.arg);
     }
     var key = p.cmd === "Z" ? "Z" + p.arg : p.cmd;
     e = VCMD[key];
     if (!e) return "";
-    return ks + " = " + vfill(n > 1 && e[1] ? e[1] : e[0], n, p.arg);
+    return ks + " = " + vfill(TT(n > 1 && e[1] ? e[1] : e[0]), n, p.arg);
   }
   // ---- : commands ----
   Vim.prototype.write = function (name) {
@@ -4011,7 +4019,7 @@
       if (hasRange) {
         this.r = r2;
         this.c = this.firstNb(r2);
-        this.done(":" + line + " = go to line " + (r2 + 1));
+        this.done(":" + line + TT(" = go to line ") + (r2 + 1));
       }
       return;
     }
@@ -4031,8 +4039,8 @@
         var needWrite = name === "x" || name === "xit" || name === "exit" || name === "xa" || name === "up" || name === "update" ? this.modified() || !!arg || this.isNew : true;
         if (needWrite && !this.write(arg)) return;
         if (quit) this.close();
-        desc = { w: "write the file", write: "write the file", wq: "write the file and quit", wqa: "write and quit", x: "write if changed, then quit", xit: "write if changed, then quit", exit: "write if changed, then quit", xa: "write if changed, then quit", up: "write if changed", update: "write if changed" }[name];
-        if (arg && name.charAt(0) === "w") desc = "write to " + arg;
+        desc = TT({ w: "write the file", write: "write the file", wq: "write the file and quit", wqa: "write and quit", x: "write if changed, then quit", xit: "write if changed, then quit", exit: "write if changed, then quit", xa: "write if changed, then quit", up: "write if changed", update: "write if changed" }[name]);
+        if (arg && name.charAt(0) === "w") desc = TT("write to ") + arg;
         break;
       case "q":
       case "quit":
@@ -4040,11 +4048,11 @@
       case "qall":
         if (!bang && this.modified()) {
           this.msg = "E37: No write since last change (add ! to override)";
-          desc = "quit, refused: the buffer has unsaved changes (:w first, or :q! to throw them away)";
+          desc = TT("quit, refused: the buffer has unsaved changes (:w first, or :q! to throw them away)");
           break;
         }
         this.close();
-        desc = bang ? "quit and throw away the changes" : "quit";
+        desc = bang ? TT("quit and throw away the changes") : TT("quit");
         break;
       case "e":
       case "edit":
@@ -4052,7 +4060,7 @@
           this.snap();
           this.lines = lines(this.saved);
           if (!this.lines.length) this.lines = [""];
-          desc = "reload the file, throwing away the changes";
+          desc = TT("reload the file, throwing away the changes");
           this.msg = '"' + this.name + '" ' + this.lines.length + "L, " + this.saved.length + "B";
         } else {
           this.msg = "E492: Not an editor command here: :e (this practice vim edits one file)";
@@ -4070,21 +4078,21 @@
           this.msg = "E518: Unknown option: " + opt;
           return;
         }
-        desc = this.number ? "show line numbers" : "hide line numbers";
-        if (!/n/.test(opt)) desc = "set " + opt;
+        desc = this.number ? TT("show line numbers") : TT("hide line numbers");
+        if (!/n/.test(opt)) desc = TT("set ") + opt;
         break;
       case "noh":
       case "nohlsearch":
-        desc = "stop highlighting matches";
+        desc = TT("stop highlighting matches");
         break;
       case "d":
       case "delete":
         this.applyOp("d", { line: true, r1: r1, r2: r2 });
-        desc = "delete line" + (r2 > r1 ? "s " + (r1 + 1) + " to " + (r2 + 1) : " " + (r1 + 1));
+        desc = r2 > r1 ? TT("delete lines ") + (r1 + 1) + TT(" to ") + (r2 + 1) : TT("delete line ") + (r1 + 1);
         break;
       case "h":
       case "help":
-        this.msg = "No help files here. Esc, then :q to leave (:q! to throw away changes).";
+        this.msg = T("No help files here. Esc, then :q to leave (:q! to throw away changes).");
         return;
       default:
         this.msg = "E492: Not an editor command: " + s;
@@ -4150,7 +4158,7 @@
     this.search = { pat: pat, back: false };
     if (!count) {
       this.msg = "E486: Pattern not found: " + pat;
-      this.done(":" + line + " = substitute, but " + pat + " was not found");
+      this.done(":" + line + TT(" = substitute, but ") + pat + TT(" was not found"));
       return;
     }
     this.undos.push({ lines: before, r: this.r, c: this.c });
@@ -4161,8 +4169,8 @@
     this.r = last;
     this.c = this.firstNb(last);
     if (nlines > 2) this.msg = count + " substitution" + (count > 1 ? "s" : "") + " on " + nlines + " lines";
-    var where = r1 === 0 && r2 === before.length - 1 && before.length > 1 ? "on every line" : r1 === r2 ? "on this line" : "on lines " + (r1 + 1) + " to " + (r2 + 1);
-    this.done(":" + line + " = substitute " + pat + " with " + (rep || "nothing") + " " + where + (flags.indexOf("g") >= 0 ? ", every match" : ", first match per line") + " (" + count + " made)");
+    var where = r1 === 0 && r2 === before.length - 1 && before.length > 1 ? TT("on every line") : r1 === r2 ? TT("on this line") : TT("on lines ") + (r1 + 1) + TT(" to ") + (r2 + 1);
+    this.done(":" + line + TT(" = substitute ") + pat + TT(" with ") + (rep || TT("nothing")) + " " + where + (flags.indexOf("g") >= 0 ? TT(", every match") : TT(", first match per line")) + " (" + count + TT(" made)"));
   };
   // ---- the screen: draws a Vim into the terminal area and feeds it keys ----
   var VKEYS = { ArrowLeft: "Left", ArrowRight: "Right", ArrowUp: "Up", ArrowDown: "Down", Enter: "Enter", Backspace: "Backspace", Delete: "Delete", Home: "Home", End: "End", Escape: "Esc", Esc: "Esc" };
@@ -4267,7 +4275,7 @@
         autocapitalize: "off",
         autocorrect: "off",
         spellcheck: "false",
-        "aria-label": "Vim editor: type vim keys here",
+        "aria-label": T("Vim editor: type vim keys here"),
         style: "position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px;",
       }, box);
       view = htmlEl("div", { style: "font-family: inherit;" }, box);
@@ -4289,7 +4297,7 @@
           feed(bk[1]);
           app.focus();
         });
-        btn.setAttribute("aria-label", "vim key " + bk[0]);
+        btn.setAttribute("aria-label", T("vim key ") + bk[0]);
       });
       inp.addEventListener("keydown", function (e) {
         var k = e.key,
@@ -4317,7 +4325,7 @@
       });
       ed.sync();
       draw();
-      api.say("vim: Esc for normal mode, i to insert, :wq to save and quit, :q! to quit without saving.");
+      api.say(T("vim: Esc for normal mode, i to insert, :wq to save and quit, :q! to quit without saving."));
     };
     app.focus = function () {
       try {
@@ -4335,11 +4343,11 @@
       else if (x.charAt(0) !== "-") files.push(x);
     });
     if (!io.tty || !sh.takeOver) {
-      io.err("Vim: Warning: Output is not to a terminal (this practice vim only runs on its own, not in a pipe)\n");
+      io.err("Vim: Warning: Output is not to a terminal" + T(" (this practice vim only runs on its own, not in a pipe)") + "\n");
       return 1;
     }
     if (!files.length) {
-      io.err("vim: give a file name: vim FILE (this practice vim needs one)\n");
+      io.err(T("vim: give a file name: vim FILE (this practice vim needs one)") + "\n");
       return 1;
     }
     var r = sh.lookup(files[0], true);
@@ -4586,8 +4594,8 @@
       this.noteOnly = true;
       this.lastOutput = "";
       this.note = this.ctx.fg.kind === "tunnel"
-        ? "ssh -N is holding this terminal open for the tunnel. Press Ctrl-C to close the tunnel and get the prompt back."
-        : "train.py is running in the foreground, so what you type goes to it, not to the shell. Ctrl-C stops it" + (this.tmuxNow() ? "; Ctrl-b then d detaches from tmux and leaves it running." : "; exit here simulates closing the laptop (the connection drops).");
+        ? T("ssh -N is holding this terminal open for the tunnel. Press Ctrl-C to close the tunnel and get the prompt back.")
+        : T("train.py is running in the foreground, so what you type goes to it, not to the shell. Ctrl-C stops it") + (this.tmuxNow() ? T("; Ctrl-b then d detaches from tmux and leaves it running.") : T("; exit here simulates closing the laptop (the connection drops)."));
       return { out: [], code: this.status };
     }
     if (/\S/.test(line)) {
@@ -4782,12 +4790,12 @@
         });
         var name = w[0];
         if (/^\w+=/.test(name)) {
-          parts.push(name + ": set a shell variable");
+          parts.push(name + T(": set a shell variable"));
           return;
         }
         var cm = COMMANDS[name];
         if (!cm) {
-          parts.push(name + ": not a command this shell knows");
+          parts.push(name + T(": not a command this shell knows"));
           return;
         }
         var fl = [];
@@ -4796,11 +4804,11 @@
             a.slice(1)
               .split("")
               .forEach(function (ch) {
-                if (cm.flags[ch] && fl.indexOf(cm.flags[ch]) < 0) fl.push("-" + ch + " " + cm.flags[ch]);
+                if (cm.flags[ch] && fl.indexOf(cm.flags[ch]) < 0) fl.push("-" + ch + " " + TT(cm.flags[ch]));
               });
-          else if (/^--/.test(a) && cm.flags[a.split("=")[0]]) fl.push(a.split("=")[0] + " " + cm.flags[a.split("=")[0]]);
+          else if (/^--/.test(a) && cm.flags[a.split("=")[0]]) fl.push(a.split("=")[0] + " " + TT(cm.flags[a.split("=")[0]]));
         });
-        parts.push(w.join(" ") + ": " + cm.desc + (fl.length ? " (" + fl.join(", ") + ")" : ""));
+        parts.push(w.join(" ") + ": " + T(cm.desc) + (fl.length ? " (" + fl.join(", ") + ")" : ""));
       });
       l.cmds.forEach(function (c) {
         c.redir.forEach(function (r) {
@@ -4811,14 +4819,14 @@
                 })
                 .join("")
             : "";
-          var d = { ">": "write output to " + t + " (replacing it)", ">>": "append output to " + t, "2>": t === "/dev/null" ? "throw error messages away" : "send errors to " + t, "2>&1": "send errors where the output goes", "<": "read input from " + t, "&>": "send output and errors to " + t }[r.op];
+          var d = { ">": T("write output to ") + t + T(" (replacing it)"), ">>": T("append output to ") + t, "2>": t === "/dev/null" ? T("throw error messages away") : T("send errors to ") + t, "2>&1": T("send errors where the output goes"), "<": T("read input from ") + t, "&>": T("send output and errors to ") + t }[r.op];
           if (d) parts.push(r.op + (r.word ? " " + t : "") + ": " + d);
         });
       });
     });
-    if (lists.length > 1 && line.indexOf("&&") >= 0) parts.push("&&: run the next command only if the previous one succeeded");
+    if (lists.length > 1 && line.indexOf("&&") >= 0) parts.push(T("&&: run the next command only if the previous one succeeded"));
     var s = parts.join("; ");
-    if (line.indexOf("|") >= 0 && line.indexOf("||") < 0) s = "Pipeline, each output feeds the next command. " + s;
+    if (line.indexOf("|") >= 0 && line.indexOf("||") < 0) s = T("Pipeline, each output feeds the next command. ") + s;
     if (this.note) s = this.noteOnly || !s ? this.note : s + ". " + this.note;
     return s;
   };
@@ -4938,7 +4946,7 @@
   function sshConnect(sh, io, t, prog, how, then) {
     if (sh.host !== "laptop") {
       if (t.machine === "gpu01") {
-        io.err("(practice shell: you are already on gpu01. The ssh exercises start on the laptop; exit goes back to it.)\n");
+        io.err(T("(practice shell: you are already on gpu01. The ssh exercises start on the laptop; exit goes back to it.)") + "\n");
         return 255;
       }
       io.err("ssh: Could not resolve hostname " + t.host + ": Name or service not known\n");
@@ -4953,13 +4961,13 @@
       return 255;
     }
     if (t.machine === "gateway") {
-      io.err("(practice shell: gateway.example.edu is only simulated as a jump host, as in ProxyJump gateway.example.edu. Connect to gpu01.)\n");
+      io.err(T("(practice shell: gateway.example.edu is only simulated as a jump host, as in ProxyJump gateway.example.edu. Connect to gpu01.)") + "\n");
       return 255;
     }
     function auth(io2) {
       if (t.user !== "alice") {
         io2.err(t.user + "@" + t.host + ": Permission denied (publickey,password).\n");
-        sh.note = "There is no account " + t.user + " on gpu01 in this practice; your user name there is alice.";
+        sh.note = T("There is no account ") + t.user + T(" on gpu01 in this practice; your user name there is alice.");
         return 255;
       }
       if (how !== "password") {
@@ -4983,7 +4991,7 @@
         });
         if (!ok) {
           io2.err(t.user + "@" + t.host + "'s password: \n" + t.user + "@" + t.host + ": Permission denied (publickey,password).\n" + (prog === "scp" ? "scp: Connection closed\n" : prog === "rsync" ? "rsync: connection unexpectedly closed (0 bytes received so far) [sender]\nrsync error: unexplained error (code 255) at io.c(231) [sender=3.2.7]\n" : ""));
-          sh.note = "gpu01 does not have your public key yet, so ssh fell back to a password. Password login is not simulated in this practice shell: make a key with ssh-keygen and install it with ssh-copy-id alice@gpu01.";
+          sh.note = T("gpu01 does not have your public key yet, so ssh fell back to a password. Password login is not simulated in this practice shell: make a key with ssh-keygen and install it with ssh-copy-id alice@gpu01.");
           return 255;
         }
       }
@@ -5003,7 +5011,7 @@
             ensureSshDir(sh);
             sh.writeFile(HOME + "/.ssh/known_hosts", t.host + " ssh-ed25519 " + HOSTKEY + "\n", true);
             io2.err("Warning: Permanently added '" + t.host + "' (ED25519) to the list of known hosts.\n");
-            sh.note = "You accepted gpu01's host key; it is now in ~/.ssh/known_hosts, so ssh will not ask again (and would warn loudly if the key ever changed).";
+            sh.note = T("You accepted gpu01's host key; it is now in ~/.ssh/known_hosts, so ssh will not ask again (and would warn loudly if the key ever changed).");
             return auth(io2);
           }
           if (ans === "no") {
@@ -5016,7 +5024,7 @@
       };
     }
     ask("Are you sure you want to continue connecting (yes/no/[fingerprint])? ");
-    sh.note = "ssh has never seen gpu01 before and asks you to confirm its host key. Type yes and press Enter.";
+    sh.note = T("ssh has never seen gpu01 before and asks you to confirm its host key. Type yes and press Enter.");
     return 0;
   }
 
@@ -5032,7 +5040,7 @@
     if (!g.o.f && !g.o.q) io.out("Enter file in which to save the key (" + file + "): \n");
     if (walk(sh.fs, file, true)) {
       io.out(file + " already exists.\nOverwrite (y/n)? n\n");
-      sh.note = "A key is already there; ssh-keygen will not replace it unless you say y. Overwriting a key locks you out of every machine that only knows the old one.";
+      sh.note = T("A key is already there; ssh-keygen will not replace it unless you say y. Overwriting a key locks you out of every machine that only knows the old one.");
       return 1;
     }
     if (!g.o.f) ensureSshDir(sh);
@@ -5047,7 +5055,7 @@
       if (g.o.N === undefined) io.out("Enter passphrase (empty for no passphrase): \nEnter same passphrase again: \n");
       io.out("Your identification has been saved in " + file + "\nYour public key has been saved in " + file + ".pub\nThe key fingerprint is:\nSHA256:" + fakeB64(seed + "fp", 43) + " " + comment + "\nThe key's randomart image is:\n" + randomArt(seed, type === "ed25519" ? "--[ED25519 256]--" : "---[RSA 3072]----"));
     }
-    sh.note = "Two files: " + file + " (private, mode 600, never leaves this machine) and " + file + ".pub (public, safe to copy anywhere). In this practice the passphrase questions are answered with Enter (no passphrase).";
+    sh.note = T("Two files: ") + file + T(" (private, mode 600, never leaves this machine) and ") + file + T(".pub (public, safe to copy anywhere). In this practice the passphrase questions are answered with Enter (no passphrase).");
   });
   def("ssh-copy-id", "install your public key on a server, so ssh logs in with the key instead of a password", { i: "which public key file" }, function (a, io) {
     var sh = io.sh;
@@ -5065,7 +5073,7 @@
     });
     if (!key) {
       io.err("/usr/bin/ssh-copy-id: ERROR: No identities found\n");
-      sh.note = "There is no public key to copy yet. Make one first with ssh-keygen -t ed25519.";
+      sh.note = T("There is no public key to copy yet. Make one first with ssh-keygen -t ed25519.");
       return 1;
     }
     var t = sshTarget(sh, g.rest[0]);
@@ -5087,7 +5095,7 @@
       }
       io2.err("/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\n");
       io2.out(t.user + "@" + t.host + "'s password: \n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh '" + t.user + "@" + t.host + "'\"\nand check to make sure that only the key(s) you wanted were added.\n\n");
-      sh.note = "ssh-copy-id logged in once with your password (simulated here: no password is typed or stored) and appended your public key to ~/.ssh/authorized_keys on gpu01. From now on ssh uses the key.";
+      sh.note = T("ssh-copy-id logged in once with your password (simulated here: no password is typed or stored) and appended your public key to ~/.ssh/authorized_keys on gpu01. From now on ssh uses the key.");
       return 0;
     });
   });
@@ -5134,11 +5142,11 @@
     }
     var cmd = rest.slice(1).join(" ");
     return sshConnect(sh, io, t, "ssh", "key", function (io2) {
-      var via = t.jump ? " (through " + t.jump + ", the ProxyJump hop)" : "";
+      var via = t.jump ? T(" (through ") + t.jump + T(", the ProxyJump hop)") : "";
       if (cmd) {
         if (/^\s*(tmux|vim?|top|nvtop|watch)\b/.test(cmd) && !o.t) {
           io2.err(/^\s*tmux/.test(cmd) ? "open terminal failed: not a terminal\n" : "Pseudo-terminal will not be allocated because stdin is not a terminal.\n");
-          sh.note = "A command given to ssh runs without a terminal. Full-screen programs need one: add -t (ssh -t gpu01 tmux attach) or log in first.";
+          sh.note = T("A command given to ssh runs without a terminal. Full-screen programs need one: add -t (ssh -t gpu01 tmux attach) or log in first.");
           return 1;
         }
         // run one command on gpu01 and come straight back
@@ -5156,7 +5164,7 @@
         } finally {
           sh.popTo(below.length - 1);
         }
-        sh.note = "ssh ran " + cmd + " on gpu01" + via + " and printed its output here; you stayed on the laptop.";
+        sh.note = T("ssh ran ") + cmd + T(" on gpu01") + via + T(" and printed its output here; you stayed on the laptop.");
         return code;
       }
       if (o.N) {
@@ -5166,7 +5174,7 @@
           sh.forwards.push({ lport: f2.lport, rport: f2.rport, rhost: f2.rhost, host: t.host, ctx: sh.ctx, job: job });
           io2.out(fwdLine(f2, t.host));
         });
-        sh.note = "ssh -N opens no shell on gpu01: it only holds the tunnel" + via + ". While it runs, http://localhost:" + (fw[0] ? fw[0].lport : "PORT") + " in the laptop's browser reaches gpu01. Ctrl-C closes it.";
+        sh.note = T("ssh -N opens no shell on gpu01: it only holds the tunnel") + via + T(". While it runs, http://localhost:") + (fw[0] ? fw[0].lport : "PORT") + T(" in the laptop's browser reaches gpu01. Ctrl-C closes it.");
         return 0;
       }
       var last = sh.lastLogin || "Sun Dec  6 09:12:44 2026";
@@ -5180,7 +5188,7 @@
         sh.forwards.push({ lport: f2.lport, rport: f2.rport, rhost: f2.rhost, host: t.host, ctx: nc });
         io2.out(fwdLine(f2, t.host));
       });
-      sh.note = "You are now logged in to gpu01" + via + ": the prompt says alice@gpu01 and commands run there, on its files. exit (or Ctrl-D) goes back to the laptop." + (fw.length ? " The port forward lasts as long as this login: open http://localhost:" + fw[0].lport + " in the laptop's browser." : "");
+      sh.note = T("You are now logged in to gpu01") + via + T(": the prompt says alice@gpu01 and commands run there, on its files. exit (or Ctrl-D) goes back to the laptop.") + (fw.length ? T(" The port forward lasts as long as this login: open http://localhost:") + fw[0].lport + T(" in the laptop's browser.") : "");
       return 0;
     });
   });
@@ -5188,12 +5196,12 @@
     var sh = io.sh,
       c = sh.ctx;
     if (c.fg && c.fg.kind === "train") {
-      sh.note = c.tmux ? "train.py is running in the foreground, so exit goes to it, not to the shell. Ctrl-C stops it; Ctrl-b then d detaches and leaves it running." : "";
+      sh.note = c.tmux ? T("train.py is running in the foreground, so exit goes to it, not to the shell. Ctrl-C stops it; Ctrl-b then d detaches and leaves it running.") : "";
       if (c.tmux) return 0;
     }
     if (c.tmux) {
       sh.tmuxClose(c.tmux, io);
-      sh.note = "exit closed the only shell in the tmux session, so the session ended. To leave it running instead, detach with Ctrl-b then d.";
+      sh.note = T("exit closed the only shell in the tmux session, so the session ended. To leave it running instead, detach with Ctrl-b then d.");
       return 0;
     }
     if (c.login) {
@@ -5201,11 +5209,11 @@
       sh.popTo(sh.stack.length - 1);
       io.out("logout\nConnection to " + (c.from || "gpu01") + " closed.\n");
       sh.note = killed
-        ? "The ssh connection closed while train.py ran in that login shell, so it got the hangup signal and died with it. Log in again: it is gone. Long jobs belong inside tmux."
-        : "Back on the laptop: the prompt says alice@laptop again.";
+        ? T("The ssh connection closed while train.py ran in that login shell, so it got the hangup signal and died with it. Log in again: it is gone. Long jobs belong inside tmux.")
+        : T("Back on the laptop: the prompt says alice@laptop again.");
       return 0;
     }
-    io.out("logout\n(This practice terminal stays open. Press Reset to start over.)\n");
+    io.out("logout\n" + T("(This practice terminal stays open. Press Reset to start over.)") + "\n");
   }
   def("exit", "leave the current shell: ends an ssh login (back to the laptop) or a tmux session", {}, exitCmd);
   def("logout", "leave a login shell, like exit", {}, exitCmd);
@@ -5287,7 +5295,7 @@
     var rd = remoteArg(dst),
       rs = srcs.map(remoteArg);
     var remote = rd || rs.filter(Boolean)[0];
-    if (rd && rs.some(Boolean)) return io.err(prog === "rsync" ? "The source and destination cannot both be remote.\nrsync error: syntax or usage error (code 1) at main.c(1428) [Receiver=3.2.7]\n" : "(practice shell: copying between two remote hosts is not simulated)\n"), 1;
+    if (rd && rs.some(Boolean)) return io.err(prog === "rsync" ? "The source and destination cannot both be remote.\nrsync error: syntax or usage error (code 1) at main.c(1428) [Receiver=3.2.7]\n" : T("(practice shell: copying between two remote hosts is not simulated)") + "\n"), 1;
     function run(io2) {
       var code = 0,
         all = [];
@@ -5312,7 +5320,7 @@
     var t = sshTarget(sh, remote.who, opt);
     return sshConnect(sh, io, t, prog, "key", function (io2) {
       var c = run(io2);
-      sh.note = (rd ? "Copied from this machine to gpu01" : "Copied from gpu01 to this machine") + " over ssh (same keys, same ~/.ssh/config names). A path after the colon is relative to your home directory on gpu01.";
+      sh.note = (rd ? T("Copied from this machine to gpu01") : T("Copied from gpu01 to this machine")) + T(" over ssh (same keys, same ~/.ssh/config names). A path after the colon is relative to your home directory on gpu01.");
       return c;
     });
   }
@@ -5338,7 +5346,7 @@
     var v = g.o.v,
       prog = g.o.P || g.o["--progress"];
     if (g.o.n) {
-      io.out("(practice shell: --dry-run lists nothing here; run without -n to copy)\n");
+      io.out(T("(practice shell: --dry-run lists nothing here; run without -n to copy)") + "\n");
       return 0;
     }
     return copyCmd(io, "rsync", g.rest.slice(0, -1), g.rest[g.rest.length - 1], !!(g.o.a || g.o.r), {}, function (io2, all, pulling) {
@@ -5512,10 +5520,10 @@
         if (f.job === j) ports.push("localhost:" + f.lport);
         return f.job !== j;
       });
-      this.note = "Tunnel closed: " + (ports.join(", ") || "the forwarded port") + " no longer reaches gpu01.";
+      this.note = T("Tunnel closed: ") + (ports.join(", ") || T("the forwarded port")) + T(" no longer reaches gpu01.");
       return "";
     }
-    this.note = "Ctrl-C sent SIGINT: Python stopped the training with a KeyboardInterrupt and the prompt is back.";
+    this.note = T("Ctrl-C sent SIGINT: Python stopped the training with a KeyboardInterrupt and the prompt is back.");
     return "Traceback (most recent call last):\n  File \"" + j.file + "\", line 11, in <module>\n    loss.backward()\nKeyboardInterrupt\n";
   };
   Shell.prototype.killJob = function (j, sig) {
@@ -5563,13 +5571,13 @@
       var c = tmuxCtx(sh, sess);
       if (g.o.d) {
         sess.ctxs = [c];
-        sh.note = "Session " + name + " was created in the background. tmux attach -t " + name + " opens it.";
+        sh.note = TT("Session ") + name + T(" was created in the background. tmux attach -t ") + name + T(" opens it.");
         return 0;
       }
       sh.stack = sh.chain();
       sh.enter(c);
       sess.attached = true;
-      sh.note = "You are inside tmux session " + name + " (see the green status bar). Programs started here keep running after you detach (Ctrl-b then d) or lose the connection.";
+      sh.note = T("You are inside tmux session ") + name + T(" (see the green status bar). Programs started here keep running after you detach (Ctrl-b then d) or lose the connection.");
       return 0;
     }
     if (sub === "ls") {
@@ -5577,7 +5585,7 @@
       names.forEach(function (n) {
         io.out(n + ": 1 windows (created " + fmtDate(M[n].created) + ")" + (M[n].attached ? " (attached)" : "") + "\n");
       });
-      sh.note = "tmux ls lists the sessions on " + sh.host + ". Each keeps running whether or not you are attached.";
+      sh.note = T("tmux ls lists the sessions on ") + sh.host + T(". Each keeps running whether or not you are attached.");
       return 0;
     }
     if (sub === "attach") {
@@ -5598,21 +5606,21 @@
       if (!s2) return 1;
       if (sh.tmuxNow()) return io.err(nested), 1;
       sh.tmuxAttach(s2);
-      sh.note = "Back in session " + s2.name + ": everything that ran while you were away is on its screen.";
+      sh.note = T("Back in session ") + s2.name + T(": everything that ran while you were away is on its screen.");
       return 0;
     }
     if (sub === "detach") {
       var d = sh.tmuxDetach();
       if (!d) return io.err("no current client\n"), 1;
       io.out("[detached (from session " + d.name + ")]\n");
-      sh.note = "Detached: session " + d.name + " keeps running on " + d.host + " without you. (In a real terminal, press Ctrl-b then d.) tmux attach -t " + d.name + " gets back to it.";
+      sh.note = T("Detached: session ") + d.name + T(" keeps running on ") + d.host + T(" without you. (In a real terminal, press Ctrl-b then d.) tmux attach -t ") + d.name + T(" gets back to it.");
       return 0;
     }
     if (sub === "kill") {
       var s3 = g.o.t !== undefined ? find(g.o.t) : sh.tmuxNow() || find(names[names.length - 1]);
       if (!s3) return 1;
       sh.tmuxClose(s3, io);
-      sh.note = "Session " + s3.name + " is gone, and so is everything that was running in it.";
+      sh.note = TT("Session ") + s3.name + T(" is gone, and so is everything that was running in it.");
       return 0;
     }
     if (!names.length) return io.err(none), 1;
@@ -5716,10 +5724,10 @@
     var cv = sh.exported.CUDA_VISIBLE_DEVICES ? sh.env.CUDA_VISIBLE_DEVICES : undefined;
     sh.note =
       sh.host !== "gpu01"
-        ? "The laptop has no NVIDIA GPU, so PyTorch sees none."
+        ? T("The laptop has no NVIDIA GPU, so PyTorch sees none.")
         : cv === undefined
-        ? "CUDA_VISIBLE_DEVICES is not set" + (sh.env.CUDA_VISIBLE_DEVICES !== undefined ? " in the environment (you set it without export, so python cannot see it)" : "") + ", so PyTorch sees every GPU, numbered 0 to " + (vis.length - 1) + "."
-        : "CUDA_VISIBLE_DEVICES=" + cv + ": PyTorch sees " + vis.length + " GPU(s)" + (vis.length ? " and renumbers them from 0, so its cuda:0 is physical GPU " + vis[0] : "") + ".";
+        ? T("CUDA_VISIBLE_DEVICES is not set") + (sh.env.CUDA_VISIBLE_DEVICES !== undefined ? T(" in the environment (you set it without export, so python cannot see it)") : "") + T(", so PyTorch sees every GPU, numbered 0 to ") + (vis.length - 1) + "."
+        : "CUDA_VISIBLE_DEVICES=" + cv + T(": PyTorch sees ") + vis.length + T(" GPU(s)") + (vis.length ? T(" and renumbers them from 0, so its cuda:0 is physical GPU ") + vis[0] : "") + ".";
     return 0;
   }
   ["python", "python3"].forEach(function (n) {
@@ -5729,7 +5737,7 @@
       if (a[0] === "-c" && a[1] !== undefined) {
         var r = torchOneLiner(sh, a[1], io);
         if (r !== null) return r;
-        io.err(n + ": this practice shell only understands python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\" and close variants.\n");
+        io.err(n + T(": this practice shell only understands python -c \"import torch; print(torch.cuda.device_count(), torch.cuda.get_device_name(0))\" and close variants.") + "\n");
         return 1;
       }
       if (a[0] && /\.py$/.test(a[0])) {
@@ -5740,18 +5748,18 @@
           var vis = visibleGpus(sh);
           if (!vis.length) {
             io.err("Traceback (most recent call last):\n  File \"" + p + "\", line 6, in <module>\n    model = VisionTransformer(image_size=cfg['image_size']).cuda()\n" + (sh.host !== "gpu01" ? "RuntimeError: Found no NVIDIA driver on your system. Please check that you have an NVIDIA GPU and installed a driver from http://www.nvidia.com/Download/index.aspx\n" : "RuntimeError: No CUDA GPUs are available\n"));
-            sh.note = sh.host !== "gpu01" ? "The laptop has no GPU: training runs on gpu01. Log in with ssh first." : "CUDA_VISIBLE_DEVICES hides every GPU from this program.";
+            sh.note = sh.host !== "gpu01" ? T("The laptop has no GPU: training runs on gpu01. Log in with ssh first.") : T("CUDA_VISIBLE_DEVICES hides every GPU from this program.");
             return 1;
           }
           var job = { kind: "train", pid: sh.nextPid++, ctx: sh.ctx, screen: sh.screenKey(), epoch: 0, alive: true, gpu: vis[0], file: p, cmd: n + " " + a.join(" "), start: sh.ticks };
           sh.ctx.fg = job;
           sh.jobs.push(job);
           io.out("Using cuda:0 (" + GPUS[vis[0]].name + ", physical GPU " + vis[0] + ")\nLoaded CIFAR-10: 50000 train / 10000 test images\nTraining for " + EPOCHS + " epochs, one line per epoch\n");
-          sh.note = "train.py runs in the foreground (PID " + job.pid + "): a line appears every few seconds and the prompt comes back only when it ends. Ctrl-C stops it." + (sh.tmuxNow() ? " Ctrl-b then d detaches and leaves it running inside tmux." : sh.ctx.login ? " If this ssh connection closes now, the job dies with it." : "");
+          sh.note = T("train.py runs in the foreground (PID ") + job.pid + T("): a line appears every few seconds and the prompt comes back only when it ends. Ctrl-C stops it.") + (sh.tmuxNow() ? T(" Ctrl-b then d detaches and leaves it running inside tmux.") : sh.ctx.login ? T(" If this ssh connection closes now, the job dies with it.") : "");
           return 0;
         }
       }
-      io.err(n + ": this practice shell cannot run programs. Read the code with cat" + (a[0] ? " " + a[0] : "") + " instead.\n");
+      io.err(n + T(": this practice shell cannot run programs. Read the code with cat") + (a[0] ? " " + a[0] : "") + TT(" instead.") + "\n");
       return 1;
     });
   });
@@ -5774,7 +5782,7 @@
     });
   });
   def("nvtop", "live, full-screen GPU monitor (not simulated here: use watch -n 1 nvidia-smi or gpustat)", {}, function (a, io) {
-    io.err("nvtop: full-screen monitors are not simulated in this practice shell. Try watch -n 1 nvidia-smi, or gpustat.\n");
+    io.err("nvtop: " + T("full-screen monitors are not simulated in this practice shell. Try watch -n 1 nvidia-smi, or gpustat.") + "\n");
     return 1;
   });
   // watch: a full-screen view showing the command's output (one refresh), until Ctrl-C
@@ -5794,7 +5802,7 @@
       inp = htmlEl("input", {
         type: "text",
         autocomplete: "off",
-        "aria-label": "watch is running: press Ctrl-C to stop",
+        "aria-label": T("watch is running: press Ctrl-C to stop"),
         style: "position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px;",
       }, box);
       inp.addEventListener("keydown", function (e) {
@@ -5803,12 +5811,12 @@
           stop();
         }
       });
-      var b = htmlEl("button", { type: "button", class: "nbw-btn" }, box, "Ctrl-C (stop watch)");
+      var b = htmlEl("button", { type: "button", class: "nbw-btn" }, box, T("Ctrl-C (stop watch)"));
       b.addEventListener("click", stop);
       box.addEventListener("click", function () {
         app.focus();
       });
-      api.say("watch reruns " + cmdline + " every " + secs.toFixed(1) + " s (this practice view shows one refresh). Press Ctrl-C to stop and get the prompt back.");
+      api.say(T("watch reruns ") + cmdline + TT(" every ") + secs.toFixed(1) + T(" s (this practice view shows one refresh). Press Ctrl-C to stop and get the prompt back."));
     };
     app.focus = function () {
       try {
@@ -5869,7 +5877,7 @@
     var term = htmlEl("div", {
       class: "nbw-text",
       role: "log",
-      "aria-label": "Practice terminal",
+      "aria-label": T("Practice terminal"),
       style: "box-sizing: border-box; height: 320px; overflow-y: auto; text-align: left; white-space: pre-wrap; word-break: break-all; line-height: 1.35; font-size: 14px; cursor: text; margin: 0;",
     }, root);
     var scroll = htmlEl("div", {}, term);
@@ -5881,20 +5889,20 @@
       autocapitalize: "off",
       autocorrect: "off",
       spellcheck: "false",
-      "aria-label": "Command line",
+      "aria-label": T("Command line"),
       style: "flex: 1 1 auto; min-width: 4em; border: 0; outline: none; padding: 0; margin: 0; background: transparent; color: inherit; font-family: inherit; font-size: 16px; line-height: inherit;",
     }, inLine);
     var appBox = htmlEl("div", { style: "display: none;" }, term);
     // tmux's status bar, shown while you are inside a session
-    var statusBar = htmlEl("div", { class: "nbw-c5", "aria-label": "tmux status bar", style: "display: none; white-space: pre; overflow: hidden; margin-top: 0.3rem;" }, term);
+    var statusBar = htmlEl("div", { class: "nbw-c5", "aria-label": T("tmux status bar"), style: "display: none; white-space: pre; overflow: hidden; margin-top: 0.3rem;" }, term);
     var tools = H.controls(root);
     tools.className += " nbw-buttons";
     var hintBtn = null;
     if (tasks.length)
       hintBtn = H.button(tools, "Hint", function () {
         var t = tasks[taskIdx];
-        if (t) say(t.hint ? "Hint: " + t.hint : "No hint for this task.");
-        else say("All tasks are done.");
+        if (t) say(t.hint ? T("Hint: ") + t.hint : T("No hint for this task."));
+        else say(T("All tasks are done."));
         focusInput();
       });
     H.button(tools, "Reset", function () {
@@ -5932,14 +5940,14 @@
     function drawTasks() {
       clear(taskBox);
       if (!tasks.length) {
-        taskBox.textContent = "Type help to see the commands you can try.";
+        taskBox.textContent = T("Type help to see the commands you can try.");
         return;
       }
       if (taskIdx >= tasks.length) {
-        taskBox.textContent = "\u2713 All " + tasks.length + " tasks done. Keep exploring, or press Reset to start again.";
+        taskBox.textContent = T("\u2713 All ") + tasks.length + T(" tasks done. Keep exploring, or press Reset to start again.");
         return;
       }
-      var b = htmlEl("b", {}, taskBox, "Task " + (taskIdx + 1) + " of " + tasks.length + ": ");
+      var b = htmlEl("b", {}, taskBox, TT("Task ") + (taskIdx + 1) + TT(" of ") + tasks.length + ": ");
       taskBox.appendChild(document.createTextNode(tasks[taskIdx].prompt || ""));
       var done = htmlEl("div", { style: "font-size: 0.8rem;" }, taskBox);
       done.textContent = tasks
@@ -6031,7 +6039,7 @@
       } catch (e) {}
       if (ok) {
         taskIdx++;
-        addLine("\u2713 Task " + taskIdx + " done" + (taskIdx < tasks.length ? ". Next: " + (tasks[taskIdx].prompt || "") : ". All tasks done!"), "nbw-c2");
+        addLine(TT("\u2713 Task ") + taskIdx + TT(" done") + (taskIdx < tasks.length ? T(". Next: ") + (tasks[taskIdx].prompt || "") : T(". All tasks done!")), "nbw-c2");
         drawTasks();
       }
     }
@@ -6223,16 +6231,16 @@
             syncScreen();
             addLine("[detached (from session " + s0.name + ")]");
             sh.lastOutput = "[detached (from session " + s0.name + ")]\n";
-            sh.note = "Detached: session " + s0.name + " keeps running on " + s0.host + ", and so does anything inside it. tmux attach -t " + s0.name + " gets back to it.";
+            sh.note = T("Detached: session ") + s0.name + T(" keeps running on ") + s0.host + T(", and so does anything inside it. tmux attach -t ") + s0.name + T(" gets back to it.");
             afterKey();
           }
-        } else say("Ctrl-b " + k + ": in this practice tmux only Ctrl-b d (detach) is simulated.");
+        } else say("Ctrl-b " + k + T(": in this practice tmux only Ctrl-b d (detach) is simulated."));
         return;
       }
       if (e.ctrlKey && !e.altKey && !e.metaKey && (k === "b" || k === "B") && sh.tmuxNow()) {
         e.preventDefault();
         prefix = true;
-        say("tmux prefix Ctrl-b: now press d to detach.");
+        say(T("tmux prefix Ctrl-b: now press d to detach."));
         return;
       }
       if (e.ctrlKey && !e.altKey && !e.metaKey && (k === "d" || k === "D") && input.value === "") {
@@ -6312,7 +6320,7 @@
       input.value = "";
       drawTasks();
       showPrompt();
-      say("Click the terminal and type a command, then press Enter. Up/Down recall earlier commands, Tab completes names.");
+      say(T("Click the terminal and type a command, then press Enter. Up/Down recall earlier commands, Tab completes names."));
     }
     reset();
     // for tests: run lines programmatically

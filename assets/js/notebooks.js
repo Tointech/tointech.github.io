@@ -3,6 +3,11 @@
   var dataEl = document.getElementById("nb-data");
   if (!dataEl) return;
   var data = JSON.parse(dataEl.textContent);
+  // Vietnamese front page (/vi/notebooks/): tooltip text and part names in Vietnamese.
+  var VI = document.documentElement.lang === "vi";
+  function L(en, vi) {
+    return VI ? vi : en;
+  }
   var cats = data.categories || {};
   var items = Array.prototype.slice.call(document.querySelectorAll("#nb-list li"));
   var catLinks = Array.prototype.slice.call(document.querySelectorAll(".nb-cat"));
@@ -350,12 +355,14 @@
       var r = box.getBoundingClientRect();
       var sub;
       if (d.missing) {
-        sub = "not written yet · linked from " + d.degree + (d.degree === 1 ? " note" : " notes");
+        sub = L("not written yet · linked from " + d.degree + (d.degree === 1 ? " note" : " notes"), "chưa viết · được " + d.degree + " bài liên kết tới");
       } else {
         var c = cats[d.category];
-        sub = (c ? c.label : d.category) + (d.subcategory ? " › " + d.subcategory.replace(/-/g, " ") : "");
-        sub += " · " + d.degree + (d.degree === 1 ? " link" : " links");
-        if (d.status === "seed") sub += " · 🌱 not written yet";
+        var lc = data.labels && data.labels[d.category];
+        var chapter = d.subcategory && (lc && lc.chapter_titles && lc.chapter_titles[d.subcategory]);
+        sub = (lc ? lc.label : c ? c.label : d.category) + (d.subcategory ? " › " + (chapter || d.subcategory.replace(/-/g, " ")) : "");
+        sub += " · " + d.degree + L(d.degree === 1 ? " link" : " links", " liên kết");
+        if (d.status === "seed") sub += L(" · 🌱 not written yet", " · 🌱 chưa viết");
       }
       tip.innerHTML = "";
       var t = document.createElement("strong");

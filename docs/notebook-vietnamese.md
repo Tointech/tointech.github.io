@@ -1,0 +1,138 @@
+# Vietnamese edition of the AI Notebook
+
+The notebook has a Vietnamese edition at `/vi/notebooks/`. Every note in `_notebooks/<path>.md` has a translation at
+`_notebooks_vi/<path>.md` (same folders, same file name). The EN/VI switch in the notebook's top bar links a page to the
+same page in the other language. Notes without a translation yet are simply missing from the Vietnamese book.
+
+Interface strings (top bar, index page, statuses, chapter titles) live in `_data/notebooks.yml` under `vi:`; strings
+drawn by the interactive widgets are translated at run time by `assets/js/notebook-widgets-vi.js`.
+
+## How to translate a note
+
+Write it the way a good Vietnamese lecturer would explain it to students: natural, plain Vietnamese with short, clear
+sentences. Translate the meaning, not word by word. Prefer an everyday word to a heavy Hán-Việt one when both are
+correct ("cách làm" over "phương thức tiến hành"). Address the reader as "bạn". Keep the same structure as the English
+note: same headings in the same order, same paragraphs, lists, figures and widgets.
+
+**Never change** math (`$$…$$`), code, URLs, HTML tags and attributes (class, id, data-\*, viewBox, coordinates),
+front-matter keys other than `title`, `tags`, `aliases`, `order`, `status`, `updated`, kramdown attribute lines such as
+`{: .nb-path}`, or in-page anchor links (`#…`).
+
+**Wikilinks.** Keep the target exactly as written: `[[Gradient Descent]]` stays `[[Gradient Descent]]` (it shows the
+Vietnamese title of that note automatically). `[[Target|shown text]]` and `[[Target#Heading|shown text]]`: keep
+`Target#Heading`, translate only the shown text.
+
+**Headings.** Do not add, remove, merge or split `##`/`###` headings, and do not add `{#id}`: a script copies the
+English heading ids onto the Vietnamese headings afterwards, so section links keep working.
+
+**Figures.** Translate the caption, `aria-label`s and the visible `<text>` of inline SVG. SVG labels have fixed
+positions: keep them about as long as the English (abbreviate or keep a short English term if needed). Image
+figures (PNG) stay as they are.
+
+**Widgets.** In `data-config='…'` translate only the human-readable strings (task `prompt`, `hint`, labels, captions);
+keep keys, regexes, commands, paths and check types. The JSON must stay valid and must not contain a `'`.
+
+**Code blocks.** Keep the code and its output exactly; you may translate `#` comments.
+
+**Learn more.** Keep the titles of external resources (they are English books, papers and courses); translate the
+description after them.
+
+### Fixed phrases
+
+| English                                   | Vietnamese                                  |
+| ----------------------------------------- | ------------------------------------------- |
+| `> **Why it matters.**`                   | `> **Vì sao quan trọng?**`                  |
+| `**Builds on:**`                          | `**Cần biết trước:**`                       |
+| `**Leads to:**`                           | `**Đọc tiếp:**`                             |
+| nothing — start here                      | không cần gì — bắt đầu từ đây               |
+| `## Learn more`                           | `## Tìm hiểu thêm`                          |
+| `## Cheat sheet`                          | `## Tóm tắt nhanh`                          |
+| `## In practice`                          | `## Trong thực tế`                          |
+| See also:                                 | Xem thêm:                                   |
+| Try it:                                   | Thử xem:                                    |
+| Figure 2                                  | Hình 2                                      |
+| Source: …                                 | Nguồn: …                                    |
+| Data: … Figure drawn for this notebook.   | Dữ liệu: … Hình vẽ riêng cho sổ tay này.    |
+| (simulation) / (computed)                 | (mô phỏng) / (tính toán)                    |
+| (measured on a server CPU)                | (đo trên CPU của máy chủ)                   |
+| By hand. / Example. / Derivation. / Cost. | Tính tay. / Ví dụ. / Chứng minh. / Chi phí. |
+| AI Notebook                               | Sổ tay AI                                   |
+| note (a page of this notebook)            | bài                                         |
+
+### Terms
+
+Vietnamese ML writers keep many terms in English. Rule: if Vietnamese engineers say it in English, keep it in English;
+if a standard Vietnamese textbook word exists and is widely understood, use it. For an important term, write it as
+"tiếng Việt (English)" the first time it appears in a note, then use the shorter form.
+
+**Keep in English:** vector, gradient, loss, embedding, token, tokenizer, transformer, attention, self-attention,
+encoder, decoder, batch, mini-batch, epoch, learning rate, optimizer, momentum, Adam, fine-tuning, pretraining,
+checkpoint, dropout, softmax, logit, ReLU, LayerNorm, benchmark, prompt, context window, KV cache, overfitting,
+underfitting, accuracy, precision (metric), recall, F1, baseline, pipeline, kernel, GPU, CPU, cache, warp, Tensor Core,
+interconnect, roofline, mixed precision, activation checkpointing, LoRA, RLHF, agent, terminal, shell, script, SSH,
+tmux, Git, commit, branch, file, server, job, log, framework, library, API, debug, bug.
+
+**Use Vietnamese** (English in brackets on first use where helpful):
+
+| English                     | Vietnamese                                                 |
+| --------------------------- | ---------------------------------------------------------- |
+| matrix                      | ma trận                                                    |
+| scalar                      | số vô hướng (scalar)                                       |
+| dot product                 | tích vô hướng (dot product)                                |
+| norm                        | chuẩn (norm)                                               |
+| eigenvalue / eigenvector    | trị riêng / vector riêng                                   |
+| rank / basis / span         | hạng / cơ sở / không gian sinh (span)                      |
+| derivative / partial deriv. | đạo hàm / đạo hàm riêng                                    |
+| chain rule                  | quy tắc chuỗi (chain rule)                                 |
+| probability                 | xác suất                                                   |
+| random variable             | biến ngẫu nhiên                                            |
+| distribution                | phân phối                                                  |
+| expectation / variance      | kỳ vọng / phương sai                                       |
+| maximum likelihood          | ước lượng hợp lý cực đại (maximum likelihood)              |
+| entropy / cross-entropy     | entropy / cross-entropy                                    |
+| mutual information          | thông tin tương hỗ (mutual information)                    |
+| convex                      | lồi                                                        |
+| loss function               | hàm mất mát (loss function)                                |
+| parameter / weight          | tham số / trọng số                                         |
+| hyperparameter              | siêu tham số (hyperparameter)                              |
+| feature                     | đặc trưng (feature)                                        |
+| label                       | nhãn                                                       |
+| dataset / training set      | tập dữ liệu / tập huấn luyện                               |
+| training / inference        | huấn luyện / suy luận (inference)                          |
+| model                       | mô hình                                                    |
+| neural network              | mạng nơ-ron                                                |
+| layer                       | lớp (layer)                                                |
+| activation function         | hàm kích hoạt                                              |
+| residual connection         | kết nối tắt (residual connection)                          |
+| regularization              | chính quy hóa (regularization)                             |
+| bias (statistics)           | độ chệch (bias)                                            |
+| memory / bandwidth          | bộ nhớ / băng thông                                        |
+| throughput / latency        | thông lượng (throughput) / độ trễ (latency)                |
+| floating-point              | số dấu phẩy động (floating-point)                          |
+| quantization                | lượng tử hóa (quantization)                                |
+| data / model parallelism    | song song dữ liệu / song song mô hình                      |
+| process                     | tiến trình (process)                                       |
+| directory                   | thư mục                                                    |
+| command line                | dòng lệnh                                                  |
+| test / validation set       | tập test / tập validation                                  |
+| calibration                 | hiệu chuẩn (calibration)                                   |
+| singular value              | giá trị kỳ dị                                              |
+| reasoning                   | suy luận (in the Reasoning note "inference" stays English) |
+
+### Numbers
+
+Write numbers as the English note does: a decimal point and comma thousands (0.5, 3.14, 4,096, 60,000). They then
+match the formulas, code and figures. Numbers of four digits may also be written without a comma (1000, 4096).
+
+### Widgets
+
+Text drawn by the interactive widgets is translated by `assets/js/notebook-widgets-vi-<file>.js` (one dictionary per
+widget file, keyed by the exact English string; see `T()` in `assets/js/notebook-widgets.js`). Labels that a widget
+takes from its `data-config` (`labels`, `names`, `rows`, …) stay in English in the note and are translated through
+the same dictionaries.
+
+### Checks
+
+- `python3 bin/check_vi_note.py _notebooks/<path>.md` compares a translation with its English note.
+- After building the site, `python3 bin/vi_heading_ids.py <site-dir>` gives the Vietnamese headings the English ids
+  (build again afterwards).
