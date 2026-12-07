@@ -66,7 +66,12 @@
                   aria-label="{{ t.switch_title }}"
                   data-lang-switch
                 >
-                  <i class="fa-solid fa-globe nb-lang-icon" aria-hidden="true"></i>
+                  <span class="nb-lang-coin" aria-hidden="true">
+                    {% capture flag_en %}<svg viewBox="15 0 30 30" class="nb-flag"><clipPath id="nb-flag-uk"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#nb-flag-uk)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>{% endcapture %}
+                    {% capture flag_vi %}<svg viewBox="5 0 20 20" class="nb-flag"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffcd00" points="15.00,4.00 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15.00,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15"/></svg>{% endcapture %}
+                    <span class="nb-lang-face">{% if lang == 'vi' %}{{ flag_vi }}{% else %}{{ flag_en }}{% endif %}</span>
+                    <span class="nb-lang-face nb-lang-back">{% if lang == 'vi' %}{{ flag_en }}{% else %}{{ flag_vi }}{% endif %}</span>
+                  </span>
                   <span class="nb-lang-track" aria-hidden="true">
                     <span class="nb-lang-thumb"></span>
                     <span class="nb-lang-opt nb-lang-opt-en">EN</span>
@@ -95,7 +100,7 @@
 
     {% include scripts.liquid %}
     <script>
-      // EN/VI switch: keep the current section (#hash), slide the thumb across, then open the other language.
+      // EN/VI switch: keep the current section (#hash), play the switch (thumb slides, flag coin flips), then go.
       document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest("[data-lang-switch]");
         if (!a) return;
@@ -106,7 +111,7 @@
         a.classList.add("nb-lang-going");
         setTimeout(function () {
           location.href = a.href;
-        }, 220);
+        }, 300);
       });
       // Coming back with the browser's Back button may restore the page mid-slide: undo it.
       window.addEventListener("pageshow", function () {

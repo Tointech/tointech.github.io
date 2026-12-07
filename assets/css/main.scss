@@ -1168,7 +1168,7 @@ html[data-theme="dark"] .nb-widget {
 }
 
 // EN/VI language switch in the notebook top bar (_layouts/notebook-book.liquid): one link to the other language,
-// drawn as a two-position toggle whose thumb slides to the new language before the page changes.
+// drawn as a flag coin plus a two-position toggle whose thumb slides to the new language before the page changes.
 .nb-lang-switch {
   display: flex;
   align-items: center;
@@ -1176,10 +1176,11 @@ html[data-theme="dark"] .nb-widget {
 }
 .nb-lang {
   --nb-lang-pad: 3px;
+  perspective: 240px; // 3D flip of the flag coin
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: var(--nb-lang-pad) var(--nb-lang-pad) var(--nb-lang-pad) 0.55rem;
+  padding: var(--nb-lang-pad) var(--nb-lang-pad) var(--nb-lang-pad) 0.3rem;
   border: 1px solid var(--global-divider-color);
   border-radius: 999px;
   color: var(--global-text-color-light) !important;
@@ -1195,16 +1196,39 @@ html[data-theme="dark"] .nb-widget {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-theme-color) 14%, transparent);
   outline: none;
 }
-.nb-lang-icon {
-  font-size: 0.8rem;
-  opacity: 0.75;
-  transition:
-    transform 0.4s ease,
-    color 0.2s ease;
+// The coin: the current language's flag (UK / Vietnam, inline SVG so it looks the same everywhere). Switching flips
+// it over to the other flag on its back; hovering tilts it.
+.nb-lang-coin {
+  position: relative;
+  display: inline-block;
+  width: 1.15rem;
+  height: 1.15rem;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.nb-lang:hover .nb-lang-icon {
-  color: var(--global-theme-color);
-  transform: rotate(-20deg);
+.nb-lang-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow:
+    0 0 0 1px var(--global-divider-color),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.nb-lang-back {
+  transform: rotateY(180deg);
+}
+.nb-flag {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nb-lang:hover:not(.nb-lang-going) .nb-lang-coin {
+  transform: rotateY(28deg);
+}
+.nb-lang-going .nb-lang-coin {
+  transform: rotateY(180deg);
 }
 .nb-lang-track {
   position: relative;
@@ -1259,7 +1283,7 @@ html[data-theme="dark"] .nb-widget {
 }
 @media (prefers-reduced-motion: reduce) {
   .nb-lang,
-  .nb-lang-icon,
+  .nb-lang-coin,
   .nb-lang-thumb,
   .nb-lang-opt {
     transition: none;
